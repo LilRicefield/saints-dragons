@@ -52,10 +52,9 @@ public class LightningParticle extends TextureSheetParticle {
         float cx = (float)(Mth.lerp(partialTicks, this.xo, this.x) - cam.x());
         float cy = (float)(Mth.lerp(partialTicks, this.yo, this.y) - cam.y());
         float cz = (float)(Mth.lerp(partialTicks, this.zo, this.z) - cam.z());
-
-        // Create a billboard that's oriented along the lightning direction for better connection
-        Quaternionf camQ = new Quaternionf(camera.rotation());
-        float size = this.getQuadSize(partialTicks);
+        
+        Quaternionf camQ = new Quaternionf();
+        camQ.rotateY((float) Math.toRadians(-camera.getYRot()));
         
         Vector3f[] corners = new Vector3f[] {
             new Vector3f(-1.0F, -1.0F, 0.0F),
@@ -63,50 +62,14 @@ public class LightningParticle extends TextureSheetParticle {
             new Vector3f( 1.0F,  1.0F, 0.0F),
             new Vector3f( 1.0F, -1.0F, 0.0F)
         };
-
-        // For lightning particles, orient them along the direction vector for better connection
-        Vector3f dir = new Vector3f((float)this.xd, (float)this.yd, (float)this.zd);
-        if (dir.lengthSquared() > 1.0e-6f) {
-            dir.normalize();
-            
-            // Create a rotation that aligns the particle with the lightning direction
-            // This helps create a more connected appearance
-            Vector3f up = new Vector3f(0, 1, 0);
-            Vector3f right = new Vector3f();
-            dir.cross(up, right);
-            if (right.lengthSquared() < 0.1f) {
-                // If direction is nearly vertical, use a different up vector
-                up.set(1, 0, 0);
-                dir.cross(up, right);
-            }
-            right.normalize();
-            up.cross(right, up);
-            up.normalize();
-            
-            // Apply the orientation to each corner
-            for (int i = 0; i < 4; ++i) {
-                Vector3f v = corners[i];
-                // Transform the corner to align with the lightning direction
-                Vector3f transformed = new Vector3f();
-                transformed.add(right.mul(v.x()));
-                transformed.add(up.mul(v.y()));
-                transformed.add(dir.mul(v.z()));
-                
-                // Apply camera rotation and position
-                transformed.rotate(camQ);
-                transformed.mul(size);
-                transformed.add(cx, cy, cz);
-                
-                corners[i] = transformed;
-            }
-        } else {
-            // Fallback to camera-facing billboard
-            for (int i = 0; i < 4; ++i) {
-                Vector3f v = corners[i];
-                v.rotate(camQ);
-                v.mul(size);
-                v.add(cx, cy, cz);
-            }
+        
+        float size = this.getQuadSize(partialTicks);
+        
+        for (int i = 0; i < 4; ++i) {
+            Vector3f v = corners[i];
+            v.rotate(camQ);
+            v.mul(size);
+            v.add(cx, cy, cz);
         }
 
         float u0 = this.getU0();
