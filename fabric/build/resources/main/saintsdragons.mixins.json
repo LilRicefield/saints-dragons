@@ -1,18 +1,17 @@
 {
   "required": true,
-  "package": "com.leon.saintsdragons.mixin",
-  "refmap": "saintsdragons.refmap.json",
+  "minVersion": "0.8",
+  "package": "com.leon.saintsdragons.fabric.mixin.fabric",
   "compatibilityLevel": "JAVA_17",
-  "mixins": [],
   "client": [
-    "client.CameraMixin",
-    "client.EntityRendererMixin"
+    "CameraMixin",
+    "EntityRendererMixin"
   ],
-  "server": [
+  "mixins": [
+    "EntityRendererMixin",
+    "CameraMixin"
   ],
-
   "injectors": {
     "defaultRequire": 1
-  },
-  "minVersion": "0.8"
+  }
 }

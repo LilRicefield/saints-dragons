@@ -11,7 +11,6 @@ description='''
 Adds animated, AI-driven dragons or wyverns or whatever the heck you wanna call them flying reptiles to Minecraft.
 '''
 authors="Leon Saint"
-mixins=["saintsdragons.mixins.json"]
 
 [[dependencies.saintsdragons]]
 modId="forge"
