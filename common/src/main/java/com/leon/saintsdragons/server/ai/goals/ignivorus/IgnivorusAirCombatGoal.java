@@ -117,8 +117,8 @@ public class IgnivorusAirCombatGoal extends Goal {
             return false;
         }
 
-        // Stop if we land (emergency landing triggered)
-        if (!dragon.isFlying() && !dragon.isHovering() && dragon.onGround()) {
+        // Stop if we are actually landing (not just touching ground briefly)
+        if (dragon.isLanding()) {
             return false;
         }
 
@@ -140,12 +140,11 @@ public class IgnivorusAirCombatGoal extends Goal {
         attackCooldown = 0;
         repositionCooldown = 0;
 
-        // If still flying when goal stops (e.g., target landed), initiate landing sequence
+        // Don't call setLanding() if it triggers setTakeoff() - just clear flight flags
         if (dragon.isFlying() || dragon.isHovering()) {
-            dragon.setLanding(true);
             dragon.setFlying(false);
-            dragon.setHovering(true);
             dragon.setTakeoff(false);
+            dragon.setHovering(false);
         }
     }
 
@@ -154,16 +153,31 @@ public class IgnivorusAirCombatGoal extends Goal {
         dragon.setAggressive(true);
 
         // If grounded, trigger takeoff sequence
-        if (!dragon.isFlying() && !dragon.isHovering() && !dragon.isTakeoff()) {
-            dragon.setTakeoff(true);
+        // Only set takeoff if truly grounded (not already flying/hovering)
+        if (dragon.onGround() && !dragon.isFlying() && !dragon.isHovering() && !dragon.isTakeoff() && !dragon.isLanding()) {
+            // Set both flying and takeoff - physics needs flying=true to actually fly
+            // tick() will clear takeoff flag once airborne
             dragon.setFlying(true);
+            dragon.setTakeoff(true);
             dragon.setLanding(false);
             dragon.setHovering(false);
+        } else if (dragon.isFlying() || dragon.isHovering()) {
+            // Already airborne - just ensure takeoff flag is cleared and set flying
+            dragon.setTakeoff(false);
+            dragon.setFlying(true);
+            dragon.setLanding(false);
         }
     }
 
     @Override
     public void tick() {
+        // Transition from takeoff to flying once airborne
+        if (dragon.isTakeoff() && !dragon.onGround()) {
+            dragon.setTakeoff(false);
+            dragon.setFlying(true);
+            dragon.setHovering(false);
+        }
+
         if (attackCooldown > 0) {
             attackCooldown--;
         }
@@ -330,9 +344,10 @@ public class IgnivorusAirCombatGoal extends Goal {
             return true; // Assume mounted targets are valid air targets
         }
 
-        // Check if significantly off ground (more than 3 blocks up)
+        // Check if significantly off ground (more than 8 blocks up for elytra/flight stability)
+        // Increased from 3 to prevent low elytra gliding from triggering constant takeoff
         double groundY = dragon.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, target.blockPosition()).getY();
-        if (target.getY() - groundY > 3.0) {
+        if (target.getY() - groundY > 8.0) {
             return true;
         }
 
