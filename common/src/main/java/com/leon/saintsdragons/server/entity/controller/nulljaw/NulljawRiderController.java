@@ -23,12 +23,6 @@ public record NulljawRiderController(Nulljaw drake) {
     // ===== SEAT TUNING CONSTANTS =====
     // Baseline vertical offset relative to drake height (FALLBACK ONLY - bone positioning is preferred)
     private static final double SEAT_BASE_FACTOR = 0.45D; // 0.0..1.0 of bbHeight
-    // Additional vertical lift to avoid clipping (FALLBACK ONLY)
-    private static final double SEAT_LIFT = 0.75D;
-    // Forward/back relative to body (blocks). +forward = toward head, - = toward tail (FALLBACK ONLY)
-    private static final double SEAT_FORWARD = 3.0D;
-    // Sideways relative to body (blocks). +side = to the drake's right, - = left (FALLBACK ONLY)
-    private static final double SEAT_SIDE = 0.00D;
 
     // ===== GROUND MOVEMENT TUNING =====
     private static final double WATER_SPEED_MULT = 1.2D;  // Enhanced speed in water
@@ -117,7 +111,7 @@ public record NulljawRiderController(Nulljaw drake) {
      * Get the riding offset for passengers (FALLBACK ONLY)
      */
     public double getPassengersRidingOffset() {
-        return (drake.getBbHeight() * SEAT_BASE_FACTOR) + SEAT_LIFT;
+        return drake.getBbHeight() * SEAT_BASE_FACTOR;
     }
 
     /**
@@ -165,16 +159,10 @@ public record NulljawRiderController(Nulljaw drake) {
 
             moveFunction.accept(passenger, passengerCurrentPos.x, passengerCurrentPos.y, passengerCurrentPos.z);
         } else {
-            // Fallback to vanilla positioning if bone position not available yet
-            // This handles server-side and initial frames before renderer updates the cache
-            double seatY = getPassengersRidingOffset();
-            Vec3 forward = Vec3.directionFromRotation(0.0F, drake.getYRot());
-            Vec3 right = new Vec3(forward.z, 0.0D, -forward.x);
-            Vec3 offset = forward.scale(SEAT_FORWARD)
-                    .add(right.scale(SEAT_SIDE))
-                    .add(0.0D, seatY, 0.0D);
-
-            moveFunction.accept(passenger, drake.getX() + offset.x, drake.getY() + offset.y, drake.getZ() + offset.z);
+            double x = drake.getX();
+            double y = drake.getY() + getPassengersRidingOffset() + passenger.getMyRidingOffset();
+            double z = drake.getZ();
+            moveFunction.accept(passenger, x, y, z);
         }
     }
 
