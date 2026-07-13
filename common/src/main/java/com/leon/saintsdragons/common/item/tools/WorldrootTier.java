@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.registry.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
+import org.jetbrains.annotations.NotNull;
 
 public enum WorldrootTier implements Tier {
     INSTANCE(3, 1950, 8.8F, 3.8F, 14, () -> Ingredient.of(ModItems.WORLDROOT_INGOT.get()));
@@ -51,7 +52,7 @@ public enum WorldrootTier implements Tier {
     }
 
     @Override
-    public Ingredient getRepairIngredient() {
+    public @NotNull Ingredient getRepairIngredient() {
         return repairIngredient.get();
     }
 }
