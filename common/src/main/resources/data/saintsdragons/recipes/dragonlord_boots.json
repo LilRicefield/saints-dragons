@@ -1,16 +1,16 @@
 {
   "type": "saintsdragons:draconic_crucible",
   "pattern": [
-    "H H",
+    "A A",
     "T T",
     "   "
   ],
   "key": {
+    "A": {
+      "item": "saintsdragons:dragonheart_alloy"
+    },
     "T": {
       "item": "saintsdragons:ignivorus_tooth"
-    },
-    "H": {
-      "item": "saintsdragons:ignivorus_wing_hide"
     }
   },
   "result": {
