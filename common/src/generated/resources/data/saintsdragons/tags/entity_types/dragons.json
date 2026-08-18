@@ -1,12 +1,12 @@
 {
   "values": [
-    "saintsdragons:atroxiia",
-    "saintsdragons:cindervane",
-    "saintsdragons:ignivorus",
-    "saintsdragons:nulljaw",
     "saintsdragons:raevyx",
-    "saintsdragons:stegonaut",
+    "saintsdragons:cindervane",
     "saintsdragons:varasuchus",
-    "saintsdragons:volitans"
+    "saintsdragons:stegonaut",
+    "saintsdragons:volitans",
+    "saintsdragons:nulljaw",
+    "saintsdragons:atroxiia",
+    "saintsdragons:ignivorus"
   ]
 }
