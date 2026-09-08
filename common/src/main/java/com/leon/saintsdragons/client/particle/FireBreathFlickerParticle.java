@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class FireBreathFlickerParticle extends TextureSheetParticle {
     private static final int FRAMES = 5;
-    private static final float FRAME_TICKS = 1.0F;
+    private static final float FRAME_TICKS = 0.5F;
     private final SpriteSet sprites;
     private final float peakSize;
     private final float spin;
