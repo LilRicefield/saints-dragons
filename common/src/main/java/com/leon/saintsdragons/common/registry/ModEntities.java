@@ -5,6 +5,8 @@ import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -69,6 +71,13 @@ public final class ModEntities {
                     .clientTrackingRange(48)
                     .updateInterval(1)
                     .build("cindervane"));
+
+    public static final Supplier<EntityType<Sylvestria>> SYLVESTRIA =
+            REGISTER.register("sylvestria", () -> EntityType.Builder.of(Sylvestria::new, MobCategory.CREATURE)
+                    .sized(3.0F, 3.5F)
+                    .clientTrackingRange(48)
+                    .updateInterval(1)
+                    .build("sylvestria"));
 
     public static final Supplier<EntityType<Varasuchus>> VARASUCHUS =
             REGISTER.register("varasuchus", () -> EntityType.Builder.of(Varasuchus::new, MobCategory.CREATURE)

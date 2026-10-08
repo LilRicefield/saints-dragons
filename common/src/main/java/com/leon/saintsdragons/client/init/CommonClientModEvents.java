@@ -8,6 +8,7 @@ import com.leon.saintsdragons.client.renderer.draconianswarm.WhettledRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonWaterSplashRenderer;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.client.renderer.cindervane.CindervaneRenderer;
+import com.leon.saintsdragons.client.renderer.sylvestria.SylvestriaRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusFlameRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusFireballRenderer;
@@ -54,6 +55,7 @@ public final class CommonClientModEvents {
         registrar.register(ModEntities.RAEVYX_GROUND_REND_TRAIL.get(), RaevyxGroundRendTrailRenderer::new);
         registrar.register(ModEntities.STEGONAUT.get(), StegonautRenderer::new);
         registrar.register(ModEntities.CINDERVANE.get(), CindervaneRenderer::new);
+        registrar.register(ModEntities.SYLVESTRIA.get(), SylvestriaRenderer::new);
         registrar.register(ModEntities.VARASUCHUS.get(), VarasuchusRenderer::new);
         registrar.register(ModEntities.IGNIVORUS.get(), IgnivorusRenderer::new);
         registrar.register(ModEntities.VOLITANS.get(), VolitansRenderer::new);

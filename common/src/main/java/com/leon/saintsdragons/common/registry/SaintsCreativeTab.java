@@ -109,6 +109,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.DRACONIC_CRUCIBLE.get());
                                 output.accept(ModItems.RAEVYX_SPAWN_EGG.get());
                                 output.accept(ModItems.CINDERVANE_SPAWN_EGG.get());
+                                output.accept(ModItems.SYLVESTRIA_SPAWN_EGG.get());
                                 output.accept(ModItems.STEGONAUT_SPAWN_EGG.get());
                                 output.accept(ModItems.VARASUCHUS_SPAWN_EGG.get());
                                 output.accept(ModItems.IGNIVORUS_SPAWN_EGG.get());

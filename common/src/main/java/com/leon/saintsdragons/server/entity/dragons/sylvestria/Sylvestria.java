@@ -1,0 +1,339 @@
+package com.leon.saintsdragons.server.entity.dragons.sylvestria;
+
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.item.CreativeDragonToolItem;
+import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
+import com.leon.saintsdragons.server.ai.dragonbrain.profiles.SylvestriaBrain;
+import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
+import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaAnimationHandler;
+import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonRiderFlight;
+import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.mojang.serialization.Dynamic;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.List;
+
+public class Sylvestria extends RideableFlyingDragon {
+    private static final SylvestriaBrain DRAGON_BRAIN = new SylvestriaBrain();
+    private static final EntityDataAccessor<Float> DATA_FLIGHT_PITCH =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_ACCUMULATED_ROLL =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.FLOAT);
+
+    private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
+    private final SylvestriaAnimationHandler animationHandler = new SylvestriaAnimationHandler(this);
+    private final AnimationController<Sylvestria> movementController;
+    private final AnimationController<Sylvestria> flightController;
+
+    public Sylvestria(EntityType<? extends TamableAnimal> entityType, Level level) {
+        super(entityType, level);
+        setMaxUpStep(SylvestriaStatProfile.Entity.STEP_HEIGHT);
+        movementController = new EntityAnimationController<>(this, AnimationHelper.MOVEMENT_CONTROLLER,
+                4, animationHandler::movementPredicate);
+        flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(),
+                animationHandler::flightPredicate);
+        animationHandler.setupMovementController(movementController);
+        animationHandler.setupFlightController(flightController);
+    }
+
+    @Override
+    protected void defineRideableDragonData() {
+        super.defineRideableDragonData();
+        entityData.define(DATA_FLIGHT_PITCH, 0.0F);
+        entityData.define(DATA_ACCUMULATED_ROLL, 0.0F);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
+                .getConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID);
+        return TamableAnimal.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, config.maxHealth())
+                .add(Attributes.ARMOR, config.armor())
+                .add(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_MOVEMENT_SPEED)
+                .add(Attributes.FLYING_SPEED, config.flyingSpeed())
+                .add(Attributes.FOLLOW_RANGE, SylvestriaStatProfile.Entity.FOLLOW_RANGE);
+    }
+
+    private void applyConfiguredAttributes() {
+        DragonAttributeConfig config = getConfiguredDragonAttributes();
+        applyConfiguredFlyingHealthAndArmor(config, config.maxHealth(), config.armor());
+        setAttributeBase(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_MOVEMENT_SPEED);
+        clampHealthToMax();
+    }
+
+    @Override
+    public @NotNull SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty,
+            @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag spawnTag) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData, spawnTag);
+        applyConfiguredAttributes();
+        setHealth(getMaxHealth());
+        return data;
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        applyConfiguredAttributes();
+    }
+
+    @Override
+    protected Brain.Provider<Sylvestria> brainProvider() {
+        return DRAGON_BRAIN.brainProvider();
+    }
+
+    @Override
+    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        return DragonBrain.makeBrain(DRAGON_BRAIN, dynamic);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        DragonBrain.tick(DRAGON_BRAIN, this);
+        super.customServerAiStep();
+    }
+
+    @Override
+    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        InteractionResult tool = CreativeDragonToolItem.tryHandle(this, player, hand);
+        if (tool != InteractionResult.PASS) {
+            return tool;
+        }
+        if (!isAlive() || isDying() || player.isSpectator() || !isTame() || !isOwnedBy(player)
+                || hand != InteractionHand.MAIN_HAND || player.getItemInHand(hand).is(ModItems.DRACONIC_CODEX.get())) {
+            return super.mobInteract(player, hand);
+        }
+        boolean client = level().isClientSide;
+        if (canOwnerCommand(player)) {
+            if (!client) {
+                int command = getNextCommand();
+                getAIMovement().stopAndClearAllMovement();
+                setCommand(command);
+                player.displayClientMessage(Component.translatable(
+                        "entity.saintsdragons.all.command_" + command, getName()), true);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (isBaby() || isVehicle() || player.isPassenger() || !canOwnerMount(player)) {
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (!client) {
+            prepareForMounting();
+            if (!player.startRiding(this)) {
+                return InteractionResult.FAIL;
+            }
+        }
+        return InteractionResult.sidedSuccess(client);
+    }
+
+    @Override
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return SylvestriaStatProfile.RiderController.SEATS;
+    }
+
+    @Override
+    public @NotNull Vec3 getRiddenInput(@NotNull Player player, @NotNull Vec3 deltaIn) {
+        Vec3 input = areRiderControlsLocked() ? Vec3.ZERO
+                : DragonRiderControllerHelper.riddenInput(player, isFlying(), 0.4D, 0.7D, 0.3D, 0.8D);
+        if (!level().isClientSide && !isAerial()) {
+            setLastRiderForward((float) input.z);
+            setLastRiderStrafe((float) input.x);
+            updateRiderGroundMoveState((float) input.z, (float) input.x);
+        }
+        return input;
+    }
+
+    @Override
+    protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        super.tickRidden(player, travelVector);
+        DragonRiderControllerHelper.clearRiderFallAndTarget(this, player);
+        if (!areRiderControlsLocked()) {
+            DragonRiderControllerHelper.syncYawToRider(this, player, 0.30F, 0.25F);
+        }
+    }
+
+    @Override
+    protected float getRiddenSpeed(@NotNull Player player) {
+        if (isFlying()) {
+            return getFlightSpeed();
+        }
+        double speed = isAccelerating() ? SylvestriaStatProfile.RiderController.RUN_SPEED
+                : SylvestriaStatProfile.RiderController.WALK_SPEED;
+        return (float) speed * getHappinessSpeedMultiplier();
+    }
+
+    @Override
+    protected boolean isRiderInputLocked(Player player) {
+        return areRiderControlsLocked();
+    }
+
+    @Override
+    public void travel(@NotNull Vec3 motion) {
+        if (!(getControllingPassenger() instanceof Player player)) {
+            super.travel(motion);
+            return;
+        }
+        if (areRiderControlsLocked()) {
+            super.travel(Vec3.ZERO);
+            return;
+        }
+        if (getNavigation().getPath() != null) {
+            getNavigation().stop();
+        }
+        boolean inWater = isInWaterOrBubble() || isInLava();
+        if (inWater && !level().isClientSide) {
+            clearRiderFlightStateInWaterIfNeeded();
+        }
+        if (shouldUseRiderFlightMovementInWater() || isFlying() && !inWater) {
+            DragonRiderFlightController.tick(this, player, motion,
+                    DragonRiderControllerHelper.resolveRiderPitchRadians(this, player, getRiderKeyPitchDegrees()),
+                    isRiderPitchKeyMode(), SylvestriaStatProfile.RiderController.flightSettings(getFlightSpeed()),
+                    isTakeoff(), false, SylvestriaStatProfile.RiderController.TAKEOFF_LIFT);
+        } else if (inWater) {
+            handleRiderWaterSwimming(motion);
+        } else {
+            setSpeed(getRiddenSpeed(player));
+            super.travel(motion);
+        }
+    }
+
+    @Override
+    protected DragonRiderFlight.Config getRiderFlightConfig() {
+        return new DragonRiderFlight.Config(true, 0, SylvestriaStatProfile.RiderController.TAKEOFF_LIFT,
+                SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS, SylvestriaStatProfile.RiderController.WATER_BREACH_LIFT,
+                SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS);
+    }
+
+    @Override
+    protected void afterFlightTick() {
+        super.afterFlightTick();
+        if (!isAerial()) {
+            tickSitTransition(SylvestriaStatProfile.Entity.SIT_DOWN_ANIMATION_TICKS,
+                    SylvestriaStatProfile.Entity.SIT_UP_ANIMATION_TICKS,
+                    () -> AnimationHelper.triggerRestAnimation(this, AnimationHelper.SIT_DOWN),
+                    () -> AnimationHelper.triggerRestAnimation(this, AnimationHelper.SIT_UP));
+        }
+    }
+
+    @Override
+    public float maxSitTicks() {
+        return SylvestriaStatProfile.Entity.SIT_DOWN_ANIMATION_TICKS;
+    }
+
+    @Override
+    public DragonFlightAnimationProfile getFlightAnimationProfile() {
+        return SylvestriaStatProfile.FlightAnimation.PROFILE;
+    }
+
+    @Override
+    protected int getFlightAnimationTransitionTicks() {
+        return 1;
+    }
+
+    @Override
+    protected EntityDataAccessor<Float> getFlightPitchAccessor() {
+        return DATA_FLIGHT_PITCH;
+    }
+
+    @Override
+    protected EntityDataAccessor<Float> getAccumulatedRollAccessor() {
+        return DATA_ACCUMULATED_ROLL;
+    }
+
+    @Override
+    public float getFlightSpeed() {
+        return (float) getAttributeValue(Attributes.FLYING_SPEED);
+    }
+
+    @Override
+    public double getPreferredFlightAltitude() {
+        return SylvestriaStatProfile.Entity.PREFERRED_FLIGHT_ALTITUDE;
+    }
+
+    @Override
+    protected int getRiderFallRecoveryTakeoffAnimationTicks() {
+        return SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS;
+    }
+
+    @Override
+    protected void onTakeoffStateStarted() {
+        triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
+    }
+
+    @Override
+    protected void onFlightGroundedWithoutLanding() {
+        completeTouchdownLanding(isVehicle() ? LandingSource.RIDER : LandingSource.AI);
+    }
+
+    @Override
+    protected void onStandardServerLanding() {
+        if (!onGround() || isInWaterOrBubble() || isInLava()) {
+            return;
+        }
+        triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+        startStandardLandedRecovery(SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
+        lockRiderControls(SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        AnimationHelper.registerSoundKeyframes(this, movementController, flightController);
+        controllers.add(movementController, flightController);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return dragonCache;
+    }
+
+    @Override
+    public @Nullable DragonAbilityType<?, ?> getPrimaryAttackAbility() {
+        return null;
+    }
+
+    @Override
+    public boolean isFood(@NotNull ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob partner) {
+        return null;
+    }
+}

@@ -110,6 +110,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
 
         tag(ModTags.Items.DRAGON_SPAWN_EGGS)
                 .add(ModItems.CINDERVANE_SPAWN_EGG.get())
+                .add(ModItems.SYLVESTRIA_SPAWN_EGG.get())
                 .add(ModItems.IGNIVORUS_SPAWN_EGG.get())
                 .add(ModItems.NULLJAW_SPAWN_EGG.get())
                 .add(ModItems.RAEVYX_SPAWN_EGG.get())

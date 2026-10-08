@@ -214,8 +214,19 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             for (RiderConfig.SeatSpec seat : riderSpec.seats().values()) {
                 if (seat.locatorName() != null) {
                     Vector3f offset = seat.locatorOffset();
-                    trackBoneToLocators(entity, seat.boneName(), offset.x(), offset.y(), offset.z(),
-                            seat.locatorName());
+                    this.lastBakedModel.getBone(seat.boneName()).ifPresent(bone -> {
+                        Matrix4f transform = new Matrix4f(bone.getWorldSpaceMatrix());
+                        float addedIdentity = transform.m33() - 1.0F;
+                        transform.m00(transform.m00() - addedIdentity);
+                        transform.m11(transform.m11() - addedIdentity);
+                        transform.m22(transform.m22() - addedIdentity);
+                        transform.m33(1.0F);
+                        if (!transform.isFinite() || Math.abs(transform.determinant3x3()) < 1.0E-8F) {
+                            return;
+                        }
+                        Vector3f position = transform.normalize3x3().transformPosition(offset.mul(1.0F / 16.0F));
+                        entity.setClientLocatorPosition(seat.locatorName(), new Vec3(position));
+                    });
                 }
             }
         }

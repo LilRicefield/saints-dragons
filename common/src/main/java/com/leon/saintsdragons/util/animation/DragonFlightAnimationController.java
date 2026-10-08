@@ -25,11 +25,13 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     private static final int POSITION = 2;
     private static final int SCALE = 4;
     private Animation glide;
+    private Animation glideDown;
     private Animation flap;
     private Animation sprint;
     private Animation idle;
     private DragonFlightAnimationProfile profile;
     private final Map<String, BoneAnimation> glideTracks = new HashMap<>();
+    private final Map<String, BoneAnimation> glideDownTracks = new HashMap<>();
     private final Map<String, BoneAnimation> flapTracks = new HashMap<>();
     private final Map<String, BoneAnimation> sprintTracks = new HashMap<>();
     private final Map<String, BoneAnimation> idleTracks = new HashMap<>();
@@ -37,6 +39,7 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     private final Map<String, Integer> flightChannels = new HashMap<>();
     private final Map<String, float[]> entryPose = new HashMap<>();
     private final float[] glidePose = new float[9];
+    private final float[] glideDownPose = new float[9];
     private final float[] flapPose = new float[9];
     private final float[] sprintPose = new float[9];
     private final float[] idlePose = new float[9];
@@ -82,8 +85,7 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         float idleWeight = blend.idle(partialTick);
         float poweredWeight = Mth.clamp(flapWeight + sprintWeight, 0.0F, 1.0F);
         float sprintShare = poweredWeight > 0.0001F ? sprintWeight / poweredWeight : 0.0F;
-        // Dive suppresses the tick-driven flap target, not the current rendered weight.
-        // The model scales its existing dive offset by the same gradually increasing glide authority.
+        float diveWeight = getAuthoredDiveWeight(partialTick) * entryWeight;
         double phase = blend.phase(partialTick);
         double flapSourceTime = profile.clips().flap().sourceTick(phase, flap.length());
         double sprintSourceTime = profile.clips().sprint().sourceTick(phase, sprint.length());
@@ -96,6 +98,7 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         for (String name : flightBones) {
             CoreGeoBone bone = bones.get(name);
             if (bone == null) continue;
+            BoneSnapshot initial = bone.getInitialSnapshot();
             DragonAnimationSampler.sample(glideTracks.get(name), loopTick(seekTime, glide.length()), seekTime, glidePose);
             DragonAnimationSampler.sample(flapTracks.get(name), flapTime,
                     profile.clips().flap().continuousMolang() ? flapSourceTime : flapTime, flapPose);
@@ -103,11 +106,15 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
                     profile.clips().sprint().continuousMolang() ? sprintSourceTime : sprintTime, sprintPose);
             DragonAnimationSampler.sample(idleTracks.get(name), idleTime,
                     profile.clips().idle().continuousMolang() ? idleSourceTime : idleTime, idlePose);
-            BoneSnapshot initial = bone.getInitialSnapshot();
             mix(flapPose, sprintPose, sprintShare, mixedPose, initial);
             mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
             mix(mixedPose, idlePose, idleWeight, mixedPose, initial);
             if (entryWeight < 1.0F) mix(entryPose.get(name), mixedPose, entryWeight, mixedPose, initial);
+            if (diveWeight > 0.0F) {
+                DragonAnimationSampler.sample(glideDownTracks.get(name), loopTick(seekTime, glideDown.length()),
+                        seekTime, glideDownPose);
+                mixDivePose(mixedPose, glideDownPose, diveWeight);
+            }
             BoneAnimationQueue queue = getBoneAnimationQueues().computeIfAbsent(name, ignored -> new BoneAnimationQueue(bone));
             writePose(queue, mixedPose, flightChannels.get(name));
         }
@@ -149,23 +156,34 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         double phase = blend.phase(partialTick);
         float audibleWeight = poweredWeight * (1.0F - idleWeight) + idleWeight;
         float idleSoundShare = audibleWeight > 0.0001F ? idleWeight / audibleWeight : 0.0F;
+        audibleWeight *= 1.0F - getAuthoredDiveWeight(partialTick) * entryWeight;
         playWingbeat(phase, audibleWeight * entryWeight, sprintShare, idleSoundShare);
+    }
+
+    private float getAuthoredDiveWeight(float partialTick) {
+        return glideDown == null || animatable.isInWaterOrBubble() || animatable.isInLava()
+                ? 0.0F : Mth.clamp(animatable.getFlightAnimationDivePose(partialTick), 0.0F, 1.0F);
     }
 
     private boolean loadClips(CoreGeoModel<T> model) {
         Animation nextGlide = model.getAnimation(animatable, profile.clips().glide());
+        Animation nextGlideDown = profile.clips().glideDown() == null ? null
+                : model.getAnimation(animatable, profile.clips().glideDown());
         Animation nextFlap = model.getAnimation(animatable, profile.clips().flap().name());
         Animation nextSprint = model.getAnimation(animatable, profile.clips().sprint().name());
         Animation nextIdle = model.getAnimation(animatable, profile.clips().idle().name());
         if (nextGlide == null || nextFlap == null || nextSprint == null || nextIdle == null) return false;
-        if (nextGlide != glide || nextFlap != flap || nextSprint != sprint || nextIdle != idle) {
+        if (nextGlide != glide || nextGlideDown != glideDown || nextFlap != flap || nextSprint != sprint || nextIdle != idle) {
             glide = nextGlide;
+            glideDown = nextGlideDown;
             flap = nextFlap;
             sprint = nextSprint;
             idle = nextIdle;
             flightBones.clear();
             flightChannels.clear();
             index(glide, glideTracks);
+            glideDownTracks.clear();
+            if (glideDown != null) index(glideDown, glideDownTracks);
             index(flap, flapTracks);
             index(sprint, sprintTracks);
             index(idle, idleTracks);
@@ -217,6 +235,13 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         result[1] = angles.y - initial.getRotY();
         result[2] = angles.z - initial.getRotZ();
         for (int i = 3; i < result.length; i++) result[i] = Mth.lerp(weight, from[i], to[i]);
+    }
+
+    private static void mixDivePose(float[] pose, float[] divePose, float weight) {
+        float blend = Mth.clamp(weight, 0.0F, 1.0F);
+        for (int i = 0; i < pose.length; i++) {
+            pose[i] = Mth.lerp(blend, pose[i], divePose[i]);
+        }
     }
 
     private static void writePose(BoneAnimationQueue queue, float[] pose, int channels) {

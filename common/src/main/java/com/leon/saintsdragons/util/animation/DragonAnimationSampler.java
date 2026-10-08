@@ -53,6 +53,9 @@ public final class DragonAnimationSampler {
     }
 
     private static float sample(Keyframe<IValue> frame, double localTick, boolean rotation, int axis) {
+        if (frame.length() <= 0.0D) {
+            return (float) value(frame.endValue(), rotation, axis);
+        }
         double start = value(frame.startValue(), rotation, axis);
         double end = value(frame.endValue(), rotation, axis);
         return (float) EasingType.lerpWithOverride(new AnimationPoint(frame, localTick, frame.length(), start, end), null);

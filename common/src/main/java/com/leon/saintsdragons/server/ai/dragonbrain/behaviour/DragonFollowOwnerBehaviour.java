@@ -600,7 +600,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
             return withStandardGround(24.0D, 10.0D, 2.5D, 4.0D);
         }
 
-        private static Config withStandardGround(double flightTriggerDistance,
+        public static Config withStandardGround(double flightTriggerDistance,
                                                  double landingDistance,
                                                  double hoverHeight,
                                                  double flightSpeed) {

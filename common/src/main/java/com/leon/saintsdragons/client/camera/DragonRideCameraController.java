@@ -1,10 +1,6 @@
 package com.leon.saintsdragons.client.camera;
 
-import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
-import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
-import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
-import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import net.minecraft.world.entity.Entity;
 
 public final class DragonRideCameraController {
@@ -76,22 +72,7 @@ public final class DragonRideCameraController {
         if (registeredAngle != null) {
             return Float.isFinite(registeredAngle) ? registeredAngle : 0.0F;
         }
-        if (vehicle instanceof Raevyx raevyx) {
-            return raevyx.getBankAngleDegrees(partialTick);
-        }
-        if (vehicle instanceof Cindervane cindervane) {
-            return cindervane.getBankAngleDegrees(partialTick);
-        }
-        if (vehicle instanceof Ignivorus ignivorus) {
-            return ignivorus.getBankAngleDegrees(partialTick);
-        }
-        if (vehicle instanceof Volitans volitans) {
-            return volitans.getBankAngleDegrees(partialTick);
-        }
-        if (vehicle instanceof Varasuchus varasuchus) {
-            return varasuchus.getSwimRollAngleDegrees(partialTick);
-        }
-        return 0.0f;
+        return DragonRideCameraTuning.getDefaultBankAngle(vehicle, partialTick);
     }
 
     private static float approach(float current, float target, float smoothing) {

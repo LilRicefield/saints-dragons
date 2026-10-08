@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.command.DragonTameCommand;
 import com.leon.saintsdragons.server.command.DragonVisionDebugCommand;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -47,6 +48,7 @@ public final class CommonModEvents {
         registrar.accept(ModEntities.RAEVYX.get(), Raevyx.createAttributes());
         registrar.accept(ModEntities.STEGONAUT.get(), Stegonaut.createAttributes());
         registrar.accept(ModEntities.CINDERVANE.get(), Cindervane.createAttributes());
+        registrar.accept(ModEntities.SYLVESTRIA.get(), Sylvestria.createAttributes());
         registrar.accept(ModEntities.VARASUCHUS.get(), Varasuchus.createAttributes());
         registrar.accept(ModEntities.IGNIVORUS.get(), Ignivorus.createAttributes());
         registrar.accept(ModEntities.VOLITANS.get(), Volitans.createAttributes());

@@ -8,10 +8,12 @@ import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -81,6 +83,7 @@ public final class RiderConfig {
     public static final float ATROXIIA_YAW_OFFSET_DEG = -180.0f;
 
     private static final Map<Class<?>, RiderSpec> RIDER_CONFIGS = new ConcurrentHashMap<>(createConfigs());
+    private static final Map<List<DragonSeatDefinition>, RiderSpec> MODEL_SEAT_CONFIGS = new ConcurrentHashMap<>();
 
     private RiderConfig() {
     }
@@ -157,7 +160,33 @@ public final class RiderConfig {
                 return spec;
             }
         }
+        if (dragon instanceof RideableDragonBase rideable) {
+            List<DragonSeatDefinition> seats = rideable.getRiderSeats();
+            if (!seats.isEmpty()) {
+                return MODEL_SEAT_CONFIGS.computeIfAbsent(List.copyOf(seats), RiderConfig::fromModelSeats);
+            }
+        }
         return null;
+    }
+
+    @Nullable
+    private static RiderSpec fromModelSeats(List<DragonSeatDefinition> seats) {
+        RiderSpec spec = null;
+        for (int index = 0; index < seats.size(); index++) {
+            DragonSeatDefinition seat = seats.get(index);
+            DragonSeatDefinition.ModelAttachment attachment = seat.modelAttachment();
+            if (attachment == null) {
+                return null;
+            }
+            Vector3f offset = attachment.offset().toVector3f();
+            if (index == 0) {
+                spec = new RiderSpec(attachment.boneName(), offset, attachment.yawOffsetDegrees());
+            } else {
+                spec.setSeat(index, new SeatSpec(attachment.boneName(), offset, attachment.yawOffsetDegrees()));
+            }
+            spec.withLocator(index, seat.locatorName(), new Vector3f(offset).mul(16.0F));
+        }
+        return spec == null ? null : spec.snapshot();
     }
 
     public static RiderSpec getOrDefaultSpec(Object dragon) {

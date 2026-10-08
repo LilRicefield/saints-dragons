@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.registry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
@@ -23,6 +24,10 @@ public enum Dragons {
     CINDERVANE("cindervane",
         DragonAttributeConfigLoader.CINDERVANE_ID,
         Cindervane.class, ModEntities.CINDERVANE),
+
+    SYLVESTRIA("sylvestria",
+        DragonAttributeConfigLoader.SYLVESTRIA_ID,
+        Sylvestria.class, ModEntities.SYLVESTRIA),
 
     VARASUCHUS("varasuchus",
         DragonAttributeConfigLoader.VARASUCHUS_ID,

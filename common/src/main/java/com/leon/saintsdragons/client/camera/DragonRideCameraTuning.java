@@ -15,6 +15,7 @@ import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import net.minecraft.util.GsonHelper;
@@ -23,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.resources.language.I18n;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.client.renderer.RiderConfig;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -56,7 +58,8 @@ public final class DragonRideCameraTuning {
             "ignivorus",
             "volitans",
             "nulljaw",
-            "atroxiia"
+            "atroxiia",
+            "sylvestria"
     ));
 
     public static final CameraProfile RAEVYX = new CameraProfile(15.0f, 22.0f, 5.5f, 0.075f, 0.15, 0.12, 1.55, 8.0, 0.0f, 6.0f, 0.15f);
@@ -67,6 +70,7 @@ public final class DragonRideCameraTuning {
     public static final CameraProfile VOLITANS = new CameraProfile(12.0f, 20.0f, 5.5f, 0.05f, 0.15, 0.12, 0.0, 6.0, 0.0f, 10.0f, 0.15f);
     public static final CameraProfile NULLJAW = new CameraProfile(3.0f, 8.0f, 0.0f, 0.05f, 0.15, 0.12, 0.0, 1.0, 0.0f, 0.0f, 0.15f);
     public static final CameraProfile ATROXIIA = new CameraProfile(10.0f, 10.0f, 0.0f, 0.05f, 0.15, 0.12, 1.0, 1.0, 0.0f, 0.0f, 0.15f);
+    public static final CameraProfile SYLVESTRIA = new CameraProfile(8.0f, 12.0f, 5.5f, 0.05f, 0.15, 0.12, 0.0, 0.0, 0.0f, 0.0f, 0.15f);
     public static final CameraProfile DEFAULT = new CameraProfile(15.0f, 15.0f, 5.5f, 0.05f, 0.15, 0.12, 0.0, 0.0, 0.0f, 0.0f, 0.15f);
 
     private static final Map<String, CameraProfile> DEFAULT_PROFILES = new LinkedHashMap<>();
@@ -92,6 +96,7 @@ public final class DragonRideCameraTuning {
         DEFAULT_PROFILES.put("volitans", VOLITANS);
         DEFAULT_PROFILES.put("nulljaw", NULLJAW);
         DEFAULT_PROFILES.put("atroxiia", ATROXIIA);
+        DEFAULT_PROFILES.put("sylvestria", SYLVESTRIA);
         DEFAULT_PROFILES.put("default", DEFAULT);
 
         PROFILE_KEYS.put(Raevyx.class, "raevyx");
@@ -102,6 +107,7 @@ public final class DragonRideCameraTuning {
         PROFILE_KEYS.put(Volitans.class, "volitans");
         PROFILE_KEYS.put(Nulljaw.class, "nulljaw");
         PROFILE_KEYS.put(Atroxiia.class, "atroxiia");
+        PROFILE_KEYS.put(Sylvestria.class, "sylvestria");
     }
 
     public static boolean isAirOrWaterMode(Entity vehicle) {
@@ -112,20 +118,11 @@ public final class DragonRideCameraTuning {
         if (vehicle instanceof Varasuchus varasuchus) {
             return varasuchus.isInWaterOrBubble();
         }
-        if (vehicle instanceof Raevyx raevyx) {
-            return raevyx.isFlying() || raevyx.isInWaterOrBubble();
-        }
-        if (vehicle instanceof Cindervane cindervane) {
-            return cindervane.isFlying() || cindervane.isInWaterOrBubble();
-        }
-        if (vehicle instanceof Ignivorus ignivorus) {
-            return ignivorus.isFlying() || ignivorus.isInWaterOrBubble();
-        }
-        if (vehicle instanceof Volitans volitans) {
-            return volitans.isFlying() || volitans.isInWaterOrBubble();
-        }
         if (vehicle instanceof Nulljaw) {
             return true;
+        }
+        if (vehicle instanceof RideableFlyingDragon dragon) {
+            return dragon.isAerial() || dragon.isInWaterOrBubble();
         }
         if (vehicle instanceof Stegonaut) {
             return false;
@@ -140,7 +137,7 @@ public final class DragonRideCameraTuning {
     public static <T extends RideableDragonBase> void register(ResourceLocation id, Class<T> dragonClass,
                                                                CameraProfile profile) {
         register(id, dragonClass, profile,
-                dragon -> dragon.isFlying() || dragon.isInWaterOrBubble(), (dragon, partialTick) -> 0.0F);
+                dragon -> dragon.isAerial() || dragon.isInWaterOrBubble(), DragonRideCameraTuning::getDefaultBankAngle);
     }
 
     public static <T extends RideableDragonBase> void register(ResourceLocation id, Class<T> dragonClass,
@@ -171,6 +168,16 @@ public final class DragonRideCameraTuning {
     public static Float getRegisteredBankAngle(Entity vehicle, float partialTick) {
         BiFunction<Entity, Float, Float> supplier = findRegistration(BANK_ANGLES, vehicle);
         return supplier == null ? null : supplier.apply(vehicle, partialTick);
+    }
+
+    static float getDefaultBankAngle(Entity vehicle, float partialTick) {
+        if (vehicle instanceof RideableFlyingDragon dragon) {
+            return dragon.getBankAngleDegrees(partialTick);
+        }
+        if (vehicle instanceof Varasuchus varasuchus) {
+            return varasuchus.getSwimRollAngleDegrees(partialTick);
+        }
+        return 0.0F;
     }
 
     private static <V> V findRegistration(Map<Class<?>, V> registrations, Entity vehicle) {

@@ -19,8 +19,19 @@ public final class DragonDiveEffectIntensity {
     }
 
     public static float get(Entity entity) {
+        return get(entity, DIVE_START_SPEED, DIVE_START_DOWNWARD_SPEED);
+    }
+
+    static float get(Entity entity, double startSpeed, double startDownwardSpeed) {
         if (!(entity instanceof RideableFlyingDragon dragon) || !dragon.isFlying() || dragon.isInWaterOrBubble()) {
             return 0.0F;
+        }
+
+        double speedScale = 1.0D;
+        var profile = dragon.getFlightAnimationProfile();
+        if (profile != null) {
+            double cruiseSpeed = Math.max(0.1D, dragon.getFlightSpeed() * profile.speeds().riderCruise());
+            speedScale = Math.min(1.0D, cruiseSpeed / DIVE_START_SPEED);
         }
 
         Vec3 velocity = dragon.getDeltaMovement();
@@ -31,11 +42,12 @@ public final class DragonDiveEffectIntensity {
         );
         double speed = Math.max(velocity.length(), positionDelta.length());
         double downwardSpeed = Math.max(-velocity.y, -positionDelta.y);
-        double speedFactor = normalize(speed, DIVE_START_SPEED, DIVE_FULL_SPEED);
+        double speedFactor = normalize(speed, startSpeed * speedScale, DIVE_FULL_SPEED * speedScale);
 
         float diveIntensity = 0.0F;
-        if (downwardSpeed > DIVE_START_DOWNWARD_SPEED) {
-            double downwardFactor = normalize(downwardSpeed, DIVE_START_DOWNWARD_SPEED, DIVE_FULL_DOWNWARD_SPEED);
+        if (downwardSpeed > startDownwardSpeed * speedScale) {
+            double downwardFactor = normalize(downwardSpeed, startDownwardSpeed * speedScale,
+                    DIVE_FULL_DOWNWARD_SPEED * speedScale);
             diveIntensity = (float) (speedFactor * downwardFactor);
         }
 

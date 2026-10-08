@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.common.config.dragon;
 
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
@@ -42,6 +43,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             .disableHtmlEscaping()
             .create();
     public static final ResourceLocation CINDERVANE_ID = SaintsDragonsCommon.rl("cindervane");
+    public static final ResourceLocation SYLVESTRIA_ID = SaintsDragonsCommon.rl("sylvestria");
     public static final ResourceLocation RAEVYX_ID = SaintsDragonsCommon.rl("raevyx");
     public static final ResourceLocation VARASUCHUS_ID = SaintsDragonsCommon.rl("varasuchus");
     public static final ResourceLocation IGNIVORUS_ID = SaintsDragonsCommon.rl("ignivorus");
@@ -848,6 +850,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     private static Map<ResourceLocation, DragonAttributeConfig> buildDefaultConfigs() {
         Map<ResourceLocation, DragonAttributeConfig> base = new HashMap<>();
         base.put(CINDERVANE_ID, cindervaneDefaults());
+        base.put(SYLVESTRIA_ID, SylvestriaStatProfile.defaults());
         base.put(RAEVYX_ID, raevyxDefaults());
         base.put(VARASUCHUS_ID, varasuchusDefaults());
         base.put(IGNIVORUS_ID, ignivorusDefaults());

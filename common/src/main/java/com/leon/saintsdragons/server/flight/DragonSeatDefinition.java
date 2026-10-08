@@ -1,16 +1,51 @@
 package com.leon.saintsdragons.server.flight;
 
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public record DragonSeatDefinition(Vec3 offset, String locatorName) {
+public record DragonSeatDefinition(Vec3 offset, String locatorName, @Nullable ModelAttachment modelAttachment) {
+    public DragonSeatDefinition(Vec3 offset, String locatorName) {
+        this(offset, locatorName, null);
+    }
+
     public DragonSeatDefinition {
-        Objects.requireNonNull(offset, "offset");
+        requireFinite(offset);
         Objects.requireNonNull(locatorName, "locatorName");
-        if (!Double.isFinite(offset.x) || !Double.isFinite(offset.y)
-                || !Double.isFinite(offset.z) || locatorName.isBlank()) {
-            throw new IllegalArgumentException("A seat needs a finite local offset and a locator name");
+        if (locatorName.isBlank()) {
+            throw new IllegalArgumentException("A seat needs a locator name");
+        }
+    }
+
+    public static DragonSeatDefinition fromModel(String boneName, String locatorName,
+                                                 Vec3 pivotPixels, Vec3 seatOffset) {
+        return fromModel(boneName, locatorName, pivotPixels, seatOffset, -180.0F);
+    }
+
+    public static DragonSeatDefinition fromModel(String boneName, String locatorName,
+                                                 Vec3 pivotPixels, Vec3 seatOffset, float yawOffsetDegrees) {
+        requireFinite(pivotPixels);
+        ModelAttachment attachment = new ModelAttachment(boneName, seatOffset, yawOffsetDegrees);
+        Vec3 anchor = new Vec3(pivotPixels.x / 16.0D - seatOffset.x,
+                pivotPixels.y / 16.0D + seatOffset.y, -pivotPixels.z / 16.0D - seatOffset.z);
+        return new DragonSeatDefinition(anchor, locatorName, attachment);
+    }
+
+    private static void requireFinite(Vec3 vector) {
+        Objects.requireNonNull(vector, "vector");
+        if (!Double.isFinite(vector.x) || !Double.isFinite(vector.y) || !Double.isFinite(vector.z)) {
+            throw new IllegalArgumentException("Seat coordinates must be finite");
+        }
+    }
+
+    public record ModelAttachment(String boneName, Vec3 offset, float yawOffsetDegrees) {
+        public ModelAttachment {
+            Objects.requireNonNull(boneName, "boneName");
+            requireFinite(offset);
+            if (boneName.isBlank() || !Float.isFinite(yawOffsetDegrees)) {
+                throw new IllegalArgumentException("A seat needs a bone name and a finite yaw offset");
+            }
         }
     }
 }

@@ -51,6 +51,14 @@ public class ModItems {
                             new Item.Properties()
                     ));
 
+    public static final Supplier<Item> SYLVESTRIA_SPAWN_EGG =
+            REGISTER.register("sylvestria_spawn_egg",
+                    () -> Services.PLATFORM.createSpawnEgg(
+                            ModEntities.SYLVESTRIA,
+                            0x647A42, 0xE2D5A8,
+                            new Item.Properties()
+                    ));
+
     public static final Supplier<Item> VARASUCHUS_SPAWN_EGG =
             REGISTER.register("varasuchus_spawn_egg",
                     () -> Services.PLATFORM.createSpawnEgg(
