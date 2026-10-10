@@ -32,6 +32,19 @@ public record DragonSeatDefinition(Vec3 offset, String locatorName, @Nullable Mo
         return new DragonSeatDefinition(anchor, locatorName, attachment);
     }
 
+    public Vec3 scaledOffset(double modelScale) {
+        if (modelScale == 1.0D) {
+            return offset;
+        }
+        if (modelAttachment == null) {
+            return offset.scale(modelScale);
+        }
+        Vec3 adjustment = modelAttachment.offset();
+        return new Vec3((offset.x + adjustment.x) * modelScale - adjustment.x,
+                (offset.y - adjustment.y) * modelScale + adjustment.y,
+                (offset.z + adjustment.z) * modelScale - adjustment.z);
+    }
+
     private static void requireFinite(Vec3 vector) {
         Objects.requireNonNull(vector, "vector");
         if (!Double.isFinite(vector.x) || !Double.isFinite(vector.y) || !Double.isFinite(vector.z)) {

@@ -649,14 +649,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     @Override
-    protected void applyLoadedFlightState(boolean flying, boolean takeoff, boolean hovering, boolean landing) {
-        setFlying(flying);
-        setTakeoff(takeoff);
-        setHovering(hovering);
-        setLanding(landing);
-    }
-
-    @Override
     protected boolean canUseResolvedRidingAbility(DragonAbilityType<?, ?> abilityType) {
         if (isBaby() || isGroundRending() || areRiderControlsLocked()) {
             return false;
@@ -2979,7 +2971,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        saveRideableData(tag);
         tag.putInt("TimeFlying", timeFlying);
         tag.putBoolean("UsingAirNav", isUsingAirNavigation());
         tag.putLong("LastLandingGameTime", lastLandingGameTime);
@@ -3000,7 +2991,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        loadRideableData(tag);
         boolean savedFlying = tag.getBoolean("Flying");
         this.timeFlying = tag.getInt("TimeFlying");
         boolean savedUsingAirNav = tag.getBoolean("UsingAirNav");

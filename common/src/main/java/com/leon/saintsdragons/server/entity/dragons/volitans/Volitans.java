@@ -614,10 +614,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     protected void applyLoadedFlightState(boolean flying, boolean takeoff, boolean hovering, boolean landing) {
         if (!isBaby()) {
-            setFlying(flying);
-            setTakeoff(takeoff);
-            setHovering(hovering);
-            setLanding(landing);
+            super.applyLoadedFlightState(flying, takeoff, hovering, landing);
         } else {
             clearAerialStateForInterrupt();
         }
@@ -1529,7 +1526,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        loadRideableData(tag);
         tamingController.load(tag);
         if (tag.contains("VolitansBreathMode")) {
             setBreathMode(tag.getInt("VolitansBreathMode"));
@@ -1576,7 +1572,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        saveRideableData(tag);
         tag.putInt("VolitansBreathMode", getBreathMode());
         tag.putFloat("VolitansWaterBreathEnergy", getWaterBreathEnergy());
         tag.putFloat("VolitansPoisonBreathEnergy", getPoisonBreathEnergy());

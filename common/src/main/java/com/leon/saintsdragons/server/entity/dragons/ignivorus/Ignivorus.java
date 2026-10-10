@@ -3294,7 +3294,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        saveRideableData(tag);
         tag.putInt("TimeFlying", timeFlying);
         this.combatManager.saveToNBT(tag);
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
@@ -3316,7 +3315,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         if (!level().isClientSide) {
             roostComponent.restoreMemories();
         }
-        loadRideableData(tag);
         this.timeFlying = tag.getInt("TimeFlying");
         this.combatManager.loadFromNBT(tag);
         if (tag.contains("FeedingCooldownTicks")) {
@@ -3386,10 +3384,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     protected void applyLoadedFlightState(boolean flying, boolean takeoff, boolean hovering, boolean landing) {
         if (!isBaby()) {
-            setFlying(flying);
-            setTakeoff(takeoff);
-            setHovering(hovering);
-            setLanding(landing);
+            super.applyLoadedFlightState(flying, takeoff, hovering, landing);
         } else {
             clearAerialStateForInterrupt();
         }

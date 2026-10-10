@@ -498,14 +498,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         this.entityData.define(DATA_SLASH_GRAB_PASSENGER_ID, -1);
     }
 
-    @Override
-    protected void applyLoadedFlightState(boolean flying, boolean takeoff, boolean hovering, boolean landing) {
-        setFlying(flying);
-        setTakeoff(takeoff);
-        setHovering(hovering);
-        setLanding(landing);
-    }
-
     private void tickGroundedFlightState() {
         if (!level().isClientSide) {
             if (!isOrderedToSit() && getSitProgress() != 0f) {
@@ -1738,7 +1730,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("TimeFlying", timeFlying);
-        saveRideableData(tag);
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
 
         if (this.packLeaderUuid != null) {
@@ -1755,7 +1746,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
 
-        loadRideableData(tag);
         boolean savedFlying = tag.getBoolean("Flying");
         this.timeFlying = tag.getInt("TimeFlying");
         this.packLeaderUuid = tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null;

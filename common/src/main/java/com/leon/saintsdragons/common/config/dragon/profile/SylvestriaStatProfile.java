@@ -23,6 +23,8 @@ public final class SylvestriaStatProfile {
         public static final double FLYING_SPEED = 0.75D;
         public static final double FOLLOW_RANGE = 48.0D;
         public static final float STEP_HEIGHT = 1.0F;
+        public static final float FEMALE_MODEL_SCALE = 1.0F;
+        public static final float MALE_MODEL_SCALE = 0.8F;
         public static final double PREFERRED_FLIGHT_ALTITUDE = 28.0D;
         public static final int TAKEOFF_ANIMATION_TICKS = 23;
         public static final int SIT_DOWN_ANIMATION_TICKS = 40;

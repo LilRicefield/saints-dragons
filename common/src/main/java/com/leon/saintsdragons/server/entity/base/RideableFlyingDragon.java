@@ -136,6 +136,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     private boolean hasLastRiderFlightSamplePosition = false;
     private boolean wasRiderInWaterLastTick = false;
     private boolean riderDiving = false;
+    private boolean restoringFlightState;
     private int nearGroundDustCooldown = 0;
     private int nearWaterSplashCooldown = 0;
     private boolean wasAerialForDustAtTickStart = false;
@@ -620,7 +621,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         if (requestedFlying == wasFlying && !shouldReapplyUnchangedFlyingState(requestedFlying)) {
             return;
         }
-        if (requestedFlying && !wasFlying && shouldRedirectFlyingStartToTakeoff()) {
+        if (requestedFlying && !wasFlying && !restoringFlightState && shouldRedirectFlyingStartToTakeoff()) {
             startTakeoffSequence(getRedirectedFlyingTakeoffVelocity(), getRedirectedFlyingTakeoffTicks());
             return;
         }
@@ -1907,7 +1908,24 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.riderTakeoffTicks = tag.contains("RiderTakeoffTicks") ? tag.getInt("RiderTakeoffTicks") : 0;
+        this.riderTakeoffTicks = 0;
+        tickFlightNavigationState();
+        if (isAerial()) {
+            fallDistance = 0.0F;
+        }
+    }
+
+    @Override
+    protected void applyLoadedFlightState(boolean flying, boolean takeoff, boolean hovering, boolean landing) {
+        restoringFlightState = true;
+        try {
+            setFlying(flying);
+            setTakeoff(takeoff);
+            setHovering(hovering);
+            setLanding(landing);
+        } finally {
+            restoringFlightState = false;
+        }
     }
 
     @Override

@@ -875,14 +875,11 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         if (hasStegonautChest()) {
             tag.put("StegonautChestItems", stegonautChestInventory.createTag());
         }
-        saveSitProgress(tag);
-        saveRideableData(tag);
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        loadRideableData(tag);
 
         int restoredCommand = this.getCommand();
         if (tag.contains("StegonautCommand")) {
@@ -910,11 +907,9 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         if (hasStegonautChest() && tag.contains("StegonautChestItems", Tag.TAG_LIST)) {
             stegonautChestInventory.fromTag(tag.getList("StegonautChestItems", Tag.TAG_COMPOUND));
         }
-        if (tag.contains("SitProgress")) {
-            setSitProgress(tag.getFloat("SitProgress"));
-        }
         refreshCommandState();
         this.setOrderedToSit(restoredOrderedSit);
+        forceSitProgress(restoredOrderedSit ? maxSitTicks() : 0.0F);
         applyConfiguredAttributes();
     }
 

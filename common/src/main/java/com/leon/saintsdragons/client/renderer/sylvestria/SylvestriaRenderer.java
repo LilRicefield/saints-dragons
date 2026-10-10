@@ -16,11 +16,11 @@ public final class SylvestriaRenderer extends DragonGeoEntityRenderer<Sylvestria
 
     @Override
     protected float getBabyShadowRadius(Sylvestria entity) {
-        return 1.5F;
+        return 1.5F * entity.getModelScale();
     }
 
     @Override
     protected float getAdultShadowRadius(Sylvestria entity) {
-        return 1.5F;
+        return 1.5F * entity.getModelScale();
     }
 }

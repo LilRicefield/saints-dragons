@@ -56,6 +56,8 @@ public class Sylvestria extends RideableFlyingDragon {
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_ACCUMULATED_ROLL =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> DATA_PITCH_KEY_MODE =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final SylvestriaAnimationHandler animationHandler = new SylvestriaAnimationHandler(this);
@@ -78,6 +80,7 @@ public class Sylvestria extends RideableFlyingDragon {
         super.defineRideableDragonData();
         entityData.define(DATA_FLIGHT_PITCH, 0.0F);
         entityData.define(DATA_ACCUMULATED_ROLL, 0.0F);
+        entityData.define(DATA_PITCH_KEY_MODE, false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -163,8 +166,29 @@ public class Sylvestria extends RideableFlyingDragon {
     }
 
     @Override
+    public float getModelScale() {
+        return isFemale() ? SylvestriaStatProfile.Entity.FEMALE_MODEL_SCALE
+                : SylvestriaStatProfile.Entity.MALE_MODEL_SCALE;
+    }
+
+    @Override
     public List<DragonSeatDefinition> getRiderSeats() {
         return SylvestriaStatProfile.RiderController.SEATS;
+    }
+
+    @Override
+    public boolean supportsRiderPitchLock() {
+        return true;
+    }
+
+    @Override
+    public boolean isRiderPitchKeyMode() {
+        return entityData.get(DATA_PITCH_KEY_MODE);
+    }
+
+    @Override
+    public void setRiderPitchKeyMode(boolean enabled) {
+        entityData.set(DATA_PITCH_KEY_MODE, enabled);
     }
 
     @Override

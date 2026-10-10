@@ -269,14 +269,6 @@ public final class FireBreathParticle extends TextureSheetParticle {
         }
 
         void emitSupportingParticles(ClientLevel level, Vec3 origin, Vec3 velocity) {
-            for (int i = 0; i < 3; i++) {
-                Minecraft.getInstance().particleEngine.createParticle(ModParticles.FIRE_BREATH_FLICKER.get(),
-                        origin.x, origin.y, origin.z, velocity.x, velocity.y, velocity.z);
-            }
-            for (int i = 0; i < 5; i++) {
-                Minecraft.getInstance().particleEngine.createParticle(ModParticles.FIRE_BREATH_OUTER_FLAME.get(),
-                        origin.x, origin.y, origin.z, velocity.x, velocity.y, velocity.z);
-            }
             emitForwardGlows(level, origin, velocity);
         }
 

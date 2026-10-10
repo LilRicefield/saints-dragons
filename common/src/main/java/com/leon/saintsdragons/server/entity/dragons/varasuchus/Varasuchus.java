@@ -2011,7 +2011,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        saveRideableData(tag);
         tag.putBoolean("PhaseTwo", isPhaseTwoActive());
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
     }
@@ -2022,7 +2021,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         if (!level().isClientSide) {
             roostComponent.restoreMemories();
         }
-        loadRideableData(tag);
         if (tag.contains("FeedingCooldownTicks")) {
             this.entityData.set(DATA_FEEDING_COOLDOWN, Math.max(0, tag.getInt("FeedingCooldownTicks")));
         }

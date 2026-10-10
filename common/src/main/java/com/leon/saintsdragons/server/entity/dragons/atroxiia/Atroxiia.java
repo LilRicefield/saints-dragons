@@ -1324,7 +1324,6 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        saveRideableData(tag);
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
         tamingController.save(tag);
         tag.putBoolean("AtroxiiaHasChest", hasAtroxiiaChest());
@@ -1340,7 +1339,6 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        loadRideableData(tag);
         if (tag.contains("FeedingCooldownTicks")) {
             setFeedingCooldown(tag.getInt("FeedingCooldownTicks"));
         }

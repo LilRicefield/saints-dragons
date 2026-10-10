@@ -163,7 +163,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     }
 
     protected float getRenderScale(T entity) {
-        return 1.0f;
+        return entity.getModelScale();
     }
 
     protected abstract float getBabyShadowRadius(T entity);
