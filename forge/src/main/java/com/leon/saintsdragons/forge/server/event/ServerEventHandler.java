@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
 import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import com.leon.saintsdragons.forge.entity.part.ForgeDragonPart;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +31,13 @@ import java.util.List;
 
 @Mod.EventBusSubscriber(modid = SaintsDragonsCommon.MOD_ID)
 public class ServerEventHandler {
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            FeatherFlareStun.syncToTrackingPlayer(event.getTarget(), player);
+        }
+    }
 
     @SubscribeEvent
     public static void onLivingMakeBrain(LivingMakeBrainEvent event) {

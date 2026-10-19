@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "ChunkGeneratorStructureStateMixin",
+    "FeatherFlareMobMixin",
     "IgnivorusMultipartMixin",
     "LivingEntityMixin",
     "NameTagItemMixin",
@@ -14,6 +15,7 @@
     "StructureTemplateEntityMixin"
   ],
   "client": [
+    "client.FeatherFlareStunRenderMixin",
     "client.AirDismountInputMixin",
     "client.CameraMixin",
     "client.CameraPositionMixin",

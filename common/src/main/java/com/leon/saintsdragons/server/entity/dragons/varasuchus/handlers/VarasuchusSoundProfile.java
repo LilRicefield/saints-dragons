@@ -35,6 +35,10 @@ public final class VarasuchusSoundProfile implements DragonSoundProfile {
 
     @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
+        if ("step".equals(key) || "varasuchus_step".equals(key)) {
+            handler.playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_STEP.get(), 1.0F, 1.0F);
+            return true;
+        }
         if (dragon.isBaby() && key.startsWith("varasuchus_") && !BABY_ALLOWED_KEYS.containsKey(key)) {
             return true;
         }
@@ -50,14 +54,6 @@ public final class VarasuchusSoundProfile implements DragonSoundProfile {
             handler.playWorldSound(ModSounds.VARASUCHUS_INVESTIGATING.get(), 1.0F, 1.0F);
         }
         return true;
-    }
-
-    @Override
-    public boolean handleSoundByName(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (dragon.isBaby()) {
-            return true;
-        }
-        return false;
     }
 
     @Override

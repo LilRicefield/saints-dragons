@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers;
 
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -8,6 +9,14 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 
 public final class SylvestriaAnimationHandler {
+    public static final String CLAW_TRIGGER = "clawing";
+    public static final String AIR_CLAW_TRIGGER = "clawing_air";
+    public static final String FLARE_TRIGGER = "feather_flare";
+    public static final String AIR_FLARE_TRIGGER = "feather_flare_air";
+    private static final RawAnimation FLARE = RawAnimation.begin().thenPlay("sylvestria.animation.feather_flare");
+    private static final RawAnimation AIR_FLARE = RawAnimation.begin().thenPlay("sylvestria.animation.feather_flare_air");
+    private static final RawAnimation CLAW = RawAnimation.begin().thenPlay("sylvestria.animation.clawing");
+    private static final RawAnimation AIR_CLAW = RawAnimation.begin().thenPlay("sylvestria.animation.clawing_air");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("sylvestria.animation.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("sylvestria.animation.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("sylvestria.animation.run");
@@ -40,20 +49,41 @@ public final class SylvestriaAnimationHandler {
     }
 
     public void setupMovementController(AnimationController<Sylvestria> controller) {
+        controller.receiveTriggeredAnimations();
+        AnimationHelper.register(controller, CLAW_TRIGGER, CLAW);
+        AnimationHelper.register(controller, FLARE_TRIGGER, FLARE);
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
     }
 
     public void setupFlightController(AnimationController<Sylvestria> controller) {
+        controller.receiveTriggeredAnimations();
+        AnimationHelper.register(controller, AIR_CLAW_TRIGGER, AIR_CLAW);
+        AnimationHelper.register(controller, AIR_FLARE_TRIGGER, AIR_FLARE);
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, null, null);
     }
 
     public PlayState movementPredicate(AnimationState<Sylvestria> state) {
         state.getController().setAnimationSpeed(1.0D);
+        if (FLARE.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
+        if (AnimationHelper.holdTriggeredAnimation(state, SylvestriaStatProfile.ClawAbility.TRANSITION_TICKS, CLAW)) {
+            return PlayState.CONTINUE;
+        }
         return AnimationHelper.handleGrounded(state, dragon, GROUND_ANIMATIONS, GROUND_TRANSITIONS, SPECIAL_STATES);
     }
 
     public PlayState flightPredicate(AnimationState<Sylvestria> state) {
+        state.getController().setAnimationSpeed(1.0D);
+        if (AIR_FLARE.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
+        if (AnimationHelper.holdTriggeredAnimation(state, SylvestriaStatProfile.ClawAbility.TRANSITION_TICKS, AIR_CLAW)) {
+            return PlayState.CONTINUE;
+        }
         return AnimationHelper.handleFlightLocomotion(state, FLIGHT_ANIMATIONS, FLIGHT_TRANSITIONS);
     }
 }

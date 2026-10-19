@@ -267,6 +267,8 @@ public final class NetworkHandler {
         );
         NETWORK.registerServerbound(MessageDragonPartAttack.class, id("dragon_part_attack"),
                 MessageDragonPartAttack::encode, MessageDragonPartAttack::decode, MessageDragonPartAttack::handle);
+        NETWORK.registerClientbound(MessageFeatherFlareStun.class, id("feather_flare_stun"),
+                MessageFeatherFlareStun::encode, MessageFeatherFlareStun::decode, MessageFeatherFlareStun::handle);
 
     }
 

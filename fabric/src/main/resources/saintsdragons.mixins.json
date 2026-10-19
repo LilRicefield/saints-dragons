@@ -5,6 +5,7 @@
   "refmap": "saintsdragons-fabric-fabric-refmap.json",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "FeatherFlareStunRenderMixin",
     "AirDismountInputMixin",
     "CameraMixin",
     "CameraRollMixin",
@@ -26,6 +27,7 @@
   ],
   "mixins": [
     "ChunkGeneratorStructureStateMixin",
+    "FeatherFlareMobMixin",
     "NameTagItemMixin",
     "LivingEntityMixin",
     "PathfinderMobMixin",

@@ -1,4 +1,92 @@
 {
+  "sylvestria_step1": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_step1",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_step1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "sylvestria_step2": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_step2",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_step2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "sylvestria_run": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_run",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_run",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "sylvestria_flap": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_flap",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_flap",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sylvestria_feather_flare": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_feather_flare",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_feather_flare",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "sylvestria_clawing": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_clawing",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_clawing",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "sylvestria_clawing_air": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_clawing_air",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_clawing_air",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "sylvestria_feather_flare_air": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_feather_flare_air",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_feather_flare_air",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "brushing": {
     "subtitle": "subtitles.saintsdragons.brushing",
     "sounds": [

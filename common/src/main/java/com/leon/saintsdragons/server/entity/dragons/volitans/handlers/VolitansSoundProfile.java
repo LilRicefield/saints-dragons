@@ -25,6 +25,10 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
 
     @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
+        if ("step".equals(key) || "volitans_step".equals(key)) {
+            handler.playClientSound(dragon, dragon.position(), ModSounds.VOLITANS_STEP.get(), 1.0F, 1.0F);
+            return true;
+        }
         if (dragon.isBaby() && key.startsWith("volitans_") && !BABY_ALLOWED_KEYS.containsKey(key)) {
             return true;
         }
@@ -43,24 +47,6 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
         if (!dragon.isBaby()) {
             handler.playWorldSound(ModSounds.VOLITANS_INVESTIGATING.get(), 1.0F, 1.0F);
         }
-        return true;
-    }
-
-    @Override
-    public boolean handleSoundByName(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (dragon.isBaby()) {
-            return true;
-        }
-        if (key.startsWith("volitans_flap") || key.startsWith("flap")) {
-            playWingFlap(handler, dragon);
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean handleWingFlapSound(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        playWingFlap(handler, dragon);
         return true;
     }
 

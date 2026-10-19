@@ -37,6 +37,10 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
 
     @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
+        if ("step".equals(key) || "raevyx_step".equals(key)) {
+            handler.playClientSound(dragon, dragon.position(), ModSounds.RAEVYX_STEP.get(), 1.0F, 1.0F);
+            return true;
+        }
         if (dragon.isBaby() && !BABY_ALLOWED_KEYS.containsKey(key)) {
             return true;
         }
@@ -93,12 +97,6 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
             return null;
         }
         return DragonSoundSpec.moving(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);
-    }
-
-    @Override
-    public boolean handleWingFlapSound(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        playWingFlap(handler, dragon);
-        return true;
     }
 
     private void playWingFlap(DragonSoundHandler handler, DragonEntity dragon) {

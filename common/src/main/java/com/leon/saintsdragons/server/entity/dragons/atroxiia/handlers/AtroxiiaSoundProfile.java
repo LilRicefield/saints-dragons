@@ -25,6 +25,10 @@ public final class AtroxiiaSoundProfile implements DragonSoundProfile {
     @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon,
                                         String key, String locator) {
+        if ("step".equals(key) || "atroxiia_step".equals(key)) {
+            handler.playClientSound(dragon, dragon.position(), ModSounds.ATROXIIA_STEP.get(), 1.0F, 1.0F);
+            return true;
+        }
         return "atroxiia_flex".equals(key);
     }
 

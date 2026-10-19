@@ -25,6 +25,10 @@ public final class CindervaneSoundProfile implements DragonSoundProfile {
 
     @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
+        if ("step".equals(key) || "cindervane_step".equals(key)) {
+            handler.playClientSound(dragon, dragon.position(), ModSounds.CINDERVANE_STEP.get(), 1.0F, 1.0F);
+            return true;
+        }
         if (dragon.isBaby() && key.startsWith("cindervane_") && !BABY_ALLOWED_KEYS.containsKey(key)) {
             return true;
         }
@@ -33,18 +37,6 @@ public final class CindervaneSoundProfile implements DragonSoundProfile {
             return true;
         }
         return key.startsWith("cindervane_");
-    }
-
-    @Override
-    public boolean handleSoundByName(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (dragon.isBaby()) {
-            return true;
-        }
-        if (key.startsWith("cindervane_flap") || key.startsWith("flap")) {
-            playWingFlap(handler, dragon);
-            return true;
-        }
-        return false;
     }
 
     @Override
@@ -70,12 +62,6 @@ public final class CindervaneSoundProfile implements DragonSoundProfile {
             pitch += dragon.getRandom().nextFloat() * entry.pitchVariance();
         }
         return DragonSoundSpec.moving(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);
-    }
-
-    @Override
-    public boolean handleWingFlapSound(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        playWingFlap(handler, dragon);
-        return true;
     }
 
     private void playWingFlap(DragonSoundHandler handler, DragonEntity dragon) {

@@ -6,11 +6,6 @@ import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.interfaces.DancingEntity;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -18,6 +13,7 @@ import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public final class AnimationHelper {
@@ -82,32 +78,14 @@ public final class AnimationHelper {
 
     @SafeVarargs
     public static <T extends DragonEntity> void registerSoundKeyframes(T dragon, AnimationController<T>... controllers) {
-        for (AnimationController<T> controller : controllers) {
-            controller.setSoundKeyframeHandler(event -> dragon.playAnimationKeyframeSound(event.getKeyframeData().getSound()));
-        }
+        registerSoundKeyframes(dragon::playAnimationKeyframeSound, controllers);
     }
 
     @SafeVarargs
-    public static <T extends GeoAnimatable> void registerStepKeyframes(Entity entity, AnimationController<T>... controllers) {
-        ResourceLocation entityTypeId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        if (entityTypeId == null) {
-            return;
-        }
-
+    public static <T extends GeoAnimatable> void registerSoundKeyframes(
+            Consumer<String> soundHandler, AnimationController<T>... controllers) {
         for (AnimationController<T> controller : controllers) {
-            controller.setSoundKeyframeHandler(event -> {
-                String soundKey = event.getKeyframeData().getSound();
-                ResourceLocation soundId = "step".equals(soundKey)
-                        ? new ResourceLocation(entityTypeId.getNamespace(), entityTypeId.getPath() + "_step")
-                        : soundKey != null && soundKey.endsWith("_step")
-                                ? new ResourceLocation(entityTypeId.getNamespace(), soundKey)
-                                : null;
-                SoundEvent sound = soundId != null ? BuiltInRegistries.SOUND_EVENT.get(soundId) : null;
-                if (sound != null) {
-                    entity.level().playLocalSound(entity.getX(), entity.getY(), entity.getZ(), sound,
-                            SoundSource.NEUTRAL, 1.0f, 1.0f, false);
-                }
-            });
+            controller.setSoundKeyframeHandler(event -> soundHandler.accept(event.getKeyframeData().getSound()));
         }
     }
 

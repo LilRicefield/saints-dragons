@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers;
 
+import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -32,18 +33,14 @@ public final class StegonautSoundProfile implements DragonSoundProfile {
 
     @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
+        if ("step".equals(key) || "stegonaut_step".equals(key)) {
+            handler.playClientSound(dragon, dragon.position(), ModSounds.STEGONAUT_STEP.get(), 1.0F, 1.0F);
+            return true;
+        }
         if (dragon.isBaby() && key.startsWith("stegonaut_") && !BABY_ALLOWED_KEYS.containsKey(key)) {
             return true;
         }
         return key.startsWith("stegonaut_");
-    }
-
-    @Override
-    public boolean handleSoundByName(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (dragon.isBaby()) {
-            return true;
-        }
-        return false;
     }
 
     @Override

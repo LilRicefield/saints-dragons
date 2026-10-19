@@ -2,13 +2,36 @@ package com.leon.saintsdragons.client.renderer.sylvestria;
 
 import com.leon.saintsdragons.client.model.sylvestria.SylvestriaModel;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
+import com.leon.saintsdragons.client.renderer.RenderPassContext;
+import com.leon.saintsdragons.client.renderer.vfx.SylvestriaFeatherFlareRenderer;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.FeatherFlareVisuals;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.util.RenderUtils;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
+import java.util.Arrays;
+
 @Environment(EnvType.CLIENT)
 public final class SylvestriaRenderer extends DragonGeoEntityRenderer<Sylvestria> {
+    private static final String[] EYESPOTS = {
+            "leftOuterEyespot", "leftInnerEyespot", "rightOuterEyespot", "rightInnerEyespot"
+    };
+    private final GeoBone[] eyespotBones = new GeoBone[EYESPOTS.length];
+    private final Vec3[] eyespotPositions = new Vec3[EYESPOTS.length];
+    private final Matrix4f inverseRenderPose = new Matrix4f();
+    private BakedGeoModel eyespotModel;
+
     public SylvestriaRenderer(EntityRendererProvider.Context context) {
         super(context, new SylvestriaModel());
         shadowRadius = 1.5F;
@@ -22,5 +45,61 @@ public final class SylvestriaRenderer extends DragonGeoEntityRenderer<Sylvestria
     @Override
     protected float getAdultShadowRadius(Sylvestria entity) {
         return 1.5F * entity.getModelScale();
+    }
+
+    @Override
+    protected void enableTrackingForBones(BakedGeoModel model) {
+        super.enableTrackingForBones(model);
+        if (eyespotModel != model) {
+            eyespotModel = model;
+            for (int i = 0; i < EYESPOTS.length; i++) {
+                eyespotBones[i] = model == null ? null : model.getBone(EYESPOTS[i]).orElse(null);
+            }
+        }
+    }
+
+    @Override
+    public void render(Sylvestria entity, float yaw, float partialTick, PoseStack poses,
+                       MultiBufferSource buffers, int light) {
+        Arrays.fill(eyespotPositions, null);
+        inverseRenderPose.set(poses.last().pose()).invert();
+        super.render(entity, yaw, partialTick, poses, buffers, light);
+    }
+
+    @Override
+    public void renderRecursively(PoseStack poses, Sylvestria entity, GeoBone bone, RenderType type,
+                                  MultiBufferSource buffers, VertexConsumer vertices, boolean reRender,
+                                  float partialTick, int light, int overlay, float red, float green, float blue, float alpha) {
+        super.renderRecursively(poses, entity, bone, type, buffers, vertices, reRender,
+                partialTick, light, overlay, red, green, blue, alpha);
+        if (reRender || bone.isHidden() || !RenderPassContext.isExtractionAllowed(entity.getId())) return;
+        for (int i = 0; i < eyespotBones.length; i++) {
+            if (eyespotBones[i] == bone) {
+                poses.pushPose();
+                try {
+                    RenderUtils.translateMatrixToBone(poses, bone);
+                    RenderUtils.translateToPivotPoint(poses, bone);
+                    Vector3f pivot = new Matrix4f(inverseRenderPose).mul(poses.last().pose())
+                            .transformPosition(new Vector3f());
+                    eyespotPositions[i] = new Vec3(pivot);
+                } finally {
+                    poses.popPose();
+                }
+                break;
+            }
+        }
+    }
+
+    @Override
+    protected void afterDragonRender(Sylvestria entity, PoseStack poses, MultiBufferSource buffers, float partialTick) {
+        float age = entity.getFeatherFlareVisualAge(partialTick);
+        if (!entity.isAlive() || entity.isInvisible() || age < 0
+                || age >= FeatherFlareVisuals.STAR_FADE_IN_TICKS + FeatherFlareVisuals.STAR_FADE_OUT_TICKS) return;
+        for (int i = 0; i < eyespotBones.length; i++) {
+            Vec3 position = eyespotPositions[i];
+            if (position == null || !Double.isFinite(position.x) || !Double.isFinite(position.y)
+                    || !Double.isFinite(position.z)) continue;
+            SylvestriaFeatherFlareRenderer.renderEyespot(entity, position, i, poses, buffers, partialTick);
+        }
     }
 }

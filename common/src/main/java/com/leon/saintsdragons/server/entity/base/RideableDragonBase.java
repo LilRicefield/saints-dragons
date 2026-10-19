@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.server.entity.base;
 
+import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
+
 import com.leon.saintsdragons.common.registry.AbilityRegistry;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
@@ -1195,6 +1197,7 @@ public abstract class RideableDragonBase extends DragonEntity {
     }
 
     public boolean areRiderControlsLocked() {
+        if (FeatherFlareStun.isStunned(this)) return true;
         return level().isClientSide ? this.entityData.get(DATA_RIDER_LOCKED) : riderControlLockTicks > 0;
     }
 

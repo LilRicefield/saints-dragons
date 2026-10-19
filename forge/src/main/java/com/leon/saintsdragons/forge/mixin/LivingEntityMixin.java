@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.forge.mixin;
 
 import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
+import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
+import net.minecraft.world.entity.Mob;
 import com.leon.saintsdragons.common.item.tools.DragonMeleeHitContext;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,6 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+    @Inject(method = "aiStep", at = @At("HEAD"))
+    private void saintsdragons$restrictStunnedMobMovement(CallbackInfo callback) {
+        if ((Object) this instanceof Mob mob && FeatherFlareStun.isStunned(mob)) {
+            FeatherFlareStun.restrictMovement(mob);
+        }
+    }
+
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float saintsdragons$modifyDirectMeleeDamage(float damage, DamageSource source) {
         return DragonMeleeHitContext.modifyDamage((LivingEntity) (Object) this, source, damage);

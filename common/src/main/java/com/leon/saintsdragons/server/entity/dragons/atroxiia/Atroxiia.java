@@ -283,7 +283,6 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
                 animationHandler::fastActionPredicate);
         var vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2,
                 AnimationHelper::vocalIdle);
-        AnimationHelper.registerStepKeyframes(this, movementController);
         AnimationHelper.registerSoundKeyframes(this, movementController, vocalController, interactionController);
         AnimationHelper.registerGrumbles(vocalController, this);
         animationHandler.setupMovementController(movementController);

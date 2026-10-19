@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.server.entity.handler;
 
+import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
+
 import com.leon.saintsdragons.common.registry.AbilityRegistry;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
@@ -88,6 +90,10 @@ public class DragonCombatHandler {
     public String getStartBlockReason(DragonAbilityType<?, ?> abilityType) {
         if (abilityType == null) {
             return "missing-ability";
+        }
+        if (!isInternalStateAbility(abilityType)
+                && FeatherFlareStun.isStunned(dragon)) {
+            return "stunned";
         }
         if (processingAbility) {
             return "processing-ability";

@@ -7,6 +7,8 @@ import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
 import com.leon.saintsdragons.fabric.entity.part.FabricDragonPartIndex;
 import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -26,6 +28,7 @@ public final class FabricServerEvents {
     }
 
     public static void init() {
+        EntityTrackingEvents.START_TRACKING.register(FeatherFlareStun::syncToTrackingPlayer);
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof DragonPartProvider provider) {
                 provider.updateDragonParts();

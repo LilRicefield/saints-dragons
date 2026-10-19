@@ -288,6 +288,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> NULLJAW_EAT = registerSound("nulljaw_eat");
     public static final Supplier<SoundEvent> NULLJAW_BITE = registerSound("nulljaw_bite");
 
+    // Sylvie
+    public static final Supplier<SoundEvent> SYLVESTRIA_STEP1 = registerSound("sylvestria_step1");
+    public static final Supplier<SoundEvent> SYLVESTRIA_STEP2 = registerSound("sylvestria_step2");
+    public static final Supplier<SoundEvent> SYLVESTRIA_RUN = registerSound("sylvestria_run");
+    public static final Supplier<SoundEvent> SYLVESTRIA_FLAP = registerSound("sylvestria_flap");
+    public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE = registerSound("sylvestria_feather_flare");
+    public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE_AIR = registerSound("sylvestria_feather_flare_air");
+    public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING = registerSound("sylvestria_clawing");
+    public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING_AIR = registerSound("sylvestria_clawing_air");
+
     private static Supplier<SoundEvent> registerSound(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(SaintsDragonsCommon.rl(name)));
     }

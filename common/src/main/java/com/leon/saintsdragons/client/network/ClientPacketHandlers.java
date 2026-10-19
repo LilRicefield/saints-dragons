@@ -6,6 +6,8 @@ import com.leon.saintsdragons.client.camera.DragonlordFlightVisuals;
 import com.leon.saintsdragons.client.camera.DragonlordFlightBoostController;
 import com.leon.saintsdragons.client.renderer.vfx.BloodTempestAfterimageTrail;
 import com.leon.saintsdragons.client.renderer.vfx.BloodTempestSwordRing;
+import com.leon.saintsdragons.client.renderer.vfx.FeatherFlareStunRenderer;
+import com.leon.saintsdragons.common.network.MessageFeatherFlareStun;
 import com.leon.saintsdragons.sound.client.DragonSoundRuntime;
 import com.leon.saintsdragons.client.sound.SwarmBattleMusicController;
 import com.leon.saintsdragons.client.ui.DragonUIRegistry;
@@ -49,6 +51,10 @@ import java.util.List;
 @Environment(EnvType.CLIENT)
 public final class ClientPacketHandlers {
     private ClientPacketHandlers() {
+    }
+
+    public static void handleFeatherFlareStun(MessageFeatherFlareStun message) {
+        FeatherFlareStunRenderer.receive(message);
     }
 
     public static void handleDraconicCodexList(MessageDraconicCodexList message) {

@@ -350,17 +350,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             return;
         }
 
-        ResourceLocation soundId = null;
-        ResourceLocation entityTypeId = BuiltInRegistries.ENTITY_TYPE.getKey(getType());
-        if ("step".equals(soundKey) && entityTypeId != null) {
-            soundId = new ResourceLocation(entityTypeId.getNamespace(), entityTypeId.getPath() + "_step");
-        } else if (soundKey.endsWith("_step") && entityTypeId != null) {
-            soundId = new ResourceLocation(entityTypeId.getNamespace(), soundKey);
-        } else if (soundKey.indexOf(':') >= 0) {
-            soundId = ResourceLocation.tryParse(soundKey);
-        }
-
-        if (soundId != null) {
+        if (soundKey.indexOf(':') >= 0) {
+            ResourceLocation soundId = ResourceLocation.tryParse(soundKey);
             SoundEvent sound = soundId != null ? BuiltInRegistries.SOUND_EVENT.get(soundId) : null;
             if (sound != null) {
                 getSoundHandler().playClientSound(this, position(), sound, 1.0f, 1.0f);

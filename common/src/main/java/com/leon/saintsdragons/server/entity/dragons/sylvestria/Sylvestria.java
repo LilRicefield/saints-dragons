@@ -5,12 +5,16 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.item.CreativeDragonToolItem;
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.common.registry.ModAbilities;
+import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.SylvestriaBrain;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaAnimationHandler;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaSoundProfile;
+import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
@@ -51,12 +55,16 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.List;
 
 public class Sylvestria extends RideableFlyingDragon {
+    private static final byte FEATHER_FLARE_REVEAL_EVENT = 109;
+    private int featherFlareVisualStartTick = Integer.MIN_VALUE;
     private static final SylvestriaBrain DRAGON_BRAIN = new SylvestriaBrain();
     private static final EntityDataAccessor<Float> DATA_FLIGHT_PITCH =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_ACCUMULATED_ROLL =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_PITCH_KEY_MODE =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_GROUND_FEATHER_FLARE =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
@@ -76,11 +84,17 @@ public class Sylvestria extends RideableFlyingDragon {
     }
 
     @Override
+    public DragonSoundProfile getSoundProfile() {
+        return SylvestriaSoundProfile.INSTANCE;
+    }
+
+    @Override
     protected void defineRideableDragonData() {
         super.defineRideableDragonData();
         entityData.define(DATA_FLIGHT_PITCH, 0.0F);
         entityData.define(DATA_ACCUMULATED_ROLL, 0.0F);
         entityData.define(DATA_PITCH_KEY_MODE, false);
+        entityData.define(DATA_GROUND_FEATHER_FLARE, false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -113,7 +127,14 @@ public class Sylvestria extends RideableFlyingDragon {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        combatManager.loadFromNBT(tag);
         applyConfiguredAttributes();
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        combatManager.saveToNBT(tag);
     }
 
     @Override
@@ -128,7 +149,9 @@ public class Sylvestria extends RideableFlyingDragon {
 
     @Override
     protected void customServerAiStep() {
-        DragonBrain.tick(DRAGON_BRAIN, this);
+        if (!isGroundFeatherFlareLocked()) {
+            DragonBrain.tick(DRAGON_BRAIN, this);
+        }
         super.customServerAiStep();
     }
 
@@ -227,8 +250,63 @@ public class Sylvestria extends RideableFlyingDragon {
         return areRiderControlsLocked();
     }
 
+    public void broadcastFeatherFlareReveal() {
+        if (!level().isClientSide) level().broadcastEntityEvent(this, FEATHER_FLARE_REVEAL_EVENT);
+    }
+
+    @Override
+    public void handleEntityEvent(byte eventId) {
+        if (eventId == FEATHER_FLARE_REVEAL_EVENT) {
+            featherFlareVisualStartTick = tickCount;
+            return;
+        }
+        super.handleEntityEvent(eventId);
+    }
+
+    public int getFeatherFlareVisualStartTick() {
+        return featherFlareVisualStartTick;
+    }
+
+    public float getFeatherFlareVisualAge(float partialTick) {
+        return featherFlareVisualStartTick == Integer.MIN_VALUE ? -1.0F
+                : tickCount - featherFlareVisualStartTick + partialTick;
+    }
+
+    public boolean isGroundFeatherFlareLocked() {
+        return entityData.get(DATA_GROUND_FEATHER_FLARE) && !isAerial();
+    }
+
+    public void setGroundFeatherFlareLocked(boolean locked) {
+        entityData.set(DATA_GROUND_FEATHER_FLARE, locked);
+        if (locked) {
+            getAIMovement().stopAndClearAllMovement();
+            getNavigation().stop();
+            setAccelerating(false);
+            setRunning(false);
+            setGoingUp(false);
+            setGoingDown(false);
+            setLastRiderForward(0.0F);
+            setLastRiderStrafe(0.0F);
+            setXxa(0.0F);
+            setYya(0.0F);
+            setZza(0.0F);
+            setJumping(false);
+            setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+        }
+    }
+
+    @Override
+    public boolean areRiderControlsLocked() {
+        return isGroundFeatherFlareLocked() || super.areRiderControlsLocked();
+    }
+
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isGroundFeatherFlareLocked()) {
+            setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+            super.travel(Vec3.ZERO);
+            return;
+        }
         if (!(getControllingPassenger() instanceof Player player)) {
             super.travel(motion);
             return;
@@ -348,7 +426,32 @@ public class Sylvestria extends RideableFlyingDragon {
 
     @Override
     public @Nullable DragonAbilityType<?, ?> getPrimaryAttackAbility() {
-        return null;
+        return ModAbilities.SYLVESTRIA_CLAW;
+    }
+
+    @Override
+    public boolean hasSecondaryMelee() {
+        return false;
+    }
+
+    @Override
+    public RiderAbilityBinding getAttackRiderAbility() {
+        return new RiderAbilityBinding(ModAbilities.SYLVESTRIA_CLAW.getName(), RiderAbilityBinding.Activation.PRESS);
+    }
+
+    @Override
+    public RiderAbilityBinding getSecondaryRiderAbility() {
+        return new RiderAbilityBinding(ModAbilities.SYLVESTRIA_FEATHER_FLARE.getName(), RiderAbilityBinding.Activation.PRESS);
+    }
+
+    @Override
+    protected boolean supportsRiderAction(DragonRiderAction action) {
+        return action == DragonRiderAction.ABILITY_USE || super.supportsRiderAction(action);
+    }
+
+    @Override
+    protected boolean isRidingAbilityAllowed(DragonAbilityType<?, ?> abilityType) {
+        return abilityType == ModAbilities.SYLVESTRIA_CLAW || abilityType == ModAbilities.SYLVESTRIA_FEATHER_FLARE;
     }
 
     @Override

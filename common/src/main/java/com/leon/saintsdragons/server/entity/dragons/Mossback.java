@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -390,10 +391,18 @@ public class Mossback extends Animal implements TickingGeoEntity {
             return PlayState.CONTINUE;
         });
 
-        AnimationHelper.registerStepKeyframes(this, thrownController, landedController, movementController);
+        AnimationHelper.registerSoundKeyframes(this::playAnimationKeyframeSound,
+                thrownController, landedController, movementController);
         controllers.add(thrownController);
         controllers.add(landedController);
         controllers.add(movementController);
+    }
+
+    private void playAnimationKeyframeSound(String key) {
+        if (level().isClientSide && ("step".equals(key) || "mossback_step".equals(key))) {
+            level().playLocalSound(getX(), getY(), getZ(), ModSounds.MOSSBACK_STEP.get(),
+                    SoundSource.NEUTRAL, 1.0F, 1.0F, false);
+        }
     }
 
     @Override

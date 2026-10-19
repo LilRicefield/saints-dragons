@@ -1,4 +1,10 @@
 {
+  "subtitles.saintsdragons.sylvestria_step1": "Sylvestria steps",
+  "subtitles.saintsdragons.sylvestria_step2": "Sylvestria steps",
+  "subtitles.saintsdragons.sylvestria_run": "Sylvestria runs",
+  "subtitles.saintsdragons.sylvestria_flap": "Sylvestria beats its wings",
+  "subtitles.saintsdragons.sylvestria_feather_flare": "Sylvestria flares its feathers",
+  "subtitles.saintsdragons.sylvestria_feather_flare_air": "Sylvestria flares its feathers",
   "death.attack.saintsdragons.raevyx_lightning": "%1$s was struck down by Raevyx lightning",
   "death.attack.saintsdragons.raevyx_lightning.player": "%1$s was struck down by Raevyx lightning while fighting %2$s",
   "death.attack.saintsdragons.raevyx_lightning.item": "%1$s was electrocuted by %2$s using %3$s",
