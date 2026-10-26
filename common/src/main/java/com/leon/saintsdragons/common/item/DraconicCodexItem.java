@@ -20,8 +20,8 @@ import javax.annotation.Nullable;
 
 import java.util.UUID;
 
-public class DragonAllyBookItem extends Item {
-    public DragonAllyBookItem(Properties properties) {
+public class DraconicCodexItem extends Item {
+    public DraconicCodexItem(Properties properties) {
         super(properties);
     }
     

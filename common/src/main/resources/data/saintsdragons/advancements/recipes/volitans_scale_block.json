@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_volitans_scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:volitans_scale"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_volitans_scale"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:volitans_scale_block"
+    ]
+  }
+}

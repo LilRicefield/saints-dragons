@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "1"
+  ],
+  "key": {
+    "1": {
+      "item": "saintsdragons:ignivorus_scale_block"
+    }
+  },
+  "result": {
+    "item": "saintsdragons:ignivorus_scale",
+    "count": 9
+  }
+}

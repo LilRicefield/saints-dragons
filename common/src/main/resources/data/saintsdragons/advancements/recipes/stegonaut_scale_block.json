@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stegonaut_scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:stegonaut_scale"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_stegonaut_scale"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:stegonaut_scale_block"
+    ]
+  }
+}

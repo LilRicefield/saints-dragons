@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "111",
+    "111",
+    "111"
+  ],
+  "key": {
+    "1": {
+      "item": "saintsdragons:atroxiia_scale"
+    }
+  },
+  "result": {
+    "item": "saintsdragons:atroxiia_scale_block",
+    "count": 1
+  }
+}

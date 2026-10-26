@@ -27,15 +27,24 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> RAEVYX_SCALE_BLOCK =
+            REGISTER.register("raevyx_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> IGNIVORUS_EGG =
             REGISTER.register("ignivorus_egg",
                     () -> new IgnivorusEggBlock(BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.COLOR_RED)
                             .strength(0.5F)
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> IGNIVORUS_SCALE_BLOCK =
+            REGISTER.register("ignivorus_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> CINDERVANE_EGG =
             REGISTER.register("cindervane_egg",
@@ -45,6 +54,11 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> CINDERVANE_SCALE_BLOCK =
+            REGISTER.register("cindervane_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> VARASUCHUS_EGG =
             REGISTER.register("varasuchus_egg",
@@ -54,6 +68,11 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> VARASUCHUS_SCALE_BLOCK =
+            REGISTER.register("varasuchus_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> STEGONAUT_EGG =
             REGISTER.register("stegonaut_egg",
@@ -63,6 +82,11 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> STEGONAUT_SCALE_BLOCK =
+            REGISTER.register("stegonaut_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> VOLITANS_EGG =
             REGISTER.register("volitans_egg",
@@ -72,6 +96,11 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> VOLITANS_SCALE_BLOCK =
+            REGISTER.register("volitans_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> ATROXIIA_EGG =
             REGISTER.register("atroxiia_egg",
@@ -81,6 +110,11 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .randomTicks()));
+    public static final Supplier<Block> ATROXIIA_SCALE_BLOCK =
+            REGISTER.register("atroxiia_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> DRACONIAN_PELLUCIDA =
             REGISTER.register("draconian_pellucida",
@@ -99,6 +133,7 @@ public class ModBlocks {
                             .sound(SoundType.SLIME_BLOCK)
                             .lightLevel(state -> 8)
                             .noOcclusion()));
+
     public static final Supplier<Block> DRACONIC_CRUCIBLE =
             REGISTER.register("draconic_crucible",
                     () -> new DraconicCrucibleBlock(BlockBehaviour.Properties.of()
@@ -108,38 +143,45 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .lightLevel(state -> state.getValue(DraconicCrucibleBlock.LIT) ? 13 : 0)
                             .noOcclusion()));
+
     public static final Supplier<Block> DRAGONHEART_ALLOY_BLOCK =
             REGISTER.register("dragonheart_alloy_block",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK)
                             .mapColor(MapColor.COLOR_RED)
                             .strength(12.0F, 1200.0F)
                             .requiresCorrectToolForDrops()));
+
     public static final Supplier<Block> DRAGONHEART_BLOCK =
             REGISTER.register("dragonheart_block",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK)
                             .mapColor(MapColor.COLOR_RED)
                             .strength(12.0F, 1200.0F)
                             .requiresCorrectToolForDrops()));
+
     public static final Supplier<Block> DEEPSLATE_WORLDROOT_ORE =
             REGISTER.register("deepslate_worldroot_ore",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)
                             .mapColor(MapColor.COLOR_LIGHT_BLUE)
                             .requiresCorrectToolForDrops()));
+
     public static final Supplier<Block> DRAGONHEART_ORE =
             REGISTER.register("dragonheart_ore",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.END_STONE)
                             .mapColor(MapColor.COLOR_YELLOW)
                             .requiresCorrectToolForDrops()));
+
     public static final Supplier<Block> WORLDROOT_BLOCK =
             REGISTER.register("worldroot_block",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
                             .mapColor(MapColor.COLOR_BROWN)
                             .requiresCorrectToolForDrops()));
+
     public static final Supplier<Block> RAW_WORLDROOT_BLOCK =
             REGISTER.register("raw_worldroot_block",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.RAW_IRON_BLOCK)
                             .mapColor(MapColor.COLOR_BROWN)
                             .requiresCorrectToolForDrops()));
+
     public static final Supplier<Block> IGNIVORUS_INCUBATOR_BLOCK =
             REGISTER.register("ignivorus_incubator_block",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.RAW_IRON_BLOCK)

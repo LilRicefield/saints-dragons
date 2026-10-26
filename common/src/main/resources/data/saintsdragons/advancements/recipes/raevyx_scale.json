@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raevyx_scale_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raevyx_scale_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raevyx_scale_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:raevyx_scale"
+    ]
+  }
+}

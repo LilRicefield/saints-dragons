@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_atroxiia_scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:atroxiia_scale"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_atroxiia_scale"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:atroxiia_scale_block"
+    ]
+  }
+}

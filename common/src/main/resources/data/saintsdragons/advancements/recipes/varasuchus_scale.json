@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_varasuchus_scale_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:varasuchus_scale_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_varasuchus_scale_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:varasuchus_scale"
+    ]
+  }
+}

@@ -260,40 +260,69 @@ public class ModItems {
             REGISTER.register("raevyx_egg",
                     () -> new BlockItem(ModBlocks.RAEVYX_EGG.get(),
                             new Item.Properties()));
+    public static final Supplier<Item> RAEVYX_SCALE_BLOCK =
+            REGISTER.register("raevyx_scale_block",
+                    () -> new BlockItem(ModBlocks.RAEVYX_SCALE_BLOCK.get(),
+                            new Item.Properties()));
 
     public static final Supplier<Item> IGNIVORUS_EGG =
             REGISTER.register("ignivorus_egg",
                     () -> new BlockItem(ModBlocks.IGNIVORUS_EGG.get(),
+                            new Item.Properties()));
+    public static final Supplier<Item> IGNIVORUS_SCALE_BLOCK =
+            REGISTER.register("ignivorus_scale_block",
+                    () -> new BlockItem(ModBlocks.IGNIVORUS_SCALE_BLOCK.get(),
                             new Item.Properties()));
 
     public static final Supplier<Item> CINDERVANE_EGG =
             REGISTER.register("cindervane_egg",
                     () -> new BlockItem(ModBlocks.CINDERVANE_EGG.get(),
                             new Item.Properties()));
+    public static final Supplier<Item> CIDNERVANE_SCALE_BLOCK =
+            REGISTER.register("cindervane_scale_block",
+                    () -> new BlockItem(ModBlocks.CINDERVANE_SCALE_BLOCK.get(),
+                            new Item.Properties()));
 
     public static final Supplier<Item> VARASUCHUS_EGG =
             REGISTER.register("varasuchus_egg",
                     () -> new BlockItem(ModBlocks.VARASUCHUS_EGG.get(),
+                            new Item.Properties()));
+    public static final Supplier<Item> VARASUCHUS_SCALE_BLOCK =
+            REGISTER.register("varasuchus_scale_block",
+                    () -> new BlockItem(ModBlocks.VARASUCHUS_SCALE_BLOCK.get(),
                             new Item.Properties()));
 
     public static final Supplier<Item> STEGONAUT_EGG =
             REGISTER.register("stegonaut_egg",
                     () -> new BlockItem(ModBlocks.STEGONAUT_EGG.get(),
                             new Item.Properties()));
+    public static final Supplier<Item> STEGONAUT_SCALE_BLOCK =
+            REGISTER.register("stegonaut_scale_block",
+                    () -> new BlockItem(ModBlocks.STEGONAUT_SCALE_BLOCK.get(),
+                            new Item.Properties()));
 
     public static final Supplier<Item> VOLITANS_EGG =
             REGISTER.register("volitans_egg",
                     () -> new BlockItem(ModBlocks.VOLITANS_EGG.get(),
+                            new Item.Properties()));
+    public static final Supplier<Item> VOLITANS_SCALE_BLOCK =
+            REGISTER.register("volitans_scale_block",
+                    () -> new BlockItem(ModBlocks.VOLITANS_SCALE_BLOCK.get(),
                             new Item.Properties()));
 
     public static final Supplier<Item> ATROXIIA_EGG =
             REGISTER.register("atroxiia_egg",
                     () -> new BlockItem(ModBlocks.ATROXIIA_EGG.get(),
                             new Item.Properties()));
+    public static final Supplier<Item> ATROXIIA_SCALE_BLOCK =
+            REGISTER.register("atroxiia_scale_block",
+                    () -> new BlockItem(ModBlocks.ATROXIIA_SCALE_BLOCK.get(),
+                            new Item.Properties()));
+
 
     public static final Supplier<Item> DRACONIC_CODEX =
             REGISTER.register("draconic_codex",
-                    () -> new DragonAllyBookItem(
+                    () -> new DraconicCodexItem(
                             new Item.Properties()
                                     .stacksTo(1)
                                     .durability(0)

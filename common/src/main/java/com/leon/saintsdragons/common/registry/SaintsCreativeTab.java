@@ -107,9 +107,15 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.DRACONIAN_PELLUCIDA.get());
                                 output.accept(ModItems.DRACONIAN_NUCLEUS.get());
                                 output.accept(ModItems.DRACONIC_CRUCIBLE.get());
+                                output.accept(ModItems.RAEVYX_SCALE_BLOCK.get());
+                                output.accept(ModItems.CIDNERVANE_SCALE_BLOCK.get());
+                                output.accept(ModItems.STEGONAUT_SCALE_BLOCK.get());
+                                output.accept(ModItems.VARASUCHUS_SCALE_BLOCK.get());
+                                output.accept(ModItems.IGNIVORUS_SCALE_BLOCK.get());
+                                output.accept(ModItems.VOLITANS_SCALE_BLOCK.get());
+                                output.accept(ModItems.ATROXIIA_SCALE_BLOCK.get());
                                 output.accept(ModItems.RAEVYX_SPAWN_EGG.get());
                                 output.accept(ModItems.CINDERVANE_SPAWN_EGG.get());
-                                output.accept(ModItems.SYLVESTRIA_SPAWN_EGG.get());
                                 output.accept(ModItems.STEGONAUT_SPAWN_EGG.get());
                                 output.accept(ModItems.VARASUCHUS_SPAWN_EGG.get());
                                 output.accept(ModItems.IGNIVORUS_SPAWN_EGG.get());
@@ -121,6 +127,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.WINGED_SPAWN_EGG.get());
                                 output.accept(ModItems.WHETTLED_SPAWN_EGG.get());
                                 output.accept(ModItems.DRACONIAN_SWARM_SPAWN_EGG.get());
+                                output.accept(ModItems.SYLVESTRIA_SPAWN_EGG.get());
                                 output.accept(ModItems.MOOP_SPAWN_EGG.get());
                                 output.accept(ModItems.IVY_THE_MERCHANT_SPAWN_EGG.get());
                                 })
