@@ -7,13 +7,17 @@
 				"texture_width": 966,
 				"texture_height": 884,
 				"visible_bounds_width": 47,
-				"visible_bounds_height": 26,
-				"visible_bounds_offset": [0, 1, 0]
+				"visible_bounds_height": 30,
+				"visible_bounds_offset": [0, 3, 0]
 			},
 			"bones": [
 				{
 					"name": "root",
-					"pivot": [19, 35, 26]
+					"pivot": [19, 35, 26],
+					"locators": {
+						"_null_leftfoot_IK": [16.2083, 2.7917, 34.75],
+						"_null_rightfoot_IK": [-16.20833, 2.79167, 34.75]
+					}
 				},
 				{
 					"name": "body",
@@ -38,7 +42,10 @@
 				{
 					"name": "upperbody",
 					"parent": "spinBone",
-					"pivot": [0, 54, 11.5]
+					"pivot": [0, 54, 11.5],
+					"cubes": [
+						{"origin": [-15, 32, -27], "size": [30, 34, 39], "uv": [732, 0]}
+					]
 				},
 				{
 					"name": "spine5",
@@ -223,7 +230,7 @@
 				{
 					"name": "beamBone",
 					"parent": "headController",
-					"pivot": [0, 44.26875, -98.75]
+					"pivot": [0, 47.26875, -98.75]
 				},
 				{
 					"name": "leftwing",
@@ -497,27 +504,17 @@
 					]
 				},
 				{
-					"name": "bodyBone",
-					"parent": "upperbody",
-					"pivot": [0, 49, -7.5],
-					"cubes": [
-						{"origin": [-15, 32, -27], "size": [30, 34, 39], "uv": [732, 0]}
-					]
-				},
-				{
 					"name": "hip",
 					"parent": "spinBone",
-					"pivot": [4.33333, 52.16667, 12.16667]
+					"pivot": [4.33333, 52.16667, 12.16667],
+					"cubes": [
+						{"origin": [-12, 39.75, 10], "size": [24, 25.5, 33], "uv": [732, 179]}
+					]
 				},
 				{
 					"name": "leftleg",
 					"parent": "hip",
-					"pivot": [13, 53, 30]
-				},
-				{
-					"name": "leftlegpart",
-					"parent": "leftleg",
-					"pivot": [16.5, 44.83121, 30.36585],
+					"pivot": [13, 53, 30],
 					"cubes": [
 						{"origin": [12, 26.58121, 17.86585], "size": [9, 35.5, 22], "pivot": [16.5, 44.83121, 30.36585], "rotation": [-12.5, 0, 0], "uv": [444, 737]}
 					]
@@ -525,12 +522,7 @@
 				{
 					"name": "leftankle",
 					"parent": "leftleg",
-					"pivot": [17, 31, 24.5]
-				},
-				{
-					"name": "leftanklepart",
-					"parent": "leftankle",
-					"pivot": [19, 26, 31],
+					"pivot": [17, 31, 24.5],
 					"cubes": [
 						{"origin": [13, 11.25, 26], "size": [7, 30.75, 11], "pivot": [19, 26, 31], "rotation": [65, 0, 0], "uv": [790, 843]}
 					]
@@ -540,20 +532,13 @@
 					"parent": "leftankle",
 					"pivot": [16.5, 25.75, 43.75],
 					"cubes": [
+						{"origin": [12.5, 0.75, 34.5], "size": [8, 24.5, 10.5], "pivot": [19, 17, 41.5], "rotation": [-22.5, 0, 0], "uv": [848, 674]},
 						{"origin": [10, 4.23955, 35.01152], "size": [2, 9.5, 2], "pivot": [11, 8.48955, 36.51152], "rotation": [-20.17393, 10.17781, 25.68482], "uv": [102, 792]},
 						{"origin": [11, 1.23955, 33.01152], "size": [0, 12.5, 4], "pivot": [11, 8.48955, 36.51152], "rotation": [-20.17393, 10.17781, 25.68482], "uv": [574, 680]}
 					]
 				},
 				{
-					"name": "leftfemurpart",
-					"parent": "leftfemur",
-					"pivot": [19, 17, 41.5],
-					"cubes": [
-						{"origin": [12.5, 0.75, 34.5], "size": [8, 24.5, 10.5], "pivot": [19, 17, 41.5], "rotation": [-22.5, 0, 0], "uv": [848, 674]}
-					]
-				},
-				{
-					"name": "leftfeet",
+					"name": "leftfoot",
 					"parent": "leftfemur",
 					"pivot": [16.2083, 2.7917, 34.75],
 					"cubes": [
@@ -563,7 +548,7 @@
 				},
 				{
 					"name": "leftoutertoe1",
-					"parent": "leftfeet",
+					"parent": "leftfoot",
 					"pivot": [20.6022, 2.5, 21.21669],
 					"cubes": [
 						{"origin": [21.25, 0, 16.25], "size": [2.5, 3, 7.25], "pivot": [22.5, 1.75, 15.75], "rotation": [0, -20, 0], "uv": [862, 862]},
@@ -572,7 +557,7 @@
 				},
 				{
 					"name": "leftmiddletoe",
-					"parent": "leftfeet",
+					"parent": "leftfoot",
 					"pivot": [16.25, 2.75, 20.875],
 					"cubes": [
 						{"origin": [15, 0, 14.75], "size": [2.5, 3.5, 8.75], "uv": [38, 849]},
@@ -581,7 +566,7 @@
 				},
 				{
 					"name": "leftoutertoe2",
-					"parent": "leftfeet",
+					"parent": "leftfoot",
 					"pivot": [12.97028, 3, 21.04208],
 					"cubes": [
 						{"origin": [9, 0, 13.75], "size": [3, 4, 9.75], "pivot": [10.5, 1.75, 15.75], "rotation": [0, 20, 0], "uv": [98, 860]},
@@ -590,7 +575,7 @@
 				},
 				{
 					"name": "leftouter3",
-					"parent": "leftfeet",
+					"parent": "leftfoot",
 					"pivot": [11.88388, 2, 29.63388],
 					"cubes": [
 						{"origin": [7.75, 0, 24], "size": [2.5, 3, 10.5], "pivot": [9, 1.75, 26.75], "rotation": [0, 45, 0], "uv": [210, 860]},
@@ -600,12 +585,7 @@
 				{
 					"name": "rightleg",
 					"parent": "hip",
-					"pivot": [-13, 53, 30]
-				},
-				{
-					"name": "rightlegpart",
-					"parent": "rightleg",
-					"pivot": [-16.5, 44.83121, 30.36585],
+					"pivot": [-13, 53, 30],
 					"cubes": [
 						{"origin": [-21, 26.58121, 17.86585], "size": [9, 35.5, 22], "pivot": [-16.5, 44.83121, 30.36585], "rotation": [-12.5, 0, 0], "uv": [444, 737]}
 					]
@@ -613,12 +593,7 @@
 				{
 					"name": "rightankle",
 					"parent": "rightleg",
-					"pivot": [-17, 31, 24.5]
-				},
-				{
-					"name": "rightanklepart",
-					"parent": "rightankle",
-					"pivot": [-19, 26, 31],
+					"pivot": [-17, 31, 24.5],
 					"cubes": [
 						{"origin": [-20, 11.25, 26], "size": [7, 30.75, 11], "pivot": [-19, 26, 31], "rotation": [65, 0, 0], "uv": [790, 843]}
 					]
@@ -628,20 +603,13 @@
 					"parent": "rightankle",
 					"pivot": [-16.5, 25.75, 43.75],
 					"cubes": [
+						{"origin": [-20.5, 0.75, 34.5], "size": [8, 24.5, 10.5], "pivot": [-19, 17, 41.5], "rotation": [-22.5, 0, 0], "uv": [848, 674]},
 						{"origin": [-12, 4.23955, 35.01152], "size": [2, 9.5, 2], "pivot": [-11, 8.48955, 36.51152], "rotation": [-20.17393, -10.17781, -25.68482], "uv": [102, 803]},
 						{"origin": [-11, 1.23955, 33.01152], "size": [0, 12.5, 4], "pivot": [-11, 8.48955, 36.51152], "rotation": [-20.17393, -10.17781, -25.68482], "uv": [574, 696]}
 					]
 				},
 				{
-					"name": "rightfemurpart",
-					"parent": "rightfemur",
-					"pivot": [-19, 17, 41.5],
-					"cubes": [
-						{"origin": [-20.5, 0.75, 34.5], "size": [8, 24.5, 10.5], "pivot": [-19, 17, 41.5], "rotation": [-22.5, 0, 0], "uv": [848, 674]}
-					]
-				},
-				{
-					"name": "rightfeet",
+					"name": "rightfoot",
 					"parent": "rightfemur",
 					"pivot": [-16.20833, 2.79167, 34.75],
 					"cubes": [
@@ -651,7 +619,7 @@
 				},
 				{
 					"name": "rightoutertoe1",
-					"parent": "rightfeet",
+					"parent": "rightfoot",
 					"pivot": [-20.6022, 2.5, 21.21669],
 					"cubes": [
 						{"origin": [-23.75, 0, 16.25], "size": [2.5, 3, 7.25], "pivot": [-22.5, 1.75, 15.75], "rotation": [0, 20, 0], "uv": [396, 863]},
@@ -660,7 +628,7 @@
 				},
 				{
 					"name": "rightmiddletoe",
-					"parent": "rightfeet",
+					"parent": "rightfoot",
 					"pivot": [-16.25, 2.75, 20.875],
 					"cubes": [
 						{"origin": [-17.5, 0, 14.75], "size": [2.5, 3.5, 8.75], "uv": [312, 859]},
@@ -669,7 +637,7 @@
 				},
 				{
 					"name": "rightoutertoe2",
-					"parent": "rightfeet",
+					"parent": "rightfoot",
 					"pivot": [-12.97028, 3, 21.04208],
 					"cubes": [
 						{"origin": [-12, 0, 13.75], "size": [3, 4, 9.75], "pivot": [-10.5, 1.75, 15.75], "rotation": [0, -20, 0], "uv": [466, 860]},
@@ -678,19 +646,11 @@
 				},
 				{
 					"name": "rightouter3",
-					"parent": "rightfeet",
+					"parent": "rightfoot",
 					"pivot": [-11.88388, 2, 29.63388],
 					"cubes": [
 						{"origin": [-10.25, 0, 24], "size": [2.5, 3, 10.5], "pivot": [-9, 1.75, 26.75], "rotation": [0, -45, 0], "uv": [490, 860]},
 						{"origin": [-9, 0, 19], "size": [0, 5, 15.5], "pivot": [-9, 1.75, 26.75], "rotation": [0, -45, 0], "uv": [68, 860]}
-					]
-				},
-				{
-					"name": "hipBone",
-					"parent": "hip",
-					"pivot": [0, 50, 23],
-					"cubes": [
-						{"origin": [-12, 39.75, 10], "size": [24, 25.5, 33], "uv": [732, 179]}
 					]
 				},
 				{

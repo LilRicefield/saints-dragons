@@ -78,11 +78,11 @@ public final class AnimationHelper {
 
     @SafeVarargs
     public static <T extends DragonEntity> void registerSoundKeyframes(T dragon, AnimationController<T>... controllers) {
-        registerSoundKeyframes(dragon::playAnimationKeyframeSound, controllers);
+        registerSoundKeyframeHandler(dragon::playAnimationKeyframeSound, controllers);
     }
 
     @SafeVarargs
-    public static <T extends GeoAnimatable> void registerSoundKeyframes(
+    public static <T extends GeoAnimatable> void registerSoundKeyframeHandler(
             Consumer<String> soundHandler, AnimationController<T>... controllers) {
         for (AnimationController<T> controller : controllers) {
             controller.setSoundKeyframeHandler(event -> soundHandler.accept(event.getKeyframeData().getSound()));

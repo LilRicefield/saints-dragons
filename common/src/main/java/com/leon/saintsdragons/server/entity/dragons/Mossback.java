@@ -391,7 +391,7 @@ public class Mossback extends Animal implements TickingGeoEntity {
             return PlayState.CONTINUE;
         });
 
-        AnimationHelper.registerSoundKeyframes(this::playAnimationKeyframeSound,
+        AnimationHelper.registerSoundKeyframeHandler(this::playAnimationKeyframeSound,
                 thrownController, landedController, movementController);
         controllers.add(thrownController);
         controllers.add(landedController);
