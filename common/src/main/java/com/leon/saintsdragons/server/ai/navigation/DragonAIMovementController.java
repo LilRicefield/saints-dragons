@@ -30,6 +30,8 @@ public class DragonAIMovementController {
         return brainMovement;
     }
     private static final int GROUND_PATH_FAILURE_RETRY_TICKS = 20;
+    private static final int GROUND_PATH_CAPACITY_RETRY_TICKS = 4;
+    private static final int GROUND_PATH_CAPACITY_RETRY_JITTER = 6;
     private static final int REPEATED_GROUND_PATH_FAILURE_THRESHOLD = 3;
     private static final int FAILED_ROUTE_DETOUR_ALLOWANCE = 40;
     private static final int LANDING_PLAN_FAILURE_RETRY_TICKS = 100;
@@ -869,10 +871,12 @@ public class DragonAIMovementController {
                 return true;
             }
             if (groundPathFailureRetryTicks > 0) {
-                if (groundPathState != GroundPathState.WAITING) invalidateMovementCommand();
+                if (groundPathState != GroundPathState.WAITING) {
+                    invalidateMovementCommand();
+                    groundPathDebugReason = "waiting-for-retry";
+                }
                 currentWaypoint = waypoint;
                 groundPathState = GroundPathState.WAITING;
-                groundPathDebugReason = "waiting-for-retry";
                 brainMovement.commanded(movementCommandGeneration, dragon.level().getGameTime(), "ground-request", false);
                 return true;
             }
@@ -1023,20 +1027,46 @@ public class DragonAIMovementController {
                 goalAccuracy,
                 false,
                 detourAllowance,
-                path -> {
-                    if (requestGeneration != groundPathRequestGeneration
-                            || currentWaypoint == null
-                            || !currentWaypoint.mode().usesGroundPath()
-                            || !canUseGroundNavigation()) {
-                        return;
-                    }
-                    groundPathRequest = null;
-                    if (beginFollowingGroundPath(path) && groundPathState == GroundPathState.FOLLOWING
-                            && detourAllowance > 0) {
-                        groundPathDebugReason += "-detour-" + detourAllowance;
-                    }
-                }
+                AsyncDragonPathfinder.withRejection(
+                        path -> {
+                            if (!isGroundPathRequestCurrent(requestGeneration)) {
+                                return;
+                            }
+                            groundPathRequest = null;
+                            if (beginFollowingGroundPath(path) && groundPathState == GroundPathState.FOLLOWING
+                                    && detourAllowance > 0) {
+                                groundPathDebugReason += "-detour-" + detourAllowance;
+                            }
+                        },
+                        () -> {
+                            if (!isGroundPathRequestCurrent(requestGeneration)) {
+                                return;
+                            }
+                            groundPathRequest = null;
+                            deferGroundPathForCapacity();
+                        }
+                )
         );
+    }
+
+    private boolean isGroundPathRequestCurrent(long requestGeneration) {
+        return requestGeneration == groundPathRequestGeneration
+                && currentWaypoint != null
+                && currentWaypoint.mode().usesGroundPath()
+                && canUseGroundNavigation();
+    }
+
+    private void deferGroundPathForCapacity() {
+        int retryTicks = GROUND_PATH_CAPACITY_RETRY_TICKS + dragon.getRandom().nextInt(GROUND_PATH_CAPACITY_RETRY_JITTER + 1);
+        if (dragon.getNavigation().getPath() != null && !dragon.getNavigation().isDone()) {
+            groundPathState = GroundPathState.FOLLOWING;
+            groundRepathTicks = retryTicks;
+            groundPathDebugReason = "following-capacity-retry";
+            return;
+        }
+        groundPathState = GroundPathState.WAITING;
+        groundPathFailureRetryTicks = retryTicks;
+        groundPathDebugReason = "waiting-for-path-capacity";
     }
 
     private boolean beginFollowingGroundPath(@Nullable Path path) {

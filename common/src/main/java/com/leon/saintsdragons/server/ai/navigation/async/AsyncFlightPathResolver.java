@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
@@ -79,13 +81,22 @@ class AsyncFlightPathResolver {
         this.awaitingResult = true;
         long requestGeneration = this.component.beginPathRequest();
         if (this.pathNodes.isEmpty()) this.component.setState(AsyncFlightController.PathState.CALCULATING);
-        Future<?> request = this.requester.request(this.dragon, requestTarget, path -> {
-            if (!this.component.isPathRequestCurrent(requestGeneration)) return;
-            this.activePathRequest = null;
-            this.awaitingResult = false;
-            this.requestedTarget = null;
-            this.acceptResult(path, requestOrigin, requestTarget);
-        });
+        Future<?> request = this.requester.request(this.dragon, requestTarget, AsyncDragonPathfinder.withRejection(
+                path -> {
+                    if (!this.component.isPathRequestCurrent(requestGeneration)) return;
+                    this.activePathRequest = null;
+                    this.awaitingResult = false;
+                    this.requestedTarget = null;
+                    this.acceptResult(path, requestOrigin, requestTarget);
+                },
+                () -> {
+                    if (!this.component.isPathRequestCurrent(requestGeneration)) return;
+                    this.activePathRequest = null;
+                    this.awaitingResult = false;
+                    this.requestedTarget = null;
+                    if (this.pendingTarget == null) this.pendingTarget = requestTarget;
+                }
+        ));
         // Capacity rejection may deliver its callback synchronously before request() returns.
         this.activePathRequest = this.awaitingResult && this.component.isPathRequestCurrent(requestGeneration) ? request : null;
     }
@@ -307,11 +318,13 @@ class AsyncFlightPathResolver {
     private static boolean clearLiveSegment(Mob dragon, Vec3 start, Vec3 end) {
         Vec3 movement = end.subtract(start);
         int count = Math.max(1, (int) Math.ceil(movement.length() / 4.0D));
+        Predicate<FluidState> blockingFluids = FlightFluidPolicy.blockingFluids(dragon);
         Vec3 cursor = start;
         for (int segment = 1; segment <= count; segment++) {
             Vec3 next = segment == count ? end : start.add(movement.scale((double) segment / count));
             if (!VoxelAabbSweeper.isClear(dragon.level(), dragon,
-                    dragon.getBoundingBox().move(cursor.subtract(dragon.position())), next.subtract(cursor))) return false;
+                    dragon.getBoundingBox().move(cursor.subtract(dragon.position())), next.subtract(cursor),
+                    blockingFluids)) return false;
             cursor = next;
         }
         return true;

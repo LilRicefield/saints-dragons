@@ -331,9 +331,21 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                 candidate.stance(),
                 0,
                 true,
-                path -> completeTask(dragon, request,
-                        () -> acceptPath(context, requestedSite, requestedMovementGeneration, path))
+                AsyncDragonPathfinder.withRejection(
+                        path -> completeTask(dragon, request,
+                                () -> acceptPath(context, requestedSite, requestedMovementGeneration, path)),
+                        () -> completeTask(dragon, request, this::retryAfterPathCapacity))
         ));
+    }
+
+    private void retryAfterPathCapacity() {
+        if (phase != Phase.PLANNING) {
+            return;
+        }
+        candidateIndex = Math.max(0, candidateIndex - 1);
+        stableGroundTicks = 0;
+        phase = Phase.SETTLING;
+        decision = "waiting:path-capacity";
     }
 
     private void acceptPath(DragonBrainContext<T> context, DrinkSite candidate,

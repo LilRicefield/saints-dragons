@@ -13,6 +13,7 @@ import java.util.concurrent.Future;
 
 public class AsyncSwimController {
     private static final int PATH_RECALC_COOLDOWN_TICKS = 20;
+    private static final int PATH_CAPACITY_RETRY_TICKS = 8;
     private static final int STUCK_CHECK_INTERVAL_TICKS = 10;
     private static final int STUCK_THRESHOLD_TICKS = 30;
     private static final double STUCK_MOVEMENT_THRESHOLD_SQR = 0.18D * 0.18D;
@@ -235,26 +236,35 @@ public class AsyncSwimController {
         this.recalcCooldown = PATH_RECALC_COOLDOWN_TICKS;
         this.requestedPathTarget = requestedTarget;
         long requestGeneration = ++this.pathRequestGeneration;
-        this.activePathRequest = AsyncDragonPathfinder.calculateSwimPathAsync(this.host, requestedTarget, path -> {
-            if (requestGeneration != this.pathRequestGeneration) {
-                return;
-            }
-            this.activePathRequest = null;
-            this.requestedPathTarget = null;
-            this.calculating = false;
-            if (path != null && !path.isEmpty()) {
-                this.pathNodes.clear();
-                this.currentPathIndex = 0;
-                this.pathNodes.addAll(path);
-                this.pathTarget = requestedTarget;
-                resetStuckDetector();
-            } else {
-                if (!this.pathNodes.isEmpty()) {
-                    return;
-                }
-                recordPathFailure(requestedTarget);
-            }
-        });
+        this.activePathRequest = AsyncDragonPathfinder.calculateSwimPathAsync(this.host, requestedTarget,
+                AsyncDragonPathfinder.withRejection(path -> {
+                    if (requestGeneration != this.pathRequestGeneration) {
+                        return;
+                    }
+                    this.activePathRequest = null;
+                    this.requestedPathTarget = null;
+                    this.calculating = false;
+                    if (path != null && !path.isEmpty()) {
+                        this.pathNodes.clear();
+                        this.currentPathIndex = 0;
+                        this.pathNodes.addAll(path);
+                        this.pathTarget = requestedTarget;
+                        resetStuckDetector();
+                    } else {
+                        if (!this.pathNodes.isEmpty()) {
+                            return;
+                        }
+                        recordPathFailure(requestedTarget);
+                    }
+                }, () -> {
+                    if (requestGeneration != this.pathRequestGeneration) {
+                        return;
+                    }
+                    this.activePathRequest = null;
+                    this.requestedPathTarget = null;
+                    this.calculating = false;
+                    this.recalcCooldown = Math.min(this.recalcCooldown, PATH_CAPACITY_RETRY_TICKS);
+                }));
     }
 
     private void cancelActivePathRequest() {

@@ -191,6 +191,27 @@ final class ImmutableBlockSnapshot implements BlockGetter {
         }
     }
 
+    @Nullable PalettedContainer<BlockState> section(int sectionX, int sectionY, int sectionZ) {
+        return this.sections.get(SectionPos.asLong(sectionX, sectionY, sectionZ));
+    }
+
+    boolean containsSection(int sectionX, int sectionY, int sectionZ) {
+        int x = SectionPos.sectionToBlockCoord(sectionX);
+        int y = SectionPos.sectionToBlockCoord(sectionY);
+        int z = SectionPos.sectionToBlockCoord(sectionZ);
+        return x >= this.minX && x + 15 <= this.maxX
+                && y >= this.minY && y + 15 <= this.maxY
+                && z >= this.minZ && z + 15 <= this.maxZ;
+    }
+
+    boolean mayCollide(BlockState state) {
+        return state.getBlock().hasDynamicShape()
+                || !STATIC_COLLISION_BOXES.computeIfAbsent(
+                        state,
+                        ignored -> resolveLocalCollisionBoxes(this, state, BlockPos.ZERO)
+                ).isEmpty();
+    }
+
     boolean contains(BlockPos pos) {
         return pos.getX() >= this.minX && pos.getX() <= this.maxX
                 && pos.getY() >= this.minY && pos.getY() <= this.maxY

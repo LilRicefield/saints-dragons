@@ -26,6 +26,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -38,6 +39,7 @@ public final class AsyncDragonPathfinder {
     private static final int MAX_ASYNC_GROUND_ROUTE = 128;
     private static final int MAX_ASYNC_FLIGHT_ROUTE = 128;
     private static final int MAX_GROUND_DETOUR_ALLOWANCE = 48;
+    private static final int MAX_GROUND_DROP_DOWN = 16;
     private static final int WORKER_COUNT = 2;
     private static final int MAX_QUEUED_PATHS = 32;
     private static final AtomicInteger WORKER_NUMBER = new AtomicInteger();
@@ -81,6 +83,24 @@ public final class AsyncDragonPathfinder {
         }
         EXECUTOR.purge();
         DragonPathPerformance.stop(server);
+    }
+
+    public interface RejectableCallback<T> extends Consumer<T> {
+        void rejected();
+    }
+
+    public static <T> Consumer<T> withRejection(Consumer<T> result, Runnable rejected) {
+        return new RejectableCallback<>() {
+            @Override
+            public void accept(T value) {
+                result.accept(value);
+            }
+
+            @Override
+            public void rejected() {
+                rejected.run();
+            }
+        };
     }
 
     public static Future<?> calculateFlyingPathAsync(Mob dragon, Vec3 target, Consumer<Path> callback) {
@@ -135,8 +155,8 @@ public final class AsyncDragonPathfinder {
         String dragonId = dragon.getStringUUID();
         PathRequest request = tryNewWorkerRequest(server);
         if (request == null) {
-            LOGGER.warn("Rejected ground path calculation for {} because path capacity is full", dragonId);
-            return completeOnServer(server, dragon, callback, null);
+            LOGGER.debug("Rejected ground path calculation for {} because path capacity is full", dragonId);
+            return rejectOnServer(server, dragon, "ground path calculation", callback);
         }
         if (request.isCancelled()) {
             return request;
@@ -166,7 +186,7 @@ public final class AsyncDragonPathfinder {
             );
             double maxStepHeight = Math.max(0.0D, dragon.maxUpStep());
             int maxStepUp = Mth.floor(Math.max(1.0D, maxStepHeight));
-            int maxDropDown = Math.max(1, dragon.getMaxFallDistance());
+            int maxDropDown = Mth.clamp(dragon.getMaxFallDistance(), 1, MAX_GROUND_DROP_DOWN);
             int boundedDetourAllowance = Mth.clamp(
                     detourAllowance,
                     0,
@@ -279,8 +299,8 @@ public final class AsyncDragonPathfinder {
         String dragonId = dragon.getStringUUID();
         PathRequest request = tryNewWorkerRequest(server);
         if (request == null) {
-            LOGGER.warn("Rejected air path calculation for {} because path capacity is full", dragonId);
-            return completeOnServer(server, dragon, callback, null);
+            LOGGER.debug("Rejected air path calculation for {} because path capacity is full", dragonId);
+            return rejectOnServer(server, dragon, "air path calculation", callback);
         }
         if (request.isCancelled()) {
             return request;
@@ -319,6 +339,8 @@ public final class AsyncDragonPathfinder {
                     -origin.y,
                     -origin.z
             );
+            Predicate<FluidState> blockingFluids = FlightFluidPolicy.blockingFluids(dragon);
+            Predicate<FluidState> nodeBlockingFluids = FlightFluidPolicy.nodeBlockingFluids(dragon);
             DragonPathSearchDebug.SearchSession debugSession =
                     DragonPathSearchDebug.beginGridSearch(dragon.getUUID());
 
@@ -330,6 +352,8 @@ public final class AsyncDragonPathfinder {
                     cancelled -> new AsyncFlightPathSearch(
                             snapshot,
                             ignoredBlocks,
+                            blockingFluids,
+                            nodeBlockingFluids,
                             origin,
                             planningTarget,
                             target,
@@ -362,8 +386,8 @@ public final class AsyncDragonPathfinder {
         String dragonId = dragon.getStringUUID();
         PathRequest request = tryNewWorkerRequest(server);
         if (request == null) {
-            LOGGER.warn("Rejected swim path calculation for {} because path capacity is full", dragonId);
-            return completeOnServer(server, dragon, callback, null);
+            LOGGER.debug("Rejected swim path calculation for {} because path capacity is full", dragonId);
+            return rejectOnServer(server, dragon, "swim path calculation", callback);
         }
         if (request.isCancelled()) {
             return request;
@@ -463,21 +487,65 @@ public final class AsyncDragonPathfinder {
             request.attach(worker);
         } catch (RejectedExecutionException exception) {
             request.markRejected();
-            LOGGER.warn("Rejected {} because the bounded path queue is full", operation);
+            LOGGER.debug("Rejected {} because the bounded path queue is full", operation);
             try {
-                server.tell(new TickTask(requestTick, () -> applyResult(
+                server.tell(new TickTask(requestTick, () -> applyRejection(
                         request,
                         server,
                         dragon,
                         operation,
-                        callback,
-                        null
+                        callback
                 )));
             } catch (RejectedExecutionException schedulingException) {
                 request.complete();
             }
         }
         return request;
+    }
+
+    private static <T> Future<?> rejectOnServer(MinecraftServer server,
+                                                 Mob dragon,
+                                                 String operation,
+                                                 Consumer<T> callback) {
+        PathRequest request = newRequest(server);
+        if (request.isCancelled()) {
+            return request;
+        }
+        try {
+            server.tell(new TickTask(server.getTickCount(), () -> applyRejection(
+                    request,
+                    server,
+                    dragon,
+                    operation,
+                    callback
+            )));
+        } catch (RejectedExecutionException exception) {
+            request.complete();
+        }
+        return request;
+    }
+
+    private static <T> void applyRejection(PathRequest request,
+                                           MinecraftServer server,
+                                           Mob dragon,
+                                           String operation,
+                                           Consumer<T> callback) {
+        try {
+            if (!request.isCancelled()
+                    && !server.isStopped()
+                    && !dragon.isRemoved()
+                    && dragon.isAlive()) {
+                if (callback instanceof RejectableCallback<T> rejectable) {
+                    rejectable.rejected();
+                } else {
+                    callback.accept(null);
+                }
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Rejection callback for {} failed", operation, exception);
+        } finally {
+            request.complete();
+        }
     }
 
     private static <T> Future<?> completeOnServer(MinecraftServer server,

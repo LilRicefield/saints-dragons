@@ -1,20 +1,25 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
 import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -22,11 +27,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class AsyncFlightPathSearch {
-    private static final int MAX_VISITED_NODES = 5000;
+    private static final int MAX_VISITED_NODES = 12000;
+    private static final int COARSE_VISIT_BUDGET = MAX_VISITED_NODES * 2 / 3;
+    private static final int MAX_NODE_SPACING = 3;
+    private static final double NODE_SPACING_BODY_FRACTION = 0.4D;
     private static final double MAX_SHORTCUT_DISTANCE = 24.0D;
     private static final double SWEEP_SEGMENT_LENGTH = 4.0D;
     private static final double HEURISTIC_WEIGHT = 1.25D;
     private static final int GOAL_SWEEP_INTERVAL = 16;
+    private static final long NO_PARENT = Long.MIN_VALUE;
+    private static final byte NODE_CLEAR = 1;
+    private static final byte NODE_BLOCKED = 2;
     private static final int[][] NEIGHBOR_OFFSETS = createNeighborOffsets();
 
     private final CollisionView collisionView;
@@ -35,15 +46,22 @@ final class AsyncFlightPathSearch {
     private final Vec3 requestedTarget;
     private final AABB relativeBounds;
     private final BlockPos startNode;
+    private final long startKey;
     private final BlockPos targetNode;
     private final BlockPos requestedTargetNode;
     private final BlockPos minNode;
     private final BlockPos maxNode;
     private final boolean completeRoute;
+    private final int coarseSpacing;
     private final BooleanSupplier cancelled;
+    private final Long2ByteOpenHashMap nodeClearance = new Long2ByteOpenHashMap();
+    private final Map<EdgeKey, Boolean> clearEdges = new HashMap<>();
+    private byte destinationClearance;
 
     AsyncFlightPathSearch(ImmutableBlockSnapshot blocks,
                           Predicate<BlockState> ignoredBlocks,
+                          Predicate<FluidState> blockingFluids,
+                          Predicate<FluidState> nodeBlockingFluids,
                           Vec3 origin,
                           Vec3 target,
                           Vec3 requestedTarget,
@@ -52,7 +70,7 @@ final class AsyncFlightPathSearch {
                           BlockPos maxNode,
                           BooleanSupplier cancelled) {
         this(
-                (startBox, movement) -> VoxelAabbSweeper.isClear(blocks, startBox, movement, ignoredBlocks),
+                new SnapshotCollisionView(blocks, ignoredBlocks, blockingFluids, nodeBlockingFluids),
                 origin,
                 target,
                 requestedTarget,
@@ -83,212 +101,99 @@ final class AsyncFlightPathSearch {
     }
 
     AsyncFlightPathSearch(CollisionView collisionView,
-                                  Vec3 origin,
-                                  Vec3 target,
-                                  Vec3 requestedTarget,
-                                  AABB relativeBounds,
-                                  BlockPos minNode,
-                                  BlockPos maxNode,
-                                  BooleanSupplier cancelled) {
+                          Vec3 origin,
+                          Vec3 target,
+                          Vec3 requestedTarget,
+                          AABB relativeBounds,
+                          BlockPos minNode,
+                          BlockPos maxNode,
+                          BooleanSupplier cancelled) {
         this.collisionView = collisionView;
         this.origin = origin;
         this.target = target;
         this.requestedTarget = requestedTarget;
         this.relativeBounds = relativeBounds;
         this.startNode = BlockPos.containing(origin);
+        this.startKey = this.startNode.asLong();
         this.targetNode = BlockPos.containing(target);
         this.requestedTargetNode = BlockPos.containing(requestedTarget);
         this.minNode = minNode;
         this.maxNode = maxNode;
         this.completeRoute = target.distanceToSqr(requestedTarget) < 1.0E-8D;
+        this.coarseSpacing = nodeSpacing(relativeBounds);
         this.cancelled = cancelled;
+    }
+
+    static int nodeSpacing(AABB bounds) {
+        double body = Math.min(bounds.getXsize(), Math.min(bounds.getYsize(), bounds.getZsize()));
+        return Mth.clamp(Mth.floor(body * NODE_SPACING_BODY_FRACTION), 1, MAX_NODE_SPACING);
     }
 
     @Nullable
     Path findPath(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
         long startedNanos = System.nanoTime();
-        long startKey = this.startNode.asLong();
-        PriorityQueue<OpenNode> open = new PriorityQueue<>(
-                Comparator.comparingDouble(OpenNode::fScore)
-                        .thenComparingDouble(OpenNode::hScore)
-        );
-        Map<Long, Long> cameFrom = new HashMap<>();
-        Map<Long, Double> gScore = new HashMap<>();
-        Set<Long> closed = debugSession == null ? new HashSet<>() : new LinkedHashSet<>();
-        Map<Long, Boolean> clearNodes = new HashMap<>();
-        Map<EdgeKey, Boolean> clearEdges = new HashMap<>();
-
-        double startHeuristic = heuristic(this.startNode);
-        gScore.put(startKey, 0.0D);
-        open.add(new OpenNode(startKey, 0.0D, startHeuristic, HEURISTIC_WEIGHT * startHeuristic));
-        long bestKey = startKey;
-        double bestHeuristic = startHeuristic;
-        boolean reached = false;
-        int visited = 0;
-
-        long targetKey = this.targetNode.asLong();
-        if (targetKey != startKey && withinBounds(this.targetNode.getX(), this.targetNode.getY(), this.targetNode.getZ())
-                && isSegmentClear(this.origin, nodePosition(targetKey))
-                && canFinishAtTarget(targetKey)) {
-            cameFrom.put(targetKey, startKey);
-            gScore.put(targetKey, this.origin.distanceTo(nodePosition(targetKey)));
-            bestKey = targetKey;
-            reached = true;
-            closed.add(startKey);
-            closed.add(targetKey);
-            open.clear();
+        boolean debug = debugSession != null;
+        Search search = new Search(this.coarseSpacing,
+                this.coarseSpacing > 1 ? COARSE_VISIT_BUDGET : MAX_VISITED_NODES, debug);
+        if (!search.run(true)) {
+            return null;
         }
-
-        while (!reached && !open.isEmpty() && visited < MAX_VISITED_NODES) {
-            if (this.cancelled.getAsBoolean()) {
+        if (!search.reached && this.coarseSpacing > 1 && search.visited < MAX_VISITED_NODES) {
+            Search fine = new Search(1, MAX_VISITED_NODES - search.visited, debug);
+            if (!fine.run(false)) {
                 return null;
             }
-
-            OpenNode current = open.poll();
-            double knownScore = gScore.getOrDefault(current.key(), Double.POSITIVE_INFINITY);
-            if (Double.compare(current.gScore(), knownScore) != 0 || closed.contains(current.key())) {
-                continue;
-            }
-
-            // Only confirmed connections may enter the closed set or a returned partial route.
-            Long parentKey = cameFrom.get(current.key());
-            if (parentKey != null && !isEdgeClear(parentKey, current.key(), clearEdges)) {
-                Parent repair = repairParent(current.key(), closed, gScore, clearEdges);
-                if (this.cancelled.getAsBoolean()) return null;
-                if (repair == null) {
-                    cameFrom.remove(current.key());
-                    gScore.remove(current.key());
-                    continue;
-                }
-                cameFrom.put(current.key(), repair.key());
-                gScore.put(current.key(), repair.gScore());
-                if (repair.gScore() > knownScore) {
-                    open.add(new OpenNode(current.key(), repair.gScore(), current.hScore(),
-                            repair.gScore() + HEURISTIC_WEIGHT * current.hScore()));
-                    continue;
-                }
-                knownScore = repair.gScore();
-            }
-            if (this.cancelled.getAsBoolean()) return null;
-            closed.add(current.key());
-            visited++;
-
-            BlockPos currentPos = BlockPos.of(current.key());
-            double currentHeuristic = heuristic(currentPos);
-            if (currentHeuristic < bestHeuristic) {
-                bestHeuristic = currentHeuristic;
-                bestKey = current.key();
-            }
-            if (currentPos.equals(this.targetNode) && canFinishAtTarget(current.key())) {
-                bestKey = current.key();
-                reached = true;
-                break;
-            }
-
-            if (visited % GOAL_SWEEP_INTERVAL == 0 && !closed.contains(targetKey)
-                    && withinBounds(this.targetNode.getX(), this.targetNode.getY(), this.targetNode.getZ())
-                    && isSegmentClear(nodePosition(current.key()), nodePosition(targetKey))
-                    && canFinishAtTarget(targetKey)) {
-                cameFrom.put(targetKey, current.key());
-                gScore.put(targetKey, knownScore + currentHeuristic);
-                closed.add(targetKey);
-                bestKey = targetKey;
-                reached = true;
-                break;
-            }
-
-            for (int[] offset : NEIGHBOR_OFFSETS) {
-                if (this.cancelled.getAsBoolean()) {
-                    return null;
-                }
-                int nextX = currentPos.getX() + offset[0];
-                int nextY = currentPos.getY() + offset[1];
-                int nextZ = currentPos.getZ() + offset[2];
-                if (!withinBounds(nextX, nextY, nextZ)) {
-                    continue;
-                }
-
-                BlockPos nextPos = new BlockPos(nextX, nextY, nextZ);
-                long nextKey = nextPos.asLong();
-                if (closed.contains(nextKey)
-                        || !clearNodes.computeIfAbsent(nextKey, ignored -> isNodeClear(nextPos))) {
-                    continue;
-                }
-
-                double stepCost = nodePosition(current.key()).distanceTo(nodePosition(nextKey));
-                double tentativeScore = knownScore + stepCost;
-                long nextParent = current.key();
-                Long ancestor = cameFrom.get(current.key());
-                if (ancestor != null) {
-                    double shortcutLength = nodePosition(ancestor).distanceTo(nodePosition(nextKey));
-                    double shortcutScore = gScore.get(ancestor) + shortcutLength;
-                    if (shortcutLength <= MAX_SHORTCUT_DISTANCE && shortcutScore <= tentativeScore
-                            && !Boolean.FALSE.equals(clearEdges.get(new EdgeKey(ancestor, nextKey)))) {
-                        // Defer the expensive sweep until this candidate is selected for expansion.
-                        tentativeScore = shortcutScore;
-                        nextParent = ancestor;
-                    }
-                }
-                if (tentativeScore >= gScore.getOrDefault(nextKey, Double.POSITIVE_INFINITY)) {
-                    continue;
-                }
-
-                cameFrom.put(nextKey, nextParent);
-                gScore.put(nextKey, tentativeScore);
-                double nextHeuristic = heuristic(nextPos);
-                open.add(new OpenNode(
-                        nextKey,
-                        tentativeScore,
-                        nextHeuristic,
-                        tentativeScore + HEURISTIC_WEIGHT * nextHeuristic
-                ));
+            if (fine.reached || fine.bestHeuristic < search.bestHeuristic) {
+                search = fine;
             }
         }
-
-        if (this.cancelled.getAsBoolean()) return null;
-        boolean reachedRequestedTarget = reached && this.completeRoute;
-        Path path = buildPath(cameFrom, bestKey, reachedRequestedTarget);
-        if (debugSession != null && !this.cancelled.getAsBoolean()) {
-            List<Vec3> closedPositions = closed.stream().map(AsyncFlightPathSearch::nodeCenter).toList();
-            List<Vec3> openPositions = gScore.keySet().stream()
-                    .filter(key -> !closed.contains(key))
-                    .map(AsyncFlightPathSearch::nodeCenter)
-                    .toList();
-            DragonPathSearchDebug.publishGridSearch(
-                    debugSession,
-                    DragonPathSearchDebug.SearchType.AIR,
-                    this.origin,
-                    this.requestedTarget,
-                    closedPositions,
-                    openPositions,
-                    List.of(),
-                    reachedRequestedTarget,
-                    startedNanos
-            );
+        if (this.isCancelled()) {
+            return null;
+        }
+        boolean reachedRequestedTarget = search.reached && this.completeRoute;
+        Path path = search.buildPath(reachedRequestedTarget);
+        if (debug && !this.isCancelled()) {
+            search.publish(debugSession, reachedRequestedTarget, startedNanos);
         }
         return path;
     }
 
+    private boolean isCancelled() {
+        return this.cancelled.getAsBoolean();
+    }
+
     private boolean canFinishAtTarget(long currentKey) {
-        return isSegmentClear(nodePosition(currentKey), this.target);
+        if (this.destinationClearance == 0) {
+            this.destinationClearance = this.collisionView.isDestinationClear(this.relativeBounds.move(this.target))
+                    ? NODE_CLEAR : NODE_BLOCKED;
+        }
+        return this.destinationClearance == NODE_CLEAR
+                && this.collisionView.isDestinationClear(this.relativeBounds.move(this.nodePosition(currentKey)))
+                && this.isSegmentClear(this.nodePosition(currentKey), this.target);
     }
 
-    private boolean isNodeClear(BlockPos pos) {
-        Vec3 center = Vec3.atCenterOf(pos);
-        return this.collisionView.isClear(this.relativeBounds.move(center), Vec3.ZERO);
+    private boolean isNodeClear(long key) {
+        byte cached = this.nodeClearance.get(key);
+        if (cached == 0) {
+            cached = this.collisionView.isClear(this.relativeBounds.move(nodeCenter(key)), Vec3.ZERO)
+                    ? NODE_CLEAR : NODE_BLOCKED;
+            this.nodeClearance.put(key, cached);
+        }
+        return cached == NODE_CLEAR;
     }
 
-    private boolean isEdgeClear(long fromKey, long toKey, Map<EdgeKey, Boolean> clearEdges) {
-        return clearEdges.computeIfAbsent(new EdgeKey(fromKey, toKey),
-                ignored -> isSegmentClear(nodePosition(fromKey), nodePosition(toKey)));
+    private boolean isEdgeClear(long fromKey, long toKey) {
+        return this.clearEdges.computeIfAbsent(new EdgeKey(fromKey, toKey),
+                ignored -> this.isSegmentClear(this.nodePosition(fromKey), this.nodePosition(toKey)));
     }
 
     private boolean isSegmentClear(Vec3 from, Vec3 to) {
         Vec3 movement = to.subtract(from);
+        if (this.collisionView.isQuickClear(this.relativeBounds.move(from), movement)) return true;
         int segments = Math.max(1, (int) Math.ceil(movement.length() / SWEEP_SEGMENT_LENGTH));
         Vec3 cursor = from;
         for (int segment = 1; segment <= segments; segment++) {
-            if (this.cancelled.getAsBoolean()) return false;
+            if (this.isCancelled()) return false;
             Vec3 end = segment == segments ? to : from.add(movement.scale((double) segment / segments));
             if (!this.collisionView.isClear(this.relativeBounds.move(cursor), end.subtract(cursor))) return false;
             cursor = end;
@@ -296,25 +201,8 @@ final class AsyncFlightPathSearch {
         return true;
     }
 
-    @Nullable
-    private Parent repairParent(long key, Set<Long> closed, Map<Long, Double> gScore,
-                                Map<EdgeKey, Boolean> clearEdges) {
-        BlockPos position = BlockPos.of(key);
-        Parent best = null;
-        for (int[] offset : NEIGHBOR_OFFSETS) {
-            if (this.cancelled.getAsBoolean()) return null;
-            long neighbor = position.offset(offset[0], offset[1], offset[2]).asLong();
-            if (!closed.contains(neighbor)) continue;
-            double score = gScore.get(neighbor) + nodePosition(neighbor).distanceTo(nodePosition(key));
-            if ((best == null || score < best.gScore()) && isEdgeClear(neighbor, key, clearEdges)) {
-                best = new Parent(neighbor, score);
-            }
-        }
-        return best;
-    }
-
     private Vec3 nodePosition(long key) {
-        return key == this.startNode.asLong() ? this.origin : nodeCenter(key);
+        return key == this.startKey ? this.origin : nodeCenter(key);
     }
 
     private boolean withinBounds(int x, int y, int z) {
@@ -323,31 +211,12 @@ final class AsyncFlightPathSearch {
                 && z >= this.minNode.getZ() && z <= this.maxNode.getZ();
     }
 
-    private double heuristic(BlockPos pos) {
-        return nodePosition(pos.asLong()).distanceTo(nodePosition(this.targetNode.asLong()));
-    }
-
-    private Path buildPath(Map<Long, Long> cameFrom, long endKey, boolean reached) {
-        List<Node> nodes = new ArrayList<>();
-        long current = endKey;
-        while (true) {
-            BlockPos pos = BlockPos.of(current);
-            nodes.add(new Node(pos.getX(), pos.getY(), pos.getZ()));
-            Long previous = cameFrom.get(current);
-            if (previous == null) {
-                break;
-            }
-            current = previous;
-        }
-        Collections.reverse(nodes);
-        if (nodes.size() > 1) {
-            nodes.remove(0);
-        }
-        return new Path(nodes, this.requestedTargetNode, reached);
+    private double heuristic(long key) {
+        return this.nodePosition(key).distanceTo(this.target);
     }
 
     private static Vec3 nodeCenter(long key) {
-        return Vec3.atCenterOf(BlockPos.of(key));
+        return new Vec3(BlockPos.getX(key) + 0.5D, BlockPos.getY(key) + 0.5D, BlockPos.getZ(key) + 0.5D);
     }
 
     private static int[][] createNeighborOffsets() {
@@ -364,6 +233,242 @@ final class AsyncFlightPathSearch {
         return offsets.toArray(int[][]::new);
     }
 
+    private final class Search {
+        private final int spacing;
+        private final int budget;
+        private final double goalRadius;
+        private final Long2LongOpenHashMap cameFrom = new Long2LongOpenHashMap();
+        private final Long2DoubleOpenHashMap gScore = new Long2DoubleOpenHashMap();
+        private final LongOpenHashSet closed = new LongOpenHashSet();
+        private final @Nullable LongArrayList closedOrder;
+        private long bestKey;
+        private double bestHeuristic;
+        private boolean reached;
+        private int visited;
+
+        private Search(int spacing, int budget, boolean debug) {
+            this.spacing = spacing;
+            this.budget = budget;
+            this.goalRadius = spacing;
+            this.closedOrder = debug ? new LongArrayList() : null;
+            this.cameFrom.defaultReturnValue(NO_PARENT);
+            this.gScore.defaultReturnValue(Double.POSITIVE_INFINITY);
+        }
+
+        private boolean run(boolean tryDirectRoute) {
+            PriorityQueue<OpenNode> open = new PriorityQueue<>(
+                    Comparator.comparingDouble(OpenNode::fScore)
+                            .thenComparingDouble(OpenNode::hScore)
+            );
+            double startHeuristic = heuristic(startKey);
+            this.gScore.put(startKey, 0.0D);
+            open.add(new OpenNode(startKey, 0.0D, startHeuristic, HEURISTIC_WEIGHT * startHeuristic));
+            this.bestKey = startKey;
+            this.bestHeuristic = startHeuristic;
+
+            long targetKey = targetNode.asLong();
+            boolean targetInBounds = withinBounds(targetNode.getX(), targetNode.getY(), targetNode.getZ());
+            if (tryDirectRoute && targetKey != startKey && targetInBounds
+                    && isSegmentClear(origin, nodePosition(targetKey))
+                    && canFinishAtTarget(targetKey)) {
+                this.cameFrom.put(targetKey, startKey);
+                this.gScore.put(targetKey, origin.distanceTo(nodePosition(targetKey)));
+                this.bestKey = targetKey;
+                this.reached = true;
+                this.close(startKey);
+                this.close(targetKey);
+                return !isCancelled();
+            }
+
+            while (!this.reached && !open.isEmpty() && this.visited < this.budget) {
+                if (isCancelled()) {
+                    return false;
+                }
+
+                OpenNode current = open.poll();
+                long key = current.key();
+                double knownScore = this.gScore.get(key);
+                if (Double.compare(current.gScore(), knownScore) != 0 || this.closed.contains(key)) {
+                    continue;
+                }
+
+                long parentKey = this.cameFrom.get(key);
+                if (parentKey != NO_PARENT && !isEdgeClear(parentKey, key)) {
+                    Parent repair = this.repairParent(key);
+                    if (isCancelled()) return false;
+                    if (repair == null) {
+                        this.cameFrom.remove(key);
+                        this.gScore.remove(key);
+                        continue;
+                    }
+                    this.cameFrom.put(key, repair.key());
+                    this.gScore.put(key, repair.gScore());
+                    if (repair.gScore() > knownScore) {
+                        open.add(new OpenNode(key, repair.gScore(), current.hScore(),
+                                repair.gScore() + HEURISTIC_WEIGHT * current.hScore()));
+                        continue;
+                    }
+                    knownScore = repair.gScore();
+                }
+                if (isCancelled()) return false;
+                this.close(key);
+                this.visited++;
+
+                double currentHeuristic = current.hScore();
+                if (currentHeuristic < this.bestHeuristic) {
+                    this.bestHeuristic = currentHeuristic;
+                    this.bestKey = key;
+                }
+                if (currentHeuristic <= this.goalRadius && canFinishAtTarget(key)) {
+                    this.bestKey = key;
+                    this.reached = true;
+                    break;
+                }
+
+                if (this.visited % GOAL_SWEEP_INTERVAL == 0 && !this.closed.contains(targetKey) && targetInBounds
+                        && isSegmentClear(nodePosition(key), nodePosition(targetKey))
+                        && canFinishAtTarget(targetKey)) {
+                    this.cameFrom.put(targetKey, key);
+                    this.gScore.put(targetKey, knownScore + nodePosition(key).distanceTo(nodePosition(targetKey)));
+                    this.close(targetKey);
+                    this.bestKey = targetKey;
+                    this.reached = true;
+                    break;
+                }
+
+                this.expand(key, knownScore, open);
+            }
+            return !isCancelled();
+        }
+
+        private void expand(long key, double knownScore, PriorityQueue<OpenNode> open) {
+            int x = BlockPos.getX(key);
+            int y = BlockPos.getY(key);
+            int z = BlockPos.getZ(key);
+            Vec3 position = nodePosition(key);
+            long ancestor = this.cameFrom.get(key);
+            for (int[] offset : NEIGHBOR_OFFSETS) {
+                if (isCancelled()) {
+                    return;
+                }
+                int nextX = x + offset[0] * this.spacing;
+                int nextY = y + offset[1] * this.spacing;
+                int nextZ = z + offset[2] * this.spacing;
+                if (!withinBounds(nextX, nextY, nextZ)) {
+                    continue;
+                }
+
+                long nextKey = BlockPos.asLong(nextX, nextY, nextZ);
+                if (this.closed.contains(nextKey) || !isNodeClear(nextKey)) {
+                    continue;
+                }
+
+                Vec3 nextPosition = nodePosition(nextKey);
+                double tentativeScore = knownScore + position.distanceTo(nextPosition);
+                long nextParent = key;
+                if (ancestor != NO_PARENT) {
+                    double shortcutLength = nodePosition(ancestor).distanceTo(nextPosition);
+                    double shortcutScore = this.gScore.get(ancestor) + shortcutLength;
+                    if (shortcutLength <= MAX_SHORTCUT_DISTANCE && shortcutScore <= tentativeScore
+                            && !Boolean.FALSE.equals(clearEdges.get(new EdgeKey(ancestor, nextKey)))) {
+                        tentativeScore = shortcutScore;
+                        nextParent = ancestor;
+                    }
+                }
+                if (tentativeScore >= this.gScore.get(nextKey)) {
+                    continue;
+                }
+
+                this.cameFrom.put(nextKey, nextParent);
+                this.gScore.put(nextKey, tentativeScore);
+                double nextHeuristic = heuristic(nextKey);
+                open.add(new OpenNode(
+                        nextKey,
+                        tentativeScore,
+                        nextHeuristic,
+                        tentativeScore + HEURISTIC_WEIGHT * nextHeuristic
+                ));
+            }
+        }
+
+        @Nullable
+        private Parent repairParent(long key) {
+            int x = BlockPos.getX(key);
+            int y = BlockPos.getY(key);
+            int z = BlockPos.getZ(key);
+            Vec3 position = nodePosition(key);
+            Parent best = null;
+            for (int[] offset : NEIGHBOR_OFFSETS) {
+                if (isCancelled()) return null;
+                long neighbor = BlockPos.asLong(
+                        x + offset[0] * this.spacing,
+                        y + offset[1] * this.spacing,
+                        z + offset[2] * this.spacing
+                );
+                if (!this.closed.contains(neighbor)) continue;
+                double score = this.gScore.get(neighbor) + nodePosition(neighbor).distanceTo(position);
+                if ((best == null || score < best.gScore()) && isEdgeClear(neighbor, key)) {
+                    best = new Parent(neighbor, score);
+                }
+            }
+            return best;
+        }
+
+        private void close(long key) {
+            if (this.closed.add(key) && this.closedOrder != null) {
+                this.closedOrder.add(key);
+            }
+        }
+
+        private Path buildPath(boolean reachedRequestedTarget) {
+            List<Node> nodes = new ArrayList<>();
+            long current = this.bestKey;
+            while (true) {
+                nodes.add(new Node(BlockPos.getX(current), BlockPos.getY(current), BlockPos.getZ(current)));
+                long previous = this.cameFrom.get(current);
+                if (previous == NO_PARENT) {
+                    break;
+                }
+                current = previous;
+            }
+            Collections.reverse(nodes);
+            if (nodes.size() > 1) {
+                nodes.remove(0);
+            }
+            return new Path(nodes, requestedTargetNode, reachedRequestedTarget);
+        }
+
+        private void publish(DragonPathSearchDebug.SearchSession debugSession,
+                             boolean reachedRequestedTarget,
+                             long startedNanos) {
+            List<Vec3> closedPositions = new ArrayList<>();
+            if (this.closedOrder != null) {
+                for (int i = 0; i < this.closedOrder.size(); i++) {
+                    closedPositions.add(nodeCenter(this.closedOrder.getLong(i)));
+                }
+            }
+            List<Vec3> openPositions = new ArrayList<>();
+            LongIterator keys = this.gScore.keySet().iterator();
+            while (keys.hasNext()) {
+                long key = keys.nextLong();
+                if (!this.closed.contains(key)) {
+                    openPositions.add(nodeCenter(key));
+                }
+            }
+            DragonPathSearchDebug.publishGridSearch(
+                    debugSession,
+                    DragonPathSearchDebug.SearchType.AIR,
+                    origin,
+                    requestedTarget,
+                    closedPositions,
+                    openPositions,
+                    List.of(),
+                    reachedRequestedTarget,
+                    startedNanos
+            );
+        }
+    }
+
     private record OpenNode(long key, double gScore, double hScore, double fScore) {
     }
 
@@ -371,17 +476,55 @@ final class AsyncFlightPathSearch {
     }
 
     private record EdgeKey(long from, long to) {
-        private EdgeKey {
-            if (from > to) {
-                long swap = from;
-                from = to;
-                to = swap;
-            }
-        }
     }
 
     @FunctionalInterface
     interface CollisionView {
         boolean isClear(AABB startBox, Vec3 movement);
+
+        default boolean isDestinationClear(AABB box) {
+            return isClear(box, Vec3.ZERO);
+        }
+
+        default boolean isQuickClear(AABB startBox, Vec3 movement) {
+            return false;
+        }
+    }
+
+    private static final class SnapshotCollisionView implements CollisionView {
+        private final ImmutableBlockSnapshot blocks;
+        private final Predicate<BlockState> ignoredBlocks;
+        private final Predicate<FluidState> blockingFluids;
+        private final Predicate<FluidState> nodeBlockingFluids;
+        private final FlightObstacleMap obstacles;
+
+        private SnapshotCollisionView(ImmutableBlockSnapshot blocks,
+                                      Predicate<BlockState> ignoredBlocks,
+                                      Predicate<FluidState> blockingFluids,
+                                      Predicate<FluidState> nodeBlockingFluids) {
+            this.blocks = blocks;
+            this.ignoredBlocks = ignoredBlocks;
+            this.blockingFluids = blockingFluids;
+            this.nodeBlockingFluids = nodeBlockingFluids;
+            this.obstacles = new FlightObstacleMap(blocks, ignoredBlocks, blockingFluids);
+        }
+
+        @Override
+        public boolean isClear(AABB startBox, Vec3 movement) {
+            return !VoxelAabbSweeper.mayCollide(this.obstacles, startBox, movement)
+                    || VoxelAabbSweeper.isClear(this.blocks, startBox, movement,
+                    this.ignoredBlocks, movement.lengthSqr() == 0.0D ? this.nodeBlockingFluids : this.blockingFluids);
+        }
+
+        @Override
+        public boolean isDestinationClear(AABB box) {
+            return !VoxelAabbSweeper.mayCollide(this.obstacles, box, Vec3.ZERO)
+                    || VoxelAabbSweeper.isClear(this.blocks, box, Vec3.ZERO, this.ignoredBlocks, this.blockingFluids);
+        }
+
+        @Override
+        public boolean isQuickClear(AABB startBox, Vec3 movement) {
+            return !VoxelAabbSweeper.mayCollide(this.obstacles, startBox, movement);
+        }
     }
 }

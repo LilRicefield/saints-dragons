@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.Future;
 
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncDragonPathfinder;
+import com.leon.saintsdragons.server.ai.navigation.async.FlightFluidPolicy;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.pathfinder.Node;
@@ -14,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class AsyncSwarmFlightController {
     private static final int PATH_RECALC_INTERVAL = 35;
+    private static final int PATH_CAPACITY_RETRY_TICKS = 6;
     private static final int STUCK_THRESHOLD_TICKS = 30;
     private static final double STUCK_DISTANCE_SQ = 0.04D;
     private static final double LOOK_AHEAD_DISTANCE = 4.0D;
@@ -149,24 +151,32 @@ public class AsyncSwarmFlightController {
         this.recalcTicks = 0;
         this.requestedTarget = target;
         long generation = ++this.pathGeneration;
-        this.activePathRequest = AsyncDragonPathfinder.calculateSwarmFlyingPathAsync(this.mob, target, path -> {
-            if (generation != this.pathGeneration || this.mob.isRemoved() || !this.mob.isAlive()) {
-                return;
-            }
-            this.activePathRequest = null;
-            this.requestedTarget = null;
-            this.recalcTicks = 0;
+        Future<?> request = AsyncDragonPathfinder.calculateSwarmFlyingPathAsync(this.mob, target,
+                AsyncDragonPathfinder.withRejection(path -> {
+                    if (generation != this.pathGeneration || this.mob.isRemoved() || !this.mob.isAlive()) {
+                        return;
+                    }
+                    this.activePathRequest = null;
+                    this.requestedTarget = null;
+                    this.recalcTicks = 0;
 
-            if (path == null || path.getNodeCount() == 0) {
-                this.pathNodes.clear();
-                this.pathIndex = 0;
-                this.state = State.FOLLOWING;
-                return;
-            }
+                    if (path == null || path.getNodeCount() == 0) {
+                        this.pathNodes.clear();
+                        this.pathIndex = 0;
+                        this.state = State.FOLLOWING;
+                        return;
+                    }
 
-            cachePath(path, target, path.canReach());
-            this.state = State.FOLLOWING;
-        });
+                    cachePath(path, target, path.canReach());
+                    this.state = State.FOLLOWING;
+                }, () -> {
+                    if (generation != this.pathGeneration || this.mob.isRemoved() || !this.mob.isAlive()) return;
+                    this.activePathRequest = null;
+                    this.requestedTarget = null;
+                    this.recalcTicks = PATH_RECALC_INTERVAL - PATH_CAPACITY_RETRY_TICKS;
+                    this.state = this.pathNodes.isEmpty() ? State.CALCULATING : State.FOLLOWING;
+                }));
+        this.activePathRequest = generation == this.pathGeneration && this.requestedTarget != null ? request : null;
     }
 
     private void cachePath(Path path, Vec3 target, boolean canReach) {
@@ -218,7 +228,8 @@ public class AsyncSwarmFlightController {
                 this.mob.level(),
                 this.mob,
                 this.mob.getBoundingBox().move(boxOffset),
-                movement
+                movement,
+                FlightFluidPolicy.blockingFluids(this.mob)
         );
     }
 
