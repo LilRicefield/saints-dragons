@@ -23,6 +23,9 @@ public final class SylvestriaAnimationHandler {
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sylvestria.animation.sit");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("sylvestria.animation.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("sylvestria.animation.up");
+    private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("sylvestria.animation.fall_asleep");
+    private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("sylvestria.animation.sleep");
+    private static final RawAnimation WAKE_UP = RawAnimation.begin().thenPlay("sylvestria.animation.wake_up");
     private static final RawAnimation TAKEOFF = RawAnimation.begin().thenPlay("sylvestria.animation.takeoff");
     private static final RawAnimation LANDING = RawAnimation.begin().thenLoop("sylvestria.animation.landing");
     private static final RawAnimation LANDED = RawAnimation.begin().thenPlay("sylvestria.animation.landed");
@@ -32,7 +35,7 @@ public final class SylvestriaAnimationHandler {
     private static final RawAnimation FLAP = RawAnimation.begin().thenLoop("sylvestria.animation.flap");
     private static final RawAnimation SPRINT_FLAP = RawAnimation.begin().thenLoop("sylvestria.animation.sprint_flap");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS = new AnimationHelper.Animations(
-            IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, null, null, null, IDLE, null, null);
+            IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, IDLE, null, null);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
             new AnimationHelper.Transitions(4, 4, 4, 4, 4, 4, 4, 4);
     private static final AnimationHelper.SpecialStates<Sylvestria> SPECIAL_STATES =
@@ -63,7 +66,15 @@ public final class SylvestriaAnimationHandler {
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, null, null);
     }
 
+    public void setupInteractionController(AnimationController<Sylvestria> controller) {
+        controller.triggerableAnim(AnimationHelper.EAT,
+                RawAnimation.begin().thenPlay("sylvestria.animation.eat"));
+        controller.triggerableAnim(AnimationHelper.DIE,
+                RawAnimation.begin().thenPlayAndHold("sylvestria.animation.die"));
+    }
+
     public PlayState movementPredicate(AnimationState<Sylvestria> state) {
+        if (dragon.isDying()) return PlayState.STOP;
         state.getController().setAnimationSpeed(1.0D);
         if (FLARE.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);
@@ -76,6 +87,7 @@ public final class SylvestriaAnimationHandler {
     }
 
     public PlayState flightPredicate(AnimationState<Sylvestria> state) {
+        if (dragon.isDying()) return PlayState.STOP;
         state.getController().setAnimationSpeed(1.0D);
         if (AIR_FLARE.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);

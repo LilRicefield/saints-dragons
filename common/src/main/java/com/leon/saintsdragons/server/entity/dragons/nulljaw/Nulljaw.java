@@ -190,6 +190,11 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     @Override
+    public boolean supportsNaps() {
+        return false;
+    }
+
+    @Override
     protected boolean breaksWaterliliesOnContact() {
         return false;
     }

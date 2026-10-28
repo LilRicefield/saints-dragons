@@ -150,6 +150,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         controller.triggerableAnim("phase2_ultimate", PHASE2_ULTIMATE);
         controller.triggerableAnim("ignivorus_flex",
                 RawAnimation.begin().thenPlay("animation.ignivorus.flex"));
+        controller.triggerableAnim("ignivorus_flex2",
+                RawAnimation.begin().thenPlay("animation.ignivorus.flex2"));
     }
 
     public void setupInteractionController(AnimationController<Ignivorus> controller) {

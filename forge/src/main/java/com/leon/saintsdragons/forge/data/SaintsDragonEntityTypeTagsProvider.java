@@ -90,6 +90,16 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(EntityType.TROPICAL_FISH);
 
         tag(ModTags.EntityTypes.IMMUNE_TO_ELECTRICITY);
+        tag(ModTags.EntityTypes.SYLVESTRIA_HUNT_PREY)
+                .add(EntityType.SHEEP);
+
+        tag(ModTags.EntityTypes.SYLVESTRIA_THREATS)
+                .add(ModEntities.RAEVYX.get())
+                .add(ModEntities.IGNIVORUS.get())
+                .add(ModEntities.VARASUCHUS.get())
+                .add(ModEntities.ATROXIIA.get())
+                .add(ModEntities.VOLITANS.get());
+
         tag(ModTags.EntityTypes.IMMUNE_TO_FIRE);
         tag(ModTags.EntityTypes.IMMUNE_TO_POISON);
 

@@ -1019,12 +1019,10 @@ public class DragonAIMovementController {
         groundPathDebugReason = detourAllowance > 0
                 ? "calculating-detour-" + detourAllowance
                 : "calculating";
-        double radialArrivalDistance = groundArrivalDistance(waypoint);
-        int goalAccuracy = Math.max(0, Mth.floor(radialArrivalDistance / Math.sqrt(2.0D)));
         groundPathRequest = AsyncDragonPathfinder.calculateGroundPathAsync(
                 dragon,
                 waypoint.target(),
-                goalAccuracy,
+                groundArrival(waypoint),
                 false,
                 detourAllowance,
                 AsyncDragonPathfinder.withRejection(
@@ -1187,13 +1185,12 @@ public class DragonAIMovementController {
             return;
         }
 
-        if (!groundArrival(waypoint).groundPosition()
-                && waypoint.mode() == MovementMode.PROGRESSIVE_GROUND
-                && !path.canReach()) {
+        Vec3 endpoint = path.getEntityPosAtNode(dragon, path.getNodeCount() - 1);
+        if (!groundArrival(waypoint).reached(endpoint, waypoint.target())) {
+            groundNavigation.clearFinalWaypointTolerance();
             return;
         }
 
-        Vec3 endpoint = path.getEntityPosAtNode(dragon, path.getNodeCount() - 1);
         double endpointOffset = horizontalDistance(endpoint, waypoint.target());
         double remainingArrivalRadius = Math.max(
                 0.05D,

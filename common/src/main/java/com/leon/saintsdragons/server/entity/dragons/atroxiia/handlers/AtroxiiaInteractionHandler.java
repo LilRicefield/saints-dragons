@@ -190,6 +190,15 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
             return growthStuntResult;
         }
 
+        if (!dragon.isBaby() && dragon.canReceiveFoodFrom(player)
+                && player.isCrouching() && dragon.isFood(heldItem)) {
+            return handleBreeding(player, heldItem);
+        }
+
+        if (dragon.canReceiveFoodFrom(player) && dragon.isFood(heldItem)) {
+            return handleFeeding(player, heldItem);
+        }
+
         if (isOwner) {
             InteractionResult equipmentResult = DragonSaddleInteractionHelper.handle(
                     dragon,
@@ -204,15 +213,6 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
             if (dragon.canOwnerCommand(player) && !dragon.isFood(heldItem) && hand == InteractionHand.MAIN_HAND) {
                 return handleCommandCycling(player);
             }
-        }
-
-        if (!dragon.isBaby() && dragon.canReceiveFoodFrom(player)
-                && player.isCrouching() && dragon.isFood(heldItem)) {
-            return handleBreeding(player, heldItem);
-        }
-
-        if (dragon.canReceiveFoodFrom(player) && dragon.isFood(heldItem)) {
-            return handleFeeding(player, heldItem);
         }
 
         if (!dragon.isOwnedBy(player)) {

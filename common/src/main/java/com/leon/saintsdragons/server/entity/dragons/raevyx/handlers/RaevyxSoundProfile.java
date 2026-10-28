@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.raevyx.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -83,7 +84,8 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
             pitch *= BABY_PITCH_MULTIPLIER;
         }
         if ("flex".equals(key)) {
-            return DragonSoundSpec.world(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch);
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                    entry.volume(), pitch, RaevyxStatProfile.Entity.FLEX_SOUND_TICKS);
         }
         int duration = switch (key) {
             case "roar", "roar_ground", "roar_air" -> 112;

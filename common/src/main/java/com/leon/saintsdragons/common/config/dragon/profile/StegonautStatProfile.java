@@ -95,6 +95,7 @@ public final class StegonautStatProfile {
         public static final double RIDER_JUMP_STRENGTH = 0.75D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.7D;
         public static final int FLEX_COOLDOWN_TICKS = 160;
+        public static final int FLEX_SOUND_TICKS = 126;
         public static final double RIDER_WALK_SPEED = 0.1D;
         public static final double RIDER_RUN_SPEED = 0.25D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;

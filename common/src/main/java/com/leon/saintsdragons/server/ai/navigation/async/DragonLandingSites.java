@@ -6,10 +6,12 @@ import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -97,7 +99,42 @@ public final class DragonLandingSites {
     public static boolean isValid(Mob dragon, Vec3 touchdown) {
         if (touchdown == null || !Double.isFinite(touchdown.x) || !Double.isFinite(touchdown.y)
                 || !Double.isFinite(touchdown.z) || !space(dragon).fits(touchdown)) return false;
-        return hasDryFootprint(dragon, touchdown) || isWaterSurface(dragon, touchdown);
+        return hasDrySupport(dragon, touchdown) || isWaterSurface(dragon, touchdown);
+    }
+
+    public static boolean hasDrySupport(Mob dragon, Vec3 touchdown) {
+        return hasDryFootprint(dragon, touchdown) || hasCanopySupport(dragon, touchdown);
+    }
+
+    private static boolean hasCanopySupport(Mob dragon, Vec3 touchdown) {
+        if (!(dragon instanceof DragonFlightCapable flight) || !flight.canAiLandOnLeaves()) return false;
+        double fraction = Mth.clamp(flight.getAiLeafLandingSupportFraction(), 0.25D, 1.0D);
+        int depth = Mth.clamp(flight.getAiLeafLandingSupportDepth(), 0, 2);
+        if (fraction >= 1.0D && depth == 0) return false;
+        int y = Mth.floor(touchdown.y - 0.05D);
+        if (Math.abs(touchdown.y - (y + 1.0D)) > 0.01D) return false;
+        BlockPos center = BlockPos.containing(touchdown.x, y, touchdown.z);
+        if (!dragon.level().hasChunkAt(center) || !dragon.level().getBlockState(center).is(BlockTags.LEAVES)
+                || !isDrySupport(dragon, center)) return false;
+        double halfWidth = dragon.getBbWidth() * 0.5D;
+        int total = 0;
+        int supported = 0;
+        for (int x = Mth.floor(touchdown.x - halfWidth + 0.05D);
+             x <= Mth.floor(touchdown.x + halfWidth - 0.05D); x++) {
+            for (int z = Mth.floor(touchdown.z - halfWidth + 0.05D);
+                 z <= Mth.floor(touchdown.z + halfWidth - 0.05D); z++) {
+                BlockPos support = new BlockPos(x, y, z);
+                if (!dragon.level().hasChunkAt(support)) return false;
+                total++;
+                for (int below = 0; below <= depth; below++) {
+                    if (isDrySupport(dragon, support.below(below))) {
+                        supported++;
+                        break;
+                    }
+                }
+            }
+        }
+        return supported >= Mth.ceil(total * fraction);
     }
 
     private static boolean hasDryFootprint(Mob dragon, Vec3 touchdown) {
@@ -109,12 +146,24 @@ public final class DragonLandingSites {
                  z <= Mth.floor(touchdown.z + halfWidth - 0.05D); z++) {
                 BlockPos support = new BlockPos(x, y, z);
                 if (!dragon.level().hasChunkAt(support)) return false;
-                var state = dragon.level().getBlockState(support);
-                if (!state.getFluidState().isEmpty()
-                        || !state.isFaceSturdy(dragon.level(), support, Direction.UP)) return false;
+                if (!isDrySupport(dragon, support)) return false;
             }
         }
         return true;
+    }
+
+    public static boolean isDrySupport(Mob dragon, BlockPos support) {
+        if (!dragon.level().hasChunkAt(support)) return false;
+        var state = dragon.level().getBlockState(support);
+        if (!state.getFluidState().isEmpty()) return false;
+        return state.isFaceSturdy(dragon.level(), support, Direction.UP)
+                || dragon instanceof DragonFlightCapable flight && flight.canAiLandOnLeaves()
+                && state.is(BlockTags.LEAVES)
+                && Block.isFaceFull(state.getCollisionShape(dragon.level(), support), Direction.UP);
+    }
+
+    public static Vec3 approachPosition(Vec3 touchdown) {
+        return touchdown.add(0.0D, FlightLandingMotion.TOUCHDOWN_HEIGHT, 0.0D);
     }
 
     public static boolean canLandOnWater(Mob dragon) {

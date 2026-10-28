@@ -187,6 +187,7 @@ public final class CindervaneStatProfile {
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;
         public static final int FLEX_COOLDOWN_TICKS = 120;
+        public static final int FLEX_SOUND_TICKS = 83;
         public static final double RIDER_WALK_SPEED = 0.18D;
         public static final double RIDER_RUN_SPEED = 0.45D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;

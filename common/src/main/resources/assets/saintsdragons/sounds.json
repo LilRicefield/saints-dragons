@@ -1,4 +1,38 @@
 {
+  "sylvestria_die": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_die",
+    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_die", "attenuation_distance": 32}]
+  },
+  "sylvestria_eat": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_eat",
+    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_eat", "attenuation_distance": 16}]
+  },
+  "sylvestria_grumble1": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_grumble1",
+    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_grumble1", "attenuation_distance": 32}]
+  },
+  "sylvestria_takeoff": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_takeoff",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_takeoff",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sylvestria_landed": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_landed",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_landed",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "sylvestria_step1": {
     "subtitle": "subtitles.saintsdragons.sylvestria_step1",
     "sounds": [
@@ -1571,6 +1605,17 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_flex",
+        "volume": 3.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_flex2": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_flex2",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_flex2",
         "volume": 3.0,
         "pitch": 1.0,
         "attenuation_distance": 64

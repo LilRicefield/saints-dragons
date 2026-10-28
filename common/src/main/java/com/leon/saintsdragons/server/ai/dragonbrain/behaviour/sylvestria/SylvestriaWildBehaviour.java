@@ -1,0 +1,197 @@
+package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria;
+
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AutonomousFlightBehaviour;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class SylvestriaWildBehaviour extends AutonomousFlightBehaviour<Sylvestria> {
+    private Map<String, String> details = Map.of();
+    private boolean autonomousFlightActive;
+    private boolean wasSettling;
+    private boolean wasPerching;
+
+    public SylvestriaWildBehaviour() {
+        super(SylvestriaStatProfile.AutonomousFlightBehaviour.PROFILE,
+                SylvestriaStatProfile.AutonomousFlightBehaviour.CRUISE_SPEED,
+                SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS);
+    }
+
+    @Override
+    protected boolean canStart(DragonBrainContext<Sylvestria> context) {
+        return context.dragon().getWildHandler().hasTask();
+    }
+
+    @Override
+    protected boolean canContinue(DragonBrainContext<Sylvestria> context) {
+        return canStart(context);
+    }
+
+    @Override
+    protected void start(DragonBrainContext<Sylvestria> context) {
+        autonomousFlightActive = false;
+        wasSettling = context.dragon().getWildHandler().wantsToLand();
+        wasPerching = context.dragon().getWildHandler().isPerching();
+        if (!context.dragon().isAerial()) context.dragon().getAIMovement().stopAndClearAllMovement();
+    }
+
+    @Override
+    protected void tick(DragonBrainContext<Sylvestria> context) {
+        Sylvestria dragon = context.dragon();
+        var wild = dragon.getWildHandler();
+        wild.act(context);
+        if (autonomousFlightActive && (wasSettling && wild.wantsFlightRetreat()
+                || wasPerching && !wild.isPerching())) {
+            super.stop(context);
+            autonomousFlightActive = false;
+            if (wild.wantsFlightRetreat() && dragon.getAIMovement().hasActiveLandingTransition()) {
+                dragon.getAIMovement().stopAndClearAllMovement();
+            }
+        }
+        wasSettling = wild.wantsToLand();
+        wasPerching = wild.isPerching();
+        if (autonomousFlightActive && !super.canContinue(context)
+                && (!dragon.isAerial() || !canContinueAutonomousFlight(dragon))) {
+            super.stop(context);
+            autonomousFlightActive = false;
+        }
+        if (wild.hasTask() && !dragon.isGroundFeatherFlareLocked()) {
+            if (autonomousFlightActive) {
+                super.tick(context);
+            } else if (wild.wantsToLand() && dragon.isAerial()) {
+                autonomousFlightActive = true;
+                beginLandingApproach(context);
+            } else if ((wild.wantsFlightRetreat() || wild.wantsPerchFlight()) && !hasCommittedAction(dragon)) {
+                if (dragon.getAIMovement().hasActiveLandingTransition()) {
+                    dragon.getAIMovement().stopAndClearAllMovement();
+                }
+                if (super.canStart(context)) {
+                    autonomousFlightActive = true;
+                    super.start(context);
+                }
+            }
+        }
+        Map<String, String> current = new LinkedHashMap<>(wild.debugDetails());
+        current.put("flight", autonomousFlightActive ? "shared-autonomous" : "inactive");
+        details = Map.copyOf(current);
+    }
+
+    @Override
+    protected void stop(DragonBrainContext<Sylvestria> context) {
+        super.stop(context);
+        autonomousFlightActive = false;
+        wasSettling = false;
+        wasPerching = false;
+        context.dragon().getAIMovement().stopAndClearAllMovement();
+        context.memories().erase(DragonMemories.MOVEMENT_INTENT);
+        context.memories().erase(DragonMemories.LOOK_TARGET);
+    }
+
+    @Override
+    protected boolean canUseAutonomousFlight(Sylvestria dragon) {
+        return super.canUseAutonomousFlight(dragon) && !dragon.isTame()
+                && (dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight());
+    }
+
+    @Override
+    protected boolean canContinueAutonomousFlight(Sylvestria dragon) {
+        return super.canContinueAutonomousFlight(dragon) && !dragon.isTame()
+                && (dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsToLand()
+                || dragon.getWildHandler().wantsPerchFlight());
+    }
+
+    @Override
+    protected boolean shouldTakeOff(Sylvestria dragon) {
+        return dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight();
+    }
+
+    @Override
+    protected boolean shouldKeepFlying(Sylvestria dragon) {
+        return dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight();
+    }
+
+    @Override
+    protected boolean shouldLandNow(Sylvestria dragon) {
+        if (dragon.getWildHandler().isPerchScouting()) return false;
+        Vec3 perch = dragon.getWildHandler().getPerchTarget();
+        if (dragon.getWildHandler().wantsPerchFlight() && perch != null) {
+            return !dragon.isTakeoff() && dragon.getY() >= perch.y + 0.5D
+                    && dragon.position().distanceToSqr(DragonLandingSites.approachPosition(perch)) <= 64.0D;
+        }
+        return super.shouldLandNow(dragon);
+    }
+
+    @Override
+    protected @Nullable Vec3 findCruiseTarget(Sylvestria dragon) {
+        if (!dragon.getWildHandler().wantsPerchFlight()) return super.findCruiseTarget(dragon);
+        Vec3 target = dragon.getWildHandler().nextPerchFlightTarget();
+        return target != null && dragon.getAIMovement().flightSpace().fits(target) ? target : null;
+    }
+
+    @Override
+    protected @Nullable Vec3 getLandingTarget(Sylvestria dragon) {
+        return dragon.getWildHandler().getPerchTarget();
+    }
+
+    @Override
+    protected int getLandingCooldownTicks(Sylvestria dragon) {
+        return dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight()
+                ? 0 : super.getLandingCooldownTicks(dragon);
+    }
+
+    @Override
+    protected int getCruiseTargetAttempts(Sylvestria dragon) {
+        return SylvestriaStatProfile.AutonomousFlightBehaviour.TARGET_ATTEMPTS;
+    }
+
+    @Override
+    protected double getCruiseTurnDegrees(Sylvestria dragon) {
+        return dragon.getWildHandler().wantsFlightRetreat() ? 360.0D : super.getCruiseTurnDegrees(dragon);
+    }
+
+    @Override
+    protected double getCruiseMinRange(Sylvestria dragon) {
+        return SylvestriaStatProfile.AutonomousFlightBehaviour.MIN_RANGE;
+    }
+
+    @Override
+    protected double getCruiseExtraRange(Sylvestria dragon) {
+        return SylvestriaStatProfile.AutonomousFlightBehaviour.EXTRA_RANGE;
+    }
+
+    @Override
+    protected double getMaxHeightAboveGround(Sylvestria dragon) {
+        return dragon.getPreferredFlightAltitude();
+    }
+
+    @Override
+    protected boolean isCruiseTargetAllowed(Sylvestria dragon, Vec3 target) {
+        Vec3 threat = dragon.getWildHandler().getThreatPosition();
+        if (threat == null) return true;
+        Vec3 away = dragon.position().subtract(threat).multiply(1.0D, 0.0D, 1.0D);
+        Vec3 travel = target.subtract(dragon.position()).multiply(1.0D, 0.0D, 1.0D);
+        return travel.dot(away) >= 0.0D;
+    }
+
+    @Override
+    protected boolean shouldUseAutonomousDiveTarget(Sylvestria dragon, Vec3 target) {
+        return false;
+    }
+
+    @Override
+    protected double getLandingSpeed(Sylvestria dragon) {
+        return SylvestriaStatProfile.Landing.APPROACH_SPEED;
+    }
+
+    @Override
+    public Map<String, String> getDragonBrainDebugDetails() {
+        return details;
+    }
+}

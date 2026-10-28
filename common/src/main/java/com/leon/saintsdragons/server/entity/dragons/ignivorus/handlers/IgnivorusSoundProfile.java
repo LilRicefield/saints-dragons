@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.ignivorus.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -62,8 +63,12 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
         if (entry.pitchVariance() != 0f) {
             pitch += dragon.getRandom().nextFloat() * entry.pitchVariance();
         }
-        if ("ignivorus_flex".equals(key) || "flex".equals(key)) {
-            return DragonSoundSpec.world(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch);
+        if ("ignivorus_flex".equals(key) || "flex".equals(key)
+                || "ignivorus_flex2".equals(key) || "flex2".equals(key)) {
+            int ticks = "ignivorus_flex2".equals(key) || "flex2".equals(key)
+                    ? IgnivorusStatProfile.Entity.FLEX2_SOUND_TICKS : IgnivorusStatProfile.Entity.FLEX_SOUND_TICKS;
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                    entry.volume(), pitch, ticks);
         }
         int duration = switch (key) {
             case "ignivorus_grumble1", "grumble1" -> 56;

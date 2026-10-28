@@ -2032,6 +2032,11 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     @Override
     public boolean canSleepNow() {
+        return canNapNow();
+    }
+
+    @Override
+    public boolean canNapNow() {
         return !isBreathingFire() && !isVehicle() && getActiveAbility() == null;
     }
 

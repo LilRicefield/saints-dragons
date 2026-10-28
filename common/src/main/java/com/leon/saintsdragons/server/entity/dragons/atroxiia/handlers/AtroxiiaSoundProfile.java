@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -59,6 +60,10 @@ public final class AtroxiiaSoundProfile implements DragonSoundProfile {
         float pitch = entry.basePitch();
         if (entry.pitchVariance() != 0.0F) {
             pitch += dragon.getRandom().nextFloat() * entry.pitchVariance();
+        }
+        if ("atroxiia_flex".equals(key)) {
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                    entry.volume(), pitch, AtroxiiaStatProfile.Entity.FLEX_SOUND_TICKS);
         }
         return DragonSoundSpec.moving(
                 entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);

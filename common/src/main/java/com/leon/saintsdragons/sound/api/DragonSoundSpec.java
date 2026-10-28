@@ -18,4 +18,10 @@ public record DragonSoundSpec(
     public static DragonSoundSpec moving(SoundEvent sound, SoundSource source, float volume, float pitch, int durationTicks) {
         return new DragonSoundSpec(DragonSoundMode.MOVING, sound, source, volume, pitch, Math.max(1, durationTicks));
     }
+
+    public static DragonSoundSpec movingClip(SoundEvent sound, SoundSource source, float volume, float pitch, int clipTicks) {
+        double playbackPitch = Float.isFinite(pitch) ? Math.max(0.01D, pitch) : 1.0D;
+        int duration = (int) Math.ceil(Math.max(1, clipTicks) / playbackPitch) + 2;
+        return moving(sound, source, volume, pitch, duration);
+    }
 }

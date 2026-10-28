@@ -5,7 +5,6 @@ import com.leon.saintsdragons.client.model.DragonModelPoseHelper;
 import com.leon.saintsdragons.client.model.DragonModelPoseHelper.WeightedBoneChain;
 import com.leon.saintsdragons.client.renderer.EntityPreviewRenderContext;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -13,7 +12,7 @@ import software.bernie.geckolib.model.data.EntityModelData;
 
 public final class SylvestriaModel extends DragonGeoModel<Sylvestria> {
     private static final WeightedBoneChain NECK = WeightedBoneChain.of(
-            new String[] {"neck1Controller", "headController"}, 0.35F, 0.65F);
+            new String[] {"neck1Controller", "headController"}, 0.65F, 0.65F);
     private static final WeightedBoneChain TAIL = WeightedBoneChain.of(
             new String[] {"tail1", "tail2", "tail3"}, 0.35F, 0.65F, 0.95F);
     private static final float LOOK_YAW_LIMIT_DEGREES = 60.0F;
@@ -23,16 +22,6 @@ public final class SylvestriaModel extends DragonGeoModel<Sylvestria> {
 
     public SylvestriaModel() {
         super("sylvestria", false);
-    }
-
-    @Override
-    protected ResourceLocation getAdultTexture(Sylvestria entity) {
-        return maleTexture;
-    }
-
-    @Override
-    protected ResourceLocation getBabyTexture(Sylvestria entity) {
-        return maleTexture;
     }
 
     @Override

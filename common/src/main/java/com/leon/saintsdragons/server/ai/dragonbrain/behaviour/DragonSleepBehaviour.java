@@ -15,6 +15,10 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
     private float pressure;
     private float disturbance;
     private float wakeDisturbance;
+    private boolean napsEnabled;
+    private int napTicksRemaining;
+    private int napQuietTicks;
+    private int napCooldownTicks;
 
     public DragonSleepBehaviour() {
         super(false);
@@ -46,17 +50,18 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
             dragon.wakeUpImmediately();
             decision = "rescuing-owner";
             disturbanceCause = "owner-falling";
-            pressure = dragon.getSleepPressure();
-            disturbance = dragon.getSleepDisturbance();
-            wakeDisturbance = dragon.getSleepDisturbanceThreshold();
-            return;
+        } else {
+            dragon.tickBrainSleepBehaviour();
+            disturbanceCause = dragon.getSleepDisturbanceCause();
+            decision = dragon.getSleepDecision();
         }
-        dragon.tickBrainSleepBehaviour();
         pressure = dragon.getSleepPressure();
         disturbance = dragon.getSleepDisturbance();
         wakeDisturbance = dragon.getSleepDisturbanceThreshold();
-        disturbanceCause = dragon.getSleepDisturbanceCause();
-        decision = dragon.getSleepDecision();
+        napsEnabled = dragon.supportsNaps();
+        napTicksRemaining = dragon.getNapTicksRemaining();
+        napQuietTicks = dragon.getNapQuietTicks();
+        napCooldownTicks = dragon.getNapCooldownTicks();
     }
 
     @Override
@@ -71,6 +76,11 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
         ));
         details.put("sleepDisturbanceCause", disturbanceCause);
         details.put("sleepDecision", decision);
+        if (napsEnabled) {
+            details.put("napTicksRemaining", Integer.toString(napTicksRemaining));
+            details.put("napQuietTicks", Integer.toString(napQuietTicks));
+            details.put("napCooldownTicks", Integer.toString(napCooldownTicks));
+        }
         return details;
     }
 }

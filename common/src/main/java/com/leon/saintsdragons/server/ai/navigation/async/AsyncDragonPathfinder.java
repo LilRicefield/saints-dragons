@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.navigation.async;
 
 import com.leon.saintsdragons.common.block.DraconianPellucidaBlock;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
+import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -137,6 +139,26 @@ public final class AsyncDragonPathfinder {
                                                       boolean avoidWater,
                                                       int detourAllowance,
                                                       Consumer<Path> callback) {
+        return calculateGroundPathAsyncInternal(dragon, target, goalAccuracy, avoidWater, detourAllowance, null, callback);
+    }
+
+    public static Future<?> calculateGroundPathAsync(Mob dragon,
+                                                      Vec3 target,
+                                                      DragonGroundRequest.Arrival arrival,
+                                                      boolean avoidWater,
+                                                      int detourAllowance,
+                                                      Consumer<Path> callback) {
+        int goalAccuracy = Math.max(0, Mth.floor(arrival.radius() / Math.sqrt(2.0D)));
+        return calculateGroundPathAsyncInternal(dragon, target, goalAccuracy, avoidWater, detourAllowance, arrival, callback);
+    }
+
+    private static Future<?> calculateGroundPathAsyncInternal(Mob dragon,
+                                                               Vec3 target,
+                                                               int goalAccuracy,
+                                                               boolean avoidWater,
+                                                               int detourAllowance,
+                                                               @Nullable DragonGroundRequest.Arrival arrival,
+                                                               Consumer<Path> callback) {
         MinecraftServer server = dragon.getServer();
         if (server == null) {
             return CompletableFuture.completedFuture(null);
@@ -252,6 +274,7 @@ public final class AsyncDragonPathfinder {
                             maxStepHeight,
                             maxDropDown,
                             goalAccuracy,
+                            arrival,
                             searchRange,
                             allowWater,
                             configuredWaterMalus,

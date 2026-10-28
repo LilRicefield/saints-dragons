@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.navigation.async;
 
 import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundPath;
+import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.navigation.GroundPathGeometry;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import java.util.ArrayList;
@@ -61,6 +62,7 @@ final class AsyncGroundPathSearch {
     private final double maxStepHeight;
     private final int maxDropDown;
     private final int goalAccuracy;
+    private final @Nullable DragonGroundRequest.Arrival arrival;
     private final double maxRange;
     private final boolean allowWater;
     private final double waterMalus;
@@ -80,6 +82,7 @@ final class AsyncGroundPathSearch {
                           double maxStepHeight,
                           int maxDropDown,
                           int goalAccuracy,
+                          @Nullable DragonGroundRequest.Arrival arrival,
                           double maxRange,
                           boolean allowWater,
                           double waterMalus,
@@ -99,6 +102,7 @@ final class AsyncGroundPathSearch {
                 maxStepHeight,
                 maxDropDown,
                 goalAccuracy,
+                arrival,
                 maxRange,
                 allowWater,
                 waterMalus,
@@ -118,6 +122,7 @@ final class AsyncGroundPathSearch {
                           double maxStepHeight,
                           int maxDropDown,
                           int goalAccuracy,
+                          @Nullable DragonGroundRequest.Arrival arrival,
                           double maxRange,
                           boolean allowWater,
                           double waterMalus,
@@ -146,6 +151,7 @@ final class AsyncGroundPathSearch {
         this.maxStepHeight = Math.max(0.0D, maxStepHeight);
         this.maxDropDown = Math.max(1, maxDropDown);
         this.goalAccuracy = Math.max(0, goalAccuracy);
+        this.arrival = arrival;
         this.maxRange = Math.max(1.0D, maxRange);
         this.allowWater = allowWater;
         this.waterMalus = Math.max(0.0D, waterMalus);
@@ -485,6 +491,11 @@ final class AsyncGroundPathSearch {
     }
 
     private boolean isGoal(BlockPos node) {
+        if (this.arrival != null && this.completeRoute) {
+            NodeEvaluation evaluation = evaluateNode(node);
+            return evaluation.usable()
+                    && this.arrival.reached(standingEntityPosition(node, evaluation), this.requestedTarget);
+        }
         int dx = Math.abs(node.getX() - this.goalNode.getX());
         int dz = Math.abs(node.getZ() - this.goalNode.getZ());
         int dy = Math.abs(node.getY() - this.goalNode.getY());

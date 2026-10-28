@@ -24,6 +24,15 @@ public interface DragonFlightCapable {
     default boolean canAiLandOnWater() {
         return false;
     }
+    default boolean canAiLandOnLeaves() {
+        return false;
+    }
+    default double getAiLeafLandingSupportFraction() {
+        return 1.0D;
+    }
+    default int getAiLeafLandingSupportDepth() {
+        return 0;
+    }
     double getPreferredFlightAltitude();
     boolean canTakeoff();
     void startTakeoffSequence(double minUpwardVelocity, int animationTicks);

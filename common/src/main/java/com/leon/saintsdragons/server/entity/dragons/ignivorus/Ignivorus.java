@@ -307,6 +307,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                     .add("ignivorus_flex", IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, "animation.ignivorus.flex",
                             ModSounds.IGNIVORUS_FLEX, 2.0f, 0.95f, 0.05f,
                             false, false, true)
+                    .add("ignivorus_flex2", IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, "animation.ignivorus.flex2",
+                            ModSounds.IGNIVORUS_FLEX2, 2.0f, 0.95f, 0.05f,
+                            false, false, true)
                     .add("ignivorus_grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.ignivorus.grumble1",
                             ModSounds.IGNIVORUS_GRUMBLE_1, 1.1f, 0.95f, 0.08f,
                             true, false, true)
@@ -1563,7 +1566,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     protected RiderFlexSpec getRiderFlexSpec() {
-        return new RiderFlexSpec(FLEX_CONTROL_LOCK_TICKS, FLEX_COOLDOWN_TICKS);
+        return new RiderFlexSpec(isPhase2Active()
+                ? IgnivorusStatProfile.Entity.FLEX2_CONTROL_LOCK_TICKS : FLEX_CONTROL_LOCK_TICKS,
+                FLEX_COOLDOWN_TICKS);
     }
 
     @Override
@@ -1571,7 +1576,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         return super.canRiderFlex(player, spec)
                 && !isBaby()
                 && onGround()
-                && !isPhase2Active()
                 && !isFlying()
                 && !isTakeoff()
                 && !isLanding()
@@ -1584,7 +1588,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
-        getSoundHandler().playVocal("ignivorus_flex");
+        getSoundHandler().playVocal(isPhase2Active() ? "ignivorus_flex2" : "ignivorus_flex");
     }
 
     @Override

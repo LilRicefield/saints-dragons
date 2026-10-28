@@ -90,7 +90,8 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
                 * dragon.getHungerMeleeDamageMultiplier();
         for (LivingEntity target : DragonMeleeGeometry.findBodySweepTargets(dragon, range,
                 ClawAbility.HITBOX_HORIZONTAL_INFLATE, ClawAbility.HITBOX_VERTICAL_INFLATE,
-                ClawAbility.HITBOX_FORWARD_OFFSET, entity -> !dragon.isAlly(entity) && !dragon.hasPassenger(entity))) {
+                ClawAbility.HITBOX_FORWARD_OFFSET, entity -> !dragon.isAlly(entity) && !dragon.hasPassenger(entity)
+                        && (dragon.isTame() || dragon.getWildHandler().isHuntingPrey(entity)))) {
             if (hitIndex > 0 && firstHitTargets.contains(target.getId())) {
                 target.invulnerableTime = 0;
             }

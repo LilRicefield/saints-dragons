@@ -29,6 +29,7 @@ import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -179,11 +180,11 @@ public final class DragonPathDebugTracker {
                 "[Dragon Path Debug] event=state player={} id={} pos={} locomotion={} movement={} "
                         + "navigation={}/{} shown={} swim={}/{} shown={} calculating={} moving={} "
                         + "stuckTicks={} retries={} movementTarget={} swimTarget={} swimEndpoint={} "
-                        + "rejectedTarget={} combatTarget={} combatAnchor={} combatFocus={} hunger={}/{} huntFood={} sleep={} roost={} drinking={} rescue={} ownerFollow={} wildAggressive={} "
+                        + "rejectedTarget={} combatTarget={} combatAnchor={} combatFocus={} hunger={}/{} hungerDecayEnabled={} huntFood={} sleep={} roost={} drinking={} rescue={} ownerFollow={} wildAggressive={} "
                         + "onGround={} horizontalCollision={} verticalCollision={} fallDistance={} velocity={} groundNav={} groundPath={} "
                         + "navigationDone={} navigationStuck={} "
                         + "search={}#{} reached={} closed={} open={} candidates={} searchMicros={} "
-                        + "perception={} tactical={} pursuit={} flightExecution={} coordination={} activity={} behaviours={}",
+                        + "perception={} tactical={} pursuit={} flightExecution={} coordination={} wild={} activity={} behaviours={}",
                 player.getGameProfile().getName(),
                 dragon.getId(),
                 dragon.blockPosition(),
@@ -208,6 +209,7 @@ public final class DragonPathDebugTracker {
                 combatFocus(dragon),
                 dragon.getHunger(),
                 DragonEntity.HUNGER_MAX,
+                logState.hungerDecayEnabled,
                 dragon.isHuntFoodPursuitActive(),
                 logState.sleep,
                 logState.roost,
@@ -238,6 +240,7 @@ public final class DragonPathDebugTracker {
                 logState.pursuit,
                 logState.flightExecution,
                 logState.coordination,
+                logState.wild,
                 logState.activity,
                 logState.behaviours
         );
@@ -571,6 +574,7 @@ public final class DragonPathDebugTracker {
                             @Nullable BlockPos rejectedTarget,
                             int combatTargetId,
                             int hunger,
+                            boolean hungerDecayEnabled,
                             boolean huntFoodPursuit,
                             boolean onGround,
                             boolean horizontalCollision,
@@ -587,6 +591,7 @@ public final class DragonPathDebugTracker {
                             String pursuit,
                             String flightExecution,
                             String coordination,
+                            String wild,
                             String activity,
                             List<String> behaviours) {
         private static LogState capture(DragonEntity dragon, MessageDragonPathDebug snapshot) {
@@ -617,6 +622,7 @@ public final class DragonPathDebugTracker {
                     blockPosition(snapshot.rejectedTarget()),
                     combatTarget == null ? -1 : combatTarget.getId(),
                     dragon.getHunger(),
+                    dragon.isHungerEnabled(),
                     dragon.isHuntFoodPursuitActive(),
                     dragon.onGround(),
                     dragon.horizontalCollision,
@@ -633,6 +639,7 @@ public final class DragonPathDebugTracker {
                     pursuitSummary(dragon),
                     flightExecutionSummary(dragon),
                     coordination,
+                    dragon instanceof Sylvestria sylvestria ? sylvestria.getWildHandler().debugDetails().toString() : "none",
                     activity,
                     runningBehaviours(dragon)
             );
@@ -705,10 +712,16 @@ public final class DragonPathDebugTracker {
         boolean intent = dragon.getBrain().getMemory(DragonMemories.SLEEP_INTENT).orElse(false);
         int disturbance = Math.round(dragon.getSleepDisturbance());
         int wakeDisturbance = Math.round(dragon.getSleepDisturbanceThreshold());
-        return pressure + "/100,intent=" + intent
+        String summary = pressure + "/100,intent=" + intent
                 + ",disturbance=" + disturbance + "/" + wakeDisturbance
                 + ",cause=" + dragon.getSleepDisturbanceCause()
                 + ",decision=" + dragon.getSleepDecision();
+        if (dragon.supportsNaps()) {
+            summary += ",napQuietTicks=" + dragon.getNapQuietTicks()
+                    + ",napRemainingTicks=" + dragon.getNapTicksRemaining()
+                    + ",napCooldownTicks=" + dragon.getNapCooldownTicks();
+        }
+        return summary;
     }
 
     private static String roostSummary(DragonEntity dragon) {

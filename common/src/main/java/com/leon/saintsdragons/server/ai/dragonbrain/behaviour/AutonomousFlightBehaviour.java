@@ -14,10 +14,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-public class AutonomousFlightBehaviour<T extends RideableFlyingDragon & DragonAirCombatSettingsProvider> extends DragonBehaviour<T> {
+public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends DragonBehaviour<T> {
     private static final int STUCK_RETARGET_TICKS = 20;
     protected final DragonFlightBehaviorProfile profile;
     private final double cruiseSpeed;
@@ -257,9 +258,24 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon & DragonAi
         currentCruiseDive = false;
         context.dragon().setAccelerating(false);
         context.memories().erase(DragonMemories.MOVEMENT_INTENT);
-        context.dragon().getAIMovement().requestGroundTransition((LivingEntity) null,
-                context.dragon().getAiAirCombatSettings().landingSpeed());
+        Vec3 landingTarget = getLandingTarget(context.dragon());
+        if (landingTarget == null) {
+            context.dragon().getAIMovement().requestGroundTransition((LivingEntity) null,
+                    getLandingSpeed(context.dragon()));
+        } else {
+            context.dragon().getAIMovement().requestGroundTransition(landingTarget,
+                    getLandingSpeed(context.dragon()));
+        }
         spaceRetryTicks = 20;
+    }
+
+    protected @Nullable Vec3 getLandingTarget(T dragon) {
+        return null;
+    }
+
+    protected double getLandingSpeed(T dragon) {
+        return dragon instanceof DragonAirCombatSettingsProvider settings
+                ? settings.getAiAirCombatSettings().landingSpeed() : 1.0D;
     }
 
     protected boolean isCurrentCruiseDive() {

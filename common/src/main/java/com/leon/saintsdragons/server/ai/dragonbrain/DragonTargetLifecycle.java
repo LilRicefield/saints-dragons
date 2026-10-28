@@ -91,6 +91,10 @@ public final class DragonTargetLifecycle {
         clearPerceptionMemories(memories);
     }
 
+    public static void clearCombatTarget(DragonEntity dragon, boolean clearInvestigation) {
+        clearCombatTarget(new DragonMemoryMap(dragon), dragon, clearInvestigation);
+    }
+
     public static <T extends DragonEntity> void clearCombatTarget(Brain<T> brain,
                                                                    T dragon,
                                                                    boolean clearInvestigation) {

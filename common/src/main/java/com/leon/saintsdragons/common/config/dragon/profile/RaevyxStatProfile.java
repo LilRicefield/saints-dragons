@@ -282,6 +282,7 @@ public final class RaevyxStatProfile {
         public static final int DODGE_DURATION_TICKS = 12;
         public static final int RIDER_DODGE_COOLDOWN_TICKS = 30;
         public static final int FLEX_COOLDOWN_TICKS = 120;
+        public static final int FLEX_SOUND_TICKS = 83;
         public static final int AI_DODGE_COOLDOWN_TICKS = 60;
         public static final double AIR_DODGE_DISTANCE_MULTIPLIER = 3.0D;
         public static final double DASH_NUDGE_DRAG = 0.9D;

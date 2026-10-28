@@ -1,7 +1,6 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -212,7 +211,7 @@ public final class DragonFlightSpace {
             var state = dragon.level().getBlockState(cursor);
             if (!state.getFluidState().isEmpty()) return null;
             if (state.getCollisionShape(dragon.level(), cursor).isEmpty()) continue;
-            return y < referenceY && state.isFaceSturdy(dragon.level(), cursor, Direction.UP) ? cursor.immutable() : null;
+            return y < referenceY && DragonLandingSites.isDrySupport(dragon, cursor) ? cursor.immutable() : null;
         }
         return null;
     }

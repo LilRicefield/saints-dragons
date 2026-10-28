@@ -5,6 +5,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public final class DragonFlightEffort {
+    private static final double AI_IDLE_ENTER_SPEED = 0.04D;
+    private static final double AI_IDLE_EXIT_SPEED = 0.08D;
     private Vec3 motion = Vec3.ZERO;
     private float effort;
     private int mode = DragonFlightStateEvaluator.MODE_FLY_IDLE;
@@ -52,7 +54,7 @@ public final class DragonFlightEffort {
         // Rider start/stop intent is already known so smoothing speed here delays the idle blend twice
         // AI keeps motion-based hysteresis so small course corrections do not flicker in and out of idle
         boolean hovering = riderControlled ? requestedSpeed <= 0.0D
-                : speedRatio < (mode == DragonFlightStateEvaluator.MODE_FLY_IDLE ? 0.20D : 0.12D);
+                : speed < (mode == DragonFlightStateEvaluator.MODE_FLY_IDLE ? AI_IDLE_EXIT_SPEED : AI_IDLE_ENTER_SPEED);
         boolean cruising = requestedSpeed > 0.0D && !poweredSprint && !hovering
                 && !holdingDiveMomentum && descent < 0.15D && target < profile.cruiseFlapEffort();
         target = applyCruiseFlaps(target, cruising, random, profile);

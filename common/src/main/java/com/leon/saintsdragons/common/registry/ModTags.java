@@ -26,6 +26,8 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> RAEVYX_HUNT_PREY = tag("hunt_prey/raevyx");
         public static final TagKey<EntityType<?>> VARASUCHUS_HUNT_PREY = tag("hunt_prey/varasuchus");
         public static final TagKey<EntityType<?>> VOLITANS_HUNT_PREY = tag("hunt_prey/volitans");
+        public static final TagKey<EntityType<?>> SYLVESTRIA_HUNT_PREY = tag("hunt_prey/sylvestria");
+        public static final TagKey<EntityType<?>> SYLVESTRIA_THREATS = tag("threats/sylvestria");
         public static final TagKey<EntityType<?>> IMMUNE_TO_ELECTRICITY = tag("immune_to/electricity");
         public static final TagKey<EntityType<?>> IMMUNE_TO_FIRE = tag("immune_to/fire");
         public static final TagKey<EntityType<?>> IMMUNE_TO_POISON = tag("immune_to/poison");
@@ -62,6 +64,7 @@ public final class ModTags {
         public static final TagKey<Item> STEGONAUT_FOODS = tag("foods/stegonaut");
         public static final TagKey<Item> VARASUCHUS_FOODS = tag("foods/varasuchus");
         public static final TagKey<Item> VOLITANS_FOODS = tag("foods/volitans");
+        public static final TagKey<Item> SYLVESTRIA_FOODS = tag("foods/sylvestria");
         public static final TagKey<Item> DRACONIC_CRUCIBLE_FUEL_LEVEL_1 =
                 tag("draconic_crucible/fuels/level_1");
         public static final TagKey<Item> DRACONIC_CRUCIBLE_FUEL_LEVEL_2 =

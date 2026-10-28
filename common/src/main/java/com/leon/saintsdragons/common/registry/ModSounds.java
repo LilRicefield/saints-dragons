@@ -203,6 +203,7 @@ public final class ModSounds {
     // Ignivorus
     public static final Supplier<SoundEvent> IGNIVORUS_ROAR = registerSound("ignivorus_roar");
     public static final Supplier<SoundEvent> IGNIVORUS_FLEX = registerSound("ignivorus_flex");
+    public static final Supplier<SoundEvent> IGNIVORUS_FLEX2 = registerSound("ignivorus_flex2");
     public static final Supplier<SoundEvent> IGNIVORUS_BITE = registerSound("ignivorus_bite");
     public static final Supplier<SoundEvent> IGNIVORUS_MAGMA_PILLAR = registerSound("ignivorus_magma_pillar");
     public static final Supplier<SoundEvent> IGNIVORUS_BODY_SLAM = registerSound("ignivorus_body_slam");
@@ -293,10 +294,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SYLVESTRIA_STEP2 = registerSound("sylvestria_step2");
     public static final Supplier<SoundEvent> SYLVESTRIA_RUN = registerSound("sylvestria_run");
     public static final Supplier<SoundEvent> SYLVESTRIA_FLAP = registerSound("sylvestria_flap");
+    public static final Supplier<SoundEvent> SYLVESTRIA_TAKEOFF = registerSound("sylvestria_takeoff");
+    public static final Supplier<SoundEvent> SYLVESTRIA_LANDED = registerSound("sylvestria_landed");
     public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE = registerSound("sylvestria_feather_flare");
     public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE_AIR = registerSound("sylvestria_feather_flare_air");
     public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING = registerSound("sylvestria_clawing");
     public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING_AIR = registerSound("sylvestria_clawing_air");
+    public static final Supplier<SoundEvent> SYLVESTRIA_DIE = registerSound("sylvestria_die");
+    public static final Supplier<SoundEvent> SYLVESTRIA_EAT = registerSound("sylvestria_eat");
+    public static final Supplier<SoundEvent> SYLVESTRIA_GRUMBLE_1 = registerSound("sylvestria_grumble1");
 
     private static Supplier<SoundEvent> registerSound(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(SaintsDragonsCommon.rl(name)));

@@ -1,4 +1,9 @@
 {
+  "subtitles.saintsdragons.sylvestria_die": "Sylvestria dies",
+  "subtitles.saintsdragons.sylvestria_eat": "Sylvestria eats",
+  "subtitles.saintsdragons.sylvestria_grumble1": "Sylvestria grumbles",
+  "subtitles.saintsdragons.sylvestria_takeoff": "Sylvestria takes off",
+  "subtitles.saintsdragons.sylvestria_landed": "Sylvestria lands",
   "subtitles.saintsdragons.sylvestria_step1": "Sylvestria steps",
   "subtitles.saintsdragons.sylvestria_step2": "Sylvestria steps",
   "subtitles.saintsdragons.sylvestria_run": "Sylvestria runs",
@@ -411,6 +416,7 @@
   "subtitles.saintsdragons.ignivorus_leap": "Ignivorus leaps",
   "subtitles.saintsdragons.ignivorus_roar": "Ignivorus roars",
   "subtitles.saintsdragons.ignivorus_flex": "Ignivorus flexes",
+  "subtitles.saintsdragons.ignivorus_flex2": "Ignivorus flexes",
   "subtitles.saintsdragons.ignivorus_magma_pillar": "Magma pillars emerge",
   "subtitles.saintsdragons.ignivorus_phase2_enter": "Ignivorus switches stance",
   "subtitles.saintsdragons.ignivorus_hurt": "Ignivorus bellows in pain",

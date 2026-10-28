@@ -300,7 +300,7 @@ public class DragonCombatHandler {
         if (!DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)) {
             return true;
         }
-        return isBiteAbility(abilityType);
+        return isBiteAbility(abilityType) || dragon.isAdditionalPassiveHuntAbility(abilityType);
     }
 
     private boolean isBiteAbility(DragonAbilityType<?, ?> abilityType) {

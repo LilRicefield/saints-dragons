@@ -102,6 +102,11 @@ public class DragonSoundHandler {
         );
     }
 
+    public void playMovingEntityClip(SoundEvent sound, float volume, float pitch, int clipTicks) {
+        DragonSoundOrchestrator.play(dragon,
+                DragonSoundSpec.movingClip(sound, SoundSource.NEUTRAL, volume, pitch, clipTicks));
+    }
+
     public void playWorldSound(SoundEvent sound, float volume, float pitch) {
         if (sound == null) {
             return;

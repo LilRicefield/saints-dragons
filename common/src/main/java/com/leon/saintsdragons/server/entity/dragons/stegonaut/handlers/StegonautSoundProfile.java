@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -60,7 +61,7 @@ public final class StegonautSoundProfile implements DragonSoundProfile {
             case "grumble1", "stegonaut_grumble1" -> 54;
             case "grumble2", "stegonaut_grumble2" -> 83;
             case "grumble3", "stegonaut_grumble3" -> 60;
-            case "stegonaut_flex" -> 140;
+            case "stegonaut_flex" -> StegonautStatProfile.Entity.FLEX_SOUND_TICKS;
             default -> -1;
         };
         if (duration < 0) {
@@ -69,6 +70,9 @@ public final class StegonautSoundProfile implements DragonSoundProfile {
         float pitch = entry.basePitch();
         if (entry.pitchVariance() != 0f) {
             pitch += dragon.getRandom().nextFloat() * entry.pitchVariance();
+        }
+        if ("stegonaut_flex".equals(key)) {
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);
         }
         return DragonSoundSpec.moving(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);
     }

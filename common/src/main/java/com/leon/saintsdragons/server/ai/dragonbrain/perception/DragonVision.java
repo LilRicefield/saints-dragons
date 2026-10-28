@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
@@ -184,6 +185,22 @@ public final class DragonVision {
         return nearest;
     }
 
+    public List<Observation> recentObservations() {
+        if (!(dragon.level() instanceof ServerLevel level)) return List.of();
+        long now = level.getGameTime();
+        List<Observation> observations = new ArrayList<>();
+        for (var entry : contacts.entrySet()) {
+            Contact contact = entry.getValue();
+            if (contact.position == null || now - contact.seenAt > MEMORY_TICKS) continue;
+            Entity entity = level.getEntity(contact.entityId);
+            if (entity instanceof LivingEntity living && eligible(living)
+                    && living.getUUID().equals(entry.getKey())) {
+                observations.add(new Observation(living.getUUID(), living.getType(), contact.position, contact.seenAt));
+            }
+        }
+        return List.copyOf(observations);
+    }
+
     public @Nullable Vec3 attentionPosition() {
         return contacts.values().stream().filter(c -> c.position != null && c.clear
                         && c.awareness >= DragonVisionProfile.SUSPICION && !c.recognized
@@ -316,6 +333,7 @@ public final class DragonVision {
         String reason = "unseen";
         Contact(int entityId) { this.entityId = entityId; }
     }
+    public record Observation(UUID uuid, EntityType<?> type, Vec3 position, long seenAt) {}
     public record Ray(Vec3 from, Vec3 to, boolean clear, long tick) {}
     public record Marker(Vec3 position, float awareness, boolean recognized, String reason, long age) {}
     public record ProjectileEvidence(Vec3 previous, Vec3 observed, Vec3 predicted, Vec3 origin, Vec3 direction,

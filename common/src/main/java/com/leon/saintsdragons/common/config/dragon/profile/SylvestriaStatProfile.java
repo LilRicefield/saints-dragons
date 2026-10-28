@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
+import com.leon.saintsdragons.server.ai.DragonFlightBehaviorProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
@@ -30,7 +31,11 @@ public final class SylvestriaStatProfile {
         public static final int TAKEOFF_ANIMATION_TICKS = 23;
         public static final int SIT_DOWN_ANIMATION_TICKS = 40;
         public static final int SIT_UP_ANIMATION_TICKS = 40;
+        public static final int FALL_ASLEEP_ANIMATION_TICKS = 40;
+        public static final int WAKE_UP_ANIMATION_TICKS = 40;
         public static final int LANDED_ANIMATION_TICKS = 21;
+        public static final int DEATH_ANIMATION_TICKS = 23;
+        public static final int EAT_ANIMATION_TICKS = 28;
 
         private Entity() {
         }
@@ -39,10 +44,112 @@ public final class SylvestriaStatProfile {
     public static final class Brain {
         public static final double GROUND_WANDER_SPEED = 1.0D;
         public static final int GROUND_WANDER_INTERVAL = 160;
+        public static final int WILD_GROUND_WANDER_INTERVAL = 60;
+        public static final int WILD_GROUND_WANDER_ATTEMPTS = 4;
         public static final DragonFollowOwnerBehaviour.Config OWNER_FOLLOW =
                 DragonFollowOwnerBehaviour.Config.withStandardGround(30.0D, 10.0D, 2.5D, 4.0D);
 
         private Brain() {
+        }
+    }
+
+    public static final class Wild {
+        public static final int OBSERVATION_INTERVAL_TICKS = 5;
+        public static final double APEX_FEAR_RANGE = 40.0D;
+        public static final double PLAYER_FEAR_RANGE = 10.0D;
+        public static final int THREAT_MEMORY_TICKS = 200;
+        public static final int RETREAT_MIN_TICKS = 60;
+        public static final int RETREAT_MAX_TICKS = 240;
+        public static final int RETREAT_REPATH_TICKS = 20;
+        public static final double RETREAT_DISTANCE = 18.0D;
+        public static final double RETREAT_SPEED = 1.6D;
+        public static final double FLARE_DISTANCE = 12.0D;
+        public static final int TAME_CALM_TICKS = 100;
+        public static final int TAME_WINDOW_TICKS = 600;
+        public static final int TAME_FEED_INTERVAL_TICKS = 40;
+        public static final int TAME_FEEDS_REQUIRED = 2;
+        public static final int THROWN_FOOD_MAX_AGE_TICKS = 20 * 30;
+        public static final double THROWN_FOOD_EAT_RANGE = 2.0D;
+        public static final int TAME_MAX_SCARES = 3;
+        public static final int TAME_RETRY_TICKS = 200;
+        public static final int TAME_PROGRESS_MEMORY_TICKS = 2400;
+        public static final double TAME_NOTICE_RANGE = 16.0D;
+        public static final double TAME_APPROACH_SPEED = 0.65D;
+        public static final int HUNT_START_HUNGER = 90;
+        public static final int HUNGER_DECAY_INTERVAL_TICKS = 1200;
+        public static final int HUNT_ASSESS_TICKS = 40;
+        public static final int HUNT_STALK_MAX_TICKS = 200;
+        public static final int HUNT_RUSH_MAX_TICKS = 60;
+        public static final int HUNT_RETRY_TICKS = 600;
+        public static final int HUNT_MAX_GROUP_SIZE = 2;
+        public static final double HUNT_COMPANION_RADIUS = 10.0D;
+        public static final double HUNT_RUSH_DISTANCE = 9.0D;
+        public static final double HUNT_STALK_SPEED = 0.6D;
+        public static final double HUNT_RUSH_SPEED = 1.6D;
+
+        private Wild() {
+        }
+    }
+
+    public static final class Perching {
+        public static final int CALM_MIN_TICKS = 20 * 30;
+        public static final int CALM_MAX_TICKS = 20 * 45;
+        public static final int RETRY_TICKS = 20 * 60 * 3;
+        public static final int SEARCH_MAX_TICKS = 20 * 10;
+        public static final int TRAVEL_MAX_TICKS = 20 * 30;
+        public static final int VALIDATION_INTERVAL_TICKS = 20;
+        public static final int SEARCH_RADIUS = 32;
+        public static final int RING_STEP = 4;
+        public static final int SAMPLES_PER_RING = 16;
+        public static final int SAMPLES_PER_TICK = 4;
+        public static final int MAX_RISE = 24;
+        public static final double MIN_RISE = 3.0D;
+        public static final double MIN_ELEVATION = 5.0D;
+        public static final double CANOPY_MIN_SUPPORT_FRACTION = 0.5D;
+        public static final int CANOPY_SUPPORT_DEPTH = 1;
+        public static final double WALK_SPEED = 0.8D;
+        public static final double ARRIVAL_RADIUS = 1.0D;
+        public static final int LAUNCH_ATTEMPTS = 8;
+        public static final int LAUNCH_RANGE = 12;
+        public static final int REST_MIN_TICKS = 20 * 30;
+        public static final int REST_MAX_TICKS = 20 * 60;
+        public static final int NAP_REST_MIN_TICKS = 20 * 75;
+        public static final int NAP_REST_MAX_TICKS = 20 * 105;
+        public static final int POST_NAP_MIN_TICKS = 20 * 15;
+        public static final int POST_NAP_MAX_TICKS = 20 * 30;
+        public static final float RELOCATE_CHANCE = 0.5F;
+        public static final double RELOCATE_MIN_DISTANCE = 10.0D;
+        public static final double RELOCATE_MIN_RISE = -12.0D;
+        public static final int RELOCATE_MAX_RISE = 12;
+        public static final int SCOUT_MIN_TICKS = 20 * 12;
+        public static final int SCOUT_MAX_TICKS = 20 * 20;
+        public static final double SCOUT_MIN_RADIUS = 12.0D;
+        public static final double SCOUT_MAX_RADIUS = 24.0D;
+        public static final double SCOUT_MIN_HEIGHT = 5.0D;
+        public static final double SCOUT_MAX_HEIGHT = 9.0D;
+        public static final double SCOUT_MAX_RISE = 14.0D;
+        public static final int SCOUT_TARGET_ATTEMPTS = 8;
+
+        private Perching() {
+        }
+    }
+
+    public static final class AutonomousFlightBehaviour {
+        public static final double CRUISE_SPEED = 1.1D;
+        public static final double MIN_RANGE = 32.0D;
+        public static final double EXTRA_RANGE = 24.0D;
+        public static final int TARGET_ATTEMPTS = 8;
+        public static final DragonFlightBehaviorProfile PROFILE = new DragonFlightBehaviorProfile(
+                100, 64.0D, 200, 10, 10, 10, 1, 1, 1, 200, 200, 200);
+
+        private AutonomousFlightBehaviour() {
+        }
+    }
+
+    public static final class Landing {
+        public static final double APPROACH_SPEED = 2.2D;
+
+        private Landing() {
         }
     }
 
@@ -65,6 +172,22 @@ public final class SylvestriaStatProfile {
         }
 
         private RiderController() {
+        }
+    }
+
+    public static final class Sounds {
+        public static final int TAKEOFF_TICKS = 45;
+        public static final int LANDED_TICKS = 30;
+        public static final int DIE_TICKS = 51;
+        public static final int EAT_TICKS = 28;
+        public static final int GRUMBLE_TICKS = 21;
+        public static final int AMBIENT_MIN_TICKS = 180;
+        public static final int AMBIENT_MAX_TICKS = 420;
+        public static final int TAIL_TICKS = 2;
+        public static final float TAKEOFF_VOLUME = 1.2F;
+        public static final float LANDED_VOLUME = 1.0F;
+
+        private Sounds() {
         }
     }
 

@@ -5,11 +5,26 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.sound.api.DragonSoundSpec;
 
 public final class SylvestriaSoundProfile implements DragonSoundProfile {
     public static final SylvestriaSoundProfile INSTANCE = new SylvestriaSoundProfile();
 
     private SylvestriaSoundProfile() {
+    }
+
+    @Override
+    public DragonSoundSpec getVocalSpec(DragonSoundHandler handler, DragonEntity dragon, String key,
+                                        DragonEntity.VocalEntry entry) {
+        int duration = switch (key) {
+            case "grumble1" -> SylvestriaStatProfile.Sounds.GRUMBLE_TICKS;
+            case "eat" -> SylvestriaStatProfile.Sounds.EAT_TICKS;
+            default -> 0;
+        };
+        return duration == 0 ? null : DragonSoundSpec.moving(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                entry.volume(), entry.basePitch(), duration + SylvestriaStatProfile.Sounds.TAIL_TICKS);
     }
 
     @Override

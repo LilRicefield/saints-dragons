@@ -190,6 +190,9 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(Items.TROPICAL_FISH)
                 .add(ModItems.HEARTY_DRAGON_MEAL.get());
 
+        tag(ModTags.Items.SYLVESTRIA_FOODS)
+                .add(Items.MUTTON);
+
         tag(ModTags.Items.DRAGON_FOODS)
                 .addTag(ModTags.Items.ATROXIIA_FOODS)
                 .addTag(ModTags.Items.CINDERVANE_FOODS)
@@ -197,6 +200,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .addTag(ModTags.Items.NULLJAW_FOODS)
                 .addTag(ModTags.Items.RAEVYX_FOODS)
                 .addTag(ModTags.Items.STEGONAUT_FOODS)
+                .addTag(ModTags.Items.SYLVESTRIA_FOODS)
                 .addTag(ModTags.Items.VARASUCHUS_FOODS)
                 .addTag(ModTags.Items.VOLITANS_FOODS);
 

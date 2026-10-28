@@ -564,7 +564,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "roar");
-        getSoundHandler().playClientSound(this, position(), ModSounds.VOLITANS_ROAR.get(), 1.6f, 1.0f);
+        getSoundHandler().playMovingEntityClip(ModSounds.VOLITANS_ROAR.get(), 1.6f, 1.0f,
+                VolitansStatProfile.Entity.FLEX_SOUND_TICKS);
     }
 
     @Override
@@ -2935,6 +2936,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     public boolean canSleepNow() {
+        return canNapNow();
+    }
+
+    @Override
+    public boolean canNapNow() {
         boolean basicAllowed = canSeekSleepDepthNow();
         if (!basicAllowed) {
             return false;

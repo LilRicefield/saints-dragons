@@ -46,6 +46,7 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import net.minecraft.sounds.SoundEvents;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -120,6 +121,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected static final int DAMAGE_SLEEP_SUPPRESSION_TICKS = 20 * 30;
+    private static final int MIN_PATH_DROP_HEIGHT = 3;
     private static final DragonVariantSet DEFAULT_VARIANTS = DragonVariantSet.of(
             DragonVariant.of(0, "default", 1)
     );
@@ -136,6 +138,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private static final EntityDataAccessor<Boolean> DATA_SLEEPING_ENTERING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SLEEPING_EXITING =
+            SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_NAPPING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DANCING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -429,7 +433,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Nullable
     protected DragonSleepComponent createSleepComponent() {
-        return new DragonSleepComponent(this, DATA_SLEEPING, DATA_SLEEPING_ENTERING, DATA_SLEEPING_EXITING);
+        return new DragonSleepComponent(this, DATA_SLEEPING, DATA_SLEEPING_ENTERING, DATA_SLEEPING_EXITING, DATA_NAPPING);
     }
 
     @Nullable
@@ -476,6 +480,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.entityData.define(DATA_SLEEPING, false);
         this.entityData.define(DATA_SLEEPING_ENTERING, false);
         this.entityData.define(DATA_SLEEPING_EXITING, false);
+        this.entityData.define(DATA_NAPPING, false);
         this.entityData.define(DATA_DANCING, false);
         this.entityData.define(DATA_SCENT_ASSESSING, false);
         this.entityData.define(DATA_TEXTURE_VARIANT, 0);
@@ -716,6 +721,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
     }
 
+    public void playEatingFeedback() {
+        triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+        playSound(SoundEvents.GENERIC_EAT, 1.0F, isBaby() ? 1.4F : 1.0F);
+    }
+
     public float getHappinessSpeedMultiplier() {
         if (happinessComponent == null) {
             return 1.0f;
@@ -760,6 +770,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public boolean isHuntFoodPursuitActive() {
         return huntFoodPursuitActive;
+    }
+
+    public boolean canPursueHuntFood() {
+        return true;
+    }
+
+    public boolean isAdditionalPassiveHuntAbility(DragonAbilityType<?, ?> abilityType) {
+        return false;
     }
 
     public void setHuntFoodPursuitActive(boolean active) {
@@ -1352,6 +1370,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     @Override
+    public int getMaxFallDistance() {
+        return Math.max(MIN_PATH_DROP_HEIGHT, Mth.ceil(getBbHeight()));
+    }
+
+    @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
         if (isDamageFromCurrentRider(source) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
@@ -1711,6 +1734,22 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return sleepComponent != null && sleepComponent.isSleeping();
     }
 
+    public boolean isNapping() {
+        return sleepComponent != null && sleepComponent.isNapping();
+    }
+
+    public int getNapTicksRemaining() {
+        return sleepComponent == null ? 0 : sleepComponent.getNapTicksRemaining();
+    }
+
+    public int getNapQuietTicks() {
+        return sleepComponent == null ? 0 : sleepComponent.getNapQuietTicks();
+    }
+
+    public int getNapCooldownTicks() {
+        return sleepComponent == null ? 0 : sleepComponent.getNapCooldownTicks();
+    }
+
     public boolean isSleepingEntering() {
         return sleepComponent != null && sleepComponent.isSleepingEntering();
     }
@@ -1982,6 +2021,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public boolean canSleepNow() {
         return true; // Override for custom logic
+    }
+
+    public boolean canNapNow() {
+        return true;
+    }
+
+    public boolean supportsNaps() {
+        return isTame();
     }
 
     public boolean canSleepInWater() {
@@ -2317,6 +2364,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
 
     public void setCommand(int command) {
+        if (sleepComponent != null) {
+            sleepComponent.onCommandChanged(command);
+        }
         if (commandComponent == null) {
             this.entityData.set(DATA_COMMAND, command);
             if (this.isTame()) {
@@ -2356,10 +2406,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public void clearStaleSittingPoseForMovement() {
-        if (this.isTame()
-                && this.isInSittingPose()
+        if (this.isInSittingPose()
                 && this.getCommand() != 1
                 && !this.isOrderedToSit()
+                && !this.isSleepLocked()
                 && !this.isSleeping()
                 && !this.isSleepTransitioning()
                 && !this.isInSitTransition()) {

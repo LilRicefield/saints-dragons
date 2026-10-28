@@ -69,6 +69,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class ModAbilities {
     public static final DragonAbilityType<Sylvestria, SylvestriaClawAbility> SYLVESTRIA_CLAW = register("sylvestria_claw", SylvestriaClawAbility::new);
     public static final DragonAbilityType<Sylvestria, SylvestriaFeatherFlareAbility> SYLVESTRIA_FEATHER_FLARE = register("sylvestria_feather_flare", SylvestriaFeatherFlareAbility::new);
+    public static final DragonAbilityType<Sylvestria, DieAbility<Sylvestria>> SYLVESTRIA_DIE = register("sylvestria_die", DieAbility::new);
 
     public static final DragonAbilityType<Atroxiia, AtroxiiaSlamAbility> ATROXIIA_SLAM = register("atroxiia_slam", AtroxiiaSlamAbility::new);
     public static final DragonAbilityType<Atroxiia, AtroxiiaSwipeAbility> ATROXIIA_SWIPE = register("atroxiia_swipe", AtroxiiaSwipeAbility::new);

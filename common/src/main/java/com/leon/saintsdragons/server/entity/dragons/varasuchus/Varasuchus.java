@@ -447,12 +447,12 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         animationHandler.triggerFlexAnimation();
-        this.getSoundHandler().playClientSound(
-                this,
-                this.position(),
+        this.getSoundHandler().playMovingEntityClip(
                 isPhaseTwoActive() ? ModSounds.VARASUCHUS_FLEX2.get() : ModSounds.VARASUCHUS_FLEX.get(),
                 2.0f,
-                1.0f
+                1.0f,
+                isPhaseTwoActive() ? VarasuchusStatProfile.Entity.FLEX2_SOUND_TICKS
+                        : VarasuchusStatProfile.Entity.FLEX_SOUND_TICKS
         );
     }
 
@@ -1924,11 +1924,15 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public boolean canSleepNow() {
+        return canNapNow() && canSleepAtRoost();
+    }
+
+    @Override
+    public boolean canNapNow() {
         return !isVehicle()
                 && !this.isInWaterOrBubble()
                 && getActiveAbility() == null
-                && !isPhaseTwoActive()
-                && canSleepAtRoost();
+                && !isPhaseTwoActive();
     }
 
     @Override

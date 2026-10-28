@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.cindervane.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -51,7 +52,7 @@ public final class CindervaneSoundProfile implements DragonSoundProfile {
             case "grumble1", "cindervane_grumble1" -> 37;
             case "grumble2", "cindervane_grumble2" -> 27;
             case "grumble3", "cindervane_grumble3" -> 39;
-            case "cindervane_flex" -> 100;
+            case "cindervane_flex" -> CindervaneStatProfile.Entity.FLEX_SOUND_TICKS;
             default -> -1;
         };
         if (duration < 0) {
@@ -60,6 +61,9 @@ public final class CindervaneSoundProfile implements DragonSoundProfile {
         float pitch = entry.basePitch();
         if (entry.pitchVariance() != 0f) {
             pitch += dragon.getRandom().nextFloat() * entry.pitchVariance();
+        }
+        if ("cindervane_flex".equals(key)) {
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);
         }
         return DragonSoundSpec.moving(entry.soundSupplier().get(), SoundSource.NEUTRAL, entry.volume(), pitch, duration);
     }

@@ -13,13 +13,7 @@
 			"bones": [
 				{
 					"name": "root",
-					"pivot": [0, 73, 17],
-					"locators": {
-						"_null_rightfrontfeet_IK": [-35.42247, 7.80225, -44.64744],
-						"_null_leftfrontfeet_IK": [35.42247, 7.80225, -44.64744],
-						"_null_leftbackfeet_IK": [35.49647, 8.7141, 81.04776],
-						"_null_rightbackfeet_IK": [-35.49647, 8.7141, 81.04776]
-					}
+					"pivot": [0, 73, 17]
 				},
 				{
 					"name": "body",

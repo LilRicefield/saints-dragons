@@ -11,7 +11,6 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
@@ -172,7 +171,8 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
     }
 
     private boolean canSeekFood(T dragon) {
-        return dragon.isAlive()
+        return dragon.canPursueHuntFood()
+                && dragon.isAlive()
                 && !dragon.isDying()
                 && !dragon.isBaby()
                 && !dragon.isVehicle()
@@ -251,8 +251,7 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
         }
 
         dragon.getLookControl().setLookAt(food, 30.0F, 30.0F);
-        dragon.triggerAnim("interaction", "eat");
-        dragon.playSound(SoundEvents.GENERIC_EAT, 1.0F, dragon.isBaby() ? 1.4F : 1.0F);
+        dragon.playEatingFeedback();
         ItemStack eaten = food.getItem().copy();
         eaten.setCount(1);
         spawnEatingParticles(context, eaten);

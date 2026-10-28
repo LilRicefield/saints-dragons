@@ -134,6 +134,8 @@ public final class VarasuchusStatProfile {
         public static final double BREED_PARTNER_RANGE = 30.0D;
         public static final double BREED_DISTANCE_SQR = 16.0D;
         public static final int FLEX_COOLDOWN_TICKS = 60;
+        public static final int FLEX_SOUND_TICKS = 74;
+        public static final int FLEX2_SOUND_TICKS = 142;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 32.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
         public static final double ATTRIBUTE_ARMOR = 8.0D;
