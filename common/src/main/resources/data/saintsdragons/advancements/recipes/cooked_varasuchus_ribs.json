@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_varasuchus_ribs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raw_varasuchus_ribs"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_varasuchus_ribs"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:cooked_varasuchus_ribs_from_smelting",
+      "saintsdragons:cooked_varasuchus_ribs_from_smoking",
+      "saintsdragons:cooked_varasuchus_ribs_from_campfire_cooking"
+    ]
+  }
+}

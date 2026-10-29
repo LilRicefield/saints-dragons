@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "saintsdragons:item/raevyx_wingtalon"
+    "layer0": "saintsdragons:item/raevyx/raevyx_wingtalon"
   }
 }

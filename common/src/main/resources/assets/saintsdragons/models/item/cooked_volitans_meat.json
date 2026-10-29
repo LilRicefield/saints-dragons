@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "saintsdragons:item/volitans/cooked_volitans_meat"
+  }
+}

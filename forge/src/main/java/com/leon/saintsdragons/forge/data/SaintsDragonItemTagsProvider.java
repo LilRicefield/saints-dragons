@@ -105,6 +105,14 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.RAEVYX_WINGTALON.get());
 
         tag(ModTags.Items.DRAGON_DROPS)
+                .add(ModItems.RAW_ATROXIIA_FLESH.get())
+                .add(ModItems.RAW_CINDERVANE_MEAT.get())
+                .add(ModItems.RAW_IGNIVORUS_MEAT.get())
+                .add(ModItems.RAW_NULLJAW_MEAT.get())
+                .add(ModItems.RAW_RAEVYX_MEAT.get())
+                .add(ModItems.RAW_STEGONAUT_MEAT.get())
+                .add(ModItems.RAW_VARASUCHUS_RIBS.get())
+                .add(ModItems.RAW_VOLITANS_MEAT.get())
                 .addTag(ModTags.Items.DRAGON_PARTS)
                 .addTag(ModTags.Items.DRAGON_EGGS);
 

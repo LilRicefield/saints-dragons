@@ -451,6 +451,54 @@ public class ModItems {
                                             .build())
                     ));
 
+    public static final Supplier<Item> RAW_ATROXIIA_FLESH =
+            registerMeat("raw_atroxiia_flesh", 3, 0.3F);
+
+    public static final Supplier<Item> COOKED_ATROXIIA_FLESH =
+            registerMeat("cooked_atroxiia_flesh", 8, 0.8F);
+
+    public static final Supplier<Item> RAW_CINDERVANE_MEAT =
+            registerMeat("raw_cindervane_meat", 2, 0.3F);
+
+    public static final Supplier<Item> COOKED_CINDERVANE_MEAT =
+            registerMeat("cooked_cindervane_meat", 6, 0.6F);
+
+    public static final Supplier<Item> RAW_IGNIVORUS_MEAT =
+            registerMeat("raw_ignivorus_meat", 4, 0.3F);
+
+    public static final Supplier<Item> COOKED_IGNIVORUS_MEAT =
+            registerMeat("cooked_ignivorus_meat", 10, 0.9F);
+
+    public static final Supplier<Item> RAW_NULLJAW_MEAT =
+            registerMeat("raw_nulljaw_meat", 2, 0.2F);
+
+    public static final Supplier<Item> COOKED_NULLJAW_MEAT =
+            registerMeat("cooked_nulljaw_meat", 5, 0.6F);
+
+    public static final Supplier<Item> RAW_RAEVYX_MEAT =
+            registerMeat("raw_raevyx_meat", 3, 0.3F);
+
+    public static final Supplier<Item> COOKED_RAEVYX_MEAT =
+            registerMeat("cooked_raevyx_meat", 8, 0.8F);
+
+    public static final Supplier<Item> RAW_STEGONAUT_MEAT =
+            registerMeat("raw_stegonaut_meat", 3, 0.3F);
+
+    public static final Supplier<Item> COOKED_STEGONAUT_MEAT =
+            registerMeat("cooked_stegonaut_meat", 8, 0.8F);
+
+    public static final Supplier<Item> RAW_VARASUCHUS_RIBS =
+            registerMeat("raw_varasuchus_ribs", 4, 0.3F);
+
+    public static final Supplier<Item> COOKED_VARASUCHUS_RIBS =
+            registerMeat("cooked_varasuchus_ribs", 9, 0.8F);
+
+    public static final Supplier<Item> RAW_VOLITANS_MEAT =
+            registerMeat("raw_volitans_meat", 3, 0.3F);
+
+    public static final Supplier<Item> COOKED_VOLITANS_MEAT =
+            registerMeat("cooked_volitans_meat", 7, 0.7F);
+
     public static final Supplier<Item> RAEVYX_SCALE =
             REGISTER.register("raevyx_scale",
                     () -> new Item(
@@ -646,6 +694,15 @@ public class ModItems {
                                     .stacksTo(1)
                                     .rarity(Rarity.COMMON), 20 * 42
                     ));
+
+    private static Supplier<Item> registerMeat(String name, int nutrition, float saturation) {
+        return REGISTER.register(name, () -> new Item(new Item.Properties()
+                .food(new FoodProperties.Builder()
+                        .nutrition(nutrition)
+                        .saturationMod(saturation)
+                        .meat()
+                        .build())));
+    }
 
     public static boolean isDragonBrush(ItemStack stack) {
         return stack.is(ModTags.Items.DRAGON_BRUSHES);

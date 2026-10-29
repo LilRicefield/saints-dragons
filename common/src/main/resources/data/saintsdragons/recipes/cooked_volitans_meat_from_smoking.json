@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "saintsdragons:raw_volitans_meat"
+  },
+  "result": "saintsdragons:cooked_volitans_meat",
+  "experience": 0.35,
+  "cookingtime": 100
+}

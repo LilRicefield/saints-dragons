@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_stegonaut_meat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raw_stegonaut_meat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_stegonaut_meat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:cooked_stegonaut_meat_from_smelting",
+      "saintsdragons:cooked_stegonaut_meat_from_smoking",
+      "saintsdragons:cooked_stegonaut_meat_from_campfire_cooking"
+    ]
+  }
+}

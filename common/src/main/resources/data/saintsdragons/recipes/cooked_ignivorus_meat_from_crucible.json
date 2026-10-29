@@ -1,0 +1,12 @@
+{
+  "type": "saintsdragons:draconic_crucible_smelting",
+  "ingredient": {
+    "item": "saintsdragons:raw_ignivorus_meat"
+  },
+  "result": {
+    "item": "saintsdragons:cooked_ignivorus_meat",
+    "count": 1
+  },
+  "required_heat_level": 3,
+  "processing_time": 200
+}

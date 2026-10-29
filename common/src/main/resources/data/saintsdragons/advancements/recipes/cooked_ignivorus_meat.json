@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_ignivorus_meat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raw_ignivorus_meat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_ignivorus_meat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:cooked_ignivorus_meat_from_crucible"
+    ]
+  }
+}

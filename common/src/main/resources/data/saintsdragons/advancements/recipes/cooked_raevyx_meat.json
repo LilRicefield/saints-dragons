@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_raevyx_meat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raw_raevyx_meat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_raevyx_meat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:cooked_raevyx_meat_from_smelting",
+      "saintsdragons:cooked_raevyx_meat_from_smoking",
+      "saintsdragons:cooked_raevyx_meat_from_campfire_cooking"
+    ]
+  }
+}

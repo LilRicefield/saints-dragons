@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_nulljaw_meat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raw_nulljaw_meat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_nulljaw_meat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:cooked_nulljaw_meat_from_smelting",
+      "saintsdragons:cooked_nulljaw_meat_from_smoking",
+      "saintsdragons:cooked_nulljaw_meat_from_campfire_cooking"
+    ]
+  }
+}
