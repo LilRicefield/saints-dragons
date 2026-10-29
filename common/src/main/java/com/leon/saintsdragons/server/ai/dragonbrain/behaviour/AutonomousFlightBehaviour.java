@@ -27,7 +27,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     private Vec3 targetPosition;
     private int timeSinceTargetChange;
     private long lastLandingTime;
-    private int decisionCooldown;
+    private long nextDecisionAt;
     private boolean currentCruiseDive;
     private int spaceRetryTicks;
     private boolean landingRequested;
@@ -47,27 +47,39 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     }
 
     @Override
-    protected boolean canStart(DragonBrainContext<T> context) {
+    public boolean canYieldIdle(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        return context.memories().has(DragonMemories.INVESTIGATION_TARGET) && !landingRequested
+                && !dragon.getAIMovement().hasActiveLandingTransition() && !hasCommittedAction(dragon);
+    }
+
+    @Override
+    protected String idleRejection(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!canUseAutonomousFlight(dragon) || dragon.getAIMovement().hasActiveLandingTransition()) {
-            return false;
+            return "flight-unavailable";
         }
+        if (!shouldRecoverFromGroundPathFailure(dragon)) {
+            if (!dragon.isFlying() && context.gameTime() - lastLandingTime < getLandingCooldownTicks(dragon)) {
+                return "landing-cooldown";
+            }
+            if (context.gameTime() < nextDecisionAt) return "decision-cooldown:" + (nextDecisionAt - context.gameTime());
+        }
+        return null;
+    }
+
+    @Override
+    protected boolean canStart(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        if (idleRejection(context) != null) return false;
         boolean recoveringGroundPath = shouldRecoverFromGroundPathFailure(dragon);
-        if (!recoveringGroundPath
-                && !dragon.isFlying()
-                && dragon.level().getGameTime() - lastLandingTime < getLandingCooldownTicks(dragon)) {
-            return false;
-        }
-        if (!recoveringGroundPath && decisionCooldown > 0 && --decisionCooldown > 0) {
-            return false;
-        }
 
         boolean shouldFly = recoveringGroundPath
                 || dragon.isOverStandardFlightDanger()
                 || (dragon.isFlying()
                 ? shouldKeepFlying(dragon)
                 : dragon.hasStandardTakeoffClearance(getTakeoffClearanceHeight(dragon)) && shouldTakeOff(dragon));
-        decisionCooldown = nextDecisionCooldown(dragon, getDecisionIntervalTicks(dragon));
+        nextDecisionAt = context.gameTime() + Math.max(1, nextDecisionCooldown(dragon, getDecisionIntervalTicks(dragon)));
 
         if (!shouldFly) {
             return false;

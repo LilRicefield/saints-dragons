@@ -53,6 +53,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
     private int waterSourcesScanned;
     private int validSitesFound;
     private long phaseEndsAt;
+    private long sitesPreparedAt = Long.MIN_VALUE;
     private boolean completed;
     private boolean drinkingAnimationStarted;
     private String decision = "not-checked";
@@ -75,6 +76,13 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         return drinkDesire(context.dragon());
     }
 
+    @Override
+    protected String idleRejection(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        if (!dragon.isThirsty()) return dragon.hasThirst() ? "not-thirsty" : "no-thirst";
+        return ineligibleReason(dragon);
+    }
+
     private static float drinkDesire(DragonEntity dragon) {
         if (!dragon.isThirsty()) return 0.0F;
         float urgency = (dragon.getThirst() - DragonThirstComponent.THIRSTY)
@@ -84,20 +92,24 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
 
     @Override
     protected boolean canStart(DragonBrainContext<T> context) {
-        T dragon = context.dragon();
-        thirst = dragon.getThirst();
-        if (!dragon.isThirsty()) {
-            decision = dragon.hasThirst() ? "not-thirsty" : "no-thirst";
+        return prepareIdle(context);
+    }
+
+    @Override
+    protected boolean prepareIdle(DragonBrainContext<T> context) {
+        thirst = context.dragon().getThirst();
+        String rejection = idleRejection(context);
+        if (rejection != null) {
+            decision = "ineligible:" + rejection;
             return false;
         }
-        String ineligibleReason = ineligibleReason(dragon);
-        if (ineligibleReason != null) {
-            decision = "ineligible:" + ineligibleReason;
-            return false;
-        }
+        if (sitesPreparedAt == context.gameTime()) return !candidates.isEmpty();
+        sitesPreparedAt = context.gameTime();
         candidates = findSites(context, true);
         if (candidates.isEmpty()) {
             decision = "no-water";
+            deferStart(context, config.failureCooldownTicks());
+            return false;
         } else {
             decision = "water-found";
         }
@@ -291,6 +303,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         drinkingAnimationStarted = false;
         phase = Phase.IDLE;
         candidates = List.of();
+        sitesPreparedAt = Long.MIN_VALUE;
         candidateIndex = 0;
         routeNodes = 0;
         stableGroundTicks = 0;
@@ -562,7 +575,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         if (common != null) return common;
         if (dragon.isBaby()) return "baby";
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleep";
-        if (dragon.isTame() ? dragon.wantsToSleep() : dragon.getSleepDesire() >= drinkDesire(dragon) + 0.1F) return "sleep";
+        if (dragon.isTame() && dragon.wantsToSleep()) return "sleep";
         if (dragon.isTame() && dragon.getCommand() != 2) return "tamed-command";
         return null;
     }

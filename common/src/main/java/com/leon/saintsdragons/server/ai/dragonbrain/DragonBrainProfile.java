@@ -103,7 +103,7 @@ public abstract class DragonBrainProfile<T extends RideableDragonBase> implement
     @SafeVarargs
     protected final DragonBehaviourGroup<T> idleGroup(DragonBehaviour<T>... behaviours) {
         return DragonBehaviourGroup.<T>activity(Activity.IDLE)
-                .behaviours(new FirstApplicableDragonBehaviour<>(behaviours))
+                .behaviours(new FirstApplicableDragonBehaviour<>(usesDragonScent(), behaviours))
                 .clearWhenStopped(DragonMemories.MOVEMENT_INTENT)
                 .build();
     }

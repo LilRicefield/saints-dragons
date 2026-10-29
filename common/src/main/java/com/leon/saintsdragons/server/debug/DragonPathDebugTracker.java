@@ -512,16 +512,28 @@ public final class DragonPathDebugTracker {
         for (DragonBrainDiagnostics.RegisteredBehaviour registered
                 : DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
             if (registered.behaviour() instanceof DragonInvestigateTargetBehaviour<?> investigation) {
-                Map<String, String> details = investigation.getDragonBrainDebugDetails();
-                return details.get("phase") + ":" + details.get("outcome")
-                        + ",air=" + details.get("airborne_search")
-                        + ",combatPursuit=" + details.get("combat_pursuit")
-                        + ",movementFailures=" + details.get("movement_failures")
-                        + ",groundSearchAttempts=" + details.get("ground_search_attempts")
-                        + ",searchTicks=" + details.get("search_ticks");
+                return investigationSummary(investigation);
+            }
+            if (registered.behaviour() instanceof FirstApplicableDragonBehaviour<?> firstApplicable) {
+                for (var child : firstApplicable.childBehaviours()) {
+                    if (child instanceof DragonInvestigateTargetBehaviour<?> investigation) {
+                        return investigationSummary(investigation);
+                    }
+                }
             }
         }
         return "disabled";
+    }
+
+    private static String investigationSummary(DragonInvestigateTargetBehaviour<?> investigation) {
+        Map<String, String> details = investigation.getDragonBrainDebugDetails();
+        return details.get("phase") + ":" + details.get("outcome")
+                + ",air=" + details.get("airborne_search")
+                + ",combatPursuit=" + details.get("combat_pursuit")
+                + ",movementFailures=" + details.get("movement_failures")
+                + ",groundSearchAttempts=" + details.get("ground_search_attempts")
+                + ",searchTicks=" + details.get("search_ticks")
+                + ",reaims=" + details.get("reaims");
     }
 
     private static String observationSummary(DragonEntity dragon,

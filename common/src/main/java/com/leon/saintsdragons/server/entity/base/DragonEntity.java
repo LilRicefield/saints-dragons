@@ -1756,6 +1756,16 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return sleepComponent == null ? 0.0F : sleepComponent.sleepDesire();
     }
 
+    @Nullable
+    public String getPressureSleepRejection() {
+        return sleepComponent == null ? "unsupported" : sleepComponent.pressureSleepRejection();
+    }
+
+    public boolean tryStartPressureSleep() {
+        return sleepComponent != null && sleepComponent.pressureSleepRejection() == null
+                && sleepComponent.tryStartSleeping();
+    }
+
     public boolean wantsToReturnToSleepSite() {
         return wantsToSleep();
     }

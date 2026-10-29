@@ -4,6 +4,7 @@ import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourInterruption;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
@@ -75,6 +76,39 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     private boolean actionPaused;
     private long nextReaimAt;
     private int reaims;
+
+    @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        DragonSensoryObservation observation = context.memories().get(DragonMemories.INVESTIGATION_TARGET)
+                .orElse(activeObservation);
+        return isPursuit(context, observation) ? 1.0F : DragonInvestigation.curiosityDesire(observation);
+    }
+
+    @Override
+    protected String idleRejection(DragonBrainContext<T> context) {
+        return hasCommittedAction(context.dragon()) ? "committed-action" : investigationRejection(context);
+    }
+
+    @Override
+    protected boolean prepareIdle(DragonBrainContext<T> context) {
+        return idleRejection(context) == null;
+    }
+
+    @Override
+    public DragonBehaviourInterruption interruptionType() {
+        return DragonBehaviourInterruption.PURSUIT;
+    }
+
+    @Override
+    public boolean requestsInterruption(DragonBrainContext<T> context) {
+        return idleRejection(context) == null
+                && isPursuit(context, context.memories().get(DragonMemories.INVESTIGATION_TARGET).orElse(null));
+    }
+
+    private static boolean isPursuit(DragonBrainContext<?> context, DragonSensoryObservation observation) {
+        return context.memories().has(DragonMemories.ATTACK_TARGET)
+                || observation != null && observation.kind() == DragonSensoryObservation.Kind.PROJECTILE;
+    }
 
     @Override
     protected boolean canStart(DragonBrainContext<T> context) {
@@ -699,19 +733,23 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     }
 
     private boolean canInvestigate(DragonBrainContext<T> context) {
+        return investigationRejection(context) == null;
+    }
+
+    private String investigationRejection(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (!(dragon instanceof RideableDragonBase rideable)
-                || DragonFollowOwnerBehaviour.hasOwnerFollowPriority(rideable)) {
-            return false;
-        }
+        if (!(dragon instanceof RideableDragonBase rideable)) return "unsupported";
+        if (!context.memories().has(DragonMemories.INVESTIGATION_TARGET)) return "no-lead";
+        if (DragonFollowOwnerBehaviour.hasOwnerFollowPriority(rideable)) return "owner-follow";
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
-        boolean targetVisible = target != null
-                && context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false);
-        return (target == null || target.isAlive())
-                && (target != null || !dragon.isInLove() && !context.memories().has(DragonMemories.BREED_TARGET))
-                && !targetVisible
-                && context.memories().has(DragonMemories.INVESTIGATION_TARGET)
-                && DragonBehaviourEligibility.rejection(dragon, DragonBehaviourEligibility.INVESTIGATION) == null;
+        if (target != null && !target.isAlive()) return "target-dead";
+        if (target == null && (dragon.isInLove() || context.memories().has(DragonMemories.BREED_TARGET))) {
+            return "breeding";
+        }
+        if (target != null && context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false)) {
+            return "target-visible";
+        }
+        return DragonBehaviourEligibility.rejection(dragon, DragonBehaviourEligibility.INVESTIGATION);
     }
 
     @Override

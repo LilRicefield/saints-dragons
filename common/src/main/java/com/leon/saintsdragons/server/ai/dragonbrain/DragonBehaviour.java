@@ -18,6 +18,7 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
     public static final float DEFAULT_IDLE_DESIRE = 0.5F;
     private long cooldownEndsAtTick;
     private final boolean claimsControl;
+    private final Map<MemoryModuleType<?>, MemoryStatus> startRequirements;
     private Activity activity;
     private int priority = -1;
     private boolean registeredWithBrain;
@@ -37,6 +38,7 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
     protected DragonBehaviour(Map<MemoryModuleType<?>, MemoryStatus> memoryRequirements, boolean claimsControl) {
         super(memoryRequirements, Integer.MAX_VALUE);
         this.claimsControl = claimsControl;
+        this.startRequirements = Map.copyOf(memoryRequirements);
     }
 
     /**
@@ -61,6 +63,44 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
 
     public float idleDesire(DragonBrainContext<T> context) {
         return DEFAULT_IDLE_DESIRE;
+    }
+
+    public final DragonIdleAssessment assessIdle(DragonBrainContext<T> context) {
+        long remaining = cooldownRemaining(context.gameTime());
+        if (remaining > 0L) return DragonIdleAssessment.blocked("cooldown:" + remaining);
+        for (var requirement : startRequirements.entrySet()) {
+            if (!context.dragon().getBrain().checkMemory(requirement.getKey(), requirement.getValue())) {
+                return DragonIdleAssessment.blocked("memory:" + requirement.getValue());
+            }
+        }
+        String rejection = idleRejection(context);
+        return rejection == null ? DragonIdleAssessment.ready(idleDesire(context))
+                : DragonIdleAssessment.blocked(rejection);
+    }
+
+    protected String idleRejection(DragonBrainContext<T> context) {
+        return null;
+    }
+
+    public int idleCommitmentTicks() {
+        return DragonIdleArbitration.DEFAULT_COMMITMENT_TICKS;
+    }
+
+    public boolean canYieldIdle(DragonBrainContext<T> context) {
+        return false;
+    }
+
+    public final boolean prepareIdleReplacement(DragonBrainContext<T> context) {
+        return assessIdle(context).eligible()
+                && asMovementOwner(context.dragon(), false, () -> prepareIdle(context));
+    }
+
+    protected boolean prepareIdle(DragonBrainContext<T> context) {
+        return false;
+    }
+
+    protected final void deferStart(DragonBrainContext<T> context, int ticks) {
+        cooldownEndsAtTick = Math.max(cooldownEndsAtTick, context.gameTime() + Math.max(0, ticks));
     }
 
     public DragonBehaviourInterruption interruptionType() {

@@ -26,6 +26,23 @@ public final class DragonScentAssessmentBehaviour<T extends DragonEntity> extend
     private String outcome = "idle";
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return DragonInvestigation.curiosityDesire(context.memories().get(DragonMemories.SCENT_CANDIDATE)
+                .orElse(candidate));
+    }
+
+    @Override
+    protected String idleRejection(DragonBrainContext<T> context) {
+        if (!context.memories().has(DragonMemories.SCENT_CANDIDATE)) return "no-scent";
+        return canAssess(context) ? null : "scent-unavailable";
+    }
+
+    @Override
+    protected boolean prepareIdle(DragonBrainContext<T> context) {
+        return canAssess(context);
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         return canAssess(context);
     }

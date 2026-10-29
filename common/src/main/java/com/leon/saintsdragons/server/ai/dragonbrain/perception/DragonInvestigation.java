@@ -18,8 +18,15 @@ public final class DragonInvestigation {
     private static final long SAME_SOURCE_PROJECTILE_COALESCE_TICKS = 20L * 3L;
     private static final long OWNERLESS_PROJECTILE_COALESCE_TICKS = 10L;
     private static final double OWNERLESS_PROJECTILE_COALESCE_DISTANCE_SQR = 4.0D * 4.0D;
+    private static final float CURIOSITY_BASE_DESIRE = 0.6F;
+    private static final float CURIOSITY_CONFIDENCE_DESIRE = 0.3F;
 
     private DragonInvestigation() {
+    }
+
+    public static float curiosityDesire(DragonSensoryObservation observation) {
+        return observation == null ? 0.0F
+                : CURIOSITY_BASE_DESIRE + CURIOSITY_CONFIDENCE_DESIRE * observation.confidence();
     }
 
     public static boolean shouldPreserveAirbornePursuit(DragonEntity dragon) {

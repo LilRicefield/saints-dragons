@@ -4,6 +4,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourInterruption;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleFocus;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleAssessment;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleArbitration;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
@@ -12,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,9 +22,12 @@ import java.util.stream.Collectors;
 public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
     private static final int INTERRUPTION_CHECK_INTERVAL_TICKS = 10;
     private static final int FOCUS_TTL_TICKS = 40;
-    private static final float CURIOSITY_DESIRE = 0.75F;
     private final List<DragonBehaviour<T>> behaviours;
     private long nextInterruptionCheckAt;
+    private long nextIdleEvaluationAt;
+    private long committedUntil;
+    private long evaluatedAt;
+    private String arbitration = "none";
     private String decision = "none";
     private String scores = "none";
     private String focus = "none";
@@ -32,9 +36,12 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     private DragonBehaviour<T> running;
 
     @SafeVarargs
-    public FirstApplicableDragonBehaviour(DragonBehaviour<T>... behaviours) {
-        List<DragonBehaviour<T>> ordered = new ArrayList<>(behaviours.length + 1);
+    public FirstApplicableDragonBehaviour(boolean usesScent, DragonBehaviour<T>... behaviours) {
+        List<DragonBehaviour<T>> ordered = new ArrayList<>(behaviours.length + 4);
         ordered.add(new DragonMaintainPersonalSpaceBehaviour<>());
+        if (usesScent) ordered.add(new DragonScentAssessmentBehaviour<>());
+        ordered.add(new DragonInvestigateTargetBehaviour<>());
+        ordered.add(new DragonFallAsleepBehaviour<>());
         ordered.addAll(Arrays.asList(behaviours));
         this.behaviours = List.copyOf(ordered);
     }
@@ -62,19 +69,9 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
             return false;
         }
         long gameTime = context.gameTime();
-        List<Candidate<T>> ranked = behaviours.stream()
-                .map(behaviour -> new Candidate<>(behaviour, behaviour.idleDesire(context)))
-                .filter(candidate -> candidate.desire() > 0.0F)
-                .sorted(Comparator.comparingDouble((Candidate<T> candidate) -> candidate.desire()).reversed())
-                .toList();
-        scores = ranked.stream()
-                .map(candidate -> String.format(Locale.ROOT, "%s=%.2f", shortName(candidate.behaviour()), candidate.desire()))
-                .collect(Collectors.joining(","));
-        for (Candidate<T> candidate : ranked) {
+        for (var candidate : DragonIdleArbitration.rank(assessCandidates(context))) {
             if (candidate.behaviour().tryStart(context.level(), context.dragon(), gameTime)) {
-                running = candidate.behaviour();
-                runningDesire = candidate.desire();
-                publishFocus(context, runningDesire, shortName(running));
+                acceptRunning(context, candidate.behaviour());
                 recordDecision(context, "started:" + running.getClass().getSimpleName());
                 return true;
             }
@@ -85,7 +82,6 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     private void publishReservedFocus(DragonBrainContext<T> context, String reason) {
         T dragon = context.dragon();
         switch (reason) {
-            case "scent-assessment", "investigation" -> publishFocus(context, CURIOSITY_DESIRE, reason);
             case "food-pursuit" -> publishFocus(context, 0.6F + 0.35F * (1.0F
                     - dragon.getHunger() / (float) Math.max(1, dragon.getMaxHunger())), reason);
             case "breeding-reserved" -> publishFocus(context, 0.88F, reason);
@@ -104,7 +100,27 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         return behaviour.getClass().getSimpleName().replace("Dragon", "").replace("Behaviour", "");
     }
 
-    private record Candidate<T extends RideableDragonBase>(DragonBehaviour<T> behaviour, float desire) {
+    private List<DragonIdleArbitration.Candidate<DragonBehaviour<T>>> assessCandidates(DragonBrainContext<T> context) {
+        evaluatedAt = context.gameTime();
+        var candidates = behaviours.stream()
+                .map(behaviour -> new DragonIdleArbitration.Candidate<>(behaviour,
+                        behaviour == running ? DragonIdleAssessment.ready(behaviour.idleDesire(context))
+                                : behaviour.assessIdle(context)))
+                .toList();
+        scores = candidates.stream()
+                .map(candidate -> String.format(Locale.ROOT, "%s=%.2f[%s]", shortName(candidate.behaviour()),
+                        candidate.assessment().desire(), candidate.assessment().reason()))
+                .collect(Collectors.joining(","));
+        return candidates;
+    }
+
+    private void acceptRunning(DragonBrainContext<T> context, DragonBehaviour<T> behaviour) {
+        running = behaviour;
+        runningDesire = DragonIdleAssessment.ready(behaviour.idleDesire(context)).desire();
+        committedUntil = context.gameTime() + Math.max(0, behaviour.idleCommitmentTicks());
+        nextIdleEvaluationAt = context.gameTime() + DragonIdleArbitration.EVALUATION_INTERVAL_TICKS;
+        arbitration = "selected";
+        publishFocus(context, runningDesire, shortName(running));
     }
 
     @Override
@@ -126,7 +142,8 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
             relinquishControl(context);
             return;
         }
-        publishFocus(context, Math.max(runningDesire, running.idleDesire(context)), shortName(running));
+        runningDesire = DragonIdleAssessment.ready(running.idleDesire(context)).desire();
+        publishFocus(context, runningDesire, shortName(running));
         if (hasCommittedAction(context.dragon())) {
             if (!"paused:committed-action".equals(decision)) {
                 recordDecision(context, "paused:committed-action");
@@ -136,7 +153,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         if ("paused:committed-action".equals(decision)) {
             recordDecision(context, "resumed:" + running.getClass().getSimpleName());
         }
-        if (tryInterrupt(context)) {
+        if (tryInterrupt(context) || tryIdleReplacement(context)) {
             if (running == null) {
                 doStop(context.level(), context.dragon(), context.gameTime());
             }
@@ -163,6 +180,39 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         relinquishControl(context);
     }
 
+    private boolean tryIdleReplacement(DragonBrainContext<T> context) {
+        if (context.gameTime() < nextIdleEvaluationAt) return false;
+        nextIdleEvaluationAt = context.gameTime() + DragonIdleArbitration.EVALUATION_INTERVAL_TICKS;
+        String previous = shortName(running);
+        var result = DragonIdleArbitration.reconsider(running, runningDesire, context.gameTime(), committedUntil,
+                running.canYieldIdle(context), assessCandidates(context), new DragonIdleArbitration.Handoff<DragonBehaviour<T>>() {
+                    @Override
+                    public boolean prepare(DragonBehaviour<T> candidate) {
+                        return candidate.prepareIdleReplacement(context);
+                    }
+
+                    @Override
+                    public void stopCurrent() {
+                        relinquishControl(context);
+                    }
+
+                    @Override
+                    public boolean start(DragonBehaviour<T> candidate) {
+                        return candidate.tryStart(context.level(), context.dragon(), context.gameTime());
+                    }
+                });
+        arbitration = result.reason();
+        if (!result.stoppedPrevious()) return false;
+        if (result.replacement() != null) {
+            acceptRunning(context, result.replacement());
+            arbitration = result.reason();
+            recordDecision(context, "handoff:desire:" + previous + "->" + shortName(running));
+        } else {
+            recordDecision(context, "handoff-unavailable:desire:from=" + previous);
+        }
+        return true;
+    }
+
     private boolean tryInterrupt(DragonBrainContext<T> context) {
         if (context.gameTime() < nextInterruptionCheckAt) {
             return false;
@@ -186,8 +236,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         String previous = running.getClass().getSimpleName();
         relinquishControl(context);
         if (replacement.tryStart(context.level(), context.dragon(), context.gameTime())) {
-            running = replacement;
-            runningDesire = replacement.idleDesire(context);
+            acceptRunning(context, replacement);
             recordDecision(context, "handoff:" + requested.reason() + ":" + previous
                     + "->" + replacement.getClass().getSimpleName());
         } else {
@@ -226,18 +275,9 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         if (!dragon.isAlive() || dragon.isDying()) return "dying";
         if (dragon.isVehicle() || dragon.isPassenger()) return "rider-control";
         dragon.clearStaleSittingPoseForMovement();
-        boolean ownerFollowPriority = DragonFollowOwnerBehaviour.hasOwnerFollowPriority(dragon);
-        boolean unseenInvestigation = context.memories().has(DragonMemories.INVESTIGATION_TARGET)
-                && !ownerFollowPriority
-                && (!dragon.isInLove() && !context.memories().has(DragonMemories.BREED_TARGET)
-                || context.memories().has(DragonMemories.ATTACK_TARGET))
-                && !context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false);
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleep";
         if (dragon.isOrderedToSit() || dragon.isInSittingPose() || dragon.isInSitTransition()) return "sit-command";
-        if (dragon.isHuntFoodPursuitActive()) return "food-pursuit";
-        if (hasCommittedAction(dragon)) return null;
-        if (context.memories().has(DragonMemories.SCENT_CANDIDATE)) return "scent-assessment";
-        return unseenInvestigation ? "investigation" : null;
+        return dragon.isHuntFoodPursuitActive() ? "food-pursuit" : null;
     }
 
     private boolean tryStartReservedBreeding(DragonBrainContext<T> context) {
@@ -245,8 +285,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         for (DragonBehaviour<T> behaviour : behaviours) {
             if (behaviour instanceof DragonBreedBehaviour<?>
                     && behaviour.tryStart(context.level(), context.dragon(), gameTime)) {
-                running = behaviour;
-                runningDesire = behaviour.idleDesire(context);
+                acceptRunning(context, behaviour);
                 recordDecision(context, "started:reserved-breeding");
                 return true;
             }
@@ -272,13 +311,17 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     @Override
     public Map<String, String> getDragonBrainDebugDetails() {
         if (running == null) {
-            return Map.of("active_child", "none", "decision", decision, "scores", scores, "focus", focus);
+            return Map.of("active_child", "none", "decision", decision, "scores", scores, "focus", focus,
+                    "arbitration", arbitration);
         }
         return Map.of(
                 "active_child", running.getClass().getSimpleName(),
                 "decision", decision,
                 "scores", scores,
                 "focus", focus,
+                "arbitration", arbitration,
+                "committed_until", Long.toString(committedUntil),
+                "evaluated_at", Long.toString(evaluatedAt),
                 "child_details", running.getDragonBrainDebugDetails().toString()
         );
     }

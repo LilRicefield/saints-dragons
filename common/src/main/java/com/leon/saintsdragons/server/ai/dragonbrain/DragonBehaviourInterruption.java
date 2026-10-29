@@ -4,7 +4,8 @@ public enum DragonBehaviourInterruption {
     NONE(0, "routine"),
     RETURN_HOME(1, "return-home"),
     OWNER_FOLLOW(2, "owner-follow"),
-    WATER_ESCAPE(3, "water-escape");
+    PURSUIT(3, "pursuit"),
+    WATER_ESCAPE(4, "water-escape");
 
     private final int priority;
     private final String reason;

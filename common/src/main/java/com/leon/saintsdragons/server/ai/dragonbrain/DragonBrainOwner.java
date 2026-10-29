@@ -87,11 +87,7 @@ public interface DragonBrainOwner<T extends DragonEntity> {
 
     // Common services around the species' ordered behaviours
     default List<DragonBehaviour<T>> getDragonBrainBehaviours(DragonBehaviourGroup<T> group) {
-        List<DragonBehaviour<T>> behaviours = new ArrayList<>();
-        if (group.activity() == Activity.IDLE) {
-            behaviours.addAll(idlePerceptionBehaviours(usesDragonScent()));
-        }
-        behaviours.addAll(group.behaviours());
+        List<DragonBehaviour<T>> behaviours = new ArrayList<>(group.behaviours());
         if (group.activity() == Activity.CORE) {
             behaviours.add(new DragonPerceptionBehaviour<>());
             behaviours.add(new DragonSleepBehaviour<>());
@@ -102,13 +98,6 @@ public interface DragonBrainOwner<T extends DragonEntity> {
 
     default boolean usesDragonScent() {
         return getDragonBrainSensors().contains(ModSensorTypes.DRAGON_SCENT.get());
-    }
-
-    static <D extends DragonEntity> List<DragonBehaviour<D>> idlePerceptionBehaviours(boolean usesScent) {
-        // Sight and hearing also create investigation targets, without a scent sensor.
-        return usesScent
-                ? List.of(new DragonScentAssessmentBehaviour<>(), new DragonInvestigateTargetBehaviour<>())
-                : List.of(new DragonInvestigateTargetBehaviour<>());
     }
 
     default void tickBrain(ServerLevel level, T dragon) {

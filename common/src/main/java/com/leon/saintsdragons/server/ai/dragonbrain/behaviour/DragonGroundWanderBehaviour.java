@@ -42,6 +42,17 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
     }
 
     @Override
+    protected String idleRejection(DragonBrainContext<T> context) {
+        return basicConditions(context.dragon()) ? null : "cannot-wander";
+    }
+
+    @Override
+    public boolean canYieldIdle(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        return dragon.onGround() && !dragon.isAerial() && !hasCommittedAction(dragon);
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!basicConditions(dragon) || dragon.getRandom().nextInt(interval) != 0) {

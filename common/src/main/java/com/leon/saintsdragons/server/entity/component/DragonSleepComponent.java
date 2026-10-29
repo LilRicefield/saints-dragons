@@ -18,7 +18,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 public final class DragonSleepComponent {
-    private static final float SLEEP_FOCUS_MARGIN = 0.1F;
     private static final float NAP_FOCUS_LIMIT = 0.3F;
     private static final int RECENT_COMBAT_SLEEP_BLOCK_TICKS = 20 * 30;
     private static final float MAX_SLEEP_PRESSURE = 100.0F;
@@ -359,12 +358,20 @@ public final class DragonSleepComponent {
         if (dragon.isTame()) {
             return shouldFollowOwnerSleepNow();
         }
-        if (useSleepPressure && busyForSleep() != null) {
-            return false;
-        }
-        return useSleepPressure
-                ? wantsToSleep()
-                : dragon.getSleepPreferences().canSleepDuringConditions(dragon.level());
+        return !useSleepPressure && dragon.getSleepPreferences().canSleepDuringConditions(dragon.level());
+    }
+
+    @Nullable
+    public String pressureSleepRejection() {
+        if (!dragon.supportsSleep()) return "unsupported";
+        if (dragon.isTame()) return "tamed";
+        if (!dragon.usesBrainSleepBehaviour()) return "no-brain-sleep";
+        if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleeping";
+        if (sleepActionCooldown > 0) return "cooldown";
+        if (!dragon.canSleepNow()) return "species-rule";
+        if (!canSleepInCurrentEnvironment()) return "unsafe-or-unsettled";
+        if (sleepPressure < adjustedSleepThreshold()) return "pressure-low";
+        return wantsToSleep() ? null : "circadian-awake";
     }
 
     private boolean shouldWakeUp(boolean useSleepPressure) {
@@ -402,12 +409,6 @@ public final class DragonSleepComponent {
     private DragonIdleFocus idleFocus() {
         if (!dragon.getBrain().checkMemory(DragonMemories.IDLE_FOCUS, MemoryStatus.REGISTERED)) return null;
         return dragon.getBrain().getMemory(DragonMemories.IDLE_FOCUS).orElse(null);
-    }
-
-    @Nullable
-    private DragonIdleFocus busyForSleep() {
-        DragonIdleFocus focus = idleFocus();
-        return focus != null && sleepDesire() < focus.desire() + SLEEP_FOCUS_MARGIN ? focus : null;
     }
 
     @Nullable
@@ -642,13 +643,11 @@ public final class DragonSleepComponent {
         if (!canSleepInCurrentEnvironment()) return "unsafe-or-unsettled";
         if (dragon.isTame() && !shouldFollowOwnerSleepNow()) return "owner-awake";
         if (useSleepPressure && sleepPressure < adjustedSleepThreshold()) return "pressure-low";
-        DragonIdleFocus busy = useSleepPressure && !dragon.isTame() ? busyForSleep() : null;
-        if (busy != null) return "busy:" + busy.source();
         if (!dragon.getSleepPreferences().canSleepDuringConditions(dragon.level())
                 && (!useSleepPressure || sleepPressure < CRITICAL_SLEEP_PRESSURE)) {
             return "circadian-awake";
         }
-        return "ready";
+        return useSleepPressure && !dragon.isTame() ? "ready:idle-pick" : "ready";
     }
 
     private void publishBrainState(boolean intent) {
