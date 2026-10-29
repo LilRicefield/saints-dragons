@@ -46,7 +46,8 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
             return false;
         }
         if (!dragon.isBaby()) {
-            handler.playWorldSound(ModSounds.IGNIVORUS_INVESTIGATING.get(), 1.0F, 1.0F);
+            handler.playMovingEntityClip(ModSounds.IGNIVORUS_INVESTIGATING.get(), 1.0F, 1.0F,
+                    IgnivorusStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
         }
         return true;
     }

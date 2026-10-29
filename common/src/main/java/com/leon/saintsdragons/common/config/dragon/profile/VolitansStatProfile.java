@@ -250,6 +250,7 @@ public final class VolitansStatProfile {
         public static final int RIDER_DASH_SOUND_TICKS = 60;
         public static final int FLEX_COOLDOWN_TICKS = 65;
         public static final int FLEX_SOUND_TICKS = 97;
+        public static final int INVESTIGATING_SOUND_TICKS = 80;
         public static final int RIDER_BACK_DASH_LOCK_TICKS = 0;
         public static final int RIDER_BACK_DASH_DURATION_TICKS = 8;
         public static final double RIDER_BACK_DASH_DISTANCE_BLOCKS = 12.0D;

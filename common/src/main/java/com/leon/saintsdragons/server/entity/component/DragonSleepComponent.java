@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.component;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleFocus;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -10,11 +11,15 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
 public final class DragonSleepComponent {
+    private static final float SLEEP_FOCUS_MARGIN = 0.1F;
+    private static final float NAP_FOCUS_LIMIT = 0.3F;
     private static final int RECENT_COMBAT_SLEEP_BLOCK_TICKS = 20 * 30;
     private static final float MAX_SLEEP_PRESSURE = 100.0F;
     private static final float READY_SLEEP_PRESSURE = 65.0F;
@@ -354,6 +359,9 @@ public final class DragonSleepComponent {
         if (dragon.isTame()) {
             return shouldFollowOwnerSleepNow();
         }
+        if (useSleepPressure && busyForSleep() != null) {
+            return false;
+        }
         return useSleepPressure
                 ? wantsToSleep()
                 : dragon.getSleepPreferences().canSleepDuringConditions(dragon.level());
@@ -381,6 +389,31 @@ public final class DragonSleepComponent {
         }
 
         return false;
+    }
+
+    public float sleepDesire() {
+        float threshold = adjustedSleepThreshold();
+        if (sleepPressure < threshold) return 0.0F;
+        return Math.min(1.0F, 0.5F + 0.5F * (sleepPressure - threshold)
+                / Math.max(1.0F, CRITICAL_SLEEP_PRESSURE - threshold));
+    }
+
+    @Nullable
+    private DragonIdleFocus idleFocus() {
+        if (!dragon.getBrain().checkMemory(DragonMemories.IDLE_FOCUS, MemoryStatus.REGISTERED)) return null;
+        return dragon.getBrain().getMemory(DragonMemories.IDLE_FOCUS).orElse(null);
+    }
+
+    @Nullable
+    private DragonIdleFocus busyForSleep() {
+        DragonIdleFocus focus = idleFocus();
+        return focus != null && sleepDesire() < focus.desire() + SLEEP_FOCUS_MARGIN ? focus : null;
+    }
+
+    @Nullable
+    private DragonIdleFocus napFocus() {
+        DragonIdleFocus focus = idleFocus();
+        return focus != null && focus.desire() >= NAP_FOCUS_LIMIT ? focus : null;
     }
 
     private float adjustedSleepThreshold() {
@@ -597,6 +630,8 @@ public final class DragonSleepComponent {
         if (dragon.supportsNaps() && (!dragon.supportsSleep()
                 || dragon.isTame() && !shouldFollowOwnerSleepNow())) {
             if (napCooldownTicks > 0) return "nap-cooldown";
+            DragonIdleFocus napBusy = napFocus();
+            if (napBusy != null) return "nap-busy:" + napBusy.source();
             if (!canBuildNapQuietTime()) return "nap-busy-or-unsafe";
             if (napQuietTicks < NAP_QUIET_TICKS) return "nap-building-quiet-time";
             if (sleepPressure < NAP_MIN_SLEEP_PRESSURE) return "nap-pressure-low";
@@ -607,6 +642,8 @@ public final class DragonSleepComponent {
         if (!canSleepInCurrentEnvironment()) return "unsafe-or-unsettled";
         if (dragon.isTame() && !shouldFollowOwnerSleepNow()) return "owner-awake";
         if (useSleepPressure && sleepPressure < adjustedSleepThreshold()) return "pressure-low";
+        DragonIdleFocus busy = useSleepPressure && !dragon.isTame() ? busyForSleep() : null;
+        if (busy != null) return "busy:" + busy.source();
         if (!dragon.getSleepPreferences().canSleepDuringConditions(dragon.level())
                 && (!useSleepPressure || sleepPressure < CRITICAL_SLEEP_PRESSURE)) {
             return "circadian-awake";
@@ -692,7 +729,7 @@ public final class DragonSleepComponent {
         if (sleepActionCooldown > 0) return false;
         if (napQuietTicks < NAP_QUIET_TICKS) return false;
         if (sleepPressure < NAP_MIN_SLEEP_PRESSURE || dragon.getHunger() < 35 || wantsToSleep()) return false;
-        if (!canBuildNapQuietTime()) return false;
+        if (!canBuildNapQuietTime() || napFocus() != null) return false;
         if (dragon.getDeltaMovement().horizontalDistanceSqr() > 0.0001D) return false;
 
         int durationRange = NAP_MAX_DURATION_TICKS - NAP_MIN_DURATION_TICKS + 1;

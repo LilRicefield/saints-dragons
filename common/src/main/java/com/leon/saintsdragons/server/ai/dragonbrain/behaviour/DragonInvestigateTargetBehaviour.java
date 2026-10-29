@@ -12,6 +12,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonInvestigati
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerceptionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSoundTrack;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatPositioning;
@@ -45,6 +46,11 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     private static final double GROUND_PURSUIT_ARRIVAL_DISTANCE = 1.5D;
     private static final int MOVEMENT_RETRY_TICKS = 20;
     private static final int MAX_MOVEMENT_FAILURES = 3;
+    private static final int REAIM_INTERVAL_TICKS = 10;
+    private static final long REAIM_TRACK_FRESH_TICKS = 30L;
+    private static final int REAIM_LEAD_TICKS = 20;
+    private static final double REAIM_MAX_LEAD = 6.0D;
+    private static final double REAIM_DISTANCE = 2.5D;
 
     private final Deque<RecentLocation> recentLocations = new ArrayDeque<>();
     private final Deque<Vec3> searchVisits = new ArrayDeque<>();
@@ -67,6 +73,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     private Phase phase = Phase.IDLE;
     private String outcome = "none";
     private boolean actionPaused;
+    private long nextReaimAt;
+    private int reaims;
 
     @Override
     protected boolean canStart(DragonBrainContext<T> context) {
@@ -100,6 +108,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         phase = Phase.IDLE;
         outcome = "none";
         actionPaused = false;
+        nextReaimAt = 0L;
+        reaims = 0;
         context.dragon().combatManager.recordAiDecision("investigation", "started");
         pruneRecentLocations(context.gameTime());
     }
@@ -158,6 +168,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
             finish(context, dragon, Phase.FAILED, "invalid-destination", FAILED_LOCATION_MEMORY_TICKS);
             return;
         }
+        reaimFromSoundTrack(context, dragon, profile);
 
         DragonAIMovementController movement = dragon.getAIMovement();
         if (issuedMovement && !movement.isMovementCommandCurrent(movementGeneration)) {
@@ -312,6 +323,44 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         if (wasRecentlySearched(destination, context.gameTime(), observation.observedAt(), recentRadius * recentRadius)) {
             finish(context, dragon, Phase.SKIPPED_RECENT, "recent-location", 0);
         }
+    }
+
+    private void reaimFromSoundTrack(DragonBrainContext<T> context, RideableDragonBase dragon,
+                                     DragonPerceptionProfile profile) {
+        if (activeObservation == null || activeObservation.sourceUuid() == null || destination == null
+                || (phase != Phase.TRAVELLING && phase != Phase.SEARCHING)
+                || context.gameTime() < nextReaimAt) {
+            return;
+        }
+        DragonSoundTrack track = DragonAwarenessMemory.get(dragon)
+                .soundTrack(activeObservation.sourceUuid(), context.gameTime());
+        if (track == null || track.updatedAt() <= activeObservation.observedAt()
+                || context.gameTime() - track.updatedAt() > REAIM_TRACK_FRESH_TICKS) {
+            return;
+        }
+        nextReaimAt = context.gameTime() + REAIM_INTERVAL_TICKS;
+        Vec3 aim = track.predict(context.gameTime(), REAIM_LEAD_TICKS, REAIM_MAX_LEAD);
+        if (aim.distanceToSqr(destination) < REAIM_DISTANCE * REAIM_DISTANCE || !isDestinationUsable(context, aim)) {
+            return;
+        }
+        stopOwnedMovement(dragon);
+        DragonSensoryObservation refreshed = new DragonSensoryObservation(aim, activeObservation.sourceUuid(),
+                activeObservation.kind(), activeObservation.confidence(), track.updatedAt());
+        context.memories().set(DragonMemories.INVESTIGATION_TARGET, refreshed,
+                profile.investigationMemoryTicks(dragon, aim));
+        activeObservation = refreshed;
+        destination = aim;
+        Vec3 forward = aim.subtract(dragon.position()).multiply(1.0D, 0.0D, 1.0D);
+        if (forward.lengthSqr() > 1.0E-4D) groundSearchForward = forward.normalize();
+        phase = Phase.TRAVELLING;
+        searchTicks = 0;
+        searchWaypoint = null;
+        searchWaypointTicks = 0;
+        groundSearchAttempts = 0;
+        nextMovementAttemptAt = 0L;
+        reaims++;
+        outcome = "re-aimed";
+        dragon.combatManager.recordAiDecision("investigation", "re-aimed:footsteps");
     }
 
     private boolean refreshesNearbyPursuit(DragonSensoryObservation observation) {
@@ -681,6 +730,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         details.put("recent_locations", Integer.toString(recentLocations.size()));
         details.put("combat_pursuit", Boolean.toString(combatPursuit));
         details.put("movement_failures", Integer.toString(movementFailures));
+        details.put("reaims", Integer.toString(reaims));
         return Map.copyOf(details);
     }
 

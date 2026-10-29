@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 
 public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T> implements DragonBrainDebugDetails {
+    public static final float DEFAULT_IDLE_DESIRE = 0.5F;
     private long cooldownEndsAtTick;
     private final boolean claimsControl;
     private Activity activity;
@@ -56,6 +57,10 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
 
     public final long cooldownRemaining(long gameTime) {
         return Math.max(0L, cooldownEndsAtTick - gameTime);
+    }
+
+    public float idleDesire(DragonBrainContext<T> context) {
+        return DEFAULT_IDLE_DESIRE;
     }
 
     public DragonBehaviourInterruption interruptionType() {

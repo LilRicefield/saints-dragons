@@ -42,6 +42,11 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     }
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.3F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!canUseAutonomousFlight(dragon) || dragon.getAIMovement().hasActiveLandingTransition()) {

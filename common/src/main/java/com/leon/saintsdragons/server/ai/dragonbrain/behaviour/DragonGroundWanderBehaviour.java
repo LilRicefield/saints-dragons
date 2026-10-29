@@ -37,6 +37,11 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
     }
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.2F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!basicConditions(dragon) || dragon.getRandom().nextInt(interval) != 0) {

@@ -101,6 +101,11 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
     }
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.86F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();

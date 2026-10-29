@@ -77,6 +77,7 @@ public final class AtroxiiaStatProfile {
     public static final class Entity {
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_SOUND_TICKS = 81;
+        public static final int INVESTIGATING_SOUND_TICKS = 91;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 36.0D;
         public static final double BABY_MAX_HEALTH = 30.0D;

@@ -77,6 +77,11 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
     }
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.88F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!breedingAllowed(dragon)) {

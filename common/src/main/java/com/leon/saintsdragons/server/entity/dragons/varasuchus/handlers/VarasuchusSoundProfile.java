@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -51,7 +52,8 @@ public final class VarasuchusSoundProfile implements DragonSoundProfile {
             return false;
         }
         if (!dragon.isBaby()) {
-            handler.playWorldSound(ModSounds.VARASUCHUS_INVESTIGATING.get(), 1.0F, 1.0F);
+            handler.playMovingEntityClip(ModSounds.VARASUCHUS_INVESTIGATING.get(), 1.0F, 1.0F,
+                    VarasuchusStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
         }
         return true;
     }

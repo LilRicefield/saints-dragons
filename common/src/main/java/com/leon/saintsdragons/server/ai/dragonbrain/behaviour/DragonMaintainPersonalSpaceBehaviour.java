@@ -37,6 +37,11 @@ public final class DragonMaintainPersonalSpaceBehaviour<T extends RideableDragon
     private String phase = "idle";
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.95F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!canMakeRoom(context)

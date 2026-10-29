@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.volitans.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -45,7 +46,8 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
             return false;
         }
         if (!dragon.isBaby()) {
-            handler.playWorldSound(ModSounds.VOLITANS_INVESTIGATING.get(), 1.0F, 1.0F);
+            handler.playMovingEntityClip(ModSounds.VOLITANS_INVESTIGATING.get(), 1.0F, 1.0F,
+                    VolitansStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
         }
         return true;
     }

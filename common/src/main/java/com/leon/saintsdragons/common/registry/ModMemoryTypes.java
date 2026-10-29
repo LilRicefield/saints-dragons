@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.registry;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.platform.Services;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleFocus;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
@@ -56,6 +57,7 @@ public final class ModMemoryTypes {
     public static final Supplier<MemoryModuleType<LivingEntity>> WAKE_TARGET = register("wake_target");
     public static final Supplier<MemoryModuleType<Float>> SLEEP_PRESSURE = register("sleep_pressure");
     public static final Supplier<MemoryModuleType<Boolean>> SLEEP_INTENT = register("sleep_intent");
+    public static final Supplier<MemoryModuleType<DragonIdleFocus>> IDLE_FOCUS = register("idle_focus");
     public static final Supplier<MemoryModuleType<LivingEntity>> RESCUE_TARGET = register("rescue_target");
     public static final Supplier<MemoryModuleType<DragonTacticalCommitment>> TACTICAL_COMMITMENT =
             register("tactical_commitment");

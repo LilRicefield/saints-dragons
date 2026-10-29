@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.ai.dragonbrain.perception;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -20,11 +22,17 @@ public final class DragonAwarenessMemory {
     private static final long PROJECTILE_THREAT_TICKS = 20L * 10L;
     private static final int PROJECTILE_THREAT_IMPACTS = 2;
     private static final int MAX_RECENT_PROJECTILES_PER_SOURCE = 8;
+    private static final int MAX_SOUND_TRACKS = 8;
+    private static final long SOUND_TRACK_FORGET_TICKS = 20L * 3L;
+    private static final long STEP_GAP_TICKS = 30L;
+    private static final double MAX_TRACK_SPEED = 0.6D;
 
     private final Map<UUID, Familiarity> familiarity =
             new LinkedHashMap<>(MAX_FAMILIAR_SOURCES, 0.75F, true);
     private final Map<DragonSensoryObservation.Kind, Long> anonymousCooldowns =
             new EnumMap<>(DragonSensoryObservation.Kind.class);
+    private final Map<UUID, SoundTrack> soundTracks =
+            new LinkedHashMap<>(MAX_SOUND_TRACKS, 0.75F, true);
 
     @Nullable
     private Attention attention;
@@ -48,6 +56,41 @@ public final class DragonAwarenessMemory {
                               boolean threatening,
                               long gameTime) {
         rememberObservation(observation, threatening, gameTime);
+    }
+
+    @Nullable
+    public DragonSoundTrack trackSound(DragonSensoryObservation observation, double uncertainty) {
+        UUID sourceUuid = observation.sourceUuid();
+        if (sourceUuid == null) {
+            return null;
+        }
+        long gameTime = observation.observedAt();
+        SoundTrack track = soundTracks.get(sourceUuid);
+        if (track == null || gameTime - track.updatedAt > SOUND_TRACK_FORGET_TICKS) {
+            track = new SoundTrack(observation.position(), uncertainty, gameTime);
+            soundTracks.put(sourceUuid, track);
+            while (soundTracks.size() > MAX_SOUND_TRACKS) {
+                Iterator<UUID> eldest = soundTracks.keySet().iterator();
+                eldest.next();
+                eldest.remove();
+            }
+        } else {
+            track.update(observation.position(), uncertainty, gameTime);
+        }
+        return track.snapshot(sourceUuid);
+    }
+
+    @Nullable
+    public DragonSoundTrack soundTrack(@Nullable UUID sourceUuid, long gameTime) {
+        SoundTrack track = sourceUuid == null ? null : soundTracks.get(sourceUuid);
+        if (track == null) {
+            return null;
+        }
+        if (gameTime - track.updatedAt > SOUND_TRACK_FORGET_TICKS) {
+            soundTracks.remove(sourceUuid);
+            return null;
+        }
+        return track.snapshot(sourceUuid);
     }
 
     public boolean rememberScent(DragonSensoryObservation observation, long gameTime) {
@@ -334,5 +377,40 @@ public final class DragonAwarenessMemory {
     }
 
     private record Attention(DragonSensoryObservation observation, long endsAt, float score) {
+    }
+
+    private static final class SoundTrack {
+        private Vec3 estimate;
+        private Vec3 velocity = Vec3.ZERO;
+        private double uncertainty;
+        private int steps = 1;
+        private long updatedAt;
+
+        private SoundTrack(Vec3 position, double uncertainty, long gameTime) {
+            this.estimate = position;
+            this.uncertainty = uncertainty;
+            this.updatedAt = gameTime;
+        }
+
+        private void update(Vec3 heard, double heardUncertainty, long gameTime) {
+            long elapsed = Math.max(1L, gameTime - updatedAt);
+            Vec3 predicted = estimate.add(velocity.scale(elapsed));
+            double gain = Mth.clamp(1.0D / (1.0D + heardUncertainty), 0.25D, 0.85D);
+            Vec3 next = predicted.add(heard.subtract(predicted).scale(gain));
+            Vec3 measured = next.subtract(estimate).scale(1.0D / elapsed);
+            velocity = velocity.scale(0.6D).add(measured.scale(0.4D)).multiply(1.0D, 0.25D, 1.0D);
+            double speed = velocity.length();
+            if (speed > MAX_TRACK_SPEED) {
+                velocity = velocity.scale(MAX_TRACK_SPEED / speed);
+            }
+            estimate = next;
+            uncertainty = uncertainty * (1.0D - gain) + heardUncertainty * gain;
+            steps = elapsed <= STEP_GAP_TICKS ? steps + 1 : 1;
+            updatedAt = gameTime;
+        }
+
+        private DragonSoundTrack snapshot(UUID sourceUuid) {
+            return new DragonSoundTrack(sourceUuid, estimate, velocity, steps, uncertainty, updatedAt);
+        }
     }
 }

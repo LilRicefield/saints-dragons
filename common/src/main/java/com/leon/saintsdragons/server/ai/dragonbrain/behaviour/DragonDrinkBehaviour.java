@@ -10,8 +10,10 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonDestinationMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementProgress;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonSiteReservations;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncDragonPathfinder;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.entity.component.DragonThirstComponent;
 import com.leon.saintsdragons.server.entity.interfaces.DrinkingDragon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,6 +56,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
     private boolean completed;
     private boolean drinkingAnimationStarted;
     private String decision = "not-checked";
+    private float thirst;
     @Nullable
     private DrinkSite site;
 
@@ -68,8 +71,25 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
     }
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return drinkDesire(context.dragon());
+    }
+
+    private static float drinkDesire(DragonEntity dragon) {
+        if (!dragon.isThirsty()) return 0.0F;
+        float urgency = (dragon.getThirst() - DragonThirstComponent.THIRSTY)
+                / (DragonThirstComponent.THIRST_MAX - DragonThirstComponent.THIRSTY);
+        return 0.5F + 0.35F * Mth.clamp(urgency, 0.0F, 1.0F);
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
+        thirst = dragon.getThirst();
+        if (!dragon.isThirsty()) {
+            decision = dragon.hasThirst() ? "not-thirsty" : "no-thirst";
+            return false;
+        }
         String ineligibleReason = ineligibleReason(dragon);
         if (ineligibleReason != null) {
             decision = "ineligible:" + ineligibleReason;
@@ -134,6 +154,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
 
     @Override
     protected void tick(DragonBrainContext<T> context) {
+        thirst = context.dragon().getThirst();
         if (siteTicket != null && !siteTicket.renew()) {
             phase = Phase.FAILED;
             decision = "interrupted:site-reservation-expired";
@@ -244,7 +265,9 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         }
         dragon.getAIMovement().setGroundIdle();
         faceWater(dragon, site.water());
+        dragon.quenchThirst(DragonThirstComponent.THIRST_MAX / Math.max(1, dragon.getDrinkingDurationTicks()));
         if (context.gameTime() >= phaseEndsAt) {
+            dragon.quenchThirst(DragonThirstComponent.THIRST_MAX);
             completed = true;
             phase = Phase.COMPLETE;
             decision = "complete";
@@ -255,12 +278,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
 
     @Override
     protected int cooldownForTicks(DragonBrainContext<T> context) {
-        if (!completed) {
-            return config.failureCooldownTicks();
-        }
-        int range = config.maxCooldownTicks() - config.minCooldownTicks();
-        return config.minCooldownTicks()
-                + (range == 0 ? 0 : context.dragon().getRandom().nextInt(range + 1));
+        return completed ? 0 : config.failureCooldownTicks();
     }
 
     @Override
@@ -423,6 +441,10 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                 : "endpoint-out-of-reach";
     }
 
+    private int searchRadius(T dragon) {
+        return dragon.isParched() ? config.searchRadius() * 2 : config.searchRadius();
+    }
+
     private List<DrinkSite> findSites(DragonBrainContext<T> context, boolean useMemory) {
         T dragon = context.dragon();
         waterSourcesScanned = 0;
@@ -430,7 +452,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         usedRememberedSites = false;
         if (useMemory) {
             var remembered = context.utilities().destinations().known(DRINK_SITE, context.level(), dragon.blockPosition(),
-                    config.searchRadius(), position -> isDrinkableWater(dragon, position));
+                    searchRadius(dragon), position -> isDrinkableWater(dragon, position));
             if (!remembered.isEmpty()) {
                 usedRememberedSites = true;
                 validSitesFound = remembered.size();
@@ -440,7 +462,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         }
         BlockPos origin = dragon.blockPosition();
         List<DrinkSite> sites = new ArrayList<>();
-        int radius = config.searchRadius();
+        int radius = searchRadius(dragon);
         int upwardRange = config.verticalSearchRange();
         int downwardRange = Math.max(upwardRange, Mth.ceil(dragon.getBbHeight()) + 2);
 
@@ -539,7 +561,8 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         String common = DragonBehaviourEligibility.rejection(dragon, DRINK_POLICY);
         if (common != null) return common;
         if (dragon.isBaby()) return "baby";
-        if (dragon.wantsToSleep()) return "sleep";
+        if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleep";
+        if (dragon.isTame() ? dragon.wantsToSleep() : dragon.getSleepDesire() >= drinkDesire(dragon) + 0.1F) return "sleep";
         if (dragon.isTame() && dragon.getCommand() != 2) return "tamed-command";
         return null;
     }
@@ -565,6 +588,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         Map<String, String> details = new LinkedHashMap<>();
         details.put("drink_phase", phase.name().toLowerCase(Locale.ROOT));
         details.put("drink_decision", decision);
+        details.put("thirst", String.format(Locale.ROOT, "%.1f", thirst));
         details.put("sequence", sequence == null ? "none" : sequence.stepName() + ":" + sequence.result().name());
         details.put("progress", progress.status().name());
         details.put("drink_site", site == null ? "none" : site.water().toShortString());
@@ -584,9 +608,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                          int approachTimeoutTicks,
                          int alignTicks,
                          float turnDegreesPerTick,
-                         int failureCooldownTicks,
-                         int minCooldownTicks,
-                         int maxCooldownTicks) {
+                         int failureCooldownTicks) {
         public Config {
             speedModifier = Math.max(0.01D, speedModifier);
             searchRadius = Math.max(1, searchRadius);
@@ -597,8 +619,6 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
             alignTicks = Math.max(1, alignTicks);
             turnDegreesPerTick = Math.max(1.0F, turnDegreesPerTick);
             failureCooldownTicks = Math.max(0, failureCooldownTicks);
-            minCooldownTicks = Math.max(0, minCooldownTicks);
-            maxCooldownTicks = Math.max(minCooldownTicks, maxCooldownTicks);
         }
 
         public static Config standard() {
@@ -611,9 +631,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                     240,
                     15,
                     10.0F,
-                    100,
-                    1200,
-                    2400
+                    100
             );
         }
 
@@ -627,9 +645,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                     approachTimeoutTicks,
                     alignTicks,
                     turnDegreesPerTick,
-                    failureCooldownTicks,
-                    minCooldownTicks,
-                    maxCooldownTicks
+                    failureCooldownTicks
             );
         }
     }

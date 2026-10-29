@@ -38,7 +38,8 @@ public final class AtroxiiaSoundProfile implements DragonSoundProfile {
         if (!"investigating".equals(key)) {
             return false;
         }
-        handler.playWorldSound(ModSounds.ATROXIIA_INVESTIGATING.get(), 1.0F, 1.0F);
+        handler.playMovingEntityClip(ModSounds.ATROXIIA_INVESTIGATING.get(), 1.0F, 1.0F,
+                AtroxiiaStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
         return true;
     }
 

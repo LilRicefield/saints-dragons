@@ -222,6 +222,7 @@ public final class IgnivorusStatProfile {
         public static final int LEAP_IMPACT_RECOVERY_DURATION = 18;
         public static final int FLEX_COOLDOWN_TICKS = 200;
         public static final int FLEX_SOUND_TICKS = 189;
+        public static final int INVESTIGATING_SOUND_TICKS = 124;
         public static final int FLEX2_SOUND_TICKS = 237;
         public static final int FLEX2_CONTROL_LOCK_TICKS = 168;
         public static final double BABY_MAX_HEALTH = 90.0D;

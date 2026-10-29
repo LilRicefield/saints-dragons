@@ -28,6 +28,11 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     }
 
     @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.9F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T baby = context.dragon();
         if (!canFollow(baby)) {

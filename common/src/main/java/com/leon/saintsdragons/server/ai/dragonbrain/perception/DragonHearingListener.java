@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
@@ -24,6 +25,11 @@ public final class DragonHearingListener implements GameEventListener {
     private static final float MIN_CONFIDENCE = 0.08F;
     private static final double MIN_PROJECTILE_DANGER_RADIUS = 6.0D;
     private static final double PROJECTILE_DANGER_VERTICAL_RADIUS = 4.0D;
+    private static final double UNCERTAINTY_PER_BLOCK = 0.12D;
+    private static final double OBSTRUCTED_UNCERTAINTY = 1.5D;
+    private static final double MAX_UNCERTAINTY = 5.0D;
+    private static final int STEADY_STEPS = 4;
+    private static final float STEADY_STEP_CONFIDENCE = 0.25F;
 
     private final DragonEntity dragon;
     private final PositionSource positionSource;
@@ -85,14 +91,17 @@ public final class DragonHearingListener implements GameEventListener {
                 && source.isSteppingCarefully()) {
             confidence *= 0.35F;
         }
-        if (isObstructed(level, eventPosition)) {
+        boolean obstructed = isObstructed(level, eventPosition);
+        if (obstructed) {
             confidence *= 0.45F;
         }
         if (confidence < MIN_CONFIDENCE) {
             return false;
         }
 
-        Vec3 approximatePosition = addUncertainty(eventPosition, confidence);
+        double uncertainty = Math.min(MAX_UNCERTAINTY,
+                distance * UNCERTAINTY_PER_BLOCK + (obstructed ? OBSTRUCTED_UNCERTAINTY : 0.0D));
+        Vec3 approximatePosition = addUncertainty(eventPosition, uncertainty);
         boolean unresolvedProjectile = stimulus.kind() == DragonSensoryObservation.Kind.PROJECTILE
                 && (!(source instanceof LivingEntity living) || !dragon.getVision().recognizes(living));
         UUID sourceUuid = unresolvedProjectile || source == null ? null : source.getUUID();
@@ -131,6 +140,9 @@ public final class DragonHearingListener implements GameEventListener {
         if (storedAmbient) {
             awareness.rememberSound(observation, threatening, level.getGameTime());
         }
+        DragonSoundTrack soundTrack = sourceUuid != null && isMovementNoise(stimulus.kind())
+                ? awareness.trackSound(observation, uncertainty)
+                : null;
         boolean storedTarget = !rememberedProjectileOrigin && target != null
                 && sourceUuid != null
                 && sourceUuid.equals(target.getUUID())
@@ -142,7 +154,35 @@ public final class DragonHearingListener implements GameEventListener {
                     || !DragonInvestigation.isVisibleAmbientSource(dragon, living, stimulus.kind()))
                 && DragonInvestigation.isMeaningfulSound(observation)
                 && DragonInvestigation.remember(dragon, observation);
-        return storedAmbient || storedTarget || storedInvestigation || rememberedProjectileOrigin;
+        boolean storedFootsteps = !storedInvestigation && !rememberedProjectileOrigin && target == null
+                && soundTrack != null && soundTrack.steps() >= STEADY_STEPS
+                && source instanceof LivingEntity mover && isSuspiciousMover(mover)
+                && !DragonInvestigation.isVisibleAmbientSource(dragon, mover, stimulus.kind())
+                && !isInvestigating(sourceUuid)
+                && DragonInvestigation.remember(dragon, new DragonSensoryObservation(
+                        soundTrack.estimate(),
+                        sourceUuid,
+                        stimulus.kind(),
+                        Math.max(observation.confidence(), STEADY_STEP_CONFIDENCE),
+                        level.getGameTime()
+                ));
+        return storedAmbient || storedTarget || storedInvestigation || storedFootsteps || rememberedProjectileOrigin;
+    }
+
+    private static boolean isMovementNoise(DragonSensoryObservation.Kind kind) {
+        return kind == DragonSensoryObservation.Kind.STEP || kind == DragonSensoryObservation.Kind.SPLASH;
+    }
+
+    private boolean isSuspiciousMover(LivingEntity mover) {
+        return (mover instanceof Player || mover instanceof Enemy)
+                && !dragon.isOwnedBy(mover)
+                && !dragon.isAlliedTo(mover);
+    }
+
+    private boolean isInvestigating(UUID sourceUuid) {
+        return dragon.getBrain().getMemory(DragonMemories.INVESTIGATION_TARGET)
+                .map(existing -> sourceUuid.equals(existing.sourceUuid()))
+                .orElse(false);
     }
 
     private static boolean canInvestigate(Stimulus stimulus, Entity source) {
@@ -210,8 +250,7 @@ public final class DragonHearingListener implements GameEventListener {
         return origin.distanceTo(result.getLocation()) + 0.75D < totalDistance;
     }
 
-    private Vec3 addUncertainty(Vec3 position, float confidence) {
-        double radius = (1.0D - confidence) * 5.0D;
+    private Vec3 addUncertainty(Vec3 position, double radius) {
         if (radius < 0.15D) {
             return position;
         }

@@ -58,7 +58,8 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
             return false;
         }
         if (!dragon.isBaby()) {
-            handler.playWorldSound(ModSounds.RAEVYX_INVESTIGATING.get(), 1.0F, 1.0F);
+            handler.playMovingEntityClip(ModSounds.RAEVYX_INVESTIGATING.get(), 1.0F, 1.0F,
+                    RaevyxStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
         }
         return true;
     }
