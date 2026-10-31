@@ -69,7 +69,9 @@ public final class VolitansAnimationHandler {
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, SWIM, STUNNED, FALLING);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
-            new AnimationHelper.Transitions(4, 3, 4, 4, 4, 4, 4, 4);
+            new AnimationHelper.Transitions(
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
     private static final AnimationHelper.FlightAnimations FLIGHT_ANIMATIONS =
             new AnimationHelper.FlightAnimations(TAKEOFF, null, LANDING, FLY_GLIDE, GLIDE_DOWN, FLY_IDLE, FLAP, SPRINT_FLAP);
     private static final AnimationHelper.FlightTransitions FLIGHT_TRANSITIONS =
@@ -77,6 +79,7 @@ public final class VolitansAnimationHandler {
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
     private static final int AIR_ACTION_TRANSITION_TICKS = 1;
+    private static final int DASH_DODGE_TRANSITION_TICKS = 1;
 
     private final Volitans dragon;
 
@@ -99,6 +102,7 @@ public final class VolitansAnimationHandler {
     }
 
     public void setupMovementController(AnimationController<Volitans> controller) {
+        controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
         AnimationHelper.register(controller, "sleep_underwater", SLEEP_UNDERWATER);
@@ -146,6 +150,10 @@ public final class VolitansAnimationHandler {
     public PlayState movementPredicate(AnimationState<Volitans> state) {
         if (dragon.isDying()) {
             return PlayState.STOP;
+        }
+        if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
+                DASH_BACKWARDS, DASH_FORWARD, DODGE_LEFT, DODGE_RIGHT)) {
+            return PlayState.CONTINUE;
         }
 
         var controller = state.getController();

@@ -48,6 +48,7 @@ public class AsyncSwimController {
     private Vec3 retryProgressOrigin;
     private int rejectedTargetCooldown;
     private Vec3 rejectedTarget;
+    private int failedSearches;
 
     public AsyncSwimController(Mob host, GenericSwimSteeringController steering) {
         this.host = host;
@@ -134,6 +135,7 @@ public class AsyncSwimController {
 
     public void stop() {
         this.target = null;
+        this.failedSearches = 0;
         this.liveTracking = false;
         this.pathNodes.clear();
         this.pathTarget = null;
@@ -163,12 +165,21 @@ public class AsyncSwimController {
         this.retryProgressOrigin = this.host.position();
         this.rejectedTargetCooldown = 0;
         this.rejectedTarget = null;
+        this.failedSearches = 0;
         resetStuckDetector();
         this.steering.clear();
     }
 
     public boolean isMoving() {
         return steering.isMoving();
+    }
+
+    public int failedSearches() {
+        return failedSearches;
+    }
+
+    public boolean hasRouteOrSearch() {
+        return calculating || !pathNodes.isEmpty() && currentPathIndex < pathNodes.size();
     }
 
     public boolean hasReachedPathEnd() {
@@ -249,11 +260,13 @@ public class AsyncSwimController {
                         this.currentPathIndex = 0;
                         this.pathNodes.addAll(path);
                         this.pathTarget = requestedTarget;
+                        this.failedSearches = 0;
                         resetStuckDetector();
                     } else {
                         if (!this.pathNodes.isEmpty()) {
                             return;
                         }
+                        this.failedSearches++;
                         recordPathFailure(requestedTarget);
                     }
                 }, () -> {

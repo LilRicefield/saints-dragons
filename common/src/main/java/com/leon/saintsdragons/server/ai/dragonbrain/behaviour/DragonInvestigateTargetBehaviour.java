@@ -95,6 +95,18 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     }
 
     @Override
+    public boolean canYieldIdle(DragonBrainContext<T> context) {
+        return !isPursuit(context) && !hasCommittedAction(context.dragon())
+                && !context.dragon().isAerial();
+    }
+
+    @Override
+    public boolean canYieldTo(DragonBrainContext<T> context, DragonBehaviourInterruption interruption) {
+        return interruption.outranks(isPursuit(context)
+                ? DragonBehaviourInterruption.PURSUIT : DragonBehaviourInterruption.NONE);
+    }
+
+    @Override
     public DragonBehaviourInterruption interruptionType() {
         return DragonBehaviourInterruption.PURSUIT;
     }
@@ -105,9 +117,19 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
                 && isPursuit(context, context.memories().get(DragonMemories.INVESTIGATION_TARGET).orElse(null));
     }
 
+    private boolean isPursuit(DragonBrainContext<T> context) {
+        return isPursuit(context, context.memories().get(DragonMemories.INVESTIGATION_TARGET)
+                .orElse(activeObservation));
+    }
+
     private static boolean isPursuit(DragonBrainContext<?> context, DragonSensoryObservation observation) {
-        return context.memories().has(DragonMemories.ATTACK_TARGET)
-                || observation != null && observation.kind() == DragonSensoryObservation.Kind.PROJECTILE;
+        if (context.memories().has(DragonMemories.ATTACK_TARGET)
+                || observation != null && observation.kind() == DragonSensoryObservation.Kind.PROJECTILE) {
+            return true;
+        }
+        DragonTargetTrack track = context.memories().get(DragonMemories.TARGET_TRACK).orElse(null);
+        return observation != null && observation.sourceUuid() != null && track != null
+                && observation.sourceUuid().equals(track.sourceUuid()) && track.isActive(context.gameTime());
     }
 
     @Override

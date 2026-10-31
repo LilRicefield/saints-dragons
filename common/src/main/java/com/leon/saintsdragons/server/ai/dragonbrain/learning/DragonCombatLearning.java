@@ -4,6 +4,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisio
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -14,6 +15,15 @@ import java.util.Locale;
 import java.util.UUID;
 
 public final class DragonCombatLearning {
+    private static final int COAST_TICKS = 10;
+    private static final int MAX_SPECIES = 8;
+    private static final int STRIKE_WINDOW_TICKS = 2;
+    private static final double TARGET_HALF_LIFE_TICKS = 600.0D;
+    private static final double SPECIES_HALF_LIFE_TICKS = 6000.0D;
+    private static final double OWN_EVIDENCE = 4.0D;
+    private static final double SPECIES_CONFIDENCE_SCALE = 0.75D;
+    private static final double FLANK_EVIDENCE = 4.0D;
+
     public enum Attack { BEAM, BREATH, PROJECTILE, MELEE }
     public enum Response { NONE, CLOSE, RETREAT, LEFT, RIGHT }
     public enum Outcome { COMPLETED, RESPONSE_ONLY, BLOCKED, CANCELLED }
@@ -31,7 +41,7 @@ public final class DragonCombatLearning {
 
         public static Profile standard() { return standard(Attack.BEAM); }
 
-        public static Profile standard(Attack attack) { return new Profile(attack, 2, 1200, 4, 6.0D, 8.0D, 12.0D); }
+        public static Profile standard(Attack attack) { return new Profile(attack, 2, 1200, 8, 6.0D, 8.0D, 12.0D); }
     }
 
     public record Expectation(Response response, double confidence, int observations,
@@ -45,20 +55,30 @@ public final class DragonCombatLearning {
         public double attackWeight() {
             return outcomes < 3 ? 1.0D : Mth.clamp(0.8D + successRate * 0.4D, 0.8D, 1.2D);
         }
+
+        private static Expectation blend(Expectation own, Expectation kind) {
+            double weight = Math.min(1.0D, Math.max(own.observations(), own.outcomes()) / OWN_EVIDENCE);
+            if (weight >= 1.0D || kind.observations() == 0 && kind.outcomes() == 0) return own;
+            double ownConfidence = own.confidence() * weight;
+            double kindConfidence = kind.confidence() * (1.0D - weight) * SPECIES_CONFIDENCE_SCALE;
+            return new Expectation(ownConfidence >= kindConfidence ? own.response() : kind.response(),
+                    Math.max(ownConfidence, kindConfidence),
+                    Math.max(own.observations(), kind.observations()),
+                    Mth.lerp(weight, kind.successRate(), own.successRate()),
+                    Math.max(own.outcomes(), kind.outcomes()),
+                    Mth.lerp(weight, kind.predictionAccuracy(), own.predictionAccuracy()),
+                    Math.max(own.predictions(), kind.predictions()));
+        }
     }
 
     private final DragonEntity dragon;
     private final Profile profile;
-    private final LinkedHashMap<UUID, TargetMemory> targets = new LinkedHashMap<>(4, 0.75F, true);
+    private final LinkedHashMap<UUID, TargetMemory> targets = new LinkedHashMap<>(8, 0.75F, true);
+    private final LinkedHashMap<EntityType<?>, SpeciesMemory> species = new LinkedHashMap<>(8, 0.75F, true);
     private UUID currentTarget;
-    private UUID movementAnchor;
     private boolean visible;
     private long lastTick = Long.MIN_VALUE;
-    private long sampleTick = Long.MIN_VALUE;
-    private Vec3 position;
-    private Vec3 velocity = Vec3.ZERO;
-    private int samples;
-    private double motionConfidence;
+    private int lastStrikeSeen = Integer.MIN_VALUE;
     private long nextToken;
     private Trial trial;
     private final LinkedHashMap<Long, PendingResult> pendingResults = new LinkedHashMap<>();
@@ -89,6 +109,7 @@ public final class DragonCombatLearning {
             clear();
             return;
         }
+        observeStrike(now);
         for (var iterator = pendingResults.values().iterator(); iterator.hasNext();) {
             PendingResult pending = iterator.next();
             if (!canSee || target == null || target != dragon.getTarget()
@@ -99,60 +120,62 @@ public final class DragonCombatLearning {
             }
         }
         if (target == null || target != dragon.getTarget() || !dragon.isTargetValid(target)) {
-            resetTracking();
+            stopTracking();
             return;
         }
         UUID id = target.getUUID();
         if (!id.equals(currentTarget)) {
-            resetTracking();
+            stopTracking();
             currentTarget = id;
         }
         visible = canSee;
+        TargetMemory memory = visible ? remember(target, now) : targets.get(id);
         if (!visible) {
             if (trial != null) trial.obscured = true;
-            resetMotion();
+            if (memory != null && memory.track.sampleTick != Long.MIN_VALUE
+                    && now - memory.track.sampleTick > COAST_TICKS) memory.track.resetMotion();
             return;
         }
-        TargetMemory memory = targets.computeIfAbsent(id, ignored -> new TargetMemory());
-        memory.lastSeen = now;
-        while (targets.size() > profile.maximumTargets()) targets.remove(targets.keySet().iterator().next());
+        Track track = memory.track;
         if (trial != null && !trial.released && target.hurtTime > 0) trial.responseConfounded = true;
-        if (sampleTick != Long.MIN_VALUE && now - sampleTick < profile.sampleTicks()) return;
+        if (track.sampleTick != Long.MIN_VALUE && now - track.sampleTick < profile.sampleTicks()) return;
 
         var anchor = DragonTargetingHelper.movementAnchor(target);
         // Track the combatant's hitbox; a non-living vehicle is only used to detect mount changes.
         Vec3 observed = target.getBoundingBox().getCenter();
         if (!finite(observed)) {
-            resetTracking();
+            stopTracking();
+            track.resetMotion();
+            track.movementAnchor = null;
             return;
         }
-        boolean anchorChanged = !anchor.getUUID().equals(movementAnchor);
+        boolean anchorChanged = !anchor.getUUID().equals(track.movementAnchor);
         if (anchorChanged) {
             if (trial != null) finishAttack(trial.token, Outcome.CANCELLED);
             pendingResults.values().forEach(pending -> pending.trial.obscured = true);
-            resetMotion();
-            movementAnchor = anchor.getUUID();
+            track.resetMotion();
+            track.movementAnchor = anchor.getUUID();
         }
-        long elapsed = sampleTick == Long.MIN_VALUE ? 0 : now - sampleTick;
-        if (position == null || elapsed > profile.sampleTicks() * 2L) {
+        long elapsed = track.sampleTick == Long.MIN_VALUE ? 0 : now - track.sampleTick;
+        if (track.position == null || elapsed > COAST_TICKS) {
             if (trial != null) trial.obscured = true;
-            resetMotion();
+            track.resetMotion();
         } else {
-            Vec3 measured = observed.subtract(position).scale(1.0D / Math.max(1, elapsed));
+            Vec3 measured = observed.subtract(track.position).scale(1.0D / Math.max(1, elapsed));
             if (measured.length() > profile.maximumObservedSpeed()) {
                 if (trial != null) finishAttack(trial.token, Outcome.CANCELLED);
                 pendingResults.values().forEach(pending -> pending.trial.obscured = true);
-                resetMotion();
+                track.resetMotion();
             } else {
-                double error = measured.subtract(velocity).length();
+                double error = measured.subtract(track.velocity).length();
                 double agreement = 1.0D - Mth.clamp(error / (0.15D + measured.length()), 0, 1);
-                motionConfidence = samples < 2 ? 0 : Mth.lerp(0.4D, motionConfidence, agreement);
-                velocity = samples < 2 ? measured : velocity.lerp(measured, 0.65D);
+                track.motionConfidence = track.samples < 2 ? 0 : Mth.lerp(0.4D, track.motionConfidence, agreement);
+                track.velocity = track.samples < 2 ? measured : track.velocity.lerp(measured, 0.65D);
             }
         }
-        position = observed;
-        sampleTick = now;
-        samples = Math.min(samples + 1, 100);
+        track.position = observed;
+        track.sampleTick = now;
+        track.samples = Math.min(track.samples + 1, 100);
         if (trial != null && !trial.released && !trial.obscured) {
             trial.lastPosition = observed;
             trial.lastObservation = now;
@@ -160,38 +183,82 @@ public final class DragonCombatLearning {
         }
     }
 
+    private TargetMemory remember(LivingEntity target, long now) {
+        TargetMemory memory = targets.computeIfAbsent(target.getUUID(), ignored -> new TargetMemory());
+        memory.lastSeen = now;
+        while (targets.size() > profile.maximumTargets()) targets.remove(targets.keySet().iterator().next());
+        speciesFor(target.getType());
+        return memory;
+    }
+
+    private SpeciesMemory speciesFor(EntityType<?> type) {
+        SpeciesMemory memory = species.computeIfAbsent(type, ignored -> new SpeciesMemory());
+        while (species.size() > MAX_SPECIES) species.remove(species.keySet().iterator().next());
+        return memory;
+    }
+
+    private void observeStrike(long now) {
+        LivingEntity attacker = dragon.getLastHurtByMob();
+        int struckAt = dragon.getLastHurtByMobTimestamp();
+        if (attacker == null || struckAt == lastStrikeSeen) return;
+        lastStrikeSeen = struckAt;
+        if (dragon.tickCount - struckAt > STRIKE_WINDOW_TICKS || !attacker.isAlive()
+                || attacker.level() != dragon.level()) return;
+        Vec3 forward = Vec3.directionFromRotation(dragon.getXRot(), dragon.getYHeadRot()).normalize();
+        boolean behind = !dragon.getVisionProfile().contains(dragon.getEyePosition(), forward,
+                attacker.getBoundingBox().getCenter(), false);
+        speciesFor(attacker.getType()).strike(now, behind);
+    }
+
+    private @Nullable Track currentTrack() {
+        TargetMemory memory = currentTarget == null ? null : targets.get(currentTarget);
+        return memory == null ? null : memory.track;
+    }
+
     public boolean hasVisibleObservation(LivingEntity target) {
+        Track track = currentTrack();
         return available() && visible && target != null && target == dragon.getTarget()
                 && target.isAlive() && target.level() == dragon.level() && lastTick == now()
-                && target.getUUID().equals(currentTarget) && position != null
-                && sampleTick != Long.MIN_VALUE && now() - sampleTick <= profile.sampleTicks();
+                && target.getUUID().equals(currentTarget) && track != null && track.position != null
+                && track.sampleTick != Long.MIN_VALUE && now() - track.sampleTick <= profile.sampleTicks();
     }
 
     public @Nullable Vec3 predictCenter(LivingEntity target, double ticksAhead, double maximumLead) {
         if (!hasVisibleObservation(target) || !Double.isFinite(ticksAhead) || !Double.isFinite(maximumLead)) return null;
+        Track track = currentTrack();
         // Sampling and confidence limit reaction speed. Extrapolate only observations already seen.
-        double confidence = motionConfidence * Math.min(1.0D, samples / 4.0D);
+        double confidence = track.motionConfidence * Math.min(1.0D, track.samples / 4.0D);
         double horizon = Mth.clamp(ticksAhead, 0, profile.maximumPredictionTicks());
-        Vec3 lead = velocity.scale((now() - sampleTick + horizon) * confidence);
+        Vec3 lead = track.velocity.scale((now() - track.sampleTick + horizon) * confidence);
         double limit = Math.min(profile.maximumLead(), Math.max(0, maximumLead));
         if (lead.lengthSqr() > limit * limit) lead = lead.normalize().scale(limit);
-        return position.add(lead);
+        return track.position.add(lead);
     }
 
     public Expectation expectation(LivingEntity target, Attack attack, boolean aerial) {
         if (!hasVisibleObservation(target)) return Expectation.UNKNOWN;
         TargetMemory memory = targets.get(currentTarget);
-        Habits habits = memory == null ? null : memory.get(attack, aerial, false);
-        return habits == null ? Expectation.UNKNOWN : habits.expectation(now());
+        Habits own = memory == null ? null : memory.habits.get(attack, aerial, false);
+        SpeciesMemory kind = species.get(target.getType());
+        Habits pooled = kind == null ? null : kind.habits.get(attack, aerial, false);
+        return Expectation.blend(own == null ? Expectation.UNKNOWN : own.expectation(now()),
+                pooled == null ? Expectation.UNKNOWN : pooled.expectation(now()));
+    }
+
+    public double flankPressure(@Nullable LivingEntity target) {
+        if (target == null || !available()) return 0.0D;
+        SpeciesMemory kind = species.get(target.getType());
+        return kind == null ? 0.0D : kind.flankPressure(now());
     }
 
     public long beginAttack(Attack attack, LivingEntity target, int windupTicks) {
         trial = null;
-        if (!hasVisibleObservation(target) || samples < 3) return 0;
-        Vec3 forward = position.subtract(dragon.position()).multiply(1, 0, 1).normalize();
+        Track track = currentTrack();
+        if (!hasVisibleObservation(target) || track.samples < 3) return 0;
+        Vec3 forward = track.position.subtract(dragon.position()).multiply(1, 0, 1).normalize();
         if (forward.lengthSqr() < 1.0E-6D) return 0;
-        trial = new Trial(++nextToken, currentTarget, attack, dragon.isAerial(), now(),
-                Math.max(1, windupTicks), position, velocity, forward,
+        trial = new Trial(++nextToken, currentTarget, target.getType(), attack, dragon.isAerial(), now(),
+                Math.max(1, windupTicks), track.position, track.velocity, forward,
                 expectation(target, attack, dragon.isAerial()));
         trial.responseConfounded = target.hurtTime > 0;
         return trial.token;
@@ -254,11 +321,24 @@ public final class DragonCombatLearning {
             return;
         }
         TargetMemory memory = targets.get(ended.target);
-        if (memory == null) return;
-        Habits habits = memory.get(ended.attack, ended.aerial, true);
-        habits.decay(now());
+        SpeciesMemory kind = species.get(ended.targetType);
+        if (memory == null && kind == null) return;
         boolean learnedResponse = outcome != Outcome.CANCELLED && ended.response != null
                 && !ended.obscured && !ended.responseConfounded;
+        boolean scored = ended.hit || (outcome == Outcome.COMPLETED && ended.released
+                && !ended.obscured && !ended.contact);
+        if (memory != null) record(memory.habits.get(ended.attack, ended.aerial, true), ended, learnedResponse, scored);
+        if (kind != null) record(kind.habits.get(ended.attack, ended.aerial, true), ended, learnedResponse, scored);
+        var decisions = DragonCombatDecisionSupport.get(dragon);
+        if (decisions != null) decisions.attackResult(ended.target, outcome, ended.hit, scored);
+        lastResult = ended.attack.name().toLowerCase(Locale.ROOT) + ":"
+                + (ended.hit ? "hit" : scored ? "miss" : "unscored")
+                + ",end=" + outcome.name().toLowerCase(Locale.ROOT)
+                + ",response=" + (learnedResponse ? ended.response.name().toLowerCase(Locale.ROOT) : "unknown");
+    }
+
+    private void record(Habits habits, Trial ended, boolean learnedResponse, boolean scored) {
+        habits.decay(now());
         if (learnedResponse) {
             habits.responses[ended.response.ordinal()]++;
             habits.observations++;
@@ -268,19 +348,11 @@ public final class DragonCombatLearning {
                 if (ended.response == ended.expected.response()) habits.correctPredictions++;
             }
         }
-        boolean scored = ended.hit || (outcome == Outcome.COMPLETED && ended.released
-                && !ended.obscured && !ended.contact);
         if (scored) {
             habits.outcomes++;
             if (ended.hit) habits.hits++;
             else habits.misses++;
         }
-        var decisions = DragonCombatDecisionSupport.get(dragon);
-        if (decisions != null) decisions.attackResult(ended.target, outcome, ended.hit, scored);
-        lastResult = ended.attack.name().toLowerCase(Locale.ROOT) + ":"
-                + (ended.hit ? "hit" : scored ? "miss" : "unscored")
-                + ",end=" + outcome.name().toLowerCase(Locale.ROOT)
-                + ",response=" + (learnedResponse ? ended.response.name().toLowerCase(Locale.ROOT) : "unknown");
     }
 
     private boolean matches(long token) { return token != 0 && trial != null && trial.token == token; }
@@ -307,35 +379,31 @@ public final class DragonCombatLearning {
     public String debugSummary() {
         if (!available()) return "inactive";
         LivingEntity target = dragon.getTarget();
+        Track track = currentTrack();
         Expectation expectation = expectation(target, primaryAttack(), dragon.isAerial());
+        Expectation melee = expectation(target, Attack.MELEE, dragon.isAerial());
         return String.format(Locale.ROOT,
-                "sight=%s,samples=%d,motion=%.2f,targets=%d,attack=%s,expected=%s:%.2f,trials=%d,success=%.2f,outcomes=%d,prediction=%.2f/%d,pending=%d,last=%s",
-                hasVisibleObservation(target), samples, motionConfidence, targets.size(), primaryAttack(),
+                "sight=%s,samples=%d,motion=%.2f,targets=%d,species=%d,attack=%s,expected=%s:%.2f,trials=%d,success=%.2f,outcomes=%d,prediction=%.2f/%d,melee=%s:%.2f/%.2f/%d,flank=%.2f,pending=%d,last=%s",
+                hasVisibleObservation(target), track == null ? 0 : track.samples,
+                track == null ? 0.0D : track.motionConfidence, targets.size(), species.size(), primaryAttack(),
                 expectation.response(), expectation.confidence(),
                 expectation.observations(), expectation.successRate(), expectation.outcomes(),
-                expectation.predictionAccuracy(), expectation.predictions(), pendingResults.size(), lastResult);
+                expectation.predictionAccuracy(), expectation.predictions(),
+                melee.response(), melee.confidence(), melee.successRate(), melee.outcomes(),
+                flankPressure(target), pendingResults.size(), lastResult);
     }
 
-    private void resetMotion() {
-        position = null;
-        velocity = Vec3.ZERO;
-        sampleTick = Long.MIN_VALUE;
-        motionConfidence = 0;
-        samples = 0;
-    }
-
-    private void resetTracking() {
+    private void stopTracking() {
         if (trial != null) finishAttack(trial.token, Outcome.CANCELLED);
-        currentTarget = movementAnchor = null;
+        currentTarget = null;
         visible = false;
         trial = null;
-        resetMotion();
     }
 
     public void clear() {
         targets.clear();
         pendingResults.clear();
-        resetTracking();
+        stopTracking();
         lastResult = "none";
     }
 
@@ -345,9 +413,63 @@ public final class DragonCombatLearning {
 
     private record PendingResult(Trial trial, Outcome outcome, long deadline) { }
 
+    private static final class Track {
+        Vec3 position;
+        Vec3 velocity = Vec3.ZERO;
+        long sampleTick = Long.MIN_VALUE;
+        int samples;
+        double motionConfidence;
+        UUID movementAnchor;
+
+        void resetMotion() {
+            position = null;
+            velocity = Vec3.ZERO;
+            sampleTick = Long.MIN_VALUE;
+            motionConfidence = 0;
+            samples = 0;
+        }
+    }
+
     private static final class TargetMemory {
         long lastSeen;
-        final EnumMap<Attack, Habits[]> attacks = new EnumMap<>(Attack.class);
+        final Track track = new Track();
+        final HabitBook habits = new HabitBook(TARGET_HALF_LIFE_TICKS);
+    }
+
+    private static final class SpeciesMemory {
+        final HabitBook habits = new HabitBook(SPECIES_HALF_LIFE_TICKS);
+        double behind;
+        double front;
+        long decayedAt;
+
+        void strike(long now, boolean fromBehind) {
+            decay(now);
+            if (fromBehind) behind++;
+            else front++;
+        }
+
+        double flankPressure(long now) {
+            decay(now);
+            double total = behind + front;
+            return total <= 0 ? 0.0D : behind / total * Math.min(1.0D, total / FLANK_EVIDENCE);
+        }
+
+        private void decay(long now) {
+            if (now == decayedAt) return;
+            double factor = Math.pow(0.5D, Math.max(0, now - decayedAt) / SPECIES_HALF_LIFE_TICKS);
+            behind *= factor;
+            front *= factor;
+            decayedAt = now;
+        }
+    }
+
+    private static final class HabitBook {
+        private final double halfLife;
+        private final EnumMap<Attack, Habits[]> attacks = new EnumMap<>(Attack.class);
+
+        HabitBook(double halfLife) {
+            this.halfLife = halfLife;
+        }
 
         Habits get(Attack attack, boolean aerial, boolean create) {
             Habits[] contexts = attacks.get(attack);
@@ -357,12 +479,13 @@ public final class DragonCombatLearning {
             }
             if (contexts == null) return null;
             int index = aerial ? 1 : 0;
-            if (contexts[index] == null && create) contexts[index] = new Habits();
+            if (contexts[index] == null && create) contexts[index] = new Habits(halfLife);
             return contexts[index];
         }
     }
 
     private static final class Habits {
+        final double halfLife;
         final double[] responses = new double[Response.values().length];
         int observations;
         int outcomes;
@@ -373,9 +496,13 @@ public final class DragonCombatLearning {
         double misses;
         long decayedAt;
 
+        Habits(double halfLife) {
+            this.halfLife = halfLife;
+        }
+
         void decay(long now) {
             if (now == decayedAt) return;
-            double factor = Math.pow(0.5D, Math.max(0, now - decayedAt) / 600.0D);
+            double factor = Math.pow(0.5D, Math.max(0, now - decayedAt) / halfLife);
             for (int i = 0; i < responses.length; i++) responses[i] *= factor;
             hits *= factor;
             misses *= factor;
@@ -411,6 +538,7 @@ public final class DragonCombatLearning {
     private static final class Trial {
         final long token;
         final UUID target;
+        final EntityType<?> targetType;
         final Attack attack;
         final boolean aerial;
         final long startedAt;
@@ -429,10 +557,11 @@ public final class DragonCombatLearning {
         boolean hit;
         boolean contact;
 
-        Trial(long token, UUID target, Attack attack, boolean aerial, long startedAt, int windupTicks,
-              Vec3 position, Vec3 velocity, Vec3 forward, Expectation expected) {
+        Trial(long token, UUID target, EntityType<?> targetType, Attack attack, boolean aerial, long startedAt,
+              int windupTicks, Vec3 position, Vec3 velocity, Vec3 forward, Expectation expected) {
             this.token = token;
             this.target = target;
+            this.targetType = targetType;
             this.attack = attack;
             this.aerial = aerial;
             this.startedAt = startedAt;

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
@@ -142,4 +143,8 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
         DragonAbilityDebug.sendBox(dragon, attack.sweep(range, range, range), DEBUG_COLOR, DEBUG_TICKS);
     }
 
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
+    }
 }

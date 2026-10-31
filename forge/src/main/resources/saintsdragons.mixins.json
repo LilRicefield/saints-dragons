@@ -15,6 +15,7 @@
     "StructureTemplateEntityMixin"
   ],
   "client": [
+    "client.AnimationKeyframeTimingMixin",
     "client.FeatherFlareStunRenderMixin",
     "client.AirDismountInputMixin",
     "client.CameraMixin",

@@ -32,6 +32,11 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final RawAnimation LANDED = RawAnimation.begin().thenPlay("animation.raevyx.landed");
     private static final RawAnimation DASH_FORWARD_RIGHT = RawAnimation.begin().thenPlay("animation.raevyx.dash_forward_right");
     private static final RawAnimation DASH_FORWARD_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dash_forward_left");
+    private static final RawAnimation DODGE_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_left");
+    private static final RawAnimation DODGE_RIGHT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_right");
+    private static final RawAnimation DASH_BACKWARD = RawAnimation.begin().thenPlay("animation.raevyx.dash_backward");
+    private static final RawAnimation AIR_DODGE_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_left");
+    private static final RawAnimation AIR_DODGE_RIGHT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_right");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.raevyx.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.raevyx.up");
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.raevyx.fall_asleep");
@@ -57,13 +62,16 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
                     FALLING
             );
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
-            new AnimationHelper.Transitions(4, 2, 4, 4, 4, 4, 4, 4);
+            new AnimationHelper.Transitions(
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
     private static final AnimationHelper.FlightAnimations FLIGHT_ANIMATIONS =
             new AnimationHelper.FlightAnimations(TAKEOFF, RIDER_TAKEOFF, LANDING, FLY_GLIDE, GLIDE_DOWN, FLY_IDLE, FLAP, SPRINT_FLAP);
     private static final AnimationHelper.FlightTransitions FLIGHT_TRANSITIONS =
             new AnimationHelper.FlightTransitions(1, 12, 6, 3, 6, 4, 3, 1);
     private static final int ACTION_TRANSITION_TICKS = 3;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
+    private static final int DASH_DODGE_TRANSITION_TICKS = 2;
 
     public void triggerSitDownAnimation() {
         AnimationHelper.triggerRestAnimation(wyvern, AnimationHelper.SIT_DOWN);
@@ -123,23 +131,19 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     public void setupFlightController(AnimationController<Raevyx> controller) {
         controller.receiveTriggeredAnimations();
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, RIDER_TAKEOFF, null);
-        AnimationHelper.registerFlight(controller, DODGE_AIR_LEFT,
-                RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_left"));
-        AnimationHelper.registerFlight(controller, DODGE_AIR_RIGHT,
-                RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_right"));
+        AnimationHelper.registerFlight(controller, DODGE_AIR_LEFT, AIR_DODGE_LEFT);
+        AnimationHelper.registerFlight(controller, DODGE_AIR_RIGHT, AIR_DODGE_RIGHT);
         AnimationHelper.registerFlight(controller, "summon_storm_air",
                 RawAnimation.begin().thenPlay("animation.raevyx.summon_storm_air"));
     }
 
     public void setupMovementController(AnimationController<Raevyx> controller) {
+        controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
-        controller.triggerableAnim("dodge_left",
-                RawAnimation.begin().thenPlay("animation.raevyx.dodge_left"));
-        controller.triggerableAnim("dodge_right",
-                RawAnimation.begin().thenPlay("animation.raevyx.dodge_right"));
-        controller.triggerableAnim("dash_backward",
-                RawAnimation.begin().thenPlay("animation.raevyx.dash_backward"));
+        controller.triggerableAnim("dodge_left", DODGE_LEFT);
+        controller.triggerableAnim("dodge_right", DODGE_RIGHT);
+        controller.triggerableAnim("dash_backward", DASH_BACKWARD);
         controller.triggerableAnim("ground_rend",
                 RawAnimation.begin().thenPlay("animation.raevyx.ground_rend"));
         controller.triggerableAnim(DRINKING_TRIGGER, DRINKING);
@@ -178,6 +182,10 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
         if (wyvern.isDying()) {
             return PlayState.STOP;
         }
+        if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
+                DODGE_LEFT, DODGE_RIGHT, DASH_BACKWARD)) {
+            return PlayState.CONTINUE;
+        }
         if (wyvern.isScentAssessing() && !wyvern.isTamingStunned()) {
             state.getController().transitionLength(GROUND_TRANSITIONS.idle());
             state.setAndContinue(INVESTIGATING);
@@ -214,7 +222,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
                 return PlayState.STOP;
             }
             if (dragon.isDashing()) {
-                state.getController().transitionLength(transitions.moving());
+                state.getController().transitionLength(DASH_DODGE_TRANSITION_TICKS);
                 state.setAndContinue(dragon.wasLastDashRight() ? DASH_FORWARD_LEFT : DASH_FORWARD_RIGHT);
                 return PlayState.CONTINUE;
             }
@@ -223,9 +231,8 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     }
 
     public PlayState flightPredicate(AnimationState<Raevyx> state) {
-        if (AnimationHelper.holdTriggeredAnimation(state, 1,
-                RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_left"),
-                RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_right"))) {
+        if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
+                AIR_DODGE_LEFT, AIR_DODGE_RIGHT)) {
             return PlayState.CONTINUE;
         }
         return AnimationHelper.handleFlightLocomotion(state, FLIGHT_ANIMATIONS, FLIGHT_TRANSITIONS,

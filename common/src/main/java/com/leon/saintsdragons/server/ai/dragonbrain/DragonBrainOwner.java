@@ -114,7 +114,7 @@ public interface DragonBrainOwner<T extends DragonEntity> {
             }
             var learning = DragonCombatLearner.get(dragon);
             if (learning != null) {
-                learning.observe(perceivedTarget, brain.getMemory(DragonMemories.TARGET_VISIBLE).orElse(false));
+                learning.observe(perceivedTarget, perceivedTarget != null && dragon.getVision().canSee(perceivedTarget));
             }
             DragonCombatFlightState combatFlight = DragonCombatFlightState.get(dragon);
             if (combatFlight != null) combatFlight.observe();

@@ -477,6 +477,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         DragonCombatLearning.Attack learnedAttack = switch (action) {
             case FIRE_BREATH -> DragonCombatLearning.Attack.BREATH;
             case FIREBALL -> DragonCombatLearning.Attack.PROJECTILE;
+            case BITE, BODY_SLAM, STOMP, WING_SWIPE -> DragonCombatLearning.Attack.MELEE;
             default -> null;
         };
         if (learnedAttack != null) score *= dragon.getCombatLearning()

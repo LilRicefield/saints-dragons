@@ -343,7 +343,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private String aiFireBreathDecision = "idle";
     private String aiFireballDecision = "idle";
     private final DragonCombatLearning combatLearning = new DragonCombatLearning(this,
-            new DragonCombatLearning.Profile(DragonCombatLearning.Attack.BREATH, 2, 1200, 4, 6.0D, 20.0D, 12.0D));
+            new DragonCombatLearning.Profile(DragonCombatLearning.Attack.BREATH, 2, 1200, 8, 6.0D, 20.0D, 12.0D));
 
     @Override
     public DragonCombatLearning getCombatLearning() { return combatLearning; }

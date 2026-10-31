@@ -23,8 +23,10 @@ import java.util.function.Predicate;
 public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & SemiAquaticDragon>
         extends DragonBehaviour<T> {
     private static final int TARGET_ATTEMPTS_PER_RANGE = 6;
-    private static final int[] TARGET_SEARCH_RANGES = {96, 64, 40, 24, 12};
+    private static final int[] TARGET_SEARCH_RANGES = {16, 32, 48, 64};
     private static final int TARGET_VERTICAL_SEARCH = 12;
+    private static final int MAX_FAILED_SEARCHES = 3;
+    private static final int NO_ROUTE_BACKOFF_TICKS = 200;
 
     private final float turnSpeed;
     private final double speedModifier;
@@ -36,6 +38,7 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
     private int recalcTimer;
     private int obstructionCooldown;
     private boolean obstructed;
+    private boolean noRoute;
 
     public DragonSwimWanderBehaviour(float turnSpeed,
                                      double speedModifier,
@@ -47,6 +50,22 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
         this.interval = interval;
         this.eligibility = Objects.requireNonNull(eligibility);
         this.targetFilter = Objects.requireNonNull(targetFilter);
+    }
+
+    @Override
+    public float idleDesire(DragonBrainContext<T> context) {
+        return 0.2F;
+    }
+
+    @Override
+    protected String idleRejection(DragonBrainContext<T> context) {
+        return basicConditions(context.dragon()) ? null : "cannot-wander";
+    }
+
+    @Override
+    public boolean canYieldIdle(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        return dragon.isInWaterOrBubble() && !dragon.isAerial() && !hasCommittedAction(dragon);
     }
 
     @Override
@@ -63,6 +82,7 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
     protected boolean canContinue(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         return basicConditions(dragon)
+                && !noRoute
                 && target != null
                 && dragon.distanceToSqr(target) > 4.0D;
     }
@@ -72,7 +92,13 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
         recalcTimer = 0;
         obstructionCooldown = 0;
         obstructed = false;
+        noRoute = false;
         if (!context.dragon().getAIMovement().beginSwimMovement()) return;
+    }
+
+    @Override
+    protected int cooldownForTicks(DragonBrainContext<T> context) {
+        return noRoute ? NO_ROUTE_BACKOFF_TICKS : 0;
     }
 
     @Override
@@ -86,15 +112,19 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
             replaceTarget(dragon);
             recalcTimer = 0;
         }
+        AsyncSwimController controller = dragon.getAiSwimController();
+        if (controller.failedSearches() >= MAX_FAILED_SEARCHES) {
+            noRoute = true;
+            return;
+        }
         if (obstructionCooldown-- <= 0) {
-            obstructed = isObstructed(dragon, dragon.position(), target);
+            obstructed = !controller.hasRouteOrSearch() && isObstructed(dragon, dragon.position(), target);
             obstructionCooldown = 5;
         }
         if (obstructed) {
             replaceTarget(dragon);
         }
 
-        AsyncSwimController controller = dragon.getAiSwimController();
         double speed = dragon.getSwimSpeed() * speedModifier;
         if (!controller.trackTarget(target, speed, turnSpeed)) {
             replaceTarget(dragon);
@@ -153,7 +183,8 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
                                          int x,
                                          int z,
                                          int startY) {
-        if (!areaLoaded(dragon, x, z, x, z)) {
+        int footprint = Math.max(0, Mth.ceil(dragon.getBbWidth() * 0.5F - 0.5F));
+        if (!areaLoaded(dragon, x - footprint, z - footprint, x + footprint, z + footprint)) {
             return null;
         }
 
@@ -181,7 +212,25 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
 
         int lowerTargetY = Math.max(bottomWaterY, topWaterY - 2);
         int targetY = lowerTargetY + dragon.getRandom().nextInt(topWaterY - lowerTargetY + 1);
-        return new Vec3(x + 0.5D, targetY + 0.5D, z + 0.5D);
+        return fitsBody(dragon, cursor, x, targetY, z, footprint)
+                ? new Vec3(x + 0.5D, targetY + 0.5D, z + 0.5D) : null;
+    }
+
+    private boolean fitsBody(T dragon, BlockPos.MutableBlockPos cursor, int x, int y, int z, int footprint) {
+        int height = Math.max(1, Mth.ceil(dragon.getBbHeight() + 0.5F));
+        for (int dx = -footprint; dx <= footprint; dx++) {
+            for (int dz = -footprint; dz <= footprint; dz++) {
+                cursor.set(x + dx, y, z + dz);
+                if (!dragon.level().getFluidState(cursor).is(FluidTags.WATER)) return false;
+                for (int dy = 0; dy < height; dy++) {
+                    cursor.set(x + dx, y + dy, z + dz);
+                    if (!dragon.level().getBlockState(cursor).getCollisionShape(dragon.level(), cursor).isEmpty()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     private boolean isObstructed(T dragon, Vec3 from, Vec3 to) {
@@ -215,6 +264,7 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
 
     @Override
     public Map<String, String> getDragonBrainDebugDetails() {
-        return Map.of("swim_target", target == null ? "none" : target.toString());
+        return Map.of("swim_target", target == null ? "none" : target.toString(),
+                "no_route", Boolean.toString(noRoute));
     }
 }

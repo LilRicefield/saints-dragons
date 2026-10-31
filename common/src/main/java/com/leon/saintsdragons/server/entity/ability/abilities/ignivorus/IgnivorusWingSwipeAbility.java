@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
@@ -136,5 +137,10 @@ public class IgnivorusWingSwipeAbility extends DragonAbility<Ignivorus> {
         ));
 
         return candidates;
+    }
+
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
     }
 }

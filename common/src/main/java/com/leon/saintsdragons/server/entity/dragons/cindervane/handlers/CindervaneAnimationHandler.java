@@ -38,7 +38,9 @@ public class CindervaneAnimationHandler {
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, SWIM, null, FALLING);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
-            new AnimationHelper.Transitions(4, 4, 4, 4, 4, 4, 4, 4);
+            new AnimationHelper.Transitions(
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
     private static final AnimationHelper.FlightAnimations FLIGHT_ANIMATIONS =
             new AnimationHelper.FlightAnimations(TAKEOFF, null, LANDING, GLIDE, GLIDE_DOWN, FLY_IDLE, FLAP, SPRINT_FLAP);
     private static final AnimationHelper.FlightTransitions FLIGHT_TRANSITIONS =

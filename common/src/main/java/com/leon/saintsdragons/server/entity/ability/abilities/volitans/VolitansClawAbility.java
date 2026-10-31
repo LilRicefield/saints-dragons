@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.volitans;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -121,5 +122,10 @@ public class VolitansClawAbility extends DragonAbility<Volitans> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         float damage = dragon.getConfiguredAbilityDamage("claw", BASE_DAMAGE) * dragon.getHungerMeleeDamageMultiplier();
         target.hurt(source, damage);
+    }
+
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
     }
 }

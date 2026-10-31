@@ -14,6 +14,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMe
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerceptionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -31,11 +32,15 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private static final String DRACONIAN_SWARM_SOURCE = "draconian_swarm";
     private static final int DRACONIAN_SWARM_PRIORITY = 3;
     private static final int DRACONIAN_SWARM_POLL_INTERVAL_TICKS = 10;
+    private static final long ATTACKER_MEMORY_TICKS = 20L * 30L;
+    private static final int MAX_REMEMBERED_ATTACKERS = 8;
 
     private final DragonPursuitSafety pursuitSafety = new DragonPursuitSafety();
+    private final LinkedHashMap<UUID, RememberedAttacker> recentAttackers = new LinkedHashMap<>();
     private int lastOwnerHurtTimestamp;
     private int lastOwnerAttackTimestamp;
     private int lastSelfHurtTimestamp;
+    private int lastNotedHurtTimestamp = Integer.MIN_VALUE;
     private String source = "none";
     private int sourcePriority = Integer.MAX_VALUE;
     private int draconianSwarmPollCooldown;
@@ -62,6 +67,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         T dragon = context.dragon();
         lastEvaluationAt = context.gameTime();
         pursuitSafety.beginTick(context.gameTime());
+        noteAttacker(dragon, context.gameTime());
         LivingEntity wakeTarget = context.memories().get(DragonMemories.WAKE_TARGET).orElse(null);
         if (wakeTarget != null && !isUsableTarget(dragon, wakeTarget)) {
             context.memories().erase(DragonMemories.WAKE_TARGET);
@@ -229,7 +235,49 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             lastSelfHurtTimestamp = timestamp;
             return targetChoice(attacker, "retaliation", priority);
         }
-        return null;
+        return rememberedAttacker(dragon, priority);
+    }
+
+    private void noteAttacker(T dragon, long gameTime) {
+        LivingEntity attacker = dragon.getLastHurtByMob();
+        int hurtAt = dragon.getLastHurtByMobTimestamp();
+        if (attacker != null && hurtAt != lastNotedHurtTimestamp) {
+            lastNotedHurtTimestamp = hurtAt;
+            recentAttackers.remove(attacker.getUUID());
+            recentAttackers.put(attacker.getUUID(),
+                    new RememberedAttacker(hurtAt, gameTime - Math.max(0, dragon.tickCount - hurtAt)));
+            while (recentAttackers.size() > MAX_REMEMBERED_ATTACKERS) {
+                recentAttackers.remove(recentAttackers.keySet().iterator().next());
+            }
+        }
+        recentAttackers.values().removeIf(entry -> gameTime - entry.struckAt() > ATTACKER_MEMORY_TICKS);
+    }
+
+    @Nullable
+    private TargetChoice rememberedAttacker(T dragon, int priority) {
+        if (recentAttackers.isEmpty() || !(dragon.level() instanceof ServerLevel level)
+                || isUsableTarget(dragon, dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null))) {
+            return null;
+        }
+        LivingEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (var entry : recentAttackers.entrySet()) {
+            if (!(level.getEntity(entry.getKey()) instanceof LivingEntity attacker)
+                    || !isUsableTarget(dragon, attacker)
+                    || !canReactToRetaliation(dragon, attacker, entry.getValue().hurtAt())
+                    || !dragon.getVision().recognizes(attacker)
+                    && DragonPerception.closeSense(dragon, attacker, level.getGameTime()) == null) {
+                continue;
+            }
+            double distance = dragon.distanceToSqr(attacker);
+            if (distance < nearestDistance) {
+                nearest = attacker;
+                nearestDistance = distance;
+            }
+        }
+        if (nearest == null) return null;
+        dragon.combatManager.recordAiDecision("target", "remembered-attacker:" + nearest.getId());
+        return targetChoice(nearest, "retaliation", priority);
     }
 
     protected boolean canReactToRetaliation(T dragon, @Nullable LivingEntity attacker, int timestamp) {
@@ -512,10 +560,14 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         details.put("target_decision", targetDecision);
         details.put("pursuit", pursuitSafety.stateDebugSummary());
         details.put("abandoned", pursuitSafety.abandonedDebugSummary());
+        details.put("remembered_attackers", Integer.toString(recentAttackers.size()));
         details.putAll(additionalDebugDetails());
         return Map.copyOf(details);
     }
 
     protected record TargetChoice(LivingEntity target, String source, int priority) {
+    }
+
+    private record RememberedAttacker(int hurtAt, long struckAt) {
     }
 }

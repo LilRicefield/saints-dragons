@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -517,5 +518,10 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
             }
         }
         return hi;
+    }
+
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
     }
 }

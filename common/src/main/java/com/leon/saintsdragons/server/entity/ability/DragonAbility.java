@@ -1,6 +1,9 @@
 package com.leon.saintsdragons.server.entity.ability;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -23,6 +26,11 @@ public abstract class DragonAbility<T extends LivingEntity> {
     private int cooldownTimer;
     protected Random rand;
     protected RawAnimation activeAnimation;
+    private long learningTrial;
+    private LivingEntity learningTarget;
+    private int learningTargetStruckAt;
+    private boolean learningReleased;
+    private DragonCombatLearning.Outcome learningOutcome = DragonCombatLearning.Outcome.CANCELLED;
 
     public DragonAbility(DragonAbilityType<T, ? extends DragonAbility<T>> abilityType, T user,
                          DragonAbilitySection[] sectionTrack, int cooldownMax) {
@@ -48,7 +56,9 @@ public abstract class DragonAbility<T extends LivingEntity> {
         ticksInSection = 0;
         currentSectionIndex = 0;
         isUsing = true;
+        beginLearningTrial();
         beginSection(getSectionTrack()[0]);
+        releaseLearningTrial(getSectionTrack()[0]);
     }
 
     public void tick() {
@@ -59,6 +69,7 @@ public abstract class DragonAbility<T extends LivingEntity> {
             }
 
             tickUsing();
+            trackLearningHit();
 
             ticksInUse++;
             ticksInSection++;
@@ -75,6 +86,7 @@ public abstract class DragonAbility<T extends LivingEntity> {
     }
 
     public void end() {
+        finishLearningTrial();
         ticksInUse = 0;
         ticksInSection = 0;
         isUsing = false;
@@ -90,7 +102,67 @@ public abstract class DragonAbility<T extends LivingEntity> {
     }
 
     public void complete() {
+        learningOutcome = DragonCombatLearning.Outcome.COMPLETED;
         end();
+    }
+
+    protected DragonCombatLearning.Attack learningAttack() {
+        return null;
+    }
+
+    private void beginLearningTrial() {
+        learningTrial = 0L;
+        learningTarget = null;
+        learningReleased = false;
+        learningOutcome = DragonCombatLearning.Outcome.CANCELLED;
+        DragonCombatLearning.Attack attack = learningAttack();
+        DragonCombatLearning learning = attack == null ? null : learning();
+        LivingEntity target = learning == null ? null : ((DragonEntity) user).getTarget();
+        if (target == null) return;
+        learningTrial = learning.beginAttack(attack, target, learningWindupTicks());
+        if (learningTrial == 0L) return;
+        learningTarget = target;
+        learningTargetStruckAt = target.getLastHurtByMobTimestamp();
+    }
+
+    private int learningWindupTicks() {
+        int ticks = 0;
+        for (DragonAbilitySection section : getSectionTrack()) {
+            if (section.sectionType == AbilitySectionType.ACTIVE) break;
+            if (section instanceof AbilitySectionDuration duration) ticks += duration.duration;
+        }
+        return Math.max(1, ticks);
+    }
+
+    private void releaseLearningTrial(DragonAbilitySection section) {
+        if (learningTrial == 0L || learningReleased || section == null
+                || section.sectionType != AbilitySectionType.ACTIVE) return;
+        learningReleased = true;
+        DragonCombatLearning learning = learning();
+        if (learning != null) learning.releaseAttack(learningTrial);
+    }
+
+    private void trackLearningHit() {
+        if (learningTrial == 0L || learningTarget == null || learningTarget.getLastHurtByMob() != user
+                || learningTarget.getLastHurtByMobTimestamp() == learningTargetStruckAt) return;
+        learningTargetStruckAt = learningTarget.getLastHurtByMobTimestamp();
+        DragonCombatLearning learning = learning();
+        if (learning != null) learning.recordHit(learningTrial, learningTarget);
+    }
+
+    private void finishLearningTrial() {
+        if (learningTrial == 0L) return;
+        trackLearningHit();
+        long token = learningTrial;
+        learningTrial = 0L;
+        learningTarget = null;
+        DragonCombatLearning learning = learning();
+        if (learning != null) learning.finishAttack(token, learningOutcome);
+    }
+
+    private DragonCombatLearning learning() {
+        return user instanceof DragonEntity dragon && !dragon.level().isClientSide
+                ? DragonCombatLearner.get(dragon) : null;
     }
 
     @SuppressWarnings("unused")
@@ -120,6 +192,7 @@ public abstract class DragonAbility<T extends LivingEntity> {
             complete();
         } else {
             beginSection(getCurrentSection());
+            releaseLearningTrial(getCurrentSection());
         }
     }
 

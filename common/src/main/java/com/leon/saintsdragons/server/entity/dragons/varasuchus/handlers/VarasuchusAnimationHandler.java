@@ -53,7 +53,9 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP_LOOP, WAKE_UP, SWIM_MOVE, null, JUMP);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
-            new AnimationHelper.Transitions(4, 3, 4, 4, 4, 4, 4, 4);
+            new AnimationHelper.Transitions(
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
     private static final int JUMP_TRANSITION_TICKS = 1;
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;

@@ -8,10 +8,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 public final class DragonPerception {
     private static final int SIGHT_INTERRUPTION_TICKS = 8;
+    private static final int FELT_TICKS = 30;
+    private static final double FELT_REACH = 3.0D;
+    private static final long HEARD_CLOSE_TICKS = 10L;
+    private static final double HEARD_CLOSE_REACH = 4.0D;
 
     private DragonPerception() {
     }
@@ -38,7 +43,7 @@ public final class DragonPerception {
             return null;
         }
 
-        boolean visible = dragon.getVision().canSee(target);
+        boolean visible = dragon.getVision().canSee(target) || closeSense(dragon, target, gameTime) != null;
         brain.setMemoryWithExpiry(DragonMemories.TARGET_VISIBLE, visible, 3L);
         if (visible) {
             DragonTargetMemory.observeVisible(brain, target, gameTime);
@@ -75,6 +80,17 @@ public final class DragonPerception {
                     .ifPresent(walking -> brain.setMemory(DragonMemories.WALK_TARGET, walking));
         }
         return target;
+    }
+
+    public static @Nullable String closeSense(DragonEntity dragon, LivingEntity target, long gameTime) {
+        AABB body = dragon.getBoundingBox();
+        if (dragon.getLastHurtByMob() == target && dragon.tickCount - dragon.getLastHurtByMobTimestamp() <= FELT_TICKS
+                && body.inflate(FELT_REACH).intersects(target.getBoundingBox())) {
+            return "felt";
+        }
+        DragonSoundTrack track = DragonAwarenessMemory.get(dragon).soundTrack(target.getUUID(), gameTime);
+        return track != null && gameTime - track.updatedAt() <= HEARD_CLOSE_TICKS
+                && body.inflate(HEARD_CLOSE_REACH).contains(track.estimate()) ? "heard" : null;
     }
 
     public static boolean isSightInterruption(Brain<?> brain) {

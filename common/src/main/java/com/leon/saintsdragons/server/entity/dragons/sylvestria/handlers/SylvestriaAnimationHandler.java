@@ -37,7 +37,9 @@ public final class SylvestriaAnimationHandler {
     private static final AnimationHelper.Animations GROUND_ANIMATIONS = new AnimationHelper.Animations(
             IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, IDLE, null, null);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
-            new AnimationHelper.Transitions(4, 4, 4, 4, 4, 4, 4, 4);
+            new AnimationHelper.Transitions(
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
+                    AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
     private static final AnimationHelper.SpecialStates<Sylvestria> SPECIAL_STATES =
             new AnimationHelper.SpecialStates<>() {};
     private static final AnimationHelper.FlightAnimations FLIGHT_ANIMATIONS =

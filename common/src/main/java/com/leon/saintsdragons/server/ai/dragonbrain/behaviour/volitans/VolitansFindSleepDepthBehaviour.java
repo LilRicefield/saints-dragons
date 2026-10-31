@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.volitans;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
@@ -26,7 +27,7 @@ public final class VolitansFindSleepDepthBehaviour extends DragonBehaviour<Volit
     private final double swimSpeed;
     @Nullable
     private Vec3 target;
-    private int cooldown;
+    private long targetPreparedAt = Long.MIN_VALUE;
 
     public VolitansFindSleepDepthBehaviour(float turnSpeed, double swimSpeed) {
         this.turnSpeed = turnSpeed;
@@ -34,21 +35,34 @@ public final class VolitansFindSleepDepthBehaviour extends DragonBehaviour<Volit
     }
 
     @Override
-    protected boolean canStart(DragonBrainContext<Volitans> context) {
-        if (cooldown > 0) {
-            cooldown--;
-            return false;
-        }
+    public float idleDesire(DragonBrainContext<Volitans> context) {
+        return context.dragon().getSleepDesire();
+    }
+
+    @Override
+    protected String idleRejection(DragonBrainContext<Volitans> context) {
         Volitans dragon = context.dragon();
-        if (dragon.isInLove() || !dragon.shouldSeekUnderwaterSleepDepth()) {
-            return false;
-        }
-        target = findSleepDepthTarget(dragon);
+        String rejection = DragonBehaviourEligibility.rejection(dragon, DragonBehaviourEligibility.AMBIENT);
+        if (rejection != null) return rejection;
+        return dragon.shouldSeekUnderwaterSleepDepth() ? null : "sleep-depth-unneeded";
+    }
+
+    @Override
+    protected boolean prepareIdle(DragonBrainContext<Volitans> context) {
+        if (idleRejection(context) != null) return false;
+        if (targetPreparedAt == context.gameTime()) return target != null;
+        targetPreparedAt = context.gameTime();
+        target = findSleepDepthTarget(context.dragon());
         if (target == null) {
-            cooldown = COOLDOWN_TICKS;
+            deferStart(context, COOLDOWN_TICKS);
             return false;
         }
         return true;
+    }
+
+    @Override
+    protected boolean canStart(DragonBrainContext<Volitans> context) {
+        return prepareIdle(context);
     }
 
     @Override
@@ -86,8 +100,13 @@ public final class VolitansFindSleepDepthBehaviour extends DragonBehaviour<Volit
     @Override
     protected void stop(DragonBrainContext<Volitans> context) {
         target = null;
+        targetPreparedAt = Long.MIN_VALUE;
         context.dragon().getAiSwimController().stop();
-        cooldown = 20;
+    }
+
+    @Override
+    protected int cooldownForTicks(DragonBrainContext<Volitans> context) {
+        return 20;
     }
 
     private Vec3 findSleepDepthTarget(Volitans dragon) {
@@ -185,9 +204,6 @@ public final class VolitansFindSleepDepthBehaviour extends DragonBehaviour<Volit
 
     @Override
     public Map<String, String> getDragonBrainDebugDetails() {
-        return Map.of(
-                "target", target == null ? "none" : target.toString(),
-                "cooldown", Integer.toString(cooldown)
-        );
+        return Map.of("target", target == null ? "none" : target.toString());
     }
 }

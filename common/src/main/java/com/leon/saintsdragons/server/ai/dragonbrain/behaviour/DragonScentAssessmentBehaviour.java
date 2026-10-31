@@ -79,6 +79,7 @@ public final class DragonScentAssessmentBehaviour<T extends DragonEntity> extend
         assessmentDuration = context.dragon() instanceof ScentAssessingDragon scentDragon
                 ? Math.max(1, scentDragon.getScentAssessmentDurationTicks())
                 : randomBetween(context, profile.minAssessmentTicks(), profile.maxAssessmentTicks());
+        context.memories().setOwned(DragonMemories.SCENT_CANDIDATE, candidate);
         clearExistingMovement(context);
         claimMovement(context);
         context.dragon().setScentAssessing(true);

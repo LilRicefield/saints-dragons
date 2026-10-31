@@ -13,6 +13,7 @@ import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonTacticalCommitment;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
@@ -52,6 +53,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class DragonPathDebugTracker {
@@ -500,7 +502,12 @@ public final class DragonPathDebugTracker {
         String wakeTarget = dragon.getBrain().getMemory(DragonMemories.WAKE_TARGET)
                 .map(target -> target.getId() + "@" + target.blockPosition().toShortString())
                 .orElse("none");
-        return "visible=" + visible
+        String sensed = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET)
+                .map(target -> dragon.getVision().canSee(target) ? "seen"
+                        : Objects.requireNonNullElse(DragonPerception.closeSense(dragon, target,
+                        dragon.level().getGameTime()), "lost"))
+                .orElse("none");
+        return "visible=" + visible + ",sensed=" + sensed
                 + ",sightGrace=" + dragon.getBrain().getMemory(DragonMemories.RECENT_TARGET_SIGHT).orElse(false)
                 + ",last=" + lastSeen + ",investigate=" + investigation
                 + ",heard=" + heard + ",targetHeard=" + heardTarget

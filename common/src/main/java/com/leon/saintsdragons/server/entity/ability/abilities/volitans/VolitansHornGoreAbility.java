@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.volitans;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -121,5 +122,10 @@ public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
         target.knockback(1.4f, -look.x, -look.z);
         Vec3 motion = target.getDeltaMovement();
         target.setDeltaMovement(motion.x, Math.max(motion.y, 0.35), motion.z);
+    }
+
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
     }
 }

@@ -126,7 +126,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
             SynchedEntityData.defineId(Atroxiia.class, EntityDataSerializers.BOOLEAN);
 
-    private static final int MOVEMENT_TRANSITION_TICKS = 4;
+    private static final int MOVEMENT_TRANSITION_TICKS = AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS;
     private static final int MIN_AMBIENT_DELAY = 200;
     private static final int MAX_AMBIENT_DELAY = 600;
     private static final int FLEX_CONTROL_LOCK_TICKS = 67;

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
@@ -118,5 +119,10 @@ public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
 
     private boolean isAllied(Raevyx wyvern, Entity other) {
         return wyvern.isAlly(other);
+    }
+
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
     }
 }

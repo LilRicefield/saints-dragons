@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.volitans;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -115,5 +116,10 @@ public class VolitansBiteAbility extends DragonAbility<Volitans> {
         target.hurt(source, damage);
         Vec3 push = dragon.getLookAngle().scale(0.30);
         target.push(push.x, 0.1, push.z);
+    }
+
+    @Override
+    protected DragonCombatLearning.Attack learningAttack() {
+        return DragonCombatLearning.Attack.MELEE;
     }
 }
