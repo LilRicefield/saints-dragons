@@ -45,7 +45,6 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("animation.raevyx.stunned");
     private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("animation.raevyx.sleep");
     private static final RawAnimation DRINKING = RawAnimation.begin().thenPlay("animation.raevyx.drinking");
-    private static final RawAnimation INVESTIGATING = RawAnimation.begin().thenPlay("animation.raevyx.investigating");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(
                     GROUND_IDLE,
@@ -182,13 +181,12 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
         if (wyvern.isDying()) {
             return PlayState.STOP;
         }
-        if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
-                DODGE_LEFT, DODGE_RIGHT, DASH_BACKWARD)) {
+        if (LANDED.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
-        if (wyvern.isScentAssessing() && !wyvern.isTamingStunned()) {
-            state.getController().transitionLength(GROUND_TRANSITIONS.idle());
-            state.setAndContinue(INVESTIGATING);
+        if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
+                DODGE_LEFT, DODGE_RIGHT, DASH_BACKWARD)) {
             return PlayState.CONTINUE;
         }
         return AnimationHelper.handleGrounded(state, wyvern, GROUND_ANIMATIONS, GROUND_TRANSITIONS, RaevyxGroundStates.INSTANCE);

@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.forge.mixin.client;
 
-import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class AirDismountInputMixin {
     @Unique
     private static final String SAINTSDRAGONS_LAND_TO_DISMOUNT_MESSAGE = "entity.saintsdragons.all.land_to_dismount";
+    @Unique
+    private static final String SAINTSDRAGONS_ACTION_LOCK_MESSAGE = "entity.saintsdragons.all.action_to_dismount";
     @Unique
     private static final int SAINTSDRAGONS_MESSAGE_INTERVAL_TICKS = 20;
     @Unique
@@ -32,25 +34,27 @@ public abstract class AirDismountInputMixin {
         }
         LocalPlayer player = (LocalPlayer) (Object) this;
         Entity vehicle = player.getVehicle();
-        if (vehicle instanceof RideableFlyingDragon dragon && saintsdragons$shouldBlockDismount(player, dragon)) {
-            saintsdragons$sendBlockedMessage(player);
+        if (vehicle instanceof RideableDragonBase dragon && saintsdragons$shouldBlockDismount(player, dragon)) {
+            saintsdragons$sendBlockedMessage(player, dragon);
             return false;
         }
         return true;
     }
 
     @Unique
-    private static boolean saintsdragons$shouldBlockDismount(LocalPlayer player, RideableFlyingDragon dragon) {
+    private static boolean saintsdragons$shouldBlockDismount(LocalPlayer player, RideableDragonBase dragon) {
         return dragon.getControllingPassenger() == player && !dragon.canRiderShiftDismount();
     }
 
     @Unique
-    private void saintsdragons$sendBlockedMessage(LocalPlayer player) {
+    private void saintsdragons$sendBlockedMessage(LocalPlayer player, RideableDragonBase dragon) {
         long gameTime = player.level().getGameTime();
         if (gameTime - saintsdragons$lastBlockedDismountMessageTick < SAINTSDRAGONS_MESSAGE_INTERVAL_TICKS) {
             return;
         }
         saintsdragons$lastBlockedDismountMessageTick = gameTime;
-        player.displayClientMessage(Component.translatable(SAINTSDRAGONS_LAND_TO_DISMOUNT_MESSAGE), true);
+        String message = dragon.isRiderDismountLocked() ? SAINTSDRAGONS_ACTION_LOCK_MESSAGE
+                : SAINTSDRAGONS_LAND_TO_DISMOUNT_MESSAGE;
+        player.displayClientMessage(Component.translatable(message), true);
     }
 }

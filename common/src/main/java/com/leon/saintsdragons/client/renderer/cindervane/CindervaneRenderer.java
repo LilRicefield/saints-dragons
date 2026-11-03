@@ -1,8 +1,8 @@
 package com.leon.saintsdragons.client.renderer.cindervane;
 
-import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.layer.cindervane.CindervaneNightEmissiveLayer;
 import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.CindervaneFireBodyActivationRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.CindervaneFireballMouthRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -27,7 +28,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class CindervaneRenderer extends DragonGeoEntityRenderer<Cindervane> {
+public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
+    private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/cindervane.json");
     private static final float PASSENGER_SEAT0_X = 0.0f, PASSENGER_SEAT0_Y = -3.0f, PASSENGER_SEAT0_Z = 0.0f;
     private static final float PASSENGER_SEAT1_X = 0.0f, PASSENGER_SEAT1_Y = -3.0f, PASSENGER_SEAT1_Z = 0.0f;
     private static final String AUTO_MOUNT_BONE = "automountBoneRight";
@@ -53,6 +55,16 @@ public class CindervaneRenderer extends DragonGeoEntityRenderer<Cindervane> {
                 SaintsDragonsCommon.rl("textures/entity/cindervane/cindervane_chest_layer.png")
         ));
         this.addRenderLayer(new CindervaneNightEmissiveLayer(this));
+    }
+
+    @Override
+    protected ResourceLocation getMembraneResource(Cindervane entity) {
+        return entity.isBaby() ? null : MEMBRANE;
+    }
+
+    @Override
+    protected boolean drawsMembraneInLayers() {
+        return false;
     }
 
     @Override

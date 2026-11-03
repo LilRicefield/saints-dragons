@@ -7,8 +7,13 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
+
+import java.util.function.Supplier;
 
 public final class DragonParticleRenderTypes {
     /**
@@ -16,34 +21,51 @@ public final class DragonParticleRenderTypes {
      * particle quad into the depth buffer. This lets overlapping glow layers
      * remain independently visible while still being hidden by world geometry.
      */
-    public static final ParticleRenderType TRANSLUCENT_NO_DEPTH_WRITE = new ParticleRenderType() {
-        @Override
-        public void begin(BufferBuilder buffer, TextureManager textureManager) {
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.disableCull();
-            RenderSystem.setShader(DragonParticleShaders::getImpactGlowShader);
-            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        }
+    public static final ParticleRenderType TRANSLUCENT_NO_DEPTH_WRITE = translucent(
+            DragonParticleShaders::getImpactGlowShader, "SAINTS_DRAGONS_TRANSLUCENT_NO_DEPTH_WRITE");
+    public static final ParticleRenderType VANILLA_NO_DEPTH_WRITE = translucent(
+            GameRenderer::getParticleShader, "SAINTS_DRAGONS_VANILLA_NO_DEPTH_WRITE");
 
-        @Override
-        public void end(Tesselator tesselator) {
-            tesselator.end();
-            RenderSystem.depthMask(true);
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
-        }
+    public static ParticleRenderType translucent() {
+        return Minecraft.useShaderTransparency() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+                : TRANSLUCENT_NO_DEPTH_WRITE;
+    }
 
-        @Override
-        public String toString() {
-            return "SAINTS_DRAGONS_TRANSLUCENT_NO_DEPTH_WRITE";
-        }
-    };
+    public static ParticleRenderType vanillaTranslucent() {
+        return Minecraft.useShaderTransparency() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+                : VANILLA_NO_DEPTH_WRITE;
+    }
+
+    private static ParticleRenderType translucent(Supplier<ShaderInstance> shader, String name) {
+        return new ParticleRenderType() {
+            @Override
+            public void begin(BufferBuilder buffer, TextureManager textureManager) {
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthMask(false);
+                RenderSystem.disableCull();
+                RenderSystem.setShader(shader);
+                RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
+                RenderSystem.enableBlend();
+                RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+            }
+
+            @Override
+            public void end(Tesselator tesselator) {
+                tesselator.end();
+                RenderSystem.depthMask(true);
+                RenderSystem.enableCull();
+                RenderSystem.disableBlend();
+                RenderSystem.defaultBlendFunc();
+            }
+
+            @Override
+            public String toString() {
+                return name;
+            }
+        };
+    }
 
     private DragonParticleRenderTypes() {
     }

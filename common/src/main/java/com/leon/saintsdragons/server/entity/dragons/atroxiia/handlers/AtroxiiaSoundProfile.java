@@ -34,16 +34,6 @@ public final class AtroxiiaSoundProfile implements DragonSoundProfile {
     }
 
     @Override
-    public boolean handleVocal(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (!"investigating".equals(key)) {
-            return false;
-        }
-        handler.playMovingEntityClip(ModSounds.ATROXIIA_INVESTIGATING.get(), 1.0F, 1.0F,
-                AtroxiiaStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
-        return true;
-    }
-
-    @Override
     public int getVocalAnimationWindowTicks(String key) {
         return VOCAL_WINDOWS.getOrDefault(key, -1);
     }

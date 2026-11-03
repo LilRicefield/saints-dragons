@@ -15,7 +15,6 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonFlightCapable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightSpace;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
@@ -41,10 +40,6 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
             DragonBabyOwnerFollowTuning.TELEPORT_DISTANCE,
             DragonBabyOwnerFollowTuning.RUN_DISTANCE,
             24.0D, 10.0D, 2.5D,
-            DragonBabyOwnerFollowTuning.WALK_SPEED,
-            DragonBabyOwnerFollowTuning.RUN_SPEED,
-            DragonBabyOwnerFollowTuning.MAX_WALK_SPEED,
-            DragonBabyOwnerFollowTuning.MAX_RUN_SPEED,
             4.0D
     );
 
@@ -62,6 +57,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
     private int outpacedTicks;
     private boolean wasAerial;
     private boolean finishingOnFoot;
+    private boolean groundRunning;
     private UUID ownerAnchorId;
     private long nextOwnerObservation;
     private long ownerAirborneSince = -1;
@@ -347,7 +343,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         }
         double searchDistance = Math.max(config.flightTriggerDistance * 1.5D,
                 Math.max(12, dragon.getBbWidth() * 3.0D) + 24 + landingRadius(dragon, owner, config));
-        double groundCatchUpSpeed = dragon.getAttributeValue(Attributes.MOVEMENT_SPEED) * config.maxRunSpeed;
+        double groundCatchUpSpeed = dragon.getGroundCruisingSpeed(true);
         if (ownerHorizontalSpeed > groundCatchUpSpeed * 0.9D) {
             landingSetupTarget = null;
             decision = "air:owner-outpacing-ground-speed";
@@ -462,6 +458,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         if (distance <= stopDistance) {
             dragon.setAccelerating(false);
             dragon.getAIMovement().stop();
+            groundRunning = false;
             decision = "ground:beside-owner";
             return;
         }
@@ -470,11 +467,10 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
             groundFailures++;
             lastGroundFailure = movement.getGroundFailureSequence();
         }
-        boolean running = distance > config.runDistance;
+        boolean running = DragonFollowGait.running(distance, config.runDistance, stopDistance, groundRunning);
+        groundRunning = running;
         dragon.setAccelerating(running);
-        double baseSpeed = running ? config.runSpeed : config.walkSpeed;
-        double speed = Math.min(baseSpeed * (1.0D + distance / 50.0D), running ? config.maxRunSpeed : config.maxWalkSpeed);
-        movement.requestGroundMovement(DragonGroundRequest.travel(followTarget, speed, running,
+        movement.requestGroundMovement(DragonGroundRequest.travel(followTarget, running,
                 DragonOwnerFollowTarget.isMounted(owner)
                         ? DragonGroundRequest.Arrival.atPosition(1.0D)
                         : DragonGroundRequest.Arrival.within(stopDistance)));
@@ -544,6 +540,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
     }
 
     private void resetTracking() {
+        groundRunning = false;
         groundFailures = stalledTicks = outpacedTicks = 0;
         lastGroundFailure = 0;
         lastAirTarget = lastGroundTarget = groundSamplePosition = groundSampleOwner = null;
@@ -584,10 +581,6 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
                          double flightTriggerDistance,
                          double landingDistance,
                          double hoverHeight,
-                         double walkSpeed,
-                         double runSpeed,
-                         double maxWalkSpeed,
-                         double maxRunSpeed,
                          double flightSpeed) {
         public static Config raevyx() {
             return withStandardGround(30.0D, 10.0D, 2.5D, 4.0D);
@@ -617,10 +610,6 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
                     flightTriggerDistance,
                     landingDistance,
                     hoverHeight,
-                    DragonAdultOwnerFollowTuning.WALK_SPEED,
-                    DragonAdultOwnerFollowTuning.RUN_SPEED,
-                    DragonAdultOwnerFollowTuning.MAX_WALK_SPEED,
-                    DragonAdultOwnerFollowTuning.MAX_RUN_SPEED,
                     flightSpeed
             );
         }

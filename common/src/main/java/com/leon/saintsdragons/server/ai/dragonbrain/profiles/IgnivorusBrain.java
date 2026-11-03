@@ -37,9 +37,7 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                 ),
                 fightGroup(
                     new IgnivorusAirCombatBehaviour(),
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            IgnivorusGroundCombatBehaviour.CHASE_SPEED,
-                            groundCombat::getPreferredStopDistance,
+                    new SetWalkTargetToAttackTargetBehaviour<>(groundCombat::getPreferredStopDistance,
                             (dragon, targetEntity) -> groundCombat.isGroundMovementLocked()
                     ),
                     new AsyncWaterChaseTargetBehaviour<>(IgnivorusStatProfile.Brain.WATER_CHASE_SPEED, IgnivorusStatProfile.Brain.WATER_CHASE_TURN_DEGREES),
@@ -56,7 +54,6 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                             Ignivorus.ROOST_SLEEP_RADIUS,
                             Ignivorus.ROOST_TERRITORY_RADIUS,
                             Ignivorus.ROOST_TERRITORY_RETURN_RADIUS,
-                            IgnivorusStatProfile.Brain.ROOST_RETURN_GROUND_SPEED,
                             IgnivorusStatProfile.Brain.ROOST_RETURN_SWIM_SPEED,
                             IgnivorusStatProfile.Brain.ROOST_RETURN_SWIM_TURN_DEGREES,
                             IgnivorusStatProfile.Brain.ROOST_RETURN_AIR_SPEED
@@ -68,14 +65,12 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                                     Ignivorus.TAKEOFF_ANIMATION_TICKS
                             )
                     ),
-                    new DragonFollowParentBehaviour<>(Ignivorus.class, IgnivorusStatProfile.Brain.FOLLOW_PARENT_SPEED),
+                    new DragonFollowParentBehaviour<>(Ignivorus.class),
                     new DragonDrinkBehaviour<>(
                             DragonDrinkBehaviour.Config.standard().withSearchRadius(20)
                     ),
                     new IgnivorusAutonomousFlightBehaviour(),
-                    new DragonGroundWanderBehaviour<>(
-                            IgnivorusStatProfile.Brain.GROUND_WANDER_SPEED,
-                            120,
+                    new DragonGroundWanderBehaviour<>(120,
                             10,
                             dragon -> !dragon.isInWaterOrBubble()
                                     && !dragon.shouldSuspendRoostWandering(),

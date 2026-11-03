@@ -5,23 +5,22 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Objects;
 
-public record DragonGroundRequest(Vec3 target, double speed, boolean running, Arrival arrival, Route route) {
+public record DragonGroundRequest(Vec3 target, boolean running, Arrival arrival, Route route) {
     public DragonGroundRequest {
         Objects.requireNonNull(target);
         Objects.requireNonNull(arrival);
         Objects.requireNonNull(route);
-        if (!Double.isFinite(target.x) || !Double.isFinite(target.y) || !Double.isFinite(target.z)
-                || !Double.isFinite(speed) || speed <= 0.0D) {
+        if (!Double.isFinite(target.x) || !Double.isFinite(target.y) || !Double.isFinite(target.z)) {
             throw new IllegalArgumentException("Invalid ground movement request");
         }
     }
 
-    public static DragonGroundRequest travel(Vec3 target, double speed, boolean running, Arrival arrival) {
-        return new DragonGroundRequest(target, speed, running, arrival, Route.PROGRESSIVE);
+    public static DragonGroundRequest travel(Vec3 target, boolean running, Arrival arrival) {
+        return new DragonGroundRequest(target, running, arrival, Route.PROGRESSIVE);
     }
 
-    public static DragonGroundRequest complete(Vec3 target, double speed, boolean running, Arrival arrival) {
-        return new DragonGroundRequest(target, speed, running, arrival, Route.COMPLETE);
+    public static DragonGroundRequest complete(Vec3 target, boolean running, Arrival arrival) {
+        return new DragonGroundRequest(target, running, arrival, Route.COMPLETE);
     }
 
     public enum Route {

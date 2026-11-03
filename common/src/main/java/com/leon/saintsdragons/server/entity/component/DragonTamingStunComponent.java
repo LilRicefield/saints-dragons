@@ -1,14 +1,12 @@
 package com.leon.saintsdragons.server.entity.component;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
-import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -19,12 +17,10 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
     private int failureCounter = 0;
     private float recoveryTargetHealth = -1.0F;
     private int stunGraceTicks = 0;
-    private boolean aiLocked = false;
     private boolean awaitingFeed = false;
     private int stunTimeoutTicks = 0;
 
     private static final int STUN_TIMEOUT = 20 * 30; // 30 seconds
-    private static final double FORCED_DESCENT_PER_TICK = 0.42D;
 
     protected DragonTamingStunComponent(T dragon) {
         this.dragon = dragon;
@@ -104,10 +100,7 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
         if (isTamingStunned()) {
             setTamingStunned(false);
         }
-        if (aiLocked && !dragon.level().isClientSide) {
-            aiLocked = false;
-            dragon.setNoAi(false);
-        }
+        dragon.refreshIncapacitatedState();
     }
 
     public void incrementFailures() {
@@ -126,7 +119,7 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
         tag.putInt("TamingFailures", Math.max(0, failureCounter));
         tag.putFloat("TamingTargetHealth", recoveryTargetHealth);
         tag.putInt("TamingStunGraceTicks", Math.max(0, stunGraceTicks));
-        tag.putBoolean("TamingAiLocked", aiLocked);
+        tag.remove("TamingAiLocked");
         tag.putBoolean("TamingAwaitingFeed", awaitingFeed);
         tag.putBoolean("TamingStunned", isTamingStunned());
         tag.putInt("TamingStunTimeout", Math.max(0, stunTimeoutTicks));
@@ -136,43 +129,17 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
         failureCounter = Math.max(0, tag.getInt("TamingFailures"));
         recoveryTargetHealth = tag.contains("TamingTargetHealth") ? tag.getFloat("TamingTargetHealth") : -1.0F;
         stunGraceTicks = Math.max(0, tag.getInt("TamingStunGraceTicks"));
-        aiLocked = tag.getBoolean("TamingAiLocked");
+        if (tag.getBoolean("TamingAiLocked") && !dragon.level().isClientSide) {
+            dragon.setNoAi(false);
+        }
         awaitingFeed = tag.getBoolean("TamingAwaitingFeed");
         stunTimeoutTicks = Math.max(0, tag.getInt("TamingStunTimeout"));
 
         if (tag.getBoolean("TamingStunned") && canUseTamingStun()) {
             setTamingStunned(true);
-            if (aiLocked && !dragon.level().isClientSide) {
-                dragon.setNoAi(true);
-            }
         } else {
             clearRecovery();
         }
-    }
-
-    public void enforceGroundingTick() {
-        if (dragon.level().isClientSide || !isTamingStunned()) {
-            return;
-        }
-
-        boolean descending = enforceGroundedStunPhysics();
-        Vec3 requestedMovement = Vec3.ZERO;
-        if (descending) {
-            requestedMovement = new Vec3(0.0D, -FORCED_DESCENT_PER_TICK, 0.0D);
-            dragon.setDeltaMovement(requestedMovement);
-            dragon.move(MoverType.SELF, requestedMovement);
-
-            if (dragon.onGround()) {
-                dragon.setDeltaMovement(Vec3.ZERO);
-            } else {
-                dragon.setDeltaMovement(requestedMovement);
-            }
-            dragon.hasImpulse = true;
-            dragon.hurtMarked = true;
-        } else {
-            dragon.setDeltaMovement(Vec3.ZERO);
-        }
-
     }
 
     private void tickRecovery() {
@@ -182,14 +149,14 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
         }
 
         if (!canUseTamingStun()) {
-            if (isTamingStunned() || aiLocked || awaitingFeed) {
+            if (isTamingStunned() || awaitingFeed) {
                 clearRecovery();
             }
             return;
         }
 
         if (dragon.isBaby() && !dragon.isTame()) {
-            if (isTamingStunned() || aiLocked || awaitingFeed) {
+            if (isTamingStunned() || awaitingFeed) {
                 clearRecovery();
             }
             return;
@@ -253,60 +220,21 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
             return;
         }
 
-        boolean airborne = enforceGroundedStunPhysics();
-
-        if (!dragon.level().isClientSide) {
-            if (!aiLocked) {
-                dragon.setNoAi(true);
-                aiLocked = true;
-            }
-        }
-
+        Vec3 motion = dragon.getDeltaMovement();
+        if (!isTamingStunned()) setTamingStunned(true);
+        dragon.refreshIncapacitatedState();
+        stopActiveAbilitiesForStun();
         dragon.setTarget(null);
         dragon.setAggressive(false);
-        dragon.getNavigation().stop();
-        if (!airborne) {
-            dragon.setDeltaMovement(Vec3.ZERO);
-        }
-        if (dragon.isVehicle()) {
-            dragon.ejectPassengers();
-        }
-        setTamingStunned(true);
+        if (dragon.isVehicle()) dragon.ejectPassengers();
+        dragon.restrictMovementInput();
+        dragon.setDeltaMovement(0.0D, motion.y, 0.0D);
     }
 
     private void forceWakeForStun() {
         if (!dragon.level().isClientSide) {
             dragon.wakeUpImmediately();
             dragon.suppressSleep(200);
-        }
-    }
-
-    private boolean enforceGroundedStunPhysics() {
-        if (!canUseTamingStun()) {
-            return false;
-        }
-
-        boolean airborne = isInAerialStateForStun() || !dragon.onGround();
-        dragon.setNoGravity(false);
-        if (!airborne) {
-            return false;
-        }
-
-        clearAerialStateForStun();
-        stopActiveAbilitiesForStun();
-        stopMovementControllersForStun();
-
-        dragon.setDeltaMovement(0.0D, -FORCED_DESCENT_PER_TICK, 0.0D);
-        dragon.hasImpulse = true;
-        return true;
-    }
-
-    private void stopMovementControllersForStun() {
-        if (dragon instanceof RideableDragonBase rideableDragon) {
-            rideableDragon.getAIMovement().stopAndClearAllMovement();
-        } else {
-            dragon.getNavigation().stop();
-            dragon.getAiSwimController().clear();
         }
     }
 
@@ -319,7 +247,5 @@ public abstract class DragonTamingStunComponent<T extends DragonEntity> {
     protected abstract boolean isBelowTamingThreshold();
     protected abstract float getTamingThreshold();
     protected abstract String getTamingTimeoutTranslationKey();
-    protected abstract boolean isInAerialStateForStun();
-    protected abstract void clearAerialStateForStun();
     protected abstract void stopActiveAbilitiesForStun();
 }

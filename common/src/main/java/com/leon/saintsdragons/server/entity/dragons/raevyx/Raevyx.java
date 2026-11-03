@@ -112,12 +112,15 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         PassiveTreeDestroyer, DrinkingDragon, ScentAssessingDragon {
     private static final RaevyxBrain DRAGON_BRAIN = new RaevyxBrain();
     @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? RaevyxStatProfile.Entity.GROUND_RUN_SPEED : RaevyxStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     protected ResourceLocation getDragonAttributesId() {
         return DragonAttributeConfigLoader.RAEVYX_ID;
     }
 
-    public static final double RIDER_WALK_SPEED = RaevyxStatProfile.Entity.RIDER_WALK_SPEED;
-    public static final double RIDER_RUN_SPEED = RaevyxStatProfile.Entity.RIDER_RUN_SPEED;
     private static final float TAMING_HEALTH_RATIO = RaevyxStatProfile.Entity.TAMING_HEALTH_RATIO;
     private static final float DEFAULT_DASH_DAMAGE = RaevyxStatProfile.Entity.DEFAULT_DASH_DAMAGE;
     private static final double GROUND_REND_BOLT_LINK_START_REACH = RaevyxStatProfile.Entity.GROUND_REND_BOLT_LINK_START_REACH;
@@ -134,11 +137,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final float MODEL_SCALE = 1.0f;
     public static final int TAKEOFF_ANIMATION_TICKS = 29;
     public static final int DRINKING_ANIMATION_TICKS = 100;
-    private static final int SCENT_ASSESSMENT_ANIMATION_TICKS = 129;
+    private static final int SCENT_ASSESSMENT_TICKS = 129;
 
     @Override
     public int getScentAssessmentDurationTicks() {
-        return SCENT_ASSESSMENT_ANIMATION_TICKS;
+        return SCENT_ASSESSMENT_TICKS;
     }
 
     public static final DragonAirCombatSettings AI_AIR_COMBAT_SETTINGS =
@@ -207,7 +210,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final float RIDER_KEY_PITCH_DEG = 25.0f;
     private static final int RIDER_LANDING_BLEND_DURATION = RaevyxStatProfile.Entity.RIDER_LANDING_BLEND_DURATION; // ticks to keep landing blend active after triggering
     private static final double BABY_MAX_HEALTH = RaevyxStatProfile.Entity.BABY_MAX_HEALTH;
-    private static final double GROUND_MOVEMENT_SPEED = RaevyxStatProfile.Entity.GROUND_MOVEMENT_SPEED;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.raevyx.grumble1", ModSounds.RAEVYX_GRUMBLE_1, 0.8f, 0.95f, 0.1f, false, false, false)
             .add("grumble2", AnimationHelper.VOCAL_CONTROLLER, "animation.raevyx.grumble2", ModSounds.RAEVYX_GRUMBLE_2, 0.8f, 0.95f, 0.1f, false, false, false)
@@ -405,6 +407,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         return VARIANTS;
     }
 
+    @Override
     public boolean isTamingStunned() {
         return this.entityData.get(DATA_TAMING_STUNNED);
     }
@@ -598,7 +601,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, RaevyxStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.FOLLOW_RANGE, RaevyxStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.KNOCKBACK_RESISTANCE, RaevyxStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
@@ -1772,9 +1775,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
         }
         tamingController.tickServer();
-        if (isTamingStunned()) {
-            tamingController.enforceGroundingTick();
-        }
         handleAmbientSounds();
         tickBeamEnergy();
         tickAiBeamPursuit();
@@ -2154,6 +2154,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
     
     private void tickRiderControlLockMovement() {
+        if (isIncapacitated()) return;
         if (!areRiderControlsLocked() || dashDodgeNudge.isActive()) {
             return;
         }
@@ -2331,6 +2332,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (!level().isClientSide && aiBeamRetreatActive && dashDodgeNudge.isActive()
                 && !canRetreatWithAiBeam(aiBeamRetreatVelocity)) {
             clearAiBeamRetreat();
@@ -2440,7 +2446,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         syncSuperchargeHealthModifier();
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, 0.0D);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, RaevyxStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 
@@ -2586,6 +2592,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public boolean isStormAirCast() { return entityData.get(DATA_STORM_AIR_CAST); }
+
+    @Override
+    public boolean isRiderDismountLocked() {
+        return super.isRiderDismountLocked() || getStormCastAge(0.0F) >= 0.0F;
+    }
 
     public float getStormCastAge(float partialTick) {
         long start = entityData.get(DATA_GROUND_STORM_START);
@@ -3226,6 +3237,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
     @Override
     protected void tickRidden(@Nonnull Player player, @Nonnull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         super.tickRidden(player, travelVector);
         if (!this.level().isClientSide) {
             tickTakeoffLock();

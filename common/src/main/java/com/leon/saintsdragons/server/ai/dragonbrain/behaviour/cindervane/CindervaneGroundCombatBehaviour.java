@@ -22,7 +22,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cindervane> {
-    public static final float CHASE_SPEED = CindervaneStatProfile.GroundCombatBehaviour.CHASE_SPEED;
     public static final double MELEE_STOP_RANGE = CindervaneStatProfile.GroundCombatBehaviour.MELEE_STOP_RANGE;
 
     private static final double BITE_RANGE = CindervaneStatProfile.GroundCombatBehaviour.BITE_RANGE;

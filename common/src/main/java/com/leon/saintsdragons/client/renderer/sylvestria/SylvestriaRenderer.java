@@ -1,14 +1,16 @@
 package com.leon.saintsdragons.client.renderer.sylvestria;
 
 import com.leon.saintsdragons.client.model.sylvestria.SylvestriaModel;
-import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.RenderPassContext;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.SylvestriaFeatherFlareRenderer;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.FeatherFlareVisuals;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -23,7 +25,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import java.util.Arrays;
 
 @Environment(EnvType.CLIENT)
-public final class SylvestriaRenderer extends DragonGeoEntityRenderer<Sylvestria> {
+public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestria> {
+    private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/sylvestria.json");
     private static final String[] EYESPOTS = {
             "leftOuterEyespot", "leftInnerEyespot", "rightOuterEyespot", "rightInnerEyespot"
     };
@@ -35,6 +38,16 @@ public final class SylvestriaRenderer extends DragonGeoEntityRenderer<Sylvestria
     public SylvestriaRenderer(EntityRendererProvider.Context context) {
         super(context, new SylvestriaModel());
         shadowRadius = 1.5F;
+    }
+
+    @Override
+    protected ResourceLocation getMembraneResource(Sylvestria entity) {
+        return MEMBRANE;
+    }
+
+    @Override
+    protected boolean drawsMembraneInLayers() {
+        return false;
     }
 
     @Override

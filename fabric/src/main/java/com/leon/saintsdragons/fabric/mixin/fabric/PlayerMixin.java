@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric.mixin.fabric;
 
 import com.leon.saintsdragons.common.item.tools.DragonMeleeHitContext;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.common.item.tools.DragonheartSwordItem;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -10,9 +11,20 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
+    @Inject(method = "wantsToStopRiding", at = @At("HEAD"), cancellable = true)
+    private void saintsdragons$checkDragonDismount(CallbackInfoReturnable<Boolean> callback) {
+        Player player = (Player) (Object) this;
+        if (player.getVehicle() instanceof RideableDragonBase dragon
+                && dragon.getControllingPassenger() == player
+                && !dragon.canRiderShiftDismount()) {
+            callback.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "attack", at = @At("HEAD"))
     private void saintsdragons$beginDirectMeleeHit(Entity target, CallbackInfo callback) {
         DragonMeleeHitContext.begin((Player) (Object) this, target);

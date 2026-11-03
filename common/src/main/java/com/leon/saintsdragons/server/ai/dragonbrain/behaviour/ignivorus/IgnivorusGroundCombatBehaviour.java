@@ -27,7 +27,6 @@ import java.util.Map;
 
 public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     public static final double MELEE_ENGAGE_RANGE = IgnivorusStatProfile.GroundCombatBehaviour.MELEE_ENGAGE_RANGE;
-    public static final float CHASE_SPEED = IgnivorusStatProfile.GroundCombatBehaviour.CHASE_SPEED;
     private Ignivorus dragon;
     private DragonBrainContext<Ignivorus> currentContext;
     private int attackCooldown = 0;

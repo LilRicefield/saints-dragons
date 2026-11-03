@@ -18,7 +18,7 @@ public final class IgnivorusPoseOffsets {
     private IgnivorusPoseOffsets() {}
 
     public static void apply(Ignivorus dragon, float partialTick, float headPitch, float netHeadYaw, DragonBreathPose.Editor editor) {
-        if (!dragon.isAlive() || dragon.isDeadOrDying() || dragon.isScentAssessing()
+        if (!dragon.isAlive() || dragon.isDeadOrDying()
                 || dragon.getSkyfallElapsedTicks(partialTick) >= 0.0F) return;
         float deviation = (float) dragon.getBodyRotDeviation().get(partialTick);
         float lookWeight = 1.0F - dragon.getBreathPose().weight(partialTick);

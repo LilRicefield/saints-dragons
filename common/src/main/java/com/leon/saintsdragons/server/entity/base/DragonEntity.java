@@ -31,6 +31,7 @@ import com.leon.saintsdragons.server.entity.component.DragonThirstComponent;
 import com.leon.saintsdragons.server.entity.interfaces.DrinkingDragon;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSleepComponent;
+import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.controller.DragonBodyControl;
 import com.leon.saintsdragons.server.entity.controller.DragonLookControl;
@@ -142,6 +143,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private static final EntityDataAccessor<Boolean> DATA_SLEEPING_EXITING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_NAPPING =
+            SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_INCAPACITATED =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DANCING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -491,6 +494,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.entityData.define(DATA_SLEEPING_ENTERING, false);
         this.entityData.define(DATA_SLEEPING_EXITING, false);
         this.entityData.define(DATA_NAPPING, false);
+        this.entityData.define(DATA_INCAPACITATED, false);
         this.entityData.define(DATA_DANCING, false);
         this.entityData.define(DATA_SCENT_ASSESSING, false);
         this.entityData.define(DATA_TEXTURE_VARIANT, 0);
@@ -1917,19 +1921,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected void onSleepFreezeTick() {
-        this.getNavigation().stop();
+        restrictMovementInput();
         if (shouldClearTargetOnSleepFreeze()) {
             this.setTarget(null);
         }
-        this.setDeltaMovement(getSleepFreezeDeltaMovement());
     }
 
     protected boolean shouldClearTargetOnSleepFreeze() {
         return !isSleepingExiting();
-    }
-
-    protected Vec3 getSleepFreezeDeltaMovement() {
-        return Vec3.ZERO;
     }
 
     protected void onSleepSitDownAnimation() {
@@ -2316,7 +2315,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     public void tick() {
+        refreshIncapacitatedState();
         super.tick();
+        clearUnsupportedRestPose();
         if (updatesModelPoseOnServer()) {
             tickRotationAnimationState();
         }
@@ -2756,11 +2757,77 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
 
+    public boolean isTamingStunned() {
+        return false;
+    }
+
+    public boolean isIncapacitated() {
+        return isTamingStunned() || (level().isClientSide
+                ? entityData.get(DATA_INCAPACITATED) : FeatherFlareStun.isStunned(this));
+    }
+
+    public final void refreshIncapacitatedState() {
+        if (!level().isClientSide) entityData.set(DATA_INCAPACITATED, isIncapacitated());
+    }
+
+    public boolean isMovementInputRestricted() {
+        return isIncapacitated() || !isVehicle() && !isPassenger() && (isOrderedToSit() || isSleepLocked());
+    }
+
+    public boolean canMaintainRestingPose() {
+        return onGround() || verticalCollisionBelow || isInWaterOrBubble() || isGroundedForAi();
+    }
+
+    protected boolean usesGravityWhenMovementRestricted() {
+        return true;
+    }
+
+    public final void restrictMovementInput() {
+        Vec3 motion = getDeltaMovement();
+        try {
+            onMovementInputRestricted();
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0D);
+            setSpeed(0.0F);
+            setXxa(0.0F);
+            setYya(0.0F);
+            setZza(0.0F);
+            setJumping(false);
+            setSprinting(false);
+            if (usesGravityWhenMovementRestricted()) setNoGravity(false);
+        } finally {
+            setDeltaMovement(motion);
+        }
+    }
+
+    protected void onMovementInputRestricted() {
+        getAiSwimController().clear();
+    }
+
+    public final void clearUnsupportedRestPose() {
+        if (level().isClientSide) return;
+        boolean resting = getSitProgress() > 0.0F || isInSitTransition() || isInSittingPose();
+        if (resting && !canMaintainRestingPose()) {
+            AnimationHelper.stopRestAnimation(this);
+            setInSittingPose(false);
+            clearSitTransitionState();
+        }
+    }
+
+    @Override
+    public void jumpFromGround() {
+        if (!isMovementInputRestricted()) super.jumpFromGround();
+    }
+
+    public final void travelWithoutMovementInput() {
+        restrictMovementInput();
+        super.travel(Vec3.ZERO);
+    }
+
     @Override
     public void travel(@NotNull Vec3 travelVector) {
-        if (this.isOrderedToSit() && !this.isVehicle() && !this.isPassenger()) {
-            this.setDeltaMovement(Vec3.ZERO);
-            super.travel(Vec3.ZERO);
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
             return;
         }
         super.travel(travelVector);

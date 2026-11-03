@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.client.renderer.ignivorus;
 
-import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import net.minecraft.resources.ResourceLocation;
 import com.leon.saintsdragons.client.model.ignivorus.IgnivorusModel;
 import com.leon.saintsdragons.client.renderer.RenderPassContext;
 import com.leon.saintsdragons.client.renderer.vfx.*;
@@ -25,7 +27,8 @@ import software.bernie.geckolib.util.RenderUtils;
 import java.util.HashMap;
 import java.util.Map;
 
-public class IgnivorusRenderer extends DragonGeoEntityRenderer<Ignivorus> {
+public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
+    private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/ignivorus.json");
     private static final float PASSENGER_X = 0.0f, PASSENGER_Y = -3.0f, PASSENGER_Z = 0.0f;
     private static final String FIRE_BONE = "fireBone";
     private static final String PASSENGER_BONE = "passengerBone";
@@ -49,6 +52,11 @@ public class IgnivorusRenderer extends DragonGeoEntityRenderer<Ignivorus> {
         super(context, new IgnivorusModel());
         this.addRenderLayer(new IgnivorusNightEmissiveLayer(this));
         this.addRenderLayer(new IgnivorusGlowLayer(this));
+    }
+
+    @Override
+    protected ResourceLocation getMembraneResource(Ignivorus entity) {
+        return entity.isBaby() ? null : MEMBRANE;
     }
 
     @Override

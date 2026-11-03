@@ -7,8 +7,7 @@ import net.minecraft.world.phys.Vec3;
  */
 
 public final class DragonRiderSeatOffsets {
-    // passengerBone pivot 0, 66, -49.5 plus RiderConfig correction 0, -0.595, 0.59375
-    public static final Vec3 RAEVYX = fromGeckoModelSpace(0.0D, 3.53D, -2.5D);
+    public static final Vec3 RAEVYX = fromGeckoModelSpace(0.0D, 3.53D, -0.375D);
     // passengerBone pivot -0.06603, 94.45, -211.05 plus its RiderConfig correction
     public static final Vec3 IGNIVORUS = fromGeckoModelSpace(0.0D, 5.20D, -12.5D);
     // passengerBone pivot 0, 34, -29 plus RiderConfig correction 0, -0.575, 0.0625

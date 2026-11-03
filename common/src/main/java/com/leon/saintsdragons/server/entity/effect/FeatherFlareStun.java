@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.effect;
 import com.leon.saintsdragons.common.network.MessageFeatherFlareStun;
 import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
-import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Entity;
@@ -23,10 +22,14 @@ public final class FeatherFlareStun {
         long end = STUN_ENDS.merge(mob, mob.level().getGameTime() + ticks, Math::max);
         NetworkHandler.sendToTracking(mob,
                 new MessageFeatherFlareStun(mob.getUUID(), mob.level().dimension().location(), end));
+        var motion = mob.getDeltaMovement();
         mob.stopUsingItem();
-        if (mob instanceof DragonEntity dragon) dragon.forceEndActiveAbility();
-        if (mob instanceof RideableDragonBase dragon) dragon.getAIMovement().stopAndClearAllMovement();
+        if (mob instanceof DragonEntity dragon) {
+            dragon.refreshIncapacitatedState();
+            dragon.forceEndActiveAbility();
+        }
         restrictMovement(mob);
+        mob.setDeltaMovement(0.0D, motion.y, 0.0D);
     }
 
     public static boolean isStunned(LivingEntity entity) {
@@ -48,6 +51,7 @@ public final class FeatherFlareStun {
     }
 
     public static void restrictMovement(Mob mob) {
+        if (mob instanceof DragonEntity dragon) dragon.restrictMovementInput();
         mob.getNavigation().stop();
         mob.setXxa(0.0F);
         mob.setYya(0.0F);

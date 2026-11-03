@@ -291,7 +291,11 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         return EnumSet.of(DragonMovementCapability.WALK, DragonMovementCapability.FLY);
     }
 
+    @Override
     public boolean canRiderShiftDismount() {
+        if (!super.canRiderShiftDismount()) {
+            return false;
+        }
         boolean groundedAndStable = onGround()
                 && !isFlying()
                 && !isTakeoff()
@@ -509,6 +513,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     public void startTakeoffSequence(double minUpwardVelocity, int animationTicks) {
+        if (isMovementInputRestricted()) return;
         if (!canStartTakeoffSequence()) {
             return;
         }
@@ -520,6 +525,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     public void startRiderWaterBreachTakeoffSequence(double minUpwardVelocity, int animationTicks) {
+        if (isMovementInputRestricted()) return;
         if (!canStartRiderWaterBreachTakeoffSequence()) {
             return;
         }
@@ -527,6 +533,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     public void startAiWaterBreachTakeoffSequence(double minUpwardVelocity, int animationTicks) {
+        if (isMovementInputRestricted()) return;
         if (!canStartAiWaterBreachTakeoffSequence()) {
             return;
         }
@@ -579,6 +586,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     protected void startRiderFallRecoveryTakeoffSequence(double minUpwardVelocity, int animationTicks) {
+        if (isMovementInputRestricted()) return;
         if (!canRecoverRiderTakeoffFromFall()) {
             return;
         }
@@ -613,6 +621,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
 
     @Override
     public void setFlying(boolean flying) {
+        if (flying && usesGravityWhenMovementRestricted() && isMovementInputRestricted()) return;
         boolean requestedFlying = normalizeFlyingStateRequest(flying);
         if (!canApplyFlyingState(requestedFlying)) {
             return;
@@ -735,6 +744,14 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         setTakeoff(false);
         setLanding(false);
         setHovering(false);
+    }
+
+    @Override
+    protected void onMovementInputRestricted() {
+        super.onMovementInputRestricted();
+        if (usesGravityWhenMovementRestricted() && !level().isClientSide && isAerial()) {
+            clearAerialStateAndUseGroundNavigation();
+        }
     }
 
     public void clearAerialStateForInterrupt() {
@@ -923,6 +940,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     protected final void tickFlightNavigationState() {
+        if (isMovementInputRestricted()) restrictMovementInput();
         setNoGravity(isFlying() || isTakeoff() || isHovering() || isLanding());
         switch (getFlightNavigationPolicy()) {
             case FOLLOW_FLIGHT_STATE -> {

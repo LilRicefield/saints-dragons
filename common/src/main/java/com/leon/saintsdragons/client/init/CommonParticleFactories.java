@@ -35,7 +35,6 @@ import com.leon.saintsdragons.client.particle.IgnivorusAftermathParticle;
 import com.leon.saintsdragons.client.particle.IgnivorusAftermathFlameParticle;
 import com.leon.saintsdragons.client.particle.IgnivorusExplosionLayerParticle;
 import com.leon.saintsdragons.client.particle.IgnivorusMagmaPillarsImpactParticles;
-import com.leon.saintsdragons.client.particle.ImpactGlowParticle;
 import com.leon.saintsdragons.client.particle.MossbackPoisonFumeParticle;
 import com.leon.saintsdragons.client.particle.RaevyxLightningChainParticle;
 import com.leon.saintsdragons.client.particle.RaevyxLightningParticle;
@@ -137,7 +136,6 @@ public final class CommonParticleFactories {
         register(registrar, ModParticles.IGNIVORUS_AIR_AFTERMATH.get(), sprites -> new IgnivorusAftermathParticle.Factory(true));
         register(registrar, ModParticles.IGNIVORUS_LINGERING_FIRE.get(), sprites -> new IgnivorusAftermathFlameParticle.Factory(sprites, IgnivorusAftermathFlameParticle.Style.FIRE));
         register(registrar, ModParticles.IGNIVORUS_LINGERING_SPEC.get(), sprites -> new IgnivorusAftermathFlameParticle.Factory(sprites, IgnivorusAftermathFlameParticle.Style.SPEC));
-        register(registrar, ModParticles.IGNIVORUS_LINGERING_BETTER_FIRE.get(), sprites -> new IgnivorusAftermathFlameParticle.Factory(sprites, IgnivorusAftermathFlameParticle.Style.BETTER_FIRE));
         register(registrar, ModParticles.IGNIVORUS_NOVA_SMOKE.get(), sprites -> new IgnivorusAftermathFlameParticle.Factory(sprites, IgnivorusAftermathFlameParticle.Style.SMOKE));
         register(registrar, ModParticles.IGNIVORUS_EXPLOSION_LAYER.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.EXPLOSION));
         register(registrar, ModParticles.IGNIVORUS_GROUND_IMPACT.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.GROUND));
@@ -166,8 +164,6 @@ public final class CommonParticleFactories {
         register(registrar, ModParticles.SECOND_LIGHTNING_STRIKE.get(),
                 BloodTempestKatanaLightningStrikeParticle.Factory::new);
         register(registrar, ModParticles.GLOWING_EMITTER.get(), GlowingEmitterParticle.Factory::new);
-        register(registrar, ModParticles.RED_GLOW.get(), ImpactGlowParticle.RedGlowFactory::new);
-        register(registrar, ModParticles.RAINBOW_FLARE.get(), ImpactGlowParticle.RainbowFlareFactory::new);
         register(registrar, ModParticles.BLOOD_TEMPEST_KATANA_FIRST_IMPACT.get(),
                 BloodTempestKatanaImpactParticle.FirstImpactFactory::new);
         register(registrar, ModParticles.BLOOD_TEMPEST_KATANA_SECOND_IMPACT.get(),

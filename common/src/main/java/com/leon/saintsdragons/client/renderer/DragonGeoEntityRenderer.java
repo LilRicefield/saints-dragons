@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3d;
@@ -23,6 +24,9 @@ import org.joml.Vector4f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
+import software.bernie.geckolib.cache.object.GeoQuad;
+import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
@@ -36,6 +40,8 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     private static final double DIVE_TRAIL_CULL_PADDING = 48.0D;
     protected BakedGeoModel lastBakedModel;
     private boolean renderedModelThisPass;
+    private final Vector3f cubeNormal = new Vector3f();
+    private final Vector4f cubePoint = new Vector4f();
 
     protected DragonGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
@@ -160,6 +166,36 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         }
 
         this.renderedModelThisPass = true;
+    }
+
+    @Override
+    public void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
+                           int packedOverlay, float red, float green, float blue, float alpha) {
+        if (!FastVertexWriter.begin(buffer)) {
+            super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
+        RenderUtils.translateToPivotPoint(poseStack, cube);
+        RenderUtils.rotateMatrixAroundCube(poseStack, cube);
+        RenderUtils.translateAwayFromPivotPoint(poseStack, cube);
+        Matrix3f normalMatrix = poseStack.last().normal();
+        Matrix4f pose = poseStack.last().pose();
+        int color = FastVertexWriter.packColor(red, green, blue, alpha);
+        for (GeoQuad quad : cube.quads()) {
+            if (quad == null) {
+                continue;
+            }
+            normalMatrix.transform(cubeNormal.set(quad.normal()));
+            RenderUtils.fixInvertedFlatCube(cube, cubeNormal);
+            int normal = FastVertexWriter.packNormal(cubeNormal.x, cubeNormal.y, cubeNormal.z);
+            for (GeoVertex vertex : quad.vertices()) {
+                Vector3f position = vertex.position();
+                pose.transform(cubePoint.set(position.x, position.y, position.z, 1));
+                FastVertexWriter.vertex(cubePoint.x, cubePoint.y, cubePoint.z, color, vertex.texU(), vertex.texV(),
+                        packedOverlay, packedLight, normal);
+            }
+        }
+        FastVertexWriter.end();
     }
 
     protected float getRenderScale(T entity) {

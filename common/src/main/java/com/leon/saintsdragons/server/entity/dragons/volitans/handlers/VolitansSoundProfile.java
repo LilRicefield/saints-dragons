@@ -1,7 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.volitans.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
-import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -38,18 +37,6 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
             return true;
         }
         return key.startsWith("volitans_");
-    }
-
-    @Override
-    public boolean handleVocal(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (!"investigating".equals(key)) {
-            return false;
-        }
-        if (!dragon.isBaby()) {
-            handler.playMovingEntityClip(ModSounds.VOLITANS_INVESTIGATING.get(), 1.0F, 1.0F,
-                    VolitansStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
-        }
-        return true;
     }
 
     @Override

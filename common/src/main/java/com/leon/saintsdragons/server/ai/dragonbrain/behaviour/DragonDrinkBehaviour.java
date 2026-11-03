@@ -420,7 +420,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         routeNodes = path.getNodeCount();
         site = reachableSite;
         if (!dragon.getAIMovement().followGroundPath(path, DragonGroundRequest.complete(
-                reachableSite.stance(), config.speedModifier(), false,
+                reachableSite.stance(), false,
                 DragonGroundRequest.Arrival.atPosition(approachArrivalTolerance(dragon, reachableSite))))) {
             decision = "path-rejected:navigation";
             rejectSite(context, candidate.water());
@@ -613,8 +613,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         return details;
     }
 
-    public record Config(double speedModifier,
-                         int searchRadius,
+    public record Config(int searchRadius,
                          int verticalSearchRange,
                          int maxCandidateSites,
                          int maxPathNodes,
@@ -623,7 +622,6 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                          float turnDegreesPerTick,
                          int failureCooldownTicks) {
         public Config {
-            speedModifier = Math.max(0.01D, speedModifier);
             searchRadius = Math.max(1, searchRadius);
             verticalSearchRange = Math.max(1, verticalSearchRange);
             maxCandidateSites = Math.max(1, maxCandidateSites);
@@ -636,7 +634,6 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
 
         public static Config standard() {
             return new Config(
-                    0.65D,
                     12,
                     4,
                     12,
@@ -650,7 +647,6 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
 
         public Config withSearchRadius(int radius) {
             return new Config(
-                    speedModifier,
                     radius,
                     verticalSearchRange,
                     maxCandidateSites,

@@ -134,6 +134,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     );
 
     @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? IgnivorusStatProfile.Entity.GROUND_RUN_SPEED : IgnivorusStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     protected ResourceLocation getDragonAttributesId() {
         return DragonAttributeConfigLoader.IGNIVORUS_ID;
     }
@@ -145,11 +150,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     );
     public static final int TAKEOFF_ANIMATION_TICKS = 27;
     public static final int DRINKING_ANIMATION_TICKS = 140;
-    private static final int SCENT_ASSESSMENT_ANIMATION_TICKS = 120;
+    private static final int SCENT_ASSESSMENT_TICKS = 120;
 
     @Override
     public int getScentAssessmentDurationTicks() {
-        return SCENT_ASSESSMENT_ANIMATION_TICKS;
+        return SCENT_ASSESSMENT_TICKS;
     }
 
     public static final double BASE_FOLLOW_RANGE = IgnivorusStatProfile.Entity.BASE_FOLLOW_RANGE;
@@ -250,12 +255,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final int RIDER_LANDING_BLEND_DURATION = IgnivorusStatProfile.Entity.RIDER_LANDING_BLEND_DURATION;
     public static final double BREED_PARTNER_RANGE = IgnivorusStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = IgnivorusStatProfile.Entity.BREED_DISTANCE_SQR;
-    public static final double RIDER_WALK_SPEED = IgnivorusStatProfile.Entity.RIDER_WALK_SPEED;
-    public static final double RIDER_RUN_SPEED = IgnivorusStatProfile.Entity.RIDER_RUN_SPEED;
     public static final double RIDER_BULLDOZE_SPEED = IgnivorusStatProfile.Entity.RIDER_BULLDOZE_SPEED;
     public static final float RIDER_KEY_PITCH_DEG = 25.0f;
-    public static final double RIDER_PHASE2_WALK_SPEED = IgnivorusStatProfile.Entity.RIDER_PHASE2_WALK_SPEED;
-    public static final double RIDER_PHASE2_RUN_SPEED = IgnivorusStatProfile.Entity.RIDER_PHASE2_RUN_SPEED;
     private static final float DEFAULT_MAX_UP_STEP = 1.5F;
     private static final float BULLDOZE_MAX_UP_STEP = 0;
     private static final double BULLDOZE_TUNNEL_REACH = IgnivorusStatProfile.Entity.BULLDOZE_TUNNEL_REACH;
@@ -292,7 +293,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final float SHAKE_DECAY_PER_TICK = 0.025F;
     private static final double BABY_MAX_HEALTH = IgnivorusStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = IgnivorusStatProfile.Entity.BABY_ARMOR;
-    private static final double GROUND_MOVEMENT_SPEED = IgnivorusStatProfile.Entity.GROUND_MOVEMENT_SPEED;
     public static final double ROOST_SLEEP_RADIUS = IgnivorusStatProfile.Entity.ROOST_SLEEP_RADIUS;
     public static final double ROOST_TERRITORY_RADIUS = IgnivorusStatProfile.Entity.ROOST_TERRITORY_RADIUS;
     public static final double ROOST_TERRITORY_RETURN_RADIUS = IgnivorusStatProfile.Entity.ROOST_TERRITORY_RETURN_RADIUS;
@@ -575,7 +575,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE);
         return createMobAttributes()
             .add(Attributes.MAX_HEALTH, config.maxHealth())
-            .add(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED)
+            .add(Attributes.MOVEMENT_SPEED, IgnivorusStatProfile.Entity.GROUND_WALK_SPEED)
             .add(Attributes.FLYING_SPEED, config.flyingSpeed())
             .add(Attributes.ATTACK_DAMAGE, attackDamage)
             .add(Attributes.FOLLOW_RANGE, BASE_FOLLOW_RANGE)
@@ -709,9 +709,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 setAggressive(false);
             }
             tamingController.tickServer();
-            if (isTamingStunned()) {
-                tamingController.enforceGroundingTick();
-            }
             tickFireBreathEnergy();
             tickTerrainClearing();
             handleAmbientSounds();
@@ -900,6 +897,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private static final float TAMING_HEALTH_RATIO = IgnivorusStatProfile.Entity.TAMING_HEALTH_RATIO;
+    @Override
     public boolean isTamingStunned() {
         return this.entityData.get(DATA_TAMING_STUNNED);
     }
@@ -1382,6 +1380,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         return !level().isClientSide && leapImpactRecoveryTicks > 0;
     }
 
+    @Override
+    public boolean isRiderDismountLocked() {
+        return super.isRiderDismountLocked() || isLeaping() || isLeapImpactRecovering();
+    }
+
     public int getLeapAnimState() {
         return level().isClientSide ? this.entityData.get(DATA_LEAP_ANIM_STATE) : leapAnimState;
     }
@@ -1398,6 +1401,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         if (areRiderControlsLocked()) {
             player.fallDistance = 0.0F;
             fallDistance = 0.0F;
@@ -1423,6 +1427,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public void travel(@NotNull Vec3 travelVec) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (isSkyfallMovementLocked()) {
             // Zero input still runs physics; Skyfall must hold before normal travel can move it.
             holdSkyfallMovement();
@@ -2314,7 +2323,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE);
 
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, IgnivorusStatProfile.Entity.GROUND_WALK_SPEED);
         setAttributeBase(Attributes.ATTACK_DAMAGE, isBaby() ? 0.0D : attackDamage);
         AttributeInstance followRange = getAttribute(Attributes.FOLLOW_RANGE);
         // Saved dragons retain their previous default in their attribute NBT.

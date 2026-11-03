@@ -49,7 +49,6 @@ public final class VolitansAnimationHandler {
     private static final RawAnimation EAT = RawAnimation.begin().thenPlay("animation.volitans.eat");
     private static final RawAnimation ROAR = RawAnimation.begin().thenPlay("animation.volitans.roar");
     private static final RawAnimation ROAR_AIR_WATER = RawAnimation.begin().thenPlay("animation.volitans.roar_air_water");
-    private static final RawAnimation INVESTIGATING = RawAnimation.begin().thenPlay("animation.volitans.investigating");
     private static final RawAnimation BREATH_START = RawAnimation.begin().thenPlay("animation.volitans.breath_start");
     private static final RawAnimation BREATHING = RawAnimation.begin().thenLoop("animation.volitans.breathing");
     private static final RawAnimation BREATH_END = RawAnimation.begin().thenPlay("animation.volitans.breath_end");
@@ -151,6 +150,10 @@ public final class VolitansAnimationHandler {
         if (dragon.isDying()) {
             return PlayState.STOP;
         }
+        if (LANDED.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
                 DASH_BACKWARDS, DASH_FORWARD, DODGE_LEFT, DODGE_RIGHT)) {
             return PlayState.CONTINUE;
@@ -160,11 +163,6 @@ public final class VolitansAnimationHandler {
         if (dragon.isTamingStunned()) {
             controller.transitionLength(GROUND_TRANSITIONS.idle());
             state.setAndContinue(dragon.isInWaterOrBubble() ? UNDERWATER_STUNNED : STUNNED);
-            return PlayState.CONTINUE;
-        }
-        if (dragon.isScentAssessing()) {
-            controller.transitionLength(GROUND_TRANSITIONS.idle());
-            state.setAndContinue(INVESTIGATING);
             return PlayState.CONTINUE;
         }
         if (dragon.areRiderControlsLocked()) {

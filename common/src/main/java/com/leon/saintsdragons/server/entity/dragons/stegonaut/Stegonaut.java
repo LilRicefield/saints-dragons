@@ -82,6 +82,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class Stegonaut extends RideableGroundDragon implements PackMember<Stegonaut>, ShakesScreen, DragonSaddleCarrier {
     private static final StegonautBrain DRAGON_BRAIN = new StegonautBrain();
     @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? StegonautStatProfile.Entity.GROUND_RUN_SPEED : StegonautStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     protected ResourceLocation getDragonAttributesId() {
         return DragonAttributeConfigLoader.STEGONAUT_ID;
     }
@@ -100,7 +105,6 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     private static final int MAX_AMBIENT_DELAY = 600;
     private static final double BABY_MAX_HEALTH = StegonautStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = StegonautStatProfile.Entity.BABY_ARMOR;
-    private static final double GROUND_MOVEMENT_SPEED = StegonautStatProfile.Entity.GROUND_MOVEMENT_SPEED;
     private static final float BABY_HITBOX_SCALE = 0.65F;
     private static final float MAX_UP_STEP = 1.25F;
     private static final double RIDER_JUMP_STRENGTH = StegonautStatProfile.Entity.RIDER_JUMP_STRENGTH;
@@ -108,8 +112,6 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     private static final int FLEX_CONTROL_LOCK_TICKS = 100;
     private static final int FLEX_COOLDOWN_TICKS = StegonautStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int STEGONAUT_CHEST_SLOTS = 15;
-    public static final double RIDER_WALK_SPEED = StegonautStatProfile.Entity.RIDER_WALK_SPEED;
-    public static final double RIDER_RUN_SPEED = StegonautStatProfile.Entity.RIDER_RUN_SPEED;
     private static final int MAX_PACK_SIZE = 4;
     private static final double PACK_SEARCH_RADIUS = StegonautStatProfile.Entity.PACK_SEARCH_RADIUS;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
@@ -202,7 +204,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, StegonautStatProfile.Entity.ATTRIBUTE_MAX_HEALTH)
                 .add(Attributes.KNOCKBACK_RESISTANCE, StegonautStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
-                .add(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, StegonautStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.ATTACK_DAMAGE, StegonautStatProfile.Entity.ATTRIBUTE_ATTACK_DAMAGE)
                 .add(Attributes.ARMOR, StegonautStatProfile.Entity.ATTRIBUTE_ARMOR)
                 .add(Attributes.FOLLOW_RANGE, StegonautStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE);
@@ -480,7 +482,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     public void applyConfiguredAttributes() {
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, StegonautStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 
@@ -1005,14 +1007,20 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
     @Override
     public void tickRidden(@NotNull Player player, @NotNull Vec3 travelVec) {
+        if (tickIncapacitatedRider(player)) return;
         super.tickRidden(player, travelVec);
         riderController.tickRidden(player, travelVec);
     }
 
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (this.isVehicle() && this.getControllingPassenger() instanceof Player player) {
-            travelStandardRiddenGround(player, getRiddenInput(player, motion), riderController.getRiddenSpeed(player));
+            travelStandardRiddenGround(getRiddenInput(player, motion), riderController.getRiddenSpeed(player));
             return;
         }
 

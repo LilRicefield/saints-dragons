@@ -172,11 +172,8 @@ public final class IgnivorusStatProfile {
 
     public static final class Brain {
         public static final double BREED_SPEED = 1.0D;
-        public static final double FOLLOW_PARENT_SPEED = 1.1D;
-        public static final double GROUND_WANDER_SPEED = 1.2D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
-        public static final float ROOST_RETURN_GROUND_SPEED = 1.0F;
         public static final double ROOST_RETURN_AIR_SPEED = 3.5D;
         public static final double ROOST_RETURN_SWIM_SPEED = 0.25D;
         public static final float ROOST_RETURN_SWIM_TURN_DEGREES = 8.0F;
@@ -194,11 +191,9 @@ public final class IgnivorusStatProfile {
         public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 2500.0D;
-        public static final double RIDER_WALK_SPEED = 0.25D;
-        public static final double RIDER_RUN_SPEED = 0.55D;
+        public static final double GROUND_WALK_SPEED = 0.17D;
+        public static final double GROUND_RUN_SPEED = 0.35D;
         public static final double RIDER_BULLDOZE_SPEED = 0.55D;
-        public static final double RIDER_PHASE2_WALK_SPEED = 0.15D;
-        public static final double RIDER_PHASE2_RUN_SPEED = 0.32D;
         public static final double BULLDOZE_TUNNEL_REACH = 2.5D;
         public static final double BULLDOZE_BODY_COLLISION_REACH = 8.0D;
         public static final double BULLDOZE_DAMAGE_FORWARD_REACH = 4.5D;
@@ -222,12 +217,10 @@ public final class IgnivorusStatProfile {
         public static final int LEAP_IMPACT_RECOVERY_DURATION = 18;
         public static final int FLEX_COOLDOWN_TICKS = 200;
         public static final int FLEX_SOUND_TICKS = 189;
-        public static final int INVESTIGATING_SOUND_TICKS = 124;
         public static final int FLEX2_SOUND_TICKS = 237;
         public static final int FLEX2_CONTROL_LOCK_TICKS = 168;
         public static final double BABY_MAX_HEALTH = 90.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.30D;
         public static final double ROOST_SLEEP_RADIUS = 6.0D;
         public static final double ROOST_TERRITORY_RADIUS = 64.0D;
         public static final double ROOST_TERRITORY_RETURN_RADIUS = 48.0D;
@@ -297,7 +290,6 @@ public final class IgnivorusStatProfile {
 
     public static final class GroundCombatBehaviour {
         public static final double MELEE_ENGAGE_RANGE = 6.0D;
-        public static final float CHASE_SPEED = 1.75F;
         public static final int FIREBALL_DECISION_COOLDOWN_TICKS = 140;
         public static final int FIREBALL_POST_COOLDOWN_TICKS = 200;
         public static final double AI_PHASE2_LEAP_TRIGGER_GAP = 24.0;
@@ -370,6 +362,9 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class WingSwipeAbility {
+        public static final int HIT_TICK = 24;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int DURATION_TICKS = 34;
         public static final float DEFAULT_DAMAGE = 15.0f;
         public static final double AOE_RADIUS = 22.0;
         public static final double KNOCKBACK_STRENGTH = 4.0;

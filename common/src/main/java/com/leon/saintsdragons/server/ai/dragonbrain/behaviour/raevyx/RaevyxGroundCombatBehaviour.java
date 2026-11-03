@@ -24,7 +24,6 @@ import java.util.Map;
 public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
     public static final double BITE_ONLY_PREY_RANGE = RaevyxStatProfile.GroundCombatBehaviour.BITE_ONLY_PREY_RANGE;
     public static final double GORE_RANGE = RaevyxStatProfile.GroundCombatBehaviour.GORE_RANGE;
-    public static final float CHASE_SPEED = RaevyxStatProfile.GroundCombatBehaviour.CHASE_SPEED;
 
     private static final double BITE_RANGE = RaevyxStatProfile.GroundCombatBehaviour.BITE_RANGE;
     private static final double GROUND_REND_RANGE = RaevyxStatProfile.GroundCombatBehaviour.GROUND_REND_RANGE;

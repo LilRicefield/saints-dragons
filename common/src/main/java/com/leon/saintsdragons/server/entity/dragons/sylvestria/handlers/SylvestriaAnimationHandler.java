@@ -78,6 +78,10 @@ public final class SylvestriaAnimationHandler {
     public PlayState movementPredicate(AnimationState<Sylvestria> state) {
         if (dragon.isDying()) return PlayState.STOP;
         state.getController().setAnimationSpeed(1.0D);
+        if (LANDED.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (FLARE.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);
             return PlayState.CONTINUE;

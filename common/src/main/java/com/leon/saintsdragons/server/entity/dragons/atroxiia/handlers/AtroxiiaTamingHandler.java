@@ -34,15 +34,6 @@ public final class AtroxiiaTamingHandler extends DragonTamingStunComponent<Atrox
     }
 
     @Override
-    protected boolean isInAerialStateForStun() {
-        return false;
-    }
-
-    @Override
-    protected void clearAerialStateForStun() {
-    }
-
-    @Override
     protected void stopActiveAbilitiesForStun() {
         dragon.forceEndActiveAbility();
     }

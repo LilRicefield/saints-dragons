@@ -274,7 +274,7 @@ public final class DragonBrainDebugTracker {
         if (intent instanceof DragonMovementIntent.Ground move) {
             var request = move.request();
             return "GROUND " + request.route() + " " + format(request.target())
-                    + " speed=" + decimal(request.speed()) + " running=" + request.running()
+                    + " gait=" + (request.running() ? "run" : "walk")
                     + " arrival=" + request.arrival();
         }
         if (intent instanceof DragonMovementIntent.GroundTransitionPosition move) {

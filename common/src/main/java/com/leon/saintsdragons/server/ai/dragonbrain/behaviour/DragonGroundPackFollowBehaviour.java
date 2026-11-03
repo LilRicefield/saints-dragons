@@ -18,9 +18,6 @@ import java.util.UUID;
 public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase & PackMember<T>>
         extends DragonBehaviour<T> {
     private final Class<T> memberClass;
-    private final double walkSpeed;
-    private final double runSpeed;
-    private final double runDistanceSq;
     private final double startDistanceSq;
     private final double stopDistanceSq;
     @Nullable
@@ -33,10 +30,6 @@ public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase 
                                            double startDistance,
                                            double stopDistance) {
         this.memberClass = memberClass;
-        this.walkSpeed = DragonAdultOwnerFollowTuning.WALK_SPEED;
-        this.runSpeed = DragonAdultOwnerFollowTuning.RUN_SPEED;
-        this.runDistanceSq = DragonAdultOwnerFollowTuning.RUN_DISTANCE
-                * DragonAdultOwnerFollowTuning.RUN_DISTANCE;
         this.startDistanceSq = startDistance * startDistance;
         this.stopDistanceSq = stopDistance * stopDistance;
     }
@@ -79,13 +72,15 @@ public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase 
         if (distance * distance <= stopDistanceSq) {
             member.setAccelerating(false);
             member.getAIMovement().stop();
+            running = false;
             movementModeInitialized = false;
             return;
         }
-        boolean shouldRun = distance * distance > runDistanceSq;
+        boolean shouldRun = DragonFollowGait.running(distance, DragonAdultOwnerFollowTuning.RUN_DISTANCE,
+                Math.sqrt(stopDistanceSq), running);
         member.setAccelerating(shouldRun);
         member.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                leader.position(), shouldRun ? runSpeed : walkSpeed, shouldRun,
+                leader.position(), shouldRun,
                 DragonGroundRequest.Arrival.within(Math.sqrt(stopDistanceSq))));
         running = shouldRun;
         movementModeInitialized = true;

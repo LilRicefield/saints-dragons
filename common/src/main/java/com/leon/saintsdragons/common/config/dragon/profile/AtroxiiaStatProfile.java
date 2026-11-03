@@ -53,7 +53,6 @@ public final class AtroxiiaStatProfile {
 
     public static final class Brain {
         public static final double BREED_SPEED = 1.0D;
-        public static final double GROUND_WANDER_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
         public static final double WATER_CHASE_SPEED = 0.30D;
@@ -77,16 +76,14 @@ public final class AtroxiiaStatProfile {
     public static final class Entity {
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_SOUND_TICKS = 81;
-        public static final int INVESTIGATING_SOUND_TICKS = 91;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 36.0D;
         public static final double BABY_MAX_HEALTH = 30.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.33D;
         public static final double RIDER_JUMP_STRENGTH = 1.15D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.7D;
-        public static final double RIDER_WALK_SPEED = 0.12D;
-        public static final double RIDER_RUN_SPEED = 0.43D;
+        public static final double GROUND_WALK_SPEED = 0.12D;
+        public static final double GROUND_RUN_SPEED = 0.43D;
         public static final double PRECISE_STRIKE_NUDGE_DRAG = 0.78D;
         public static final float DEFAULT_TAMING_STUN_HEALTH = 60.0F;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 32.0D;
@@ -106,7 +103,6 @@ public final class AtroxiiaStatProfile {
     }
 
     public static final class GroundCombatBehaviour {
-        public static final float CHASE_SPEED = 1.45F;
         public static final double MELEE_STOP_RANGE = 6.0D;
         public static final double SLAM_RANGE = 2.75D;
         public static final double SWIPE_RANGE = 6.0D;

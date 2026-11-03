@@ -31,7 +31,6 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
     private static final int MAX_FRESH_DROP_AGE = 100;
     private static final double DROP_SEARCH_HORIZONTAL = 8.0D;
     private static final double DROP_SEARCH_VERTICAL = 5.0D;
-    private static final double GROUND_MOVE_SPEED = 1.0D;
     private static final double WATER_MOVE_SPEED = 0.25D;
     private static final double LANDING_SPEED = 0.12D;
 
@@ -227,15 +226,12 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             );
             return;
         }
-        double speed = dragon.isInWaterOrBubble() || food.isInWaterOrBubble()
-                ? WATER_MOVE_SPEED
-                : GROUND_MOVE_SPEED;
         context.memories().set(
                 DragonMemories.MOVEMENT_INTENT,
                 !dragon.isAerial() && !dragon.isInWaterOrBubble()
                         ? DragonMovementIntent.ground(DragonGroundRequest.travel(
-                                food.position(), speed, false, foodArrival(dragon)))
-                        : DragonMovementIntent.auto(food.position(), speed)
+                                food.position(), false, foodArrival(dragon)))
+                        : DragonMovementIntent.auto(food.position(), WATER_MOVE_SPEED)
         );
     }
 

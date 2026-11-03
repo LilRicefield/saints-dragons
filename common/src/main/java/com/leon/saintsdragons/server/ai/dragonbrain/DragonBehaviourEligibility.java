@@ -19,6 +19,7 @@ public final class DragonBehaviourEligibility {
     @Nullable
     public static String rejection(DragonEntity dragon, Policy policy) {
         if (!dragon.isAlive() || dragon.isDying() || dragon.isRemoved()) return "dying";
+        if (dragon.isIncapacitated()) return "incapacitated";
         for (Blocker blocker : CHECK_ORDER) {
             if (!policy.blockers.contains(blocker)) continue;
             boolean blocked = switch (blocker) {

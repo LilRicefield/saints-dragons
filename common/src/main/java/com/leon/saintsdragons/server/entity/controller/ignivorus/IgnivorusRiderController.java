@@ -43,7 +43,7 @@ public record IgnivorusRiderController(Ignivorus dragon) {
     }
 
     public Vec3 getRiddenInput(Player player, Vec3 deltaIn) {
-        return DragonRiderControllerHelper.riddenInput(player, dragon.isFlying(), 0.5D, 0.9D, 0.4D, 1.0D);
+        return DragonRiderControllerHelper.riddenInput(player, dragon.isFlying(), 0.5D, dragon.getGroundForwardInput(), 0.4D, 1.0D);
     }
 
     public void tickRidden(Player player, Vec3 travelVector) {
@@ -132,19 +132,9 @@ public record IgnivorusRiderController(Ignivorus dragon) {
             return (float) (Ignivorus.RIDER_BULLDOZE_SPEED * dragon.getHappinessSpeedMultiplier());
         }
 
-        boolean isMoving = dragon.getDeltaMovement().horizontalDistanceSqr() > 0.0001;
-
-        boolean isPhase2 = dragon.getEntityData().get(Ignivorus.DATA_PHASE2);
-
-        if (dragon.isAccelerating() && isMoving) {
-            dragon.setRunning(true);
-            float base = (float) (isPhase2 ? Ignivorus.RIDER_PHASE2_RUN_SPEED : Ignivorus.RIDER_RUN_SPEED);
-            return base * dragon.getHappinessSpeedMultiplier();
-        } else {
-            dragon.setRunning(false);
-            float base = (float) (isPhase2 ? Ignivorus.RIDER_PHASE2_WALK_SPEED : Ignivorus.RIDER_WALK_SPEED);
-            return base * dragon.getHappinessSpeedMultiplier();
-        }
+        boolean running = dragon.isAccelerating();
+        dragon.setRunning(running);
+        return dragon.getGroundSpeed(running);
     }
 
     public void handleRiderMovement(Player player, Vec3 motion) {

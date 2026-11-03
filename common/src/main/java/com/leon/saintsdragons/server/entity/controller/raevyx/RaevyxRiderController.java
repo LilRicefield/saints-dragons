@@ -33,7 +33,7 @@ public record RaevyxRiderController(Raevyx wyvern) {
     }
 
     public Vec3 getRiddenInput(Player player, @SuppressWarnings("unused") Vec3 deltaIn) {
-        return DragonRiderControllerHelper.riddenInput(player, wyvern.isFlying(), 0.5D, 0.9D, 0.4D, 1.0D);
+        return DragonRiderControllerHelper.riddenInput(player, wyvern.isFlying(), 0.5D, wyvern.getGroundForwardInput(), 0.4D, 1.0D);
     }
 
     public void tickRidden(Player player, @SuppressWarnings("unused") Vec3 travelVector) {
@@ -49,11 +49,9 @@ public record RaevyxRiderController(Raevyx wyvern) {
         if (wyvern.isFlying()) {
             return (float) getMountedFlightBaseSpeed();
         } else {
-            boolean isMoving = wyvern.getDeltaMovement().horizontalDistanceSqr() > 0.0001;
-            boolean running = wyvern.isAccelerating() && isMoving;
+            boolean running = wyvern.isAccelerating();
             wyvern.setRunning(running);
-            float base = (float) (running ? Raevyx.RIDER_RUN_SPEED : Raevyx.RIDER_WALK_SPEED);
-            return base * wyvern.getHappinessSpeedMultiplier();
+            return wyvern.getGroundSpeed(running);
         }
     }
 

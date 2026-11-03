@@ -18,7 +18,6 @@ import java.util.Map;
 
 
 public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
-    public static final float CHASE_SPEED = VarasuchusStatProfile.CombatBehaviour.CHASE_SPEED;
     public static final double BITE_RANGE = VarasuchusStatProfile.CombatBehaviour.BITE_RANGE;
     public static final double LAND_PREY_BITE_RANGE = VarasuchusStatProfile.CombatBehaviour.LAND_PREY_BITE_RANGE;
     private static final double HORN_RANGE = VarasuchusStatProfile.CombatBehaviour.HORN_RANGE;

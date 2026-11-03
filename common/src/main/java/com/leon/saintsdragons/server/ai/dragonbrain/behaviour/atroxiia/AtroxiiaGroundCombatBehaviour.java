@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class AtroxiiaGroundCombatBehaviour extends DragonBehaviour<Atroxiia> {
-    public static final float CHASE_SPEED = AtroxiiaStatProfile.GroundCombatBehaviour.CHASE_SPEED;
     public static final double MELEE_STOP_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.MELEE_STOP_RANGE;
 
     private static final double SLAM_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.SLAM_RANGE;

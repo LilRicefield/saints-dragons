@@ -53,18 +53,6 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
     }
 
     @Override
-    public boolean handleVocal(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (!"investigating".equals(key)) {
-            return false;
-        }
-        if (!dragon.isBaby()) {
-            handler.playMovingEntityClip(ModSounds.RAEVYX_INVESTIGATING.get(), 1.0F, 1.0F,
-                    RaevyxStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
-        }
-        return true;
-    }
-
-    @Override
     public int getVocalAnimationWindowTicks(String key) {
         return VOCAL_WINDOWS.getOrDefault(key, -1);
     }

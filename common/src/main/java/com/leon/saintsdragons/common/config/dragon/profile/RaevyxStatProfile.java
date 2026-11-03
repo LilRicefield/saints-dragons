@@ -232,8 +232,6 @@ public final class RaevyxStatProfile {
 
     public static final class Brain {
         public static final double BREED_SPEED = 1.0D;
-        public static final double FOLLOW_PARENT_SPEED = 1.15D;
-        public static final double GROUND_WANDER_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
         public static final double WATER_CHASE_SPEED = 0.12D;
@@ -272,8 +270,8 @@ public final class RaevyxStatProfile {
     }
 
     public static final class Entity {
-        public static final double RIDER_WALK_SPEED = 0.20D;
-        public static final double RIDER_RUN_SPEED = 0.35D;
+        public static final double GROUND_WALK_SPEED = 0.20D;
+        public static final double GROUND_RUN_SPEED = 0.35D;
         public static final float TAMING_HEALTH_RATIO = 1.0F / 3.0F;
         public static final float DEFAULT_DASH_DAMAGE = 10.0F;
         public static final double GROUND_REND_BOLT_LINK_START_REACH = 1.1D;
@@ -283,7 +281,6 @@ public final class RaevyxStatProfile {
         public static final int RIDER_DODGE_COOLDOWN_TICKS = 30;
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_SOUND_TICKS = 83;
-        public static final int INVESTIGATING_SOUND_TICKS = 114;
         public static final int AI_DODGE_COOLDOWN_TICKS = 60;
         public static final double AIR_DODGE_DISTANCE_MULTIPLIER = 3.0D;
         public static final double DASH_NUDGE_DRAG = 0.9D;
@@ -291,7 +288,6 @@ public final class RaevyxStatProfile {
         public static final double BEAM_RANGE = 64.0D;
         public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BABY_MAX_HEALTH = 60.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.30D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
         public static final double FALLBACK_BEAM_REGEN_PER_TICK = 0.0025D;
@@ -305,7 +301,6 @@ public final class RaevyxStatProfile {
     public static final class GroundCombatBehaviour {
         public static final double BITE_ONLY_PREY_RANGE = 1.35D;
         public static final double GORE_RANGE = 4.5D;
-        public static final float CHASE_SPEED = 1.45F;
         public static final double BITE_RANGE = 3.0D;
         public static final double GROUND_REND_RANGE = 8.5D;
         public static final double GROUND_REND_MIN_RANGE = 3.4D;

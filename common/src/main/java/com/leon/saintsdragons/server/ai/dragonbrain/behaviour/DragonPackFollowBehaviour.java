@@ -42,6 +42,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
     private Vec3 lastAirTarget;
     private double lastAirSpeed = Double.NaN;
     private boolean lastLeaderAirborne;
+    private boolean groundRunning;
     private String mode = "idle";
 
     public DragonPackFollowBehaviour(Class<T> memberClass,
@@ -116,11 +117,14 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
         mode = "ground";
         double distance = member.distanceTo(leader);
         if (distance * distance <= stopDistanceSq) {
+            groundRunning = false;
             member.getAIMovement().stop();
             return;
         }
+        groundRunning = DragonFollowGait.running(distance, DragonAdultOwnerFollowTuning.RUN_DISTANCE,
+                Math.sqrt(stopDistanceSq), groundRunning);
         member.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                leader.position(), followSpeed, false,
+                leader.position(), groundRunning,
                 DragonGroundRequest.Arrival.within(Math.sqrt(stopDistanceSq))));
     }
 
@@ -351,6 +355,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
     }
 
     private void resetTracking() {
+        groundRunning = false;
         airRefreshCooldown = 0;
         lastAirTarget = null;
         lastAirSpeed = Double.NaN;

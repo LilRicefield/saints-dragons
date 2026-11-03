@@ -274,7 +274,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
                     accepted = movement.setAsyncAirWaypoint(destination, Math.max(3.0D, pursuitSpeed));
                 } else if (groundApproach) {
                     accepted = movement.requestGroundMovement(DragonGroundRequest.travel(
-                            destination, pursuitSpeed, combatPursuit, groundArrival));
+                            destination, combatPursuit, groundArrival));
                 } else {
                     accepted = movement.setWaypoint(destination, pursuitSpeed, combatPursuit);
                 }
@@ -480,7 +480,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
                 dragon.getBoundingBox().move(grounded.subtract(dragon.position())).deflate(1.0E-3D))) {
             return;
         }
-        if (movement.requestGroundMovement(DragonGroundRequest.travel(grounded, pursuitSpeed, true,
+        if (movement.requestGroundMovement(DragonGroundRequest.travel(grounded, true,
                 DragonGroundRequest.Arrival.atPosition(GROUND_PURSUIT_ARRIVAL_DISTANCE)))) {
             searchWaypoint = grounded;
             rememberSearchVisit(grounded);

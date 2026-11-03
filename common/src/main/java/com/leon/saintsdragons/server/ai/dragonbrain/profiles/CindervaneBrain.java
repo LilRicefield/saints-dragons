@@ -53,9 +53,7 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                             CindervaneGroundCombatBehaviour::isMovementCommitted
                     ),
                     new CindervaneAirCombatMovementBehaviour(),
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            CindervaneGroundCombatBehaviour.CHASE_SPEED,
-                            CindervaneGroundCombatBehaviour::groundStopRange,
+                    new SetWalkTargetToAttackTargetBehaviour<>(CindervaneGroundCombatBehaviour::groundStopRange,
                             (dragon, target) -> CindervaneGroundCombatBehaviour.isMovementCommitted(dragon)
                     ),
                     new AsyncWaterChaseTargetBehaviour<>(CindervaneStatProfile.Brain.WATER_CHASE_SPEED, CindervaneStatProfile.Brain.WATER_CHASE_TURN_DEGREES),
@@ -69,7 +67,7 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                             Cindervane.BREED_DISTANCE_SQR
                     ),
                     new CindervanePackFollowBehaviour(),
-                    new DragonFollowParentBehaviour<>(Cindervane.class, CindervaneStatProfile.Brain.FOLLOW_PARENT_SPEED),
+                    new DragonFollowParentBehaviour<>(Cindervane.class),
                     new DragonFollowOwnerBehaviour<>(
                             DragonFollowOwnerBehaviour.Config.cindervane(),
                             dragon -> dragon.startTakeoffSequence(
@@ -79,7 +77,7 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                     ),
                     new DragonDrinkBehaviour<>(DragonDrinkBehaviour.Config.standard()),
                     new CindervaneAutonomousFlightBehaviour(),
-                    new DragonGroundWanderBehaviour<>(CindervaneStatProfile.Brain.GROUND_WANDER_SPEED, 160)
+                    new DragonGroundWanderBehaviour<>(160)
                 )
         );
     }

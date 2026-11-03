@@ -41,7 +41,7 @@ public final class IgnivorusNovaSparkleParticle extends TextureSheetParticle {
         setSprite(sprites.get(widerStar ? 1 : 0, 1));
         renderType = ShaderPassCompatibility.isShaderPackInUse()
                 ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE;
+                : DragonParticleRenderTypes.translucent();
         updateBounds();
     }
 

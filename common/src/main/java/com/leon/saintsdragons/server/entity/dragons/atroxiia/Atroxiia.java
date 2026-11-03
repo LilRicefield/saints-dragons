@@ -88,6 +88,11 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     public int getClientQuakeTailFlashTick() { return clientQuakeTailFlashTick; }
 
     @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED : AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     public void handleEntityEvent(byte eventId) {
         if (eventId == QUAKE_TAIL_FLASH_EVENT) {
             clientQuakeTailFlashTick = tickCount;
@@ -137,7 +142,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     private static final int SIT_UP_TICKS = 25;
     private static final int FALL_ASLEEP_TICKS = 38;
     private static final int WAKE_UP_TICKS = 42;
-    private static final int SCENT_ASSESSMENT_ANIMATION_TICKS = 70;
+    private static final int SCENT_ASSESSMENT_TICKS = 70;
     public static final int HURT_ANIMATION_TICKS = 15;
     public static final int DEATH_ANIMATION_TICKS = 40;
     public static final int EAT_ANIMATION_TICKS = 40;
@@ -145,14 +150,11 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     public static final int EAT_SOUND_TICKS = 60;
     private static final double BABY_MAX_HEALTH = AtroxiiaStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = AtroxiiaStatProfile.Entity.BABY_ARMOR;
-    private static final double GROUND_MOVEMENT_SPEED = AtroxiiaStatProfile.Entity.GROUND_MOVEMENT_SPEED;
     private static final double RIDER_JUMP_STRENGTH = AtroxiiaStatProfile.Entity.RIDER_JUMP_STRENGTH;
     private static final double RIDER_JUMP_FORWARD_BOOST = AtroxiiaStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST;
     private static final float MAX_UP_STEP = 1.25F;
-    public static final double RIDER_WALK_SPEED = AtroxiiaStatProfile.Entity.RIDER_WALK_SPEED;
-    public static final double RIDER_RUN_SPEED = AtroxiiaStatProfile.Entity.RIDER_RUN_SPEED;
     private static final double SLITHER_NUDGE_DISTANCE = 24.0D;
-    private static final double SLITHER_AUTO_MOVE_SPEED = RIDER_RUN_SPEED * 4.0D;
+    private static final double SLITHER_AUTO_MOVE_SPEED = AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED * 4.0D;
     private static final double PRECISE_STRIKE_NUDGE_DRAG = AtroxiiaStatProfile.Entity.PRECISE_STRIKE_NUDGE_DRAG;
     private static final float RIDER_KEY_PITCH_DEG = 25.0F;
     private static final float DEFAULT_TAMING_STUN_HEALTH = AtroxiiaStatProfile.Entity.DEFAULT_TAMING_STUN_HEALTH;
@@ -160,7 +162,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     @Override
     public int getScentAssessmentDurationTicks() {
-        return SCENT_ASSESSMENT_ANIMATION_TICKS;
+        return SCENT_ASSESSMENT_TICKS;
     }
 
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
@@ -310,7 +312,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
         return TamableAnimal.createLivingAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.FOLLOW_RANGE, AtroxiiaStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.KNOCKBACK_RESISTANCE, AtroxiiaStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
                 .add(Attributes.ARMOR, config.armor())
@@ -320,7 +322,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     public void applyConfiguredAttributes() {
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 
@@ -542,6 +544,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     @Override
     protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         super.tickRidden(player, travelVector);
         riderController.tickRidden(player, travelVector);
     }
@@ -569,12 +572,17 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (this.isVehicle() && this.getControllingPassenger() instanceof Player player) {
             if (this.getNavigation().getPath() != null) {
                 this.getNavigation().stop();
             }
             if (isSlithering()) {
-                travelStandardRiddenGround(player, Vec3.ZERO, riderController.getRiddenSpeed(player));
+                travelStandardRiddenGround(Vec3.ZERO, riderController.getRiddenSpeed(player));
                 if (slitherMovement.isActive()) {
                     slitherMovement.steerHorizontal(DragonMotionMath.horizontalForward(getYRot()));
                     slitherMovement.applyContinuousTravelMotion();
@@ -588,7 +596,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
             if (isInWaterOrBubble()) {
                 riderController.handleRiddenSwimming(player, input);
             } else {
-                travelStandardRiddenGround(player, input, riderController.getRiddenSpeed(player));
+                travelStandardRiddenGround(input, riderController.getRiddenSpeed(player));
                 applyPreciseStrikeNudgeMotion();
             }
             return;
@@ -837,9 +845,6 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
             slitherMovement.tickServerState();
             dropPendingChestOverflow();
             tamingController.tickServer();
-            if (isTamingStunned()) {
-                tamingController.enforceGroundingTick();
-            }
             tickFeedingCooldown();
             tickAtroxiiaAnimationStates();
             handleAmbientSounds();
@@ -1270,6 +1275,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         return this.entityData.get(DATA_FEEDING_COOLDOWN) <= 0;
     }
 
+    @Override
     public boolean isTamingStunned() {
         return !isBaby() && this.entityData.get(DATA_TAMING_STUNNED);
     }

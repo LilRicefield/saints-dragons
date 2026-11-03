@@ -71,16 +71,12 @@ public final class VarasuchusStatProfile {
 
     public static final class Brain {
         public static final double BREED_SPEED = 1.0D;
-        public static final double FOLLOW_PARENT_SPEED = 1.1D;
-        public static final double GROUND_WANDER_SPEED = 0.85D;
-        public static final double FIND_WATER_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.30D;
         public static final float SWIM_FOLLOW_TURN_DEGREES = 8.0F;
         public static final double SWIM_FOLLOW_SPEED = 0.25D;
         public static final float SWIM_WANDER_TURN_DEGREES = 6.0F;
         public static final double SWIM_WANDER_SPEED = 0.20D;
-        public static final float ROOST_RETURN_GROUND_SPEED = 1.0F;
         public static final double ROOST_RETURN_SWIM_SPEED = 0.25D;
         public static final float ROOST_RETURN_SWIM_TURN_DEGREES = 8.0F;
         public static final double WATER_CHASE_SPEED = 0.30D;
@@ -100,7 +96,6 @@ public final class VarasuchusStatProfile {
     }
 
     public static final class CombatBehaviour {
-        public static final float CHASE_SPEED = 1.5F;
         public static final double BITE_RANGE = 5.0D;
         public static final double LAND_PREY_BITE_RANGE = 1.45D;
         public static final double HORN_RANGE = 5.0D;
@@ -116,13 +111,12 @@ public final class VarasuchusStatProfile {
         public static final double ROOST_SLEEP_RADIUS = 3.0D;
         public static final double ROOST_TERRITORY_RADIUS = 48.0D;
         public static final double ROOST_TERRITORY_RETURN_RADIUS = 32.0D;
-        public static final double RIDER_WALK_SPEED = 0.15D;
-        public static final double RIDER_RUN_SPEED = 0.30D;
+        public static final double GROUND_WALK_SPEED = 0.15D;
+        public static final double GROUND_RUN_SPEED = 0.30D;
         public static final double RIDER_JUMP_STRENGTH = 1.0D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.4D;
         public static final double BABY_MAX_HEALTH = 80.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.33D;
         public static final float MAX_UP_STEP = 1.25F;
         public static final double LEAP_HORIZONTAL_DRAG = 0.92D;
         public static final float DEFAULT_DASH_TAIL_SWIPE_DAMAGE = 14.0F;
@@ -135,7 +129,6 @@ public final class VarasuchusStatProfile {
         public static final double BREED_DISTANCE_SQR = 16.0D;
         public static final int FLEX_COOLDOWN_TICKS = 60;
         public static final int FLEX_SOUND_TICKS = 74;
-        public static final int INVESTIGATING_SOUND_TICKS = 71;
         public static final int FLEX2_SOUND_TICKS = 142;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 32.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;

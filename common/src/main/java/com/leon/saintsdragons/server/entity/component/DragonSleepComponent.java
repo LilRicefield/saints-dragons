@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleFocus;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
@@ -95,6 +96,10 @@ public final class DragonSleepComponent {
     public void tick() {
         if (dragon.level().isClientSide) return;
         restorePendingNap();
+        if (wakeIfUnsupported()) {
+            tickSleepCooldowns();
+            return;
+        }
         tickNapQuietTime();
         if (!dragon.usesBrainSleepBehaviour()) {
             tickSleepDecisions(false);
@@ -103,11 +108,33 @@ public final class DragonSleepComponent {
         tickSleepCooldowns();
     }
 
+    private boolean wakeIfUnsupported() {
+        if (!isSleepLocked() || dragon.canMaintainRestingPose()) return false;
+        var motion = dragon.getDeltaMovement();
+        int command = sleepCommandSnapshot >= 0 ? sleepCommandSnapshot : dragon.getCommand();
+        try {
+            wakeUpImmediately();
+            AnimationHelper.stopRestAnimation(dragon);
+            dragon.clearUnsupportedRestPose();
+            dragon.setCommand(command);
+            dragon.setOrderedToSit(command == 1);
+            suppressSleep(100);
+            lastDecision = "waking:lost-support";
+        } finally {
+            dragon.setDeltaMovement(motion);
+        }
+        return true;
+    }
+
     public void tickBrainDecisions() {
         if (dragon.level().isClientSide || !dragon.usesBrainSleepBehaviour()) {
             return;
         }
         restorePendingNap();
+        if (wakeIfUnsupported()) {
+            publishBrainState(false);
+            return;
+        }
         if (!supportsRest()) {
             lastDecision = "unsupported";
             publishBrainState(false);

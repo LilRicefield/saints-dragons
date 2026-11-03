@@ -28,10 +28,8 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     private static final double POISON_BALL_MIN_RANGE = VolitansStatProfile.GroundCombatBehaviour.POISON_BALL_MIN_RANGE;
     private static final double POISON_BALL_MAX_RANGE = VolitansStatProfile.GroundCombatBehaviour.POISON_BALL_MAX_RANGE;
     private static final double ROAR_OPEN_RANGE = VolitansStatProfile.GroundCombatBehaviour.ROAR_OPEN_RANGE;
-    public static final float CHASE_SPEED = VolitansStatProfile.GroundCombatBehaviour.CHASE_SPEED;
     private static final double BURROW_MIN_RANGE = VolitansStatProfile.GroundCombatBehaviour.BURROW_MIN_RANGE;
     private static final double BURROW_MAX_RANGE = VolitansStatProfile.GroundCombatBehaviour.BURROW_MAX_RANGE;
-    private static final double BURROW_CHASE_SPEED = VolitansStatProfile.GroundCombatBehaviour.BURROW_CHASE_SPEED;
     private static final int MELEE_CADENCE_TICKS = 30;
     private static final int INITIAL_CHASE_COMMIT_TICKS = VolitansStatProfile.GroundCombatBehaviour.INITIAL_CHASE_COMMIT_TICKS;
     private static final int RETREAT_CHASE_COMMIT_TICKS = VolitansStatProfile.GroundCombatBehaviour.RETREAT_CHASE_COMMIT_TICKS;
@@ -316,7 +314,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
                     return true;
                 }
                 dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
-                        destination, BURROW_CHASE_SPEED, true, DragonGroundRequest.Arrival.near(dragon)));
+                        destination, true, DragonGroundRequest.Arrival.near(dragon)));
                 long now = dragon.level().getGameTime();
                 if (burrowProgressOrigin == null || dragon.position().distanceToSqr(burrowProgressOrigin) > 2.25D) {
                     burrowProgressOrigin = dragon.position();

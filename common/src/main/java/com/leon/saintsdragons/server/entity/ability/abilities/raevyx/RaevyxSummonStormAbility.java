@@ -24,14 +24,23 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     private static final int DEFAULT_COOLDOWN_TICKS = RaevyxStatProfile.SummonStormAbility.DEFAULT_COOLDOWN_TICKS;
     private static final int MIN_SUPERCHARGE_TICKS = 20;
     private static final int MIN_COOLDOWN_TICKS = RaevyxStatProfile.SummonStormAbility.MIN_COOLDOWN_TICKS;
+    public record ShakeWindow(float startTick, float endTick, float intensity) {
+        public boolean contains(float tick) {
+            return tick >= startTick && tick < endTick;
+        }
+    }
+
     public record CastTiming(int castTicks, float introTicks, int burstTicks, int soundTicks,
-                             int shakeStartTick, int extraShakeTick) {
+                             ShakeWindow firstShake, ShakeWindow secondShake) {
         public float chargeTick() { return introTicks + burstTicks; }
         public float starFlashTick() { return introTicks - 7.0F; }
     }
 
-    public static final CastTiming GROUND_TIMING = new CastTiming(125, 50, 10, 140, 49, 38);
-    public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 115, 35, -1);
+    public static final CastTiming GROUND_TIMING = new CastTiming(104, 3.1667F * 20, 10, 144,
+            new ShakeWindow(1.59F * 20, 2.67F * 20, 1.25F),
+            new ShakeWindow(3.35F * 20, 4.60F * 20, 1.75F));
+    public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 115,
+            new ShakeWindow(35, 110, 1.5F), null);
 
     public static CastTiming timingFor(boolean airCast) {
         return airCast ? AIR_TIMING : GROUND_TIMING;
@@ -44,7 +53,7 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     };
 
     private boolean isGroundCast;
-    private boolean groundExtraShakeTriggered;
+    private ShakeWindow activeShake;
     private boolean superchargeStarted;
     private CastTiming timing = GROUND_TIMING;
 
@@ -62,16 +71,40 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
         if (getLevel().isClientSide) return;
         float ticks = getUser().getStormCastAge(0);
         if (ticks >= timing.chargeTick()) commitSupercharge();
-        if (timing.extraShakeTick() >= 0 && !groundExtraShakeTriggered
-                && ticks >= timing.extraShakeTick()) {
-            groundExtraShakeTriggered = true;
-            getUser().triggerScreenShake(1.8F);
-        }
-        if (ticks >= timing.shakeStartTick() && ticks < timing.castTicks()) {
-            getUser().triggerScreenShake(1.5F);
-        }
+        updateScreenShake(ticks);
         if (ticks >= timing.castTicks()) {
             nextSection();
+        }
+    }
+
+    private void updateScreenShake(float ticks) {
+        if (!isGroundCast) {
+            if (timing.firstShake().contains(ticks)) {
+                getUser().triggerScreenShake(timing.firstShake().intensity());
+            }
+            return;
+        }
+        ShakeWindow window = null;
+        if (timing.firstShake().contains(ticks)) {
+            window = timing.firstShake();
+        } else if (timing.secondShake() != null && timing.secondShake().contains(ticks)) {
+            window = timing.secondShake();
+        }
+        if (window == activeShake) {
+            return;
+        }
+        clearCastShake();
+        activeShake = window;
+        if (window != null) {
+            int remainingTicks = Math.max(1, (int) Math.ceil(window.endTick() - ticks));
+            getUser().triggerScreenShake(window.intensity(), remainingTicks);
+        }
+    }
+
+    private void clearCastShake() {
+        if (activeShake != null) {
+            getUser().clearScreenShake();
+            activeShake = null;
         }
     }
 
@@ -98,12 +131,12 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
             getUser().startTemporaryInvuln(timing.castTicks());
             getUser().lockRiderControls(timing.castTicks());
             getUser().lockTakeoff(timing.castTicks());
-            groundExtraShakeTriggered = false;
+            clearCastShake();
 
             if (isGroundCast) {
                 getUser().triggerAnim(RaevyxAnimationHandler.ACTION_CONTROLLER, "summon_storm");
                 if (!getUser().level().isClientSide) {
-                    getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_SUMMON_STORM.get(), 1.6f, 1.0f, timing.soundTicks());
+                    getUser().getSoundHandler().playMovingEntityClip(ModSounds.RAEVYX_SUMMON_STORM.get(), 1.6f, 1.0f, timing.soundTicks());
                 }
             } else {
                 getUser().triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, "summon_storm_air");
@@ -151,7 +184,7 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
         getUser().setStormVisuals(false, false);
         getUser().clearTakeoffLock();
         getUser().clearRiderControlLock();
-        groundExtraShakeTriggered = false;
+        clearCastShake();
     }
 
     @Override

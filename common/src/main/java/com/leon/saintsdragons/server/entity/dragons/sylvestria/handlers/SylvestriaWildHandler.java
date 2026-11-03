@@ -448,7 +448,7 @@ public final class SylvestriaWildHandler {
                 else offering.setItem(remainder);
                 acceptFeed(player);
             } else {
-                moveGround(context, offering.position(), Wild.TAME_APPROACH_SPEED, false,
+                moveGround(context, offering.position(), false,
                         DragonGroundRequest.Arrival.within(Wild.THROWN_FOOD_EAT_RANGE));
             }
             return;
@@ -457,7 +457,7 @@ public final class SylvestriaWildHandler {
         if (phase == Phase.WATCH || dragon.distanceToSqr(player) <= approachDistance() * approachDistance()) {
             stop(context, "calm-offering");
         } else {
-            moveGround(context, player.position(), Wild.TAME_APPROACH_SPEED, false,
+            moveGround(context, player.position(), false,
                     DragonGroundRequest.Arrival.within(approachDistance()));
         }
     }
@@ -525,7 +525,7 @@ public final class SylvestriaWildHandler {
             stop(context, "no-safe-retreat");
             return;
         }
-        moveGround(context, DragonGroundRequest.complete(escapeTarget, Wild.RETREAT_SPEED, true,
+        moveGround(context, DragonGroundRequest.complete(escapeTarget, true,
                 DragonGroundRequest.Arrival.atPosition(1.5D)));
     }
 
@@ -609,8 +609,7 @@ public final class SylvestriaWildHandler {
                 return;
             }
         }
-        moveGround(context, prey.position(), phase == Phase.STALK ? Wild.HUNT_STALK_SPEED : Wild.HUNT_RUSH_SPEED,
-                phase == Phase.RUSH, DragonGroundRequest.Arrival.within(2.0D));
+        moveGround(context, prey.position(), phase == Phase.RUSH, DragonGroundRequest.Arrival.within(2.0D));
     }
 
     private void finishHunt(String reason) {
@@ -626,9 +625,9 @@ public final class SylvestriaWildHandler {
         DragonTargetLifecycle.clearCombatTarget(dragon, true);
     }
 
-    private void moveGround(DragonBrainContext<Sylvestria> context, Vec3 position, double speed, boolean running,
+    private void moveGround(DragonBrainContext<Sylvestria> context, Vec3 position, boolean running,
                             DragonGroundRequest.Arrival arrival) {
-        moveGround(context, DragonGroundRequest.travel(position, speed, running, arrival));
+        moveGround(context, DragonGroundRequest.travel(position, running, arrival));
     }
 
     private void moveGround(DragonBrainContext<Sylvestria> context, DragonGroundRequest request) {

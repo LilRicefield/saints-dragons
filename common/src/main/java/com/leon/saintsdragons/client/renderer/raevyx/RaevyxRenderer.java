@@ -1,8 +1,9 @@
 package com.leon.saintsdragons.client.renderer.raevyx;
 
 import com.leon.saintsdragons.client.model.raevyx.RaevyxModel;
-import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -21,13 +22,15 @@ import com.leon.saintsdragons.client.renderer.vfx.RaevyxGroundRendLightningRende
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxSummonStormRenderer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.util.RenderUtils;
 import org.joml.Matrix4f;
 import java.util.Map;
 import java.util.HashMap;
 
-public class RaevyxRenderer extends DragonGeoEntityRenderer<Raevyx> {
+public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
+    private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/raevyx.json");
     private final Map<String, Matrix4f> stormTransforms = new HashMap<>();
     private static final double BEAM_CULL_PADDING = 2.0D;
     private static final double BEAM_RENDER_DISTANCE = 256.0D;
@@ -77,6 +80,16 @@ public class RaevyxRenderer extends DragonGeoEntityRenderer<Raevyx> {
         } finally {
             poses.popPose();
         }
+    }
+
+    @Override
+    protected ResourceLocation getMembraneResource(Raevyx entity) {
+        return entity.isBaby() ? null : MEMBRANE;
+    }
+
+    @Override
+    protected boolean drawsMembraneInLayers() {
+        return false;
     }
 
     @Override

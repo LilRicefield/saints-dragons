@@ -480,7 +480,22 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     @Override
+    public boolean canMaintainRestingPose() {
+        return true;
+    }
+
+    @Override
+    protected boolean usesGravityWhenMovementRestricted() {
+        return false;
+    }
+
+    @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (areRiderControlsLocked()) {
             super.travel(Vec3.ZERO);
             return;
@@ -500,6 +515,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
 
     @Override
     protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         super.tickRidden(player, travelVector);
 
         if (areRiderControlsLocked()) {
@@ -1279,7 +1295,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
 
     @Override
     public boolean canRiderShiftDismount() {
-        return true;
+        return !isRiderDismountLocked();
     }
 
     @Override

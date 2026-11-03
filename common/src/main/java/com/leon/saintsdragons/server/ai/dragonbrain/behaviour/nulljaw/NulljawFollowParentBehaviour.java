@@ -10,7 +10,7 @@ public final class NulljawFollowParentBehaviour extends DragonFollowParentBehavi
     private static final double FOLLOW_SPEED = NulljawStatProfile.FollowParentBehaviour.FOLLOW_SPEED;
 
     public NulljawFollowParentBehaviour() {
-        super(Nulljaw.class, FOLLOW_SPEED);
+        super(Nulljaw.class);
     }
 
     @Override

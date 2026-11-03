@@ -41,18 +41,6 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
     }
 
     @Override
-    public boolean handleVocal(DragonSoundHandler handler, DragonEntity dragon, String key) {
-        if (!"investigating".equals(key)) {
-            return false;
-        }
-        if (!dragon.isBaby()) {
-            handler.playMovingEntityClip(ModSounds.IGNIVORUS_INVESTIGATING.get(), 1.0F, 1.0F,
-                    IgnivorusStatProfile.Entity.INVESTIGATING_SOUND_TICKS);
-        }
-        return true;
-    }
-
-    @Override
     public DragonSoundSpec getVocalSpec(DragonSoundHandler handler, DragonEntity dragon, String key, DragonEntity.VocalEntry entry) {
         if (entry == null || entry.soundSupplier() == null) {
             return null;

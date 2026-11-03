@@ -146,6 +146,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? VarasuchusStatProfile.Entity.GROUND_RUN_SPEED : VarasuchusStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     public EnumSet<DragonMovementCapability> movementCapabilities() {
         return EnumSet.of(DragonMovementCapability.WALK, DragonMovementCapability.SWIM);
     }
@@ -201,17 +206,14 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             .add("varasuchus_die", AnimationHelper.INTERACTION_CONTROLLER, "animation.varasuchus.die", ModSounds.VARASUCHUS_DIE, 1.35f, 0.9f, 0.05f, false, true, true)
             .build();
     public static final int RECENT_ATTACKER_PRIORITY_TICKS = 20 * 30;
-    public static final double RIDER_WALK_SPEED = VarasuchusStatProfile.Entity.RIDER_WALK_SPEED;
-    public static final double RIDER_RUN_SPEED = VarasuchusStatProfile.Entity.RIDER_RUN_SPEED;
     public static final float RIDER_KEY_PITCH_DEG = 25.0f;
     private static final double RIDER_JUMP_STRENGTH = VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH;
     private static final double RIDER_JUMP_FORWARD_BOOST = VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST;
     private static final int MIN_AMBIENT_DELAY = 200;
     private static final int MAX_AMBIENT_DELAY = 600;
-    private static final int SCENT_ASSESSMENT_ANIMATION_TICKS = 70;
+    private static final int SCENT_ASSESSMENT_TICKS = 70;
     private static final double BABY_MAX_HEALTH = VarasuchusStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = VarasuchusStatProfile.Entity.BABY_ARMOR;
-    private static final double GROUND_MOVEMENT_SPEED = VarasuchusStatProfile.Entity.GROUND_MOVEMENT_SPEED;
     private static final float BABY_HITBOX_SCALE = 0.5F;
     private static final double LEAP_HORIZONTAL_DRAG = VarasuchusStatProfile.Entity.LEAP_HORIZONTAL_DRAG;
     private static final float DEFAULT_DASH_TAIL_SWIPE_DAMAGE = VarasuchusStatProfile.Entity.DEFAULT_DASH_TAIL_SWIPE_DAMAGE;
@@ -227,7 +229,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public int getScentAssessmentDurationTicks() {
-        return SCENT_ASSESSMENT_ANIMATION_TICKS;
+        return SCENT_ASSESSMENT_TICKS;
     }
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
@@ -580,7 +582,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID);
         return TamableAnimal.createLivingAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, VarasuchusStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.FOLLOW_RANGE, VarasuchusStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.KNOCKBACK_RESISTANCE, VarasuchusStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
                 .add(Attributes.ARMOR, VarasuchusStatProfile.Entity.ATTRIBUTE_ARMOR)
@@ -736,12 +738,17 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
+    public boolean isMovementInputRestricted() {
+        return isWildRideActive() || super.isMovementInputRestricted();
+    }
+
+    @Override
     public void travel(@NotNull Vec3 motion) {
-        if (isWildRideActive()) {
-            // The bucking animation supplies the motion so neither AI nor rider moves the entity
-            stopWildRideMotion();
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
             return;
         }
+
         if (isGroundDashing()) {
             super.travel(Vec3.ZERO);
             if (getControllingPassenger() instanceof Player) {
@@ -761,7 +768,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             if (this.isInWaterOrBubble()) {
                 handleRiddenSwimming(motion);
             } else {
-                travelStandardRiddenGround(player, getRiddenInput(player, motion), riderController.getRiddenSpeed(player));
+                travelStandardRiddenGround(getRiddenInput(player, motion), riderController.getRiddenSpeed(player));
             }
         } else {
             super.travel(motion);
@@ -898,7 +905,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     public void applyConfiguredAttributes() {
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, VarasuchusStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 
@@ -969,6 +976,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         if (!level().isClientSide) {
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 220, 0, true, false, false));
         }
@@ -1005,6 +1013,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public void jumpFromGround() {
+        if (isMovementInputRestricted()) return;
         super.jumpFromGround();
         this.setGroundMoveStateFromRider(1);
     }
@@ -1640,13 +1649,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     private void stopWildRideMotion() {
-        this.setDeltaMovement(Vec3.ZERO);
-        this.setSpeed(0.0F);
-        this.xxa = 0.0F;
-        this.yya = 0.0F;
-        this.zza = 0.0F;
-        this.setJumping(false);
-        this.fallDistance = 0.0F;
+        restrictMovementInput();
+        setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+        fallDistance = 0.0F;
     }
 
     private Player getWildRideRider() {

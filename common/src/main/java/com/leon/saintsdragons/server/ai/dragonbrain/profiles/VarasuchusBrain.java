@@ -71,9 +71,7 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
         return List.of(
                 huntingCoreGroup(30.0F, new VarasuchusTargetingBehaviour()),
                 fightGroup(
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            VarasuchusCombatBehaviour.CHASE_SPEED,
-                            (dragon, target) ->
+                    new SetWalkTargetToAttackTargetBehaviour<>((dragon, target) ->
                                     groundStopRange(dragon, target)
                                             + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D,
                             (dragon, target) -> combat.isMovementLocked()
@@ -96,7 +94,6 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                             Varasuchus.ROOST_SLEEP_RADIUS,
                             Varasuchus.ROOST_TERRITORY_RADIUS,
                             Varasuchus.ROOST_TERRITORY_RETURN_RADIUS,
-                            VarasuchusStatProfile.Brain.ROOST_RETURN_GROUND_SPEED,
                             VarasuchusStatProfile.Brain.ROOST_RETURN_SWIM_SPEED,
                             VarasuchusStatProfile.Brain.ROOST_RETURN_SWIM_TURN_DEGREES
                     ),
@@ -106,7 +103,7 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                             Varasuchus::shouldLeaveWater,
                             VarasuchusBrain::canContinueLeavingWater
                     ),
-                    new DragonFindWaterBehaviour<>(VarasuchusStatProfile.Brain.FIND_WATER_SPEED),
+                    new DragonFindWaterBehaviour<>(),
                     new DragonGroundFollowOwnerBehaviour<>(
                             DragonGroundFollowOwnerBehaviour.Config.standardAdult()),
                     new DragonSwimFollowBehaviour<>(
@@ -118,10 +115,8 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                             dragon -> !dragon.shouldSuspendRoostWandering(),
                             Varasuchus::isWithinRoostTerritory
                     ),
-                    new DragonFollowParentBehaviour<>(Varasuchus.class, VarasuchusStatProfile.Brain.FOLLOW_PARENT_SPEED),
-                    new DragonGroundWanderBehaviour<>(
-                            VarasuchusStatProfile.Brain.GROUND_WANDER_SPEED,
-                            100,
+                    new DragonFollowParentBehaviour<>(Varasuchus.class),
+                    new DragonGroundWanderBehaviour<>(100,
                             10,
                             dragon -> !dragon.isInWaterOrBubble()
                                     && !dragon.shouldSuspendRoostWandering(),

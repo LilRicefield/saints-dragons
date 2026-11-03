@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 
 public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviour<T> {
-    private static final double RIDEABLE_BREED_MOVE_SPEED = 0.55D;
     private static final double CONTACT_BREED_DISTANCE = 2.0D;
     private static final double MAX_CENTER_BREED_DISTANCE_SQR = 16.0D;
     private static final int MIN_COURTSHIP_TICKS = 60;
@@ -156,15 +155,13 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
         } else {
             double speed = speedModifier;
             if (dragon instanceof RideableDragonBase rideable) {
-                if (dragon.getLocomotionMode() == DragonLocomotionMode.GROUND) {
-                    speed = Math.min(speed, RIDEABLE_BREED_MOVE_SPEED);
-                } else if (dragon.getLocomotionMode() == DragonLocomotionMode.WATER
+                if (dragon.getLocomotionMode() == DragonLocomotionMode.WATER
                         && dragon instanceof SemiAquaticDragon swimmer) {
                     speed *= swimmer.getSwimSpeed();
                 }
                 boolean accepted = dragon.getLocomotionMode() == DragonLocomotionMode.GROUND
                         ? rideable.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                                partner.position(), speed, false, DragonGroundRequest.Arrival.within(
+                                partner.position(), false, DragonGroundRequest.Arrival.within(
                                         Math.sqrt(Math.min(breedDistanceSqr, MAX_CENTER_BREED_DISTANCE_SQR)))))
                         : rideable.getAIMovement().setWaypoint(partner, speed, false);
                 movementIssued = accepted || movementIssued;

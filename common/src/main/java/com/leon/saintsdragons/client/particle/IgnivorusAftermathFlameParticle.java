@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
 public final class IgnivorusAftermathFlameParticle extends TextureSheetParticle {
-    public enum Style { FIRE, SPEC, SMOKE, BETTER_FIRE }
+    public enum Style { FIRE, SPEC, SMOKE }
     private final SpriteSet sprites;
     private final Style style;
     private final int frames;
@@ -32,7 +32,6 @@ public final class IgnivorusAftermathFlameParticle extends TextureSheetParticle 
             case FIRE -> 17;
             case SPEC -> 12;
             case SMOKE -> 14;
-            case BETTER_FIRE -> 8;
         };
         frameOffset = style == Style.SMOKE ? 0.0F : random.nextInt(frames);
         lifetime = style == Style.SMOKE ? 28 : 45 + random.nextInt(36);
@@ -43,13 +42,13 @@ public final class IgnivorusAftermathFlameParticle extends TextureSheetParticle 
         hasPhysics = false;
         alpha = 0.0F;
         quadSize = size;
-        if (style == Style.FIRE || style == Style.BETTER_FIRE) setColor(1.0F, 0.55F, 0.12F);
+        if (style == Style.FIRE) setColor(1.0F, 0.55F, 0.12F);
         if (style == Style.SPEC) setColor(1.0F, 0.82F, 0.38F);
         if (style == Style.SMOKE) setColor(0.7F, 0.65F, 0.6F);
         setSprite(sprites.get((int) frameOffset, frames - 1));
         renderType = ShaderPassCompatibility.isShaderPackInUse()
                 ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE;
+                : DragonParticleRenderTypes.translucent();
         updateBounds();
     }
 

@@ -54,7 +54,7 @@ public final class DragonBreathPose {
         previousDirection = direction;
         desired = desired == null ? null : DragonAimHelper.normalizeOrNull(desired);
         active &= dragon.isAlive() && !dragon.isDeadOrDying()
-                && !dragon.isBaby() && !dragon.isScentAssessing() && desired != null;
+                && !dragon.isBaby() && desired != null;
         if (active) {
             // Use the shot direction, never the previous rendered mouth position
             // Moving the neck must not feed its own visual locator back into next frame's aiming

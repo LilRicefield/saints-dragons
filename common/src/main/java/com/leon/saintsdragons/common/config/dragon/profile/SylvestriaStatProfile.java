@@ -19,9 +19,10 @@ public final class SylvestriaStatProfile {
     }
 
     public static final class Entity {
+        public static final double GROUND_WALK_SPEED = 0.18D;
+        public static final double GROUND_RUN_SPEED = 0.45D;
         public static final double MAX_HEALTH = 160.0D;
         public static final double ARMOR = 4.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.25D;
         public static final double FLYING_SPEED = 0.75D;
         public static final double FOLLOW_RANGE = 48.0D;
         public static final float STEP_HEIGHT = 1.0F;
@@ -42,7 +43,6 @@ public final class SylvestriaStatProfile {
     }
 
     public static final class Brain {
-        public static final double GROUND_WANDER_SPEED = 1.0D;
         public static final int GROUND_WANDER_INTERVAL = 160;
         public static final int WILD_GROUND_WANDER_INTERVAL = 60;
         public static final int WILD_GROUND_WANDER_ATTEMPTS = 4;
@@ -62,7 +62,6 @@ public final class SylvestriaStatProfile {
         public static final int RETREAT_MAX_TICKS = 240;
         public static final int RETREAT_REPATH_TICKS = 20;
         public static final double RETREAT_DISTANCE = 18.0D;
-        public static final double RETREAT_SPEED = 1.6D;
         public static final double FLARE_DISTANCE = 12.0D;
         public static final int TAME_CALM_TICKS = 100;
         public static final int TAME_WINDOW_TICKS = 600;
@@ -74,7 +73,6 @@ public final class SylvestriaStatProfile {
         public static final int TAME_RETRY_TICKS = 200;
         public static final int TAME_PROGRESS_MEMORY_TICKS = 2400;
         public static final double TAME_NOTICE_RANGE = 16.0D;
-        public static final double TAME_APPROACH_SPEED = 0.65D;
         public static final int HUNT_START_HUNGER = 90;
         public static final int HUNGER_DECAY_INTERVAL_TICKS = 1200;
         public static final int HUNT_ASSESS_TICKS = 40;
@@ -84,8 +82,6 @@ public final class SylvestriaStatProfile {
         public static final int HUNT_MAX_GROUP_SIZE = 2;
         public static final double HUNT_COMPANION_RADIUS = 10.0D;
         public static final double HUNT_RUSH_DISTANCE = 9.0D;
-        public static final double HUNT_STALK_SPEED = 0.6D;
-        public static final double HUNT_RUSH_SPEED = 1.6D;
 
         private Wild() {
         }
@@ -107,7 +103,6 @@ public final class SylvestriaStatProfile {
         public static final double MIN_ELEVATION = 5.0D;
         public static final double CANOPY_MIN_SUPPORT_FRACTION = 0.5D;
         public static final int CANOPY_SUPPORT_DEPTH = 1;
-        public static final double WALK_SPEED = 0.8D;
         public static final double ARRIVAL_RADIUS = 1.0D;
         public static final int LAUNCH_ATTEMPTS = 8;
         public static final int LAUNCH_RANGE = 12;
@@ -157,8 +152,6 @@ public final class SylvestriaStatProfile {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
                 "passengerBone", "passengerSeat0", new Vec3(0.0D, 55.0D, -27.0D),
                 new Vec3(0.0D, -0.6D, 0.0D)));
-        public static final double WALK_SPEED = 0.18D;
-        public static final double RUN_SPEED = 0.45D;
         public static final double BASE_FLIGHT_SPEED_MULT = 1.0D;
         public static final double SPRINT_FLIGHT_SPEED_MULT = 1.5D;
         public static final double TAKEOFF_LIFT = 0.12D;

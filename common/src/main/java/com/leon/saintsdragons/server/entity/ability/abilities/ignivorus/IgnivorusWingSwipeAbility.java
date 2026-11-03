@@ -29,10 +29,13 @@ public class IgnivorusWingSwipeAbility extends DragonAbility<Ignivorus> {
     private static final float DEFAULT_DAMAGE = IgnivorusStatProfile.WingSwipeAbility.DEFAULT_DAMAGE;
     private static final double AOE_RADIUS = IgnivorusStatProfile.WingSwipeAbility.AOE_RADIUS;
     private static final double KNOCKBACK_STRENGTH = IgnivorusStatProfile.WingSwipeAbility.KNOCKBACK_STRENGTH;
+    private static final int HIT_TICK = IgnivorusStatProfile.WingSwipeAbility.HIT_TICK;
+    private static final int ACTIVE_TICKS = IgnivorusStatProfile.WingSwipeAbility.ACTIVE_TICKS;
+    private static final int DURATION_TICKS = IgnivorusStatProfile.WingSwipeAbility.DURATION_TICKS;
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 12),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 11)
+            new AbilitySectionDuration(STARTUP, HIT_TICK),
+            new AbilitySectionDuration(ACTIVE, ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, DURATION_TICKS - HIT_TICK - ACTIVE_TICKS)
     };
 
     private boolean appliedHit;
@@ -56,7 +59,7 @@ public class IgnivorusWingSwipeAbility extends DragonAbility<Ignivorus> {
 
         if (section.sectionType == STARTUP) {
             Ignivorus dragon = getUser();
-            dragon.lockRiderControls(25);
+            dragon.lockRiderControls(DURATION_TICKS);
             attackRight = dragon.shouldUseRightWingSwipe();
             String animationName = attackRight ? "wing_swipe_right" : "wing_swipe_left";
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, animationName);

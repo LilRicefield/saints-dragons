@@ -41,8 +41,7 @@ public record VarasuchusRiderController(Varasuchus drake) {
             double speed = drake.isAccelerating() ? baseSpeed * VarasuchusStatProfile.RiderController.SWIM_SPRINT_MULTIPLIER : baseSpeed;
             return (float) speed;
         } else {
-            double speed = drake.isAccelerating() ? Varasuchus.RIDER_RUN_SPEED : Varasuchus.RIDER_WALK_SPEED;
-            return (float) (speed * drake.getHappinessSpeedMultiplier());
+            return drake.getGroundSpeed(drake.isAccelerating());
         }
     }
     public double getPassengersRidingOffset() {

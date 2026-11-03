@@ -47,7 +47,6 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
     private final double arrivalRadiusSqr;
     private final double territoryRadiusSqr;
     private final double territoryReturnRadiusSqr;
-    private final float groundSpeedModifier;
     private final double swimSpeedModifier;
     private final float swimTurnSpeed;
     private final double airSpeedModifier;
@@ -73,24 +72,21 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
     public ReturnToRoostBehaviour(double arrivalRadius,
                                   double territoryRadius,
                                   double territoryReturnRadius,
-                                  float groundSpeedModifier,
                                   double swimSpeedModifier,
                                   float swimTurnSpeed) {
         this(
                 arrivalRadius,
                 territoryRadius,
                 territoryReturnRadius,
-                groundSpeedModifier,
                 swimSpeedModifier,
                 swimTurnSpeed,
-                groundSpeedModifier
+                1.0D
         );
     }
 
     public ReturnToRoostBehaviour(double arrivalRadius,
                                   double territoryRadius,
                                   double territoryReturnRadius,
-                                  float groundSpeedModifier,
                                   double swimSpeedModifier,
                                   float swimTurnSpeed,
                                   double airSpeedModifier) {
@@ -103,7 +99,6 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         this.arrivalRadiusSqr = arrivalRadius * arrivalRadius;
         this.territoryRadiusSqr = territoryRadius * territoryRadius;
         this.territoryReturnRadiusSqr = territoryReturnRadius * territoryReturnRadius;
-        this.groundSpeedModifier = groundSpeedModifier;
         this.swimSpeedModifier = swimSpeedModifier;
         this.swimTurnSpeed = swimTurnSpeed;
         this.airSpeedModifier = airSpeedModifier;
@@ -645,7 +640,7 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
                 ? DragonGroundRequest.Arrival.atPosition(arrivalTolerance)
                 : DragonGroundRequest.Arrival.near(context.dragon());
         DragonMovementIntent intent = DragonMovementIntent.ground(
-                DragonGroundRequest.travel(target, groundSpeedModifier, false, arrival));
+                DragonGroundRequest.travel(target, false, arrival));
         context.memories().set(DragonMemories.MOVEMENT_INTENT, intent);
     }
 

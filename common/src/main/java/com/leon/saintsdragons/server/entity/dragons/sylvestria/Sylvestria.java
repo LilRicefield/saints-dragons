@@ -108,6 +108,16 @@ public class Sylvestria extends RideableFlyingDragon {
     }
 
     @Override
+    public double getGroundForwardInput() {
+        return 0.7D;
+    }
+
+    @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? SylvestriaStatProfile.Entity.GROUND_RUN_SPEED : SylvestriaStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     public Map<String, VocalEntry> getVocalEntries() {
         return VOCAL_ENTRIES;
     }
@@ -158,7 +168,7 @@ public class Sylvestria extends RideableFlyingDragon {
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
                 .add(Attributes.ARMOR, config.armor())
-                .add(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.FOLLOW_RANGE, SylvestriaStatProfile.Entity.FOLLOW_RANGE);
     }
@@ -166,7 +176,7 @@ public class Sylvestria extends RideableFlyingDragon {
     private void applyConfiguredAttributes() {
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, config.maxHealth(), config.armor());
-        setAttributeBase(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 
@@ -286,7 +296,7 @@ public class Sylvestria extends RideableFlyingDragon {
     @Override
     public @NotNull Vec3 getRiddenInput(@NotNull Player player, @NotNull Vec3 deltaIn) {
         Vec3 input = areRiderControlsLocked() ? Vec3.ZERO
-                : DragonRiderControllerHelper.riddenInput(player, isFlying(), 0.4D, 0.7D, 0.3D, 0.8D);
+                : DragonRiderControllerHelper.riddenInput(player, isFlying(), 0.4D, getGroundForwardInput(), 0.3D, 0.8D);
         if (!level().isClientSide && !isAerial()) {
             setLastRiderForward((float) input.z);
             setLastRiderStrafe((float) input.x);
@@ -297,6 +307,7 @@ public class Sylvestria extends RideableFlyingDragon {
 
     @Override
     protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         super.tickRidden(player, travelVector);
         DragonRiderControllerHelper.clearRiderFallAndTarget(this, player);
         if (!areRiderControlsLocked()) {
@@ -309,9 +320,7 @@ public class Sylvestria extends RideableFlyingDragon {
         if (isFlying()) {
             return getFlightSpeed();
         }
-        double speed = isAccelerating() ? SylvestriaStatProfile.RiderController.RUN_SPEED
-                : SylvestriaStatProfile.RiderController.WALK_SPEED;
-        return (float) speed * getHappinessSpeedMultiplier();
+        return getGroundSpeed(isAccelerating());
     }
 
     @Override
@@ -371,6 +380,11 @@ public class Sylvestria extends RideableFlyingDragon {
 
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (isGroundFeatherFlareLocked()) {
             setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
             super.travel(Vec3.ZERO);

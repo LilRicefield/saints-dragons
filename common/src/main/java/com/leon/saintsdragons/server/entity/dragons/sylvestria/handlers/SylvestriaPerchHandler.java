@@ -247,7 +247,7 @@ public final class SylvestriaPerchHandler {
         }
         if (!movementIssued && groundTarget != null) {
             context.memories().set(DragonMemories.MOVEMENT_INTENT,
-                    DragonMovementIntent.ground(DragonGroundRequest.complete(groundTarget, Perching.WALK_SPEED, false,
+                    DragonMovementIntent.ground(DragonGroundRequest.complete(groundTarget, false,
                             DragonGroundRequest.Arrival.atPosition(Perching.ARRIVAL_RADIUS))));
             movementIssued = true;
         }

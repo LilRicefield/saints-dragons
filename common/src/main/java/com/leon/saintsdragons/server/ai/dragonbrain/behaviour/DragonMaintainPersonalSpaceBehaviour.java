@@ -24,7 +24,6 @@ public final class DragonMaintainPersonalSpaceBehaviour<T extends RideableDragon
     private static final double PERSONAL_PADDING = 1.25D;
     private static final double MIN_MOVE_DISTANCE = 2.5D;
     private static final double MAX_MOVE_DISTANCE = 8.0D;
-    private static final double MOVE_SPEED = 0.6D;
     private static final double ARRIVAL_TOLERANCE = 0.75D;
 
     @Nullable
@@ -220,7 +219,7 @@ public final class DragonMaintainPersonalSpaceBehaviour<T extends RideableDragon
             return;
         }
         movementIssued = context.dragon().getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
-                target, MOVE_SPEED, false, DragonGroundRequest.Arrival.atPosition(ARRIVAL_TOLERANCE)));
+                target, false, DragonGroundRequest.Arrival.atPosition(ARRIVAL_TOLERANCE)));
         separationRescanTicks = SEPARATION_RESCAN_TICKS;
         if (!movementIssued) {
             target = null;

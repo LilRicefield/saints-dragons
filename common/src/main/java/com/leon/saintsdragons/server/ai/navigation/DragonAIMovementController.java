@@ -118,6 +118,9 @@ public class DragonAIMovementController {
             // The request already owns its command generation; resuming it is not a new command.
             tryStartGroundPath(currentWaypoint);
         }
+        if (isFollowingGroundPath()) {
+            dragon.getNavigation().setSpeedModifier(dragon.getGroundNavigationSpeed(currentWaypoint.running()));
+        }
         if (groundPathState == GroundPathState.FOLLOWING && hasReachedGroundWaypoint()) {
             completeGroundArrival();
         } else if (groundPathState == GroundPathState.FOLLOWING
@@ -192,7 +195,8 @@ public class DragonAIMovementController {
      * not arrived; completion and failure are reported by the controller's state.
      */
     public boolean requestGroundMovement(DragonGroundRequest request) {
-        if (!brainMovement.canMutate(movementCommandGeneration) || !canUseGroundNavigation()) {
+        if (dragon.isMovementInputRestricted()
+                || !brainMovement.canMutate(movementCommandGeneration) || !canUseGroundNavigation()) {
             return false;
         }
         ensureGroundNavigation();
@@ -201,7 +205,8 @@ public class DragonAIMovementController {
 
     /** Adopt a route already evaluated while choosing a destination (for example a drinking site). */
     public boolean followGroundPath(Path path, DragonGroundRequest request) {
-        if (!brainMovement.canMutate(movementCommandGeneration) || !canUseGroundNavigation()) {
+        if (dragon.isMovementInputRestricted()
+                || !brainMovement.canMutate(movementCommandGeneration) || !canUseGroundNavigation()) {
             return false;
         }
         ensureGroundNavigation();
@@ -215,7 +220,8 @@ public class DragonAIMovementController {
 
     /** Hand off to a swim behaviour without leaving a ground search or an old auto waypoint active. */
     public boolean beginSwimMovement() {
-        if (dragon.level().isClientSide || !brainMovement.canMutate(movementCommandGeneration)) return false;
+        if (dragon.isMovementInputRestricted() || dragon.level().isClientSide
+                || !brainMovement.canMutate(movementCommandGeneration)) return false;
         boolean retireWaypoint = currentWaypoint != null
                 && (currentWaypoint.mode().usesGroundPath() || currentWaypoint.mode().usesWater());
         if (groundPathState != GroundPathState.IDLE || groundPathRequest != null || retireWaypoint) {
@@ -262,10 +268,10 @@ public class DragonAIMovementController {
         dragon.hasImpulse = true;
     }
 
-    private static QueuedWaypoint groundWaypoint(DragonGroundRequest request) {
+    private QueuedWaypoint groundWaypoint(DragonGroundRequest request) {
         MovementMode mode = request.route() == DragonGroundRequest.Route.PROGRESSIVE
                 ? MovementMode.PROGRESSIVE_GROUND : MovementMode.GROUND;
-        return new QueuedWaypoint(request.target(), request.speed(), request.running(), mode,
+        return new QueuedWaypoint(request.target(), dragon.getGroundNavigationSpeed(request.running()), request.running(), mode,
                 request.arrival(), null);
     }
 
@@ -613,6 +619,11 @@ public class DragonAIMovementController {
         return true;
     }
 
+    public boolean isFollowingGroundPath() {
+        return currentWaypoint != null && currentWaypoint.mode().usesGroundPath()
+                && groundPathState == GroundPathState.FOLLOWING;
+    }
+
     public void setGroundIdle() {
         dragon.setRunning(false);
         dragon.setSprinting(false);
@@ -627,7 +638,7 @@ public class DragonAIMovementController {
 
     public void setGroundRun() {
         dragon.setRunning(true);
-        dragon.setSprinting(true);
+        dragon.setSprinting(false);
         dragon.setGroundMoveStateFromAI(2);
     }
 
@@ -788,6 +799,8 @@ public class DragonAIMovementController {
             return false;
         }
 
+        double waterSpeed = previousWaypoint.mode().usesGroundPath() && dragon instanceof SemiAquaticDragon swimmer
+                ? swimmer.getSwimSpeed() : previousWaypoint.speed();
         resetGroundPathState();
         dragon.getNavigation().stop();
         if (dragon instanceof RideableFlyingDragon flyingDragon) {
@@ -796,13 +809,13 @@ public class DragonAIMovementController {
 
         this.currentWaypoint = new QueuedWaypoint(
                 previousWaypoint.target(),
-                previousWaypoint.speed(),
+                waterSpeed,
                 false,
                 MovementMode.WATER
         );
         boolean accepted = dragon.getAiSwimController().trackTarget(
                 previousWaypoint.target(),
-                previousWaypoint.speed(),
+                waterSpeed,
                 WATER_TURN_SPEED
         );
         if (!accepted) {
@@ -835,7 +848,7 @@ public class DragonAIMovementController {
     }
 
     private boolean startWaypoint(QueuedWaypoint waypoint) {
-        if (!brainMovement.canMutate(movementCommandGeneration)) return false;
+        if (dragon.isMovementInputRestricted() || !brainMovement.canMutate(movementCommandGeneration)) return false;
         if (waypoint.mode() == MovementMode.AIR
                 || (waypoint.mode() == MovementMode.AUTO && shouldUseAirMovement() && !shouldUseWaterMovement())) {
             Vec3 fitted = flightSpace.fitDestination(waypoint.target());
@@ -853,7 +866,7 @@ public class DragonAIMovementController {
             );
         }
         if (waypoint.mode() == MovementMode.AUTO && !shouldUseAirMovement()) {
-            waypoint = groundWaypoint(DragonGroundRequest.travel(waypoint.target(), waypoint.speed(),
+            waypoint = groundWaypoint(DragonGroundRequest.travel(waypoint.target(),
                     waypoint.running(), DragonGroundRequest.Arrival.near(dragon)));
         }
         if (waypoint.mode().usesGroundPath()) {
@@ -891,7 +904,7 @@ public class DragonAIMovementController {
                 currentWaypoint = waypoint;
                 brainMovement.commanded(movementCommandGeneration, dragon.level().getGameTime(), "ground-request", false);
                 // Updating a request must also update the executing path, even without a new search.
-                dragon.getNavigation().setSpeedModifier(waypoint.speed());
+                dragon.getNavigation().setSpeedModifier(dragon.getGroundNavigationSpeed(waypoint.running()));
                 if (!dragon.getNavigation().isDone()) {
                     configureFinalGroundWaypointTolerance(dragon.getNavigation().getPath(), waypoint);
                     setGroundMoveState(waypoint.running());
@@ -1089,7 +1102,7 @@ public class DragonAIMovementController {
             recordGroundPathFailure(currentWaypoint.target(), "incomplete-path");
             return false;
         }
-        if (!dragon.getNavigation().moveTo(path, currentWaypoint.speed())) {
+        if (!dragon.getNavigation().moveTo(path, dragon.getGroundNavigationSpeed(currentWaypoint.running()))) {
             recordGroundPathFailure(currentWaypoint.target(), "navigation-rejected-path");
             return false;
         }

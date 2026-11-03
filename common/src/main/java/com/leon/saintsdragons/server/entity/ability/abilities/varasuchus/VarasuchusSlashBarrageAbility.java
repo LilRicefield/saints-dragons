@@ -92,7 +92,7 @@ public class VarasuchusSlashBarrageAbility extends DragonAbility<Varasuchus> {
         LivingEntity target = dragon.getTarget();
         if (target != null && target.isAlive()) {
             dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                    target.position(), 1.0D, false, DragonGroundRequest.Arrival.near(dragon)));
+                    target.position(), false, DragonGroundRequest.Arrival.near(dragon)));
             dragon.setGroundMoveStateFromAI(1);
         } else {
             dragon.setGroundMoveStateFromAI(0);

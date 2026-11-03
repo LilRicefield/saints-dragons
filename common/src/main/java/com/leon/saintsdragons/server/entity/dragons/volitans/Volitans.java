@@ -118,6 +118,32 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Volitans extends RideableFlyingDragon implements DragonCombatLearner, SemiAquaticDragon, ShakesScreen, DragonAirCombatSettingsProvider, PassiveTreeDestroyer, ScentAssessingDragon {
     private static final VolitansBrain DRAGON_BRAIN = new VolitansBrain();
     @Override
+    protected boolean usesSharedGroundTravel() {
+        return !isBurrowing();
+    }
+
+    @Override
+    public double getGroundNavigationSpeed(boolean running) {
+        if (isBurrowing()) {
+            double attributeSpeed = getAttributeValue(Attributes.MOVEMENT_SPEED);
+            double walkSpeed = getBaseGroundSpeed(false);
+            return attributeSpeed > 0.0D && walkSpeed > 0.0D
+                    ? VolitansStatProfile.GroundCombatBehaviour.BURROW_CHASE_SPEED / walkSpeed : 0.0D;
+        }
+        return super.getGroundNavigationSpeed(running);
+    }
+
+    @Override
+    public double getGroundForwardInput() {
+        return 0.8D;
+    }
+
+    @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? VolitansStatProfile.Entity.GROUND_RUN_SPEED : VolitansStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     public EnumSet<DragonMovementCapability> movementCapabilities() {
         return EnumSet.of(
                 DragonMovementCapability.WALK,
@@ -135,11 +161,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final double BABY_ARMOR = VolitansStatProfile.Entity.BABY_ARMOR;
     private static final float BABY_HITBOX_SCALE = 0.55F;
     private static final int SLEEP_AFTER_SPAWN_GRACE_TICKS = 600;
-    private static final int SCENT_ASSESSMENT_ANIMATION_TICKS = 90;
+    private static final int SCENT_ASSESSMENT_TICKS = 90;
 
     @Override
     public int getScentAssessmentDurationTicks() {
-        return SCENT_ASSESSMENT_ANIMATION_TICKS;
+        return SCENT_ASSESSMENT_TICKS;
     }
 
     private static final int WATER_SURFACE_SLEEP_SCAN_BLOCKS = 16;
@@ -201,8 +227,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final EntityDataAccessor<Float> DATA_RIDER_NUDGE_STEER_OFFSET =
             SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.FLOAT);
 
-    private static final double RIDER_WALK_SPEED = VolitansStatProfile.Entity.RIDER_WALK_SPEED;
-    private static final double RIDER_RUN_SPEED = VolitansStatProfile.Entity.RIDER_RUN_SPEED;
     private static final double RIDER_BURROW_SPEED = VolitansStatProfile.Entity.RIDER_BURROW_SPEED;
     private static final double RIDER_SWIM_SPEED = VolitansStatProfile.Entity.RIDER_SWIM_SPEED;
     public static final int TAKEOFF_ANIMATION_TICKS = 31;
@@ -453,7 +477,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 .getConfig(DragonAttributeConfigLoader.VOLITANS_ID);
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, VolitansStatProfile.Entity.ATTRIBUTE_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, VolitansStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.FOLLOW_RANGE, VolitansStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.ARMOR, config.armor());
@@ -1002,9 +1026,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 getNavigation().stop();
             }
             tamingController.tickServer();
-            if (isTamingStunned()) {
-                tamingController.enforceGroundingTick();
-            }
             tickTemporaryInvulnerability();
             tickRiderControlLock();
             if (takeoffInputBlockTicks > 0) {
@@ -1148,6 +1169,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         if (isUltimateSlamActive()) {
             player.fallDistance = 0.0F;
             this.fallDistance = 0.0F;
@@ -1214,6 +1236,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (isUltimateSlamActive()) {
             Vec3 current = this.getDeltaMovement();
             double verticalMotion = this.isGoingDown() ? Math.min(current.y, -2.5D) : 0.0D;
@@ -1290,7 +1317,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 return;
             }
 
-            float groundSpeed = (float) (this.isAccelerating() ? RIDER_RUN_SPEED : RIDER_WALK_SPEED);
+            float groundSpeed = getGroundSpeed(isAccelerating());
             this.setRunning(this.isAccelerating() && rider.zza > 0.05F);
             this.setSpeed(groundSpeed);
             super.travel(motion);
@@ -1478,6 +1505,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         return stack.is(ModTags.Items.VOLITANS_FOODS);
     }
 
+    @Override
     public boolean isTamingStunned() {
         return !this.isBaby() && this.entityData.get(DATA_TAMING_STUNNED);
     }
@@ -2866,7 +2894,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     public void applyConfiguredAttributes() {
         var config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, 0.30D);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, VolitansStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 

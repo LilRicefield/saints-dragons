@@ -16,15 +16,14 @@ import java.util.UUID;
 public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
     private static final double MAX_DISTANCE_SQ = 576.0D;
     private final Class<T> dragonClass;
-    private final double speedModifier;
+    private boolean running;
     @Nullable
     private T parent;
     private int followDecisionCooldown;
     private int wanderCooldown;
 
-    public DragonFollowParentBehaviour(Class<T> dragonClass, double speedModifier) {
+    public DragonFollowParentBehaviour(Class<T> dragonClass) {
         this.dragonClass = dragonClass;
-        this.speedModifier = speedModifier;
     }
 
     @Override
@@ -61,6 +60,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
 
     @Override
     protected void start(DragonBrainContext<T> context) {
+        running = false;
         followDecisionCooldown = 0;
         wanderCooldown = 0;
     }
@@ -143,12 +143,15 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     }
 
     protected void moveTo(T baby, T adult) {
+        running = DragonFollowGait.running(baby.distanceTo(adult), DragonBabyOwnerFollowTuning.RUN_DISTANCE,
+                Math.sqrt(minimumDistanceSq(baby, adult)), running);
         baby.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                adult.position(), speedModifier, false,
+                adult.position(), running,
                 DragonGroundRequest.Arrival.within(Math.sqrt(minimumDistanceSq(baby, adult)))));
     }
 
     protected void stopMovement(T baby) {
+        running = false;
         baby.getAIMovement().stop();
     }
 

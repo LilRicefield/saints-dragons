@@ -8,20 +8,22 @@ import net.minecraft.client.renderer.culling.Frustum;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.util.RenderUtils;
 import com.leon.saintsdragons.client.model.volitans.VolitansModel;
-import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.RenderPassContext;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.client.renderer.layer.volitans.VolitansNightEmissiveLayer;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.VolitansBreathIntroRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.VolitansWaterRingRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.VolitansPoisonBallChargeRenderer;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.network.MessageDragonBonePositions;
 import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.particle.VolitansBreathMotion;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -30,7 +32,8 @@ import java.util.WeakHashMap;
 
 import org.joml.Vector3f;
 
-public class VolitansRenderer extends DragonGeoEntityRenderer<Volitans> {
+public class VolitansRenderer extends MembraneGeoEntityRenderer<Volitans> {
+    private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/volitans.json");
     private Vec3 renderedMouthOffset;
     private static final float PASSENGER_X = 0.0f;
     private static final float PASSENGER_Y = -3.0f;
@@ -43,6 +46,16 @@ public class VolitansRenderer extends DragonGeoEntityRenderer<Volitans> {
     public VolitansRenderer(EntityRendererProvider.Context context) {
         super(context, new VolitansModel());
         this.addRenderLayer(new VolitansNightEmissiveLayer(this));
+    }
+
+    @Override
+    protected ResourceLocation getMembraneResource(Volitans entity) {
+        return entity.isBaby() ? null : MEMBRANE;
+    }
+
+    @Override
+    protected boolean drawsMembraneInLayers() {
+        return false;
     }
 
     @Override

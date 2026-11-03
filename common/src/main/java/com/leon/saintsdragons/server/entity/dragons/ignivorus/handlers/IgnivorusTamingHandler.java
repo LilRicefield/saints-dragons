@@ -38,16 +38,6 @@ public class IgnivorusTamingHandler extends DragonTamingStunComponent<Ignivorus>
     }
 
     @Override
-    protected boolean isInAerialStateForStun() {
-        return dragon.isFlying() || dragon.isHovering() || dragon.isTakeoff() || dragon.isLanding();
-    }
-
-    @Override
-    protected void clearAerialStateForStun() {
-        dragon.clearAerialStateForInterrupt();
-    }
-
-    @Override
     protected void stopActiveAbilitiesForStun() {
         dragon.forceEndActiveAbility();
         dragon.setBreathingFire(false);

@@ -336,10 +336,6 @@ public final class BloodTempestKatanaAbility {
                 1, 0.0D, 0.0D, 0.0D, 0.0D);
         sendHitParticles(level, ModParticles.SECOND_LIGHTNING_STRIKE.get(), strikeBase,
                 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        sendHitParticles(level, ModParticles.RED_GLOW.get(), center,
-                1, 0.0D, 0.0D, 0.0D, 0.0D);
-        sendHitParticles(level, ModParticles.RAINBOW_FLARE.get(), center,
-                1, 0.0D, 0.0D, 0.0D, 0.0D);
 
         sendHitParticles(level, ModParticles.GLOWING_EMITTER.get(), center,
                 HIT_EMITTER_COUNT, 0.04D, 0.04D, 0.04D, 0.16D);

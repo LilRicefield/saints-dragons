@@ -36,14 +36,10 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
                 idleGroup(new DragonFollowOwnerBehaviour<>(SylvestriaStatProfile.Brain.OWNER_FOLLOW,
                                 dragon -> dragon.startTakeoffSequence(0.12D,
                                         SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS)),
-                        new DragonGroundWanderBehaviour<>(
-                                SylvestriaStatProfile.Brain.GROUND_WANDER_SPEED,
-                                SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_INTERVAL,
+                        new DragonGroundWanderBehaviour<>(SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_INTERVAL,
                                 SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_ATTEMPTS,
                                 dragon -> !dragon.isTame(), (dragon, position) -> true),
-                        new DragonGroundWanderBehaviour<>(
-                                SylvestriaStatProfile.Brain.GROUND_WANDER_SPEED,
-                                SylvestriaStatProfile.Brain.GROUND_WANDER_INTERVAL,
+                        new DragonGroundWanderBehaviour<>(SylvestriaStatProfile.Brain.GROUND_WANDER_INTERVAL,
                                 1, Sylvestria::isTame, (dragon, position) -> true))
         );
     }

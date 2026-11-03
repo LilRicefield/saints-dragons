@@ -105,6 +105,19 @@ public interface DragonBrainOwner<T extends DragonEntity> {
         try {
             @SuppressWarnings("unchecked")
             Brain<T> brain = (Brain<T>)(Brain<?>)dragon.getBrain();
+            if (dragon.isIncapacitated()) {
+                var motion = dragon.getDeltaMovement();
+                try {
+                    brain.stopAll(level, dragon);
+                    brain.eraseMemory(DragonMemories.MOVEMENT_INTENT);
+                    brain.eraseMemory(DragonMemories.WALK_TARGET);
+                    brain.eraseMemory(DragonMemories.PATH);
+                    dragon.restrictMovementInput();
+                } finally {
+                    dragon.setDeltaMovement(motion);
+                }
+                return;
+            }
             dragon.refreshMountedCombatTarget();
             dragon.getVision().tick();
             var perceivedTarget = DragonPerception.refreshTargetVisibility(brain, dragon, level.getGameTime());

@@ -44,8 +44,7 @@ public record AtroxiiaRiderController(Atroxiia dragon) {
         if (dragon.isInWaterOrBubble()) {
             return (float) (dragon.isAccelerating() ? SPRINT_SWIM_SPEED : SWIM_SPEED);
         }
-        double speed = dragon.isAccelerating() ? Atroxiia.RIDER_RUN_SPEED : Atroxiia.RIDER_WALK_SPEED;
-        return (float) (speed * dragon.getHappinessSpeedMultiplier());
+        return dragon.getGroundSpeed(dragon.isAccelerating());
     }
 
     public void handleRiddenSwimming(Player player, Vec3 input) {

@@ -79,6 +79,6 @@ public class IgnivorusMagmaPillarsImpactParticles extends TextureSheetParticle {
     public ParticleRenderType getRenderType() {
         return ShaderPassCompatibility.isShaderPackInUse()
                 ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE;
+                : DragonParticleRenderTypes.translucent();
     }
 }

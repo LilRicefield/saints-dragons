@@ -123,7 +123,7 @@ public final class SecondImpactRingParticle extends TextureSheetParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE;
+        return DragonParticleRenderTypes.vanillaTranslucent();
     }
 
     public static final class Factory implements ParticleProvider<SimpleParticleType> {

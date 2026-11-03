@@ -13,23 +13,20 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
-    private final double speed;
     private final int interval;
     private final int targetAttempts;
     private final Predicate<T> eligibility;
     private final BiPredicate<T, Vec3> targetFilter;
     private Vec3 target;
 
-    public DragonGroundWanderBehaviour(double speed, int interval) {
-        this(speed, interval, 1, dragon -> true, (dragon, position) -> true);
+    public DragonGroundWanderBehaviour(int interval) {
+        this(interval, 1, dragon -> true, (dragon, position) -> true);
     }
 
-    public DragonGroundWanderBehaviour(double speed,
-                                       int interval,
+    public DragonGroundWanderBehaviour(int interval,
                                        int targetAttempts,
                                        Predicate<T> eligibility,
                                        BiPredicate<T, Vec3> targetFilter) {
-        this.speed = speed;
         this.interval = interval;
         this.targetAttempts = Math.max(1, targetAttempts);
         this.eligibility = Objects.requireNonNull(eligibility);
@@ -78,7 +75,7 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
     protected void start(DragonBrainContext<T> context) {
         if (target != null) {
             context.dragon().getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
-                    target, speed, false, DragonGroundRequest.Arrival.near(context.dragon())));
+                    target, false, DragonGroundRequest.Arrival.near(context.dragon())));
         }
     }
 

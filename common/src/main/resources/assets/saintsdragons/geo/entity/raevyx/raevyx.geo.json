@@ -52,6 +52,11 @@
 					]
 				},
 				{
+					"name": "passengerBone",
+					"parent": "upperbody",
+					"pivot": [0, 66, -15.5]
+				},
+				{
 					"name": "neck1",
 					"parent": "upperbody",
 					"pivot": [0, 54, -29]
@@ -63,11 +68,6 @@
 					"cubes": [
 						{"origin": [-10, 39, -51], "size": [20, 26, 27], "uv": [350, 737]}
 					]
-				},
-				{
-					"name": "passengerBone",
-					"parent": "neck1Controller",
-					"pivot": [0, 66, -49.5]
 				},
 				{
 					"name": "spine4",

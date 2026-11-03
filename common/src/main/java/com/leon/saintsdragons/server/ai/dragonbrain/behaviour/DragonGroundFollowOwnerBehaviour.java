@@ -18,10 +18,7 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
             DragonBabyOwnerFollowTuning.START_DISTANCE,
             DragonBabyOwnerFollowTuning.STOP_DISTANCE,
             DragonBabyOwnerFollowTuning.TELEPORT_DISTANCE,
-            DragonBabyOwnerFollowTuning.WALK_SPEED,
-            1.0D,
-            DragonBabyOwnerFollowTuning.RUN_DISTANCE,
-            DragonBabyOwnerFollowTuning.RUN_SPEED
+            DragonBabyOwnerFollowTuning.RUN_DISTANCE
     );
 
     private final Config adultConfig;
@@ -29,6 +26,7 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
     @Nullable
     private Vec3 lastFollowTarget;
     private boolean mountedOwner;
+    private boolean running;
 
     public DragonGroundFollowOwnerBehaviour(Config config) {
         this.adultConfig = config;
@@ -105,7 +103,8 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
         );
         lastFollowTarget = followTarget;
         mountedOwner = DragonOwnerFollowTarget.isMounted(owner);
-        boolean fast = distance > config.fastDistance;
+        boolean fast = DragonFollowGait.running(distance, config.fastDistance, stopDistance, running);
+        running = fast;
         dragon.setAccelerating(fast);
         if (distance > config.teleportDistance
                 && dragon.isGroundedForTeleport()
@@ -125,11 +124,12 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
         );
         if (distance <= stopDistance) {
             dragon.getAIMovement().stop();
+            running = false;
+            dragon.setAccelerating(false);
             return;
         }
-        double speed = fast ? config.fastSpeed : config.speed;
         dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                followTarget, speed, fast, mountedOwner
+                followTarget, fast, mountedOwner
                         ? DragonGroundRequest.Arrival.atPosition(1.0D)
                         : DragonGroundRequest.Arrival.within(stopDistance)));
     }
@@ -157,6 +157,7 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
     }
 
     private void resetTracking() {
+        running = false;
         lastFollowTarget = null;
         mountedOwner = false;
     }
@@ -173,19 +174,13 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
     public record Config(double startDistance,
                          double stopDistance,
                          double teleportDistance,
-                         double speed,
-                         double fallbackTeleportYOffset,
-                         double fastDistance,
-                         double fastSpeed) {
+                         double fastDistance) {
         public static Config standardAdult() {
             return new Config(
                     DragonAdultOwnerFollowTuning.START_DISTANCE,
                     DragonAdultOwnerFollowTuning.STOP_DISTANCE,
                     DragonAdultOwnerFollowTuning.TELEPORT_DISTANCE,
-                    DragonAdultOwnerFollowTuning.WALK_SPEED,
-                    DragonAdultOwnerFollowTuning.FALLBACK_TELEPORT_Y_OFFSET,
-                    DragonAdultOwnerFollowTuning.RUN_DISTANCE,
-                    DragonAdultOwnerFollowTuning.RUN_SPEED
+                    DragonAdultOwnerFollowTuning.RUN_DISTANCE
             );
         }
     }

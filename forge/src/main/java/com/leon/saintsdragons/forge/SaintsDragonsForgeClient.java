@@ -23,6 +23,7 @@ import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import com.leon.saintsdragons.client.renderer.DragonAttachmentReloadListener;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneResources;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -35,6 +36,7 @@ public final class SaintsDragonsForgeClient {
     @SubscribeEvent
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new DragonAttachmentReloadListener());
+        event.registerReloadListener(new MembraneResources());
     }
 
     @SubscribeEvent

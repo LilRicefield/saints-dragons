@@ -307,8 +307,6 @@ public final class ModParticles {
             REGISTER.register("ignivorus_lingering_fire", () -> Services.PLATFORM.createSimpleParticle(true));
     public static final Supplier<SimpleParticleType> IGNIVORUS_LINGERING_SPEC =
             REGISTER.register("ignivorus_lingering_spec", () -> Services.PLATFORM.createSimpleParticle(true));
-    public static final Supplier<SimpleParticleType> IGNIVORUS_LINGERING_BETTER_FIRE =
-            REGISTER.register("ignivorus_lingering_better_fire", () -> Services.PLATFORM.createSimpleParticle(true));
     public static final Supplier<SimpleParticleType> IGNIVORUS_NOVA_SMOKE =
             REGISTER.register("ignivorus_nova_smoke", () -> Services.PLATFORM.createSimpleParticle(true));
 
@@ -384,12 +382,6 @@ public final class ModParticles {
 
     public static final Supplier<SimpleParticleType> GLOWING_EMITTER =
             REGISTER.register("glowing_emitter", () -> Services.PLATFORM.createSimpleParticle(false));
-
-    public static final Supplier<SimpleParticleType> RED_GLOW =
-            REGISTER.register("red_glow", () -> Services.PLATFORM.createSimpleParticle(false));
-
-    public static final Supplier<SimpleParticleType> RAINBOW_FLARE =
-            REGISTER.register("rainbow_flare", () -> Services.PLATFORM.createSimpleParticle(false));
 
     public static final Supplier<SimpleParticleType> BLOOD_TEMPEST_KATANA_FIRST_IMPACT =
             REGISTER.register("blood_tempest_katana_first_impact",

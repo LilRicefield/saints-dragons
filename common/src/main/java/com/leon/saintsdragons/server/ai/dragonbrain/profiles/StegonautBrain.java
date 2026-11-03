@@ -21,16 +21,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.List;
 
 public class StegonautBrain extends GroundDragonBrain<Stegonaut> {
-    private static final float GROUND_CHASE_SPEED = StegonautStatProfile.Brain.GROUND_CHASE_SPEED;
 
     @Override
     protected List<DragonBehaviourGroup<Stegonaut>> createBehaviourGroups() {
         return List.of(
                 coreGroup(30.0F, new StegonautTargetingBehaviour()),
                 fightGroup(
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            GROUND_CHASE_SPEED,
-                            (dragon, target) ->
+                    new SetWalkTargetToAttackTargetBehaviour<>((dragon, target) ->
                                     StegonautGroundCombatBehaviour.GROUND_ATTACK_RANGE
                                             + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D,
                             (dragon, target) -> StegonautGroundCombatBehaviour.isAttacking(dragon)
@@ -40,7 +37,7 @@ public class StegonautBrain extends GroundDragonBrain<Stegonaut> {
                 ),
                 idleGroup(
                     new DragonWaterEscapeBehaviour<>(StegonautStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES, StegonautStatProfile.Brain.WATER_ESCAPE_SPEED),
-                    new DragonFollowParentBehaviour<>(Stegonaut.class, StegonautStatProfile.Brain.FOLLOW_PARENT_SPEED),
+                    new DragonFollowParentBehaviour<>(Stegonaut.class),
                     new DragonBreedBehaviour<>(StegonautStatProfile.Brain.BREED_SPEED,
                             Stegonaut.class,
                             Stegonaut.BREED_PARTNER_RANGE,
@@ -49,7 +46,7 @@ public class StegonautBrain extends GroundDragonBrain<Stegonaut> {
                             DragonGroundFollowOwnerBehaviour.Config.standardAdult()),
                     new DragonGroundPackFollowBehaviour<>(
                             Stegonaut.class, 16.0D, 8.0D),
-                    new DragonGroundWanderBehaviour<>(StegonautStatProfile.Brain.GROUND_WANDER_SPEED, 120)
+                    new DragonGroundWanderBehaviour<>(120)
                 )
         );
     }

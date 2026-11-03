@@ -55,10 +55,7 @@ public final class StegonautStatProfile {
     }
 
     public static final class Brain {
-        public static final float GROUND_CHASE_SPEED = 1.25F;
         public static final double BREED_SPEED = 1.0D;
-        public static final double FOLLOW_PARENT_SPEED = 0.70D;
-        public static final double GROUND_WANDER_SPEED = 0.80D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
         public static final double WATER_CHASE_SPEED = 0.12D;
@@ -91,13 +88,12 @@ public final class StegonautStatProfile {
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double BABY_MAX_HEALTH = 50.0D;
         public static final double BABY_ARMOR = 5.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.28D;
         public static final double RIDER_JUMP_STRENGTH = 0.75D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.7D;
         public static final int FLEX_COOLDOWN_TICKS = 160;
         public static final int FLEX_SOUND_TICKS = 126;
-        public static final double RIDER_WALK_SPEED = 0.1D;
-        public static final double RIDER_RUN_SPEED = 0.25D;
+        public static final double GROUND_WALK_SPEED = 0.1D;
+        public static final double GROUND_RUN_SPEED = 0.25D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;
         public static final double ATTRIBUTE_MAX_HEALTH = 100.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;

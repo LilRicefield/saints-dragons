@@ -15,6 +15,12 @@ public final class DragonSitTransitionController {
             return;
         }
 
+        if (!dragon.canMaintainRestingPose()) {
+            dragon.clearUnsupportedRestPose();
+            clear();
+            return;
+        }
+
         tickTransitionTimer();
 
         float sitProgress = dragon.getSitProgress();

@@ -144,6 +144,16 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     }
 
     @Override
+    public double getGroundForwardInput() {
+        return 0.7D;
+    }
+
+    @Override
+    protected double getBaseGroundSpeed(boolean running) {
+        return running ? CindervaneStatProfile.Entity.GROUND_RUN_SPEED : CindervaneStatProfile.Entity.GROUND_WALK_SPEED;
+    }
+
+    @Override
     public void handleEntityEvent(byte eventId) {
         if (eventId == FIRE_BODY_START_EVENT) {
             fireBodyStartTick = tickCount;
@@ -164,7 +174,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     public static final int VARIANT_PIEBALD = 2;
     private static final double BABY_MAX_HEALTH = CindervaneStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = CindervaneStatProfile.Entity.BABY_ARMOR;
-    private static final double GROUND_MOVEMENT_SPEED = CindervaneStatProfile.Entity.GROUND_MOVEMENT_SPEED;
     private static final DragonVariantSet VARIANTS = DragonVariantSet.of(
             DragonVariant.of(VARIANT_DEFAULT, "default", 85),
             DragonVariant.of(VARIANT_ALBINO, "albino", 15),
@@ -218,8 +227,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     private static final int FLEX_CONTROL_LOCK_TICKS = 69;
     private static final int FLEX_COOLDOWN_TICKS = CindervaneStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int CINDERVANE_CHEST_SLOTS = 15;
-    public static final double RIDER_WALK_SPEED = CindervaneStatProfile.Entity.RIDER_WALK_SPEED;
-    public static final double RIDER_RUN_SPEED = CindervaneStatProfile.Entity.RIDER_RUN_SPEED;
     public static final float RIDER_KEY_PITCH_DEG = 25.0f;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES =
             new VocalEntryBuilder()
@@ -444,7 +451,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     public void applyConfiguredAttributes() {
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED);
+        setAttributeBase(Attributes.MOVEMENT_SPEED, CindervaneStatProfile.Entity.GROUND_WALK_SPEED);
         clampHealthToMax();
     }
 
@@ -452,7 +459,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, GROUND_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, CindervaneStatProfile.Entity.GROUND_WALK_SPEED)
                 .add(Attributes.FOLLOW_RANGE, CindervaneStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.ARMOR, config.armor());
@@ -954,6 +961,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     @Override
     protected void tickRidden(@Nonnull Player player, @Nonnull Vec3 travelVector) {
+        if (tickIncapacitatedRider(player)) return;
         super.tickRidden(player, travelVector);
 
         if (!areRiderControlsLocked()) {
@@ -1004,6 +1012,11 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     @Override
     public void travel(@NotNull Vec3 motion) {
+        if (isMovementInputRestricted()) {
+            travelWithoutMovementInput();
+            return;
+        }
+
         if (areRiderControlsLocked()) {
             super.travel(Vec3.ZERO);
             return;

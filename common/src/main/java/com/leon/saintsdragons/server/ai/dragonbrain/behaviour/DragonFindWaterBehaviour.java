@@ -27,7 +27,6 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
     private static final int TARGET_ATTEMPTS = 15;
     private static final ResourceLocation WATER_ENTRY = new ResourceLocation("saintsdragons", "water_entry");
 
-    private final double speedModifier;
     private final DragonMovementProgress progress = new DragonMovementProgress();
     private final DragonRetryState retries = new DragonRetryState(3, 10, 40);
     private long movementGeneration = -1L;
@@ -35,10 +34,6 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
     private String decision = "idle";
     @Nullable
     private BlockPos target;
-
-    public DragonFindWaterBehaviour(double speedModifier) {
-        this.speedModifier = speedModifier;
-    }
 
     @Override
     protected boolean canStart(DragonBrainContext<T> context) {
@@ -130,7 +125,7 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
         }
         Vec3 destination = Vec3.atBottomCenterOf(target);
         if (!dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
-                destination, speedModifier, false, DragonGroundRequest.Arrival.atPosition(0.75D)))) {
+                destination, false, DragonGroundRequest.Arrival.atPosition(0.75D)))) {
             failAttempt(context, "route-rejected");
             return;
         }

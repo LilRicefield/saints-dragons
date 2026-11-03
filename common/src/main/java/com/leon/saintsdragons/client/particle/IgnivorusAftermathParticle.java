@@ -69,7 +69,7 @@ public final class IgnivorusAftermathParticle extends NoRenderParticle {
             Vec3 point = center.add(dir.scale(6.0D + random.nextDouble() * 15.0D));
             emitFire(point, dir.scale(0.3D + random.nextDouble() * 0.4D));
             Vec3 flameVelocity = dir.scale(0.3D + random.nextDouble() * 0.4D);
-            engine.createParticle(ModParticles.IGNIVORUS_LINGERING_BETTER_FIRE.get(), point.x, point.y, point.z,
+            engine.createParticle(ModParticles.IGNIVORUS_LINGERING_SPEC.get(), point.x, point.y, point.z,
                     flameVelocity.x, flameVelocity.y, flameVelocity.z);
             if (i < 28) {
                 Vec3 smokeOrigin = center.add(dir.scale(12.0D + random.nextDouble() * 18.0D));

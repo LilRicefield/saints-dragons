@@ -132,12 +132,11 @@ public final class IgnivorusCollisionState {
             movement = !moving ? 0 : dragon.getEntityData().get(Ignivorus.DATA_ACCELERATING) ? 2 : 1;
         }
         if (dragon.isBulldozing()) return movement == 0 ? "bulldozer_idle" : "bulldozing";
-        if (dragon.isScentAssessing()) return "investigating";
         return (dragon.isPhase2Active() ? "phase2_" : "") + (movement == 2 ? "run" : movement == 1 ? "walk" : "idle");
     }
 
     private void applySteering(CollisionRig rig, float[] pose) {
-        if (!dragon.isAlive() || dragon.isScentAssessing()) return;
+        if (!dragon.isAlive()) return;
         IgnivorusPoseOffsets.apply(dragon, 1.0F, -dragon.getXRot(),
                 -Mth.wrapDegrees(dragon.yHeadRot - dragon.yBodyRot), new DragonBreathPose.Editor() {
                     @Override

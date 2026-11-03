@@ -44,9 +44,7 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
                 ),
                 fightGroup(
                     new RaevyxAirCombatBehaviour(),
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            RaevyxGroundCombatBehaviour.CHASE_SPEED,
-                            (dragon, target) ->
+                    new SetWalkTargetToAttackTargetBehaviour<>((dragon, target) ->
                                     RaevyxGroundCombatBehaviour.meleeStopRange(dragon, target)
                                             + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D,
                             (dragon, target) -> dragon.getActiveAbility() != null
@@ -58,7 +56,7 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
                     new AsyncWaterChaseTargetBehaviour<>(RaevyxStatProfile.Brain.WATER_CHASE_SPEED, RaevyxStatProfile.Brain.WATER_CHASE_TURN_DEGREES)
                 ),
                 idleGroup(
-                    new DragonFollowParentBehaviour<>(Raevyx.class, RaevyxStatProfile.Brain.FOLLOW_PARENT_SPEED),
+                    new DragonFollowParentBehaviour<>(Raevyx.class),
                     new DragonBreedBehaviour<>(
                             RaevyxStatProfile.Brain.BREED_SPEED,
                             Raevyx.class,
@@ -74,7 +72,7 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
                     ),
                     new DragonDrinkBehaviour<>(DragonDrinkBehaviour.Config.standard()),
                     new RaevyxAutonomousFlightBehaviour(),
-                    new DragonGroundWanderBehaviour<>(RaevyxStatProfile.Brain.GROUND_WANDER_SPEED, 60)
+                    new DragonGroundWanderBehaviour<>(60)
                 )
         );
     }

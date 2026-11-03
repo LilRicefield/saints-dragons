@@ -276,7 +276,13 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
 
     protected abstract double getRiderJumpForwardBoost();
 
-    protected void travelStandardRiddenGround(Player player, Vec3 riderInput, float riddenSpeed) {
+    @Override
+    protected void onMovementInputRestricted() {
+        super.onMovementInputRestricted();
+        playerJumpPendingScale = 0.0F;
+    }
+
+    protected void travelStandardRiddenGround(Vec3 riderInput, float riddenSpeed) {
         if (areRiderControlsLocked()) {
             setDeltaMovement(Vec3.ZERO);
             return;
@@ -286,15 +292,21 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         }
         setGoingUp(false);
         setGoingDown(false);
-        travelRiddenGround(player, riderInput, riddenSpeed);
+        travelGroundMovement(riderInput, riddenSpeed);
     }
 
-    protected void travelRiddenGround(Player player, Vec3 riderInput, float riddenSpeed) {
-        setSpeed(riddenSpeed);
+    @Override
+    public double getGroundCruisingSpeed(boolean running) {
+        return getGroundSpeed(running) * getGroundForwardInput() * getGroundVelocityMultiplier();
+    }
 
-        Vec3 input = normalizeGroundInput(riderInput);
+    @Override
+    protected void travelGroundMovement(Vec3 inputVector, float speed) {
+        setSpeed(speed);
+
+        Vec3 input = normalizeGroundInput(inputVector);
         Vec3 current = getDeltaMovement();
-        double horizontalScale = riddenSpeed * getRiddenGroundVelocityMultiplier();
+        double horizontalScale = speed * getGroundVelocityMultiplier();
         Vec3 desiredHorizontal = input.lengthSqr() > 1.0E-7D
                 ? input.yRot(-getYRot() * Mth.DEG_TO_RAD).scale(horizontalScale)
                 : Vec3.ZERO;
@@ -303,12 +315,12 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         move(MoverType.SELF, getDeltaMovement());
 
         Vec3 moved = getDeltaMovement();
-        float friction = onGround() ? getRiddenGroundFriction() : getRiddenAirFriction();
+        float friction = onGround() ? getGroundFriction() : getGroundAirFriction();
         double nextY = moved.y;
         if (!isNoGravity()) {
-            nextY -= getRiddenGroundGravity();
+            nextY -= getGroundGravity();
         }
-        setDeltaMovement(moved.x * friction, nextY * getRiddenVerticalDrag(), moved.z * friction);
+        setDeltaMovement(moved.x * friction, nextY * getGroundVerticalDrag(), moved.z * friction);
         calculateEntityAnimation(false);
     }
 
@@ -319,23 +331,23 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         return input.lengthSqr() > 1.0D ? input.normalize() : input;
     }
 
-    protected double getRiddenGroundVelocityMultiplier() {
+    protected double getGroundVelocityMultiplier() {
         return 2.15D;
     }
 
-    protected float getRiddenGroundFriction() {
+    protected float getGroundFriction() {
         return 0.82F;
     }
 
-    protected float getRiddenAirFriction() {
+    protected float getGroundAirFriction() {
         return 0.91F;
     }
 
-    protected double getRiddenGroundGravity() {
+    protected double getGroundGravity() {
         return 0.08D;
     }
 
-    protected double getRiddenVerticalDrag() {
+    protected double getGroundVerticalDrag() {
         return 0.98D;
     }
 

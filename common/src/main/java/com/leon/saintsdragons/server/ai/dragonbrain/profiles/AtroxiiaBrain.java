@@ -31,9 +31,7 @@ public final class AtroxiiaBrain extends GroundDragonBrain<Atroxiia> {
         return List.of(
                 coreGroup(30.0F, new AtroxiiaTargetingBehaviour()),
                 fightGroup(
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            AtroxiiaGroundCombatBehaviour.CHASE_SPEED,
-                            AtroxiiaGroundCombatBehaviour::meleeStopRange,
+                    new SetWalkTargetToAttackTargetBehaviour<>(AtroxiiaGroundCombatBehaviour::meleeStopRange,
                             (dragon, target) -> AtroxiiaGroundCombatBehaviour.isMovementCommitted(dragon)
                     ),
                     new AsyncWaterChaseTargetBehaviour<>(AtroxiiaStatProfile.Brain.WATER_CHASE_SPEED, AtroxiiaStatProfile.Brain.WATER_CHASE_TURN_DEGREES),
@@ -46,7 +44,7 @@ public final class AtroxiiaBrain extends GroundDragonBrain<Atroxiia> {
                             Atroxiia.BREED_PARTNER_RANGE, Atroxiia.BREED_DISTANCE_SQR),
                     new DragonGroundFollowOwnerBehaviour<>(
                             DragonGroundFollowOwnerBehaviour.Config.standardAdult()),
-                    new DragonGroundWanderBehaviour<>(AtroxiiaStatProfile.Brain.GROUND_WANDER_SPEED, 100)
+                    new DragonGroundWanderBehaviour<>(100)
                 )
         );
     }

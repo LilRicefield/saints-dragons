@@ -156,8 +156,6 @@ public final class CindervaneStatProfile {
 
     public static final class Brain {
         public static final double BREED_SPEED = 1.0D;
-        public static final double FOLLOW_PARENT_SPEED = 1.15D;
-        public static final double GROUND_WANDER_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
         public static final double WATER_CHASE_SPEED = 0.12D;
@@ -177,7 +175,6 @@ public final class CindervaneStatProfile {
     public static final class Entity {
         public static final double BABY_MAX_HEALTH = 40.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final double GROUND_MOVEMENT_SPEED = 0.30D;
         public static final float FIRE_BODY_EXPLOSION_RADIUS = 15.0F;
         public static final double FIRE_BODY_IMPRINT_RADIUS = 9.0D;
         public static final int RIDER_LANDING_BLEND_DURATION = 3;
@@ -188,8 +185,8 @@ public final class CindervaneStatProfile {
         public static final double PACK_SEARCH_RADIUS = 48.0D;
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_SOUND_TICKS = 83;
-        public static final double RIDER_WALK_SPEED = 0.18D;
-        public static final double RIDER_RUN_SPEED = 0.45D;
+        public static final double GROUND_WALK_SPEED = 0.18D;
+        public static final double GROUND_RUN_SPEED = 0.45D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
 
         private Entity() {
@@ -218,7 +215,6 @@ public final class CindervaneStatProfile {
     }
 
     public static final class GroundCombatBehaviour {
-        public static final float CHASE_SPEED = 1.15F;
         public static final double MELEE_STOP_RANGE = 5.0D;
         public static final double BITE_RANGE = 4.5D;
         public static final double DOUBLE_BITE_RANGE = 4.75D;

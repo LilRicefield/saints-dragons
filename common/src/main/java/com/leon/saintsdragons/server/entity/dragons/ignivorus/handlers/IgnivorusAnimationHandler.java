@@ -43,7 +43,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation PHASE2_LANDED = RawAnimation.begin().thenPlay("animation.ignivorus.phase2_landed");
     private static final RawAnimation PHASE2_ULTIMATE = RawAnimation.begin().thenPlay("animation.ignivorus.phase2_ultimate");
     private static final RawAnimation LEAP_TAKEOFF = RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_leap");
-    private static final RawAnimation INVESTIGATING = RawAnimation.begin().thenPlay("animation.ignivorus.investigating");
+    private static final RawAnimation WING_SWIPE_LEFT = RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_left");
+    private static final RawAnimation WING_SWIPE_RIGHT = RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_right");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, SWIM, STUNNED, FALLING);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
@@ -58,6 +59,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             new AnimationHelper.FlightTransitions(2, 12, 6, 3, 6, 4, 3, 2);
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
+    private static final int WING_SWIPE_TRANSITION_TICKS = 1;
 
     public void triggerSitDownAnimation() {
         AnimationHelper.triggerRestAnimation(dragon, AnimationHelper.SIT_DOWN);
@@ -113,6 +115,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     }
 
     public void setupMovementController(AnimationController<Ignivorus> controller) {
+        controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
         AnimationHelper.register(controller, AnimationHelper.PHASE2_LANDED, PHASE2_LANDED);
@@ -123,10 +126,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
                 RawAnimation.begin().thenPlay("animation.ignivorus.phase2_exit"));
         controller.triggerableAnim("body_slam",
                 RawAnimation.begin().thenPlay("animation.ignivorus.body_slam"));
-        controller.triggerableAnim("wing_swipe_left",
-                RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_left"));
-        controller.triggerableAnim("wing_swipe_right",
-                RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_right"));
+        controller.triggerableAnim("wing_swipe_left", WING_SWIPE_LEFT);
+        controller.triggerableAnim("wing_swipe_right", WING_SWIPE_RIGHT);
         controller.triggerableAnim("bulldozer_enter",
                 RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_enter"));
         controller.triggerableAnim("bulldozer_exit",
@@ -207,13 +208,19 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     }
 
     public PlayState movementPredicate(AnimationState<Ignivorus> state) {
+        RawAnimation triggered = state.getController().getTriggeredAnimation();
+        if (!dragon.isDying() && (WING_SWIPE_LEFT.equals(triggered) || WING_SWIPE_RIGHT.equals(triggered))) {
+            state.getController().transitionLength(WING_SWIPE_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         var previousAnimation = state.getController().getCurrentAnimation();
         boolean leavingSkyfall = previousAnimation != null
                 && ("animation.ignivorus.skyfall".equals(previousAnimation.animation().name())
                     || "animation.ignivorus.skyfall_phase2".equals(previousAnimation.animation().name()));
         PlayState result = selectMovementAnimation(state);
         // Apply after the next pose selects its normal blend duration.
-        if (leavingSkyfall) {
+        if (leavingSkyfall && !LANDED.equals(state.getController().getTriggeredAnimation())
+                && !PHASE2_LANDED.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(0);
         }
         return result;
@@ -225,6 +232,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
         if (dragon.isDying()) {
             return PlayState.STOP;
+        }
+        if (AnimationHelper.holdTriggeredAnimation(state, AnimationHelper.LANDED_TRANSITION_TICKS,
+                LANDED, PHASE2_LANDED)) {
+            return PlayState.CONTINUE;
         }
 
         if (dragon.isTamingStunned()) {
@@ -243,11 +254,6 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
         if (dragon.isTakeoff()) {
             return PlayState.STOP;
-        }
-        if (dragon.isScentAssessing()) {
-            controller.transitionLength(GROUND_TRANSITIONS.idle());
-            AnimationHelper.setAndContinue(state, INVESTIGATING);
-            return PlayState.CONTINUE;
         }
 
         PlayState restPose = AnimationHelper.tryHandleRestPose(

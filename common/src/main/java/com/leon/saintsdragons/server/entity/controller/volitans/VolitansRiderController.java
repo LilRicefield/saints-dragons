@@ -46,12 +46,12 @@ public final class VolitansRiderController {
 
     public Vec3 getRiddenInput(Player rider, Vec3 deltaIn) {
         if (dragon.isFlying()) {
-            return DragonRiderControllerHelper.riddenInput(rider, true, 0.4D, 0.8D, 0.45D, 0.9D);
+            return DragonRiderControllerHelper.riddenInput(rider, true, 0.4D, dragon.getGroundForwardInput(), 0.45D, 0.9D);
         }
         if (dragon.isInWaterOrBubble()) {
-            return DragonRiderControllerHelper.riddenInput(rider, true, 0.4D, 0.8D, 0.6D, 1.0D);
+            return DragonRiderControllerHelper.riddenInput(rider, true, 0.4D, dragon.getGroundForwardInput(), 0.6D, 1.0D);
         }
-        return DragonRiderControllerHelper.riddenInput(rider, false, 0.4D, 0.8D, 0.45D, 0.9D);
+        return DragonRiderControllerHelper.riddenInput(rider, false, 0.4D, dragon.getGroundForwardInput(), 0.45D, 0.9D);
     }
 
     public void tickRidden(Player rider) {
@@ -104,16 +104,6 @@ public final class VolitansRiderController {
                 6,
                 2.0D
         );
-    }
-
-    public void handleGroundTravel(Player rider, Vec3 motion) {
-        float speed = (float) (dragon.isAccelerating() ? VolitansStatProfile.RiderController.GROUND_RUN_SPEED : VolitansStatProfile.RiderController.GROUND_WALK_SPEED);
-        dragon.setRunning(dragon.isAccelerating() && rider.zza > 0.05F);
-        dragon.setSpeed(speed);
-        dragon.moveRelative(speed, motion);
-        dragon.move(MoverType.SELF, dragon.getDeltaMovement());
-        dragon.setDeltaMovement(dragon.getDeltaMovement().multiply(0.82D, 1.0D, 0.82D));
-        dragon.calculateEntityAnimation(true);
     }
 
     public void handleSwimTravel(Player rider, Vec3 motion) {

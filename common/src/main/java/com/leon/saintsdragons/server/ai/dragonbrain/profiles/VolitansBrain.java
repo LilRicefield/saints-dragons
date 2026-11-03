@@ -47,9 +47,7 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                 ),
                 fightGroup(
                     new VolitansAirCombatBehaviour(),
-                    new SetWalkTargetToAttackTargetBehaviour<>(
-                            VolitansGroundCombatBehaviour.CHASE_SPEED,
-                            (dragon, target) -> dragon.getBreathCombat().groundStopDistance(target),
+                    new SetWalkTargetToAttackTargetBehaviour<>((dragon, target) -> dragon.getBreathCombat().groundStopDistance(target),
                             (dragon, target) -> groundCombat.isGroundMovementLocked()
                     ),
                     new AsyncWaterChaseTargetBehaviour<>(
@@ -75,7 +73,7 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                             Volitans::shouldLeaveWater,
                             Volitans::canContinueLeavingWater
                     ),
-                    new DragonFindWaterBehaviour<>(VolitansStatProfile.Brain.FIND_WATER_SPEED),
+                    new DragonFindWaterBehaviour<>(),
                     new DragonFollowOwnerBehaviour<>(
                             DragonFollowOwnerBehaviour.Config.volitans(),
                             dragon -> dragon.startTakeoffSequence(
@@ -92,9 +90,7 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                             dragon -> !dragon.isSleepLocked()
                     ),
                     new VolitansAutonomousFlightBehaviour(),
-                    new DragonGroundWanderBehaviour<>(
-                            VolitansStatProfile.Brain.GROUND_WANDER_SPEED,
-                            70,
+                    new DragonGroundWanderBehaviour<>(70,
                             10,
                             dragon -> !dragon.isInWaterOrBubble(),
                             (dragon, position) -> true

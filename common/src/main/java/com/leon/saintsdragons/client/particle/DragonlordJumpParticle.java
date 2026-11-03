@@ -28,7 +28,7 @@ public final class DragonlordJumpParticle extends TextureSheetParticle {
         this.sprites = sprites;
         renderType = ShaderPassCompatibility.isShaderPackInUse()
                 ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE;
+                : DragonParticleRenderTypes.translucent();
         this.kind = kind;
         frames = switch (kind) {
             case FIRE -> 17; case SPEC -> 12; case SMOKE -> 14;

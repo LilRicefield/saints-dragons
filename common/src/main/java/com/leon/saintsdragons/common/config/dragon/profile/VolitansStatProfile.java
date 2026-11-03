@@ -164,8 +164,6 @@ public final class VolitansStatProfile {
     public static final class Brain {
         public static final double OWNER_WATER_EXIT_START_DISTANCE = 20.0D;
         public static final double OWNER_WATER_EXIT_STOP_DISTANCE = 12.0D;
-        public static final double GROUND_WANDER_SPEED = 0.9D;
-        public static final double FIND_WATER_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.28D;
         public static final float SWIM_FOLLOW_TURN_DEGREES = 8.0F;
@@ -241,8 +239,8 @@ public final class VolitansStatProfile {
     public static final class Entity {
         public static final double BABY_MAX_HEALTH = 60.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final double RIDER_WALK_SPEED = 0.24D;
-        public static final double RIDER_RUN_SPEED = 0.34D;
+        public static final double GROUND_WALK_SPEED = 0.24D;
+        public static final double GROUND_RUN_SPEED = 0.34D;
         public static final double RIDER_BURROW_SPEED = 0.40D;
         public static final double RIDER_SWIM_SPEED = 1.42D;
         public static final int EAT_SOUND_DURATION_TICKS = 34;
@@ -250,7 +248,6 @@ public final class VolitansStatProfile {
         public static final int RIDER_DASH_SOUND_TICKS = 60;
         public static final int FLEX_COOLDOWN_TICKS = 65;
         public static final int FLEX_SOUND_TICKS = 97;
-        public static final int INVESTIGATING_SOUND_TICKS = 80;
         public static final int RIDER_BACK_DASH_LOCK_TICKS = 0;
         public static final int RIDER_BACK_DASH_DURATION_TICKS = 8;
         public static final double RIDER_BACK_DASH_DISTANCE_BLOCKS = 12.0D;
@@ -281,7 +278,6 @@ public final class VolitansStatProfile {
         public static final int SPINE_DROP_COOLDOWN_TICKS = 30;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 16.0D;
-        public static final double ATTRIBUTE_MOVEMENT_SPEED = 0.30D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
         public static final double FALLBACK_TAMING_STUN_HEALTH = 60.0D;
 
@@ -305,10 +301,9 @@ public final class VolitansStatProfile {
         public static final double POISON_BALL_MIN_RANGE = 8.0D;
         public static final double POISON_BALL_MAX_RANGE = 24.0D;
         public static final double ROAR_OPEN_RANGE = 14.0D;
-        public static final float CHASE_SPEED = 1.2F;
         public static final double BURROW_MIN_RANGE = 8.0D;
         public static final double BURROW_MAX_RANGE = 40.0D;
-        public static final double BURROW_CHASE_SPEED = 1.55D;
+        public static final double BURROW_CHASE_SPEED = 0.6045D;
         public static final int INITIAL_CHASE_COMMIT_TICKS = 32;
         public static final int RETREAT_CHASE_COMMIT_TICKS = 36;
         public static final int POST_ABILITY_CHASE_COMMIT_TICKS = 18;
@@ -349,8 +344,6 @@ public final class VolitansStatProfile {
 
     public static final class RiderController {
         public static final double SWIM_SPRINT_MULTIPLIER = 1.6D;
-        public static final double GROUND_WALK_SPEED = 0.24D;
-        public static final double GROUND_RUN_SPEED = 0.34D;
         public static final double BASE_FLIGHT_SPEED_MULT = 4.0;
         public static final double SPRINT_FLIGHT_SPEED_MULT = 5.0;
         public static final double ASCEND_THRUST = 0.45D;

@@ -39,7 +39,7 @@ public record CindervaneRiderController(Cindervane dragon) {
     }
 
     public Vec3 getRiddenInput(Player player, @SuppressWarnings("unused") Vec3 deltaIn) {
-        return DragonRiderControllerHelper.riddenInput(player, dragon.isFlying(), 0.4D, 0.7D, 0.3D, 0.8D);
+        return DragonRiderControllerHelper.riddenInput(player, dragon.isFlying(), 0.4D, dragon.getGroundForwardInput(), 0.3D, 0.8D);
     }
 
     public void tickRidden(Player player, @SuppressWarnings("unused") Vec3 travelVector) {
@@ -58,8 +58,7 @@ public record CindervaneRiderController(Cindervane dragon) {
         } else {
             boolean running = dragon.isAccelerating();
             dragon.setRunning(running);
-            float base = (float) (running ? Cindervane.RIDER_RUN_SPEED : Cindervane.RIDER_WALK_SPEED);
-            return base * dragon.getHappinessSpeedMultiplier();
+            return dragon.getGroundSpeed(running);
         }
     }
 

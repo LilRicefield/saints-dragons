@@ -33,19 +33,16 @@ import java.util.function.BiPredicate;
  * Converts the current attack target into vanilla Brain movement memories.
  */
 public class SetWalkTargetToAttackTargetBehaviour<T extends RideableDragonBase> extends DragonOneShotBehaviour<T> {
-    private final BiFunction<T, LivingEntity, Float> speedModifier;
     private final BiFunction<T, LivingEntity, Double> closeEnoughDistance;
     private final BiPredicate<T, LivingEntity> movementLocked;
 
-    public SetWalkTargetToAttackTargetBehaviour(float speedModifier,
-                                                BiFunction<T, LivingEntity, Double> closeEnoughDistance,
+    public SetWalkTargetToAttackTargetBehaviour(BiFunction<T, LivingEntity, Double> closeEnoughDistance,
                                                 BiPredicate<T, LivingEntity> movementLocked) {
         super(Map.of(
                 DragonMemories.WALK_TARGET, MemoryStatus.REGISTERED,
                 DragonMemories.LOOK_TARGET, MemoryStatus.REGISTERED,
                 DragonMemories.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT
         ), false);
-        this.speedModifier = (dragon, target) -> speedModifier;
         this.closeEnoughDistance = closeEnoughDistance;
         this.movementLocked = movementLocked;
     }
@@ -87,7 +84,7 @@ public class SetWalkTargetToAttackTargetBehaviour<T extends RideableDragonBase> 
             Vec3 reposition = decisions.groundReposition(target);
             if (reposition != null) {
                 context.memories().set(DragonMemories.WALK_TARGET,
-                        new WalkTarget(reposition, speedModifier.apply(dragon, target), 1));
+                        new WalkTarget(reposition, (float) dragon.getGroundNavigationSpeed(true), 1));
                 return;
             }
         }
@@ -103,7 +100,7 @@ public class SetWalkTargetToAttackTargetBehaviour<T extends RideableDragonBase> 
                 context,
                 target,
                 movementAnchor,
-                speedModifier.apply(dragon, target),
+                (float) dragon.getGroundNavigationSpeed(true),
                 (int)Math.floor(movementCloseEnough)
         );
     }

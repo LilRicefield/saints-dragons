@@ -130,7 +130,7 @@ public final class BloodTempestKatanaImpactParticle extends TextureSheetParticle
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE;
+        return DragonParticleRenderTypes.vanillaTranslucent();
     }
 
     public static final class FirstImpactFactory implements ParticleProvider<SimpleParticleType> {

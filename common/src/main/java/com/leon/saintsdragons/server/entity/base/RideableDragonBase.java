@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.server.entity.base;
 
-import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 
 import com.leon.saintsdragons.common.registry.AbilityRegistry;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
@@ -27,6 +26,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -85,6 +85,53 @@ public abstract class RideableDragonBase extends DragonEntity {
 
     protected RideableDragonBase(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
+    }
+
+    protected double getBaseGroundSpeed(boolean running) {
+        return getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    public float getGroundSpeed(boolean running) {
+        double walkSpeed = getBaseGroundSpeed(false);
+        double attributeScale = walkSpeed > 0.0D ? getAttributeValue(Attributes.MOVEMENT_SPEED) / walkSpeed : 0.0D;
+        return (float) (getBaseGroundSpeed(running) * attributeScale);
+    }
+
+    public double getGroundNavigationSpeed(boolean running) {
+        double attributeSpeed = getAttributeValue(Attributes.MOVEMENT_SPEED);
+        return attributeSpeed > 0.0D ? getGroundSpeed(running) / attributeSpeed : 0.0D;
+    }
+
+    public double getGroundForwardInput() {
+        return 0.9D;
+    }
+
+    public double getGroundCruisingSpeed(boolean running) {
+        double friction = Mth.clamp(level().getBlockState(getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction(), 0.05D, 0.99D);
+        double acceleration = 0.21600002D / (friction * friction * friction);
+        return getGroundSpeed(running) * getGroundForwardInput() * acceleration / (1.0D - friction * 0.91D);
+    }
+
+    protected boolean usesSharedGroundTravel() {
+        return true;
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (!level().isClientSide && !isVehicle() && !isPassenger() && !isAerial()
+                && !isInWaterOrBubble() && !isInLava() && !isOrderedToSit() && !isSleepLocked()
+                && !areRiderControlsLocked() && usesSharedGroundTravel()
+                && aiMovement.isFollowingGroundPath() && input.horizontalDistanceSqr() > 1.0E-7D) {
+            Vec3 horizontal = new Vec3(input.x, 0.0D, input.z).normalize().scale(getGroundForwardInput());
+            travelGroundMovement(new Vec3(horizontal.x, input.y, horizontal.z), getGroundSpeed(isRunning()));
+            return;
+        }
+        super.travel(input);
+    }
+
+    protected void travelGroundMovement(Vec3 input, float speed) {
+        setSpeed(speed);
+        super.travel(input);
     }
 
     @Override
@@ -1003,9 +1050,12 @@ public abstract class RideableDragonBase extends DragonEntity {
     }
 
     @Override
-    protected void onSleepFreezeTick() {
-        super.onSleepFreezeTick();
-        this.aiMovement.stopAndClearAllMovement();
+    protected void onMovementInputRestricted() {
+        super.onMovementInputRestricted();
+        if (!level().isClientSide) aiMovement.stopAndClearAllMovement();
+        setGoingUp(false);
+        setGoingDown(false);
+        setAccelerating(false);
     }
 
     public void prepareForMounting() {
@@ -1196,9 +1246,28 @@ public abstract class RideableDragonBase extends DragonEntity {
         this.entityData.set(DATA_RIDER_LOCKED, true);
     }
 
+    protected final boolean tickIncapacitatedRider(Player player) {
+        if (!isIncapacitated()) return false;
+        player.fallDistance = 0.0F;
+        setTarget(null);
+        setLastRiderForward(0.0F);
+        setLastRiderStrafe(0.0F);
+        setGroundMoveStateFromRider(0);
+        restrictMovementInput();
+        return true;
+    }
+
     public boolean areRiderControlsLocked() {
-        if (FeatherFlareStun.isStunned(this)) return true;
+        if (isIncapacitated()) return true;
         return level().isClientSide ? this.entityData.get(DATA_RIDER_LOCKED) : riderControlLockTicks > 0;
+    }
+
+    public boolean isRiderDismountLocked() {
+        return areRiderControlsLocked();
+    }
+
+    public boolean canRiderShiftDismount() {
+        return !isRiderDismountLocked();
     }
 
     public void clearRiderControlLock() {
