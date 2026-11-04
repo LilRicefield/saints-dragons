@@ -22,12 +22,14 @@ public final class DragonFlightSpace {
     private static final int CACHE_COLUMNS = 32;
     private static final int MAX_CORRIDOR_LENGTH = 256;
     private static final double[] DESTINATION_OFFSETS = {0, -2, 2, -4, 4, -8, 8};
+    private static final double[] OBSTACLE_CLIMB_HEIGHTS = {4, 8, 12, 16};
     private final Mob dragon;
     private final Map<BlockPos, Column> columns = new LinkedHashMap<>();
     private long cacheTick = Long.MIN_VALUE;
     private double cachedWidth;
     private double cachedHeight;
     private String decision = "unobserved";
+    private String targetSelection = "none";
     private FlightClearance lastClearance;
     private BlockPos lastColumn;
 
@@ -144,8 +146,13 @@ public final class DragonFlightSpace {
             return null;
         }
         double yaw = Math.toRadians(dragon.getYRot());
+        Vec3 routedTarget = null;
         for (int attempt = 0; attempt < 16; attempt++) {
-            // Nearby alternatives are also tried outdoors when long routes are obstructed.
+            if (!enclosed && attempt == 8 && routedTarget != null) {
+                decision = "cruise-routed";
+                targetSelection = decision;
+                return routedTarget;
+            }
             boolean nearby = enclosed || attempt >= 8;
             double range = nearby ? 6.0D + dragon.getRandom().nextDouble() * 18.0D
                     : Math.min(192.0D, minRange + dragon.getRandom().nextDouble() * extraRange);
@@ -154,16 +161,24 @@ public final class DragonFlightSpace {
             Vec3 candidate = new Vec3(origin.x - Math.sin(angle) * range,
                     wantedY + (dragon.getRandom().nextDouble() - 0.5D) * 3.0D, origin.z + Math.cos(angle) * range);
             FlightClearance there = observe(candidate);
-            if (there == null || !there.clear()) continue;
+            if (there == null) continue;
             double y = there.fitHeight(candidate.y, dragon.getBbHeight(), 1.5D, 1.5D);
-            if (!Double.isFinite(y) || Math.abs(y - origin.y) > 8.0D) continue;
-            candidate = new Vec3(candidate.x, y, candidate.z);
-            if (fits(candidate) && corridorClear(origin, candidate)) {
+            if (!Double.isFinite(y) || Math.abs(y - origin.y) > 8.0D) {
+                candidate = enclosed || nearby ? null : raisedDestination(candidate);
+                if (candidate == null) continue;
+            } else {
+                candidate = new Vec3(candidate.x, y, candidate.z);
+                if (!fits(candidate)) continue;
+            }
+            if (corridorClear(origin, candidate)) {
                 decision = enclosed ? "cruise-enclosed" : nearby ? "cruise-local" : "cruise-open";
+                targetSelection = decision;
                 return candidate;
             }
+            if (!enclosed && !nearby && routedTarget == null) routedTarget = candidate;
         }
         decision = "no-clear-cruise-corridor";
+        targetSelection = decision;
         return null;
     }
 
@@ -172,18 +187,42 @@ public final class DragonFlightSpace {
         Vec3 motion = dragon.getDeltaMovement();
         double yaw = motion.horizontalDistanceSqr() > 0.01D
                 ? Math.atan2(-motion.x, motion.z) : Math.toRadians(dragon.getYRot());
-        for (double turn : new double[]{0, 30, -30, 60, -60, 90, -90, 180}) {
-            double angle = yaw + Math.toRadians(turn);
-            for (double range : new double[]{48, 24, 12}) {
-                Vec3 candidate = new Vec3(origin.x - Math.sin(angle) * range,
+        for (double range : new double[]{48, 24, 12}) {
+            Vec3 routedTarget = null;
+            for (double turn : new double[]{0, 30, -30, 60, -60, 90, -90, 180}) {
+                double angle = yaw + Math.toRadians(turn);
+                Vec3 levelTarget = new Vec3(origin.x - Math.sin(angle) * range,
                         origin.y, origin.z + Math.cos(angle) * range);
-                if (fits(candidate) && corridorClear(origin, candidate)) {
+                if (fits(levelTarget) && corridorClear(origin, levelTarget)) {
                     decision = "landing-recovery-level-flight";
-                    return candidate;
+                    targetSelection = decision;
+                    return levelTarget;
                 }
+                Vec3 raised = raisedDestination(levelTarget);
+                if (raised == null) continue;
+                if (corridorClear(origin, raised)) {
+                    decision = "landing-recovery-climb";
+                    targetSelection = decision;
+                    return raised;
+                }
+                if (routedTarget == null) routedTarget = raised;
+            }
+            if (routedTarget != null) {
+                decision = "landing-recovery-routed-climb";
+                targetSelection = decision;
+                return routedTarget;
             }
         }
         decision = "no-clear-landing-recovery-route";
+        targetSelection = decision;
+        return null;
+    }
+
+    private @Nullable Vec3 raisedDestination(Vec3 destination) {
+        for (double lift : OBSTACLE_CLIMB_HEIGHTS) {
+            Vec3 candidate = destination.add(0.0D, lift, 0.0D);
+            if (fits(candidate)) return candidate;
+        }
         return null;
     }
 
@@ -220,7 +259,7 @@ public final class DragonFlightSpace {
         return decision + ",sample=" + lastColumn + (lastClearance == null ? "" : ",floor=" + lastClearance.floor()
                 + ",ceiling=" + lastClearance.ceiling() + ",floorKnown=" + lastClearance.floorKnown()
                 + ",ceilingKnown=" + lastClearance.ceilingKnown() + ",clear=" + lastClearance.clear())
-                + ",columns=" + columns.size();
+                + ",columns=" + columns.size() + ",targetSelection=" + targetSelection;
     }
 
     private AABB bodyAt(Vec3 feet) {

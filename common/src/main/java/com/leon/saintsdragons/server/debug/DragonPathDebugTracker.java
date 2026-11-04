@@ -186,7 +186,7 @@ public final class DragonPathDebugTracker {
                         + "onGround={} horizontalCollision={} verticalCollision={} fallDistance={} velocity={} groundNav={} groundPath={} "
                         + "navigationDone={} navigationStuck={} "
                         + "search={}#{} reached={} closed={} open={} candidates={} searchMicros={} "
-                        + "perception={} tactical={} pursuit={} flightExecution={} coordination={} wild={} activity={} behaviours={}",
+                        + "perception={} tactical={} pursuit={} flightExecution={} coordination={} wild={} activity={} behaviours={} swimSearch={} decisions={}",
                 player.getGameProfile().getName(),
                 dragon.getId(),
                 dragon.blockPosition(),
@@ -244,7 +244,9 @@ public final class DragonPathDebugTracker {
                 logState.coordination,
                 logState.wild,
                 logState.activity,
-                logState.behaviours
+                logState.behaviours,
+                dragon.getAiSwimController().getLastSearch(),
+                dragon.combatManager.getAiDecisionHistory()
         );
     }
 

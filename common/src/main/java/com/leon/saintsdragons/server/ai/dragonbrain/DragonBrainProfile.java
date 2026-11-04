@@ -51,12 +51,23 @@ public abstract class DragonBrainProfile<T extends RideableDragonBase> implement
         }
         LivingEntity target = brain.getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
         if (canFight(dragon, target)) {
-            brain.setActiveActivityIfPossible(getCombatActivity(brain));
+            Activity combatActivity = getCombatActivity(brain);
+            if (combatActivity == Activity.IDLE && hasCommittedActionWithoutSight(brain)) combatActivity = Activity.FIGHT;
+            brain.setActiveActivityIfPossible(combatActivity);
         } else {
             onCombatUnavailable(brain, dragon, target);
             brain.useDefaultActivity();
         }
     }
+
+    private boolean hasCommittedActionWithoutSight(Brain<T> brain) {
+        for (var behaviour : brain.getRunningBehaviors()) {
+            if (behaviour instanceof DragonBehaviour<?> dragonBehaviour
+                    && dragonBehaviour.continuesCommittedActionWithoutSight()) return true;
+        }
+        return false;
+    }
+
     protected boolean selectPriorityActivity(Brain<T> brain, T dragon) {
         return false;
     }

@@ -65,7 +65,14 @@ public final class CindervanePackFlightCoordinator {
         Vec3 target;
         DragonFlightRequest request;
         String phase;
-        if (!leaderMoving) {
+        if (slot.catchUp) {
+            double leadTicks = leaderMoving ? Math.min(PackFlightCoordinator.LOOK_AHEAD_TICKS,
+                    distance / (flightSpeed * PackFlightCoordinator.CATCH_UP_SPEED_MODIFIER)) : 0.0D;
+            target = position.add(leaderVelocity.scale(leadTicks))
+                    .add(separation.scale(PackFlightCoordinator.LOOK_AHEAD_TICKS));
+            request = DragonFlightRequest.chase(target, PackFlightCoordinator.CATCH_UP_SPEED_MODIFIER);
+            phase = "catching-up";
+        } else if (!leaderMoving) {
             // A hovering leader has a real arrival point; a cruising leader never does.
             target = position.add(separation.scale(PackFlightCoordinator.LOOK_AHEAD_TICKS));
             double speed = Mth.clamp(desiredVelocity.length() / flightSpeed, 0.25D,
@@ -79,9 +86,8 @@ public final class CindervanePackFlightCoordinator {
             double lookAhead = Mth.clamp(speed * PackFlightCoordinator.LOOK_AHEAD_TICKS, 8.0D, 28.0D);
             target = member.position().add(direction.scale(lookAhead));
             request = new DragonFlightRequest(target, speed / flightSpeed,
-                    slot.catchUp ? DragonFlightRequest.Purpose.TRACK : DragonFlightRequest.Purpose.CRUISE,
-                    1.0D, DragonFlightRequest.Arrival.PASS_THROUGH);
-            phase = slot.catchUp ? "catching-up" : "formation";
+                    DragonFlightRequest.Purpose.CRUISE, 1.0D, DragonFlightRequest.Arrival.PASS_THROUGH);
+            phase = "formation";
         }
         return new FollowPlan(leader.getUUID(), slot.index, position, distance, separation.length(),
                 slot.catchUp, settled, phase, request);

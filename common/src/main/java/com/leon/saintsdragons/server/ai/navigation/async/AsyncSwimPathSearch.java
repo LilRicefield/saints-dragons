@@ -60,7 +60,24 @@ final class AsyncSwimPathSearch {
 
     @Nullable
     List<Vec3> findPath(@Nullable DragonPathSearchDebug.SearchSession debugSession, long startedNanos) {
-        if (cancelled.getAsBoolean()) return null;
+        return findResult(debugSession, startedNanos).path();
+    }
+
+    DragonPathResult<List<Vec3>> findResult(@Nullable DragonPathSearchDebug.SearchSession debugSession, long startedNanos) {
+        return findResult(debugSession, startedNanos, true);
+    }
+
+    DragonPathResult<List<Vec3>> findResult(@Nullable DragonPathSearchDebug.SearchSession debugSession,
+                                           long startedNanos, boolean completeRoute) {
+        if (cancelled.getAsBoolean()) return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
+        if (!isWater(start) || !isWater(goal)) {
+            if (debugSession != null) {
+                DragonPathSearchDebug.publishGridSearch(debugSession, DragonPathSearchDebug.SearchType.SWIM,
+                        toWorld(start), toWorld(goal), List.of(), List.of(), List.of(), false, startedNanos);
+            }
+            return DragonPathResult.empty(!isWater(start) ? DragonPathOutcome.INVALID_START
+                    : completeRoute ? DragonPathOutcome.INVALID_TARGET : DragonPathOutcome.SEARCH_BOUNDARY);
+        }
         PriorityQueue<OpenNode> open = new PriorityQueue<>(Comparator.comparingDouble(OpenNode::fScore)
                 .thenComparingDouble(OpenNode::hScore));
         Map<Integer, Integer> parents = new HashMap<>();
@@ -85,8 +102,11 @@ final class AsyncSwimPathSearch {
         }
 
         int visited = 0;
+        int best = start;
+        double bestDistance = distance(start, goal);
+        boolean boundary = false;
         while (path == null && !open.isEmpty() && visited < MAX_VISITED_NODES) {
-            if (cancelled.getAsBoolean()) return null;
+            if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
             OpenNode current = open.poll();
             int node = current.index();
             double score = scores.getOrDefault(node, Double.POSITIVE_INFINITY);
@@ -115,9 +135,18 @@ final class AsyncSwimPathSearch {
             } else if (!collisions.isClear(relativeBounds.move(toWorld(node)), Vec3.ZERO)) {
                 break;
             }
-            if (cancelled.getAsBoolean()) return null;
+            if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
             closed.add(node);
             visited++;
+            double remaining = distance(node, goal);
+            if (remaining < bestDistance) {
+                best = node;
+                bestDistance = remaining;
+            }
+            int x = node % sizeX;
+            int y = (node / sizeX) % sizeY;
+            int z = node / (sizeX * sizeY);
+            boundary |= x == 0 || x == sizeX - 1 || y == 0 || y == sizeY - 1 || z == 0 || z == sizeZ - 1;
             if (node == goal) {
                 path = reconstructPath(parents);
                 break;
@@ -134,7 +163,7 @@ final class AsyncSwimPathSearch {
             }
 
             for (int[] offset : NEIGHBORS) {
-                if (cancelled.getAsBoolean()) return null;
+                if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
                 int next = neighbor(node, offset);
                 if (next < 0 || closed.contains(next)) continue;
                 int nextParent = node;
@@ -155,14 +184,21 @@ final class AsyncSwimPathSearch {
             }
         }
 
-        if (cancelled.getAsBoolean()) return null;
+        if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
+        DragonPathOutcome outcome = path != null ? (completeRoute ? DragonPathOutcome.REACHED : DragonPathOutcome.SEARCH_BOUNDARY)
+                : visited >= MAX_VISITED_NODES && !open.isEmpty() ? DragonPathOutcome.NODE_LIMIT
+                : boundary ? DragonPathOutcome.SEARCH_BOUNDARY : DragonPathOutcome.BLOCKED;
+        if (path == null && outcome.searchLimited() && best != start
+                && distance(start, goal) - bestDistance >= 1.0D) {
+            path = reconstructPath(parents, best);
+        }
         if (debugSession != null) {
             DragonPathSearchDebug.publishGridSearch(debugSession, DragonPathSearchDebug.SearchType.SWIM,
                     toWorld(start), toWorld(goal), closed.stream().map(this::toWorld).toList(),
                     scores.keySet().stream().filter(node -> !closed.contains(node)).map(this::toWorld).toList(),
-                    List.of(), path != null, startedNanos);
+                    List.of(), outcome == DragonPathOutcome.REACHED, startedNanos);
         }
-        return path;
+        return new DragonPathResult<>(path, outcome, visited);
     }
 
     @Nullable
@@ -264,8 +300,12 @@ final class AsyncSwimPathSearch {
     }
 
     private List<Vec3> reconstructPath(Map<Integer, Integer> parents) {
+        return reconstructPath(parents, goal);
+    }
+
+    private List<Vec3> reconstructPath(Map<Integer, Integer> parents, int endpoint) {
         List<Vec3> corners = new ArrayList<>();
-        int node = goal;
+        int node = endpoint;
         while (true) {
             corners.add(toWorld(node));
             Integer parent = parents.get(node);

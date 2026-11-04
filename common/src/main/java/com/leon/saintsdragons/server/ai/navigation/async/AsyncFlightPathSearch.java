@@ -131,31 +131,45 @@ final class AsyncFlightPathSearch {
 
     @Nullable
     Path findPath(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
+        return findResult(debugSession).path();
+    }
+
+    DragonPathResult<Path> findResult(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
         long startedNanos = System.nanoTime();
         boolean debug = debugSession != null;
         Search search = new Search(this.coarseSpacing,
                 this.coarseSpacing > 1 ? COARSE_VISIT_BUDGET : MAX_VISITED_NODES, debug);
         if (!search.run(true)) {
-            return null;
+            return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
         }
+        int visited = search.visited;
+        boolean limited = search.hitNodeLimit;
+        boolean boundary = search.hitBoundary;
         if (!search.reached && this.coarseSpacing > 1 && search.visited < MAX_VISITED_NODES) {
             Search fine = new Search(1, MAX_VISITED_NODES - search.visited, debug);
             if (!fine.run(false)) {
-                return null;
+                return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
             }
+            visited += fine.visited;
+            limited = fine.hitNodeLimit;
+            boundary = fine.hitBoundary;
             if (fine.reached || fine.bestHeuristic < search.bestHeuristic) {
                 search = fine;
             }
         }
         if (this.isCancelled()) {
-            return null;
+            return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
         }
         boolean reachedRequestedTarget = search.reached && this.completeRoute;
         Path path = search.buildPath(reachedRequestedTarget);
         if (debug && !this.isCancelled()) {
             search.publish(debugSession, reachedRequestedTarget, startedNanos);
         }
-        return path;
+        DragonPathOutcome outcome = reachedRequestedTarget ? DragonPathOutcome.REACHED
+                : search.reached ? DragonPathOutcome.SEARCH_BOUNDARY
+                : limited ? DragonPathOutcome.NODE_LIMIT
+                : boundary ? DragonPathOutcome.SEARCH_BOUNDARY : DragonPathOutcome.BLOCKED;
+        return new DragonPathResult<>(path, outcome, visited);
     }
 
     private boolean isCancelled() {
@@ -245,6 +259,8 @@ final class AsyncFlightPathSearch {
         private double bestHeuristic;
         private boolean reached;
         private int visited;
+        private boolean hitNodeLimit;
+        private boolean hitBoundary;
 
         private Search(int spacing, int budget, boolean debug) {
             this.spacing = spacing;
@@ -338,6 +354,7 @@ final class AsyncFlightPathSearch {
 
                 this.expand(key, knownScore, open);
             }
+            this.hitNodeLimit = !this.reached && this.visited >= this.budget && !open.isEmpty();
             return !isCancelled();
         }
 
@@ -355,6 +372,7 @@ final class AsyncFlightPathSearch {
                 int nextY = y + offset[1] * this.spacing;
                 int nextZ = z + offset[2] * this.spacing;
                 if (!withinBounds(nextX, nextY, nextZ)) {
+                    this.hitBoundary = true;
                     continue;
                 }
 

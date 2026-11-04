@@ -10,6 +10,10 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonDestinationMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementProgress;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonSiteReservations;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncDragonPathfinder;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathDiagnostics;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathOutcome;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathResult;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathSearchRetry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
@@ -41,6 +45,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
 
     private final Config config;
     private final DragonMovementProgress progress = new DragonMovementProgress();
+    private final DragonPathSearchRetry searchRetry = new DragonPathSearchRetry();
     private DragonBehaviourSequence<DragonBrainContext<T>> sequence;
     private DragonSiteReservations.Ticket siteTicket;
     private long movementGeneration = -1L;
@@ -144,6 +149,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         stableGroundTicks = 0;
         movementGeneration = -1L;
         progress.reset();
+        searchRetry.reset();
         sequence = new DragonBehaviourSequence<>(List.of(
                 DragonBehaviourSequence.Step.of("approach", config.approachTimeoutTicks(), this::tickApproachStage),
                 DragonBehaviourSequence.Step.of("align", config.alignTicks() + 2, this::tickAlignStage),
@@ -174,7 +180,9 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
         if (sequence == null) return;
         var result = sequence.tick(context, context.gameTime());
         if (result == DragonBehaviourSequence.Result.TIMED_OUT) {
-            if (site != null && sequence.stepName().equals("approach")) rejectSite(context, site.water());
+            if (site != null && phase == Phase.APPROACH && sequence.stepName().equals("approach")) {
+                rejectSite(context, site.water());
+            }
             phase = Phase.FAILED;
             decision = "failed:timeout:" + sequence.stepName();
         }
@@ -362,25 +370,23 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
                 candidate.stance(),
                 0,
                 true,
-                AsyncDragonPathfinder.withRejection(
-                        path -> completeTask(dragon, request,
-                                () -> acceptPath(context, requestedSite, requestedMovementGeneration, path)),
-                        () -> completeTask(dragon, request, this::retryAfterPathCapacity))
+                AsyncDragonPathfinder.<Path>withOutcome(result -> completeTask(dragon, request,
+                        () -> acceptPath(context, requestedSite, requestedMovementGeneration, result)))
         ));
     }
 
-    private void retryAfterPathCapacity() {
+    private void retryAfterSearch(DragonPathOutcome outcome) {
         if (phase != Phase.PLANNING) {
             return;
         }
         candidateIndex = Math.max(0, candidateIndex - 1);
         stableGroundTicks = 0;
         phase = Phase.SETTLING;
-        decision = "waiting:path-capacity";
+        decision = "waiting:path-" + outcome.id();
     }
 
     private void acceptPath(DragonBrainContext<T> context, DrinkSite candidate,
-                            long requestedMovementGeneration, @Nullable Path path) {
+                            long requestedMovementGeneration, DragonPathResult<Path> result) {
         T dragon = context.dragon();
         if (phase != Phase.PLANNING || dragon.isRemoved()) {
             return;
@@ -401,10 +407,22 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
             decision = "interrupted:" + (ineligible == null ? "site-reservation-expired" : ineligible);
             return;
         }
+        DragonPathDiagnostics.record(dragon, "drink", result);
+        if (result.outcome() == DragonPathOutcome.REJECTED) {
+            retryAfterSearch(result.outcome());
+            return;
+        }
+        Path path = result.path();
         String rejection = pathRejection(dragon, candidate, path);
         if (rejection != null) {
-            decision = "path-rejected:" + rejection;
-            rejectSite(context, candidate.water());
+            if (searchRetry.defer(result.outcome(), candidate.stance())) {
+                retryAfterSearch(result.outcome());
+                return;
+            }
+            decision = "path-rejected:" + rejection + ":" + result.outcome().id();
+            if (!result.outcome().searchLimited() && result.outcome() != DragonPathOutcome.ERROR) {
+                rejectSite(context, candidate.water());
+            }
             requestNextPath(context);
             return;
         }
@@ -417,6 +435,7 @@ public final class DragonDrinkBehaviour<T extends RideableDragonBase & DrinkingD
             return;
         }
 
+        searchRetry.reset();
         routeNodes = path.getNodeCount();
         site = reachableSite;
         if (!dragon.getAIMovement().followGroundPath(path, DragonGroundRequest.complete(

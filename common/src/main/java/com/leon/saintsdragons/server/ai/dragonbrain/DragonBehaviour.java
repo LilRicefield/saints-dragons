@@ -115,6 +115,10 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
         return interruption.outranks(interruptionType());
     }
 
+    public boolean continuesCommittedActionWithoutSight() {
+        return false;
+    }
+
     protected static boolean hasCommittedAction(DragonEntity dragon) {
         return DragonBehaviourEligibility.hasCommittedAction(dragon);
     }
@@ -165,7 +169,8 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
         return activity == Activity.FIGHT && brain.hasMemoryValue(DragonMemories.ATTACK_TARGET)
                 && !brain.getMemory(DragonMemories.TARGET_VISIBLE).orElse(true)
                 && !brain.hasMemoryValue(DragonMemories.RESCUE_TARGET)
-                && !brain.hasMemoryValue(DragonMemories.INTERCEPT_PROJECTILE);
+                && !brain.hasMemoryValue(DragonMemories.INTERCEPT_PROJECTILE)
+                && !continuesCommittedActionWithoutSight();
     }
 
     @Override

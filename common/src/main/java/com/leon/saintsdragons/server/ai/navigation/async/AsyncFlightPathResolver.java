@@ -19,6 +19,8 @@ class AsyncFlightPathResolver {
     private final AsyncFlightController component;
     private final PathRequester requester;
     private final SegmentChecker segments;
+    private final DragonPathSearchRetry searchRetry = new DragonPathSearchRetry();
+    private String lastSearch = "none";
     private boolean awaitingResult;
     private @Nullable Vec3 pendingTarget;
     private long lastRequestTick = Long.MIN_VALUE;
@@ -81,27 +83,24 @@ class AsyncFlightPathResolver {
         this.awaitingResult = true;
         long requestGeneration = this.component.beginPathRequest();
         if (this.pathNodes.isEmpty()) this.component.setState(AsyncFlightController.PathState.CALCULATING);
-        Future<?> request = this.requester.request(this.dragon, requestTarget, AsyncDragonPathfinder.withRejection(
-                path -> {
-                    if (!this.component.isPathRequestCurrent(requestGeneration)) return;
-                    this.activePathRequest = null;
-                    this.awaitingResult = false;
-                    this.requestedTarget = null;
-                    this.acceptResult(path, requestOrigin, requestTarget);
-                },
-                () -> {
-                    if (!this.component.isPathRequestCurrent(requestGeneration)) return;
-                    this.activePathRequest = null;
-                    this.awaitingResult = false;
-                    this.requestedTarget = null;
-                    if (this.pendingTarget == null) this.pendingTarget = requestTarget;
-                }
-        ));
+        Future<?> request = this.requester.request(this.dragon, requestTarget, AsyncDragonPathfinder.<Path>withOutcome(result -> {
+            if (!this.component.isPathRequestCurrent(requestGeneration)) return;
+            this.activePathRequest = null;
+            this.awaitingResult = false;
+            this.requestedTarget = null;
+            this.lastSearch = result.describe();
+            DragonPathDiagnostics.record(this.dragon, "flight", result);
+            if (result.outcome() == DragonPathOutcome.REJECTED) {
+                if (this.pendingTarget == null) this.pendingTarget = requestTarget;
+                return;
+            }
+            this.acceptResult(result.path(), result.outcome(), requestOrigin, requestTarget);
+        }));
         // Capacity rejection may deliver its callback synchronously before request() returns.
         this.activePathRequest = this.awaitingResult && this.component.isPathRequestCurrent(requestGeneration) ? request : null;
     }
 
-    private void acceptResult(@Nullable Path path, Vec3 requestOrigin, Vec3 requestTarget) {
+    private void acceptResult(@Nullable Path path, DragonPathOutcome outcome, Vec3 requestOrigin, Vec3 requestTarget) {
         Vec3 activeWaypoint = this.component.getCurrentWaypoint();
         if (activeWaypoint == null) return;
         boolean targetMoved = FlightRoutePolicy.needsNewRoute(requestOrigin, requestTarget, activeWaypoint);
@@ -131,9 +130,10 @@ class AsyncFlightPathResolver {
             Vec3 endNodePos = Vec3.atCenterOf(path.getEndNode().asBlockPos());
             double minimumUsefulProgress = Math.max(1.0D, this.dragon.getBbWidth() * 0.25D);
             if (!path.canReach() && endNodePos.distanceTo(requestTarget) + minimumUsefulProgress >= requestOrigin.distanceTo(requestTarget)) {
-                this.handlePathCalculationFailure(activeWaypoint);
+                this.handlePathCalculationFailure(activeWaypoint, outcome);
                 return;
             }
+            this.searchRetry.reset();
             this.cachePathNodes(path, requestTarget, path.canReach());
             this.resolvedTarget = requestTarget;
             this.component.setState(AsyncFlightController.PathState.FOLLOWING);
@@ -146,7 +146,7 @@ class AsyncFlightPathResolver {
         } else if (groundTransition && this.isSegmentClear(this.dragon.position(), activeWaypoint)) {
             this.component.setState(AsyncFlightController.PathState.FOLLOWING);
         } else {
-            this.handlePathCalculationFailure(activeWaypoint);
+            this.handlePathCalculationFailure(activeWaypoint, outcome);
         }
     }
 
@@ -222,13 +222,18 @@ class AsyncFlightPathResolver {
         return fallback;
     }
 
-    private void handlePathCalculationFailure(Vec3 currentWaypoint) {
+    private void handlePathCalculationFailure(Vec3 currentWaypoint, DragonPathOutcome outcome) {
         if (this.hasUsableRemainingPath()) {
             this.component.setState(AsyncFlightController.PathState.FOLLOWING);
             return;
         }
         this.clearPathNodes();
-        this.component.handleStuck(currentWaypoint, "route-unavailable");
+        if (this.searchRetry.defer(outcome, currentWaypoint)) {
+            this.pendingTarget = currentWaypoint;
+            this.component.setState(AsyncFlightController.PathState.CALCULATING);
+            return;
+        }
+        this.component.handleStuck(currentWaypoint, "route-unavailable:" + outcome.id());
     }
 
     public boolean shouldExtendPartialPath() {
@@ -254,6 +259,7 @@ class AsyncFlightPathResolver {
     }
 
     public void reset() {
+        this.searchRetry.reset();
         this.cancelActivePathRequest();
         this.ticksSinceRecalc = 0;
     }
@@ -341,6 +347,10 @@ class AsyncFlightPathResolver {
         double minimumRemainingDistance = Math.max(2.0D, this.dragon.getBbWidth() * 0.5D);
         return this.dragon.position().distanceToSqr(this.pathNodes.get(this.pathNodes.size() - 1))
                 > minimumRemainingDistance * minimumRemainingDistance;
+    }
+
+    String getLastSearch() {
+        return this.lastSearch;
     }
 
     public int getTicksSinceRecalc() {

@@ -4,6 +4,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -85,12 +87,26 @@ public final class DragonPerception {
     public static @Nullable String closeSense(DragonEntity dragon, LivingEntity target, long gameTime) {
         AABB body = dragon.getBoundingBox();
         if (dragon.getLastHurtByMob() == target && dragon.tickCount - dragon.getLastHurtByMobTimestamp() <= FELT_TICKS
-                && body.inflate(FELT_REACH).intersects(target.getBoundingBox())) {
+                && withinContactReach(dragon, target)) {
             return "felt";
         }
         DragonSoundTrack track = DragonAwarenessMemory.get(dragon).soundTrack(target.getUUID(), gameTime);
         return track != null && gameTime - track.updatedAt() <= HEARD_CLOSE_TICKS
                 && body.inflate(HEARD_CLOSE_REACH).contains(track.estimate()) ? "heard" : null;
+    }
+
+    private static boolean withinContactReach(DragonEntity dragon, LivingEntity target) {
+        AABB targetBounds = target.getBoundingBox();
+        if (dragon.getBoundingBox().inflate(FELT_REACH).intersects(targetBounds)) return true;
+        if (dragon instanceof DragonPartProvider multipart) {
+            for (Entity part : multipart.dragonParts()) {
+                if (part == null || part.isRemoved() || part.level() != dragon.level()) continue;
+                AABB bounds = part.getBoundingBox();
+                if (bounds.getXsize() > 0.0D && bounds.getYsize() > 0.0D && bounds.getZsize() > 0.0D
+                        && bounds.inflate(FELT_REACH).intersects(targetBounds)) return true;
+            }
+        }
+        return false;
     }
 
     public static boolean isSightInterruption(Brain<?> brain) {

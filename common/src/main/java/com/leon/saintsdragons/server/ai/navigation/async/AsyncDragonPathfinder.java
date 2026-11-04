@@ -91,6 +91,25 @@ public final class AsyncDragonPathfinder {
         void rejected();
     }
 
+    @FunctionalInterface
+    public interface ResultCallback<T> extends RejectableCallback<T> {
+        void completed(DragonPathResult<T> result);
+
+        @Override
+        default void accept(T path) {
+            completed(DragonPathResult.fromLegacy(path));
+        }
+
+        @Override
+        default void rejected() {
+            completed(DragonPathResult.empty(DragonPathOutcome.REJECTED));
+        }
+    }
+
+    public static <T> Consumer<T> withOutcome(Consumer<DragonPathResult<T>> callback) {
+        return (ResultCallback<T>) callback::accept;
+    }
+
     public static <T> Consumer<T> withRejection(Consumer<T> result, Runnable rejected) {
         return new RejectableCallback<>() {
             @Override
@@ -171,7 +190,7 @@ public final class AsyncDragonPathfinder {
         }
 
         if (!(dragon.level() instanceof ServerLevel serverLevel)) {
-            return completeOnServer(server, dragon, callback, null);
+            return completeOnServer(server, dragon, callback, DragonPathResult.empty(DragonPathOutcome.ERROR));
         }
 
         String dragonId = dragon.getStringUUID();
@@ -281,13 +300,13 @@ public final class AsyncDragonPathfinder {
                             canPassThroughTrees,
                             pathMalus,
                             cancelled
-                    ).findPath(debugSession),
+                    ).findResult(debugSession),
                     callback
             );
         } catch (Exception exception) {
             request.markFailed();
             LOGGER.warn("Failed to capture immutable ground path region for {}", dragonId, exception);
-            return completeOnServer(request, server, dragon, callback, null);
+            return completeOnServer(request, server, dragon, callback, DragonPathResult.empty(DragonPathOutcome.ERROR));
         }
     }
 
@@ -316,7 +335,7 @@ public final class AsyncDragonPathfinder {
         }
 
         if (!(dragon.level() instanceof ServerLevel serverLevel)) {
-            return completeOnServer(server, dragon, callback, null);
+            return completeOnServer(server, dragon, callback, DragonPathResult.empty(DragonPathOutcome.ERROR));
         }
 
         String dragonId = dragon.getStringUUID();
@@ -384,13 +403,13 @@ public final class AsyncDragonPathfinder {
                             minNode,
                             maxNode,
                             cancelled
-                    ).findPath(debugSession),
+                    ).findResult(debugSession),
                     callback
             );
         } catch (Exception exception) {
             request.markFailed();
             LOGGER.warn("Failed to capture immutable air path region for {}", dragonId, exception);
-            return completeOnServer(request, server, dragon, callback, null);
+            return completeOnServer(request, server, dragon, callback, DragonPathResult.empty(DragonPathOutcome.ERROR));
         }
     }
 
@@ -422,7 +441,7 @@ public final class AsyncDragonPathfinder {
         } catch (Exception exception) {
             request.markFailed();
             LOGGER.warn("Failed to capture swim path region for {}", dragonId, exception);
-            return completeOnServer(request, server, dragon, callback, null);
+            return completeOnServer(request, server, dragon, callback, DragonPathResult.empty(DragonPathOutcome.ERROR));
         }
 
         DragonPathSearchDebug.SearchSession debugSession =
@@ -437,11 +456,11 @@ public final class AsyncDragonPathfinder {
         );
     }
 
-    private static List<Vec3> findSwimPath(SwimPathSnapshot snapshot,
+    private static DragonPathResult<List<Vec3>> findSwimPath(SwimPathSnapshot snapshot,
                                            DragonPathSearchDebug.SearchSession debugSession,
                                            BooleanSupplier cancelled) {
         long startedNanos = System.nanoTime();
-        if (!snapshot.prepare(cancelled)) return null;
+        if (!snapshot.prepare(cancelled)) return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
         return new AsyncSwimPathSearch(
                 snapshot.water, snapshot.sizeX, snapshot.sizeY, snapshot.sizeZ,
                 new BlockPos(snapshot.minX, snapshot.minY, snapshot.minZ),
@@ -450,14 +469,14 @@ public final class AsyncDragonPathfinder {
                 snapshot.relativeBounds,
                 (box, movement) -> VoxelAabbSweeper.isClear(snapshot.blocks, box, movement),
                 cancelled
-        ).findPath(debugSession, startedNanos);
+        ).findResult(debugSession, startedNanos, snapshot.completeRoute);
     }
 
     private static <T> Future<?> submitWorker(PathRequest request,
                                                MinecraftServer server,
                                                Mob dragon,
                                                String operation,
-                                               CancellableComputation<T> computation,
+                                               CancellableComputation<DragonPathResult<T>> computation,
                                                Consumer<T> callback) {
         if (request.isCancelled()) {
             return request;
@@ -472,7 +491,7 @@ public final class AsyncDragonPathfinder {
                 }
 
                 request.markWorkerStarted();
-                T result = null;
+                DragonPathResult<T> result = DragonPathResult.empty(DragonPathOutcome.ERROR);
                 try {
                     result = computation.calculate(() -> request.isCancelled()
                             || Thread.currentThread().isInterrupted());
@@ -493,7 +512,7 @@ public final class AsyncDragonPathfinder {
                     request.complete();
                     return;
                 }
-                T resolvedResult = result;
+                DragonPathResult<T> resolvedResult = result;
                 try {
                     server.tell(new TickTask(requestTick, () -> applyResult(
                             request,
@@ -574,7 +593,7 @@ public final class AsyncDragonPathfinder {
     private static <T> Future<?> completeOnServer(MinecraftServer server,
                                                    Mob dragon,
                                                    Consumer<T> callback,
-                                                   T result) {
+                                                   DragonPathResult<T> result) {
         PathRequest request = newRequest(server);
         return completeOnServer(request, server, dragon, callback, result);
     }
@@ -583,7 +602,7 @@ public final class AsyncDragonPathfinder {
                                                    MinecraftServer server,
                                                    Mob dragon,
                                                    Consumer<T> callback,
-                                                   T result) {
+                                                   DragonPathResult<T> result) {
         if (request.isCancelled()) {
             return request;
         }
@@ -613,7 +632,7 @@ public final class AsyncDragonPathfinder {
             return request;
         }
         try {
-            server.execute(() -> applyResult(request, server, dragon, operation, callback, null));
+            server.execute(() -> applyResult(request, server, dragon, operation, callback, DragonPathResult.empty(DragonPathOutcome.INVALID_REQUEST)));
         } catch (RejectedExecutionException exception) {
             request.complete();
         }
@@ -670,14 +689,16 @@ public final class AsyncDragonPathfinder {
                                         Mob dragon,
                                         String operation,
                                         Consumer<T> callback,
-                                        T result) {
+                                        DragonPathResult<T> result) {
         try {
             if (!request.isCancelled()
                     && !server.isStopped()
                     && !dragon.isRemoved()
                     && dragon.isAlive()) {
-                request.markDelivered(result == null);
-                callback.accept(result);
+                DragonPathResult<T> completed = result != null ? result : DragonPathResult.empty(DragonPathOutcome.ERROR);
+                request.markDelivered(completed);
+                if (callback instanceof ResultCallback<T> typed) typed.completed(completed);
+                else callback.accept(completed.path());
             }
         } catch (Exception exception) {
             LOGGER.error("Callback for {} failed", operation, exception);
@@ -739,11 +760,11 @@ public final class AsyncDragonPathfinder {
             if (metrics != null) metrics.searched(searchFinishedAt - workerStartedAt);
         }
 
-        void markDelivered(boolean empty) {
+        void markDelivered(DragonPathResult<?> result) {
             DragonPathPerformance.Window metrics = metrics();
             if (metrics != null) {
                 long now = System.nanoTime();
-                metrics.delivered(now - requestedAt, searchFinishedAt == 0L ? -1L : now - searchFinishedAt, empty);
+                metrics.delivered(now - requestedAt, searchFinishedAt == 0L ? -1L : now - searchFinishedAt, result);
             }
         }
 
@@ -838,6 +859,7 @@ public final class AsyncDragonPathfinder {
         private final int sizeY;
         private final int sizeZ;
         private final AABB relativeBounds;
+        private final boolean completeRoute;
         private final int horizontalClearance;
         private final int verticalClearance;
         private boolean[] water;
@@ -863,9 +885,11 @@ public final class AsyncDragonPathfinder {
                                  int goalZ,
                                  int horizontalClearance,
                                  int verticalClearance,
-                                 AABB relativeBounds) {
+                                 AABB relativeBounds,
+                                 boolean completeRoute) {
             this.blocks = blocks;
             this.relativeBounds = relativeBounds;
+            this.completeRoute = completeRoute;
             this.minX = minX;
             this.minY = minY;
             this.minZ = minZ;
@@ -897,16 +921,22 @@ public final class AsyncDragonPathfinder {
 
             if (maxX - minX > MAX_HORIZONTAL_SPAN) {
                 int center = Mth.floor((startPos.getX() + goalPos.getX()) * 0.5D);
+                center = Mth.clamp(center, startPos.getX() - MAX_HORIZONTAL_SPAN / 2 + HORIZONTAL_PADDING,
+                        startPos.getX() + MAX_HORIZONTAL_SPAN / 2 - HORIZONTAL_PADDING);
                 minX = center - MAX_HORIZONTAL_SPAN / 2;
                 maxX = center + MAX_HORIZONTAL_SPAN / 2;
             }
             if (maxZ - minZ > MAX_HORIZONTAL_SPAN) {
                 int center = Mth.floor((startPos.getZ() + goalPos.getZ()) * 0.5D);
+                center = Mth.clamp(center, startPos.getZ() - MAX_HORIZONTAL_SPAN / 2 + HORIZONTAL_PADDING,
+                        startPos.getZ() + MAX_HORIZONTAL_SPAN / 2 - HORIZONTAL_PADDING);
                 minZ = center - MAX_HORIZONTAL_SPAN / 2;
                 maxZ = center + MAX_HORIZONTAL_SPAN / 2;
             }
             if (maxY - minY > MAX_VERTICAL_SPAN) {
                 int center = Mth.floor((startPos.getY() + goalPos.getY()) * 0.5D);
+                center = Mth.clamp(center, startPos.getY() - MAX_VERTICAL_SPAN / 2 + VERTICAL_PADDING,
+                        startPos.getY() + MAX_VERTICAL_SPAN / 2 - VERTICAL_PADDING);
                 minY = Math.max(dragon.level().getMinBuildHeight(), center - MAX_VERTICAL_SPAN / 2);
                 maxY = Math.min(dragon.level().getMaxBuildHeight() - 1, center + MAX_VERTICAL_SPAN / 2);
             }
@@ -953,7 +983,8 @@ public final class AsyncDragonPathfinder {
                     goalZ,
                     horizontalClearance,
                     verticalClearance,
-                    dragon.getBoundingBox().move(dragon.position().scale(-1.0D))
+                    dragon.getBoundingBox().move(dragon.position().scale(-1.0D)),
+                    goalX == goalPos.getX() - minX && goalY == goalPos.getY() - minY && goalZ == goalPos.getZ() - minZ
             );
         }
 

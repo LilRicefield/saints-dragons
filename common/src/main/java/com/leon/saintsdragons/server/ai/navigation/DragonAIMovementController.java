@@ -4,6 +4,10 @@ import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementOwnership;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncDragonPathfinder;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathOutcome;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathResult;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathSearchRetry;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathDiagnostics;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightSpace;
@@ -42,6 +46,8 @@ public class DragonAIMovementController {
     private @Nullable QueuedWaypoint currentWaypoint;
     private long movementCommandGeneration;
     private GroundPathState groundPathState = GroundPathState.IDLE;
+    private final DragonPathSearchRetry groundSearchRetry = new DragonPathSearchRetry();
+    private String lastGroundSearch = "none";
     private long groundPathRequestGeneration;
     private @Nullable Future<?> groundPathRequest;
     private int groundPathFailureRetryTicks;
@@ -760,7 +766,7 @@ public class DragonAIMovementController {
     }
 
     public String getDebugGroundPathDetails() {
-        return "reason=" + groundPathDebugReason
+        return "search={" + lastGroundSearch + "},reason=" + groundPathDebugReason
                 + ",failures=" + consecutiveGroundPathFailures
                 + ",retry=" + groundPathFailureRetryTicks
                 + ",repath=" + groundRepathTicks
@@ -1032,32 +1038,29 @@ public class DragonAIMovementController {
         groundPathDebugReason = detourAllowance > 0
                 ? "calculating-detour-" + detourAllowance
                 : "calculating";
-        groundPathRequest = AsyncDragonPathfinder.calculateGroundPathAsync(
+        Future<?> request = AsyncDragonPathfinder.calculateGroundPathAsync(
                 dragon,
                 waypoint.target(),
                 groundArrival(waypoint),
                 false,
                 detourAllowance,
-                AsyncDragonPathfinder.withRejection(
-                        path -> {
-                            if (!isGroundPathRequestCurrent(requestGeneration)) {
-                                return;
-                            }
-                            groundPathRequest = null;
-                            if (beginFollowingGroundPath(path) && groundPathState == GroundPathState.FOLLOWING
-                                    && detourAllowance > 0) {
-                                groundPathDebugReason += "-detour-" + detourAllowance;
-                            }
-                        },
-                        () -> {
-                            if (!isGroundPathRequestCurrent(requestGeneration)) {
-                                return;
-                            }
-                            groundPathRequest = null;
-                            deferGroundPathForCapacity();
-                        }
-                )
+                AsyncDragonPathfinder.<Path>withOutcome(result -> {
+                    if (!isGroundPathRequestCurrent(requestGeneration)) return;
+                    groundPathRequest = null;
+                    lastGroundSearch = result.describe();
+                    DragonPathDiagnostics.record(dragon, "ground", result);
+                    if (result.outcome() == DragonPathOutcome.REJECTED) {
+                        deferGroundPathForCapacity();
+                        return;
+                    }
+                    if (beginFollowingGroundPath(result.path(), result.outcome())
+                            && groundPathState == GroundPathState.FOLLOWING && detourAllowance > 0) {
+                        groundPathDebugReason += "-detour-" + detourAllowance;
+                    }
+                })
         );
+        groundPathRequest = isGroundPathRequestCurrent(requestGeneration)
+                && groundPathState == GroundPathState.CALCULATING ? request : null;
     }
 
     private boolean isGroundPathRequestCurrent(long requestGeneration) {
@@ -1080,26 +1083,47 @@ public class DragonAIMovementController {
         groundPathDebugReason = "waiting-for-path-capacity";
     }
 
+    private boolean deferLimitedGroundSearch(DragonPathOutcome outcome) {
+        if (currentWaypoint == null) return false;
+        boolean keepRoute = (outcome.searchLimited() || outcome == DragonPathOutcome.ERROR)
+                && dragon.getNavigation().getPath() != null && !dragon.getNavigation().isDone();
+        if (!keepRoute && !groundSearchRetry.defer(outcome, currentWaypoint.target())) return false;
+        deferGroundPathForCapacity();
+        groundPathDebugReason = (groundPathState == GroundPathState.FOLLOWING ? "following-search-retry:" : "waiting-for-search:")
+                + outcome.id();
+        return true;
+    }
+
     private boolean beginFollowingGroundPath(@Nullable Path path) {
+        return beginFollowingGroundPath(path, DragonPathResult.fromLegacy(path).outcome());
+    }
+
+    private boolean beginFollowingGroundPath(@Nullable Path path, DragonPathOutcome outcome) {
         if (hasReachedGroundWaypoint()) {
             completeGroundArrival();
             return true;
         }
         if (deferGroundPathForLandingRecovery()) return true;
         if (path == null || path.getNodeCount() == 0) {
-            recordGroundPathFailure(currentWaypoint.target(), "empty-path");
+            if (!deferLimitedGroundSearch(outcome)) {
+                recordGroundPathFailure(currentWaypoint.target(), "empty-path:" + outcome.id());
+            }
             return false;
         }
         Vec3 endpoint = path.getEntityPosAtNode(dragon, path.getNodeCount() - 1);
         boolean endpointReachesTarget = groundArrival(currentWaypoint).reached(endpoint, currentWaypoint.target());
         if (path.getNodeCount() == 1 && dragon.position().distanceToSqr(endpoint) < 1.0E-6D) {
-            recordGroundPathFailure(currentWaypoint.target(), "zero-progress-path");
+            if (!deferLimitedGroundSearch(outcome)) {
+                recordGroundPathFailure(currentWaypoint.target(), "zero-progress-path:" + outcome.id());
+            }
             return false;
         }
         // A supplied candidate route may have been retargeted to its validated endpoint.
         if (!path.canReach() && !endpointReachesTarget && (currentWaypoint.mode().requiresCompletePath()
                 || !hasUsefulPartialGroundProgress(path, currentWaypoint.target()))) {
-            recordGroundPathFailure(currentWaypoint.target(), "incomplete-path");
+            if (!deferLimitedGroundSearch(outcome)) {
+                recordGroundPathFailure(currentWaypoint.target(), "incomplete-path:" + outcome.id());
+            }
             return false;
         }
         if (!dragon.getNavigation().moveTo(path, dragon.getGroundNavigationSpeed(currentWaypoint.running()))) {
@@ -1107,6 +1131,7 @@ public class DragonAIMovementController {
             return false;
         }
         configureFinalGroundWaypointTolerance(path, currentWaypoint);
+        groundSearchRetry.reset();
         groundPathFailureRetryTicks = 0;
         if (currentWaypoint.mode() == MovementMode.PROGRESSIVE_GROUND) {
             groundRouteProgress.beginSegment(dragon.position(), endpoint,
@@ -1158,6 +1183,8 @@ public class DragonAIMovementController {
     }
 
     private void completeGroundArrival() {
+        if (currentWaypoint != null) dragon.combatManager.recordAiDecision("move-ground", "arrived");
+        groundSearchRetry.reset();
         resetGroundPathState();
         currentWaypoint = null;
         groundRouteProgress.reset();
@@ -1227,6 +1254,7 @@ public class DragonAIMovementController {
     }
 
     private void recordGroundPathFailure(@Nullable Vec3 target, String reason) {
+        dragon.combatManager.recordAiDecision("move-ground", "failed:" + reason);
         resetGroundPathState();
         groundFailureSequence++;
         double resetDistance = Math.max(2.0D, dragon.getBbWidth());
@@ -1257,6 +1285,7 @@ public class DragonAIMovementController {
             groundPathRequest = null;
         }
         invalidateGroundPathRequest();
+        if (currentWaypoint == null || !currentWaypoint.mode().usesGroundPath()) groundSearchRetry.reset();
         groundRouteProgress.reset();
         groundSearchTarget = null;
         groundRepathTicks = 0;

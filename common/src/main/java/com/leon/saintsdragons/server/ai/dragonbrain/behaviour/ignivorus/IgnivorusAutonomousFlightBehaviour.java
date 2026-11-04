@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ignivorus;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AutonomousFlightBehaviour;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonFlightEligibility;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
@@ -157,12 +158,15 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
 
     @Override
     protected double getCruiseMinRange(Ignivorus dragon) {
-        return 16.0D;
+        return dragon.hasRoostTerritory() ? IgnivorusStatProfile.Brain.ROOST_CRUISE_MIN_RANGE
+                : IgnivorusStatProfile.Brain.CRUISE_MIN_RANGE;
     }
 
     @Override
     protected double getCruiseExtraRange(Ignivorus dragon) {
-        return Ignivorus.ROOST_WANDER_RADIUS - getCruiseMinRange(dragon);
+        double maxRange = dragon.hasRoostTerritory() ? Ignivorus.ROOST_WANDER_RADIUS
+                : IgnivorusStatProfile.Brain.CRUISE_MAX_RANGE;
+        return maxRange - getCruiseMinRange(dragon);
     }
 
     @Override

@@ -15,6 +15,8 @@ import java.util.function.Predicate;
 public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
     private final int interval;
     private final int targetAttempts;
+    private final int horizontalRange;
+    private final int verticalRange;
     private final Predicate<T> eligibility;
     private final BiPredicate<T, Vec3> targetFilter;
     private Vec3 target;
@@ -27,8 +29,19 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
                                        int targetAttempts,
                                        Predicate<T> eligibility,
                                        BiPredicate<T, Vec3> targetFilter) {
+        this(interval, targetAttempts, 20, 8, eligibility, targetFilter);
+    }
+
+    public DragonGroundWanderBehaviour(int interval,
+                                       int targetAttempts,
+                                       int horizontalRange,
+                                       int verticalRange,
+                                       Predicate<T> eligibility,
+                                       BiPredicate<T, Vec3> targetFilter) {
         this.interval = interval;
         this.targetAttempts = Math.max(1, targetAttempts);
+        this.horizontalRange = Math.max(1, horizontalRange);
+        this.verticalRange = Math.max(0, verticalRange);
         this.eligibility = Objects.requireNonNull(eligibility);
         this.targetFilter = Objects.requireNonNull(targetFilter);
     }
@@ -57,7 +70,7 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
         }
         target = null;
         for (int attempt = 0; attempt < targetAttempts; attempt++) {
-            Vec3 candidate = DefaultRandomPos.getPos(dragon, 20, 8);
+            Vec3 candidate = DefaultRandomPos.getPos(dragon, horizontalRange, verticalRange);
             if (candidate != null && targetFilter.test(dragon, candidate)) {
                 target = candidate;
                 break;

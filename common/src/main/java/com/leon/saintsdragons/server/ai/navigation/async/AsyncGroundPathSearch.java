@@ -161,14 +161,18 @@ final class AsyncGroundPathSearch {
 
     @Nullable
     Path findPath(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
+        return findResult(debugSession).path();
+    }
+
+    DragonPathResult<Path> findResult(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
         long startedNanos = System.nanoTime();
         BlockPos startNode = resolveStartNode();
         if (this.cancelled.getAsBoolean()) {
-            return null;
+            return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
         }
         if (startNode == null) {
             publishDebug(debugSession, Set.of(), Map.of(), false, startedNanos);
-            return null;
+            return DragonPathResult.empty(DragonPathOutcome.INVALID_START);
         }
 
         long startKey = startNode.asLong();
@@ -192,7 +196,7 @@ final class AsyncGroundPathSearch {
 
         while (!open.isEmpty() && visited < MAX_VISITED_NODES && !reached) {
             if (this.cancelled.getAsBoolean()) {
-                return null;
+                return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
             }
 
             OpenNode current = open.poll();
@@ -255,15 +259,19 @@ final class AsyncGroundPathSearch {
         if (frontier) {
             bestKey = frontierKey;
         }
+        DragonPathOutcome outcome = reached && this.completeRoute ? DragonPathOutcome.REACHED
+                : reached ? DragonPathOutcome.SEARCH_BOUNDARY
+                : visited >= MAX_VISITED_NODES && !open.isEmpty() ? DragonPathOutcome.NODE_LIMIT
+                : frontierKey != null ? DragonPathOutcome.SEARCH_BOUNDARY : DragonPathOutcome.BLOCKED;
         if (!reached && bestKey == startKey) {
             publishDebug(debugSession, closed, gScore, false, startedNanos);
-            return null;
+            return new DragonPathResult<>(null, outcome, visited);
         }
 
         boolean reachedRequestedTarget = reached && this.completeRoute;
         Path path = buildPath(cameFrom, bestKey, reachedRequestedTarget, frontier);
         publishDebug(debugSession, closed, gScore, reachedRequestedTarget, startedNanos);
-        return path;
+        return new DragonPathResult<>(path, outcome, visited);
     }
 
     private void visitNeighbor(long startKey,

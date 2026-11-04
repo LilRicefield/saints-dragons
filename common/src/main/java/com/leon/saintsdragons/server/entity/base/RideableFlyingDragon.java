@@ -1887,8 +1887,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     public boolean isValidStandardFlightTarget(@Nullable Vec3 target) {
-        return target != null && getAIMovement().flightSpace().fits(target)
-                && getAIMovement().flightSpace().corridorClear(position(), target);
+        return target != null && getAIMovement().flightSpace().fits(target);
     }
 
     public boolean hasStandardTakeoffClearance(int checkHeight) {

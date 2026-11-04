@@ -43,6 +43,8 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     private static final double STABLE_GAP_DELTA = 0.06D;
     private static final double RETREATING_SPEED = VolitansStatProfile.GroundCombatBehaviour.RETREATING_SPEED;
 
+    private static final int BURROW_LOST_SIGHT_TICKS = 80;
+
     private Volitans dragon;
     private DragonBrainContext<Volitans> currentContext;
     private int burrowCooldown = 0;
@@ -52,6 +54,8 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     private Vec3 burrowProgressOrigin;
     private long burrowProgressTick;
     private String burrowDecision = "idle";
+    private String burrowExitReason = "none";
+    private long burrowLostSightAt = -1L;
     private int poisonBallHoldTicks = 0;
     private boolean usedRoarOpener = false;
     private int roarOpenerWindowTicks;
@@ -70,6 +74,11 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
 
     public VolitansGroundCombatBehaviour() {
         super(Map.of(DragonMemories.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
+    }
+
+    @Override
+    public boolean continuesCommittedActionWithoutSight() {
+        return getStatus() == Status.RUNNING && dragon != null && dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW);
     }
 
     @Override
@@ -146,7 +155,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
             dragon.requestPoisonBallRelease();
         }
         if (dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW)) {
-            dragon.requestBurrowExit(false);
+            requestBurrowExit(false, "combat-stopped");
         }
         currentContext = null;
     }
@@ -173,8 +182,22 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
             return;
         }
 
+        boolean hasLineOfSight = context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false)
+                && dragon.getSensing().hasLineOfSight(target);
+        if (continuesCommittedActionWithoutSight() && !hasLineOfSight) {
+            handleActiveAbility(target, Double.POSITIVE_INFINITY, false);
+            wasAbilityHoldingLastTick = true;
+            lastLineOfSight = false;
+            lastGap = -1.0D;
+            lastGapDelta = 0.0D;
+            previousGap = Double.NaN;
+            stableRangeTicks = 0;
+            lastTargetAwaySpeed = 0.0D;
+            commitment = dragon.isBurrowing() ? CombatCommitment.BURROW : CombatCommitment.ABILITY;
+            lastDecision = dragon.isBurrowing() ? "burrow:last-known-position" : "burrow:finishing";
+            return;
+        }
         double gap = getGapToTarget(target);
-        boolean hasLineOfSight = dragon.getSensing().hasLineOfSight(target);
         TargetMotion targetMotion = updateTargetMotion(target, gap, hasLineOfSight);
         if (hasLineOfSight) {
             dragon.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -299,7 +322,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
         if (dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW)) {
             wasBurrowAbilityHoldingLastTick = true;
             if (!dragon.isTargetValid(target) || dragon.distanceToSqr(target) > getMaxAggroDistanceSqr()) {
-                dragon.requestBurrowExit(false);
+                requestBurrowExit(false, "invalid-or-distant-target");
                 return true;
             }
             if (dragon.isBurrowing()) {
@@ -310,7 +333,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
                     lastVisibleGroundTarget = destination;
                 }
                 if (destination == null) {
-                    dragon.requestBurrowExit(false);
+                    requestBurrowExit(false, "no-known-destination");
                     return true;
                 }
                 dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
@@ -320,12 +343,19 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
                     burrowProgressOrigin = dragon.position();
                     burrowProgressTick = now;
                 }
+                if (hasLineOfSight) burrowLostSightAt = -1L;
+                else if (burrowLostSightAt < 0L) burrowLostSightAt = now;
                 boolean targetReachable = hasLineOfSight && !DragonTargetingHelper.movementAnchor(target).isInWaterOrBubble()
                         && Math.abs(destination.y - dragon.getY()) < 6;
-                if (targetReachable && gap <= 4.75D) dragon.requestBurrowExit(true);
-                else if (now - burrowProgressTick >= 50
-                        || (!hasLineOfSight && dragon.position().distanceToSqr(destination) < 9)
-                        || (hasLineOfSight && !targetReachable)) dragon.requestBurrowExit(false);
+                if (targetReachable && gap <= 4.75D) requestBurrowExit(true, "target-in-burst-range");
+                else if (now - burrowProgressTick >= 50) requestBurrowExit(false, "movement-stalled");
+                else if (!hasLineOfSight && DragonGroundRequest.Arrival.near(dragon).reached(dragon.position(), destination)) {
+                    requestBurrowExit(false, "last-known-position-reached");
+                } else if (!hasLineOfSight && now - burrowLostSightAt >= BURROW_LOST_SIGHT_TICKS) {
+                    requestBurrowExit(false, "lost-sight-timeout");
+                } else if (hasLineOfSight && !targetReachable) {
+                    requestBurrowExit(false, "target-elevation-or-medium");
+                }
             } else {
                 burrowProgressOrigin = null;
                 holdForCommittedAbility();
@@ -410,6 +440,8 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
         }
         burrowCooldown = 160 + dragon.getRandom().nextInt(61);
         burrowProgressOrigin = null;
+        burrowLostSightAt = -1L;
+        burrowExitReason = "none";
         return true;
     }
 
@@ -548,8 +580,14 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
             dragon.forceEndActiveAbility();
         }
         if (dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW)) {
-            dragon.requestBurrowExit(false);
+            requestBurrowExit(false, "invalid-target");
         }
+    }
+
+    private void requestBurrowExit(boolean withBurst, String reason) {
+        burrowExitReason = reason;
+        dragon.combatManager.recordAiDecision("burrow-exit", reason);
+        dragon.requestBurrowExit(withBurst);
     }
 
     private void claimMovementForAbility() {
@@ -574,6 +612,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
         details.put("pressure_cooldown", Integer.toString(pressureDecisionCooldown));
         details.put("line_of_sight", Boolean.toString(lastLineOfSight));
         details.put("burrow_reason", burrowDecision);
+        details.put("burrow_exit", burrowExitReason);
         details.put("burrow_cooldown", Integer.toString(burrowCooldown));
         details.put("retreat_ticks", Integer.toString(retreatTicks));
         if (dragon != null) details.put("breath", dragon.getBreathCombat().debugSummary());

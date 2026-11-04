@@ -245,6 +245,7 @@ public final class CindervaneStatProfile {
         public static final double MAX_SLOT_CORRECTION_SPEED = 0.75D; // fraction of flight speed
         public static final double MAX_SPEED_MODIFIER = 1.65D;
         public static final double MIN_FORWARD_SPEED_FRACTION = 0.2D;
+        public static final double CATCH_UP_SPEED_MODIFIER = MAX_SPEED_MODIFIER;
         public static final double CATCH_UP_START_DISTANCE = 18.0D;
         public static final double CATCH_UP_END_DISTANCE = 10.0D;
         public static final float HEADING_TURN_DEGREES_PER_TICK = 3.0F;

@@ -245,6 +245,7 @@ public class AsyncFlightController {
     }
 
     private void failLanding(String reason) {
+        DragonPathDiagnostics.event(this.host, "move-flight", "landing-failed:" + reason);
         // Keep the rejection after clearing the route and starting recovery flight.
         this.lastLandingFailure = reason + "@" + this.host.position() + "->" + this.currentWaypoint;
         this.clearAllWaypoints();
@@ -261,12 +262,14 @@ public class AsyncFlightController {
         if (this.currentGroundTransition) {
             // A route endpoint in the air is never a completed landing.
             if (!this.hasLandingContact()) return;
+            DragonPathDiagnostics.event(this.host, "move-flight", "landed");
             boolean waterContact = this.currentWaterTouchdown && this.host.isInWaterOrBubble();
             this.clearAllWaypoints();
             if (waterContact && this.host instanceof RideableFlyingDragon flying) flying.completeAiWaterHandoff();
             else this.flightCapable.completeAiLanding();
             return;
         }
+        DragonPathDiagnostics.event(this.host, "move-flight", "arrived");
         this.movementExecutor.resetSteering();
         this.invalidatePathRequests();
         this.pathResolver.cancelActivePathRequest();
@@ -315,6 +318,8 @@ public class AsyncFlightController {
             return;
         }
         AsyncFlightStuckDetector.StuckAction action = this.stuckDetector.handleStuck(this.maxRetries);
+        DragonPathDiagnostics.event(this.host, "move-flight",
+                (action == AsyncFlightStuckDetector.StuckAction.FAILED ? "failed:" : "retry:") + reason);
         if (action == AsyncFlightStuckDetector.StuckAction.FAILED) {
             this.state = PathState.FAILED;
             this.currentWaypoint = null;
@@ -425,6 +430,7 @@ public class AsyncFlightController {
     public String getSteeringDebugSummary() {
         return this.movementExecutor.steeringSummary()
                 + ",landing=" + this.currentGroundTransition + ",takeoff=" + this.flightCapable.isTakeoff()
+                + ",search={" + this.pathResolver.getLastSearch() + "}"
                 + ",lastLandingFailure=" + this.lastLandingFailure
                 + (this.currentFlightRequest == null ? "" : ",purpose=" + this.currentFlightRequest.purpose()
                     + ",arrival=" + this.currentFlightRequest.arrival()) + ",speed=" + this.speedModifier

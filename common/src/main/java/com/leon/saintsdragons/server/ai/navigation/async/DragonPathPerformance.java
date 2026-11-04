@@ -4,7 +4,9 @@ import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -48,6 +50,7 @@ public final class DragonPathPerformance {
         private static final int MAX_SECTION_KEYS = 65536;
         private int startedTick;
         private final Set<SectionKey> sections = new HashSet<>();
+        private final Map<DragonPathOutcome, Long> outcomes = new EnumMap<>(DragonPathOutcome.class);
         private boolean overlapCapped;
         private long captures, copies, repeatedCopies, dynamicShapes, captureNanos, maxCaptureNanos;
         private int captureTick = Integer.MIN_VALUE;
@@ -63,6 +66,7 @@ public final class DragonPathPerformance {
         synchronized void reset(int tick) {
             startedTick = tick;
             sections.clear();
+            outcomes.clear();
             overlapCapped = false;
             captures = copies = repeatedCopies = dynamicShapes = captureNanos = maxCaptureNanos = 0;
             captureTick = Integer.MIN_VALUE;
@@ -109,9 +113,10 @@ public final class DragonPathPerformance {
             maxSearchNanos = Math.max(maxSearchNanos, nanos);
         }
 
-        synchronized void delivered(long total, long delivery, boolean noPath) {
+        synchronized void delivered(long total, long delivery, DragonPathResult<?> result) {
             completed++;
-            if (noPath) empty++;
+            if (result.pathNodes() == 0) empty++;
+            outcomes.merge(result.outcome(), 1L, Long::sum);
             totalNanos += total;
             maxTotalNanos = Math.max(maxTotalNanos, total);
             if (delivery >= 0) {
@@ -130,7 +135,7 @@ public final class DragonPathPerformance {
                     + " captureTotalMicros=" + captureNanos / 1000 + " captureMaxMicros=" + maxCaptureNanos / 1000
                     + " capturePeakTickMicros=" + peakTickCaptureNanos / 1000
                     + " workersStarted=" + started + " searches=" + searches + " completed=" + completed
-                    + " cancelled=" + cancelled + " rejected=" + rejected + " empty=" + empty + " failed=" + failed
+                    + " cancelled=" + cancelled + " rejected=" + rejected + " empty=" + empty + " failed=" + failed + " outcomes=" + outcomes
                     + " queueTotalMicros=" + queueNanos / 1000 + " queueMaxMicros=" + maxQueueNanos / 1000
                     + " searchTotalMicros=" + searchNanos / 1000 + " searchMaxMicros=" + maxSearchNanos / 1000
                     + " deliveryTotalMicros=" + deliveryNanos / 1000 + " deliveryMaxMicros=" + maxDeliveryNanos / 1000

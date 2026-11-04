@@ -72,9 +72,16 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                     new IgnivorusAutonomousFlightBehaviour(),
                     new DragonGroundWanderBehaviour<>(120,
                             10,
+                            IgnivorusStatProfile.Brain.GROUND_WANDER_HORIZONTAL_RANGE,
+                            IgnivorusStatProfile.Brain.GROUND_WANDER_VERTICAL_RANGE,
                             dragon -> !dragon.isInWaterOrBubble()
                                     && !dragon.shouldSuspendRoostWandering(),
-                            Ignivorus::isWithinRoostWanderArea
+                            (dragon, position) -> {
+                                double distanceSqr = position.subtract(dragon.position()).horizontalDistanceSqr();
+                                return dragon.isWithinRoostWanderArea(position)
+                                        && distanceSqr >= Math.pow(IgnivorusStatProfile.Brain.GROUND_WANDER_MIN_DISTANCE, 2)
+                                        && distanceSqr <= Math.pow(IgnivorusStatProfile.Brain.GROUND_WANDER_HORIZONTAL_RANGE, 2);
+                            }
                     )
                 )
         );

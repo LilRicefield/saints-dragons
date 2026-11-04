@@ -171,6 +171,12 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class Brain {
+        public static final int GROUND_WANDER_HORIZONTAL_RANGE = 48;
+        public static final int GROUND_WANDER_VERTICAL_RANGE = 8;
+        public static final double GROUND_WANDER_MIN_DISTANCE = 24.0D;
+        public static final double CRUISE_MIN_RANGE = 48.0D;
+        public static final double CRUISE_MAX_RANGE = 112.0D;
+        public static final double ROOST_CRUISE_MIN_RANGE = 16.0D;
         public static final double BREED_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;

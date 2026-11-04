@@ -49,6 +49,10 @@ public class AsyncSwimController {
     private int rejectedTargetCooldown;
     private Vec3 rejectedTarget;
     private int failedSearches;
+    private final DragonPathSearchRetry searchRetry = new DragonPathSearchRetry();
+    private String lastSearch = "none";
+    private boolean completeRoute;
+    private boolean arrivalRecorded;
 
     public AsyncSwimController(Mob host, GenericSwimSteeringController steering) {
         this.host = host;
@@ -108,6 +112,7 @@ public class AsyncSwimController {
         Vec3 waypoint = getCurrentLookAhead();
         if (waypoint == null) {
             if (hasReachedPathEnd()) {
+                recordArrival();
                 resetRetryBudget(target);
                 steering.slow(0.90D);
                 return;
@@ -124,7 +129,12 @@ public class AsyncSwimController {
             currentPathIndex++;
             waypoint = getCurrentLookAhead();
             if (waypoint == null) {
-                resetRetryBudget(target);
+                if (hasReachedPathEnd()) {
+                    recordArrival();
+                    resetRetryBudget(target);
+                } else if (!calculating && recalcCooldown <= 0) {
+                    requestPath(target);
+                }
                 steering.slow(0.90D);
                 return;
             }
@@ -134,6 +144,8 @@ public class AsyncSwimController {
     }
 
     public void stop() {
+        this.searchRetry.reset();
+        this.completeRoute = false;
         this.target = null;
         this.failedSearches = 0;
         this.liveTracking = false;
@@ -152,6 +164,8 @@ public class AsyncSwimController {
     }
 
     public void clear() {
+        this.searchRetry.reset();
+        this.completeRoute = false;
         this.target = null;
         this.liveTracking = false;
         this.pathNodes.clear();
@@ -183,12 +197,12 @@ public class AsyncSwimController {
     }
 
     public boolean hasReachedPathEnd() {
-        return !calculating && !pathNodes.isEmpty() && currentPathIndex >= pathNodes.size();
+        return completeRoute && !calculating && !pathNodes.isEmpty() && currentPathIndex >= pathNodes.size();
     }
 
     public boolean isNearPathEnd(double distance) {
         Vec3 endpoint = getPathEndpoint();
-        return endpoint != null && host.position().distanceToSqr(endpoint) <= distance * distance;
+        return completeRoute && endpoint != null && host.position().distanceToSqr(endpoint) <= distance * distance;
     }
 
     @Nullable
@@ -221,7 +235,7 @@ public class AsyncSwimController {
         if (recalcCooldown > 0) {
             return false;
         }
-        if (pathNodes.isEmpty()) {
+        if (pathNodes.isEmpty() || !completeRoute && currentPathIndex >= pathNodes.size()) {
             return true;
         }
         return pathTarget == null || pathTarget.distanceToSqr(newTarget) > 9.0D;
@@ -247,37 +261,59 @@ public class AsyncSwimController {
         this.recalcCooldown = PATH_RECALC_COOLDOWN_TICKS;
         this.requestedPathTarget = requestedTarget;
         long requestGeneration = ++this.pathRequestGeneration;
-        this.activePathRequest = AsyncDragonPathfinder.calculateSwimPathAsync(this.host, requestedTarget,
-                AsyncDragonPathfinder.withRejection(path -> {
-                    if (requestGeneration != this.pathRequestGeneration) {
-                        return;
-                    }
+        Future<?> request = AsyncDragonPathfinder.calculateSwimPathAsync(this.host, requestedTarget,
+                AsyncDragonPathfinder.<List<Vec3>>withOutcome(result -> {
+                    if (requestGeneration != this.pathRequestGeneration) return;
                     this.activePathRequest = null;
                     this.requestedPathTarget = null;
                     this.calculating = false;
-                    if (path != null && !path.isEmpty()) {
+                    this.lastSearch = result.describe();
+                    DragonPathDiagnostics.record(this.host, "swim", result);
+                    if (result.outcome() == DragonPathOutcome.REJECTED) {
+                        this.recalcCooldown = Math.min(this.recalcCooldown, PATH_CAPACITY_RETRY_TICKS);
+                        return;
+                    }
+                    List<Vec3> path = result.path();
+                    boolean useful = path != null && !path.isEmpty()
+                            && (result.outcome() == DragonPathOutcome.REACHED
+                                || path.get(path.size() - 1).distanceTo(requestedTarget) + 1.0D
+                                    < this.host.position().distanceTo(requestedTarget));
+                    if (useful) {
                         this.pathNodes.clear();
                         this.currentPathIndex = 0;
                         this.pathNodes.addAll(path);
                         this.pathTarget = requestedTarget;
+                        this.completeRoute = result.outcome() == DragonPathOutcome.REACHED;
+                        this.arrivalRecorded = false;
                         this.failedSearches = 0;
+                        this.searchRetry.reset();
                         resetStuckDetector();
+                    } else if (this.currentPathIndex < this.pathNodes.size()) {
+                        return;
+                    } else if (this.searchRetry.defer(result.outcome(), requestedTarget)) {
+                        this.recalcCooldown = Math.min(this.recalcCooldown, PATH_CAPACITY_RETRY_TICKS);
                     } else {
-                        if (!this.pathNodes.isEmpty()) {
-                            return;
-                        }
+                        this.pathNodes.clear();
+                        this.pathTarget = null;
+                        this.currentPathIndex = 0;
                         this.failedSearches++;
+                        DragonPathDiagnostics.event(this.host, "move-swim", "route-failed:" + result.outcome().id());
                         recordPathFailure(requestedTarget);
                     }
-                }, () -> {
-                    if (requestGeneration != this.pathRequestGeneration) {
-                        return;
-                    }
-                    this.activePathRequest = null;
-                    this.requestedPathTarget = null;
-                    this.calculating = false;
-                    this.recalcCooldown = Math.min(this.recalcCooldown, PATH_CAPACITY_RETRY_TICKS);
                 }));
+        this.activePathRequest = this.calculating && requestGeneration == this.pathRequestGeneration ? request : null;
+    }
+
+    public String getLastSearch() {
+        return this.lastSearch;
+    }
+
+    private void recordArrival() {
+        if (!this.arrivalRecorded) {
+            this.arrivalRecorded = true;
+            this.searchRetry.reset();
+            DragonPathDiagnostics.event(this.host, "move-swim", "arrived");
+        }
     }
 
     private void cancelActivePathRequest() {
@@ -499,6 +535,7 @@ public class AsyncSwimController {
     }
 
     private void rejectCurrentTarget(Vec3 rejected) {
+        DragonPathDiagnostics.event(this.host, "move-swim", "target-rejected");
         this.rejectedTarget = rejected;
         this.rejectedTargetCooldown = REJECTED_TARGET_COOLDOWN_TICKS;
         this.target = null;
