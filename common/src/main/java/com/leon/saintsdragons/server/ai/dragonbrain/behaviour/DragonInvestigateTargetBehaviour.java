@@ -212,8 +212,11 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
 
         LivingEntity source = resolveLivingSource(context);
         if (sourceBecameVisible(context, dragon, source)) {
+            DragonTargetTrack track = DragonTargetMemory.get(dragon.getBrain());
             if (source != null && activeObservation.sourceUuid() != null
-                    && activeObservation.sourceUuid().equals(source.getUUID())) {
+                    && activeObservation.sourceUuid().equals(source.getUUID())
+                    && track != null && track.isActive(context.gameTime())
+                    && track.sourceUuid().equals(source.getUUID())) {
                 DragonTargetMemory.observeVisible(dragon.getBrain(), source, context.gameTime());
             }
             finish(context, dragon, Phase.COMPLETE, "source-visible", 0);

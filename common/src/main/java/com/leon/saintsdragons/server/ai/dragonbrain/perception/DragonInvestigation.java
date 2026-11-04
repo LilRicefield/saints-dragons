@@ -106,7 +106,6 @@ public final class DragonInvestigation {
             LivingEntity hurtBy = dragon.getLastHurtByMob();
             boolean hostile = target != null && observation.sourceUuid().equals(target.getUUID())
                     || hurtBy != null && observation.sourceUuid().equals(hurtBy.getUUID())
-                    || observation.kind() == DragonSensoryObservation.Kind.COMBAT
                     || observation.kind() == DragonSensoryObservation.Kind.PROJECTILE;
             DragonTargetTrack currentTrack = DragonTargetMemory.get(dragon.getBrain());
             long gameTime = dragon.level().getGameTime();

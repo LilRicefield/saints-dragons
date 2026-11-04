@@ -68,7 +68,7 @@ public final class DragonHearingListener implements GameEventListener {
         if (eventSource == dragon
                 || source == dragon
                 || source != null && (source.getVehicle() == dragon || dragon.getVehicle() == source)
-                || source instanceof Player player && player.isSpectator()
+                || source instanceof Player player && (player.isSpectator() || player.isCreative())
                 || source != null && source.isSilent()) {
             return false;
         }
@@ -150,11 +150,14 @@ public final class DragonHearingListener implements GameEventListener {
         boolean storedInvestigation = !rememberedProjectileOrigin && target == null
                 && stimulus.investigate()
                 && canInvestigate(stimulus, source)
+                && (stimulus.kind() != DragonSensoryObservation.Kind.PROJECTILE
+                    || isDangerousProjectileImpact(eventPosition))
                 && (!(source instanceof LivingEntity living)
                     || !DragonInvestigation.isVisibleAmbientSource(dragon, living, stimulus.kind()))
                 && DragonInvestigation.isMeaningfulSound(observation)
                 && DragonInvestigation.remember(dragon, observation);
         boolean storedFootsteps = !storedInvestigation && !rememberedProjectileOrigin && target == null
+                && dragon.isWildAggressionEnabled()
                 && soundTrack != null && soundTrack.steps() >= STEADY_STEPS
                 && source instanceof LivingEntity mover && isSuspiciousMover(mover)
                 && !DragonInvestigation.isVisibleAmbientSource(dragon, mover, stimulus.kind())
@@ -268,7 +271,7 @@ public final class DragonHearingListener implements GameEventListener {
             return new Stimulus(DragonSensoryObservation.Kind.ROAR, 0.95F, 1.35F, true);
         }
         if (event == GameEvent.ENTITY_DAMAGE || event == GameEvent.ENTITY_DIE) {
-            return new Stimulus(DragonSensoryObservation.Kind.COMBAT, 0.85F, 1.25F, true);
+            return new Stimulus(DragonSensoryObservation.Kind.COMBAT, 0.85F, 1.25F, false);
         }
         if (event == GameEvent.HIT_GROUND) {
             return new Stimulus(DragonSensoryObservation.Kind.IMPACT, 0.70F, 0.75F, false);
