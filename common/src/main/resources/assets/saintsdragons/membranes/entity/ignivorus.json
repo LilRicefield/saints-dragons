@@ -152,6 +152,7 @@
         {
           "bone": "leftbone5",
           "cube": "leftouterphalanges",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -742,6 +743,7 @@
         {
           "bone": "leftbone4",
           "cube": "leftmiddlephalanges",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -1481,6 +1483,7 @@
         {
           "bone": "leftbone3",
           "cube": "leftphalanges",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -2071,6 +2074,7 @@
         {
           "bone": "leftbone2",
           "cube": "leftwingjoint",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -2363,6 +2367,7 @@
         {
           "bone": "anotherleftbone2",
           "cube": "leftwingjoint",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -2655,6 +2660,7 @@
         {
           "bone": "leftbone1",
           "cube": "leftwing",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -3153,6 +3159,7 @@
         {
           "bone": "rightbone5",
           "cube": "rightouterphalanges",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -3743,6 +3750,7 @@
         {
           "bone": "rightbone4",
           "cube": "rightmiddlephalanges",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -4482,6 +4490,7 @@
         {
           "bone": "rightbone3",
           "cube": "rightphalanges",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -5072,6 +5081,7 @@
         {
           "bone": "rightbone2",
           "cube": "rightwingjoint",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -5364,6 +5374,7 @@
         {
           "bone": "anotherrightbone2",
           "cube": "rightwingjoint",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
@@ -5656,6 +5667,7 @@
         {
           "bone": "rightbone1",
           "cube": "rightwing",
+          "cube_index": 0,
           "triangles": [
             0,
             1,
