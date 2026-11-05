@@ -197,8 +197,8 @@ public final class IgnivorusStatProfile {
         public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 2500.0D;
-        public static final double GROUND_WALK_SPEED = 0.17D;
-        public static final double GROUND_RUN_SPEED = 0.35D;
+        public static final double GROUND_WALK_SPEED = 0.13D;
+        public static final double GROUND_RUN_SPEED = 0.275D;
         public static final double RIDER_BULLDOZE_SPEED = 0.55D;
         public static final double BULLDOZE_TUNNEL_REACH = 2.5D;
         public static final double BULLDOZE_BODY_COLLISION_REACH = 8.0D;

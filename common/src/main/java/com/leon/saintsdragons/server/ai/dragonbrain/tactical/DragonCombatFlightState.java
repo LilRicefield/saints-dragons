@@ -144,7 +144,8 @@ public final class DragonCombatFlightState {
             if (groundedSince < 0) groundedSince = now;
         }
         boolean needsFlight = separated && now - airborneSince >= profile.airborneConfirmationTicks();
-        boolean settled = groundedSince >= 0 && now - groundedSince >= profile.groundedConfirmationTicks();
+        boolean settled = !separated && (targetSettled
+                || groundedSince >= 0 && now - groundedSince >= profile.groundedConfirmationTicks());
         // A brief touchdown does not cancel an established aerial pursuit.
         if (targetNeedsFlight && !settled) needsFlight = true;
         if (needsFlight != targetNeedsFlight || settled != targetSettled) revision++;

@@ -9,7 +9,7 @@ public record DragonCombatFlightProfile(double firingRange,
                                        int groundedConfirmationTicks,
                                        int groundPreference) {
     public static DragonCombatFlightProfile raevyx(double beamRange) {
-        return new DragonCombatFlightProfile(beamRange * 1.1D, 22.0D, 8.0D, 80, 100, 8, 30, 0);
+        return new DragonCombatFlightProfile(beamRange * 1.1D, 22.0D, 8.0D, 80, 100, 8, 30, 3);
     }
 
     public static DragonCombatFlightProfile ignivorus(double breathRange, boolean phase2) {

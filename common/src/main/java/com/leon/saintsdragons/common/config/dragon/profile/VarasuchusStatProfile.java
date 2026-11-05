@@ -111,7 +111,7 @@ public final class VarasuchusStatProfile {
         public static final double ROOST_SLEEP_RADIUS = 3.0D;
         public static final double ROOST_TERRITORY_RADIUS = 48.0D;
         public static final double ROOST_TERRITORY_RETURN_RADIUS = 32.0D;
-        public static final double GROUND_WALK_SPEED = 0.15D;
+        public static final double GROUND_WALK_SPEED = 0.11D;
         public static final double GROUND_RUN_SPEED = 0.30D;
         public static final double RIDER_JUMP_STRENGTH = 1.0D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.4D;

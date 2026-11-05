@@ -270,8 +270,8 @@ public final class RaevyxStatProfile {
     }
 
     public static final class Entity {
-        public static final double GROUND_WALK_SPEED = 0.20D;
-        public static final double GROUND_RUN_SPEED = 0.35D;
+        public static final double GROUND_WALK_SPEED = 0.11D;
+        public static final double GROUND_RUN_SPEED = 0.28D;
         public static final float TAMING_HEALTH_RATIO = 1.0F / 3.0F;
         public static final float DEFAULT_DASH_DAMAGE = 10.0F;
         public static final double GROUND_REND_BOLT_LINK_START_REACH = 1.1D;
