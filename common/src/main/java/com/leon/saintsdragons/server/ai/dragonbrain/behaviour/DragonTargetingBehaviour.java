@@ -59,12 +59,12 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
 
     @Override
     protected final boolean canStart(DragonBrainContext<T> context) {
-        return true;
+        return isTargetingEnabled(context.dragon());
     }
 
     @Override
     protected final boolean canContinue(DragonBrainContext<T> context) {
-        return true;
+        return isTargetingEnabled(context.dragon());
     }
 
     @Override
@@ -202,6 +202,10 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             return;
         }
         clearTarget(context);
+    }
+
+    protected boolean isTargetingEnabled(T dragon) {
+        return true;
     }
 
     protected abstract boolean canAcquireTargets(T dragon);

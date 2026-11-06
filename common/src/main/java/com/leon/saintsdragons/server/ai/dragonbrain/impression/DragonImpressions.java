@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public final class DragonImpressions {
@@ -156,6 +157,10 @@ public final class DragonImpressions {
         return dragon.level() instanceof ServerLevel level ? strongest(level, profile.fearLine()) : null;
     }
 
+    public @Nullable Fear mostFeared(Predicate<LivingEntity> allowed) {
+        return dragon.level() instanceof ServerLevel level ? strongest(level, profile.fearLine(), allowed) : null;
+    }
+
     public @Nullable LivingEntity watched() {
         return watched != null && watched.isAlive() && !watched.isRemoved()
                 && watched.level() == dragon.level() ? watched : null;
@@ -166,12 +171,17 @@ public final class DragonImpressions {
     }
 
     private @Nullable Fear strongest(ServerLevel level, float line) {
+        return strongest(level, line, entity -> true);
+    }
+
+    private @Nullable Fear strongest(ServerLevel level, float line, Predicate<LivingEntity> allowed) {
         Fear worst = null;
         float most = 0.0F;
         for (DragonImpression impression : known.values()) {
             float threat = impression.threat(profile);
             if (impression.seenAt() != lastObservationAt || threat < line || threat <= most) continue;
             if (!(level.getEntity(impression.id()) instanceof LivingEntity living) || !living.isAlive()) continue;
+            if (!allowed.test(living)) continue;
             if (safePresence(living) && impression.cause(profile) != DragonEvidence.HURT) continue;
             worst = new Fear(living, impression, impression.cause(profile));
             most = threat;

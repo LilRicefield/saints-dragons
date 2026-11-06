@@ -46,6 +46,10 @@ public final class SylvestriaStatProfile {
     }
 
     public static final class Brain {
+        public static final int MELEE_CADENCE_TICKS = 20;
+        public static final int COMBAT_LANDING_RETRY_TICKS = 10;
+        public static final float COMBAT_TURN_DEGREES = 30.0F;
+        public static final float COMBAT_FACING_TOLERANCE = 15.0F;
         public static final int GROUND_WANDER_INTERVAL = 160;
         public static final int WILD_GROUND_WANDER_INTERVAL = 60;
         public static final int WILD_GROUND_WANDER_ATTEMPTS = 4;
@@ -91,6 +95,10 @@ public final class SylvestriaStatProfile {
         public static final int HUNT_MAX_GROUP_SIZE = 2;
         public static final double HUNT_COMPANION_RADIUS = 10.0D;
         public static final double HUNT_RUSH_DISTANCE = 9.0D;
+        public static final double HUNT_AIR_SPEED = 0.6D;
+        public static final double HUNT_AIR_CLEARANCE = 0.75D;
+        public static final double HUNT_AIR_ARRIVAL_RADIUS = 0.15D;
+        public static final int HUNT_AIR_REPATH_TICKS = 5;
         public static final float FOOD_BASE_DESIRE = 0.45F;
         public static final float FOOD_HUNGER_DESIRE = 0.5F;
         public static final float PERCH_BASE_DESIRE = 0.35F;

@@ -123,6 +123,10 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             }
             return;
         }
+        if (dragon.isAerial() && hasCommittedAction(dragon)) {
+            phase = "finishing_airborne_action";
+            return;
+        }
         boolean foodGoal = context.memories().get(DragonMemories.FOOD_SEARCH_ACTIVE).orElse(false);
         if (!foodGoal && killSite == null && !dragon.isHuntFoodPursuitActive()) {
             abandonFoodSearch(context, "idle");

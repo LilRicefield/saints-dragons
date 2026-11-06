@@ -22,6 +22,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemor
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVision;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
+import com.leon.saintsdragons.server.entity.ability.DragonMeleeGeometry;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.particles.ParticleTypes;
@@ -83,6 +85,8 @@ public final class SylvestriaWildHandler {
     private boolean foodSurfaceMovementIssued;
     private boolean foodFlightAttempted;
     private boolean foodCloseRouteRetried;
+    private boolean airHuntMovementIssued;
+    private boolean airHuntFailed;
     private long nextFoodFlightAt;
     private long foodFlightDeadline;
     private long foodProgressAt;
@@ -127,6 +131,12 @@ public final class SylvestriaWildHandler {
 
     public boolean canExploreForFood() {
         return isFoodSearchIdle() && prey == null && foodSearchSource == null && foodFlightDeadline == 0;
+    }
+
+    public boolean isAirHunting() {
+        return prey != null && !airHuntFailed && dragon.isAerial() && !dragon.isLanding()
+                && !dragon.getAIMovement().hasActiveLandingTransition()
+                && (phase == Phase.STALK || phase == Phase.RUSH || phase == Phase.STRIKE);
     }
 
     public float foodDesire() {
@@ -229,7 +239,8 @@ public final class SylvestriaWildHandler {
     }
 
     public boolean wantsToLand() {
-        return phase == Phase.SETTLE || isSeekingFood() && dragon.isAerial() && !canExploreForFood();
+        return phase == Phase.SETTLE
+                || isSeekingFood() && dragon.isAerial() && !canExploreForFood() && !isAirHunting();
     }
 
     public @Nullable Vec3 getThreatPosition() {
@@ -327,7 +338,8 @@ public final class SylvestriaWildHandler {
         if (phase != Phase.IDLE && phase != Phase.RETREAT && phase != Phase.SETTLE) clearTask();
         if (now < nextObservationAt) return;
         nextObservationAt = now + Wild.OBSERVATION_INTERVAL_TICKS;
-        DragonImpressions.Fear fear = dragon.getImpressions().mostFeared();
+        DragonImpressions.Fear fear = dragon.isBaby() ? dragon.getImpressions().mostFeared()
+                : dragon.getImpressions().mostFeared(entity -> entity.getType().is(ModTags.EntityTypes.SYLVESTRIA_THREATS));
         if (fear != null && (fear.entity().getType().is(ModTags.EntityTypes.SYLVESTRIA_THREATS)
                 || fear.cause() == DragonEvidence.HURT)) {
             rememberThreat(fear.entity().position());
@@ -716,6 +728,17 @@ public final class SylvestriaWildHandler {
         }
         long now = now();
         if (dragon.isTakeoff()) return;
+        if (dragon.isAerial() && prey != null && !airHuntFailed && !dragon.isLanding()
+                && !dragon.getAIMovement().hasActiveLandingTransition()
+                && isPrey(prey) && dragon.getVision().canSee(prey)) {
+            foodFlightDeadline = 0;
+            resetFoodMovement();
+            foodSearchTarget = prey.position();
+            preyLastSeenAt = now;
+            DragonTargetMemory.observeVisible(dragon.getBrain(), prey, now);
+            setPhase(Phase.RUSH, "air-hunt-acquired");
+            return;
+        }
         if (dragon.isAerial() && canExploreForFood()) foodSearchTarget = null;
         if (dragon.isAerial() && !canExploreForFood() || dragon.getAIMovement().hasActiveLandingTransition()) {
             if (foodFlightDeadline == 0) foodFlightDeadline = now + Wild.FOOD_FLIGHT_MAX_TICKS;
@@ -746,7 +769,8 @@ public final class SylvestriaWildHandler {
                 DragonTargetMemory.observeVisible(dragon.getBrain(), candidate, now);
                 foodDecision = "prey-selected";
                 foodCandidates = "selected=" + candidate.getStringUUID();
-                setPhase(Phase.STALK, "assessing-prey");
+                setPhase(dragon.isAerial() ? Phase.RUSH : Phase.STALK,
+                        dragon.isAerial() ? "air-hunt-acquired" : "assessing-prey");
                 return;
             } else {
                 describeFoodCandidates();
@@ -798,6 +822,8 @@ public final class SylvestriaWildHandler {
         foodSurfaceMovementIssued = false;
         foodFlightAttempted = false;
         foodCloseRouteRetried = false;
+        airHuntMovementIssued = false;
+        airHuntFailed = false;
         foodProgressPosition = null;
         foodProgressAt = now();
     }
@@ -919,7 +945,8 @@ public final class SylvestriaWildHandler {
 
     private void actHunting(DragonBrainContext<Sylvestria> context) {
         if (phase == Phase.STRIKE) {
-            stop(context, "ambush-strike");
+            if (dragon.isAerial()) context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
+            else stop(context, "ambush-strike");
             if (!dragon.isAbilityActive(ModAbilities.SYLVESTRIA_CLAW)) {
                 if (prey != null && isPrey(prey)) {
                     foodProgressAt = now();
@@ -936,7 +963,7 @@ public final class SylvestriaWildHandler {
             stop(context, "prey-down");
             return;
         }
-        if (dragon.isAerial() || dragon.getAIMovement().hasActiveLandingTransition()) {
+        if (dragon.isAerial() && !isAirHunting() || dragon.getAIMovement().hasActiveLandingTransition()) {
             stopPreyPursuit();
             dragon.clearPassiveHuntTarget();
             DragonTargetLifecycle.clearCombatTarget(dragon, true);
@@ -968,6 +995,10 @@ public final class SylvestriaWildHandler {
         foodSearchTarget = prey.position();
         DragonTargetMemory.observeVisible(dragon.getBrain(), prey, now());
         if (foodSearchTarget != null) recordFoodProgress(foodSearchTarget);
+        if (isAirHunting()) {
+            actAirHunting(context);
+            return;
+        }
         boolean inStrikeRange = foodSearchTarget != null
                 && DragonGroundRequest.Arrival.within(SylvestriaStatProfile.ClawAbility.RANGE)
                         .reached(dragon.position(), foodSearchTarget);
@@ -1006,6 +1037,60 @@ public final class SylvestriaWildHandler {
             }
         }
         moveForFood(context, prey.position(), phase == Phase.RUSH, DragonGroundRequest.Arrival.within(2.0D));
+    }
+
+    private void actAirHunting(DragonBrainContext<Sylvestria> context) {
+        foodLocomotion = "flying-after-prey";
+        context.memories().set(DragonMemories.LOOK_TARGET, new EntityTracker(prey, true));
+        dragon.getLookControl().setLookAt(prey, 30.0F, dragon.getMaxHeadXRot());
+        double range = SylvestriaStatProfile.ClawAbility.RANGE + SylvestriaStatProfile.ClawAbility.AIR_RANGE_BONUS;
+        double clearance = Math.min(Wild.HUNT_AIR_CLEARANCE, prey.getBbHeight()
+                + SylvestriaStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE - dragon.getBbHeight() * 0.52D - 0.25D);
+        if (face(prey.position()) && dragon.distanceToSqr(prey) <= range * range
+                && dragon.getY() <= prey.getY() + clearance + Wild.HUNT_AIR_ARRIVAL_RADIUS
+                && DragonMeleeGeometry.bodyForwardAttack(dragon)
+                        .offset(SylvestriaStatProfile.ClawAbility.HITBOX_FORWARD_OFFSET)
+                        .sweep(range, SylvestriaStatProfile.ClawAbility.HITBOX_HORIZONTAL_INFLATE,
+                                SylvestriaStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE)
+                        .intersects(prey.getBoundingBox())
+                && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, 20, 0, 0, 0)) {
+            foodDecision = "air-claw-started";
+            setPhase(Phase.STRIKE, "air-ambush-strike");
+            context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
+            return;
+        }
+        if (airHuntMovementIssued && (dragon.getAIMovement().hasFailed()
+                || now() - foodProgressAt >= Wild.HUNT_PROGRESS_TIMEOUT_TICKS)) {
+            landAfterAirHunt(context, "air-hunt-route-failed");
+            return;
+        }
+        if (now() < nextMoveAt) return;
+        Vec3 away = dragon.position().subtract(prey.position()).multiply(1.0D, 0.0D, 1.0D);
+        if (away.lengthSqr() < 1.0E-6D) away = Vec3.directionFromRotation(0.0F, dragon.getYRot()).scale(-1.0D);
+        double separation = (dragon.getBbWidth() + prey.getBbWidth()) * 0.5D + 0.5D;
+        Vec3 approach = prey.position().add(away.normalize().scale(separation)).add(0.0D, clearance, 0.0D);
+        if (clearance < 0.25D || !dragon.getAIMovement().flightSpace().fits(approach)) {
+            landAfterAirHunt(context, "air-hunt-no-clear-approach");
+            return;
+        }
+        context.memories().set(DragonMemories.MOVEMENT_INTENT,
+                DragonMovementIntent.flight(DragonFlightRequest.track(approach, Wild.HUNT_AIR_SPEED,
+                        Wild.HUNT_AIR_ARRIVAL_RADIUS)));
+        airHuntMovementIssued = true;
+        nextMoveAt = now() + Wild.HUNT_AIR_REPATH_TICKS;
+        foodDecision = "approaching-for-air-claw";
+    }
+
+    private void landAfterAirHunt(DragonBrainContext<Sylvestria> context, String reason) {
+        airHuntFailed = true;
+        stopPreyPursuit();
+        dragon.clearPassiveHuntTarget();
+        DragonTargetLifecycle.clearCombatTarget(dragon, true);
+        context.memories().erase(DragonMemories.MOVEMENT_INTENT);
+        dragon.getAIMovement().stopAndClearAllMovement();
+        foodLocomotion = "landing-for-food";
+        foodDecision = reason;
+        setPhase(Phase.FORAGE, reason);
     }
 
     private void pursueRememberedPrey(DragonBrainContext<Sylvestria> context) {
@@ -1077,6 +1162,8 @@ public final class SylvestriaWildHandler {
         }
         prey = null;
         preyLastSeenAt = 0;
+        airHuntMovementIssued = false;
+        airHuntFailed = false;
         dragon.clearPassiveHuntTarget();
         DragonTargetLifecycle.clearCombatTarget(dragon, true);
     }
@@ -1167,6 +1254,8 @@ public final class SylvestriaWildHandler {
         perching.addDebugDetails(details);
         details.put("thrownFoodOffers", Integer.toString(foodOfferings.size()));
         details.put("huntVisible", Boolean.toString(prey != null && dragon.getVision().canSee(prey)));
+        details.put("airHunting", Boolean.toString(isAirHunting()));
+        details.put("airHuntFailed", Boolean.toString(airHuntFailed));
         details.put("huntSightAge", prey == null ? "none" : Long.toString(Math.max(0, now() - preyLastSeenAt)));
         if (preyPursuit.getStatus() == Behavior.Status.RUNNING) {
             var pursuitDetails = preyPursuit.getDragonBrainDebugDetails();

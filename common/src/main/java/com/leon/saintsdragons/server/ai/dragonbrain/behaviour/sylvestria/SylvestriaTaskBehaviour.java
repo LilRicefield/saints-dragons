@@ -61,6 +61,10 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
         }
         boolean wasExploringFood = wild.canExploreForFood();
         wild.act(context);
+        if (autonomousFlightActive && wild.isAirHunting()) {
+            super.stop(context);
+            autonomousFlightActive = false;
+        }
         if (autonomousFlightActive && wasExploringFood && !wild.canExploreForFood()
                 && wild.wantsToLand() && dragon.isAerial() && !dragon.isTakeoff()) {
             beginLandingApproach(context);

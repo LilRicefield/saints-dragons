@@ -5,6 +5,9 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.SetWalkTargetToAttackTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaCombatBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaTargetingBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaWildBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaHuntingStrategy;
@@ -26,17 +29,20 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
 
     @Override
     public List<Activity> getDragonBrainActivityPriority() {
-        return List.of(Activity.AVOID, Activity.IDLE);
+        return List.of(Activity.AVOID, Activity.FIGHT, Activity.IDLE);
     }
 
     @Override
     protected List<DragonBehaviourGroup<Sylvestria>> createBehaviourGroups() {
+        SylvestriaCombatBehaviour combat = new SylvestriaCombatBehaviour();
         return List.of(
-                huntingCoreGroup(30.0F),
+                huntingCoreGroup(30.0F, new SylvestriaTargetingBehaviour(combat)),
                 DragonBehaviourGroup.<Sylvestria>activity(Activity.AVOID)
                         .behaviours(new SylvestriaWildBehaviour())
                         .clearMovementWhenStopped()
                         .build(),
+                fightGroup(new SetWalkTargetToAttackTargetBehaviour<>(combat::approachRange, combat::isMovementLocked),
+                        combat),
                 idleGroup(new DragonFindFoodBehaviour<>(new SylvestriaHuntingStrategy()), new SylvestriaPerchBehaviour(),
                         new DragonFollowOwnerBehaviour<>(SylvestriaStatProfile.Brain.OWNER_FOLLOW,
                                 dragon -> dragon.startTakeoffSequence(0.12D,
@@ -60,6 +66,7 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
 
     @Override
     protected boolean canFight(Sylvestria dragon, @Nullable LivingEntity target) {
-        return false;
+        return dragon.isTame() && super.canFight(dragon, target) && dragon.canTarget(target)
+                && !dragon.isSleepLocked() && !dragon.isInLove() && !dragon.getWildHandler().hasPriorityTask();
     }
 }
