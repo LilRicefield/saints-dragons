@@ -184,7 +184,7 @@ public final class DragonPathDebugTracker {
                 "[Dragon Path Debug] event=state player={} id={} pos={} locomotion={} movement={} "
                         + "navigation={}/{} shown={} swim={}/{} shown={} calculating={} moving={} "
                         + "stuckTicks={} retries={} movementTarget={} swimTarget={} swimEndpoint={} "
-                        + "rejectedTarget={} combatTarget={} combatAnchor={} combatFocus={} hunger={}/{} hungerDecayEnabled={} huntFood={} food={} sleep={} roost={} drinking={} rescue={} ownerFollow={} wildAggressive={} "
+                        + "rejectedTarget={} combatTarget={} combatAnchor={} combatFocus={} hunger={}/{} hungerDecayEnabled={} huntFood={} food={} sleep={} roost={} rescue={} ownerFollow={} wildAggressive={} "
                         + "onGround={} horizontalCollision={} verticalCollision={} fallDistance={} velocity={} groundNav={} groundPath={} "
                         + "navigationDone={} navigationStuck={} "
                         + "search={}#{} reached={} closed={} open={} candidates={} searchMicros={} "
@@ -218,7 +218,6 @@ public final class DragonPathDebugTracker {
                 logState.food,
                 logState.sleep,
                 logState.roost,
-                logState.drinking,
                 logState.rescue,
                 logState.ownerFollow,
                 dragon.isWildAggressionEnabled(),
@@ -449,29 +448,6 @@ public final class DragonPathDebugTracker {
         return List.copyOf(names);
     }
 
-    private static String drinkingSummary(DragonEntity dragon) {
-        for (DragonBrainDiagnostics.RegisteredBehaviour registered
-                : DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
-            if (!(registered.behaviour() instanceof FirstApplicableDragonBehaviour<?> firstApplicable)) {
-                continue;
-            }
-            for (var child : firstApplicable.childBehaviours()) {
-                if (child instanceof DragonDrinkBehaviour<?> drinking) {
-                    Map<String, String> details = drinking.getDragonBrainDebugDetails();
-                    boolean drinkReady = drinking.cooldownRemaining(dragon.level().getGameTime()) == 0L;
-                    return "phase=" + details.getOrDefault("drink_phase", "unknown")
-                            + ",decision=" + details.getOrDefault("drink_decision", "unknown")
-                            + ",site=" + details.getOrDefault("drink_site", "none")
-                            + ",candidates=" + details.getOrDefault("drink_candidates", "0/0")
-                            + ",water=" + details.getOrDefault("drink_water_sources", "0")
-                            + ",valid=" + details.getOrDefault("drink_valid_sites", "0")
-                            + ",cooldown=" + (drinkReady ? "ready" : "waiting");
-                }
-            }
-        }
-        return "disabled";
-    }
-
     private static String rescueSummary(DragonEntity dragon) {
         if (!(dragon instanceof RideableFlyingDragon flyingDragon)) {
             return "disabled";
@@ -614,7 +590,6 @@ public final class DragonPathDebugTracker {
                             boolean navigationStuck,
                             String sleep,
                             String roost,
-                            String drinking,
                             String rescue,
                             String ownerFollow,
                             String perception,
@@ -663,7 +638,6 @@ public final class DragonPathDebugTracker {
                     dragon.getNavigation().isStuck(),
                     sleepSummary(dragon),
                     roostSummary(dragon),
-                    drinkingSummary(dragon),
                     rescueSummary(dragon),
                     ownerFollowSummary(dragon),
                     perceptionSummary(dragon),

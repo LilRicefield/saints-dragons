@@ -109,7 +109,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class Raevyx extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider, DragonCombatLearner,
-        PassiveTreeDestroyer, DrinkingDragon, ScentAssessingDragon {
+        PassiveTreeDestroyer, ScentAssessingDragon {
     private static final RaevyxBrain DRAGON_BRAIN = new RaevyxBrain();
     @Override
     protected double getBaseGroundSpeed(boolean running) {
@@ -136,7 +136,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final int MAX_AMBIENT_DELAY = 600;
     public static final float MODEL_SCALE = 1.0f;
     public static final int TAKEOFF_ANIMATION_TICKS = 29;
-    public static final int DRINKING_ANIMATION_TICKS = 100;
     private static final int SCENT_ASSESSMENT_TICKS = 129;
 
     @Override
@@ -3158,29 +3157,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public DragonAbilityType<?, ?> getChannelingAbility() {
         return ModAbilities.RAEVYX_SUMMON_STORM;
-    }
-
-    @Override
-    public int getDrinkingDurationTicks() {
-        return DRINKING_ANIMATION_TICKS;
-    }
-
-    @Override
-    public double getDrinkingReach() {
-        return 5.5D;
-    }
-
-    @Override
-    public void startDrinkingAnimation() {
-        animationHandler.triggerDrinkingAnimation();
-    }
-
-    @Override
-    public void stopDrinkingAnimation() {
-        stopTriggeredAnimation(
-                RaevyxAnimationHandler.MOVEMENT_CONTROLLER,
-                RaevyxAnimationHandler.DRINKING_TRIGGER
-        );
     }
 
     @Override

@@ -26,8 +26,6 @@ import com.leon.saintsdragons.server.entity.component.DragonGroomingComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHappinessComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHungerComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRecoveryComponent;
-import com.leon.saintsdragons.server.entity.component.DragonThirstComponent;
-import com.leon.saintsdragons.server.entity.interfaces.DrinkingDragon;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSleepComponent;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
@@ -172,8 +170,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Nullable
     private final DragonHungerComponent hungerComponent;
     @Nullable
-    private final DragonThirstComponent thirstComponent;
-    @Nullable
     private final DragonHappinessComponent happinessComponent;
     @Nullable
     private final DragonGroomingComponent groomingComponent;
@@ -244,7 +240,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.commandComponent = createCommandComponent();
         this.genderComponent = createGenderComponent();
         this.hungerComponent = createHungerComponent();
-        this.thirstComponent = createThirstComponent();
         this.happinessComponent = createHappinessComponent();
         this.groomingComponent = createGroomingComponent();
         this.sleepComponent = createSleepComponent();
@@ -430,11 +425,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Nullable
     protected DragonHungerComponent createHungerComponent() {
         return new DragonHungerComponent(this);
-    }
-
-    @Nullable
-    protected DragonThirstComponent createThirstComponent() {
-        return this instanceof DrinkingDragon ? new DragonThirstComponent(this) : null;
     }
 
     @Nullable
@@ -695,30 +685,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public boolean feedHunger(int amount) {
         return hungerComponent != null && hungerComponent.applyFeeding(amount);
-    }
-
-    public boolean hasThirst() {
-        return thirstComponent != null && !isBaby();
-    }
-
-    public float getThirst() {
-        return hasThirst() ? thirstComponent.getThirst() : 0.0F;
-    }
-
-    public boolean isThirsty() {
-        return hasThirst() && thirstComponent.isThirsty();
-    }
-
-    public boolean isParched() {
-        return hasThirst() && thirstComponent.isParched();
-    }
-
-    public void quenchThirst(float amount) {
-        if (thirstComponent != null) thirstComponent.quench(amount);
-    }
-
-    public int getThirstFillTicks() {
-        return 12000;
     }
 
     public int getHappiness() {
@@ -2349,9 +2315,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             if (careComponentsActive && hungerComponent != null) {
                 hungerComponent.tick();
             }
-            if (careComponentsActive && thirstComponent != null) {
-                thirstComponent.tick();
-            }
             if (this.isTame() && careComponentsActive) {
                 if (groomingComponent != null) {
                     groomingComponent.tick();
@@ -2667,9 +2630,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         if (hungerComponent != null) {
             hungerComponent.saveToNBT(tag);
         }
-        if (thirstComponent != null) {
-            thirstComponent.saveToNBT(tag);
-        }
         if (happinessComponent != null) {
             happinessComponent.saveToNBT(tag);
         }
@@ -2716,9 +2676,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
         if (hungerComponent != null) {
             hungerComponent.loadFromNBT(tag);
-        }
-        if (thirstComponent != null) {
-            thirstComponent.loadFromNBT(tag);
         }
         if (happinessComponent != null) {
             happinessComponent.loadFromNBT(tag);

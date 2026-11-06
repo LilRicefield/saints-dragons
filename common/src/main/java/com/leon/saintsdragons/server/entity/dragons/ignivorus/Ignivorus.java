@@ -60,7 +60,6 @@ import com.leon.saintsdragons.server.entity.component.DragonForwardMovementCompo
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
-import com.leon.saintsdragons.server.entity.interfaces.DrinkingDragon;
 import com.leon.saintsdragons.server.entity.interfaces.PassiveTreeDestroyer;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
 import com.leon.saintsdragons.server.entity.interfaces.ScentAssessingDragon;
@@ -126,7 +125,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider,
-        PassiveTreeDestroyer, DrinkingDragon, ScentAssessingDragon, DragonCombatLearner {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonCombatLearner {
     private static final IgnivorusBrain DRAGON_BRAIN = new IgnivorusBrain();
     private static final ResourceKey<Structure> IGNIVORUS_ROOST_STRUCTURE = ResourceKey.create(
             Registries.STRUCTURE,
@@ -149,7 +148,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             DragonVariant.of(VARIANT_CRIMSON, "crimson", 5)
     );
     public static final int TAKEOFF_ANIMATION_TICKS = 27;
-    public static final int DRINKING_ANIMATION_TICKS = 140;
     private static final int SCENT_ASSESSMENT_TICKS = 120;
 
     @Override
@@ -2815,31 +2813,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         return getMeleeMode() == 1 ? ModAbilities.IGNIVORUS_BODY_SLAM : ModAbilities.IGNIVORUS_BITE;
     }
 
-    @Override
-    public int getDrinkingDurationTicks() {
-        return DRINKING_ANIMATION_TICKS;
-    }
-
     public boolean isBulldozing() {
         return this.entityData.get(DATA_BULLDOZING);
-    }
-
-    @Override
-    public double getDrinkingReach() {
-        return 7.5D;
-    }
-
-    @Override
-    public void startDrinkingAnimation() {
-        animationHandler.triggerDrinkingAnimation();
-    }
-
-    @Override
-    public void stopDrinkingAnimation() {
-        stopHitboxAnimation(
-                IgnivorusAnimationHandler.MOVEMENT_CONTROLLER,
-                IgnivorusAnimationHandler.DRINKING_TRIGGER
-        );
     }
 
     private void enforcePrimaryMeleeForFlight(@Nullable Player rider) {

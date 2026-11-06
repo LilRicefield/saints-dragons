@@ -71,9 +71,6 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                             )
                     ),
                     new DragonFollowParentBehaviour<>(Ignivorus.class),
-                    new DragonDrinkBehaviour<>(
-                            DragonDrinkBehaviour.Config.standard().withSearchRadius(20)
-                    ),
                     explorationFlight,
                     new DragonGroundWanderBehaviour<>(120,
                             10,

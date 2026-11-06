@@ -9,7 +9,6 @@ import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
-import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonDrinkBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowParentBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
@@ -80,7 +79,6 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                                     Cindervane.TAKEOFF_ANIMATION_TICKS
                             )
                     ),
-                    new DragonDrinkBehaviour<>(DragonDrinkBehaviour.Config.standard()),
                     explorationFlight,
                     new DragonGroundWanderBehaviour<>(160)
                 )

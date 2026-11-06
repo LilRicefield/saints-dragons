@@ -209,21 +209,6 @@ public class DragonAIMovementController {
         return startWaypoint(groundWaypoint(request));
     }
 
-    /** Adopt a route already evaluated while choosing a destination (for example a drinking site). */
-    public boolean followGroundPath(Path path, DragonGroundRequest request) {
-        if (dragon.isMovementInputRestricted()
-                || !brainMovement.canMutate(movementCommandGeneration) || !canUseGroundNavigation()) {
-            return false;
-        }
-        ensureGroundNavigation();
-        resetGroundPathState();
-        dragon.getNavigation().stop();
-        invalidateMovementCommand();
-        currentWaypoint = groundWaypoint(request);
-        groundSearchTarget = request.target();
-        return beginFollowingGroundPath(path);
-    }
-
     /** Hand off to a swim behaviour without leaving a ground search or an old auto waypoint active. */
     public boolean beginSwimMovement() {
         if (dragon.isMovementInputRestricted() || dragon.level().isClientSide
