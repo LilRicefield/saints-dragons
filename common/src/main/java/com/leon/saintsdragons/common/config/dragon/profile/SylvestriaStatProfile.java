@@ -2,7 +2,9 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionProfile;
 import com.leon.saintsdragons.server.ai.DragonFlightBehaviorProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
@@ -19,8 +21,9 @@ public final class SylvestriaStatProfile {
     }
 
     public static final class Entity {
-        public static final double GROUND_WALK_SPEED = 0.18D;
-        public static final double GROUND_RUN_SPEED = 0.45D;
+        public static final double GROUND_WALK_SPEED = 0.11D;
+        public static final float GROUND_PROWL_SPEED_MULTIPLIER = 0.6F;
+        public static final double GROUND_RUN_SPEED = 0.35D;
         public static final double MAX_HEALTH = 160.0D;
         public static final double ARMOR = 4.0D;
         public static final double FLYING_SPEED = 0.75D;
@@ -56,13 +59,20 @@ public final class SylvestriaStatProfile {
     public static final class Wild {
         public static final int OBSERVATION_INTERVAL_TICKS = 5;
         public static final double APEX_FEAR_RANGE = 40.0D;
-        public static final double PLAYER_FEAR_RANGE = 10.0D;
+        public static final double PLAYER_FEAR_RANGE = 14.0D;
         public static final int THREAT_MEMORY_TICKS = 200;
         public static final int RETREAT_MIN_TICKS = 60;
         public static final int RETREAT_MAX_TICKS = 240;
         public static final int RETREAT_REPATH_TICKS = 20;
         public static final double RETREAT_DISTANCE = 18.0D;
-        public static final double FLARE_DISTANCE = 12.0D;
+        public static final double FLARE_DISTANCE = 10.0D;
+        public static final double WARN_DISTANCE = 14.0D;
+        public static final double WARN_FLARE_DISTANCE = 10.0D;
+        public static final int WARN_ANIMATION_TICKS = 40;
+        public static final int WARN_TRANSITION_TICKS = 1;
+        public static final float WARN_SOUND_VOLUME = 1.2F;
+        public static final int WARN_COOLDOWN_TICKS = 20 * 30;
+        public static final float WARN_TRUST_LIMIT = 0.25F;
         public static final int TAME_CALM_TICKS = 100;
         public static final int TAME_WINDOW_TICKS = 600;
         public static final int TAME_FEED_INTERVAL_TICKS = 40;
@@ -73,21 +83,66 @@ public final class SylvestriaStatProfile {
         public static final int TAME_RETRY_TICKS = 200;
         public static final int TAME_PROGRESS_MEMORY_TICKS = 2400;
         public static final double TAME_NOTICE_RANGE = 16.0D;
-        public static final int HUNT_START_HUNGER = 90;
+        public static final int HUNT_START_HUNGER = 60;
         public static final int HUNGER_DECAY_INTERVAL_TICKS = 1200;
         public static final int HUNT_ASSESS_TICKS = 40;
-        public static final int HUNT_STALK_MAX_TICKS = 200;
-        public static final int HUNT_RUSH_MAX_TICKS = 60;
+        public static final int HUNT_PROGRESS_TIMEOUT_TICKS = 200;
         public static final int HUNT_RETRY_TICKS = 600;
         public static final int HUNT_MAX_GROUP_SIZE = 2;
         public static final double HUNT_COMPANION_RADIUS = 10.0D;
         public static final double HUNT_RUSH_DISTANCE = 9.0D;
+        public static final float FOOD_BASE_DESIRE = 0.45F;
+        public static final float FOOD_HUNGER_DESIRE = 0.5F;
+        public static final float PERCH_BASE_DESIRE = 0.35F;
+        public static final float PERCH_SLEEP_DESIRE = 0.2F;
+        public static final float PERCH_HUNGER_PENALTY = 0.2F;
+        public static final int FOOD_SCAN_INTERVAL_TICKS = 5;
+        public static final int FOOD_MEMORY_TICKS = 80;
+        public static final int FOOD_SEARCH_INTERVAL_TICKS = 20;
+        public static final int FOOD_SEARCH_MAX_TICKS = 200;
+        public static final int FOOD_SEARCH_RANGE = 16;
+        public static final int FOOD_SEARCH_HEIGHT = 16;
+        public static final int FOOD_MOVEMENT_STALL_TICKS = 80;
+        public static final int FOOD_FLIGHT_RETRY_TICKS = 200;
+        public static final int FOOD_FLIGHT_MAX_TICKS = 200;
+        public static final double FOOD_WATER_SPEED = 0.25D;
 
         private Wild() {
         }
     }
 
+    public static final class Impressions {
+        public static final double PERSONAL_SPACE = 6.0D;
+        public static final float APPROACH_ALARM = 0.05F;
+        public static final float CROWD_ALARM = 0.02F;
+        public static final float CALM_TRUST = 0.0005F;
+        public static final float CALM_TRUST_CAP = 0.3F;
+        public static final float FEED_TRUST = 0.35F;
+        public static final float HURT_ALARM = 1.0F;
+        public static final float HURT_GRUDGE = 0.8F;
+        public static final float HURT_TRUST_LOSS = 0.6F;
+        public static final float TRUST_SHIELD = 0.75F;
+        public static final int ALARM_HALF_LIFE_TICKS = 100;
+        public static final int GRUDGE_HALF_LIFE_TICKS = 24000;
+        public static final int TRUST_HALF_LIFE_TICKS = 24000;
+        public static final float WARY_LINE = 0.25F;
+        public static final float FEAR_LINE = 0.6F;
+        public static final float TRUST_LINE = 0.5F;
+        public static final DragonImpressionProfile PROFILE = new DragonImpressionProfile(
+                Wild.OBSERVATION_INTERVAL_TICKS, Wild.PLAYER_FEAR_RANGE, PERSONAL_SPACE,
+                APPROACH_ALARM, CROWD_ALARM, CALM_TRUST, CALM_TRUST_CAP, FEED_TRUST, Wild.TAME_PROGRESS_MEMORY_TICKS,
+                HURT_ALARM, HURT_GRUDGE, HURT_TRUST_LOSS, TRUST_SHIELD,
+                ALARM_HALF_LIFE_TICKS, GRUDGE_HALF_LIFE_TICKS, TRUST_HALF_LIFE_TICKS,
+                WARY_LINE, FEAR_LINE, TRUST_LINE,
+                List.of(new DragonImpressionProfile.Instinct(ModTags.EntityTypes.SYLVESTRIA_THREATS,
+                        1.0F, Wild.APEX_FEAR_RANGE)));
+
+        private Impressions() {
+        }
+    }
+
     public static final class Perching {
+        public static final int FOOTING_GRACE_TICKS = 20;
         public static final int CALM_MIN_TICKS = 20 * 30;
         public static final int CALM_MAX_TICKS = 20 * 45;
         public static final int RETRY_TICKS = 20 * 60 * 3;

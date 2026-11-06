@@ -199,6 +199,8 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.HEARTY_DRAGON_MEAL.get());
 
         tag(ModTags.Items.SYLVESTRIA_FOODS)
+                .add(Items.BEEF)
+                .add(Items.CHICKEN)
                 .add(Items.MUTTON);
 
         tag(ModTags.Items.DRAGON_FOODS)

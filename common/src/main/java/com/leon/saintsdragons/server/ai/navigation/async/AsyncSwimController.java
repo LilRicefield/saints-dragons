@@ -46,7 +46,7 @@ public class AsyncSwimController {
     private int pathRetries;
     private Vec3 retryTarget;
     private Vec3 retryProgressOrigin;
-    private int rejectedTargetCooldown;
+    private long rejectedTargetUntil;
     private Vec3 rejectedTarget;
     private int failedSearches;
     private final DragonPathSearchRetry searchRetry = new DragonPathSearchRetry();
@@ -94,7 +94,6 @@ public class AsyncSwimController {
     }
 
     public void serverTick() {
-        tickRejectedTargetCooldown();
         if (target == null) {
             steering.slow(0.86D);
             return;
@@ -177,7 +176,7 @@ public class AsyncSwimController {
         this.pathRetries = 0;
         this.retryTarget = null;
         this.retryProgressOrigin = this.host.position();
-        this.rejectedTargetCooldown = 0;
+        this.rejectedTargetUntil = 0;
         this.rejectedTarget = null;
         this.failedSearches = 0;
         resetStuckDetector();
@@ -211,6 +210,7 @@ public class AsyncSwimController {
     }
 
     public DebugSnapshot getDebugSnapshot() {
+        int rejectedCooldown = (int) Math.max(0L, rejectedTargetUntil - host.level().getGameTime());
         return new DebugSnapshot(
                 target,
                 getPathEndpoint(),
@@ -223,8 +223,8 @@ public class AsyncSwimController {
                 recalcCooldown,
                 stuckTicks,
                 pathRetries,
-                rejectedTarget,
-                rejectedTargetCooldown
+                rejectedCooldown > 0 ? rejectedTarget : null,
+                rejectedCooldown
         );
     }
 
@@ -518,26 +518,17 @@ public class AsyncSwimController {
         return true;
     }
 
-    private boolean isRejectedTarget(Vec3 candidate) {
+    public boolean isRejectedTarget(Vec3 candidate) {
         return candidate != null
                 && rejectedTarget != null
-                && rejectedTargetCooldown > 0
+                && host.level().getGameTime() < rejectedTargetUntil
                 && rejectedTarget.distanceToSqr(candidate) <= REJECTED_TARGET_DISTANCE_SQR;
-    }
-
-    private void tickRejectedTargetCooldown() {
-        if (rejectedTargetCooldown > 0) {
-            rejectedTargetCooldown--;
-            if (rejectedTargetCooldown == 0) {
-                rejectedTarget = null;
-            }
-        }
     }
 
     private void rejectCurrentTarget(Vec3 rejected) {
         DragonPathDiagnostics.event(this.host, "move-swim", "target-rejected");
         this.rejectedTarget = rejected;
-        this.rejectedTargetCooldown = REJECTED_TARGET_COOLDOWN_TICKS;
+        this.rejectedTargetUntil = this.host.level().getGameTime() + REJECTED_TARGET_COOLDOWN_TICKS;
         this.target = null;
         this.pathRetries = 0;
         this.retryTarget = null;

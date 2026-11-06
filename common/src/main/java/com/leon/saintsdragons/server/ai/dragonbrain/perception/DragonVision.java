@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -63,6 +64,9 @@ public final class DragonVision {
 
         LivingEntity target = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
         if (eligible(target)) sample(target, now);
+        var lookTarget = dragon.getBrain().getMemory(DragonMemories.LOOK_TARGET).orElse(null);
+        if (lookTarget instanceof EntityTracker tracker && tracker.getEntity() instanceof LivingEntity focus
+                && focus != target && eligible(focus)) sample(focus, now);
         if ((now + dragon.getId()) % DragonVisionProfile.SCAN_INTERVAL == 0) {
             List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class,
                     dragon.getBoundingBox().inflate(profile.range()),

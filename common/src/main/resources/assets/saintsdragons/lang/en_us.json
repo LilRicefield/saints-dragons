@@ -18,6 +18,7 @@
   "subtitles.saintsdragons.sylvestria_die": "Sylvestria dies",
   "subtitles.saintsdragons.sylvestria_eat": "Sylvestria eats",
   "subtitles.saintsdragons.sylvestria_grumble1": "Sylvestria grumbles",
+  "subtitles.saintsdragons.sylvestria_warning": "Sylvestria warns",
   "subtitles.saintsdragons.sylvestria_takeoff": "Sylvestria takes off",
   "subtitles.saintsdragons.sylvestria_landed": "Sylvestria lands",
   "subtitles.saintsdragons.sylvestria_step1": "Sylvestria steps",
@@ -628,6 +629,10 @@
   "saintsdragons.command.setgender.unchanged": "%s already has that gender",
   "saintsdragons.command.setgender.not_found": "No dragon with id %s is currently loaded",
   "saintsdragons.command.setgender.invalid_gender": "Gender must be 'male' or 'female'",
+
+  "saintsdragons.command.sethunger.success": "Set %s's hunger to %s/%s",
+  "saintsdragons.command.sethunger.not_dragon": "%s is not a dragon",
+  "saintsdragons.command.sethunger.disabled": "Dragon hunger is disabled in the server configuration",
 
   "saintsdragons.command.setvariant.success": "Set %s's variant to %s",
   "saintsdragons.command.setvariant.unchanged": "%s already has that variant",

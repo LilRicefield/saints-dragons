@@ -39,10 +39,22 @@ public final class AtroxiiaSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public DragonEntity.VocalEntry getFallbackVocalEntry(String key) {
+        return "eat".equals(key)
+                ? new DragonEntity.VocalEntry(null, null, ModSounds.ATROXIIA_EAT,
+                        1.0F, 1.0F, 0.0F, true, false, true)
+                : null;
+    }
+
+    @Override
     public DragonSoundSpec getVocalSpec(DragonSoundHandler handler, DragonEntity dragon,
                                         String key, DragonEntity.VocalEntry entry) {
         if (entry == null || entry.soundSupplier() == null) {
             return null;
+        }
+        if ("eat".equals(key)) {
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                    entry.volume(), 1.0F, 50);
         }
         int duration = VOCAL_WINDOWS.getOrDefault(key, -1);
         if (duration < 0) {

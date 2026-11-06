@@ -9,14 +9,13 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainUtilities;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.*;
 import com.leon.saintsdragons.server.ai.navigation.GenericSwimSteeringController;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
-import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonHearingListener;
-import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonInvestigation;
-import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVision;
-import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.component.DragonAiCombatPacingComponent;
@@ -191,6 +190,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public DragonVision getVision() {
         return vision;
+    }
+
+    public DragonFoodSenseProfile getFoodSenseProfile() {
+        return DragonFoodSenseProfile.forDragon(this);
     }
 
     /** Species override this with their stat profile's shared sight geometry. */
@@ -760,8 +763,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public void playEatingFeedback() {
+        if (level().isClientSide || isDeadOrDying()) return;
+        stopTriggeredAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
         triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
-        playSound(SoundEvents.GENERIC_EAT, 1.0F, isBaby() ? 1.4F : 1.0F);
+        getSoundHandler().playVocal("eat");
     }
 
     public float getHappinessSpeedMultiplier() {
@@ -1409,7 +1414,12 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     public int getMaxFallDistance() {
-        return Math.max(MIN_PATH_DROP_HEIGHT, Mth.ceil(getBbHeight()));
+        return avoidsOneWayDrops() ? Math.max(1, Mth.floor(maxUpStep()))
+                : Math.max(MIN_PATH_DROP_HEIGHT, Mth.ceil(getBbHeight()));
+    }
+
+    protected boolean avoidsOneWayDrops() {
+        return false;
     }
 
     @Override
@@ -1440,6 +1450,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 if (attacker instanceof Player player) {
                     awardDragonEncounterAdvancement(player);
                 }
+                DragonImpressions impressions = DragonImpressionKeeper.get(this);
+                if (impressions != null) impressions.recordHurt(attacker, amount);
                 this.setLastHurtByMob(attacker);
                 this.lastDamager = attacker;
                 this.lastDamagerTimestamp = this.tickCount;
@@ -2688,6 +2700,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
 
         allyManager.saveToNBT(tag);
+        DragonImpressions impressions = DragonImpressionKeeper.get(this);
+        if (impressions != null) impressions.save(tag);
     }
 
     @Override
@@ -2748,6 +2762,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             this.pendingFamilyBabyCount = 0;
         }
         allyManager.loadFromNBT(tag);
+        DragonImpressions impressions = DragonImpressionKeeper.get(this);
+        if (impressions != null) impressions.load(tag);
     }
 
     private void applyHappinessHitPenalty(ServerLevel serverLevel) {

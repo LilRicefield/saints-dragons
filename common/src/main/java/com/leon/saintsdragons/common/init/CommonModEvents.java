@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.init;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.command.DragonAllyCommand;
 import com.leon.saintsdragons.server.command.DragonSetGenderCommand;
+import com.leon.saintsdragons.server.command.DragonSetHungerCommand;
 import com.leon.saintsdragons.server.command.DragonSetVariantCommand;
 import com.leon.saintsdragons.server.command.DragonTameCommand;
 import com.leon.saintsdragons.server.command.DragonVisionDebugCommand;
@@ -133,6 +134,7 @@ public final class CommonModEvents {
         DragonTameCommand.register(dispatcher);
         DragonVisionDebugCommand.register(dispatcher);
         DragonSetGenderCommand.register(dispatcher);
+        DragonSetHungerCommand.register(dispatcher);
         DragonSetVariantCommand.register(dispatcher);
     }
 

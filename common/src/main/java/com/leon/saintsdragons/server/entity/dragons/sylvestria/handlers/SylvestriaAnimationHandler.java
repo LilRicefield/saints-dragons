@@ -13,12 +13,15 @@ public final class SylvestriaAnimationHandler {
     public static final String AIR_CLAW_TRIGGER = "clawing_air";
     public static final String FLARE_TRIGGER = "feather_flare";
     public static final String AIR_FLARE_TRIGGER = "feather_flare_air";
+    public static final String WARNING_TRIGGER = "warning";
+    private static final RawAnimation WARNING = RawAnimation.begin().thenPlayAndHold("sylvestria.animation.warning");
     private static final RawAnimation FLARE = RawAnimation.begin().thenPlay("sylvestria.animation.feather_flare");
     private static final RawAnimation AIR_FLARE = RawAnimation.begin().thenPlay("sylvestria.animation.feather_flare_air");
     private static final RawAnimation CLAW = RawAnimation.begin().thenPlay("sylvestria.animation.clawing");
     private static final RawAnimation AIR_CLAW = RawAnimation.begin().thenPlay("sylvestria.animation.clawing_air");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("sylvestria.animation.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("sylvestria.animation.walk");
+    private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("sylvestria.animation.prowl");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("sylvestria.animation.run");
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sylvestria.animation.sit");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("sylvestria.animation.down");
@@ -36,6 +39,8 @@ public final class SylvestriaAnimationHandler {
     private static final RawAnimation SPRINT_FLAP = RawAnimation.begin().thenLoop("sylvestria.animation.sprint_flap");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS = new AnimationHelper.Animations(
             IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, IDLE, null, null);
+    private static final AnimationHelper.Animations PROWL_ANIMATIONS = new AnimationHelper.Animations(
+            IDLE, PROWL, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, IDLE, null, null);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
             new AnimationHelper.Transitions(
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
@@ -57,6 +62,7 @@ public final class SylvestriaAnimationHandler {
         controller.receiveTriggeredAnimations();
         AnimationHelper.register(controller, CLAW_TRIGGER, CLAW);
         AnimationHelper.register(controller, FLARE_TRIGGER, FLARE);
+        AnimationHelper.register(controller, WARNING_TRIGGER, WARNING);
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
     }
@@ -82,6 +88,10 @@ public final class SylvestriaAnimationHandler {
             state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
+        if (WARNING.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(SylvestriaStatProfile.Wild.WARN_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (FLARE.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);
             return PlayState.CONTINUE;
@@ -89,7 +99,13 @@ public final class SylvestriaAnimationHandler {
         if (AnimationHelper.holdTriggeredAnimation(state, SylvestriaStatProfile.ClawAbility.TRANSITION_TICKS, CLAW)) {
             return PlayState.CONTINUE;
         }
-        return AnimationHelper.handleGrounded(state, dragon, GROUND_ANIMATIONS, GROUND_TRANSITIONS, SPECIAL_STATES);
+        if (dragon.isGroundFeatherFlareLocked()) {
+            state.getController().transitionLength(GROUND_TRANSITIONS.idle());
+            AnimationHelper.setAndContinue(state, IDLE);
+            return PlayState.CONTINUE;
+        }
+        return AnimationHelper.handleGrounded(state, dragon, dragon.isProwling() ? PROWL_ANIMATIONS : GROUND_ANIMATIONS,
+                GROUND_TRANSITIONS, SPECIAL_STATES);
     }
 
     public PlayState flightPredicate(AnimationState<Sylvestria> state) {

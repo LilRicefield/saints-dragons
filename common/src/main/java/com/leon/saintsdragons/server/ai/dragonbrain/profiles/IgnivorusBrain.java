@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.*;
@@ -29,10 +30,12 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
 
     @Override
     protected List<DragonBehaviourGroup<Ignivorus>> createBehaviourGroups() {
+        IgnivorusAutonomousFlightBehaviour explorationFlight = new IgnivorusAutonomousFlightBehaviour();
+        IgnivorusTargetingBehaviour targeting = new IgnivorusTargetingBehaviour();
         IgnivorusGroundCombatBehaviour groundCombat = new IgnivorusGroundCombatBehaviour();
         return List.of(
                 huntingCoreGroup(30.0F,
-                    new IgnivorusTargetingBehaviour(),
+                    targeting,
                     new DragonWaterEscapeBehaviour<>(IgnivorusStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES, IgnivorusStatProfile.Brain.WATER_ESCAPE_SPEED)
                 ),
                 fightGroup(
@@ -44,6 +47,8 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                     groundCombat
                 ),
                 idleGroup(
+                    new DragonFindFoodBehaviour<>(ModTags.EntityTypes.IGNIVORUS_HUNT_PREY, targeting::permitsFoodSearch,
+                            Ignivorus::isWithinRoostWanderArea, false, explorationFlight),
                     new DragonBreedBehaviour<>(
                             IgnivorusStatProfile.Brain.BREED_SPEED,
                             Ignivorus.class,
@@ -69,7 +74,7 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                     new DragonDrinkBehaviour<>(
                             DragonDrinkBehaviour.Config.standard().withSearchRadius(20)
                     ),
-                    new IgnivorusAutonomousFlightBehaviour(),
+                    explorationFlight,
                     new DragonGroundWanderBehaviour<>(120,
                             10,
                             IgnivorusStatProfile.Brain.GROUND_WANDER_HORIZONTAL_RANGE,

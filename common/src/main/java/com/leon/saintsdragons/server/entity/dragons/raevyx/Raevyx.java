@@ -159,13 +159,16 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final int AGGRO_TTL_TICKS = 200;
     public static final double BREED_PARTNER_RANGE = RaevyxStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = RaevyxStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final int DODGE_DURATION_TICKS = RaevyxStatProfile.Entity.DODGE_DURATION_TICKS;
+    private static final int GROUND_DODGE_DURATION_TICKS = RaevyxStatProfile.Entity.GROUND_DODGE_DURATION_TICKS;
+    private static final int GROUND_DODGE_MOVEMENT_TICKS = RaevyxStatProfile.Entity.GROUND_DODGE_MOVEMENT_TICKS;
+    private static final int AIR_DODGE_DURATION_TICKS = RaevyxStatProfile.Entity.AIR_DODGE_DURATION_TICKS;
     private static final int DODGE_IFRAMES_TICKS = 8;
     private static final int RIDER_DODGE_COOLDOWN_TICKS = RaevyxStatProfile.Entity.RIDER_DODGE_COOLDOWN_TICKS;
     private static final int FLEX_CONTROL_LOCK_TICKS = 65;
     private static final int FLEX_COOLDOWN_TICKS = RaevyxStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int AI_DODGE_COOLDOWN_TICKS = RaevyxStatProfile.Entity.AI_DODGE_COOLDOWN_TICKS;
     private static final double DODGE_DISTANCE_BLOCKS = 10.0D;
+    private static final double GROUND_DODGE_DISTANCE_BLOCKS = RaevyxStatProfile.Entity.GROUND_DODGE_DISTANCE_BLOCKS;
     private static final double AIR_DODGE_DISTANCE_MULTIPLIER = RaevyxStatProfile.Entity.AIR_DODGE_DISTANCE_MULTIPLIER;
     private static final double DASH_NUDGE_DRAG = RaevyxStatProfile.Entity.DASH_NUDGE_DRAG;
     private static final float REACTIVE_HIT_DODGE_CHANCE = RaevyxStatProfile.Entity.REACTIVE_HIT_DODGE_CHANCE;
@@ -183,6 +186,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final EntityDataAccessor<Float> DATA_BEAM_START_Y = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> DATA_BEAM_START_Z = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Boolean> DATA_DODGING = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_GROUND_DODGE_RECOVERY_TICKS = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Boolean> DATA_DASHING = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Integer> DATA_RIDER_NUDGE_TICKS = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Float> DATA_RIDER_NUDGE_X = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
@@ -640,6 +644,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     protected void defineRideableDragonData() {
         this.entityData.define(DATA_LANDED, false);
         this.entityData.define(DATA_DODGING, false);
+        this.entityData.define(DATA_GROUND_DODGE_RECOVERY_TICKS, 0);
         this.entityData.define(DATA_DASHING, false);
         this.entityData.define(DATA_RIDER_NUDGE_TICKS, 0);
         this.entityData.define(DATA_RIDER_NUDGE_X, 0.0F);
@@ -953,7 +958,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public boolean beginAiBeamRetreat(Vec3 displacement, int ticks) {
         if (dashDodgeNudge.isActive() || ticks <= 0 || !canRetreatWithAiBeam(displacement)) return false;
         aiBeamRetreatVelocity = displacement.scale(1.0D / ticks);
-        beginDodge(aiBeamRetreatVelocity, ticks);
+        dashDodgeNudge.startDodge(aiBeamRetreatVelocity, ticks);
         aiBeamRetreatActive = true;
         aiDodgeCooldownTicks = Math.max(aiDodgeCooldownTicks, ticks + 20);
         animationHandler.triggerDodgeBackwardAnimation();
@@ -1256,7 +1261,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         return durationTicks <= 0 ? 0.0D : distanceBlocks / durationTicks;
     }
 
+    private double riderDodgeDistance() {
+        if (isFlying()) return DODGE_DISTANCE_BLOCKS * AIR_DODGE_DISTANCE_MULTIPLIER;
+        return isAerial() ? DODGE_DISTANCE_BLOCKS : GROUND_DODGE_DISTANCE_BLOCKS;
+    }
+
     void setRaevyxNudgeState(int ticks, Vec3 velocity, boolean dashing, boolean dodging, double horizontalDrag) {
+        this.entityData.set(DATA_GROUND_DODGE_RECOVERY_TICKS, 0);
         this.entityData.set(DATA_RIDER_NUDGE_TICKS, Math.max(1, ticks));
         this.entityData.set(DATA_RIDER_NUDGE_X, (float) velocity.x);
         this.entityData.set(DATA_RIDER_NUDGE_Z, (float) velocity.z);
@@ -1299,7 +1310,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     void clearRaevyxNudgeState() {
+        if (isDodging() && !isAerial() && !isInWaterOrBubble() && !isInLava()) {
+            setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+            hasImpulse = true;
+            hurtMarked = true;
+        }
         this.entityData.set(DATA_RIDER_NUDGE_TICKS, 0);
+        this.entityData.set(DATA_GROUND_DODGE_RECOVERY_TICKS, 0);
         this.entityData.set(DATA_RIDER_NUDGE_X, 0.0F);
         this.entityData.set(DATA_RIDER_NUDGE_Z, 0.0F);
         this.entityData.set(DATA_RIDER_NUDGE_DRAG, 1.0F);
@@ -1355,7 +1372,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public float getRiderForwardInput() { return this.entityData.get(DATA_RIDER_FORWARD); }
 
     public void beginDodge(Vec3 vec, int ticks) {
+        boolean wasActive = dashDodgeNudge.isActive();
         dashDodgeNudge.startDodge(vec, ticks);
+        if (!wasActive && dashDodgeNudge.isActive() && !isAerial()) {
+            this.entityData.set(DATA_GROUND_DODGE_RECOVERY_TICKS, Math.max(0, ticks - GROUND_DODGE_MOVEMENT_TICKS));
+        }
     }
 
     @Override
@@ -1374,13 +1395,15 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return;
         }
 
-        double dodgeDistance = isFlying() ? DODGE_DISTANCE_BLOCKS * AIR_DODGE_DISTANCE_MULTIPLIER : DODGE_DISTANCE_BLOCKS;
-        double perTickSpeed = constantNudgeSpeed(dodgeDistance, DODGE_DURATION_TICKS);
+        double dodgeDistance = riderDodgeDistance();
+        int dodgeDuration = isAerial() ? AIR_DODGE_DURATION_TICKS : GROUND_DODGE_DURATION_TICKS;
+        double perTickSpeed = constantNudgeSpeed(dodgeDistance,
+                isAerial() ? dodgeDuration : GROUND_DODGE_MOVEMENT_TICKS);
         if (perTickSpeed <= 0.0D) {
             return;
         }
         Vec3 dodgeVector = DragonMotionMath.horizontalRight(this.getYRot()).scale(isLeft ? perTickSpeed : -perTickSpeed);
-        beginDodge(dodgeVector, DODGE_DURATION_TICKS);
+        beginDodge(dodgeVector, dodgeDuration);
         setRaevyxNudgeSteerOffset(isLeft ? -90.0F : 90.0F);
         dodgeCooldownTicks = RIDER_DODGE_COOLDOWN_TICKS;
         dodgeIFramesTicks = DODGE_IFRAMES_TICKS;
@@ -1414,13 +1437,15 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return;
         }
 
-        double dodgeDistance = isFlying() ? DODGE_DISTANCE_BLOCKS * AIR_DODGE_DISTANCE_MULTIPLIER : DODGE_DISTANCE_BLOCKS;
-        double perTickSpeed = constantNudgeSpeed(dodgeDistance, DODGE_DURATION_TICKS);
+        double dodgeDistance = riderDodgeDistance();
+        int dodgeDuration = isAerial() ? AIR_DODGE_DURATION_TICKS : GROUND_DODGE_DURATION_TICKS;
+        double perTickSpeed = constantNudgeSpeed(dodgeDistance,
+                isAerial() ? dodgeDuration : GROUND_DODGE_MOVEMENT_TICKS);
         if (perTickSpeed <= 0.0D) {
             return;
         }
         Vec3 dodgeVector = DragonMotionMath.horizontalForward(this.getYRot()).scale(-perTickSpeed);
-        beginDodge(dodgeVector, DODGE_DURATION_TICKS);
+        beginDodge(dodgeVector, dodgeDuration);
         setRaevyxNudgeSteerOffset(180.0F);
         dodgeCooldownTicks = RIDER_DODGE_COOLDOWN_TICKS;
         dodgeIFramesTicks = DODGE_IFRAMES_TICKS;
@@ -1469,13 +1494,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 return false;
             }
         }
-        double perTickSpeed = constantNudgeSpeed(displacement.length(), DODGE_DURATION_TICKS);
+        double perTickSpeed = constantNudgeSpeed(displacement.length(), AIR_DODGE_DURATION_TICKS);
         if (perTickSpeed <= 0.0D || displacement.lengthSqr() < 1.0E-6D) {
             return false;
         }
 
         getAIMovement().stop();
-        beginDodge(displacement.normalize().scale(perTickSpeed), DODGE_DURATION_TICKS);
+        beginDodge(displacement.normalize().scale(perTickSpeed), AIR_DODGE_DURATION_TICKS);
         if (!isDodging()) {
             return false;
         }
@@ -1504,7 +1529,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return false;
         }
 
-        double perTickSpeed = constantNudgeSpeed(DODGE_DISTANCE_BLOCKS, DODGE_DURATION_TICKS);
+        int dodgeDuration = isAerial() ? AIR_DODGE_DURATION_TICKS : GROUND_DODGE_DURATION_TICKS;
+        double perTickSpeed = constantNudgeSpeed(isAerial() ? DODGE_DISTANCE_BLOCKS : GROUND_DODGE_DISTANCE_BLOCKS,
+                isAerial() ? dodgeDuration : GROUND_DODGE_MOVEMENT_TICKS);
         if (perTickSpeed <= 0.0D) {
             return false;
         }
@@ -1521,7 +1548,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             dodgeVector = DragonMotionMath.horizontalRight(this.getYRot()).scale(isLeft ? perTickSpeed : -perTickSpeed);
         }
 
-        beginDodge(dodgeVector, DODGE_DURATION_TICKS);
+        beginDodge(dodgeVector, dodgeDuration);
         aiDodgeCooldownTicks = AI_DODGE_COOLDOWN_TICKS;
         dodgeIFramesTicks = DODGE_IFRAMES_TICKS;
 
@@ -2343,6 +2370,14 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             if (isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) getActiveAbility().interrupt();
         }
         if (dashDodgeNudge.isActive()) {
+            int recoveryTicks = this.entityData.get(DATA_GROUND_DODGE_RECOVERY_TICKS);
+            if (isDodging() && !isAerial() && !isInWaterOrBubble() && !isInLava()
+                    && recoveryTicks > 0 && getRaevyxNudgeTicks() <= recoveryTicks) {
+                setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+                super.travel(Vec3.ZERO);
+                setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+                return;
+            }
             if (this.isVehicle() && this.getControllingPassenger() instanceof Player player && !isFlying() && !isInWaterOrBubble() && !isInLava()) {
                 this.setSpeed(this.getRiddenSpeed(player));
                 super.travel(motion);
@@ -2362,7 +2397,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                             getRaevyxNudgeSteerOffset()
                     ));
                 }
-                dashDodgeNudge.applyTravelMotion();
+                if (isDodging() && !isAerial() && !isInWaterOrBubble() && !isInLava()) {
+                    dashDodgeNudge.applyContinuousTravelMotion();
+                } else {
+                    dashDodgeNudge.applyTravelMotion();
+                }
             }
             return;
         }

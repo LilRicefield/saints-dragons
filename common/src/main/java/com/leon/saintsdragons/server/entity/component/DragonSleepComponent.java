@@ -36,6 +36,7 @@ public final class DragonSleepComponent {
     private static final int NAP_MIN_DURATION_TICKS = 20 * 60 * 2;
     private static final int NAP_MAX_DURATION_TICKS = 20 * 60 * 4;
     private static final int NAP_QUIET_TICKS = 20 * 60;
+    private static final int NAP_FOOTING_GRACE_TICKS = 20;
     private static final int NAP_COOLDOWN_TICKS = 20 * 60 * 5;
     private static final float NAP_MIN_SLEEP_PRESSURE = 20.0F;
     private static final float NAP_REST_PRESSURE_MULTIPLIER = 0.25F;
@@ -63,6 +64,7 @@ public final class DragonSleepComponent {
     private int napTicksRemaining = 0;
     private int napCooldownTicks = 0;
     private int napQuietTicks = 0;
+    private int napFootingGapTicks = 0;
     private float sleepPressure;
     private float sleepDisturbance;
     private long lastDisturbanceTick = Long.MIN_VALUE;
@@ -441,7 +443,7 @@ public final class DragonSleepComponent {
     @Nullable
     private DragonIdleFocus napFocus() {
         DragonIdleFocus focus = idleFocus();
-        return focus != null && focus.desire() >= NAP_FOCUS_LIMIT ? focus : null;
+        return focus != null && !focus.allowsNapping() && focus.desire() >= NAP_FOCUS_LIMIT ? focus : null;
     }
 
     private float adjustedSleepThreshold() {
@@ -683,10 +685,14 @@ public final class DragonSleepComponent {
     }
 
     private boolean canBuildNapQuietTime() {
+        return canBuildNapQuietTime(true);
+    }
+
+    private boolean canBuildNapQuietTime(boolean requireFooting) {
         if (!dragon.supportsNaps()) return false;
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return false;
         if (napCooldownTicks > 0) return false;
-        if (!canSleepInCurrentEnvironment()) return false;
+        if (!canSleepInCurrentEnvironment(requireFooting)) return false;
         return dragon.canNapNow() && !hasNapInterruptingTask() && canNapNearOwner();
     }
 
@@ -717,13 +723,25 @@ public final class DragonSleepComponent {
 
     private void tickNapQuietTime() {
         if (!canBuildNapQuietTime()) {
+            if (napQuietTicks > 0 && napFootingGapTicks < NAP_FOOTING_GRACE_TICKS
+                    && !dragon.isAerial() && dragon.fallDistance < 1.0F
+                    && Math.abs(dragon.getDeltaMovement().y) <= 0.5D && canBuildNapQuietTime(false)) {
+                napFootingGapTicks++;
+                return;
+            }
             napQuietTicks = 0;
+            napFootingGapTicks = 0;
             return;
         }
+        napFootingGapTicks = 0;
         if (napQuietTicks < NAP_QUIET_TICKS) napQuietTicks++;
     }
 
     private boolean canSleepInCurrentEnvironment() {
+        return canSleepInCurrentEnvironment(true);
+    }
+
+    private boolean canSleepInCurrentEnvironment(boolean requireFooting) {
         if (dragon.isDying() || !dragon.isAlive() || dragon.isDeadOrDying()) return false;
         if (dragon.isHuntFoodPursuitActive()) return false;
         if (dragon.isVehicle()) return false;
@@ -739,7 +757,7 @@ public final class DragonSleepComponent {
         boolean ownerSitCommand = dragon.isTame() && (dragon.isOrderedToSit() || dragon.getCommand() == 1);
         boolean waterSleeperAtRest = dragon.canSleepInWater() && dragon.isInWaterOrBubble();
         if (!alreadySleepingOrTransitioning) {
-            if (!dragon.onGround() && !dragon.isGroundedForAi()
+            if (requireFooting && !dragon.onGround() && !dragon.isGroundedForAi()
                     && !waterSleeperAtRest && !(ownerBedSleep && ownerSitCommand)) return false;
             if (dragon.isAerial()) {
                 return false;

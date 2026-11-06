@@ -319,7 +319,7 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
             BlockPos waterPosition = landPosition.relative(direction);
             for (int dy = 1; dy >= -2; dy--) {
                 BlockPos candidate = waterPosition.offset(0, dy, 0);
-                if (dragon.level().getFluidState(candidate).is(FluidTags.WATER)) {
+                if (isUsableWater(dragon, candidate)) {
                     return new EscapeTarget(
                             Vec3.atCenterOf(candidate),
                             Vec3.atBottomCenterOf(landPosition)
@@ -417,7 +417,8 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
     private boolean isUsableWater(T dragon, BlockPos position) {
         return dragon.level().getFluidState(position).is(FluidTags.WATER)
                 && dragon.level().getBlockState(position)
-                .getCollisionShape(dragon.level(), position).isEmpty();
+                .getCollisionShape(dragon.level(), position).isEmpty()
+                && !dragon.getAiSwimController().isRejectedTarget(Vec3.atCenterOf(position));
     }
 
     private boolean isStandableLand(T dragon, BlockPos position) {

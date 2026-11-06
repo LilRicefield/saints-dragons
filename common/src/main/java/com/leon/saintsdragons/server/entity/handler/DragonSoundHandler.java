@@ -84,6 +84,10 @@ public class DragonSoundHandler {
 
         DragonSoundSpec vocalSpec = profile != null ? profile.getVocalSpec(this, dragon, vocalKey, entry) : null;
         if (vocalSpec != null) {
+            if ("eat".equals(vocalKey)) {
+                vocalCooldowns.put(vocalKey, dragon.tickCount
+                        + Math.max(MIN_OVERLAP_GUARD_TICKS, vocalSpec.durationTicks()));
+            }
             DragonSoundOrchestrator.play(dragon, vocalSpec);
         }
     }

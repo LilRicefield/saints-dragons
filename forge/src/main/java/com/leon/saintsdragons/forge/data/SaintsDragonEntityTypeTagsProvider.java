@@ -67,10 +67,8 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(EntityType.SALMON);
 
         tag(ModTags.EntityTypes.IGNIVORUS_HUNT_PREY)
-                .add(EntityType.COD)
                 .add(EntityType.COW)
                 .add(EntityType.PIG)
-                .add(EntityType.SALMON)
                 .add(EntityType.SHEEP);
 
         tag(ModTags.EntityTypes.RAEVYX_HUNT_PREY)
@@ -91,6 +89,8 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
 
         tag(ModTags.EntityTypes.IMMUNE_TO_ELECTRICITY);
         tag(ModTags.EntityTypes.SYLVESTRIA_HUNT_PREY)
+                .add(EntityType.CHICKEN)
+                .add(EntityType.COW)
                 .add(EntityType.SHEEP);
 
         tag(ModTags.EntityTypes.SYLVESTRIA_THREATS)

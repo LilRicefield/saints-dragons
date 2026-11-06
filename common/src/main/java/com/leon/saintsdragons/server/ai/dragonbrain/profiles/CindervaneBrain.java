@@ -3,9 +3,11 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 
 import com.leon.saintsdragons.server.ai.GroundPursuitFlightSettings;
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonDrinkBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
@@ -42,9 +44,11 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
 
     @Override
     protected List<DragonBehaviourGroup<Cindervane>> createBehaviourGroups() {
+        CindervaneAutonomousFlightBehaviour explorationFlight = new CindervaneAutonomousFlightBehaviour();
+        CindervaneTargetingBehaviour targeting = new CindervaneTargetingBehaviour();
         return List.of(
                 huntingCoreGroup(30.0F,
-                    new CindervaneTargetingBehaviour(),
+                    targeting,
                     new DragonWaterEscapeBehaviour<>(CindervaneStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES, CindervaneStatProfile.Brain.WATER_ESCAPE_SPEED)
                 ),
                 fightGroup(
@@ -60,6 +64,7 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                     new CindervaneGroundCombatBehaviour()
                 ),
                 idleGroup(
+                    new DragonFindFoodBehaviour<>(ModTags.EntityTypes.CINDERVANE_HUNT_PREY, targeting::permitsFoodSearch, explorationFlight),
                     new DragonBreedBehaviour<>(
                             CindervaneStatProfile.Brain.BREED_SPEED,
                             Cindervane.class,
@@ -76,7 +81,7 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                             )
                     ),
                     new DragonDrinkBehaviour<>(DragonDrinkBehaviour.Config.standard()),
-                    new CindervaneAutonomousFlightBehaviour(),
+                    explorationFlight,
                     new DragonGroundWanderBehaviour<>(160)
                 )
         );

@@ -1,5 +1,7 @@
 {
   "values": [
+    "minecraft:beef",
+    "minecraft:chicken",
     "minecraft:mutton"
   ]
 }

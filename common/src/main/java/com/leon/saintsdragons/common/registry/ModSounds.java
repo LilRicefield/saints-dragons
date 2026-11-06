@@ -292,6 +292,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SYLVESTRIA_TAKEOFF = registerSound("sylvestria_takeoff");
     public static final Supplier<SoundEvent> SYLVESTRIA_LANDED = registerSound("sylvestria_landed");
     public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE = registerSound("sylvestria_feather_flare");
+    public static final Supplier<SoundEvent> SYLVESTRIA_WARNING = registerSound("sylvestria_warning");
     public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE_AIR = registerSound("sylvestria_feather_flare_air");
     public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING = registerSound("sylvestria_clawing");
     public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING_AIR = registerSound("sylvestria_clawing_air");

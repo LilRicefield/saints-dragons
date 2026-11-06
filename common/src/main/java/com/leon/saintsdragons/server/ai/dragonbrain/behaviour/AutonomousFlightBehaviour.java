@@ -49,7 +49,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     @Override
     public boolean canYieldIdle(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        return context.memories().has(DragonMemories.INVESTIGATION_TARGET) && !landingRequested
+        return !dragon.isTakeoff() && !dragon.isLanding() && !landingRequested
                 && !dragon.getAIMovement().hasActiveLandingTransition() && !hasCommittedAction(dragon);
     }
 
@@ -58,6 +58,9 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
         T dragon = context.dragon();
         if (!canUseAutonomousFlight(dragon) || dragon.getAIMovement().hasActiveLandingTransition()) {
             return "flight-unavailable";
+        }
+        if (!dragon.isAerial() && !DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+            return "takeoff-unavailable";
         }
         if (!shouldRecoverFromGroundPathFailure(dragon)) {
             if (!dragon.isFlying() && context.gameTime() - lastLandingTime < getLandingCooldownTicks(dragon)) {
@@ -169,6 +172,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
         landingRequested = false;
         dragon.setAccelerating(false);
         context.memories().erase(DragonMemories.MOVEMENT_INTENT);
+        dragon.getAIMovement().stopAndClearAllMovement();
         if (!dragon.isFlying()) {
             lastLandingTime = dragon.level().getGameTime();
         }

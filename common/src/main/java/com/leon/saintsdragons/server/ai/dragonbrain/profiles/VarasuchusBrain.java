@@ -2,11 +2,13 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindWaterBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowParentBehaviour;
@@ -67,9 +69,10 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
 
     @Override
     protected List<DragonBehaviourGroup<Varasuchus>> createBehaviourGroups() {
+        VarasuchusTargetingBehaviour targeting = new VarasuchusTargetingBehaviour();
         VarasuchusCombatBehaviour combat = new VarasuchusCombatBehaviour();
         return List.of(
-                huntingCoreGroup(30.0F, new VarasuchusTargetingBehaviour()),
+                huntingCoreGroup(30.0F, targeting),
                 fightGroup(
                     new SetWalkTargetToAttackTargetBehaviour<>((dragon, target) ->
                                     groundStopRange(dragon, target)
@@ -84,6 +87,8 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                     combat
                 ),
                 idleGroup(
+                    new DragonFindFoodBehaviour<>(ModTags.EntityTypes.VARASUCHUS_HUNT_PREY, targeting::permitsFoodSearch,
+                            Varasuchus::isWithinRoostTerritory, false),
                     new DragonBreedBehaviour<>(
                             VarasuchusStatProfile.Brain.BREED_SPEED,
                             Varasuchus.class,

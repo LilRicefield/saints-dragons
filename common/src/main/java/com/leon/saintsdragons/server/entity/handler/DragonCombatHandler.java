@@ -416,10 +416,9 @@ public class DragonCombatHandler {
         }
 
         if (activeAbility != null) {
-            if (!dragon.isVehicle()
-                    && DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, dragon.getTarget())
-                    && !isBiteAbility(activeAbility.getAbilityType())
+            if (!canUseAiAbilityAgainstCurrentTarget(activeAbility.getAbilityType())
                     && !isInternalStateAbility(activeAbility.getAbilityType())) {
+                recordAbilityDecision(activeAbility.getAbilityType(), "prey-ability-interrupted");
                 forceEndActiveAbility();
                 return;
             }

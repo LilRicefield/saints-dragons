@@ -58,6 +58,8 @@ public final class ModMemoryTypes {
     public static final Supplier<MemoryModuleType<Float>> SLEEP_PRESSURE = register("sleep_pressure");
     public static final Supplier<MemoryModuleType<Boolean>> SLEEP_INTENT = register("sleep_intent");
     public static final Supplier<MemoryModuleType<DragonIdleFocus>> IDLE_FOCUS = register("idle_focus");
+    public static final Supplier<MemoryModuleType<Boolean>> FOOD_SEARCH_ACTIVE = register("food_search_active");
+    public static final Supplier<MemoryModuleType<LivingEntity>> FOOD_SEARCH_PREY = register("food_search_prey");
     public static final Supplier<MemoryModuleType<LivingEntity>> RESCUE_TARGET = register("rescue_target");
     public static final Supplier<MemoryModuleType<DragonTacticalCommitment>> TACTICAL_COMMITMENT =
             register("tactical_commitment");

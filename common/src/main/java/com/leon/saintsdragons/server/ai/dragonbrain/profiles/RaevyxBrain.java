@@ -2,9 +2,11 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonDrinkBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
@@ -37,9 +39,11 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
 
     @Override
     protected List<DragonBehaviourGroup<Raevyx>> createBehaviourGroups() {
+        RaevyxAutonomousFlightBehaviour explorationFlight = new RaevyxAutonomousFlightBehaviour();
+        RaevyxTargetingBehaviour targeting = new RaevyxTargetingBehaviour();
         return List.of(
                 huntingCoreGroup(30.0F,
-                    new RaevyxTargetingBehaviour(),
+                    targeting,
                     new DragonWaterEscapeBehaviour<>(RaevyxStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES, RaevyxStatProfile.Brain.WATER_ESCAPE_SPEED)
                 ),
                 fightGroup(
@@ -56,6 +60,7 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
                     new AsyncWaterChaseTargetBehaviour<>(RaevyxStatProfile.Brain.WATER_CHASE_SPEED, RaevyxStatProfile.Brain.WATER_CHASE_TURN_DEGREES)
                 ),
                 idleGroup(
+                    new DragonFindFoodBehaviour<>(ModTags.EntityTypes.RAEVYX_HUNT_PREY, targeting::permitsFoodSearch, explorationFlight),
                     new DragonFollowParentBehaviour<>(Raevyx.class),
                     new DragonBreedBehaviour<>(
                             RaevyxStatProfile.Brain.BREED_SPEED,
@@ -71,7 +76,7 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
                             )
                     ),
                     new DragonDrinkBehaviour<>(DragonDrinkBehaviour.Config.standard()),
-                    new RaevyxAutonomousFlightBehaviour(),
+                    explorationFlight,
                     new DragonGroundWanderBehaviour<>(60)
                 )
         );

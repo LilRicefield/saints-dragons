@@ -36,6 +36,7 @@ public final class SylvestriaPerchHandler {
     private long scoutEndsAt;
     private int calmTicks;
     private int calmThreshold;
+    private int footingGapTicks;
     private boolean movementIssued;
     private boolean launched;
     private boolean restoreResting;
@@ -99,24 +100,32 @@ public final class SylvestriaPerchHandler {
         return false;
     }
 
-    public boolean consider(@Nullable String blocker, int elapsedTicks) {
-        if (isActive()) return true;
+    public void observe(@Nullable String blocker, int elapsedTicks) {
+        if (isActive()) return;
         if (blocker != null) {
             gate = blocker;
+            if (blocker.equals("not-on-ground") && !dragon.isAerial() && dragon.fallDistance < 1.0F
+                    && Math.abs(dragon.getDeltaMovement().y) <= 0.5D) {
+                footingGapTicks += elapsedTicks;
+                if (footingGapTicks <= Perching.FOOTING_GRACE_TICKS) return;
+            } else {
+                footingGapTicks = 0;
+            }
             if (calmTicks > 0) lastCalmReset = blocker + "@" + calmTicks + "t";
             calmTicks = 0;
             calmThreshold = 0;
-            return false;
+            return;
         }
+        footingGapTicks = 0;
         if (remembered != null && dragon.position().distanceToSqr(remembered) <= 4.0D
                 && DragonLandingSites.isValid(dragon, remembered)) {
-            beginRest(remembered, "resting-at-known-perch", false);
-            return true;
+            gate = "known-perch";
+            return;
         }
         if (now() < nextSearchAt) {
             gate = "retry-cooldown";
             calmTicks = calmThreshold = 0;
-            return false;
+            return;
         }
         gate = "building-calm";
         if (calmThreshold == 0) {
@@ -124,7 +133,23 @@ public final class SylvestriaPerchHandler {
                     + dragon.getRandom().nextInt(Perching.CALM_MAX_TICKS - Perching.CALM_MIN_TICKS + 1);
         }
         calmTicks = Math.min(calmThreshold, calmTicks + elapsedTicks);
-        if (calmTicks < calmThreshold) return false;
+        if (calmTicks >= calmThreshold) gate = "ready";
+    }
+
+    public @Nullable String startRejection() {
+        return isActive() || gate.equals("known-perch") || gate.equals("ready") ? null : gate;
+    }
+
+    public boolean consider(@Nullable String blocker, int elapsedTicks) {
+        observe(blocker, elapsedTicks);
+        if (isActive()) return true;
+        if (blocker != null || startRejection() != null) return false;
+        if (restoreResting()) return true;
+        if (remembered != null && dragon.position().distanceToSqr(remembered) <= 4.0D
+                && DragonLandingSites.isValid(dragon, remembered)) {
+            beginRest(remembered, "resting-at-known-perch", false);
+            return true;
+        }
         calmTicks = calmThreshold = 0;
         if (DragonPerchSites.isElevated(dragon, dragon.position(), Perching.MIN_ELEVATION)
                 && DragonPerchSites.hasClearDeparture(dragon, dragon.position())) {
@@ -408,6 +433,7 @@ public final class SylvestriaPerchHandler {
         target = groundTarget = null;
         calmTicks = calmThreshold = 0;
         restoreResting = false;
+        footingGapTicks = 0;
         nextDepartureAt = scoutEndsAt = 0;
         wasSleeping = relocating = false;
         scoutTarget = null;
@@ -466,6 +492,7 @@ public final class SylvestriaPerchHandler {
         details.put("perchGate", isActive() ? "active" : gate);
         details.put("perchLastCalmReset", lastCalmReset);
         details.put("perchCalm", calmTicks + "/" + calmThreshold);
+        details.put("perchFootingGapTicks", Integer.toString(footingGapTicks));
         details.put("perchTarget", target == null ? "none" : target.toString());
         details.put("perchSearchSamples", Integer.toString(search == null ? 0 : search.samplesChecked()));
         details.put("perchSearch", search == null ? lastSearch : search.debugSummary());

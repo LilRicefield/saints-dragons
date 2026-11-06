@@ -1,4 +1,8 @@
 {
+  "sylvestria_warning": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_warning",
+    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_warning", "attenuation_distance": 32}]
+  },
   "sylvestria_die": {
     "subtitle": "subtitles.saintsdragons.sylvestria_die",
     "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_die", "attenuation_distance": 32}]

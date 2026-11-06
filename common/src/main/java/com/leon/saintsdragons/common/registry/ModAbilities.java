@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.HurtAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaClawAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaFeatherFlareAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaWarningAbility;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.ability.abilities.atroxiia.AtroxiiaDevastatingSweepAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.atroxiia.AtroxiiaGungnirStabAbility;
@@ -69,6 +70,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class ModAbilities {
     public static final DragonAbilityType<Sylvestria, SylvestriaClawAbility> SYLVESTRIA_CLAW = register("sylvestria_claw", SylvestriaClawAbility::new);
     public static final DragonAbilityType<Sylvestria, SylvestriaFeatherFlareAbility> SYLVESTRIA_FEATHER_FLARE = register("sylvestria_feather_flare", SylvestriaFeatherFlareAbility::new);
+    public static final DragonAbilityType<Sylvestria, SylvestriaWarningAbility> SYLVESTRIA_WARNING = register("sylvestria_warning", SylvestriaWarningAbility::new);
     public static final DragonAbilityType<Sylvestria, DieAbility<Sylvestria>> SYLVESTRIA_DIE = register("sylvestria_die", DieAbility::new);
 
     public static final DragonAbilityType<Atroxiia, AtroxiiaSlamAbility> ATROXIIA_SLAM = register("atroxiia_slam", AtroxiiaSlamAbility::new);

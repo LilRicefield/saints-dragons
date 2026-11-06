@@ -277,7 +277,10 @@ public final class RaevyxStatProfile {
         public static final double GROUND_REND_BOLT_LINK_START_REACH = 1.1D;
         public static final double BREED_PARTNER_RANGE = 8.0D;
         public static final double BREED_DISTANCE_SQR = 16.0D;
-        public static final int DODGE_DURATION_TICKS = 12;
+        public static final int GROUND_DODGE_DURATION_TICKS = 20;
+        public static final int GROUND_DODGE_MOVEMENT_TICKS = 13;
+        public static final double GROUND_DODGE_DISTANCE_BLOCKS = 20.0D;
+        public static final int AIR_DODGE_DURATION_TICKS = 12;
         public static final int RIDER_DODGE_COOLDOWN_TICKS = 30;
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_SOUND_TICKS = 83;

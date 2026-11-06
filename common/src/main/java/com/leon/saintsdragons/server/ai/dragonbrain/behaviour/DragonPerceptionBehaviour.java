@@ -4,6 +4,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonInvestigation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
@@ -25,6 +27,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
     private String trackPosition = "none";
     private long trackAge;
     private float trackConfidence;
+    private String impressions = "none";
 
     public DragonPerceptionBehaviour() {
         super(false);
@@ -43,6 +46,8 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
     @Override
     protected void tick(DragonBrainContext<T> context) {
         T dragon = context.dragon();
+        DragonImpressions known = DragonImpressionKeeper.get(dragon);
+        if (known != null && (context.gameTime() + dragon.getId()) % 20L == 0L) impressions = known.debugSummary();
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         DragonTargetTrack track = context.memories().get(DragonMemories.TARGET_TRACK).orElse(null);
         if (track == null) {
@@ -163,6 +168,13 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
                 || context.memories().has(DragonMemories.INVESTIGATION_TARGET)) {
             return;
         }
+        Vec3 watched = DragonImpressionKeeper.watchedPosition(dragon);
+        if (watched != null) {
+            dragon.getLookControl().setLookAt(watched.x, watched.y, watched.z,
+                    10.0F, dragon.getMaxHeadXRot());
+            lastObservation = "watching";
+            return;
+        }
         Vec3 visualAttention = dragon.getVision().attentionPosition();
         if (visualAttention != null) {
             dragon.getLookControl().setLookAt(visualAttention.x, visualAttention.y, visualAttention.z,
@@ -196,6 +208,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
         details.put("track_position", trackPosition);
         details.put("track_age", Long.toString(trackAge));
         details.put("track_confidence", Float.toString(trackConfidence));
+        details.put("impressions", impressions);
         return Map.copyOf(details);
     }
 }

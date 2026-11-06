@@ -2,9 +2,11 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindWaterBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
@@ -40,10 +42,12 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
 
     @Override
     protected List<DragonBehaviourGroup<Volitans>> createBehaviourGroups() {
+        VolitansAutonomousFlightBehaviour explorationFlight = new VolitansAutonomousFlightBehaviour();
+        VolitansTargetingBehaviour targeting = new VolitansTargetingBehaviour();
         VolitansGroundCombatBehaviour groundCombat = new VolitansGroundCombatBehaviour();
         return List.of(
                 huntingCoreGroup(35.0F,
-                    new VolitansTargetingBehaviour()
+                    targeting
                 ),
                 fightGroup(
                     new VolitansAirCombatBehaviour(),
@@ -61,6 +65,8 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                     new VolitansWaterCombatBehaviour()
                 ),
                 idleGroup(
+                    new DragonFindFoodBehaviour<>(ModTags.EntityTypes.VOLITANS_HUNT_PREY, targeting::permitsFoodSearch,
+                            (dragon, position) -> true, true, explorationFlight),
                     new VolitansUnderwaterBreedBehaviour(
                             1.0D,
                             Volitans.BREED_PARTNER_RANGE,
@@ -89,7 +95,7 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                             8.0D,
                             dragon -> !dragon.isSleepLocked()
                     ),
-                    new VolitansAutonomousFlightBehaviour(),
+                    explorationFlight,
                     new DragonGroundWanderBehaviour<>(70,
                             10,
                             dragon -> !dragon.isInWaterOrBubble(),

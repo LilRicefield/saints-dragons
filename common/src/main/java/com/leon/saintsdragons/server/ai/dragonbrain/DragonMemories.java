@@ -57,6 +57,8 @@ public final class DragonMemories {
     public static final MemoryModuleType<Float> SLEEP_PRESSURE = ModMemoryTypes.SLEEP_PRESSURE.get();
     public static final MemoryModuleType<Boolean> SLEEP_INTENT = ModMemoryTypes.SLEEP_INTENT.get();
     public static final MemoryModuleType<DragonIdleFocus> IDLE_FOCUS = ModMemoryTypes.IDLE_FOCUS.get();
+    public static final MemoryModuleType<Boolean> FOOD_SEARCH_ACTIVE = ModMemoryTypes.FOOD_SEARCH_ACTIVE.get();
+    public static final MemoryModuleType<LivingEntity> FOOD_SEARCH_PREY = ModMemoryTypes.FOOD_SEARCH_PREY.get();
     public static final MemoryModuleType<LivingEntity> RESCUE_TARGET = ModMemoryTypes.RESCUE_TARGET.get();
     public static final MemoryModuleType<DragonTacticalCommitment> TACTICAL_COMMITMENT =
             ModMemoryTypes.TACTICAL_COMMITMENT.get();
@@ -100,6 +102,8 @@ public final class DragonMemories {
                 SLEEP_PRESSURE,
                 SLEEP_INTENT,
                 IDLE_FOCUS,
+                FOOD_SEARCH_ACTIVE,
+                FOOD_SEARCH_PREY,
                 RESCUE_TARGET,
                 TACTICAL_COMMITMENT
         );

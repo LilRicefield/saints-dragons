@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 
+import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
@@ -7,32 +8,30 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonFoodSense;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonFoodSenseProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
 import java.util.Map;
 
 public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
-    private static final int HUNT_START_HUNGER = 60;
-    private static final int DROP_SEARCH_TICKS = 60;
+    public static final int HUNT_START_HUNGER = 60;
     private static final int DROP_RESCAN_INTERVAL = 5;
     private static final int MOVE_REFRESH_INTERVAL = 10;
     private static final int EAT_INTERVAL = 20;
-    private static final int MAX_FRESH_DROP_AGE = 100;
-    private static final double DROP_SEARCH_HORIZONTAL = 8.0D;
-    private static final double DROP_SEARCH_VERTICAL = 5.0D;
     private static final double WATER_MOVE_SPEED = 0.25D;
-    private static final double LANDING_SPEED = 0.12D;
 
     @Nullable
     private LivingEntity trackedPrey;
@@ -40,7 +39,16 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
     private Vec3 killSite;
     @Nullable
     private ItemEntity foodTarget;
+    private @Nullable Vec3 foodPosition;
+    private long foodPursuitEndsAt;
+    private long foodProgressAt;
+    private long foodFailureSequence;
+    private double foodBestDistance;
+    private String foodSense = "none";
+    private String foodDecision = "idle";
+    private String senseSummary = "idle";
     private long dropSearchEndsAt;
+    private long dropWaitEndsAt;
     private int dropRescanCooldown;
     private int moveRefreshCooldown;
     private int eatCooldown;
@@ -51,9 +59,19 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
     }
 
     public static boolean shouldAcquirePrey(DragonEntity dragon) {
+        return shouldRetainHuntTarget(dragon)
+                && (shouldStartSeekingFood(dragon)
+                || dragon.getBrain().getMemory(DragonMemories.FOOD_SEARCH_ACTIVE).orElse(false));
+    }
+
+    public static boolean shouldStartSeekingFood(DragonEntity dragon) {
+        return dragon.isHungerEnabled() && dragon.getHunger() <= HUNT_START_HUNGER;
+    }
+
+    public static boolean shouldRetainHuntTarget(DragonEntity dragon) {
         return !dragon.isHuntFoodPursuitActive()
                 && SaintsDragonsConfig.HUNGER_DECAY_ENABLED.get()
-                && dragon.getHunger() <= HUNT_START_HUNGER;
+                && dragon.isHungry();
     }
 
     private static boolean wantsHuntFood(DragonEntity dragon) {
@@ -100,36 +118,98 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             if (foodTarget != null || killSite != null) {
                 abandonFoodSearch(context, "interrupted");
             } else {
-                phase = trackedPrey == attackTarget ? "hunting" : "interrupted";
+                phase = trackedPrey == attackTarget
+                        ? dragon.getActiveAbility() != null ? "attacking" : "chasing" : "interrupted";
             }
             return;
         }
-        if (killSite == null || context.gameTime() > dropSearchEndsAt) {
+        boolean foodGoal = context.memories().get(DragonMemories.FOOD_SEARCH_ACTIVE).orElse(false);
+        if (!foodGoal && killSite == null && !dragon.isHuntFoodPursuitActive()) {
             abandonFoodSearch(context, "idle");
             return;
         }
-
-        if (!isUsableFoodTarget(dragon, foodTarget)) {
-            foodTarget = null;
+        DragonFoodSense senses = context.utilities().food();
+        DragonFoodSenseProfile profile = dragon.getFoodSenseProfile();
+        if (foodTarget != null) {
+            DragonFoodSense.Observation observation = senses.observation(dragon, foodTarget);
+            if (observation == null || context.gameTime() > foodPursuitEndsAt
+                    || context.gameTime() - foodProgressAt >= profile.stallTicks()
+                    || dragon.getAIMovement().hasFailed()
+                    && dragon.getAIMovement().getGroundFailureSequence() != foodFailureSequence) {
+                foodDecision = observation == null ? "food-lost"
+                        : context.gameTime() > foodPursuitEndsAt ? "food-pursuit-expired"
+                        : context.gameTime() - foodProgressAt >= profile.stallTicks() ? "food-route-stalled"
+                        : "food-route-failed";
+                dragon.combatManager.recordAiDecision("food", foodDecision + ":item=" + foodTarget.getId());
+                senses.reject(dragon, foodTarget);
+                context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.stop("food-route-abandoned"));
+                context.memories().erase(DragonMemories.LOOK_TARGET);
+                foodTarget = null;
+                foodPosition = null;
+                foodSense = "none";
+                senses.focus(null);
+                dropRescanCooldown = 0;
+            } else {
+                foodPosition = observation.position();
+                foodSense = observation.sense();
+            }
         }
         if (foodTarget == null && dropRescanCooldown <= 0) {
-            foodTarget = findFreshFoodDrop(context);
-            dropRescanCooldown = DROP_RESCAN_INTERVAL;
+            DragonFoodSense.Observation observation = senses.nearest(dragon);
+            dropRescanCooldown = Math.max(DROP_RESCAN_INTERVAL, profile.scanIntervalTicks());
+            if (observation != null) {
+                foodTarget = observation.item();
+                senses.focus(foodTarget);
+                foodPosition = observation.position();
+                foodSense = observation.sense();
+                foodPursuitEndsAt = context.gameTime() + profile.pursuitTicks();
+                foodDecision = "selected-" + foodSense;
+                foodProgressAt = context.gameTime();
+                foodFailureSequence = dragon.getAIMovement().getGroundFailureSequence();
+                foodBestDistance = Double.POSITIVE_INFINITY;
+                moveRefreshCooldown = 0;
+                dragon.setHuntFoodPursuitActive(true);
+                context.memories().erase(DragonMemories.FOOD_SEARCH_PREY);
+            }
         }
+        senseSummary = senses.debugSummary();
         if (foodTarget == null) {
-            phase = "searching_drops";
+            if (killSite != null && context.gameTime() <= dropSearchEndsAt) {
+                phase = "searching_drops";
+                if (foodArrival(dragon).reached(dragon.position(), killSite)) {
+                    if (dropWaitEndsAt == 0) dropWaitEndsAt = context.gameTime() + profile.memoryTicks();
+                    if (context.gameTime() >= dropWaitEndsAt) {
+                        abandonFoodSearch(context, foodGoal ? "searching" : "idle");
+                    }
+                    return;
+                }
+                dropWaitEndsAt = 0;
+                if (moveRefreshCooldown <= 0) {
+                    requestFoodMovement(context, killSite,
+                            context.level().getFluidState(BlockPos.containing(killSite)).is(FluidTags.WATER));
+                    moveRefreshCooldown = MOVE_REFRESH_INTERVAL;
+                }
+                return;
+            }
+            abandonFoodSearch(context, foodGoal ? "searching" : "idle");
             return;
         }
-
-        context.memories().set(DragonMemories.LOOK_TARGET, new EntityTracker(foodTarget, true));
+        double distance = dragon.position().distanceTo(foodPosition);
+        if (distance + 0.5D < foodBestDistance) {
+            foodBestDistance = distance;
+            foodProgressAt = context.gameTime();
+        }
+        context.memories().set(DragonMemories.LOOK_TARGET,
+                new BlockPosTracker(foodPosition));
         if (isCloseEnoughToEat(dragon, foodTarget)) {
+            foodProgressAt = context.gameTime();
             consumeOne(context, foodTarget);
             return;
         }
-
         phase = "approaching_food";
         if (moveRefreshCooldown <= 0 || !dragon.getAIMovement().isPathing()) {
-            requestExistingMovement(context, foodTarget);
+            requestFoodMovement(context, foodPosition,
+                    context.level().getFluidState(BlockPos.containing(foodPosition)).is(FluidTags.WATER));
             moveRefreshCooldown = MOVE_REFRESH_INTERVAL;
         }
     }
@@ -140,7 +220,8 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             if (!trackedPrey.isAlive() || trackedPrey.isRemoved()) {
                 if (wasKilledByDragon(dragon, trackedPrey)) {
                     killSite = trackedPrey.position();
-                    dropSearchEndsAt = context.gameTime() + DROP_SEARCH_TICKS;
+                    dropSearchEndsAt = context.gameTime() + dragon.getFoodSenseProfile().pursuitTicks();
+                    dropWaitEndsAt = 0;
                     dropRescanCooldown = 0;
                     moveRefreshCooldown = 0;
                     dragon.setHuntFoodPursuitActive(true);
@@ -179,59 +260,43 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
                 && !dragon.isOrderedToSit()
                 && !dragon.isSleeping()
                 && !dragon.isSleepTransitioning()
+                && !dragon.isIncapacitated()
+                && !dragon.isInLove()
                 && wantsHuntFood(dragon);
     }
 
-    @Nullable
-    private ItemEntity findFreshFoodDrop(DragonBrainContext<T> context) {
-        if (killSite == null) {
-            return null;
-        }
-        AABB searchArea = new AABB(killSite, killSite).inflate(
-                DROP_SEARCH_HORIZONTAL,
-                DROP_SEARCH_VERTICAL,
-                DROP_SEARCH_HORIZONTAL
-        );
-        return context.level().getEntitiesOfClass(
-                        ItemEntity.class,
-                        searchArea,
-                        item -> item.tickCount <= MAX_FRESH_DROP_AGE
-                                && isUsableFoodTarget(context.dragon(), item)
-                ).stream()
-                .min(Comparator.comparingDouble(context.dragon()::distanceToSqr))
-                .orElse(null);
-    }
-
-    private boolean isUsableFoodTarget(T dragon, @Nullable ItemEntity item) {
-        return item != null
-                && item.isAlive()
-                && !item.getItem().isEmpty()
-                && dragon.isFood(item.getItem());
-    }
-
     private boolean isCloseEnoughToEat(T dragon, ItemEntity food) {
-        return foodArrival(dragon).reached(dragon.position(), food.position());
+        return food.isAlive() && !food.getItem().isEmpty() && dragon.isFood(food.getItem())
+                && foodArrival(dragon).reached(dragon.position(), food.position())
+                && DragonFoodSense.canEat(dragon, food);
     }
 
     private DragonGroundRequest.Arrival foodArrival(T dragon) {
         return DragonGroundRequest.Arrival.within(Math.max(1.5D, dragon.getBbWidth() * 0.75D + 0.75D));
     }
 
-    private void requestExistingMovement(DragonBrainContext<T> context, ItemEntity food) {
+    private void requestFoodMovement(DragonBrainContext<T> context, Vec3 position, boolean inWater) {
         T dragon = context.dragon();
-        if (dragon.isAerial() && !food.isInWaterOrBubble()) {
+        if (dragon.isAerial() && !dragon.isInWaterOrBubble()) {
             context.memories().set(
                     DragonMemories.MOVEMENT_INTENT,
-                    DragonMovementIntent.transitionToGround(food.position(), LANDING_SPEED)
+                    DragonMovementIntent.transitionToGround(position,
+                            dragon instanceof DragonAirCombatSettingsProvider settings
+                                    ? settings.getAiAirCombatSettings().landingSpeed() : 1.0D)
             );
+            return;
+        }
+        if (inWater && dragon.canSwim() && !dragon.isInWaterOrBubble()
+                && dragon.position().subtract(position).horizontalDistanceSqr() <= 16.0D) {
+            dragon.getAIMovement().moveIntoWater(position);
             return;
         }
         context.memories().set(
                 DragonMemories.MOVEMENT_INTENT,
                 !dragon.isAerial() && !dragon.isInWaterOrBubble()
                         ? DragonMovementIntent.ground(DragonGroundRequest.travel(
-                                food.position(), false, foodArrival(dragon)))
-                        : DragonMovementIntent.auto(food.position(), WATER_MOVE_SPEED)
+                                position, false, DragonGroundRequest.Arrival.atPosition(1.0D)))
+                        : DragonMovementIntent.auto(position, WATER_MOVE_SPEED)
         );
     }
 
@@ -254,11 +319,14 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
         ItemStack remaining = food.getItem().copy();
         remaining.shrink(1);
         dragon.applyFeedingHunger(false);
+        foodDecision = "consumed-food";
         eatCooldown = EAT_INTERVAL;
 
         if (remaining.isEmpty()) {
             food.discard();
             foodTarget = null;
+            foodPosition = null;
+            context.utilities().food().focus(null);
         } else {
             food.setItem(remaining);
         }
@@ -310,8 +378,13 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             context.memories().erase(DragonMemories.LOOK_TARGET);
         }
         foodTarget = null;
+        context.utilities().food().focus(null);
+        foodPosition = null;
+        foodSense = "none";
+        foodPursuitEndsAt = 0;
         killSite = null;
         dropSearchEndsAt = 0L;
+        dropWaitEndsAt = 0L;
         dropRescanCooldown = 0;
         moveRefreshCooldown = 0;
         context.dragon().setHuntFoodPursuitActive(false);
@@ -323,7 +396,12 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
         return Map.of(
                 "phase", phase,
                 "prey", trackedPrey == null ? "none" : trackedPrey.getStringUUID(),
-                "food", foodTarget == null ? "none" : foodTarget.getItem().getHoverName().getString()
+                "food", foodTarget == null ? "none" : foodTarget.getItem().getHoverName().getString(),
+                "food_position", foodPosition == null ? "none" : foodPosition.toString(),
+                "food_sense", foodSense,
+                "food_decision", foodDecision,
+                "food_entity", foodTarget == null ? "none" : Integer.toString(foodTarget.getId()),
+                "food_detection", senseSummary
         );
     }
 }

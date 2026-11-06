@@ -215,7 +215,10 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
     }
 
     public static double groundStopRange(Cindervane dragon, LivingEntity target) {
-        return MELEE_STOP_RANGE + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D;
+        double stopGap = DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+                ? Math.min(MELEE_STOP_RANGE, Math.max(0.0D, BITE_RANGE - 0.5D))
+                : MELEE_STOP_RANGE;
+        return stopGap + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D;
     }
 
     public static boolean isMovementCommitted(Cindervane dragon) {

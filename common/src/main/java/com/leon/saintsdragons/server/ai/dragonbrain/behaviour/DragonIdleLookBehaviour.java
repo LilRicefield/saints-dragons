@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +38,7 @@ public final class DragonIdleLookBehaviour<T extends DragonEntity> extends Drago
                 || dragon.isScentAssessing()
                 || dragon.isOrderedToSit()
                 || dragon.getVision().attentionPosition() != null
+                || DragonImpressionKeeper.watched(dragon) != null
                 || DragonAwarenessMemory.get(dragon).hasAttention(context.gameTime())) {
             return;
         }

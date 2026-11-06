@@ -6,6 +6,10 @@ import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaWildBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaHuntingStrategy;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaPerchBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -33,12 +37,14 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
                         .behaviours(new SylvestriaWildBehaviour())
                         .clearMovementWhenStopped()
                         .build(),
-                idleGroup(new DragonFollowOwnerBehaviour<>(SylvestriaStatProfile.Brain.OWNER_FOLLOW,
+                idleGroup(new DragonFindFoodBehaviour<>(new SylvestriaHuntingStrategy()), new SylvestriaPerchBehaviour(),
+                        new DragonFollowOwnerBehaviour<>(SylvestriaStatProfile.Brain.OWNER_FOLLOW,
                                 dragon -> dragon.startTakeoffSequence(0.12D,
                                         SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS)),
                         new DragonGroundWanderBehaviour<>(SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_INTERVAL,
                                 SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_ATTEMPTS,
-                                dragon -> !dragon.isTame(), (dragon, position) -> true),
+                                dragon -> !dragon.isTame() && DragonImpressionKeeper.watched(dragon) == null,
+                                (dragon, position) -> true),
                         new DragonGroundWanderBehaviour<>(SylvestriaStatProfile.Brain.GROUND_WANDER_INTERVAL,
                                 1, Sylvestria::isTame, (dragon, position) -> true))
         );
@@ -47,7 +53,7 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
     @Override
     protected boolean selectPriorityActivity(Brain<Sylvestria> brain, Sylvestria dragon) {
         dragon.getWildHandler().observe();
-        if (!dragon.getWildHandler().hasTask()) return false;
+        if (!dragon.getWildHandler().hasPriorityTask()) return false;
         brain.setActiveActivityIfPossible(Activity.AVOID);
         return true;
     }

@@ -91,9 +91,13 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     }
 
     private void publishFocus(DragonBrainContext<T> context, float desire, String source) {
+        publishFocus(context, desire, source, false);
+    }
+
+    private void publishFocus(DragonBrainContext<T> context, float desire, String source, boolean allowsNapping) {
         focus = String.format(Locale.ROOT, "%s=%.2f", source, desire);
         context.dragon().getBrain().setMemoryWithExpiry(DragonMemories.IDLE_FOCUS,
-                new DragonIdleFocus(desire, source), FOCUS_TTL_TICKS);
+                new DragonIdleFocus(desire, source, allowsNapping), FOCUS_TTL_TICKS);
     }
 
     private static String shortName(DragonBehaviour<?> behaviour) {
@@ -120,7 +124,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         committedUntil = context.gameTime() + Math.max(0, behaviour.idleCommitmentTicks());
         nextIdleEvaluationAt = context.gameTime() + DragonIdleArbitration.EVALUATION_INTERVAL_TICKS;
         arbitration = "selected";
-        publishFocus(context, runningDesire, shortName(running));
+        publishFocus(context, runningDesire, shortName(running), running.allowsNapping(context));
     }
 
     @Override
@@ -143,7 +147,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
             return;
         }
         runningDesire = DragonIdleAssessment.ready(running.idleDesire(context)).desire();
-        publishFocus(context, runningDesire, shortName(running));
+        publishFocus(context, runningDesire, shortName(running), running.allowsNapping(context));
         if (hasCommittedAction(context.dragon())) {
             if (!"paused:committed-action".equals(decision)) {
                 recordDecision(context, "paused:committed-action");
@@ -277,7 +281,8 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         dragon.clearStaleSittingPoseForMovement();
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleep";
         if (dragon.isOrderedToSit() || dragon.isInSittingPose() || dragon.isInSitTransition()) return "sit-command";
-        return dragon.isHuntFoodPursuitActive() ? "food-pursuit" : null;
+        return dragon.isHuntFoodPursuitActive() && (running == null || !running.ownsHuntFoodPursuit())
+                ? "food-pursuit" : null;
     }
 
     private boolean tryStartReservedBreeding(DragonBrainContext<T> context) {

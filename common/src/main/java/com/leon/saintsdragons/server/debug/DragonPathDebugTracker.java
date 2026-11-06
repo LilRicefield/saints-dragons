@@ -13,6 +13,8 @@ import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonTacticalCommitment;
@@ -182,7 +184,7 @@ public final class DragonPathDebugTracker {
                 "[Dragon Path Debug] event=state player={} id={} pos={} locomotion={} movement={} "
                         + "navigation={}/{} shown={} swim={}/{} shown={} calculating={} moving={} "
                         + "stuckTicks={} retries={} movementTarget={} swimTarget={} swimEndpoint={} "
-                        + "rejectedTarget={} combatTarget={} combatAnchor={} combatFocus={} hunger={}/{} hungerDecayEnabled={} huntFood={} sleep={} roost={} drinking={} rescue={} ownerFollow={} wildAggressive={} "
+                        + "rejectedTarget={} combatTarget={} combatAnchor={} combatFocus={} hunger={}/{} hungerDecayEnabled={} huntFood={} food={} sleep={} roost={} drinking={} rescue={} ownerFollow={} wildAggressive={} "
                         + "onGround={} horizontalCollision={} verticalCollision={} fallDistance={} velocity={} groundNav={} groundPath={} "
                         + "navigationDone={} navigationStuck={} "
                         + "search={}#{} reached={} closed={} open={} candidates={} searchMicros={} "
@@ -213,6 +215,7 @@ public final class DragonPathDebugTracker {
                 DragonEntity.HUNGER_MAX,
                 logState.hungerDecayEnabled,
                 dragon.isHuntFoodPursuitActive(),
+                logState.food,
                 logState.sleep,
                 logState.roost,
                 logState.drinking,
@@ -514,7 +517,13 @@ public final class DragonPathDebugTracker {
                 + ",last=" + lastSeen + ",investigate=" + investigation
                 + ",heard=" + heard + ",targetHeard=" + heardTarget
                 + ",wakeTarget=" + wakeTarget + ",investigationState=" + investigationSummary(dragon)
-                + ",vision={" + dragon.getVision().debugSummary() + "}";
+                + ",vision={" + dragon.getVision().debugSummary() + "}"
+                + impressionSummary(dragon);
+    }
+
+    private static String impressionSummary(DragonEntity dragon) {
+        DragonImpressions impressions = DragonImpressionKeeper.get(dragon);
+        return impressions == null ? "" : ",impressions={" + impressions.debugSummary() + "}";
     }
 
     private static String investigationSummary(DragonEntity dragon) {
@@ -597,6 +606,7 @@ public final class DragonPathDebugTracker {
                             int hunger,
                             boolean hungerDecayEnabled,
                             boolean huntFoodPursuit,
+                            String food,
                             boolean onGround,
                             boolean horizontalCollision,
                             boolean verticalCollision,
@@ -645,6 +655,7 @@ public final class DragonPathDebugTracker {
                     dragon.getHunger(),
                     dragon.isHungerEnabled(),
                     dragon.isHuntFoodPursuitActive(),
+                    foodSummary(dragon),
                     dragon.onGround(),
                     dragon.horizontalCollision,
                     dragon.verticalCollision,
@@ -796,6 +807,25 @@ public final class DragonPathDebugTracker {
         if (learning != null) summary += ",combat_learning={" + learning.debugSummary() + '}';
         var decisions = DragonCombatDecisionSupport.get(dragon);
         return decisions == null ? summary : summary + ",combat_execution={" + decisions.summary() + '}';
+    }
+
+    private static String foodSummary(DragonEntity dragon) {
+        StringBuilder summary = new StringBuilder();
+        for (DragonBrainDiagnostics.RegisteredBehaviour registered :
+                DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+            if (registered.behaviour() instanceof DragonHuntAndEatBehaviour<?> hunt) {
+                summary.append("hunt=").append(hunt.getDragonBrainDebugDetails());
+            }
+            if (registered.behaviour() instanceof FirstApplicableDragonBehaviour<?> idle) {
+                for (var child : idle.childBehaviours()) {
+                    if (child instanceof DragonFindFoodBehaviour<?> food) {
+                        summary.append(",search=").append(food.getDragonBrainDebugDetails());
+                        summary.append(",selection=").append(idle.getDragonBrainDebugDetails());
+                    }
+                }
+            }
+        }
+        return summary.isEmpty() ? "disabled" : summary.toString();
     }
 
     private static String pursuitSummary(DragonEntity dragon) {

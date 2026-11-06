@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonHuntAndEatBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonTargetingBehaviour;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
@@ -82,17 +83,10 @@ public final class VolitansTargetingBehaviour extends DragonTargetingBehaviour<V
         }
 
         if (huntPollCooldown-- <= 0) {
-            huntPollCooldown = 80;
+            huntPollCooldown = 10;
             if (DragonHuntAndEatBehaviour.shouldAcquirePrey(dragon)) {
-                LivingEntity prey = nearest(
-                        context.level(),
-                        dragon,
-                        LivingEntity.class,
-                        candidate -> DragonTargetingHelper.isTaggedHuntTarget(
-                                candidate,
-                                ModTags.EntityTypes.VOLITANS_HUNT_PREY
-                        )
-                );
+                LivingEntity prey = DragonFindFoodBehaviour.huntCandidate(
+                        dragon, ModTags.EntityTypes.VOLITANS_HUNT_PREY);
                 if (prey != null) {
                     return choice(prey, Source.HUNT);
                 }
@@ -116,7 +110,7 @@ public final class VolitansTargetingBehaviour extends DragonTargetingBehaviour<V
     @Override
     protected boolean canRetainTarget(Volitans dragon, LivingEntity target, String source) {
         if (Source.HUNT.debugName.equals(source)
-                && !DragonHuntAndEatBehaviour.shouldAcquirePrey(dragon)) {
+                && !DragonHuntAndEatBehaviour.shouldRetainHuntTarget(dragon)) {
             return false;
         }
         double range = Source.PROTECT_BABY.debugName.equals(source)

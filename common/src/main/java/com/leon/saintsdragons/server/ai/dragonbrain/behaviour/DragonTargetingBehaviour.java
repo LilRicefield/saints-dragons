@@ -47,6 +47,11 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private long targetCommittedUntil;
     private long lastEvaluationAt;
     private String targetDecision = "none";
+    private boolean foodSearchAllowed;
+
+    public final boolean permitsFoodSearch() {
+        return foodSearchAllowed;
+    }
 
     protected DragonTargetingBehaviour() {
         super(false);
@@ -65,6 +70,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     @Override
     protected final void tick(DragonBrainContext<T> context) {
         T dragon = context.dragon();
+        foodSearchAllowed = false;
         lastEvaluationAt = context.gameTime();
         pursuitSafety.beginTick(context.gameTime());
         noteAttacker(dragon, context.gameTime());
@@ -138,6 +144,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         }
 
         TargetChoice choice = findPriorityTarget(context);
+        foodSearchAllowed = !suppressesTargetRetention(context);
         if (rememberedChoice != null && (choice == null || rememberedChoice.priority() < choice.priority())) {
             choice = rememberedChoice;
         }
