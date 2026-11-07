@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
@@ -110,6 +111,10 @@ public final class DragonSpawnRules {
 
     public static boolean isNaturalWildSpawn(MobSpawnType spawnType) {
         return spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION;
+    }
+
+    public static boolean passesNaturalSpawnChance(MobSpawnType spawnType, RandomSource random, int percent) {
+        return !isNaturalWildSpawn(spawnType) || percent >= 100 || percent > 0 && random.nextInt(100) < percent;
     }
 
     public static boolean hasWildRaevyxStorm(LevelAccessor level) {

@@ -112,11 +112,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         PassiveTreeDestroyer, ScentAssessingDragon {
     private static final RaevyxBrain DRAGON_BRAIN = new RaevyxBrain();
     @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? RaevyxStatProfile.Entity.GROUND_RUN_SPEED : RaevyxStatProfile.Entity.GROUND_WALK_SPEED;
-    }
-
-    @Override
     protected ResourceLocation getDragonAttributesId() {
         return DragonAttributeConfigLoader.RAEVYX_ID;
     }
@@ -562,6 +557,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
         if (!level.isClientSide) {
             applyConfiguredAttributes();
+            setHealth(getMaxHealth());
         }
     }
 
@@ -604,7 +600,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, RaevyxStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(RaevyxStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.FOLLOW_RANGE, RaevyxStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.KNOCKBACK_RESISTANCE, RaevyxStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
@@ -2481,10 +2477,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         syncSuperchargeHealthModifier();
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, 0.0D);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, RaevyxStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, RaevyxStatProfile.Entity.GROUND_WALK_SPEED, RaevyxStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
     }
 
@@ -3309,12 +3308,10 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     public float getFlightSpeed() {
-        float baseSpeed = (float) this.getAttributeValue(Attributes.FLYING_SPEED);
-        if (this.isTame()) {
-            return baseSpeed;
-        }
-        DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
-        return (float) (baseSpeed * config.extraDouble("wild_flying_speed_multiplier", RaevyxStatProfile.Entity.FALLBACK_WILD_FLYING_SPEED_MULTIPLIER));
+        if (isBaby()) return 0.0F;
+        return getControllingPassenger() instanceof Player
+                ? (float) getAttributeValue(Attributes.FLYING_SPEED)
+                : (float) RaevyxStatProfile.Config.FLYING_SPEED;
     }
 
     @Override

@@ -39,6 +39,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(@NotNull HolderLookup.Provider provider) {
         copy(ModTags.Blocks.ATROXIIA_EGGS, ModTags.Items.ATROXIIA_EGGS);
+        copy(ModTags.Blocks.SYLVESTRIA_EGGS, ModTags.Items.SYLVESTRIA_EGGS);
         copy(ModTags.Blocks.CINDERVANE_EGGS, ModTags.Items.CINDERVANE_EGGS);
         copy(ModTags.Blocks.IGNIVORUS_EGGS, ModTags.Items.IGNIVORUS_EGGS);
         copy(ModTags.Blocks.RAEVYX_EGGS, ModTags.Items.RAEVYX_EGGS);
@@ -48,6 +49,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
 
         tag(ModTags.Items.DRAGON_EGGS)
                 .addTag(ModTags.Items.ATROXIIA_EGGS)
+                .addTag(ModTags.Items.SYLVESTRIA_EGGS)
                 .addTag(ModTags.Items.CINDERVANE_EGGS)
                 .addTag(ModTags.Items.IGNIVORUS_EGGS)
                 .addTag(ModTags.Items.RAEVYX_EGGS)
@@ -63,6 +65,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.STEGONAUT_BINDER.get())
                 .add(ModItems.VARASUCHUS_BINDER.get())
                 .add(ModItems.VOLITANS_BINDER.get())
+                .add(ModItems.SYLVESTRIA_BINDER.get())
                 .add(ModItems.NULLJAW_BINDER.get());
 
         tag(ModTags.Items.DRAGON_BRUSHES)

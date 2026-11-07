@@ -107,7 +107,6 @@ public final class CindervaneStatProfile {
         public static final double EGG_HATCH_TIME_TICKS_NORMAL = 12000.0D;
         public static final double FIRE_BODY_EXPLOSION_DAMAGE = 200.0D;
         public static final double FIRE_BODY_SELF_DAMAGE_ON_CRASH = 40.0D;
-        public static final double WILD_FLYING_SPEED_MULTIPLIER = 1.0D;
         public static final boolean AGGRESSIVE_WILD = false;
 
         private Config() {
@@ -292,6 +291,8 @@ public final class CindervaneStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double flyingSpeed = Config.FLYING_SPEED;
@@ -308,12 +309,13 @@ public final class CindervaneStatProfile {
         double eggHatchTimeTicksNormal = Config.EGG_HATCH_TIME_TICKS_NORMAL;
         double fireBodyExplosionDamage = Config.FIRE_BODY_EXPLOSION_DAMAGE;
         double fireBodySelfDamageOnCrash = Config.FIRE_BODY_SELF_DAMAGE_ON_CRASH;
-        double wildFlyingSpeedMultiplier = Config.WILD_FLYING_SPEED_MULTIPLIER;
         boolean aggressiveWild = Config.AGGRESSIVE_WILD;
 
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "CINDERVANE_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "CINDERVANE_GROUND_RUN_SPEED");
                 maxHealth = (double) configClass.getField("CINDERVANE_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("CINDERVANE_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_ARMOR").get(null));
                 flyingSpeed = (double) configClass.getField("CINDERVANE_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FLYING_SPEED").get(null));
@@ -330,7 +332,6 @@ public final class CindervaneStatProfile {
                 eggHatchTimeTicksNormal = (double) configClass.getField("CINDERVANE_EGG_HATCH_CHANCE_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_EGG_HATCH_CHANCE_NORMAL").get(null));
                 fireBodyExplosionDamage = (double) configClass.getField("CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE").get(null));
                 fireBodySelfDamageOnCrash = (double) configClass.getField("CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH").get(null));
-                wildFlyingSpeedMultiplier = (double) configClass.getField("CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER").get(null));
                 aggressiveWild = (boolean) configClass.getField("CINDERVANE_AGGRESSIVE_WILD").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_AGGRESSIVE_WILD").get(null));
             } catch (Exception ignored) {
             }
@@ -349,14 +350,15 @@ public final class CindervaneStatProfile {
                         "fire_body", DragonAbilityOverride.ofDamage(fireBodyDamage)
                 ),
                 Map.of(
+                        "ground_walk_speed", walkSpeed,
+                        "ground_run_speed", runSpeed,
                         "taming_chance_base", tamingChanceBase,
                         "taming_chance_chicken", tamingChanceChicken,
                         "taming_chance_hearty", tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal,
                         "magma_volley_cooldown_seconds", magmaVolleyCooldownSeconds,
                         "fire_body_explosion_damage", fireBodyExplosionDamage,
-                        "fire_body_self_damage_on_crash", fireBodySelfDamageOnCrash,
-                        "wild_flying_speed_multiplier", wildFlyingSpeedMultiplier
+                        "fire_body_self_damage_on_crash", fireBodySelfDamageOnCrash
                 ),
                 Map.of("aggressive_wild", aggressiveWild)
         );

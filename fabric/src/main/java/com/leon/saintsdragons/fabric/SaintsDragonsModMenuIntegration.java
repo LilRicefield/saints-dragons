@@ -5,9 +5,19 @@ import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.ToolsArmorConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.client.ui.config.ConfigNavigationScreen;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -153,7 +163,21 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         DragonAttributeConfigLoader loader = DragonAttributeConfigLoader.getInstance();
         DragonAttributeConfig cindervaneCurrent = loader.getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         DragonAttributeConfig cindervaneDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
+        DragonAttributeConfig sylvestriaCurrent = loader.getConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID);
+        DragonAttributeConfig sylvestriaDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID);
+        SylvestriaAttributeBuffer sylvestriaBuffer = new SylvestriaAttributeBuffer();
+        sylvestriaBuffer.maxHealth = sylvestriaCurrent.maxHealth();
+        sylvestriaBuffer.armor = sylvestriaCurrent.armor();
+        sylvestriaBuffer.flyingSpeed = sylvestriaCurrent.flyingSpeed();
+        sylvestriaBuffer.clawDamage = sylvestriaCurrent.abilityDamage("claw", SylvestriaStatProfile.ClawAbility.BASE_DAMAGE_PER_HIT);
+        sylvestriaBuffer.eggHatchTicks = (int) Math.round(sylvestriaCurrent.extraDouble("egg_hatch_time_ticks_normal", SylvestriaStatProfile.Egg.MAX_HATCH_TICKS));
+        sylvestriaBuffer.flareStunTicks = (int) Math.round(sylvestriaCurrent.extraDouble("feather_flare_stun_ticks", SylvestriaStatProfile.FeatherFlareAbility.MOB_STUN_TICKS));
+        sylvestriaBuffer.walkSpeed = sylvestriaCurrent.extraDouble("ground_walk_speed", SylvestriaStatProfile.Entity.GROUND_WALK_SPEED);
+        sylvestriaBuffer.runSpeed = sylvestriaCurrent.extraDouble("ground_run_speed", SylvestriaStatProfile.Entity.GROUND_RUN_SPEED);
+
         CindervaneAttributeBuffer cindervaneBuffer = new CindervaneAttributeBuffer();
+        cindervaneBuffer.walkSpeed = cindervaneCurrent.extraDouble("ground_walk_speed", CindervaneStatProfile.Entity.GROUND_WALK_SPEED);
+        cindervaneBuffer.runSpeed = cindervaneCurrent.extraDouble("ground_run_speed", CindervaneStatProfile.Entity.GROUND_RUN_SPEED);
         cindervaneBuffer.maxHealth = cindervaneCurrent.maxHealth();
         cindervaneBuffer.armor = cindervaneCurrent.armor();
         cindervaneBuffer.flyingSpeed = cindervaneCurrent.flyingSpeed();
@@ -177,13 +201,13 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         cindervaneBuffer.eggHatchChanceNormal = cindervaneCurrent.extraDouble("egg_hatch_time_ticks_normal", 12000.0D);
         cindervaneBuffer.fireBodyExplosionDamage = cindervaneCurrent.extraDouble("fire_body_explosion_damage", 200.0D);
         cindervaneBuffer.fireBodySelfDamageOnCrash = cindervaneCurrent.extraDouble("fire_body_self_damage_on_crash", 40.0D);
-        cindervaneBuffer.wildFlyingSpeedMultiplier = cindervaneCurrent.extraDouble("wild_flying_speed_multiplier",
-                cindervaneDefaults.extraDouble("wild_flying_speed_multiplier", 1.0D));
         cindervaneBuffer.aggressiveWild = cindervaneCurrent.extraBoolean("aggressive_wild", false);
 
         DragonAttributeConfig raevyxCurrent = loader.getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
         DragonAttributeConfig raevyxDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.RAEVYX_ID);
         RaevyxAttributeBuffer raevyxBuffer = new RaevyxAttributeBuffer();
+        raevyxBuffer.walkSpeed = raevyxCurrent.extraDouble("ground_walk_speed", RaevyxStatProfile.Entity.GROUND_WALK_SPEED);
+        raevyxBuffer.runSpeed = raevyxCurrent.extraDouble("ground_run_speed", RaevyxStatProfile.Entity.GROUND_RUN_SPEED);
         raevyxBuffer.maxHealth = raevyxCurrent.maxHealth();
         raevyxBuffer.armor = raevyxCurrent.armor();
         raevyxBuffer.flyingSpeed = raevyxCurrent.flyingSpeed();
@@ -201,8 +225,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         raevyxBuffer.tamingChanceHearty = raevyxCurrent.extraDouble("taming_chance_hearty", 33.3333D);
         raevyxBuffer.tamingStunHealth = raevyxCurrent.extraDouble("taming_stun_health",
                 raevyxDefaults.extraDouble("taming_stun_health", 60.0D));
-        raevyxBuffer.wildFlyingSpeedMultiplier = raevyxCurrent.extraDouble("wild_flying_speed_multiplier",
-                raevyxDefaults.extraDouble("wild_flying_speed_multiplier", 1.0D));
         raevyxBuffer.beamDrainPerTick = raevyxCurrent.extraDouble("beam_drain_per_tick",
                 raevyxDefaults.extraDouble("beam_drain_per_tick", 0.014D));
         raevyxBuffer.beamRegenPerTick = raevyxCurrent.extraDouble("beam_regen_per_tick",
@@ -225,6 +247,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         DragonAttributeConfig varasuchusCurrent = loader.getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID);
         DragonAttributeConfig varasuchusDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.VARASUCHUS_ID);
         VarasuchusAttributeBuffer varasuchusBuffer = new VarasuchusAttributeBuffer();
+        varasuchusBuffer.walkSpeed = varasuchusCurrent.extraDouble("ground_walk_speed", VarasuchusStatProfile.Entity.GROUND_WALK_SPEED);
+        varasuchusBuffer.runSpeed = varasuchusCurrent.extraDouble("ground_run_speed", VarasuchusStatProfile.Entity.GROUND_RUN_SPEED);
         varasuchusBuffer.maxHealth = varasuchusCurrent.maxHealth();
         varasuchusBuffer.armor = varasuchusCurrent.armor();
         varasuchusBuffer.swimSpeed = varasuchusCurrent.extraDouble("swim_speed", 1.45D);
@@ -247,6 +271,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         DragonAttributeConfig stegonautCurrent = loader.getConfig(DragonAttributeConfigLoader.STEGONAUT_ID);
         DragonAttributeConfig stegonautDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.STEGONAUT_ID);
         StegonautAttributeBuffer stegonautBuffer = new StegonautAttributeBuffer();
+        stegonautBuffer.walkSpeed = stegonautCurrent.extraDouble("ground_walk_speed", StegonautStatProfile.Entity.GROUND_WALK_SPEED);
+        stegonautBuffer.runSpeed = stegonautCurrent.extraDouble("ground_run_speed", StegonautStatProfile.Entity.GROUND_RUN_SPEED);
         stegonautBuffer.maxHealth = stegonautCurrent.maxHealth();
         stegonautBuffer.armor = stegonautCurrent.armor();
         stegonautBuffer.biteDamage = stegonautCurrent.abilityDamage("bite",
@@ -275,6 +301,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         DragonAttributeConfig ignivorusCurrent = loader.getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
         DragonAttributeConfig ignivorusDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
         IgnivorusAttributeBuffer ignivorusBuffer = new IgnivorusAttributeBuffer();
+        ignivorusBuffer.walkSpeed = ignivorusCurrent.extraDouble("ground_walk_speed", IgnivorusStatProfile.Entity.GROUND_WALK_SPEED);
+        ignivorusBuffer.runSpeed = ignivorusCurrent.extraDouble("ground_run_speed", IgnivorusStatProfile.Entity.GROUND_RUN_SPEED);
         ignivorusBuffer.maxHealth = ignivorusCurrent.maxHealth();
         ignivorusBuffer.armor = ignivorusCurrent.armor();
         ignivorusBuffer.flyingSpeed = ignivorusCurrent.flyingSpeed();
@@ -311,25 +339,24 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         ignivorusBuffer.tamingChanceHearty = ignivorusCurrent.extraDouble("taming_chance_hearty", 25.0);
         ignivorusBuffer.tamingStunHealth = ignivorusCurrent.extraDouble("taming_stun_health",
                 ignivorusDefaults.extraDouble("taming_stun_health", 100.0D));
-        ignivorusBuffer.wildFlyingSpeedMultiplier = ignivorusCurrent.extraDouble("wild_flying_speed_multiplier",
-                ignivorusDefaults.extraDouble("wild_flying_speed_multiplier", 1.0D));
         ignivorusBuffer.fireBreathDrainPerTick = ignivorusCurrent.extraDouble("fire_breath_drain_per_tick",
                 ignivorusDefaults.extraDouble("fire_breath_drain_per_tick", 0.004166666666666667D));
         ignivorusBuffer.fireBreathRegenPerTick = ignivorusCurrent.extraDouble("fire_breath_regen_per_tick",
                 ignivorusDefaults.extraDouble("fire_breath_regen_per_tick", 0.0025D));
         ignivorusBuffer.legacyTaming = ignivorusCurrent.extraBoolean("legacy_taming", false);
+        ignivorusBuffer.dovahkiinIgnivorus = ignivorusCurrent.extraBoolean("dovahkiin_ignivorus", IgnivorusStatProfile.Config.DOVAHKIIN_IGNIVORUS);
         ignivorusBuffer.eggHatchChanceNormal = ignivorusCurrent.extraDouble("egg_hatch_time_ticks_normal", 36000.0D);
         ignivorusBuffer.aggressiveWild = ignivorusCurrent.extraBoolean("aggressive_wild", false);
 
         DragonAttributeConfig volitansCurrent = loader.getConfig(DragonAttributeConfigLoader.VOLITANS_ID);
         DragonAttributeConfig volitansDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.VOLITANS_ID);
         VolitansAttributeBuffer volitansBuffer = new VolitansAttributeBuffer();
+        volitansBuffer.walkSpeed = volitansCurrent.extraDouble("ground_walk_speed", VolitansStatProfile.Entity.GROUND_WALK_SPEED);
+        volitansBuffer.runSpeed = volitansCurrent.extraDouble("ground_run_speed", VolitansStatProfile.Entity.GROUND_RUN_SPEED);
         volitansBuffer.maxHealth = volitansCurrent.maxHealth();
         volitansBuffer.armor = volitansCurrent.armor();
         volitansBuffer.flyingSpeed = volitansCurrent.flyingSpeed();
         volitansBuffer.riderSwimSpeed = volitansCurrent.extraDouble("rider_swim_speed", 1.42D);
-        volitansBuffer.wildFlyingSpeedMultiplier = volitansCurrent.extraDouble("wild_flying_speed_multiplier",
-                volitansDefaults.extraDouble("wild_flying_speed_multiplier", 1.0D));
         volitansBuffer.biteDamage = volitansCurrent.abilityDamage("bite",
                 volitansDefaults.abilityDamage("bite", 12.0D));
         volitansBuffer.clawDamage = volitansCurrent.abilityDamage("claw",
@@ -393,6 +420,23 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         DragonAttributeConfig atroxiiaCurrent = loader.getConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
         DragonAttributeConfig atroxiiaDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
         AtroxiiaAttributeBuffer atroxiiaBuffer = new AtroxiiaAttributeBuffer();
+        atroxiiaBuffer.maxHealth = atroxiiaCurrent.maxHealth();
+        atroxiiaBuffer.armor = atroxiiaCurrent.armor();
+        atroxiiaBuffer.slamDamage = atroxiiaCurrent.abilityDamage("slam", AtroxiiaStatProfile.Config.SLAM_DAMAGE);
+        atroxiiaBuffer.swipeDamage = atroxiiaCurrent.abilityDamage("swipe", AtroxiiaStatProfile.Config.SWIPE_DAMAGE);
+        atroxiiaBuffer.underwaterBiteDamage = atroxiiaCurrent.abilityDamage("underwater_bite", AtroxiiaStatProfile.Config.UNDERWATER_BITE_DAMAGE);
+        atroxiiaBuffer.preciseStrikeDamage = atroxiiaCurrent.abilityDamage("precise_strike", AtroxiiaStatProfile.Config.PRECISE_STRIKE_DAMAGE);
+        atroxiiaBuffer.preciseStrikeKnockback = atroxiiaCurrent.abilityKnockback("precise_strike", AtroxiiaStatProfile.Config.PRECISE_STRIKE_KNOCKBACK);
+        atroxiiaBuffer.preciseStrikeStunDurationTicks = atroxiiaCurrent.abilityStunDurationTicks("precise_strike", (int) AtroxiiaStatProfile.Config.PRECISE_STRIKE_STUN_DURATION_TICKS);
+        atroxiiaBuffer.devastatingSweepDamage = atroxiiaCurrent.abilityDamage("devastating_sweep", AtroxiiaStatProfile.Config.DEVASTATING_SWEEP_DAMAGE);
+        atroxiiaBuffer.devastatingSweepKnockback = atroxiiaCurrent.abilityKnockback("devastating_sweep", AtroxiiaStatProfile.Config.DEVASTATING_SWEEP_KNOCKBACK);
+        atroxiiaBuffer.helheimQuakeDamage = atroxiiaCurrent.abilityDamage("helheim_quake", AtroxiiaStatProfile.Config.HELHEIM_QUAKE_DAMAGE);
+        atroxiiaBuffer.helheimQuakeKnockback = atroxiiaCurrent.abilityKnockback("helheim_quake", AtroxiiaStatProfile.Config.HELHEIM_QUAKE_KNOCKBACK);
+        atroxiiaBuffer.helheimQuakeSecondaryKnockback = atroxiiaCurrent.abilitySecondaryKnockback("helheim_quake", AtroxiiaStatProfile.Config.HELHEIM_QUAKE_SECONDARY_KNOCKBACK);
+        atroxiiaBuffer.helheimQuakeStunDurationTicks = atroxiiaCurrent.abilityStunDurationTicks("helheim_quake", (int) AtroxiiaStatProfile.Config.HELHEIM_QUAKE_STUN_DURATION_TICKS);
+        atroxiiaBuffer.frostImpactEnabled = atroxiiaCurrent.abilityEnabled("frost_impact", AtroxiiaStatProfile.Config.FROST_IMPACT_ENABLED);
+        atroxiiaBuffer.walkSpeed = atroxiiaCurrent.extraDouble("ground_walk_speed", AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED);
+        atroxiiaBuffer.runSpeed = atroxiiaCurrent.extraDouble("ground_run_speed", AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED);
         atroxiiaBuffer.gungnirStabDamage = atroxiiaCurrent.abilityDamage("gungnir_stab",
                 atroxiiaDefaults.abilityDamage("gungnir_stab", 40.0D));
         atroxiiaBuffer.slitherDamage = atroxiiaCurrent.abilityDamage("slither",
@@ -437,7 +481,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 case SERVER_GAMEPLAY, SERVER_DRAGON_NEEDS, SERVER_NPCS -> serverHolder.save();
                 case DRAGON_ATTRIBUTES -> {
                     persistDragonAttributes(cindervaneBuffer, stegonautBuffer, raevyxBuffer, varasuchusBuffer,
-                            ignivorusBuffer, volitansBuffer, nulljawBuffer, atroxiiaBuffer, swarmBuffer);
+                            ignivorusBuffer, volitansBuffer, nulljawBuffer, atroxiiaBuffer, swarmBuffer, sylvestriaBuffer);
                     refreshLoadedDragonAttributesOnIntegratedServer();
                 }
             }
@@ -481,6 +525,29 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                     SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT_DEFAULT,
                     SaintsDragonsConfig.CINDERVANE_MIN_GROUP_SIZE_DEFAULT,
                     SaintsDragonsConfig.CINDERVANE_MAX_GROUP_SIZE_DEFAULT);
+
+            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.sylvestria"),
+                    () -> config.sylvestriaSpawningEnabled, value -> config.sylvestriaSpawningEnabled = value,
+                    SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED_DEFAULT,
+                    () -> config.sylvestriaSpawnWeight, value -> config.sylvestriaSpawnWeight = value,
+                    () -> config.sylvestriaMinGroupSize, value -> config.sylvestriaMinGroupSize = value,
+                    () -> config.sylvestriaMaxGroupSize, value -> config.sylvestriaMaxGroupSize = value,
+                    null, null, true,
+                    SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT_DEFAULT,
+                    SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT,
+                    SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE_DEFAULT);
+
+            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.cindervane_chance"), config.cindervaneSpawnChance)
+                    .setDefaultValue(SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE_DEFAULT)
+                    .setMin(0).setMax(100)
+                    .setSaveConsumer(value -> config.cindervaneSpawnChance = value)
+                    .build());
+
+            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.sylvestria_chance"), config.sylvestriaSpawnChance)
+                    .setDefaultValue(SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE_DEFAULT)
+                    .setMin(0).setMax(100)
+                    .setSaveConsumer(value -> config.sylvestriaSpawnChance = value)
+                    .build());
 
             addStructureSpawnEntry(spawning, entryBuilder,
                     Component.translatable("config.saintsdragons.spawn.ignivorus"),
@@ -530,6 +597,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         if (!remoteServer && page == Page.DRAGON_ATTRIBUTES) {
             ConfigCategory attributes = builder.getOrCreateCategory(ATTRIBUTES_CATEGORY);
             addCindervaneAttributes(attributes, entryBuilder, cindervaneBuffer, cindervaneDefaults);
+            addSylvestriaAttributes(attributes, entryBuilder, sylvestriaBuffer, sylvestriaDefaults);
             addStegonautAttributes(attributes, entryBuilder, stegonautBuffer, stegonautDefaults);
             addRaevyxAttributes(attributes, entryBuilder, raevyxBuffer, raevyxDefaults);
             addVarasuchusAttributes(attributes, entryBuilder, varasuchusBuffer, varasuchusDefaults);
@@ -723,7 +791,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
             entries.add(entryBuilder.startDoubleField(
                             Component.translatable("saintsdragons.config_screen.dragon_rider_camera.grounded_distance"),
                             (double) current.groundedDistance())
-                    .setDefaultValue((double) defaults.groundedDistance())
+                    .setDefaultValue(defaults.groundedDistance())
                     .setMin(DragonRideCameraTuning.MIN_CAMERA_DISTANCE)
                     .setMax(DragonRideCameraTuning.MAX_CAMERA_DISTANCE)
                     .setTooltip(Component.translatable(
@@ -733,7 +801,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
             entries.add(entryBuilder.startDoubleField(
                             Component.translatable("saintsdragons.config_screen.dragon_rider_camera.air_or_water_distance"),
                             (double) current.airOrWaterDistance())
-                    .setDefaultValue((double) defaults.airOrWaterDistance())
+                    .setDefaultValue(defaults.airOrWaterDistance())
                     .setMin(DragonRideCameraTuning.MIN_CAMERA_DISTANCE)
                     .setMax(DragonRideCameraTuning.MAX_CAMERA_DISTANCE)
                     .setTooltip(Component.translatable(
@@ -1120,11 +1188,77 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         return Math.max(0.0D, Math.min(1.0D, value));
     }
 
+    private void addSylvestriaAttributes(ConfigCategory category, ConfigEntryBuilder entryBuilder,
+                                         SylvestriaAttributeBuffer buffer, DragonAttributeConfig defaults) {
+        List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.max_health"), buffer.maxHealth)
+                .setDefaultValue(defaults.maxHealth())
+                .setMin(1.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.maxHealth = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.armor"), buffer.armor)
+                .setDefaultValue(defaults.armor())
+                .setMin(0.0D)
+                .setMax(1000.0D)
+                .setSaveConsumer(value -> buffer.armor = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.flying_speed"), buffer.flyingSpeed)
+                .setDefaultValue(defaults.flyingSpeed())
+                .setMin(0.0D)
+                .setMax(2.0D)
+                .setSaveConsumer(value -> buffer.flyingSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.claw_damage"), buffer.clawDamage)
+                .setDefaultValue(defaults.abilityDamage("claw", SylvestriaStatProfile.ClawAbility.BASE_DAMAGE_PER_HIT))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.clawDamage = value)
+                .build());
+        entries.add(entryBuilder.startIntField(Component.translatable("config.saintsdragons.attributes.sylvestria.egg_hatch_time_ticks_normal"), buffer.eggHatchTicks)
+                .setDefaultValue((int) Math.round(defaults.extraDouble("egg_hatch_time_ticks_normal", SylvestriaStatProfile.Egg.MAX_HATCH_TICKS)))
+                .setMin(20)
+                .setMax(SylvestriaStatProfile.Egg.MAX_HATCH_TICKS)
+                .setSaveConsumer(value -> buffer.eggHatchTicks = value)
+                .build());
+        entries.add(entryBuilder.startIntField(Component.translatable("config.saintsdragons.attributes.sylvestria.feather_flare_stun_ticks"), buffer.flareStunTicks)
+                .setDefaultValue((int) Math.round(defaults.extraDouble("feather_flare_stun_ticks", SylvestriaStatProfile.FeatherFlareAbility.MOB_STUN_TICKS)))
+                .setMin(0)
+                .setMax(72000)
+                .setSaveConsumer(value -> buffer.flareStunTicks = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", SylvestriaStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", SylvestriaStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
+        addSubCategory(category, entryBuilder, Component.translatable("config.saintsdragons.attributes.sylvestria"), entries);
+    }
+
     private void addCindervaneAttributes(ConfigCategory category,
                                          ConfigEntryBuilder entryBuilder,
                                          CindervaneAttributeBuffer buffer,
                                          DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", CindervaneStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", CindervaneStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
                 .setMin(1.0D)
@@ -1137,17 +1271,11 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.armor = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.rider_flying_speed"), buffer.flyingSpeed)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.flying_speed"), buffer.flyingSpeed)
                 .setDefaultValue(defaults.flyingSpeed())
                 .setMin(0.0D)
                 .setMax(2.0D)
                 .setSaveConsumer(value -> buffer.flyingSpeed = value)
-                .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.wild_flying_speed_multiplier"), buffer.wildFlyingSpeedMultiplier)
-                .setDefaultValue(defaults.extraDouble("wild_flying_speed_multiplier", 1.0D))
-                .setMin(0.05D)
-                .setMax(10.0D)
-                .setSaveConsumer(value -> buffer.wildFlyingSpeedMultiplier = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.bite_damage"), buffer.biteDamage)
                 .setDefaultValue(defaults.abilityDamage("bite", 12.0D))
@@ -1244,6 +1372,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                         StegonautAttributeBuffer buffer,
                                         DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.stegonaut.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", StegonautStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.stegonaut.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", StegonautStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.stegonaut.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
                 .setMin(1.0D)
@@ -1344,6 +1484,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                      RaevyxAttributeBuffer buffer,
                                      DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", RaevyxStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", RaevyxStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
                 .setMin(1.0D)
@@ -1359,7 +1511,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.armor = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.rider_flying_speed"), buffer.flyingSpeed)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.flying_speed"), buffer.flyingSpeed)
                 .setDefaultValue(defaults.flyingSpeed())
                 .setMin(0.0D)
                 .setMax(2.0D)
@@ -1371,12 +1523,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setDefaultValue(defaults.extraBoolean("dive_loop_enabled", true))
                 .setTooltip(Component.translatable("config.saintsdragons.attributes.raevyx.dive_loop.tooltip"))
                 .setSaveConsumer(value -> buffer.diveLoopEnabled = value)
-                .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.wild_flying_speed_multiplier"), buffer.wildFlyingSpeedMultiplier)
-                .setDefaultValue(defaults.extraDouble("wild_flying_speed_multiplier", 1.0D))
-                .setMin(0.05D)
-                .setMax(10.0D)
-                .setSaveConsumer(value -> buffer.wildFlyingSpeedMultiplier = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.bite_damage"), buffer.biteDamage)
                 .setDefaultValue(defaults.abilityDamage("bite", 15.0D))
@@ -1501,6 +1647,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                      VarasuchusAttributeBuffer buffer,
                                      DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", VarasuchusStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", VarasuchusStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
                 .setMin(1.0D)
@@ -1619,6 +1777,22 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                         IgnivorusAttributeBuffer buffer,
                                         DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startBooleanToggle(Component.translatable("config.saintsdragons.attributes.ignivorus.dovahkiin_ignivorus"), buffer.dovahkiinIgnivorus)
+                .setDefaultValue(defaults.extraBoolean("dovahkiin_ignivorus", IgnivorusStatProfile.Config.DOVAHKIIN_IGNIVORUS))
+                .setSaveConsumer(value -> buffer.dovahkiinIgnivorus = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", IgnivorusStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", IgnivorusStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
                 .setMin(1.0D)
@@ -1634,17 +1808,11 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.armor = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.rider_flying_speed"), buffer.flyingSpeed)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.flying_speed"), buffer.flyingSpeed)
                 .setDefaultValue(defaults.flyingSpeed())
                 .setMin(0.0D)
                 .setMax(2.0D)
                 .setSaveConsumer(value -> buffer.flyingSpeed = value)
-                .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.wild_flying_speed_multiplier"), buffer.wildFlyingSpeedMultiplier)
-                .setDefaultValue(defaults.extraDouble("wild_flying_speed_multiplier", 1.0D))
-                .setMin(0.05D)
-                .setMax(10.0D)
-                .setSaveConsumer(value -> buffer.wildFlyingSpeedMultiplier = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.bite_damage"), buffer.biteDamage)
                 .setDefaultValue(defaults.abilityDamage("bite", 50.0D))
@@ -1792,6 +1960,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                        VolitansAttributeBuffer buffer,
                                        DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", VolitansStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", VolitansStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
                 .setMin(1.0D)
@@ -1818,12 +1998,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMin(0.1D)
                 .setMax(5.0D)
                 .setSaveConsumer(value -> buffer.riderSwimSpeed = value)
-                .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.wild_flying_speed_multiplier"), buffer.wildFlyingSpeedMultiplier)
-                .setDefaultValue(defaults.extraDouble("wild_flying_speed_multiplier", 1.0D))
-                .setMin(0.05D)
-                .setMax(10.0D)
-                .setSaveConsumer(value -> buffer.wildFlyingSpeedMultiplier = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.bite_damage"), buffer.biteDamage)
                 .setDefaultValue(defaults.abilityDamage("bite", 12.0D))
@@ -2026,6 +2200,106 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                        AtroxiiaAttributeBuffer buffer,
                                        DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.max_health"), buffer.maxHealth)
+                .setDefaultValue(defaults.maxHealth())
+                .setMin(1.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.maxHealth = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.armor"), buffer.armor)
+                .setDefaultValue(defaults.armor())
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.armor = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.slam_damage"), buffer.slamDamage)
+                .setDefaultValue(defaults.abilityDamage("slam", AtroxiiaStatProfile.Config.SLAM_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.slamDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.swipe_damage"), buffer.swipeDamage)
+                .setDefaultValue(defaults.abilityDamage("swipe", AtroxiiaStatProfile.Config.SWIPE_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.swipeDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.underwater_bite_damage"), buffer.underwaterBiteDamage)
+                .setDefaultValue(defaults.abilityDamage("underwater_bite", AtroxiiaStatProfile.Config.UNDERWATER_BITE_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.underwaterBiteDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.precise_strike_damage"), buffer.preciseStrikeDamage)
+                .setDefaultValue(defaults.abilityDamage("precise_strike", AtroxiiaStatProfile.Config.PRECISE_STRIKE_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.preciseStrikeDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.precise_strike_knockback"), buffer.preciseStrikeKnockback)
+                .setDefaultValue(defaults.abilityKnockback("precise_strike", AtroxiiaStatProfile.Config.PRECISE_STRIKE_KNOCKBACK))
+                .setMin(0.0D)
+                .setMax(1000.0D)
+                .setSaveConsumer(value -> buffer.preciseStrikeKnockback = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.precise_strike_stun_duration_ticks"), buffer.preciseStrikeStunDurationTicks)
+                .setDefaultValue((double) defaults.abilityStunDurationTicks("precise_strike", (int) AtroxiiaStatProfile.Config.PRECISE_STRIKE_STUN_DURATION_TICKS))
+                .setMin(0.0D)
+                .setMax(12000.0D)
+                .setSaveConsumer(value -> buffer.preciseStrikeStunDurationTicks = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.devastating_sweep_damage"), buffer.devastatingSweepDamage)
+                .setDefaultValue(defaults.abilityDamage("devastating_sweep", AtroxiiaStatProfile.Config.DEVASTATING_SWEEP_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.devastatingSweepDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.devastating_sweep_knockback"), buffer.devastatingSweepKnockback)
+                .setDefaultValue(defaults.abilityKnockback("devastating_sweep", AtroxiiaStatProfile.Config.DEVASTATING_SWEEP_KNOCKBACK))
+                .setMin(0.0D)
+                .setMax(1000.0D)
+                .setSaveConsumer(value -> buffer.devastatingSweepKnockback = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.helheim_quake_damage"), buffer.helheimQuakeDamage)
+                .setDefaultValue(defaults.abilityDamage("helheim_quake", AtroxiiaStatProfile.Config.HELHEIM_QUAKE_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.helheimQuakeDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.helheim_quake_knockback"), buffer.helheimQuakeKnockback)
+                .setDefaultValue(defaults.abilityKnockback("helheim_quake", AtroxiiaStatProfile.Config.HELHEIM_QUAKE_KNOCKBACK))
+                .setMin(0.0D)
+                .setMax(1000.0D)
+                .setSaveConsumer(value -> buffer.helheimQuakeKnockback = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.helheim_quake_secondary_knockback"), buffer.helheimQuakeSecondaryKnockback)
+                .setDefaultValue(defaults.abilitySecondaryKnockback("helheim_quake", AtroxiiaStatProfile.Config.HELHEIM_QUAKE_SECONDARY_KNOCKBACK))
+                .setMin(0.0D)
+                .setMax(1000.0D)
+                .setSaveConsumer(value -> buffer.helheimQuakeSecondaryKnockback = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.helheim_quake_stun_duration_ticks"), buffer.helheimQuakeStunDurationTicks)
+                .setDefaultValue((double) defaults.abilityStunDurationTicks("helheim_quake", (int) AtroxiiaStatProfile.Config.HELHEIM_QUAKE_STUN_DURATION_TICKS))
+                .setMin(0.0D)
+                .setMax(12000.0D)
+                .setSaveConsumer(value -> buffer.helheimQuakeStunDurationTicks = value)
+                .build());
+        entries.add(entryBuilder.startBooleanToggle(Component.translatable("config.saintsdragons.attributes.atroxiia.frost_impact_enabled"), buffer.frostImpactEnabled)
+                .setDefaultValue(defaults.abilityEnabled("frost_impact", AtroxiiaStatProfile.Config.FROST_IMPACT_ENABLED))
+                .setSaveConsumer(value -> buffer.frostImpactEnabled = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
         entries.add(entryBuilder.startTextDescription(
                 Component.translatable("config.saintsdragons.attributes.taming_stun_health.warning")
         ).setColor(0xFFFFAA00).build());
@@ -2200,165 +2474,180 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                          VolitansAttributeBuffer volitansBuffer,
                                          NulljawAttributeBuffer nulljawBuffer,
                                          AtroxiiaAttributeBuffer atroxiiaBuffer,
-                                         DraconianSwarmAttributeBuffer swarmBuffer) {
+                                         DraconianSwarmAttributeBuffer swarmBuffer,
+                                         SylvestriaAttributeBuffer sylvestriaBuffer) {
         DragonAttributeConfigLoader loader = DragonAttributeConfigLoader.getInstance();
+        DragonAttributeConfig sylvestriaCurrent = loader.getConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID);
+        Map<String, DragonAbilityOverride> sylvestriaAbilities = new HashMap<>(sylvestriaCurrent.abilities());
+        setAbilityDamage(sylvestriaAbilities, "claw", sylvestriaBuffer.clawDamage);
+        Map<String, Double> sylvestriaExtras = new HashMap<>(sylvestriaCurrent.extraDoubles());
+        sylvestriaExtras.put("egg_hatch_time_ticks_normal", (double) sylvestriaBuffer.eggHatchTicks);
+        sylvestriaExtras.put("feather_flare_stun_ticks", (double) sylvestriaBuffer.flareStunTicks);
+        sylvestriaExtras.put("ground_walk_speed", sylvestriaBuffer.walkSpeed);
+        sylvestriaExtras.put("ground_run_speed", sylvestriaBuffer.runSpeed);
+        loader.overwriteConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID,
+                new DragonAttributeConfig(sylvestriaBuffer.maxHealth, sylvestriaBuffer.armor,
+                        sylvestriaBuffer.flyingSpeed, sylvestriaAbilities, sylvestriaExtras,
+                        sylvestriaCurrent.extraBooleans()));
+
         DragonAttributeConfig current = loader.getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         Map<String, DragonAbilityOverride> abilities = new HashMap<>(current.abilities());
-        abilities.put("bite", DragonAbilityOverride.ofDamage(cindervaneBuffer.biteDamage));
-        abilities.put("double_bite", DragonAbilityOverride.ofDamage(cindervaneBuffer.doubleBiteDamage));
-        abilities.put("slash_grab_hit1", DragonAbilityOverride.ofDamage(cindervaneBuffer.slashGrabHit1Damage));
-        abilities.put("slash_grab_hit2", DragonAbilityOverride.ofDamage(cindervaneBuffer.slashGrabHit2Damage));
-        abilities.put("magma_volley", DragonAbilityOverride.ofDamage(cindervaneBuffer.volleyDamage));
-        abilities.put("fire_body", DragonAbilityOverride.ofDamage(cindervaneBuffer.fireBodyDamage));
+        setAbilityDamage(abilities, "bite", cindervaneBuffer.biteDamage);
+        setAbilityDamage(abilities, "double_bite", cindervaneBuffer.doubleBiteDamage);
+        setAbilityDamage(abilities, "slash_grab_hit1", cindervaneBuffer.slashGrabHit1Damage);
+        setAbilityDamage(abilities, "slash_grab_hit2", cindervaneBuffer.slashGrabHit2Damage);
+        setAbilityDamage(abilities, "magma_volley", cindervaneBuffer.volleyDamage);
+        setAbilityDamage(abilities, "fire_body", cindervaneBuffer.fireBodyDamage);
         DragonAttributeConfig updated = new DragonAttributeConfig(
                 cindervaneBuffer.maxHealth,
                 cindervaneBuffer.armor,
                 cindervaneBuffer.flyingSpeed,
                 abilities,
-                Map.of(
+                mergeConfigValues(current.extraDoubles(), withGroundSpeeds(Map.of(
                         "taming_chance_base", cindervaneBuffer.tamingChanceBase,
                         "taming_chance_chicken", cindervaneBuffer.tamingChanceChicken,
                         "taming_chance_hearty", cindervaneBuffer.tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", cindervaneBuffer.eggHatchChanceNormal,
                         "magma_volley_cooldown_seconds", cindervaneBuffer.magmaVolleyCooldownSeconds,
                         "fire_body_explosion_damage", cindervaneBuffer.fireBodyExplosionDamage,
-                        "fire_body_self_damage_on_crash", cindervaneBuffer.fireBodySelfDamageOnCrash,
-                        "wild_flying_speed_multiplier", cindervaneBuffer.wildFlyingSpeedMultiplier
-                ),
-                Map.of(
+                        "fire_body_self_damage_on_crash", cindervaneBuffer.fireBodySelfDamageOnCrash
+                ), cindervaneBuffer.walkSpeed, cindervaneBuffer.runSpeed)),
+                mergeConfigValues(current.extraBooleans(), Map.of(
                         "aggressive_wild", cindervaneBuffer.aggressiveWild
-                )
+                ))
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.CINDERVANE_ID, updated);
 
         DragonAttributeConfig stegonautCurrent = loader.getConfig(DragonAttributeConfigLoader.STEGONAUT_ID);
         Map<String, DragonAbilityOverride> stegonautAbilities = new HashMap<>(stegonautCurrent.abilities());
-        stegonautAbilities.put("bite", DragonAbilityOverride.ofDamage(stegonautBuffer.biteDamage));
-        stegonautAbilities.put("chin_slam", DragonAbilityOverride.ofDamage(stegonautBuffer.chinSlamDamage));
-        stegonautAbilities.put("ground_eating", DragonAbilityOverride.ofDamage(stegonautBuffer.groundEatingDamage));
-        stegonautAbilities.put("ground_slam", DragonAbilityOverride.ofDamage(stegonautBuffer.groundSlamDamage));
-        stegonautAbilities.put("ground_slam2", DragonAbilityOverride.ofDamage(stegonautBuffer.groundSlam2Damage));
-        stegonautAbilities.put("ground_slam_pillar", DragonAbilityOverride.ofDamage(stegonautBuffer.groundSlamPillarDamage));
+        setAbilityDamage(stegonautAbilities, "bite", stegonautBuffer.biteDamage);
+        setAbilityDamage(stegonautAbilities, "chin_slam", stegonautBuffer.chinSlamDamage);
+        setAbilityDamage(stegonautAbilities, "ground_eating", stegonautBuffer.groundEatingDamage);
+        setAbilityDamage(stegonautAbilities, "ground_slam", stegonautBuffer.groundSlamDamage);
+        setAbilityDamage(stegonautAbilities, "ground_slam2", stegonautBuffer.groundSlam2Damage);
+        setAbilityDamage(stegonautAbilities, "ground_slam_pillar", stegonautBuffer.groundSlamPillarDamage);
         DragonAttributeConfig updatedStegonaut = new DragonAttributeConfig(
                 stegonautBuffer.maxHealth,
                 stegonautBuffer.armor,
                 0.0D,
                 stegonautAbilities,
-                Map.of(
+                mergeConfigValues(stegonautCurrent.extraDoubles(), withGroundSpeeds(Map.of(
                         "taming_chance_base", stegonautBuffer.tamingChanceBase,
                         "taming_chance_hearty", stegonautBuffer.tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", stegonautBuffer.eggHatchChanceNormal,
                         "ground_slam_knockback", stegonautBuffer.groundSlamKnockback,
                         "ground_slam2_knockback", stegonautBuffer.groundSlam2Knockback,
                         "ground_slam_pillar_knockback", stegonautBuffer.groundSlamPillarKnockback
-                ),
-                Map.of(
+                ), stegonautBuffer.walkSpeed, stegonautBuffer.runSpeed)),
+                mergeConfigValues(stegonautCurrent.extraBooleans(), Map.of(
                         "aggressive_wild", stegonautBuffer.aggressiveWild
-                )
+                ))
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.STEGONAUT_ID, updatedStegonaut);
 
         DragonAttributeConfig raevyxCurrent = loader.getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
         Map<String, DragonAbilityOverride> raevyxAbilities = new HashMap<>(raevyxCurrent.abilities());
-        raevyxAbilities.put("bite", DragonAbilityOverride.ofDamage(raevyxBuffer.biteDamage));
-        raevyxAbilities.put("lightning_beam", DragonAbilityOverride.ofDamage(raevyxBuffer.beamDamage));
-        raevyxAbilities.put("horn_gore", DragonAbilityOverride.ofDamage(raevyxBuffer.hornDamage));
-        raevyxAbilities.put("dash", DragonAbilityOverride.ofDamage(raevyxBuffer.dashDamage));
+        setAbilityDamage(raevyxAbilities, "bite", raevyxBuffer.biteDamage);
+        setAbilityDamage(raevyxAbilities, "lightning_beam", raevyxBuffer.beamDamage);
+        setAbilityDamage(raevyxAbilities, "horn_gore", raevyxBuffer.hornDamage);
+        setAbilityDamage(raevyxAbilities, "dash", raevyxBuffer.dashDamage);
         DragonAttributeConfig updatedRaevyx = new DragonAttributeConfig(
                 raevyxBuffer.maxHealth,
                 raevyxBuffer.armor,
                 raevyxBuffer.flyingSpeed,
                 raevyxAbilities,
-                buildRaevyxExtras(raevyxBuffer),
-                Map.of(
+                mergeConfigValues(raevyxCurrent.extraDoubles(), withGroundSpeeds(buildRaevyxExtras(raevyxBuffer), raevyxBuffer.walkSpeed, raevyxBuffer.runSpeed)),
+                mergeConfigValues(raevyxCurrent.extraBooleans(), Map.of(
                         "legacy_taming", raevyxBuffer.legacyTaming,
                         "dive_loop_enabled", raevyxBuffer.diveLoopEnabled,
                         "aggressive_wild", raevyxBuffer.aggressiveWild
-                )
+                ))
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.RAEVYX_ID, updatedRaevyx);
 
-        Map<String, DragonAbilityOverride> varasuchusAbilities = new HashMap<>();
-        varasuchusAbilities.put("bite_phase1", DragonAbilityOverride.ofDamage(varasuchusBuffer.bitePhase1));
-        varasuchusAbilities.put("bite_phase2", DragonAbilityOverride.ofDamage(varasuchusBuffer.bitePhase2));
-        varasuchusAbilities.put("tail_attack", DragonAbilityOverride.ofDamage(varasuchusBuffer.tailAttack));
-        varasuchusAbilities.put("tailguard_parry", DragonAbilityOverride.ofDamage(varasuchusBuffer.tailguardParry));
-        varasuchusAbilities.put("dash_tail_swipe", DragonAbilityOverride.ofDamage(varasuchusBuffer.dashTailSwipe));
-        varasuchusAbilities.put("dash_claw", DragonAbilityOverride.ofDamage(varasuchusBuffer.dashClaw));
-        varasuchusAbilities.put("claw_attack", DragonAbilityOverride.ofDamage(varasuchusBuffer.clawAttack));
-        varasuchusAbilities.put("horn_gore_phase1", DragonAbilityOverride.ofDamage(varasuchusBuffer.hornPhase1));
-        varasuchusAbilities.put("horn_gore_phase2", DragonAbilityOverride.ofDamage(varasuchusBuffer.hornPhase2));
+        DragonAttributeConfig varasuchusCurrent = loader.getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID);
+        Map<String, DragonAbilityOverride> varasuchusAbilities = new HashMap<>(varasuchusCurrent.abilities());
+        setAbilityDamage(varasuchusAbilities, "bite_phase1", varasuchusBuffer.bitePhase1);
+        setAbilityDamage(varasuchusAbilities, "bite_phase2", varasuchusBuffer.bitePhase2);
+        setAbilityDamage(varasuchusAbilities, "tail_attack", varasuchusBuffer.tailAttack);
+        setAbilityDamage(varasuchusAbilities, "tailguard_parry", varasuchusBuffer.tailguardParry);
+        setAbilityDamage(varasuchusAbilities, "dash_tail_swipe", varasuchusBuffer.dashTailSwipe);
+        setAbilityDamage(varasuchusAbilities, "dash_claw", varasuchusBuffer.dashClaw);
+        setAbilityDamage(varasuchusAbilities, "claw_attack", varasuchusBuffer.clawAttack);
+        setAbilityDamage(varasuchusAbilities, "horn_gore_phase1", varasuchusBuffer.hornPhase1);
+        setAbilityDamage(varasuchusAbilities, "horn_gore_phase2", varasuchusBuffer.hornPhase2);
         DragonAttributeConfig updatedVarasuchus = new DragonAttributeConfig(
                 varasuchusBuffer.maxHealth,
                 varasuchusBuffer.armor,
                 0.0D,
                 varasuchusAbilities,
-                Map.of(
+                mergeConfigValues(varasuchusCurrent.extraDoubles(), withGroundSpeeds(Map.of(
                         "swim_speed", varasuchusBuffer.swimSpeed,
                         "taming_chance", varasuchusBuffer.tamingChance,
                         "taming_chance_beef", varasuchusBuffer.tamingChanceBeef,
                         "taming_chance_tropical", varasuchusBuffer.tamingChanceTropical,
                         "egg_hatch_time_ticks_normal", varasuchusBuffer.eggHatchChanceNormal
-                ),
-                Map.of(
+                ), varasuchusBuffer.walkSpeed, varasuchusBuffer.runSpeed)),
+                mergeConfigValues(varasuchusCurrent.extraBooleans(), Map.of(
                         "legacy_taming", varasuchusBuffer.legacyTaming,
                         "aggressive_wild", varasuchusBuffer.aggressiveWild
-                )
+                ))
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.VARASUCHUS_ID, updatedVarasuchus);
 
         DragonAttributeConfig ignivorusCurrent = loader.getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
         Map<String, DragonAbilityOverride> ignivorusAbilities = new HashMap<>(ignivorusCurrent.abilities());
-        ignivorusAbilities.put("bite", DragonAbilityOverride.ofDamage(ignivorusBuffer.biteDamage));
-        ignivorusAbilities.put("body_slam", DragonAbilityOverride.ofDamage(ignivorusBuffer.bodySlamDamage));
-        ignivorusAbilities.put("leap_slam", DragonAbilityOverride.ofDamage(ignivorusBuffer.leapSlamDamage));
-        ignivorusAbilities.put("fire_breath", DragonAbilityOverride.ofDamage(ignivorusBuffer.fireBreathDamage));
-        ignivorusAbilities.put("fireball", DragonAbilityOverride.ofDamage(ignivorusBuffer.fireballDamage));
-        ignivorusAbilities.put("magma_pillar", DragonAbilityOverride.ofDamage(ignivorusBuffer.magmaPillarDamage));
-        ignivorusAbilities.put("wing_swipe", DragonAbilityOverride.ofDamage(ignivorusBuffer.wingSwipeDamage));
-        ignivorusAbilities.put("stomp", DragonAbilityOverride.ofDamage(ignivorusBuffer.stompDamage));
-        ignivorusAbilities.put("bulldoze", DragonAbilityOverride.ofDamage(ignivorusBuffer.bulldozeDamage));
-        ignivorusAbilities.put("ultimate", DragonAbilityOverride.ofDamage(ignivorusBuffer.ultimateDamage));
+        setAbilityDamage(ignivorusAbilities, "bite", ignivorusBuffer.biteDamage);
+        setAbilityDamage(ignivorusAbilities, "body_slam", ignivorusBuffer.bodySlamDamage);
+        setAbilityDamage(ignivorusAbilities, "leap_slam", ignivorusBuffer.leapSlamDamage);
+        setAbilityDamage(ignivorusAbilities, "fire_breath", ignivorusBuffer.fireBreathDamage);
+        setAbilityDamage(ignivorusAbilities, "fireball", ignivorusBuffer.fireballDamage);
+        setAbilityDamage(ignivorusAbilities, "magma_pillar", ignivorusBuffer.magmaPillarDamage);
+        setAbilityDamage(ignivorusAbilities, "wing_swipe", ignivorusBuffer.wingSwipeDamage);
+        setAbilityDamage(ignivorusAbilities, "stomp", ignivorusBuffer.stompDamage);
+        setAbilityDamage(ignivorusAbilities, "bulldoze", ignivorusBuffer.bulldozeDamage);
+        setAbilityDamage(ignivorusAbilities, "ultimate", ignivorusBuffer.ultimateDamage);
         DragonAttributeConfig updatedIgnivorus = new DragonAttributeConfig(
                 ignivorusBuffer.maxHealth,
                 ignivorusBuffer.armor,
                 ignivorusBuffer.flyingSpeed,
                 ignivorusAbilities,
-                buildIgnivorusExtras(ignivorusBuffer),
-                Map.of(
+                mergeConfigValues(ignivorusCurrent.extraDoubles(), withGroundSpeeds(buildIgnivorusExtras(ignivorusBuffer), ignivorusBuffer.walkSpeed, ignivorusBuffer.runSpeed)),
+                mergeConfigValues(ignivorusCurrent.extraBooleans(), Map.of(
                         "legacy_taming", ignivorusBuffer.legacyTaming,
+                        "dovahkiin_ignivorus", ignivorusBuffer.dovahkiinIgnivorus,
                         "aggressive_wild", ignivorusBuffer.aggressiveWild
-                )
+                ))
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.IGNIVORUS_ID, updatedIgnivorus);
 
         DragonAttributeConfig volitansCurrent = loader.getConfig(DragonAttributeConfigLoader.VOLITANS_ID);
         Map<String, DragonAbilityOverride> volitansAbilities = new HashMap<>(volitansCurrent.abilities());
-        volitansAbilities.put("bite", DragonAbilityOverride.ofDamage(volitansBuffer.biteDamage));
-        volitansAbilities.put("claw", DragonAbilityOverride.ofDamage(volitansBuffer.clawDamage));
-        volitansAbilities.put("horn_gore", DragonAbilityOverride.ofDamage(volitansBuffer.hornGoreDamage));
-        volitansAbilities.put("roar_ground", DragonAbilityOverride.ofDamage(volitansBuffer.roarGroundDamage));
-        volitansAbilities.put("roar_air_water", DragonAbilityOverride.ofDamage(volitansBuffer.roarAirWaterDamage));
-        volitansAbilities.put("burrow", DragonAbilityOverride.ofDamage(volitansBuffer.burrowDamage));
-        volitansAbilities.put("poison_ball", DragonAbilityOverride.ofDamage(volitansBuffer.poisonBallDamage));
-        volitansAbilities.put("water_breath", DragonAbilityOverride.ofDamage(volitansBuffer.waterBreathDamage));
-        volitansAbilities.put("poison_breath", DragonAbilityOverride.ofDamage(volitansBuffer.poisonBreathDamage));
+        setAbilityDamage(volitansAbilities, "bite", volitansBuffer.biteDamage);
+        setAbilityDamage(volitansAbilities, "claw", volitansBuffer.clawDamage);
+        setAbilityDamage(volitansAbilities, "horn_gore", volitansBuffer.hornGoreDamage);
+        setAbilityDamage(volitansAbilities, "roar_ground", volitansBuffer.roarGroundDamage);
+        setAbilityDamage(volitansAbilities, "roar_air_water", volitansBuffer.roarAirWaterDamage);
+        setAbilityDamage(volitansAbilities, "burrow", volitansBuffer.burrowDamage);
+        setAbilityDamage(volitansAbilities, "poison_ball", volitansBuffer.poisonBallDamage);
+        setAbilityDamage(volitansAbilities, "water_breath", volitansBuffer.waterBreathDamage);
+        setAbilityDamage(volitansAbilities, "poison_breath", volitansBuffer.poisonBreathDamage);
         DragonAttributeConfig updatedVolitans = new DragonAttributeConfig(
                 volitansBuffer.maxHealth,
                 volitansBuffer.armor,
                 volitansBuffer.flyingSpeed,
                 volitansAbilities,
-                buildVolitansExtras(volitansBuffer),
-                Map.of(
+                mergeConfigValues(volitansCurrent.extraDoubles(), withGroundSpeeds(buildVolitansExtras(volitansBuffer), volitansBuffer.walkSpeed, volitansBuffer.runSpeed)),
+                mergeConfigValues(volitansCurrent.extraBooleans(), Map.of(
                         "legacy_taming", volitansBuffer.legacyTaming,
                         "aggressive_wild", volitansBuffer.aggressiveWild
-                )
+                ))
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.VOLITANS_ID, updatedVolitans);
 
         DragonAttributeConfig nulljawCurrent = loader.getConfig(DragonAttributeConfigLoader.NULLJAW_ID);
         Map<String, DragonAbilityOverride> nulljawAbilities = new HashMap<>(nulljawCurrent.abilities());
-        nulljawAbilities.put("bite", DragonAbilityOverride.ofDamage(nulljawBuffer.biteDamage));
+        setAbilityDamage(nulljawAbilities, "bite", nulljawBuffer.biteDamage);
         Map<String, Double> nulljawDoubles = new HashMap<>(nulljawCurrent.extraDoubles());
         nulljawDoubles.put("invisibility_duration_ticks", nulljawBuffer.invisibilityDurationTicks);
         DragonAttributeConfig updatedNulljaw = new DragonAttributeConfig(
@@ -2373,29 +2662,60 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
 
         DragonAttributeConfig atroxiiaCurrent = loader.getConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
         Map<String, DragonAbilityOverride> atroxiiaAbilities = new HashMap<>(atroxiiaCurrent.abilities());
-        atroxiiaAbilities.put("gungnir_stab", DragonAbilityOverride.ofDamage(atroxiiaBuffer.gungnirStabDamage));
-        atroxiiaAbilities.put("slither", DragonAbilityOverride.ofDamage(atroxiiaBuffer.slitherDamage));
+        setAbilityDamage(atroxiiaAbilities, "gungnir_stab", atroxiiaBuffer.gungnirStabDamage);
+        setAbilityDamage(atroxiiaAbilities, "slither", atroxiiaBuffer.slitherDamage);
+        setAbilityDamage(atroxiiaAbilities, "slam", atroxiiaBuffer.slamDamage);
+        setAbilityDamage(atroxiiaAbilities, "swipe", atroxiiaBuffer.swipeDamage);
+        setAbilityDamage(atroxiiaAbilities, "underwater_bite", atroxiiaBuffer.underwaterBiteDamage);
+        DragonAbilityOverride preciseStrike = atroxiiaAbilities.get("precise_strike");
+        atroxiiaAbilities.put("precise_strike", DragonAbilityOverride.ofTuning(
+                atroxiiaBuffer.preciseStrikeDamage,
+                atroxiiaBuffer.preciseStrikeKnockback,
+                preciseStrike != null ? preciseStrike.secondaryKnockback() : null,
+                atroxiiaBuffer.preciseStrikeStunDurationTicks,
+                preciseStrike != null ? preciseStrike.enabled() : null));
+        DragonAbilityOverride devastatingSweep = atroxiiaAbilities.get("devastating_sweep");
+        atroxiiaAbilities.put("devastating_sweep", DragonAbilityOverride.ofTuning(
+                atroxiiaBuffer.devastatingSweepDamage,
+                atroxiiaBuffer.devastatingSweepKnockback,
+                devastatingSweep != null ? devastatingSweep.secondaryKnockback() : null,
+                devastatingSweep != null ? devastatingSweep.stunDurationTicks() : null,
+                devastatingSweep != null ? devastatingSweep.enabled() : null));
+        DragonAbilityOverride helheimQuake = atroxiiaAbilities.get("helheim_quake");
+        atroxiiaAbilities.put("helheim_quake", DragonAbilityOverride.ofTuning(
+                atroxiiaBuffer.helheimQuakeDamage,
+                atroxiiaBuffer.helheimQuakeKnockback,
+                atroxiiaBuffer.helheimQuakeSecondaryKnockback,
+                atroxiiaBuffer.helheimQuakeStunDurationTicks,
+                helheimQuake != null ? helheimQuake.enabled() : null));
+        DragonAbilityOverride frostImpact = atroxiiaAbilities.get("frost_impact");
+        atroxiiaAbilities.put("frost_impact", DragonAbilityOverride.ofTuning(
+                frostImpact != null ? frostImpact.damage() : null,
+                frostImpact != null ? frostImpact.knockback() : null,
+                frostImpact != null ? frostImpact.secondaryKnockback() : null,
+                frostImpact != null ? frostImpact.stunDurationTicks() : null,
+                atroxiiaBuffer.frostImpactEnabled));
         Map<String, Double> atroxiiaDoubles = new HashMap<>(atroxiiaCurrent.extraDoubles());
         atroxiiaDoubles.put("taming_stun_health", atroxiiaBuffer.tamingStunHealth);
         atroxiiaDoubles.put("egg_hatch_time_ticks_normal", atroxiiaBuffer.eggHatchTimeTicksNormal);
         Map<String, Boolean> atroxiiaBooleans = new HashMap<>(atroxiiaCurrent.extraBooleans());
         atroxiiaBooleans.put("aggressive_wild", atroxiiaBuffer.aggressiveWild);
         DragonAttributeConfig updatedAtroxiia = new DragonAttributeConfig(
-                atroxiiaCurrent.maxHealth(),
-                atroxiiaCurrent.armor(),
+                atroxiiaBuffer.maxHealth,
+                atroxiiaBuffer.armor,
                 atroxiiaCurrent.flyingSpeed(),
                 atroxiiaAbilities,
-                atroxiiaDoubles,
+                withGroundSpeeds(atroxiiaDoubles, atroxiiaBuffer.walkSpeed, atroxiiaBuffer.runSpeed),
                 atroxiiaBooleans
         );
         loader.overwriteConfig(DragonAttributeConfigLoader.ATROXIIA_ID, updatedAtroxiia);
 
         Map<String, DragonAbilityOverride> swarmAbilities = new HashMap<>();
-        swarmAbilities.put("latcher_bite", DragonAbilityOverride.ofDamage(swarmBuffer.latcherBiteDamage));
-        swarmAbilities.put("winged_attack", DragonAbilityOverride.ofDamage(swarmBuffer.wingedHookAndPullDamage));
-        swarmAbilities.put("winged_attack2", DragonAbilityOverride.ofDamage(swarmBuffer.wingedDiveBombDamage));
-        swarmAbilities.put("whettled_clawattack", DragonAbilityOverride.ofDamage(swarmBuffer.whettledClawAttackDamage));
-        swarmAbilities.put("whettled_movehornattack", DragonAbilityOverride.ofDamage(swarmBuffer.whettledLungeDamage));
+        setAbilityDamage(swarmAbilities, "latcher_bite", swarmBuffer.latcherBiteDamage);
+        setAbilityDamage(swarmAbilities, "winged_attack", swarmBuffer.wingedHookAndPullDamage);
+        setAbilityDamage(swarmAbilities, "winged_attack2", swarmBuffer.wingedDiveBombDamage);
+        setAbilityDamage(swarmAbilities, "whettled_clawattack", swarmBuffer.whettledClawAttackDamage);
+        setAbilityDamage(swarmAbilities, "whettled_movehornattack", swarmBuffer.whettledLungeDamage);
         DragonAttributeConfig updatedSwarm = new DragonAttributeConfig(
                 swarmBuffer.latcherMaxHealth,
                 swarmBuffer.latcherArmor,
@@ -2420,7 +2740,42 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         loader.overwriteConfig(DragonAttributeConfigLoader.DRACONIAN_SWARM_ID, updatedSwarm);
     }
 
+    private static void setAbilityDamage(Map<String, DragonAbilityOverride> abilities, String key, double damage) {
+        DragonAbilityOverride current = abilities.get(key);
+        abilities.put(key, DragonAbilityOverride.ofTuning(damage,
+                current != null ? current.knockback() : null,
+                current != null ? current.secondaryKnockback() : null,
+                current != null ? current.stunDurationTicks() : null,
+                current != null ? current.enabled() : null));
+    }
+
+    private static <T> Map<String, T> mergeConfigValues(Map<String, T> current, Map<String, T> updates) {
+        Map<String, T> merged = new HashMap<>(current);
+        merged.putAll(updates);
+        return merged;
+    }
+
+    private static Map<String, Double> withGroundSpeeds(Map<String, Double> existing, double walkSpeed, double runSpeed) {
+        Map<String, Double> extras = new HashMap<>(existing);
+        extras.put("ground_walk_speed", walkSpeed);
+        extras.put("ground_run_speed", runSpeed);
+        return extras;
+    }
+
+    private static final class SylvestriaAttributeBuffer {
+        private double maxHealth;
+        private double armor;
+        private double flyingSpeed;
+        private double clawDamage;
+        private int eggHatchTicks;
+        private int flareStunTicks;
+        private double walkSpeed;
+        private double runSpeed;
+    }
+
     private static final class CindervaneAttributeBuffer {
+        double walkSpeed;
+        double runSpeed;
         double maxHealth;
         double armor;
         double flyingSpeed;
@@ -2437,11 +2792,12 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double eggHatchChanceNormal;
         double fireBodyExplosionDamage;
         double fireBodySelfDamageOnCrash;
-        double wildFlyingSpeedMultiplier;
         boolean aggressiveWild;
     }
 
     private static final class StegonautAttributeBuffer {
+        double walkSpeed;
+        double runSpeed;
         double maxHealth;
         double armor;
         double biteDamage;
@@ -2460,6 +2816,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class RaevyxAttributeBuffer {
+        double walkSpeed;
+        double runSpeed;
         double maxHealth;
         double armor;
         double flyingSpeed;
@@ -2472,7 +2830,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double tamingChancePorkchop;
         double tamingChanceHearty;
         double tamingStunHealth;
-        double wildFlyingSpeedMultiplier;
         double beamDrainPerTick;
         double beamRegenPerTick;
         double summonStormCooldownTicks;
@@ -2487,6 +2844,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class VarasuchusAttributeBuffer {
+        double walkSpeed;
+        double runSpeed;
         double maxHealth;
         double armor;
         double swimSpeed;
@@ -2508,6 +2867,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class IgnivorusAttributeBuffer {
+        double walkSpeed;
+        double runSpeed;
         double maxHealth;
         double armor;
         double flyingSpeed;
@@ -2529,20 +2890,21 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double tamingChancePorkchop;
         double tamingChanceHearty;
         double tamingStunHealth;
-        double wildFlyingSpeedMultiplier;
         double fireBreathDrainPerTick;
         double fireBreathRegenPerTick;
         boolean legacyTaming;
+        boolean dovahkiinIgnivorus;
         double eggHatchChanceNormal;
         boolean aggressiveWild;
     }
 
     private static final class VolitansAttributeBuffer {
+        double walkSpeed;
+        double runSpeed;
         double riderSwimSpeed;
         double maxHealth;
         double armor;
         double flyingSpeed;
-        double wildFlyingSpeedMultiplier;
         double biteDamage;
         double clawDamage;
         double hornGoreDamage;
@@ -2579,6 +2941,23 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class AtroxiiaAttributeBuffer {
+        double maxHealth;
+        double armor;
+        double slamDamage;
+        double swipeDamage;
+        double underwaterBiteDamage;
+        double preciseStrikeDamage;
+        double preciseStrikeKnockback;
+        double preciseStrikeStunDurationTicks;
+        double devastatingSweepDamage;
+        double devastatingSweepKnockback;
+        double helheimQuakeDamage;
+        double helheimQuakeKnockback;
+        double helheimQuakeSecondaryKnockback;
+        double helheimQuakeStunDurationTicks;
+        boolean frostImpactEnabled;
+        double walkSpeed;
+        double runSpeed;
         double gungnirStabDamage;
         double slitherDamage;
         double tamingStunHealth;
@@ -2613,7 +2992,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         extras.put("taming_chance_porkchop", buffer.tamingChancePorkchop);
         extras.put("taming_chance_hearty", buffer.tamingChanceHearty);
         extras.put("taming_stun_health", buffer.tamingStunHealth);
-        extras.put("wild_flying_speed_multiplier", buffer.wildFlyingSpeedMultiplier);
         extras.put("beam_drain_per_tick", buffer.beamDrainPerTick);
         extras.put("beam_regen_per_tick", buffer.beamRegenPerTick);
         extras.put("summon_storm_cooldown_ticks", buffer.summonStormCooldownTicks);
@@ -2635,7 +3013,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         extras.put("taming_chance_porkchop", buffer.tamingChancePorkchop);
         extras.put("taming_chance_hearty", buffer.tamingChanceHearty);
         extras.put("taming_stun_health", buffer.tamingStunHealth);
-        extras.put("wild_flying_speed_multiplier", buffer.wildFlyingSpeedMultiplier);
         extras.put("fire_breath_drain_per_tick", buffer.fireBreathDrainPerTick);
         extras.put("fire_breath_regen_per_tick", buffer.fireBreathRegenPerTick);
         extras.put("egg_hatch_time_ticks_normal", buffer.eggHatchChanceNormal);
@@ -2648,7 +3025,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         extras.put("taming_chance_base", buffer.tamingChanceBase);
         extras.put("taming_chance_hearty", buffer.tamingChanceHearty);
         extras.put("taming_stun_health", buffer.tamingStunHealth);
-        extras.put("wild_flying_speed_multiplier", buffer.wildFlyingSpeedMultiplier);
         extras.put("egg_hatch_time_ticks_normal", buffer.eggHatchChanceNormal);
         extras.put("breath_active_ticks_max", buffer.breathActiveTicksMax);
         extras.put("breath_drain_per_tick", buffer.breathDrainPerTick);
@@ -2673,7 +3049,11 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         integratedServer.execute(() -> {
             for (var level : integratedServer.getAllLevels()) {
                 for (var entity : level.getAllEntities()) {
-                    if (entity instanceof Cindervane dragon) {
+                    if (entity instanceof Atroxiia dragon) {
+                        dragon.applyConfiguredAttributes();
+                    } else if (entity instanceof Sylvestria dragon) {
+                        dragon.applyConfiguredAttributes();
+                    } else if (entity instanceof Cindervane dragon) {
                         dragon.applyConfiguredAttributes();
                     } else if (entity instanceof Stegonaut dragon) {
                         dragon.applyConfiguredAttributes();

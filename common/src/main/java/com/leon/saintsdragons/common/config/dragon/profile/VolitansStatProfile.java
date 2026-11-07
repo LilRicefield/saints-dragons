@@ -111,7 +111,6 @@ public final class VolitansStatProfile {
         public static final double TAMING_CHANCE_HEARTY = 30.0D;
         public static final double TAMING_STUN_HEALTH = 60.0D;
         public static final double EGG_HATCH_TIME_TICKS_NORMAL = 18000.0D;
-        public static final double WILD_FLYING_SPEED_MULTIPLIER = 1.0D;
         public static final double BREATH_ACTIVE_TICKS_MAX = 240.0D;
         public static final double BREATH_DRAIN_PER_TICK = 1.0D / (20.0D * 12.0D);
         public static final double BREATH_REGEN_PER_TICK = 0.0025D;
@@ -414,6 +413,8 @@ public final class VolitansStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double riderSwimSpeed = Config.RIDER_SWIM_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
@@ -431,7 +432,6 @@ public final class VolitansStatProfile {
         double tamingChanceHearty = Config.TAMING_CHANCE_HEARTY;
         double tamingStunHealth = Config.TAMING_STUN_HEALTH;
         double eggHatchTimeTicksNormal = Config.EGG_HATCH_TIME_TICKS_NORMAL;
-        double wildFlyingSpeedMultiplier = Config.WILD_FLYING_SPEED_MULTIPLIER;
         double breathActiveTicksMax = Config.BREATH_ACTIVE_TICKS_MAX;
         double breathDrainPerTick = Config.BREATH_DRAIN_PER_TICK;
         double breathRegenPerTick = Config.BREATH_REGEN_PER_TICK;
@@ -449,6 +449,8 @@ public final class VolitansStatProfile {
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "VOLITANS_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "VOLITANS_GROUND_RUN_SPEED");
                 maxHealth = (double) configClass.getField("VOLITANS_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("VOLITANS_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_ARMOR").get(null));
                 flyingSpeed = (double) configClass.getField("VOLITANS_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_FLYING_SPEED").get(null));
@@ -466,7 +468,6 @@ public final class VolitansStatProfile {
                 tamingChanceHearty = (double) configClass.getField("VOLITANS_TAMING_CHANCE_HEARTY").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_TAMING_CHANCE_HEARTY").get(null));
                 tamingStunHealth = (double) configClass.getField("VOLITANS_TAMING_STUN_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_TAMING_STUN_HEALTH").get(null));
                 eggHatchTimeTicksNormal = (double) configClass.getField("VOLITANS_EGG_HATCH_CHANCE_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_EGG_HATCH_CHANCE_NORMAL").get(null));
-                wildFlyingSpeedMultiplier = (double) configClass.getField("VOLITANS_WILD_FLYING_SPEED_MULTIPLIER").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_WILD_FLYING_SPEED_MULTIPLIER").get(null));
                 breathActiveTicksMax = (double) configClass.getField("VOLITANS_BREATH_ACTIVE_TICKS_MAX").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BREATH_ACTIVE_TICKS_MAX").get(null));
                 breathDrainPerTick = (double) configClass.getField("VOLITANS_BREATH_DRAIN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BREATH_DRAIN_PER_TICK").get(null));
                 breathRegenPerTick = (double) configClass.getField("VOLITANS_BREATH_REGEN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BREATH_REGEN_PER_TICK").get(null));
@@ -500,7 +501,6 @@ public final class VolitansStatProfile {
         extras.put("taming_chance_hearty", tamingChanceHearty);
         extras.put("taming_stun_health", tamingStunHealth);
         extras.put("egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal);
-        extras.put("wild_flying_speed_multiplier", wildFlyingSpeedMultiplier);
         extras.put("rider_swim_speed", riderSwimSpeed);
         extras.put("breath_active_ticks_max", breathActiveTicksMax);
         extras.put("breath_drain_per_tick", breathDrainPerTick);
@@ -514,6 +514,8 @@ public final class VolitansStatProfile {
         extras.put("roar_air_water_poison_duration_ticks", roarAirWaterPoisonDurationTicks);
         extras.put("roar_air_water_poison_level", roarAirWaterPoisonLevel);
 
+        extras.put("ground_walk_speed", walkSpeed);
+        extras.put("ground_run_speed", runSpeed);
         return new DragonAttributeConfig(
                 maxHealth,
                 armor,

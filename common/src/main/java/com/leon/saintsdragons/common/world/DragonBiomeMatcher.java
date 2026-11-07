@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.common.world;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 
@@ -11,10 +13,12 @@ public final class DragonBiomeMatcher {
     }
 
     public static boolean isAllowed(Holder<Biome> biome, TagKey<Biome> biomeTag) {
-        return biome != null && biomeTag != null && biome.is(biomeTag);
+        return biome != null && isAllowed(biome::is, biomeTag);
     }
 
     public static boolean isAllowed(Predicate<TagKey<Biome>> hasTag, TagKey<Biome> biomeTag) {
-        return hasTag != null && biomeTag != null && hasTag.test(biomeTag);
+        if (hasTag == null || biomeTag == null || !hasTag.test(biomeTag)) return false;
+        return !ModTags.Biomes.HAS_SYLVESTRIA.equals(biomeTag)
+                || hasTag.test(BiomeTags.IS_OVERWORLD) && !hasTag.test(ModTags.Biomes.SYLVESTRIA_COLD_BIOMES);
     }
 }

@@ -95,10 +95,8 @@ public final class StegonautStatProfile {
         public static final double GROUND_WALK_SPEED = 0.055D;
         public static final double GROUND_RUN_SPEED = 0.25D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;
-        public static final double ATTRIBUTE_MAX_HEALTH = 100.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
         public static final double ATTRIBUTE_ATTACK_DAMAGE = 2.0D;
-        public static final double ATTRIBUTE_ARMOR = 15.0D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 32.0D;
 
         private Entity() {
@@ -148,6 +146,8 @@ public final class StegonautStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double biteDamage = Config.BITE_DAMAGE;
@@ -167,6 +167,8 @@ public final class StegonautStatProfile {
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "STEGONAUT_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "STEGONAUT_GROUND_RUN_SPEED");
                 maxHealth = (double) configClass.getField("STEGONAUT_MAX_HEALTH").get(null).getClass().getMethod("get")
                         .invoke(configClass.getField("STEGONAUT_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("STEGONAUT_ARMOR").get(null).getClass().getMethod("get")
@@ -214,6 +216,8 @@ public final class StegonautStatProfile {
                         "ground_slam_pillar", DragonAbilityOverride.ofDamage(groundSlamPillarDamage)
                 ),
                 Map.of(
+                        "ground_walk_speed", walkSpeed,
+                        "ground_run_speed", runSpeed,
                         "taming_chance_base", tamingChanceBase,
                         "taming_chance_hearty", tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal,

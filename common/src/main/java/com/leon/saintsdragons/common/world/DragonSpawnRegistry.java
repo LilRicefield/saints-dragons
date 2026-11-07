@@ -113,6 +113,16 @@ public final class DragonSpawnRegistry {
                 () -> SaintsDragonsConfig.NULLJAW_MIN_GROUP_SIZE.get(),
                 () -> SaintsDragonsConfig.NULLJAW_MAX_GROUP_SIZE.get());
 
+        add(entries,
+                SaintsDragonsCommon.rl("sylvestria"),
+                ModEntities.SYLVESTRIA,
+                ModTags.Biomes.HAS_SYLVESTRIA,
+                MobCategory.CREATURE,
+                () -> SaintsDragonsConfig.isSylvestriaSpawningEnabled()
+                        ? SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT.get() : 0,
+                () -> SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE.get(),
+                () -> SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE.get());
+
         return List.copyOf(entries);
     }
 

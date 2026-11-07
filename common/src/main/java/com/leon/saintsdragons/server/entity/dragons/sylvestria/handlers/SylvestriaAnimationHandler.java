@@ -14,33 +14,35 @@ public final class SylvestriaAnimationHandler {
     public static final String FLARE_TRIGGER = "feather_flare";
     public static final String AIR_FLARE_TRIGGER = "feather_flare_air";
     public static final String WARNING_TRIGGER = "warning";
-    private static final RawAnimation WARNING = RawAnimation.begin().thenPlayAndHold("sylvestria.animation.warning");
-    private static final RawAnimation FLARE = RawAnimation.begin().thenPlay("sylvestria.animation.feather_flare");
-    private static final RawAnimation AIR_FLARE = RawAnimation.begin().thenPlay("sylvestria.animation.feather_flare_air");
-    private static final RawAnimation CLAW = RawAnimation.begin().thenPlay("sylvestria.animation.clawing");
-    private static final RawAnimation AIR_CLAW = RawAnimation.begin().thenPlay("sylvestria.animation.clawing_air");
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("sylvestria.animation.idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("sylvestria.animation.walk");
-    private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("sylvestria.animation.prowl");
-    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("sylvestria.animation.run");
-    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sylvestria.animation.sit");
-    private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("sylvestria.animation.down");
-    private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("sylvestria.animation.up");
-    private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("sylvestria.animation.fall_asleep");
-    private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("sylvestria.animation.sleep");
-    private static final RawAnimation WAKE_UP = RawAnimation.begin().thenPlay("sylvestria.animation.wake_up");
-    private static final RawAnimation TAKEOFF = RawAnimation.begin().thenPlay("sylvestria.animation.takeoff");
-    private static final RawAnimation LANDING = RawAnimation.begin().thenLoop("sylvestria.animation.landing");
-    private static final RawAnimation LANDED = RawAnimation.begin().thenPlay("sylvestria.animation.landed");
-    private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("sylvestria.animation.fly_glide");
-    private static final RawAnimation GLIDE_DOWN = RawAnimation.begin().thenLoop("sylvestria.animation.glide_down");
-    private static final RawAnimation FLY_IDLE = RawAnimation.begin().thenLoop("sylvestria.animation.fly_idle");
-    private static final RawAnimation FLAP = RawAnimation.begin().thenLoop("sylvestria.animation.flap");
-    private static final RawAnimation SPRINT_FLAP = RawAnimation.begin().thenLoop("sylvestria.animation.sprint_flap");
+    public static final String TONGUE_FLICK_TRIGGER = "tongue_flick";
+    private static final RawAnimation WARNING = RawAnimation.begin().thenPlayAndHold("animation.sylvestria.warning");
+    private static final RawAnimation FLARE = RawAnimation.begin().thenPlay("animation.sylvestria.feather_flare");
+    private static final RawAnimation AIR_FLARE = RawAnimation.begin().thenPlay("animation.sylvestria.feather_flare_air");
+    private static final RawAnimation CLAW = RawAnimation.begin().thenPlay("animation.sylvestria.clawing");
+    private static final RawAnimation AIR_CLAW = RawAnimation.begin().thenPlay("animation.sylvestria.clawing_air");
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.sylvestria.idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.sylvestria.walk");
+    private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("animation.sylvestria.prowl");
+    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("animation.sylvestria.run");
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.sylvestria.swim");
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.sylvestria.sit");
+    private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.sylvestria.down");
+    private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.sylvestria.up");
+    private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.sylvestria.fall_asleep");
+    private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("animation.sylvestria.sleep");
+    private static final RawAnimation WAKE_UP = RawAnimation.begin().thenPlay("animation.sylvestria.wake_up");
+    private static final RawAnimation TAKEOFF = RawAnimation.begin().thenPlay("animation.sylvestria.takeoff");
+    private static final RawAnimation LANDING = RawAnimation.begin().thenLoop("animation.sylvestria.landing");
+    private static final RawAnimation LANDED = RawAnimation.begin().thenPlay("animation.sylvestria.landed");
+    private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("animation.sylvestria.fly_glide");
+    private static final RawAnimation GLIDE_DOWN = RawAnimation.begin().thenLoop("animation.sylvestria.glide_down");
+    private static final RawAnimation FLY_IDLE = RawAnimation.begin().thenLoop("animation.sylvestria.fly_idle");
+    private static final RawAnimation FLAP = RawAnimation.begin().thenLoop("animation.sylvestria.flap");
+    private static final RawAnimation SPRINT_FLAP = RawAnimation.begin().thenLoop("animation.sylvestria.sprint_flap");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS = new AnimationHelper.Animations(
-            IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, IDLE, null, null);
+            IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, SWIM, null, null);
     private static final AnimationHelper.Animations PROWL_ANIMATIONS = new AnimationHelper.Animations(
-            IDLE, PROWL, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, IDLE, null, null);
+            IDLE, PROWL, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, SWIM, null, null);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
             new AnimationHelper.Transitions(
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
@@ -76,9 +78,14 @@ public final class SylvestriaAnimationHandler {
 
     public void setupInteractionController(AnimationController<Sylvestria> controller) {
         controller.triggerableAnim(AnimationHelper.EAT,
-                RawAnimation.begin().thenPlay("sylvestria.animation.eat"));
+                RawAnimation.begin().thenPlay("animation.sylvestria.eat"));
         controller.triggerableAnim(AnimationHelper.DIE,
-                RawAnimation.begin().thenPlayAndHold("sylvestria.animation.die"));
+                RawAnimation.begin().thenPlayAndHold("animation.sylvestria.die"));
+    }
+
+    public void setupVocalController(AnimationController<Sylvestria> controller) {
+        controller.triggerableAnim(TONGUE_FLICK_TRIGGER,
+                RawAnimation.begin().thenPlay("animation.sylvestria.tongue_flick"));
     }
 
     public PlayState movementPredicate(AnimationState<Sylvestria> state) {
@@ -104,12 +111,13 @@ public final class SylvestriaAnimationHandler {
             AnimationHelper.setAndContinue(state, IDLE);
             return PlayState.CONTINUE;
         }
-        return AnimationHelper.handleGrounded(state, dragon, dragon.isProwling() ? PROWL_ANIMATIONS : GROUND_ANIMATIONS,
+        return AnimationHelper.handleGrounded(state, dragon,
+                !dragon.isBaby() && dragon.isProwling() ? PROWL_ANIMATIONS : GROUND_ANIMATIONS,
                 GROUND_TRANSITIONS, SPECIAL_STATES);
     }
 
     public PlayState flightPredicate(AnimationState<Sylvestria> state) {
-        if (dragon.isDying()) return PlayState.STOP;
+        if (dragon.isBaby() || dragon.isDying()) return PlayState.STOP;
         state.getController().setAnimationSpeed(1.0D);
         if (AIR_FLARE.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(SylvestriaStatProfile.FeatherFlareAbility.TRANSITION_TICKS);

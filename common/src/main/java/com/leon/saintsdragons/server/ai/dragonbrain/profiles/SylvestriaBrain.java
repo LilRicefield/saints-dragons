@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonWaterEscapeBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.SetWalkTargetToAttackTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaCombatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaTargetingBehaviour;
@@ -36,7 +37,9 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
     protected List<DragonBehaviourGroup<Sylvestria>> createBehaviourGroups() {
         SylvestriaCombatBehaviour combat = new SylvestriaCombatBehaviour();
         return List.of(
-                huntingCoreGroup(30.0F, new SylvestriaTargetingBehaviour(combat)),
+                huntingCoreGroup(30.0F, new SylvestriaTargetingBehaviour(combat),
+                        new DragonWaterEscapeBehaviour<>(SylvestriaStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES,
+                                SylvestriaStatProfile.Brain.WATER_ESCAPE_SPEED)),
                 DragonBehaviourGroup.<Sylvestria>activity(Activity.AVOID)
                         .behaviours(new SylvestriaWildBehaviour())
                         .clearMovementWhenStopped()

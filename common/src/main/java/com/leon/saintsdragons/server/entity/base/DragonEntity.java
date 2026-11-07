@@ -499,6 +499,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
+        if (DATA_GENDER.equals(key)) {
+            refreshDimensions();
+        }
         if (level().isClientSide) {
             if (DATA_COMMAND.equals(key)) {
                 applyCommandState(this.entityData.get(DATA_COMMAND));
@@ -904,6 +907,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected <T extends DragonEntity> T createBreedOffspring(ServerLevel level, AgeableMob otherParent, EntityType<T> babyType, Consumer<T> configureBaby) {
+        if (isBaby()) return null;
         T baby = babyType.create(level);
         if (baby == null) {
             return null;
@@ -1151,6 +1155,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public int getScaleRegrowthTicks() {
         return groomingComponent != null ? groomingComponent.getScaleRegrowthTicks() : 0;
+    }
+
+    public int getHornRegrowthPercent() {
+        return 100;
+    }
+
+    public int getMossRegrowthPercent() {
+        return 100;
     }
 
     public int getBrushingProgressPercent() {
@@ -1587,7 +1599,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     protected void dropAllDeathLoot(@NotNull DamageSource source) {
-        if (deathTime < getDeathAnimationDurationTicks()) {
+        if (isBaby() || deathTime < getDeathAnimationDurationTicks()) {
             return;
         }
         super.dropAllDeathLoot(source);

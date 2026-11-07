@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.client.model.sylvestria.SylvestriaModel;
 import com.leon.saintsdragons.client.ui.DraconicCodexScreen;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -31,6 +32,12 @@ public class CodexDragonRenderer {
     private static final int VARASUCHUS_SCALE = 15;
     private static final int CINDERVANE_SCALE = 12;
     private static final int STEGONAUT_SCALE = 23;
+    private static final int SYLVESTRIA_SCALE = 25;
+    private static final int SYLVESTRIA_OFFSET_X = 0;
+    private static final int SYLVESTRIA_OFFSET_Y = -10;
+    private static final int SYLVESTRIA_BABY_SCALE_ADJUSTMENT = 30;
+    private static final int SYLVESTRIA_BABY_OFFSET_X = 0;
+    private static final int SYLVESTRIA_BABY_OFFSET_Y = 0;
     private static final int IGNIVORUS_OFFSET_X = 0;
     private static final int IGNIVORUS_OFFSET_Y = 0;
     private static final int IGNIVORUS_BABY_SCALE_ADJUSTMENT = 30;
@@ -88,7 +95,13 @@ public class CodexDragonRenderer {
             "stegonaut", portraitDefinition("stegonaut", STEGONAUT_SCALE, STEGONAUT_OFFSET_X, STEGONAUT_OFFSET_Y,
                     STEGONAUT_BABY_SCALE_ADJUSTMENT, STEGONAUT_BABY_OFFSET_X, STEGONAUT_BABY_OFFSET_Y),
             "nulljaw", portraitDefinition("nulljaw", NULLJAW_SCALE, NULLJAW_OFFSET_X, NULLJAW_OFFSET_Y,
-                    NULLJAW_BABY_SCALE_ADJUSTMENT, NULLJAW_BABY_OFFSET_X, NULLJAW_BABY_OFFSET_Y)
+                    NULLJAW_BABY_SCALE_ADJUSTMENT, NULLJAW_BABY_OFFSET_X, NULLJAW_BABY_OFFSET_Y),
+            "sylvestria", new PortraitDefinition(SaintsDragonsCommon.rl("sylvestria"),
+                    SaintsDragonsCommon.rl("geo/entity/sylvestria/sylvestria_baked.geo.json"),
+                    SaintsDragonsCommon.rl("geo/entity/sylvestria/baby_sylvestria.geo.json"),
+                    true, SYLVESTRIA_SCALE, SYLVESTRIA_OFFSET_X,
+                    SYLVESTRIA_OFFSET_Y, SYLVESTRIA_BABY_SCALE_ADJUSTMENT, SYLVESTRIA_BABY_OFFSET_X,
+                    SYLVESTRIA_BABY_OFFSET_Y)
     );
     private final CodexStaticPortraitRenderer staticPortraitRenderer = new CodexStaticPortraitRenderer();
     private final Map<UUID, CodexStaticPortraitRenderer.Portrait> staticPortraits = new HashMap<>();
@@ -177,7 +190,7 @@ public class CodexDragonRenderer {
             frame = registered.frame(selected.isBaby());
         } else {
             model = definition.model(selected.isBaby());
-            texture = selected.isBaby()
+            texture = selected.isBaby() && definition.babyResources()
                     ? dragonTexture(species.getPath(), "baby_" + species.getPath(),
                             DragonGender.fromId(selected.genderId()) == DragonGender.FEMALE)
                     : resolveAdultTexture(selected, definition);
@@ -229,6 +242,11 @@ public class CodexDragonRenderer {
         String dragonType = definition.dragonId().getPath();
         ResourceLocation variantId = parseVariantId(selected.variantResourceId());
         boolean female = DragonGender.fromId(selected.genderId()) == DragonGender.FEMALE;
+        if ("sylvestria".equals(dragonType)) {
+            ResourceLocation harvested = SylvestriaModel.harvestTexture(female,
+                    selected.hornRegrowthPercent() >= 100, selected.mossRegrowthPercent() >= 100);
+            if (harvested != null) return harvested;
+        }
         int legacyId = SaintsDragonVariantRegistry.variantIdToLegacy(definition.dragonId(), variantId);
         if (legacyId == 1) {
             ResourceLocation legacyTexture = resolveLegacyVariantTexture(dragonType, female);
@@ -257,10 +275,21 @@ public class CodexDragonRenderer {
 
     private static PortraitDefinition portraitDefinition(String dragonType, int scale, int offsetX, int offsetY,
                                                          int babyScaleAdjustment, int babyOffsetX, int babyOffsetY) {
+        return portraitDefinition(dragonType, true, scale, offsetX, offsetY,
+                babyScaleAdjustment, babyOffsetX, babyOffsetY);
+    }
+
+    private static PortraitDefinition portraitDefinition(String dragonType, boolean babyResources, int scale,
+                                                         int offsetX, int offsetY, int babyScaleAdjustment,
+                                                         int babyOffsetX, int babyOffsetY) {
+        ResourceLocation adultModel = SaintsDragonsCommon.rl("geo/entity/" + dragonType + "/" + dragonType + "_baked.geo.json");
         return new PortraitDefinition(
                 SaintsDragonsCommon.rl(dragonType),
-                SaintsDragonsCommon.rl("geo/entity/" + dragonType + "/" + dragonType + "_baked.geo.json"),
-                SaintsDragonsCommon.rl("geo/entity/" + dragonType + "/baby_" + dragonType + "_baked.geo.json"),
+                adultModel,
+                babyResources
+                        ? SaintsDragonsCommon.rl("geo/entity/" + dragonType + "/baby_" + dragonType + "_baked.geo.json")
+                        : adultModel,
+                babyResources,
                 scale,
                 offsetX,
                 offsetY,
@@ -284,7 +313,7 @@ public class CodexDragonRenderer {
     }
 
     private record PortraitDefinition(ResourceLocation dragonId, ResourceLocation adultModel, ResourceLocation babyModel,
-                                      int adultScale, int adultOffsetX, int adultOffsetY,
+                                      boolean babyResources, int adultScale, int adultOffsetX, int adultOffsetY,
                                       int babyScaleAdjustment, int babyOffsetX, int babyOffsetY) {
         private ResourceLocation model(boolean baby) {
             return baby ? babyModel : adultModel;

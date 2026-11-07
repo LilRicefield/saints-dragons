@@ -75,6 +75,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -131,11 +132,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             Registries.STRUCTURE,
             SaintsDragonsCommon.rl("ignivorus_roost")
     );
-
-    @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? IgnivorusStatProfile.Entity.GROUND_RUN_SPEED : IgnivorusStatProfile.Entity.GROUND_WALK_SPEED;
-    }
 
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -485,6 +481,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         resetAmbientSoundTimer(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY);
         if (!level.isClientSide) {
             applyConfiguredAttributes();
+            setHealth(getMaxHealth());
         }
     }
 
@@ -571,9 +568,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     public static AttributeSupplier.Builder createAttributes() {
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
         double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE);
-        return createMobAttributes()
+        return TamableAnimal.createMobAttributes()
             .add(Attributes.MAX_HEALTH, config.maxHealth())
-            .add(Attributes.MOVEMENT_SPEED, IgnivorusStatProfile.Entity.GROUND_WALK_SPEED)
+            .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(IgnivorusStatProfile.Entity.GROUND_WALK_SPEED))
             .add(Attributes.FLYING_SPEED, config.flyingSpeed())
             .add(Attributes.ATTACK_DAMAGE, attackDamage)
             .add(Attributes.FOLLOW_RANGE, BASE_FOLLOW_RANGE)
@@ -2293,7 +2290,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public float getFlightSpeed() {
-        return (float) this.getAttributeValue(Attributes.FLYING_SPEED);
+        if (isBaby()) return 0.0F;
+        return getControllingPassenger() instanceof Player
+                ? (float) getAttributeValue(Attributes.FLYING_SPEED)
+                : (float) IgnivorusStatProfile.Config.FLYING_SPEED;
     }
 
     @Override
@@ -2321,7 +2321,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE);
 
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, IgnivorusStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, IgnivorusStatProfile.Entity.GROUND_WALK_SPEED, IgnivorusStatProfile.Entity.GROUND_RUN_SPEED);
         setAttributeBase(Attributes.ATTACK_DAMAGE, isBaby() ? 0.0D : attackDamage);
         AttributeInstance followRange = getAttribute(Attributes.FOLLOW_RANGE);
         // Saved dragons retain their previous default in their attribute NBT.

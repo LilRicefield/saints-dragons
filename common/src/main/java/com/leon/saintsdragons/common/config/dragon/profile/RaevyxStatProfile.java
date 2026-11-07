@@ -76,7 +76,6 @@ public final class RaevyxStatProfile {
         public static final double EGG_HATCH_TIME_TICKS_NORMAL = 18000.0D;
         public static final double EGG_HATCH_TIME_TICKS_THUNDER = 9600.0D;
         public static final double TAMING_STUN_HEALTH = MAX_HEALTH * (1.0D / 3.0D);
-        public static final double WILD_FLYING_SPEED_MULTIPLIER = 1.0D;
         public static final boolean DIVE_LOOP_ENABLED = true;
         public static final boolean AGGRESSIVE_WILD = false;
 
@@ -295,7 +294,6 @@ public final class RaevyxStatProfile {
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
         public static final double FALLBACK_BEAM_REGEN_PER_TICK = 0.0025D;
         public static final double FALLBACK_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER = 2.0D;
-        public static final double FALLBACK_WILD_FLYING_SPEED_MULTIPLIER = 1.0D;
 
         private Entity() {
         }
@@ -388,6 +386,8 @@ public final class RaevyxStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double flyingSpeed = Config.FLYING_SPEED;
@@ -409,13 +409,14 @@ public final class RaevyxStatProfile {
         double eggHatchTimeTicksNormal = Config.EGG_HATCH_TIME_TICKS_NORMAL;
         double eggHatchTimeTicksThunder = Config.EGG_HATCH_TIME_TICKS_THUNDER;
         double tamingStunHealth = Config.TAMING_STUN_HEALTH;
-        double wildFlyingSpeedMultiplier = Config.WILD_FLYING_SPEED_MULTIPLIER;
         boolean diveLoopEnabled = Config.DIVE_LOOP_ENABLED;
         boolean aggressiveWild = Config.AGGRESSIVE_WILD;
 
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "RAEVYX_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "RAEVYX_GROUND_RUN_SPEED");
                 maxHealth = (double) configClass.getField("RAEVYX_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("RAEVYX_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_ARMOR").get(null));
                 flyingSpeed = (double) configClass.getField("RAEVYX_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_FLYING_SPEED").get(null));
@@ -437,7 +438,6 @@ public final class RaevyxStatProfile {
                 eggHatchTimeTicksNormal = (double) configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_NORMAL").get(null));
                 eggHatchTimeTicksThunder = (double) configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_THUNDER").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_THUNDER").get(null));
                 tamingStunHealth = (double) configClass.getField("RAEVYX_TAMING_STUN_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TAMING_STUN_HEALTH").get(null));
-                wildFlyingSpeedMultiplier = (double) configClass.getField("RAEVYX_WILD_FLYING_SPEED_MULTIPLIER").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_WILD_FLYING_SPEED_MULTIPLIER").get(null));
                 diveLoopEnabled = (boolean) configClass.getField("RAEVYX_DIVE_LOOP_ENABLED").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_DIVE_LOOP_ENABLED").get(null));
                 aggressiveWild = (boolean) configClass.getField("RAEVYX_AGGRESSIVE_WILD").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_AGGRESSIVE_WILD").get(null));
             } catch (Exception ignored) {
@@ -458,8 +458,9 @@ public final class RaevyxStatProfile {
         extras.put("egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal);
         extras.put("egg_hatch_time_ticks_thunder", eggHatchTimeTicksThunder);
         extras.put("taming_stun_health", tamingStunHealth);
-        extras.put("wild_flying_speed_multiplier", wildFlyingSpeedMultiplier);
 
+        extras.put("ground_walk_speed", walkSpeed);
+        extras.put("ground_run_speed", runSpeed);
         return new DragonAttributeConfig(
                 maxHealth,
                 armor,

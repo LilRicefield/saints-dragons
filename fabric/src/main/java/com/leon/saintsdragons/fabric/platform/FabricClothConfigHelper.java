@@ -183,8 +183,13 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "stegonautMinGroupSize" -> () -> spawnHolder().getConfig().stegonautMinGroupSize;
             case "stegonautMaxGroupSize" -> () -> spawnHolder().getConfig().stegonautMaxGroupSize;
             case "cindervaneSpawnWeight" -> () -> spawnHolder().getConfig().cindervaneSpawnWeight;
+            case "sylvestriaSpawnWeight" -> () -> spawnHolder().getConfig().sylvestriaSpawnWeight;
+            case "cindervaneSpawnChance" -> () -> spawnHolder().getConfig().cindervaneSpawnChance;
+            case "sylvestriaSpawnChance" -> () -> spawnHolder().getConfig().sylvestriaSpawnChance;
             case "cindervaneMinGroupSize" -> () -> spawnHolder().getConfig().cindervaneMinGroupSize;
+            case "sylvestriaMinGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMinGroupSize;
             case "cindervaneMaxGroupSize" -> () -> spawnHolder().getConfig().cindervaneMaxGroupSize;
+            case "sylvestriaMaxGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMaxGroupSize;
             case "atroxiiaSpawnWeight" -> () -> spawnHolder().getConfig().atroxiiaSpawnWeight;
             case "atroxiiaMinGroupSize" -> () -> spawnHolder().getConfig().atroxiiaMinGroupSize;
             case "atroxiiaMaxGroupSize" -> () -> spawnHolder().getConfig().atroxiiaMaxGroupSize;
@@ -221,8 +226,13 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "stegonautMinGroupSize" -> value -> spawnHolder().getConfig().stegonautMinGroupSize = value;
             case "stegonautMaxGroupSize" -> value -> spawnHolder().getConfig().stegonautMaxGroupSize = value;
             case "cindervaneSpawnWeight" -> value -> spawnHolder().getConfig().cindervaneSpawnWeight = value;
+            case "sylvestriaSpawnWeight" -> value -> spawnHolder().getConfig().sylvestriaSpawnWeight = value;
+            case "cindervaneSpawnChance" -> value -> spawnHolder().getConfig().cindervaneSpawnChance = value;
+            case "sylvestriaSpawnChance" -> value -> spawnHolder().getConfig().sylvestriaSpawnChance = value;
             case "cindervaneMinGroupSize" -> value -> spawnHolder().getConfig().cindervaneMinGroupSize = value;
+            case "sylvestriaMinGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMinGroupSize = value;
             case "cindervaneMaxGroupSize" -> value -> spawnHolder().getConfig().cindervaneMaxGroupSize = value;
+            case "sylvestriaMaxGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMaxGroupSize = value;
             case "atroxiiaSpawnWeight" -> value -> spawnHolder().getConfig().atroxiiaSpawnWeight = value;
             case "atroxiiaMinGroupSize" -> value -> spawnHolder().getConfig().atroxiiaMinGroupSize = value;
             case "atroxiiaMaxGroupSize" -> value -> spawnHolder().getConfig().atroxiiaMaxGroupSize = value;
@@ -252,6 +262,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "raevyxSpawningEnabled" -> () -> spawnHolder().getConfig().raevyxSpawningEnabled;
             case "stegonautSpawningEnabled" -> () -> spawnHolder().getConfig().stegonautSpawningEnabled;
             case "cindervaneSpawningEnabled" -> () -> spawnHolder().getConfig().cindervaneSpawningEnabled;
+            case "sylvestriaSpawningEnabled" -> () -> spawnHolder().getConfig().sylvestriaSpawningEnabled;
             case "ignivorusSpawningEnabled" -> () -> spawnHolder().getConfig().ignivorusSpawningEnabled;
             case "varasuchusSpawningEnabled" -> () -> spawnHolder().getConfig().varasuchusSpawningEnabled;
             case "atroxiiaSpawningEnabled" -> () -> spawnHolder().getConfig().atroxiiaSpawningEnabled;
@@ -289,6 +300,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "raevyxSpawningEnabled" -> value -> spawnHolder().getConfig().raevyxSpawningEnabled = value;
             case "stegonautSpawningEnabled" -> value -> spawnHolder().getConfig().stegonautSpawningEnabled = value;
             case "cindervaneSpawningEnabled" -> value -> spawnHolder().getConfig().cindervaneSpawningEnabled = value;
+            case "sylvestriaSpawningEnabled" -> value -> spawnHolder().getConfig().sylvestriaSpawningEnabled = value;
             case "ignivorusSpawningEnabled" -> value -> spawnHolder().getConfig().ignivorusSpawningEnabled = value;
             case "varasuchusSpawningEnabled" -> value -> spawnHolder().getConfig().varasuchusSpawningEnabled = value;
             case "atroxiiaSpawningEnabled" -> value -> spawnHolder().getConfig().atroxiiaSpawningEnabled = value;

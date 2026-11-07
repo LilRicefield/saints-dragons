@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -30,6 +31,8 @@ public class DragonRideHealthBar {
     private static final ResourceLocation VOLITANS_OVERLAY = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/healthbar/volitans/volitans_overlay.png");
     private static final ResourceLocation ATROXIIA_BASE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/healthbar/atroxiia/atroxiia_base.png");
     private static final ResourceLocation ATROXIIA_OVERLAY = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/healthbar/atroxiia/atroxiia_overlay.png");
+    private static final ResourceLocation SYLVESTRIA_BASE = SaintsDragonsCommon.rl("textures/gui/healthbar/sylvestria/sylvestria_base.png");
+    private static final ResourceLocation SYLVESTRIA_OVERLAY = SaintsDragonsCommon.rl("textures/gui/healthbar/sylvestria/sylvestria_overlay.png");
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 22;
     private DragonEntity dragon;
@@ -87,6 +90,8 @@ public class DragonRideHealthBar {
             renderTexturedHealthBar(guiGraphics, x, y, VOLITANS_BASE, VOLITANS_OVERLAY);
         } else if (dragon instanceof Atroxiia) {
             renderTexturedHealthBar(guiGraphics, x, y, ATROXIIA_BASE, ATROXIIA_OVERLAY);
+        } else if (dragon instanceof Sylvestria) {
+            renderTexturedHealthBar(guiGraphics, x, y, SYLVESTRIA_BASE, SYLVESTRIA_OVERLAY);
         } else {
             renderFallbackHealthBar(guiGraphics, x, y);
         }

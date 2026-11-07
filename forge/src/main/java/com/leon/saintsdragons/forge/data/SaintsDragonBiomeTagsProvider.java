@@ -109,6 +109,19 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
 
     @Override
     protected void addTags(@NotNull HolderLookup.Provider provider) {
+        tag(ModTags.Biomes.HAS_SYLVESTRIA)
+                .addTag(BiomeTags.IS_FOREST)
+                .addOptionalTag(rl("c", "forest"))
+                .addOptionalTag(rl("c", "is_forest"))
+                .addOptionalTag(rl("forge", "is_forest"));
+        tag(ModTags.Biomes.SYLVESTRIA_COLD_BIOMES)
+                .addOptionalTag(rl("c", "cold"))
+                .addOptionalTag(rl("c", "is_cold"))
+                .addOptionalTag(rl("c", "is_cold/overworld"))
+                .addOptionalTag(rl("forge", "is_cold"))
+                .addOptionalTag(rl("forge", "is_cold/overworld"))
+                .add(Biomes.SNOWY_TAIGA)
+                .add(Biomes.GROVE);
         tag(ModTags.Biomes.HAS_ATROXIIA)
                 .addOptionalTag(rl("c", "is_cold/overworld"))
                 .addOptionalTag(rl("forge", "is_cold/overworld"))

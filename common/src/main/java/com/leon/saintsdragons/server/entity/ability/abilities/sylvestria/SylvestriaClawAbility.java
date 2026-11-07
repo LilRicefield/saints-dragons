@@ -80,26 +80,51 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
 
     private void applyHit(int hitIndex) {
         Sylvestria dragon = getUser();
+        float damage = dragon.getConfiguredAbilityDamage("claw", ClawAbility.BASE_DAMAGE_PER_HIT)
+                * dragon.getHungerMeleeDamageMultiplier();
+        if (!dragon.isTame()) {
+            LivingEntity prey = dragon.getWildHandler().huntedPrey();
+            if (prey != null && reachesPrey(dragon, prey, aerial, ClawAbility.WILD_REACH_SLACK)
+                    && dragon.getVision().canSee(prey)) {
+                strike(prey, hitIndex, damage);
+            }
+            return;
+        }
         double range = ClawAbility.RANGE + (aerial ? ClawAbility.AIR_RANGE_BONUS : 0.0D);
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon)
                 .offset(ClawAbility.HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(dragon,
                 attack.sweep(range, ClawAbility.HITBOX_HORIZONTAL_INFLATE, ClawAbility.HITBOX_VERTICAL_INFLATE),
                 ClawAbility.DEBUG_COLOR, ClawAbility.DEBUG_TICKS);
-        float damage = dragon.getConfiguredAbilityDamage("claw", ClawAbility.BASE_DAMAGE_PER_HIT)
-                * dragon.getHungerMeleeDamageMultiplier();
         for (LivingEntity target : DragonMeleeGeometry.findBodySweepTargets(dragon, range,
                 ClawAbility.HITBOX_HORIZONTAL_INFLATE, ClawAbility.HITBOX_VERTICAL_INFLATE,
-                ClawAbility.HITBOX_FORWARD_OFFSET, entity -> !dragon.isAlly(entity) && !dragon.hasPassenger(entity)
-                        && (dragon.isTame() || dragon.getWildHandler().isHuntingPrey(entity)))) {
-            if (hitIndex > 0 && firstHitTargets.contains(target.getId())) {
-                target.invulnerableTime = 0;
-            }
-            boolean hurt = target.hurt(dragon.damageSources().mobAttack(dragon), damage);
-            if (hitIndex == 0 && hurt) {
-                firstHitTargets.add(target.getId());
-            }
+                ClawAbility.HITBOX_FORWARD_OFFSET, entity -> !dragon.isAlly(entity) && !dragon.hasPassenger(entity))) {
+            strike(target, hitIndex, damage);
         }
+    }
+
+    private void strike(LivingEntity target, int hitIndex, float damage) {
+        Sylvestria dragon = getUser();
+        if (hitIndex > 0 && firstHitTargets.contains(target.getId())) {
+            target.invulnerableTime = 0;
+        }
+        boolean hurt = target.hurt(dragon.damageSources().mobAttack(dragon), damage);
+        if (hitIndex == 0 && hurt) {
+            firstHitTargets.add(target.getId());
+        }
+    }
+
+    public static boolean reachesPrey(Sylvestria dragon, LivingEntity prey, boolean aerial, double slack) {
+        if (!prey.isAlive() || !prey.attackable() || prey.level() != dragon.level()
+                || !dragon.canTarget(prey) || dragon.hasPassenger(prey)) return false;
+        double reach = ClawAbility.RANGE + (aerial ? ClawAbility.AIR_RANGE_BONUS : 0.0D) + slack;
+        double dx = prey.getX() - dragon.getX();
+        double dz = prey.getZ() - dragon.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz) - prey.getBbWidth() * 0.5D;
+        double below = dragon.getY() - prey.getBoundingBox().maxY;
+        double above = prey.getY() - (dragon.getY() + dragon.getBbHeight());
+        return horizontal <= reach && below <= ClawAbility.WILD_VERTICAL_REACH
+                && above <= ClawAbility.WILD_VERTICAL_REACH;
     }
 
     @Override

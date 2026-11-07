@@ -38,7 +38,7 @@ public final class DragonLootTables {
     }
 
     public static boolean dropEntityLoot(DragonEntity dragon, ResourceLocation tableId, DamageSource source) {
-        if (!(dragon.level() instanceof ServerLevel serverLevel)) {
+        if (dragon.isBaby() || !(dragon.level() instanceof ServerLevel serverLevel)) {
             return false;
         }
 
@@ -64,7 +64,7 @@ public final class DragonLootTables {
     }
 
     public static void dropGroomingLoot(DragonEntity dragon, Player player, ResourceLocation tableId, int scaleCount) {
-        if (!(dragon.level() instanceof ServerLevel serverLevel)) {
+        if (dragon.isBaby() || !(dragon.level() instanceof ServerLevel serverLevel)) {
             return;
         }
 

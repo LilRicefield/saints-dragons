@@ -132,7 +132,6 @@ public final class VarasuchusStatProfile {
         public static final int FLEX2_SOUND_TICKS = 142;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 32.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
-        public static final double ATTRIBUTE_ARMOR = 8.0D;
         public static final double ATTRIBUTE_ATTACK_DAMAGE = 10.0D;
         public static final double FALLBACK_SWIM_SPEED = 1.45D;
 
@@ -202,6 +201,8 @@ public final class VarasuchusStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double bitePhase1Damage = Config.BITE_PHASE1_DAMAGE;
@@ -224,6 +225,8 @@ public final class VarasuchusStatProfile {
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_GROUND_RUN_SPEED");
                 maxHealth = (double) configClass.getField("VARASUCHUS_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("VARASUCHUS_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_ARMOR").get(null));
                 bitePhase1Damage = (double) configClass.getField("VARASUCHUS_BITE_PHASE1_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_BITE_PHASE1_DAMAGE").get(null));
@@ -262,6 +265,8 @@ public final class VarasuchusStatProfile {
                         "horn_gore_phase2", DragonAbilityOverride.ofDamage(hornPhase2Damage)
                 ),
                 Map.of(
+                        "ground_walk_speed", walkSpeed,
+                        "ground_run_speed", runSpeed,
                         "swim_speed", swimSpeed,
                         "taming_chance", tamingChance,
                         "taming_chance_beef", tamingChanceBeef,

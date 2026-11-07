@@ -86,6 +86,12 @@ public final class CommonModEvents {
                 Cindervane::canSpawnHere
         );
         registrar.register(
+                ModEntities.SYLVESTRIA.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Sylvestria::canSpawnHere
+        );
+        registrar.register(
                 ModEntities.VARASUCHUS.get(),
                 SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

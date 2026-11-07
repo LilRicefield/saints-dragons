@@ -26,6 +26,12 @@ public final class SaintsDragonsConfig {
     public static final int CINDERVANE_SPAWN_WEIGHT_DEFAULT = 8;
     public static final int CINDERVANE_MIN_GROUP_SIZE_DEFAULT = 1;
     public static final int CINDERVANE_MAX_GROUP_SIZE_DEFAULT = 2;
+    public static final int CINDERVANE_SPAWN_CHANCE_DEFAULT = 25;
+    public static final int SYLVESTRIA_SPAWN_WEIGHT_DEFAULT = 6;
+    public static final int SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT = 1;
+    public static final int SYLVESTRIA_MAX_GROUP_SIZE_DEFAULT = 1;
+    public static final int SYLVESTRIA_SPAWN_CHANCE_DEFAULT = 25;
+    public static final boolean SYLVESTRIA_SPAWNING_ENABLED_DEFAULT = true;
 
     public static final int ATROXIIA_SPAWN_WEIGHT_DEFAULT = 6;
     public static final int ATROXIIA_MIN_GROUP_SIZE_DEFAULT = 1;
@@ -82,6 +88,12 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.IntValue CINDERVANE_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue CINDERVANE_MIN_GROUP_SIZE;
     public static ConfigHelper.IntValue CINDERVANE_MAX_GROUP_SIZE;
+    public static ConfigHelper.IntValue CINDERVANE_SPAWN_CHANCE;
+    public static ConfigHelper.IntValue SYLVESTRIA_SPAWN_WEIGHT;
+    public static ConfigHelper.IntValue SYLVESTRIA_MIN_GROUP_SIZE;
+    public static ConfigHelper.IntValue SYLVESTRIA_MAX_GROUP_SIZE;
+    public static ConfigHelper.IntValue SYLVESTRIA_SPAWN_CHANCE;
+    public static ConfigHelper.BooleanValue SYLVESTRIA_SPAWNING_ENABLED;
 
     public static ConfigHelper.IntValue ATROXIIA_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue ATROXIIA_MIN_GROUP_SIZE;
@@ -174,6 +186,12 @@ public final class SaintsDragonsConfig {
         CINDERVANE_SPAWN_WEIGHT = builder.defineInt("cindervaneSpawnWeight", CINDERVANE_SPAWN_WEIGHT_DEFAULT, 0, SPAWN_WEIGHT_MAX);
         CINDERVANE_MIN_GROUP_SIZE = builder.defineInt("cindervaneMinGroupSize", CINDERVANE_MIN_GROUP_SIZE_DEFAULT, 1, 10);
         CINDERVANE_MAX_GROUP_SIZE = builder.defineInt("cindervaneMaxGroupSize", CINDERVANE_MAX_GROUP_SIZE_DEFAULT, 1, 10);
+        CINDERVANE_SPAWN_CHANCE = builder.defineInt("cindervaneSpawnChance", CINDERVANE_SPAWN_CHANCE_DEFAULT, 0, 100);
+        SYLVESTRIA_SPAWNING_ENABLED = builder.defineBoolean("sylvestriaSpawningEnabled", SYLVESTRIA_SPAWNING_ENABLED_DEFAULT);
+        SYLVESTRIA_SPAWN_WEIGHT = builder.defineInt("sylvestriaSpawnWeight", SYLVESTRIA_SPAWN_WEIGHT_DEFAULT, 0, SPAWN_WEIGHT_MAX);
+        SYLVESTRIA_MIN_GROUP_SIZE = builder.defineInt("sylvestriaMinGroupSize", SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT, 1, 10);
+        SYLVESTRIA_MAX_GROUP_SIZE = builder.defineInt("sylvestriaMaxGroupSize", SYLVESTRIA_MAX_GROUP_SIZE_DEFAULT, 1, 10);
+        SYLVESTRIA_SPAWN_CHANCE = builder.defineInt("sylvestriaSpawnChance", SYLVESTRIA_SPAWN_CHANCE_DEFAULT, 0, 100);
 
         builder.comment("Ignivorus structure spawn settings");
         IGNIVORUS_SPAWNING_ENABLED = builder.defineBoolean("ignivorusSpawningEnabled", IGNIVORUS_SPAWNING_ENABLED_DEFAULT);
@@ -277,6 +295,10 @@ public final class SaintsDragonsConfig {
 
     public static boolean isCindervaneSpawningEnabled() {
         return CINDERVANE_SPAWNING_ENABLED == null || CINDERVANE_SPAWNING_ENABLED.get();
+    }
+
+    public static boolean isSylvestriaSpawningEnabled() {
+        return SYLVESTRIA_SPAWNING_ENABLED == null || SYLVESTRIA_SPAWNING_ENABLED.get();
     }
 
     public static boolean isIgnivorusSpawningEnabled() {

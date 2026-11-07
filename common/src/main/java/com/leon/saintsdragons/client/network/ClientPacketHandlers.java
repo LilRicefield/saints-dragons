@@ -78,6 +78,8 @@ public final class ClientPacketHandlers {
                         entry.isBaby(),
                         entry.brushingAvailable(),
                         entry.brushingProgressPercent(),
+                        entry.hornRegrowthPercent(),
+                        entry.mossRegrowthPercent(),
                         entry.posX(),
                         entry.posY(),
                         entry.posZ(),

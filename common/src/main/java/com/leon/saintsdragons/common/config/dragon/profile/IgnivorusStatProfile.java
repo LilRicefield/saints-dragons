@@ -74,7 +74,6 @@ public final class IgnivorusStatProfile {
         public static final double FIRE_BREATH_REGEN_PER_TICK = 0.0025D;
         public static final double EGG_HATCH_TIME_TICKS_NORMAL = 36000.0D;
         public static final double TAMING_STUN_HEALTH = MAX_HEALTH * (1.0D / 3.0D);
-        public static final double WILD_FLYING_SPEED_MULTIPLIER = 1.0D;
         public static final boolean AGGRESSIVE_WILD = false;
 
         private Config() {
@@ -380,6 +379,8 @@ public final class IgnivorusStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double flyingSpeed = Config.FLYING_SPEED;
@@ -406,12 +407,13 @@ public final class IgnivorusStatProfile {
         double fireBreathRegenPerTick = Config.FIRE_BREATH_REGEN_PER_TICK;
         double eggHatchTimeTicksNormal = Config.EGG_HATCH_TIME_TICKS_NORMAL;
         double tamingStunHealth = Config.TAMING_STUN_HEALTH;
-        double wildFlyingSpeedMultiplier = Config.WILD_FLYING_SPEED_MULTIPLIER;
         boolean aggressiveWild = Config.AGGRESSIVE_WILD;
 
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "IGNIVORUS_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "IGNIVORUS_GROUND_RUN_SPEED");
                 maxHealth = (double) configClass.getField("IGNIVORUS_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("IGNIVORUS_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_ARMOR").get(null));
                 flyingSpeed = (double) configClass.getField("IGNIVORUS_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_FLYING_SPEED").get(null));
@@ -438,7 +440,6 @@ public final class IgnivorusStatProfile {
                 fireBreathRegenPerTick = (double) configClass.getField("IGNIVORUS_FIRE_BREATH_REGEN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_FIRE_BREATH_REGEN_PER_TICK").get(null));
                 eggHatchTimeTicksNormal = (double) configClass.getField("IGNIVORUS_EGG_HATCH_CHANCE_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_EGG_HATCH_CHANCE_NORMAL").get(null));
                 tamingStunHealth = (double) configClass.getField("IGNIVORUS_TAMING_STUN_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_TAMING_STUN_HEALTH").get(null));
-                wildFlyingSpeedMultiplier = (double) configClass.getField("IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER").get(null));
                 aggressiveWild = (boolean) configClass.getField("IGNIVORUS_AGGRESSIVE_WILD").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_AGGRESSIVE_WILD").get(null));
             } catch (Exception ignored) {
             }
@@ -456,8 +457,9 @@ public final class IgnivorusStatProfile {
         extras.put("taming_chance_hearty", tamingChanceHearty);
         extras.put("egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal);
         extras.put("taming_stun_health", tamingStunHealth);
-        extras.put("wild_flying_speed_multiplier", wildFlyingSpeedMultiplier);
 
+        extras.put("ground_walk_speed", walkSpeed);
+        extras.put("ground_run_speed", runSpeed);
         return new DragonAttributeConfig(
                 maxHealth,
                 armor,

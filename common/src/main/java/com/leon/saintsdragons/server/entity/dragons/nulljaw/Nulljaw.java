@@ -182,6 +182,10 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
         this.setNoGravity(true);
         this.switchToAirNavigation();
         seedAmbientSoundTimer(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, 80);
+        if (!level.isClientSide) {
+            applyConfiguredAttributes();
+            setHealth(getMaxHealth());
+        }
     }
 
     @Override
@@ -210,6 +214,9 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(
                 config,

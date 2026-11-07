@@ -102,6 +102,14 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .requiresCorrectToolForDrops()));
 
+    public static final Supplier<Block> SYLVESTRIA_EGG =
+            REGISTER.register("sylvestria_egg",
+                    () -> new SylvestriaEggBlock(BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_GREEN)
+                            .strength(0.5F)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()));
+
     public static final Supplier<Block> ATROXIIA_EGG =
             REGISTER.register("atroxiia_egg",
                     () -> new AtroxiiaEggBlock(BlockBehaviour.Properties.of()

@@ -158,7 +158,7 @@ public final class DragonGroomingComponent {
     }
 
     public boolean isBrushingAvailable() {
-        return scaleRegrowthTicks <= 0;
+        return !dragon.isBaby() && scaleRegrowthTicks <= 0;
     }
 
     public int getScaleRegrowthTicks() {
@@ -166,6 +166,7 @@ public final class DragonGroomingComponent {
     }
 
     public int getBrushingProgressPercent() {
+        if (dragon.isBaby()) return 0;
         int elapsedTicks = SCALE_REGROWTH_TICKS - getScaleRegrowthTicks();
         return Mth.clamp(elapsedTicks * 100 / SCALE_REGROWTH_TICKS, 0, 100);
     }

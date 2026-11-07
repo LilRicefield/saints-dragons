@@ -82,11 +82,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class Stegonaut extends RideableGroundDragon implements PackMember<Stegonaut>, ShakesScreen, DragonSaddleCarrier {
     private static final StegonautBrain DRAGON_BRAIN = new StegonautBrain();
     @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? StegonautStatProfile.Entity.GROUND_RUN_SPEED : StegonautStatProfile.Entity.GROUND_WALK_SPEED;
-    }
-
-    @Override
     protected ResourceLocation getDragonAttributesId() {
         return DragonAttributeConfigLoader.STEGONAUT_ID;
     }
@@ -201,12 +196,13 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, StegonautStatProfile.Entity.ATTRIBUTE_MAX_HEALTH)
+        DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.STEGONAUT_ID);
+        return TamableAnimal.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, config.maxHealth())
                 .add(Attributes.KNOCKBACK_RESISTANCE, StegonautStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
-                .add(Attributes.MOVEMENT_SPEED, StegonautStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(StegonautStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.ATTACK_DAMAGE, StegonautStatProfile.Entity.ATTRIBUTE_ATTACK_DAMAGE)
-                .add(Attributes.ARMOR, StegonautStatProfile.Entity.ATTRIBUTE_ARMOR)
+                .add(Attributes.ARMOR, config.armor())
                 .add(Attributes.FOLLOW_RANGE, StegonautStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE);
     }
 
@@ -480,9 +476,12 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     }
 
     public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, StegonautStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, StegonautStatProfile.Entity.GROUND_WALK_SPEED, StegonautStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
     }
 

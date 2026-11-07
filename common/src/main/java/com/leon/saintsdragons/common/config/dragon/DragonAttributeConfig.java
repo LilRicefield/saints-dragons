@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.config.dragon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -79,6 +80,14 @@ public record DragonAttributeConfig(double maxHealth, double armor, double flyin
 
     public double extraDouble(String key, double fallback) {
         return extraDoubles.getOrDefault(key, fallback);
+    }
+
+    public double groundWalkSpeed(double fallback) {
+        return Mth.clamp(extraDouble("ground_walk_speed", fallback), 0.001D, 10.0D);
+    }
+
+    public double groundRunSpeed(double fallback) {
+        return Mth.clamp(extraDouble("ground_run_speed", fallback), 0.001D, 10.0D);
     }
 
     public boolean extraBoolean(String key, boolean fallback) {

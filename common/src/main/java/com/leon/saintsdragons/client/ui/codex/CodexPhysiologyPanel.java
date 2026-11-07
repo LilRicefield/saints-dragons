@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.client.ui.codex;
 
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,6 +12,18 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.List;
 
 public class CodexPhysiologyPanel {
+    private static final ResourceLocation AXING_AVAILABLE_ICON_1 =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/axing_available1.png");
+    private static final ResourceLocation AXING_AVAILABLE_ICON_2 =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/axing_available2.png");
+    private static final ResourceLocation AXING_UNAVAILABLE_ICON =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/axing_unavailable.png");
+    private static final ResourceLocation SHEARING_AVAILABLE_ICON_1 =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/shearing_available1.png");
+    private static final ResourceLocation SHEARING_AVAILABLE_ICON_2 =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/shearing_available2.png");
+    private static final ResourceLocation SHEARING_UNAVAILABLE_ICON =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/shearing_unavailable.png");
     private final ResourceLocation healthIcon;
     private final ResourceLocation armorIcon;
     private final ResourceLocation genderIcon;
@@ -75,7 +89,9 @@ public class CodexPhysiologyPanel {
             drawGenderStat(guiGraphics, font, selected, leftPos, topPos);
             drawPositionStat(guiGraphics, font, selected, leftPos, topPos);
             drawBiomeStat(guiGraphics, font, selected, leftPos, topPos);
-            if (selected.supportsBrushing()) {
+            if (DragonCodexRegistry.speciesId(selected.dragonType()).equals(SaintsDragonsCommon.rl("sylvestria"))) {
+                drawHarvestIndicators(guiGraphics, font, selected, leftPos, topPos);
+            } else if (selected.supportsBrushing()) {
                 drawBrushingIndicator(guiGraphics, font, selected, leftPos, topPos);
             }
         } else if (activeTab == CodexTab.ECOLOGY) {
@@ -193,35 +209,45 @@ public class CodexPhysiologyPanel {
         drawWrappedLine(guiGraphics, font, line, textX, textY, 140, 10);
     }
 
+    private void drawHarvestIndicators(GuiGraphics graphics, Font font, CodexDragonEntry selected,
+                                       int leftPos, int topPos) {
+        int x = leftPos + CodexLayout.BRUSHING_ICON_OFFSET_X;
+        int y = topPos + CodexLayout.BRUSHING_ICON_OFFSET_Y;
+        boolean adult = !selected.isBaby();
+        drawAvailabilityIndicator(graphics, font, x, y,
+                adult && selected.hornRegrowthPercent() >= 100,
+                adult ? selected.hornRegrowthPercent() + "%" : "-",
+                AXING_AVAILABLE_ICON_1, AXING_AVAILABLE_ICON_2, AXING_UNAVAILABLE_ICON);
+        drawAvailabilityIndicator(graphics, font, x + 58, y,
+                adult && selected.mossRegrowthPercent() >= 100,
+                adult ? selected.mossRegrowthPercent() + "%" : "-",
+                SHEARING_AVAILABLE_ICON_1, SHEARING_AVAILABLE_ICON_2, SHEARING_UNAVAILABLE_ICON);
+    }
+
     private void drawBrushingIndicator(GuiGraphics guiGraphics, Font font, CodexDragonEntry selected,
                                        int leftPos, int topPos) {
         int iconX = leftPos + CodexLayout.BRUSHING_ICON_OFFSET_X;
         int iconY = topPos + CodexLayout.BRUSHING_ICON_OFFSET_Y;
-        int size = CodexLayout.BRUSHING_ICON_SIZE;
-
-        if (!selected.brushingAvailable()) {
-            guiGraphics.blit(brushingUnavailableIcon, iconX, iconY, 0, 0,
-                    size, size, size, size);
-            drawBrushingProgress(guiGraphics, font, selected, iconX, iconY, size);
-            return;
-        }
-
-        Minecraft minecraft = Minecraft.getInstance();
-        long animationTick = minecraft.level != null
-                ? minecraft.level.getGameTime()
-                : System.currentTimeMillis() / 50L;
-        ResourceLocation frame = (animationTick / 3L) % 2L == 0L
-                ? brushingAvailableIcon1
-                : brushingAvailableIcon2;
-        guiGraphics.blit(frame, iconX, iconY, 0, 0,
-                size, size, size, size);
-        drawBrushingProgress(guiGraphics, font, selected, iconX, iconY, size);
+        drawAvailabilityIndicator(guiGraphics, font, iconX, iconY, !selected.isBaby() && selected.brushingAvailable(),
+                selected.isBaby() ? "-" : selected.brushingProgressPercent() + "%",
+                brushingAvailableIcon1, brushingAvailableIcon2, brushingUnavailableIcon);
     }
 
-    private void drawBrushingProgress(GuiGraphics guiGraphics, Font font, CodexDragonEntry selected,
-                                      int iconX, int iconY, int iconSize) {
-        guiGraphics.drawString(font, selected.brushingProgressPercent() + "%",
-                iconX + iconSize + 2, iconY + 4, CodexLayout.TEXT_COLOR, false);
+    private void drawAvailabilityIndicator(GuiGraphics graphics, Font font, int x, int y,
+                                           boolean available, String progress,
+                                           ResourceLocation availableIcon1, ResourceLocation availableIcon2,
+                                           ResourceLocation unavailableIcon) {
+        int size = CodexLayout.BRUSHING_ICON_SIZE;
+        ResourceLocation frame = unavailableIcon;
+        if (available) {
+            Minecraft minecraft = Minecraft.getInstance();
+            long animationTick = minecraft.level != null
+                    ? minecraft.level.getGameTime()
+                    : System.currentTimeMillis() / 50L;
+            frame = (animationTick / 3L) % 2L == 0L ? availableIcon1 : availableIcon2;
+        }
+        graphics.blit(frame, x, y, 0, 0, size, size, size, size);
+        graphics.drawString(font, progress, x + size + 2, y + 4, CodexLayout.TEXT_COLOR, false);
     }
 
     private String formatCoordinate(double value) {

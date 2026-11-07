@@ -189,6 +189,10 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.note.common")));
         addSpawnEnabledEntry(entries,
                 SaintsDragonsConfig.CINDERVANE_SPAWNING_ENABLED);
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.chance"),
+                SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE::get,
+                SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE::set,
+                SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE::save));
         entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.weight"),
                 SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT::get,
                 SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT::set,
@@ -279,6 +283,24 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
     }
 
     private void addOtherEntries(List<ConfigEntry> entries) {
+        entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.sylvestria")));
+        addSpawnEnabledEntry(entries, SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED);
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.weight"),
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT::get,
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT::set,
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT::save));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.chance"),
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE::get,
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE::set,
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE::save));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.min_group"),
+                SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE::get,
+                SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE::set,
+                SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE::save));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.max_group"),
+                SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE::get,
+                SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE::set,
+                SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE::save));
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.other")));
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.moop")));
         addSpawnEnabledEntry(entries,
@@ -355,6 +377,8 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.STEGONAUT_MAX_GROUP_SIZE.save();
             }
             case CINDERVANE -> {
+                SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE.set(SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE_DEFAULT);
+                SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE.save();
                 SaintsDragonsConfig.CINDERVANE_SPAWNING_ENABLED.set(SaintsDragonsConfig.CINDERVANE_SPAWNING_ENABLED_DEFAULT);
                 SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT.set(SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT_DEFAULT);
                 SaintsDragonsConfig.CINDERVANE_MIN_GROUP_SIZE.set(SaintsDragonsConfig.CINDERVANE_MIN_GROUP_SIZE_DEFAULT);
@@ -406,6 +430,16 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE.save();
             }
             case OTHER -> {
+                SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED.set(SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED_DEFAULT);
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT.set(SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT_DEFAULT);
+                SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE.set(SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT);
+                SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE.set(SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE_DEFAULT);
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE.set(SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE_DEFAULT);
+                SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED.save();
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT.save();
+                SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE.save();
+                SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE.save();
+                SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE.save();
                 SaintsDragonsConfig.MOOP_SPAWNING_ENABLED.set(SaintsDragonsConfig.MOOP_SPAWNING_ENABLED_DEFAULT);
                 SaintsDragonsConfig.MOOP_SPAWN_WEIGHT.set(SaintsDragonsConfig.MOOP_SPAWN_WEIGHT_DEFAULT);
                 SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE.set(SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE_DEFAULT);

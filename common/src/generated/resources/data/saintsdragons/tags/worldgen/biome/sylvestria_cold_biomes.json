@@ -1,0 +1,26 @@
+{
+  "values": [
+    {
+      "id": "#c:cold",
+      "required": false
+    },
+    {
+      "id": "#c:is_cold",
+      "required": false
+    },
+    {
+      "id": "#c:is_cold/overworld",
+      "required": false
+    },
+    {
+      "id": "#forge:is_cold",
+      "required": false
+    },
+    {
+      "id": "#forge:is_cold/overworld",
+      "required": false
+    },
+    "minecraft:snowy_taiga",
+    "minecraft:grove"
+  ]
+}

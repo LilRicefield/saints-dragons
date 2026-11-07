@@ -89,6 +89,9 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
 
     private void reveal() {
         Sylvestria dragon = getUser();
+        int stunTicks = (int) Math.round(Math.max(0.0D, Math.min(72000.0D,
+                dragon.getConfiguredExtra("feather_flare_stun_ticks", FeatherFlareAbility.MOB_STUN_TICKS))));
+        if (stunTicks == 0) return;
         double scale = dragon.getModelScale();
         Vec3 forward = Vec3.directionFromRotation(0.0F,
                 dragon.yBodyRot + (float) FeatherFlareAbility.FACING_OFFSET_DEGREES);
@@ -118,9 +121,9 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
                         ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) continue;
                 if (target instanceof Player player) {
                     player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,
-                            FeatherFlareAbility.PLAYER_BLINDNESS_TICKS, 0, false, false, true));
+                            stunTicks, 0, false, false, true));
                 } else if (target instanceof Mob mob) {
-                    FeatherFlareStun.apply(mob, FeatherFlareAbility.MOB_STUN_TICKS);
+                    FeatherFlareStun.apply(mob, stunTicks);
                 }
                 DragonAbilityDebug.sendBox(dragon, target.getBoundingBox(),
                         FeatherFlareAbility.DEBUG_COLOR, FeatherFlareAbility.DEBUG_TICKS);

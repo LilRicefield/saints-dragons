@@ -68,6 +68,8 @@ public class DragonCodexSavedData extends SavedData {
                 entry.setBoundInBinder(dragon.isBoundInBinder());
                 entry.setBrushingAvailable(dragon.isBrushingAvailable());
                 entry.setBrushingProgressPercent(dragon.getBrushingProgressPercent());
+                entry.setHornRegrowthPercent(dragon.getHornRegrowthPercent());
+                entry.setMossRegrowthPercent(dragon.getMossRegrowthPercent());
                 entry.setPosition(dragon.getX(), dragon.getY(), dragon.getZ());
                 entry.setBiomeId(resolveBiomeId(dragon));
                 setDirty();
@@ -91,6 +93,8 @@ public class DragonCodexSavedData extends SavedData {
                 dragon.isBoundInBinder(),
                 dragon.isBrushingAvailable(),
                 dragon.getBrushingProgressPercent(),
+                dragon.getHornRegrowthPercent(),
+                dragon.getMossRegrowthPercent(),
                 dragon.getX(),
                 dragon.getY(),
                 dragon.getZ(),
@@ -189,6 +193,8 @@ public class DragonCodexSavedData extends SavedData {
                 entry.setBoundInBinder(dragon.isBoundInBinder());
                 entry.setBrushingAvailable(dragon.isBrushingAvailable());
                 entry.setBrushingProgressPercent(dragon.getBrushingProgressPercent());
+                entry.setHornRegrowthPercent(dragon.getHornRegrowthPercent());
+                entry.setMossRegrowthPercent(dragon.getMossRegrowthPercent());
                 entry.setPosition(dragon.getX(), dragon.getY(), dragon.getZ());
                 entry.setBiomeId(resolveBiomeId(dragon));
                 setDirty();
@@ -253,6 +259,8 @@ public class DragonCodexSavedData extends SavedData {
                 dragonTag.putBoolean("BoundInBinder", dragonEntry.boundInBinder());
                 dragonTag.putBoolean("BrushingAvailable", dragonEntry.brushingAvailable());
                 dragonTag.putInt("BrushingProgress", dragonEntry.brushingProgressPercent());
+                dragonTag.putInt("HornRegrowthPercent", dragonEntry.hornRegrowthPercent());
+                dragonTag.putInt("MossRegrowthPercent", dragonEntry.mossRegrowthPercent());
                 dragonTag.putDouble("PosX", dragonEntry.posX());
                 dragonTag.putDouble("PosY", dragonEntry.posY());
                 dragonTag.putDouble("PosZ", dragonEntry.posZ());
@@ -302,13 +310,17 @@ public class DragonCodexSavedData extends SavedData {
                         int brushingProgress = dragonTag.contains("BrushingProgress")
                                 ? Mth.clamp(dragonTag.getInt("BrushingProgress"), 0, 100)
                                 : brushingAvailable ? 100 : 0;
+                        int hornRegrowthPercent = dragonTag.contains("HornRegrowthPercent")
+                                ? Mth.clamp(dragonTag.getInt("HornRegrowthPercent"), 0, 100) : 100;
+                        int mossRegrowthPercent = dragonTag.contains("MossRegrowthPercent")
+                                ? Mth.clamp(dragonTag.getInt("MossRegrowthPercent"), 0, 100) : 100;
                         double posX = dragonTag.contains("PosX") ? dragonTag.getDouble("PosX") : 0.0D;
                         double posY = dragonTag.contains("PosY") ? dragonTag.getDouble("PosY") : 0.0D;
                         double posZ = dragonTag.contains("PosZ") ? dragonTag.getDouble("PosZ") : 0.0D;
                         String biomeId = dragonTag.contains("BiomeId") ? dragonTag.getString("BiomeId") : "minecraft:unknown";
                         entries.add(new DragonCodexEntry(dragonId, name, maxHealth, currentHealth, armor, hunger, happiness,
                                 variantId, variantResourceId, genderId, genderKnown, dragonType, isBaby, boundInBinder,
-                                brushingAvailable, brushingProgress, posX, posY, posZ, biomeId));
+                                brushingAvailable, brushingProgress, hornRegrowthPercent, mossRegrowthPercent, posX, posY, posZ, biomeId));
                     }
                 }
                 data.entriesByOwner.computeIfAbsent(ownerId, ignored -> new ArrayList<>()).addAll(entries);
@@ -335,6 +347,8 @@ public class DragonCodexSavedData extends SavedData {
         private boolean boundInBinder;
         private boolean brushingAvailable;
         private int brushingProgressPercent;
+        private int hornRegrowthPercent;
+        private int mossRegrowthPercent;
         private double posX;
         private double posY;
         private double posZ;
@@ -344,6 +358,7 @@ public class DragonCodexSavedData extends SavedData {
                                 double hunger, double happiness, int variantId, String variantResourceId, byte genderId, boolean genderKnown,
                                 String dragonType, boolean isBaby, boolean boundInBinder,
                                 boolean brushingAvailable, int brushingProgressPercent,
+                                int hornRegrowthPercent, int mossRegrowthPercent,
                                 double posX, double posY, double posZ, String biomeId) {
             this.dragonId = dragonId;
             this.displayName = displayName;
@@ -361,6 +376,8 @@ public class DragonCodexSavedData extends SavedData {
             this.boundInBinder = boundInBinder;
             this.brushingAvailable = brushingAvailable;
             this.brushingProgressPercent = brushingProgressPercent;
+            setHornRegrowthPercent(hornRegrowthPercent);
+            setMossRegrowthPercent(mossRegrowthPercent);
             this.posX = posX;
             this.posY = posY;
             this.posZ = posZ;
@@ -489,6 +506,22 @@ public class DragonCodexSavedData extends SavedData {
 
         public void setBrushingProgressPercent(int brushingProgressPercent) {
             this.brushingProgressPercent = Mth.clamp(brushingProgressPercent, 0, 100);
+        }
+
+        public int hornRegrowthPercent() {
+            return hornRegrowthPercent;
+        }
+
+        public void setHornRegrowthPercent(int percent) {
+            hornRegrowthPercent = Mth.clamp(percent, 0, 100);
+        }
+
+        public int mossRegrowthPercent() {
+            return mossRegrowthPercent;
+        }
+
+        public void setMossRegrowthPercent(int percent) {
+            mossRegrowthPercent = Mth.clamp(percent, 0, 100);
         }
 
         public double posX() {

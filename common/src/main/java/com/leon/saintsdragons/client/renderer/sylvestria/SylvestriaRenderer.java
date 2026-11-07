@@ -3,6 +3,7 @@ package com.leon.saintsdragons.client.renderer.sylvestria;
 import com.leon.saintsdragons.client.model.sylvestria.SylvestriaModel;
 import com.leon.saintsdragons.client.renderer.RenderPassContext;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.SylvestriaFeatherFlareRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.FeatherFlareVisuals;
@@ -30,6 +31,11 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
     private static final String[] EYESPOTS = {
             "leftOuterEyespot", "leftInnerEyespot", "rightOuterEyespot", "rightInnerEyespot"
     };
+    private static final String[] TRAIL_BONES = {
+            DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
+            DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE,
+            DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE
+    };
     private final GeoBone[] eyespotBones = new GeoBone[EYESPOTS.length];
     private final Vec3[] eyespotPositions = new Vec3[EYESPOTS.length];
     private final Matrix4f inverseRenderPose = new Matrix4f();
@@ -42,7 +48,7 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
 
     @Override
     protected ResourceLocation getMembraneResource(Sylvestria entity) {
-        return MEMBRANE;
+        return entity.isBaby() ? null : MEMBRANE;
     }
 
     @Override
@@ -52,12 +58,17 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
 
     @Override
     protected float getBabyShadowRadius(Sylvestria entity) {
-        return 1.5F * entity.getModelScale();
+        return 0.4F * entity.getModelScale();
     }
 
     @Override
     protected float getAdultShadowRadius(Sylvestria entity) {
         return 1.5F * entity.getModelScale();
+    }
+
+    @Override
+    protected String[] trackedBoneNames() {
+        return TRAIL_BONES;
     }
 
     @Override
@@ -105,6 +116,11 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
 
     @Override
     protected void afterDragonRender(Sylvestria entity, PoseStack poses, MultiBufferSource buffers, float partialTick) {
+        DragonDiveTrailRenderer.render(entity,
+                getTrailPosition(entity, DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE, partialTick),
+                getTrailPosition(entity, DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE, partialTick),
+                getTrailPosition(entity, DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE, partialTick),
+                buffers, poses.last());
         float age = entity.getFeatherFlareVisualAge(partialTick);
         if (!entity.isAlive() || entity.isInvisible() || age < 0
                 || age >= FeatherFlareVisuals.STAR_FADE_IN_TICKS + FeatherFlareVisuals.STAR_FADE_OUT_TICKS) return;
@@ -114,5 +130,11 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
                     || !Double.isFinite(position.z)) continue;
             SylvestriaFeatherFlareRenderer.renderEyespot(entity, position, i, poses, buffers, partialTick);
         }
+    }
+
+    private Vec3 getTrailPosition(Sylvestria entity, String bone, float partialTick) {
+        Vec3 position = getBoneWorldPosition(bone);
+        return position == null ? null : entity.getPosition(partialTick)
+                .add(position.subtract(entity.position()).scale(getRenderScale(entity)));
     }
 }

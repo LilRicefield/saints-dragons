@@ -721,17 +721,6 @@
       }
     ]
   },
-  "raevyx_investigating": {
-    "subtitle": "subtitles.saintsdragons.raevyx_investigating",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/raevyx/raevyx_investigating",
-        "volume": 1.25,
-        "pitch": 1.0,
-        "attenuation_distance": 32
-      }
-    ]
-  },
   "raevyx_takeoff": {
     "subtitle": "subtitles.saintsdragons.raevyx_takeoff",
     "sounds": [
@@ -1249,17 +1238,6 @@
         "volume": 1.5,
         "pitch": 1.0,
         "attenuation_distance": 16
-      }
-    ]
-  },
-  "varasuchus_investigating": {
-    "subtitle": "subtitles.saintsdragons.varasuchus_investigating",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/varasuchus/varasuchus_investigating",
-        "volume": 1.0,
-        "pitch": 1.0,
-        "attenuation_distance": 32
       }
     ]
   },
@@ -1855,17 +1833,6 @@
       }
     ]
   },
-  "ignivorus_investigating": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_investigating",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_investigating",
-        "volume": 1.0,
-        "pitch": 1.0,
-        "attenuation_distance": 40
-      }
-    ]
-  },
   "ignivorus_skyfall": {
     "subtitle": "subtitles.saintsdragons.ignivorus_skyfall",
     "sounds": [
@@ -2409,17 +2376,6 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/atroxiia/atroxiia_grumble3",
-        "volume": 1.0,
-        "pitch": 1.0,
-        "attenuation_distance": 32
-      }
-    ]
-  },
-  "atroxiia_investigating": {
-    "subtitle": "subtitles.saintsdragons.atroxiia_investigating",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/atroxiia/atroxiia_investigating",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 32

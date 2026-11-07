@@ -1,0 +1,23 @@
+{
+	"credit": "By EVE/Eyestalk",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "saintsdragons:block/sylvestria/sylvestria_egg_very_cracked",
+		"particle": "saintsdragons:block/sylvestria/sylvestria_egg_very_cracked"
+	},
+	"elements": [
+		{
+			"from": [5, 0, 5],
+			"to": [11, 7, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 7]},
+			"faces": {
+				"north": {"uv": [3, 3, 6, 6.5], "texture": "#0"},
+				"east": {"uv": [0, 3, 3, 6.5], "texture": "#0"},
+				"south": {"uv": [9, 3, 12, 6.5], "texture": "#0"},
+				"west": {"uv": [6, 3, 9, 6.5], "texture": "#0"},
+				"up": {"uv": [6, 3, 3, 0], "texture": "#0"},
+				"down": {"uv": [9, 0, 6, 3], "texture": "#0"}
+			}
+		}
+	]
+}

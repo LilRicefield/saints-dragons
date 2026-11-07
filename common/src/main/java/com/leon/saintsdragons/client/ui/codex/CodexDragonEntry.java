@@ -8,6 +8,7 @@ public record CodexDragonEntry(UUID entityId, String displayName, double current
                                double armor, double hunger, double happiness, int variantId, String variantResourceId, byte genderId,
                                boolean genderKnown, String dragonType, boolean isBaby,
                                boolean brushingAvailable, int brushingProgressPercent,
+                               int hornRegrowthPercent, int mossRegrowthPercent,
                                double posX, double posY, double posZ, String biomeId) {
     public boolean supportsBrushing() {
         return care().brushing();

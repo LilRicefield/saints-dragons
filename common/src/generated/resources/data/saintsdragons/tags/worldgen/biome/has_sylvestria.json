@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:is_forest",
+    {
+      "id": "#c:forest",
+      "required": false
+    },
+    {
+      "id": "#c:is_forest",
+      "required": false
+    },
+    {
+      "id": "#forge:is_forest",
+      "required": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -25,6 +26,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
     private enum Section {
+        SYLVESTRIA,
         CINDERVANE,
         STEGONAUT,
         RAEVYX,
@@ -45,6 +47,7 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
     @Override
     protected void buildEntries(List<ConfigEntry> entries) {
         switch (section) {
+            case SYLVESTRIA -> addSylvestriaEntries(entries);
             case CINDERVANE -> addCindervaneEntries(entries);
             case STEGONAUT -> addStegonautEntries(entries);
             case RAEVYX -> addRaevyxEntries(entries);
@@ -126,7 +129,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 section = Section.ATROXIIA;
                 rebuildWidgets();
             }
-        }).bounds(width / 2 - 40, y + 22, 80, 20).build());
+        }).bounds(width / 2 - 83, y + 22, 80, 20).build());
+
+        addRenderableWidget(Button.builder(Component.translatable("config.saintsdragons.attributes.sylvestria"), button -> {
+            if (section != Section.SYLVESTRIA) {
+                section = Section.SYLVESTRIA;
+                rebuildWidgets();
+            }
+        }).bounds(width / 2 + 3, y + 22, 80, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("saintsdragons.config_screen.reset"), button -> {
             resetSection();
@@ -165,6 +175,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
             for (DragonEntity dragon : level.getEntitiesOfClass(DragonEntity.class, bounds)) {
                 if (dragon instanceof Cindervane cindervane) {
                     cindervane.applyConfiguredAttributes();
+                } else if (dragon instanceof Sylvestria sylvestria) {
+                    sylvestria.applyConfiguredAttributes();
                 } else if (dragon instanceof Stegonaut stegonaut) {
                     stegonaut.applyConfiguredAttributes();
                 } else if (dragon instanceof Raevyx raevyx) {
@@ -187,8 +199,52 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         }
     }
 
+    private void addSylvestriaEntries(List<ConfigEntry> entries) {
+        entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.sylvestria")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.max_health"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.armor"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.flying_speed"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_FLYING_SPEED::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_FLYING_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.claw_damage"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_CLAW_DAMAGE::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_CLAW_DAMAGE::set,
+                null));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.egg_hatch_time_ticks_normal"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL::set,
+                null));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.feather_flare_stun_ticks"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.ground_walk_speed"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.ground_run_speed"),
+                ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_RUN_SPEED::set,
+                null));
+    }
+
     private void addCindervaneEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.cindervane")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.ground_walk_speed"),
+                ForgeDragonAttributesConfig.CINDERVANE_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.CINDERVANE_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.ground_run_speed"),
+                ForgeDragonAttributesConfig.CINDERVANE_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.CINDERVANE_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.max_health"),
                 ForgeDragonAttributesConfig.CINDERVANE_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.CINDERVANE_MAX_HEALTH::set,
@@ -200,10 +256,6 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.flying_speed"),
                 ForgeDragonAttributesConfig.CINDERVANE_FLYING_SPEED::get,
                 ForgeDragonAttributesConfig.CINDERVANE_FLYING_SPEED::set,
-                null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.wild_flying_speed_multiplier"),
-                ForgeDragonAttributesConfig.CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER::get,
-                ForgeDragonAttributesConfig.CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.bite_damage"),
                 ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE::get,
@@ -265,6 +317,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void addStegonautEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.stegonaut")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.stegonaut.ground_walk_speed"),
+                ForgeDragonAttributesConfig.STEGONAUT_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.STEGONAUT_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.stegonaut.ground_run_speed"),
+                ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.stegonaut.max_health"),
                 ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH::set,
@@ -329,6 +389,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void addRaevyxEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.raevyx")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.ground_walk_speed"),
+                ForgeDragonAttributesConfig.RAEVYX_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.RAEVYX_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.ground_run_speed"),
+                ForgeDragonAttributesConfig.RAEVYX_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.RAEVYX_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.max_health"),
                 ForgeDragonAttributesConfig.RAEVYX_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.RAEVYX_MAX_HEALTH::set,
@@ -345,10 +413,6 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         entries.add(new BooleanEntry(Component.translatable("config.saintsdragons.attributes.raevyx.dive_loop"),
                 () -> ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED.get(),
                 ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED::set,
-                null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.wild_flying_speed_multiplier"),
-                ForgeDragonAttributesConfig.RAEVYX_WILD_FLYING_SPEED_MULTIPLIER::get,
-                ForgeDragonAttributesConfig.RAEVYX_WILD_FLYING_SPEED_MULTIPLIER::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.bite_damage"),
                 ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE::get,
@@ -430,6 +494,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void addVarasuchusEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.varasuchus")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.ground_walk_speed"),
+                ForgeDragonAttributesConfig.VARASUCHUS_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.ground_run_speed"),
+                ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.max_health"),
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH::set,
@@ -506,6 +578,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void addIgnivorusEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.ignivorus")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.ground_walk_speed"),
+                ForgeDragonAttributesConfig.IGNIVORUS_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.IGNIVORUS_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.ground_run_speed"),
+                ForgeDragonAttributesConfig.IGNIVORUS_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.IGNIVORUS_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.max_health"),
                 ForgeDragonAttributesConfig.IGNIVORUS_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.IGNIVORUS_MAX_HEALTH::set,
@@ -518,10 +598,6 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.flying_speed"),
                 ForgeDragonAttributesConfig.IGNIVORUS_FLYING_SPEED::get,
                 ForgeDragonAttributesConfig.IGNIVORUS_FLYING_SPEED::set,
-                null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.wild_flying_speed_multiplier"),
-                ForgeDragonAttributesConfig.IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER::get,
-                ForgeDragonAttributesConfig.IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.bite_damage"),
                 ForgeDragonAttributesConfig.IGNIVORUS_BITE_DAMAGE::get,
@@ -643,6 +719,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void addAtroxiiaEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.atroxiia")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.atroxiia.ground_walk_speed"),
+                ForgeDragonAttributesConfig.ATROXIIA_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.ATROXIIA_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.atroxiia.ground_run_speed"),
+                ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.atroxiia.max_health"),
                 ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH::set,
@@ -803,6 +887,14 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void addVolitansEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.volitans")));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.ground_walk_speed"),
+                ForgeDragonAttributesConfig.VOLITANS_GROUND_WALK_SPEED::get,
+                ForgeDragonAttributesConfig.VOLITANS_GROUND_WALK_SPEED::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.ground_run_speed"),
+                ForgeDragonAttributesConfig.VOLITANS_GROUND_RUN_SPEED::get,
+                ForgeDragonAttributesConfig.VOLITANS_GROUND_RUN_SPEED::set,
+                null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.max_health"),
                 ForgeDragonAttributesConfig.VOLITANS_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.VOLITANS_MAX_HEALTH::set,
@@ -815,10 +907,6 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.rider_flying_speed"),
                 ForgeDragonAttributesConfig.VOLITANS_FLYING_SPEED::get,
                 ForgeDragonAttributesConfig.VOLITANS_FLYING_SPEED::set,
-                null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.wild_flying_speed_multiplier"),
-                ForgeDragonAttributesConfig.VOLITANS_WILD_FLYING_SPEED_MULTIPLIER::get,
-                ForgeDragonAttributesConfig.VOLITANS_WILD_FLYING_SPEED_MULTIPLIER::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.rider_swim_speed"),
                 ForgeDragonAttributesConfig.VOLITANS_RIDER_SWIM_SPEED::get,
@@ -936,11 +1024,22 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void resetSection() {
         switch (section) {
+            case SYLVESTRIA -> {
+                ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH.set(ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR.set(ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_FLYING_SPEED.set(ForgeDragonAttributesConfig.SYLVESTRIA_FLYING_SPEED.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_CLAW_DAMAGE.set(ForgeDragonAttributesConfig.SYLVESTRIA_CLAW_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL.set(ForgeDragonAttributesConfig.SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS.set(ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_RUN_SPEED.getDefault());
+            }
             case CINDERVANE -> {
+                ForgeDragonAttributesConfig.CINDERVANE_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.CINDERVANE_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.CINDERVANE_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_MAX_HEALTH.set(ForgeDragonAttributesConfig.CINDERVANE_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_ARMOR.set(ForgeDragonAttributesConfig.CINDERVANE_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_FLYING_SPEED.set(ForgeDragonAttributesConfig.CINDERVANE_FLYING_SPEED.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER.set(ForgeDragonAttributesConfig.CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_DOUBLE_BITE_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_DOUBLE_BITE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT1_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT1_DAMAGE.getDefault());
@@ -957,6 +1056,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.CINDERVANE_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.CINDERVANE_AGGRESSIVE_WILD.getDefault());
             }
             case STEGONAUT -> {
+                ForgeDragonAttributesConfig.STEGONAUT_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.STEGONAUT_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH.set(ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_ARMOR.set(ForgeDragonAttributesConfig.STEGONAUT_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_BITE_DAMAGE.set(ForgeDragonAttributesConfig.STEGONAUT_BITE_DAMAGE.getDefault());
@@ -974,11 +1075,12 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.STEGONAUT_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.STEGONAUT_AGGRESSIVE_WILD.getDefault());
             }
             case RAEVYX -> {
+                ForgeDragonAttributesConfig.RAEVYX_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.RAEVYX_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.RAEVYX_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_MAX_HEALTH.set(ForgeDragonAttributesConfig.RAEVYX_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_ARMOR.set(ForgeDragonAttributesConfig.RAEVYX_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_FLYING_SPEED.set(ForgeDragonAttributesConfig.RAEVYX_FLYING_SPEED.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED.set(ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_WILD_FLYING_SPEED_MULTIPLIER.set(ForgeDragonAttributesConfig.RAEVYX_WILD_FLYING_SPEED_MULTIPLIER.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_LIGHTNING_BEAM_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_LIGHTNING_BEAM_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_HORN_GORE_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_HORN_GORE_DAMAGE.getDefault());
@@ -999,6 +1101,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.RAEVYX_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.RAEVYX_AGGRESSIVE_WILD.getDefault());
             }
             case VARASUCHUS -> {
+                ForgeDragonAttributesConfig.VARASUCHUS_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH.set(ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_ARMOR.set(ForgeDragonAttributesConfig.VARASUCHUS_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED.getDefault());
@@ -1019,10 +1123,11 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VARASUCHUS_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.VARASUCHUS_AGGRESSIVE_WILD.getDefault());
             }
             case IGNIVORUS -> {
+                ForgeDragonAttributesConfig.IGNIVORUS_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.IGNIVORUS_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.IGNIVORUS_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.IGNIVORUS_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_MAX_HEALTH.set(ForgeDragonAttributesConfig.IGNIVORUS_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_ARMOR.set(ForgeDragonAttributesConfig.IGNIVORUS_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_FLYING_SPEED.set(ForgeDragonAttributesConfig.IGNIVORUS_FLYING_SPEED.getDefault());
-                ForgeDragonAttributesConfig.IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER.set(ForgeDragonAttributesConfig.IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_BITE_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_BITE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_BODY_SLAM_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_BODY_SLAM_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_LEAP_SLAM_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_LEAP_SLAM_DAMAGE.getDefault());
@@ -1049,11 +1154,12 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.IGNIVORUS_DOVAHKIIN_MODE.set(ForgeDragonAttributesConfig.IGNIVORUS_DOVAHKIIN_MODE.getDefault());
             }
             case VOLITANS -> {
+                ForgeDragonAttributesConfig.VOLITANS_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.VOLITANS_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.VOLITANS_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_MAX_HEALTH.set(ForgeDragonAttributesConfig.VOLITANS_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_ARMOR.set(ForgeDragonAttributesConfig.VOLITANS_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_FLYING_SPEED.set(ForgeDragonAttributesConfig.VOLITANS_FLYING_SPEED.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_RIDER_SWIM_SPEED.set(ForgeDragonAttributesConfig.VOLITANS_RIDER_SWIM_SPEED.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_WILD_FLYING_SPEED_MULTIPLIER.set(ForgeDragonAttributesConfig.VOLITANS_WILD_FLYING_SPEED_MULTIPLIER.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_BITE_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_BITE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_CLAW_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_CLAW_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_HORN_GORE_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_HORN_GORE_DAMAGE.getDefault());
@@ -1088,6 +1194,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.NULLJAW_INVISIBILITY_DURATION_TICKS.set(ForgeDragonAttributesConfig.NULLJAW_INVISIBILITY_DURATION_TICKS.getDefault());
             }
             case ATROXIIA -> {
+                ForgeDragonAttributesConfig.ATROXIIA_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.ATROXIIA_GROUND_WALK_SPEED.getDefault());
+                ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH.set(ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_TAMING_STUN_HEALTH.set(ForgeDragonAttributesConfig.ATROXIIA_TAMING_STUN_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_ARMOR.set(ForgeDragonAttributesConfig.ATROXIIA_ARMOR.getDefault());

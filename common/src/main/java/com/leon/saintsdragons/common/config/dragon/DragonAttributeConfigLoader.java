@@ -256,7 +256,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
                 }
                 DragonAttributeConfig fallback = merged.getOrDefault(id, DragonAttributeConfig.EMPTY);
                 JsonObject data = GsonHelper.convertToJsonObject(entry.getValue(), id.toString());
-                removeRetiredVolitansBreathFields(id, data);
+                removeRetiredExtraFields(id, data);
                 rawJson.put(id, data);
                 DragonAttributeConfig parsed = DragonAttributeConfig.merge(data, fallback);
                 merged.put(id, parsed);
@@ -303,7 +303,6 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
                 backfillPreyTamingChances(path, entry.getKey(), entry.getValue());
                 backfillAtroxiiaAbilityTuning(path, entry.getKey(), entry.getValue());
                 backfillCindervaneAbilityTuning(path, entry.getKey(), entry.getValue());
-                backfillWildFlyingSpeedMultiplier(path, entry.getKey(), entry.getValue());
                 migrateVolitansExtras(path, entry.getKey(), entry.getValue());
                 continue;
             }
@@ -327,8 +326,20 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         try (Reader reader = Files.newBufferedReader(path)) {
             JsonElement element = JsonParser.parseReader(reader);
             JsonObject json = GsonHelper.convertToJsonObject(element, id.toString());
-            removeRetiredVolitansBreathFields(id, json);
-            return DragonAttributeConfig.merge(json, fallback);
+            boolean updated = removeRetiredExtraFields(id, json);
+            DragonAttributeConfig merged = DragonAttributeConfig.merge(json, fallback);
+            JsonObject extra = json.has("extra") ? GsonHelper.getAsJsonObject(json, "extra") : new JsonObject();
+            for (String key : List.of("ground_walk_speed", "ground_run_speed")) {
+                if (fallback.extraDoubles().containsKey(key) && !extra.has(key)) {
+                    extra.addProperty(key, merged.extraDouble(key, fallback.extraDouble(key, 0.001D)));
+                    updated = true;
+                }
+            }
+            if (updated) {
+                json.add("extra", extra);
+                writeConfigFile(path, json);
+            }
+            return merged;
         } catch (Exception e) {
             SaintsDragonsCommon.LOGGER.error("Failed to read dragon attribute config {} from {}", id, path, e);
             return fallback;
@@ -393,7 +404,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             json.add("extra", extraJson);
         }
 
-        removeRetiredVolitansBreathFields(id, json);
+        removeRetiredExtraFields(id, json);
         return json;
     }
 
@@ -789,30 +800,11 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         }
     }
 
-    private void backfillWildFlyingSpeedMultiplier(Path path, ResourceLocation id, DragonAttributeConfig mergedConfig) {
-        boolean applies = id.equals(CINDERVANE_ID) || id.equals(RAEVYX_ID) || id.equals(IGNIVORUS_ID) || id.equals(VOLITANS_ID) || id.equals(NULLJAW_ID);
-        if (!applies) {
-            return;
-        }
-        try (Reader reader = Files.newBufferedReader(path)) {
-            JsonElement element = JsonParser.parseReader(reader);
-            JsonObject json = GsonHelper.convertToJsonObject(element, id.toString());
-            JsonObject extra = json.has("extra") ? GsonHelper.getAsJsonObject(json, "extra") : new JsonObject();
-            if (!extra.has("wild_flying_speed_multiplier")) {
-                extra.addProperty("wild_flying_speed_multiplier",
-                        mergedConfig.extraDouble("wild_flying_speed_multiplier", 1.0D));
-                json.add("extra", extra);
-                writeConfigFile(path, json);
-            }
-        } catch (Exception e) {
-            SaintsDragonsCommon.LOGGER.warn("Failed to backfill wild_flying_speed_multiplier at {}", path, e);
-        }
-    }
-
-    private static boolean removeRetiredVolitansBreathFields(ResourceLocation id, JsonObject json) {
-        if (!id.equals(VOLITANS_ID) || !json.has("extra")) return false;
+    private static boolean removeRetiredExtraFields(ResourceLocation id, JsonObject json) {
+        if (!json.has("extra")) return false;
         JsonObject extra = GsonHelper.getAsJsonObject(json, "extra");
-        boolean changed = false;
+        boolean changed = extra.remove("wild_flying_speed_multiplier") != null;
+        if (!id.equals(VOLITANS_ID)) return changed;
         for (String key : List.of("breath_projectile_speed", "breath_projectile_lifetime", "breath_projectile_spread")) {
             changed |= extra.remove(key) != null;
         }
@@ -824,7 +816,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         try (Reader reader = Files.newBufferedReader(path)) {
             JsonObject json = GsonHelper.convertToJsonObject(JsonParser.parseReader(reader), id.toString());
             JsonObject extra = json.has("extra") ? GsonHelper.getAsJsonObject(json, "extra") : new JsonObject();
-            boolean changed = removeRetiredVolitansBreathFields(id, json);
+            boolean changed = removeRetiredExtraFields(id, json);
             if (!extra.has("rider_swim_speed")) {
                 extra.addProperty("rider_swim_speed", defaults.extraDouble("rider_swim_speed", 1.42D));
                 changed = true;
@@ -850,7 +842,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     private static Map<ResourceLocation, DragonAttributeConfig> buildDefaultConfigs() {
         Map<ResourceLocation, DragonAttributeConfig> base = new HashMap<>();
         base.put(CINDERVANE_ID, cindervaneDefaults());
-        base.put(SYLVESTRIA_ID, SylvestriaStatProfile.defaults());
+        base.put(SYLVESTRIA_ID, SylvestriaStatProfile.defaults(IS_FORGE));
         base.put(RAEVYX_ID, raevyxDefaults());
         base.put(VARASUCHUS_ID, varasuchusDefaults());
         base.put(IGNIVORUS_ID, ignivorusDefaults());

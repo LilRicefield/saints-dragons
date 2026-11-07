@@ -1,10 +1,15 @@
 package com.leon.saintsdragons.server.entity.dragons.sylvestria;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
+import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.item.CreativeDragonToolItem;
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.common.registry.ModBlocks;
+import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -17,6 +22,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaAnimationHandler;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaHarvestHandler;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaWildHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -29,6 +35,8 @@ import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -39,10 +47,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
@@ -51,6 +61,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -62,14 +74,15 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class Sylvestria extends RideableFlyingDragon implements DragonImpressionKeeper {
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
-            .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "sylvestria.animation.grumble1",
+            .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.sylvestria.grumble1",
                     ModSounds.SYLVESTRIA_GRUMBLE_1, 1.0F, 1.0F, 0.0F, false, false, false)
-            .add("eat", AnimationHelper.INTERACTION_CONTROLLER, "sylvestria.animation.eat",
+            .add("eat", AnimationHelper.INTERACTION_CONTROLLER, "animation.sylvestria.eat",
                     ModSounds.SYLVESTRIA_EAT, 1.0F, 1.0F, 0.0F, true, false, false)
-            .add("sylvestria_die", AnimationHelper.INTERACTION_CONTROLLER, "sylvestria.animation.die",
+            .add("sylvestria_die", AnimationHelper.INTERACTION_CONTROLLER, "animation.sylvestria.die",
                     ModSounds.SYLVESTRIA_DIE, 1.5F, 1.0F, 0.0F, false, false, false)
             .build();
     private static final byte FEATHER_FLARE_REVEAL_EVENT = 109;
@@ -85,11 +98,16 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_PROWLING =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_HORNS =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_MOSS =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final SylvestriaAnimationHandler animationHandler = new SylvestriaAnimationHandler(this);
     private final DragonImpressions impressions = new DragonImpressions(this, SylvestriaStatProfile.Impressions.PROFILE);
     private final SylvestriaWildHandler wildHandler = new SylvestriaWildHandler(this);
+    private final SylvestriaHarvestHandler harvestHandler = new SylvestriaHarvestHandler(this);
     private final AnimationController<Sylvestria> movementController;
     private final AnimationController<Sylvestria> flightController;
     private final AnimationController<Sylvestria> vocalController;
@@ -109,19 +127,20 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
                 1, AnimationHelper::interactionIdle);
         animationHandler.setupMovementController(movementController);
         animationHandler.setupFlightController(flightController);
+        animationHandler.setupVocalController(vocalController);
         animationHandler.setupInteractionController(interactionController);
         seedAmbientSoundTimer(SylvestriaStatProfile.Sounds.AMBIENT_MIN_TICKS,
                 SylvestriaStatProfile.Sounds.AMBIENT_MAX_TICKS, 80);
+        refreshDimensions();
+        if (!level.isClientSide) {
+            applyConfiguredAttributes();
+            setHealth(getMaxHealth());
+        }
     }
 
     @Override
     public double getGroundForwardInput() {
         return 0.7D;
-    }
-
-    @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? SylvestriaStatProfile.Entity.GROUND_RUN_SPEED : SylvestriaStatProfile.Entity.GROUND_WALK_SPEED;
     }
 
     @Override
@@ -165,7 +184,8 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
     @Override
     public void playEatingFeedback() {
         if (level().isClientSide || isDeadOrDying() || tickCount < eatingUntil) return;
-        eatingUntil = tickCount + SylvestriaStatProfile.Entity.EAT_ANIMATION_TICKS;
+        eatingUntil = tickCount + (isBaby() ? SylvestriaStatProfile.Entity.BABY_EAT_ANIMATION_TICKS
+                : SylvestriaStatProfile.Entity.EAT_ANIMATION_TICKS);
         stopTriggeredAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
         getSoundHandler().playVocal("eat");
     }
@@ -183,6 +203,8 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
         entityData.define(DATA_PITCH_KEY_MODE, false);
         entityData.define(DATA_GROUND_FEATHER_FLARE, false);
         entityData.define(DATA_PROWLING, false);
+        entityData.define(DATA_HAS_HORNS, true);
+        entityData.define(DATA_HAS_MOSS, true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -191,16 +213,41 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
                 .add(Attributes.ARMOR, config.armor())
-                .add(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(SylvestriaStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.FOLLOW_RANGE, SylvestriaStatProfile.Entity.FOLLOW_RANGE);
     }
 
-    private void applyConfiguredAttributes() {
+    public static boolean canSpawnHere(EntityType<? extends Sylvestria> type, LevelAccessor level,
+                                       MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (!DragonSpawnRules.isNaturalWildSpawn(spawnType)) return true;
+        return level instanceof ServerLevelAccessor serverLevel
+                && serverLevel.getLevel().dimension().equals(Level.OVERWORLD)
+                && DragonBiomeMatcher.isAllowed(level.getBiome(pos), ModTags.Biomes.HAS_SYLVESTRIA)
+                && !level.getBiome(pos).value().coldEnoughToSnow(pos)
+                && DragonSpawnRules.hasEstablishedCreaturePool(level, spawnType, pos)
+                && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
+                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Sylvestria.class)
+                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE.get());
+    }
+
+    public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
-        applyConfiguredFlyingHealthAndArmor(config, config.maxHealth(), config.armor());
-        setAttributeBase(Attributes.MOVEMENT_SPEED, SylvestriaStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredFlyingHealthAndArmor(config,
+                config.maxHealth() * SylvestriaStatProfile.Entity.BABY_HEALTH_MULTIPLIER,
+                SylvestriaStatProfile.Entity.BABY_ARMOR);
+        applyConfiguredGroundSpeeds(config, SylvestriaStatProfile.Entity.GROUND_WALK_SPEED, SylvestriaStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
+    }
+
+    @Override
+    public void ageBoundaryReached() {
+        super.ageBoundaryReached();
+        applyConfiguredAttributes();
+        refreshDimensions();
     }
 
     @Override
@@ -218,6 +265,7 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
         combatManager.loadFromNBT(tag);
         applyConfiguredAttributes();
         wildHandler.load(tag);
+        harvestHandler.load(tag);
     }
 
     @Override
@@ -225,6 +273,7 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
         super.addAdditionalSaveData(tag);
         combatManager.saveToNBT(tag);
         wildHandler.save(tag);
+        harvestHandler.save(tag);
     }
 
     @Override
@@ -251,6 +300,9 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
         if (tool != InteractionResult.PASS) {
             return tool;
         }
+        if (player.getItemInHand(hand).is(ModItems.SYLVESTRIA_BINDER.get())) return InteractionResult.PASS;
+        InteractionResult harvest = harvestHandler.interact(player, hand);
+        if (harvest != InteractionResult.PASS) return harvest;
         InteractionResult taming = wildHandler.interact(player, hand);
         if (taming != InteractionResult.PASS) return taming;
         if (isTame() && !isOwnedBy(player) && isFood(player.getItemInHand(hand))) return InteractionResult.PASS;
@@ -288,6 +340,17 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
             }
         }
         return InteractionResult.sidedSuccess(client);
+    }
+
+    @Override
+    protected float getBabyHitboxScale() {
+        return SylvestriaStatProfile.Entity.BABY_HITBOX_SCALE;
+    }
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+        EntityDimensions dimensions = super.getDimensions(pose);
+        return isFemale() ? dimensions : dimensions.scale(SylvestriaStatProfile.Entity.MALE_HITBOX_SCALE);
     }
 
     @Override
@@ -451,18 +514,26 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
     @Override
     protected void afterFlightTick() {
         super.afterFlightTick();
+        if (!level().isClientSide && isAlive() && !isDying()) harvestHandler.tick();
         if (!isAerial() && !isSleepLocked()) {
             tickSitTransition(SylvestriaStatProfile.Entity.SIT_DOWN_ANIMATION_TICKS,
                     SylvestriaStatProfile.Entity.SIT_UP_ANIMATION_TICKS,
                     () -> AnimationHelper.triggerRestAnimation(this, AnimationHelper.SIT_DOWN),
                     () -> AnimationHelper.triggerRestAnimation(this, AnimationHelper.SIT_UP));
         }
-        if (!level().isClientSide && !isBaby() && !isDeadOrDying() && !isSleepLocked() && !isInSitTransition()
+        if (!level().isClientSide && !isDeadOrDying() && !isSleepLocked() && !isInSitTransition()
                 && getSleepAmbientCooldownTicks() == 0 && !areRiderControlsLocked() && !isVehicle()
                 && !isTakeoff() && !isLanding() && getActiveAbility() == null && getTarget() == null
                 && tickCount >= eatingUntil && (isTame() ? !wildHandler.hasTask() : wildHandler.canRest())) {
             tickAmbientVocalSounds(SylvestriaStatProfile.Sounds.AMBIENT_MIN_TICKS,
-                    SylvestriaStatProfile.Sounds.AMBIENT_MAX_TICKS, () -> "grumble1");
+                    SylvestriaStatProfile.Sounds.AMBIENT_MAX_TICKS, () -> {
+                        if (!isBaby()) return "grumble1";
+                        if (!isInWaterOrBubble() && !isStayOrSitMuted()
+                                && getDeltaMovement().horizontalDistanceSqr() < 0.0001D) {
+                            triggerAnim(AnimationHelper.VOCAL_CONTROLLER, SylvestriaAnimationHandler.TONGUE_FLICK_TRIGGER);
+                        }
+                        return null;
+                    });
         }
     }
 
@@ -478,6 +549,32 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
 
     public SylvestriaWildHandler getWildHandler() {
         return wildHandler;
+    }
+
+    public boolean hasHorns() {
+        return entityData.get(DATA_HAS_HORNS);
+    }
+
+    public void setHasHorns(boolean horns) {
+        entityData.set(DATA_HAS_HORNS, horns);
+    }
+
+    public boolean hasMoss() {
+        return entityData.get(DATA_HAS_MOSS);
+    }
+
+    public void setHasMoss(boolean moss) {
+        entityData.set(DATA_HAS_MOSS, moss);
+    }
+
+    @Override
+    public int getHornRegrowthPercent() {
+        return harvestHandler.hornRegrowthPercent();
+    }
+
+    @Override
+    public int getMossRegrowthPercent() {
+        return harvestHandler.mossRegrowthPercent();
     }
 
     @Override
@@ -629,7 +726,10 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
 
     @Override
     public float getFlightSpeed() {
-        return (float) getAttributeValue(Attributes.FLYING_SPEED);
+        if (isBaby()) return 0.0F;
+        return getControllingPassenger() instanceof Player
+                ? (float) getAttributeValue(Attributes.FLYING_SPEED)
+                : (float) SylvestriaStatProfile.Entity.FLYING_SPEED;
     }
 
     @Override
@@ -731,6 +831,11 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob partner) {
-        return null;
+        return createBreedOffspring(level, partner, ModEntities.SYLVESTRIA.get(), Sylvestria::applyConfiguredAttributes);
+    }
+
+    @Override
+    protected Supplier<? extends Block> getEggBlock() {
+        return ModBlocks.SYLVESTRIA_EGG;
     }
 }

@@ -218,6 +218,8 @@ public final class AtroxiiaStatProfile {
     }
 
     public static DragonAttributeConfig defaults(boolean forge) {
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
         double maxHealth = Config.MAX_HEALTH;
         double tamingStunHealth = Config.TAMING_STUN_HEALTH;
         double armor = Config.ARMOR;
@@ -242,6 +244,8 @@ public final class AtroxiiaStatProfile {
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_GROUND_RUN_SPEED");
                 maxHealth = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_MAX_HEALTH");
                 tamingStunHealth = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_TAMING_STUN_HEALTH");
                 armor = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_ARMOR");
@@ -288,6 +292,8 @@ public final class AtroxiiaStatProfile {
                                 null, null, null, null, frostImpactEnabled)
                 ),
                 Map.of(
+                        "ground_walk_speed", walkSpeed,
+                        "ground_run_speed", runSpeed,
                         "taming_chance_base", 20.0D,
                         "taming_chance_hearty", 33.3333D,
                         "taming_stun_health", tamingStunHealth,

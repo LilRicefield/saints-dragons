@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sylvestria_moss": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:sylvestria_moss"
+            ]
+          }
+        ]
+      }
+    },
+    "has_dragon_binder_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:dragon_binder_core"
+            ]
+          }
+        ]
+      }
+    },
+    "has_sylvestria_horn": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:sylvestria_horn"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_sylvestria_moss"
+    ],
+    [
+      "has_dragon_binder_core"
+    ],
+    [
+      "has_sylvestria_horn"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:sylvestria_binder"
+    ]
+  }
+}

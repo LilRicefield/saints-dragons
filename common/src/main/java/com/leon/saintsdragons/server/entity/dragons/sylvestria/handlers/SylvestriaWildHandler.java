@@ -23,7 +23,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVision;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
-import com.leon.saintsdragons.server.entity.ability.DragonMeleeGeometry;
+import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaClawAbility;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.particles.ParticleTypes;
@@ -438,6 +438,11 @@ public final class SylvestriaWildHandler {
             clearTamingProgress();
             decision = "tamed";
         }
+    }
+
+    public void onHarvestAttempt(Player player) {
+        if (dragon.isTame() || dragon.level().isClientSide || !dragon.isAlive() || dragon.isDying()) return;
+        spook(player, "harvest-attempt", true);
     }
 
     public void onHurt(DamageSource source) {
@@ -928,7 +933,11 @@ public final class SylvestriaWildHandler {
     }
 
     public boolean isHuntingPrey(LivingEntity entity) {
-        return entity == prey && (phase == Phase.STALK || phase == Phase.RUSH || phase == Phase.STRIKE);
+        return entity != null && entity == huntedPrey();
+    }
+
+    public @Nullable LivingEntity huntedPrey() {
+        return phase == Phase.STALK || phase == Phase.RUSH || phase == Phase.STRIKE ? prey : null;
     }
 
     private boolean isIsolated(LivingEntity candidate) {
@@ -999,9 +1008,7 @@ public final class SylvestriaWildHandler {
             actAirHunting(context);
             return;
         }
-        boolean inStrikeRange = foodSearchTarget != null
-                && DragonGroundRequest.Arrival.within(SylvestriaStatProfile.ClawAbility.RANGE)
-                        .reached(dragon.position(), foodSearchTarget);
+        boolean inStrikeRange = SylvestriaClawAbility.reachesPrey(dragon, prey, false, 0.0D);
         boolean stalled = now() - foodProgressAt >= Wild.HUNT_PROGRESS_TIMEOUT_TICKS;
         if (foodSurfaceMovementIssued && foodSearchTarget != null
                 && (stalled || !inStrikeRange && dragon.getAIMovement().hasFailed())) {
@@ -1028,7 +1035,7 @@ public final class SylvestriaWildHandler {
             DragonTargetMemory.observeVisible(dragon.getBrain(), prey, now());
             setPhase(Phase.RUSH, "ambush-rush");
         }
-        if (phase == Phase.RUSH && distance <= SylvestriaStatProfile.ClawAbility.RANGE) {
+        if (phase == Phase.RUSH && inStrikeRange) {
             if (face(prey.position())
                     && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, 20, 0, 0, 0)) {
                 setPhase(Phase.STRIKE, "ambush-strike");
@@ -1043,16 +1050,9 @@ public final class SylvestriaWildHandler {
         foodLocomotion = "flying-after-prey";
         context.memories().set(DragonMemories.LOOK_TARGET, new EntityTracker(prey, true));
         dragon.getLookControl().setLookAt(prey, 30.0F, dragon.getMaxHeadXRot());
-        double range = SylvestriaStatProfile.ClawAbility.RANGE + SylvestriaStatProfile.ClawAbility.AIR_RANGE_BONUS;
-        double clearance = Math.min(Wild.HUNT_AIR_CLEARANCE, prey.getBbHeight()
-                + SylvestriaStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE - dragon.getBbHeight() * 0.52D - 0.25D);
-        if (face(prey.position()) && dragon.distanceToSqr(prey) <= range * range
-                && dragon.getY() <= prey.getY() + clearance + Wild.HUNT_AIR_ARRIVAL_RADIUS
-                && DragonMeleeGeometry.bodyForwardAttack(dragon)
-                        .offset(SylvestriaStatProfile.ClawAbility.HITBOX_FORWARD_OFFSET)
-                        .sweep(range, SylvestriaStatProfile.ClawAbility.HITBOX_HORIZONTAL_INFLATE,
-                                SylvestriaStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE)
-                        .intersects(prey.getBoundingBox())
+        double clearance = Wild.HUNT_AIR_CLEARANCE;
+        if (face(prey.position())
+                && SylvestriaClawAbility.reachesPrey(dragon, prey, true, 0.0D)
                 && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, 20, 0, 0, 0)) {
             foodDecision = "air-claw-started";
             setPhase(Phase.STRIKE, "air-ambush-strike");

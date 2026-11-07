@@ -139,11 +139,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? VolitansStatProfile.Entity.GROUND_RUN_SPEED : VolitansStatProfile.Entity.GROUND_WALK_SPEED;
-    }
-
-    @Override
     public EnumSet<DragonMovementCapability> movementCapabilities() {
         return EnumSet.of(
                 DragonMovementCapability.WALK,
@@ -419,6 +414,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
         if (!level.isClientSide) {
             applyConfiguredAttributes();
+            setHealth(getMaxHealth());
         }
         resetAmbientSoundTimer(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY);
     }
@@ -473,11 +469,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        var config = DragonAttributeConfigLoader.getInstance()
+        DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.VOLITANS_ID);
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, VolitansStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(VolitansStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.FOLLOW_RANGE, VolitansStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.ARMOR, config.armor());
@@ -725,11 +721,10 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     public float getFlightSpeed() {
-        float baseSpeed = (float) this.getAttributeValue(Attributes.FLYING_SPEED);
-        if (this.isTame()) {
-            return baseSpeed;
-        }
-        return (float) (baseSpeed * getConfiguredExtra("wild_flying_speed_multiplier", 1.0D));
+        if (isBaby()) return 0.0F;
+        return getControllingPassenger() instanceof Player
+                ? (float) getAttributeValue(Attributes.FLYING_SPEED)
+                : (float) VolitansStatProfile.Config.FLYING_SPEED;
     }
 
     @Override
@@ -2892,9 +2887,12 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     public void applyConfiguredAttributes() {
-        var config = getConfiguredDragonAttributes();
+        if (level().isClientSide) {
+            return;
+        }
+        DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, VolitansStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, VolitansStatProfile.Entity.GROUND_WALK_SPEED, VolitansStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
     }
 

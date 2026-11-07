@@ -146,11 +146,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? VarasuchusStatProfile.Entity.GROUND_RUN_SPEED : VarasuchusStatProfile.Entity.GROUND_WALK_SPEED;
-    }
-
-    @Override
     public EnumSet<DragonMovementCapability> movementCapabilities() {
         return EnumSet.of(DragonMovementCapability.WALK, DragonMovementCapability.SWIM);
     }
@@ -580,12 +575,12 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     public static AttributeSupplier.Builder createAttributes() {
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID);
-        return TamableAnimal.createLivingAttributes()
+        return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, VarasuchusStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(VarasuchusStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.FOLLOW_RANGE, VarasuchusStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.KNOCKBACK_RESISTANCE, VarasuchusStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
-                .add(Attributes.ARMOR, VarasuchusStatProfile.Entity.ATTRIBUTE_ARMOR)
+                .add(Attributes.ARMOR, config.armor())
                 .add(Attributes.ATTACK_DAMAGE, VarasuchusStatProfile.Entity.ATTRIBUTE_ATTACK_DAMAGE);
     }
 
@@ -903,9 +898,12 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, VarasuchusStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, VarasuchusStatProfile.Entity.GROUND_WALK_SPEED, VarasuchusStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
     }
 

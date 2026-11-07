@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.forge.platform;
 
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
@@ -17,13 +18,34 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 
 public final class ForgeDragonAttributesConfig {
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue STEGONAUT_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue STEGONAUT_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue ATROXIIA_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue ATROXIIA_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_MAX_HEALTH;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_ARMOR;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_FLYING_SPEED;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_CLAW_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_GROUND_WALK_SPEED;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_GROUND_RUN_SPEED;
+    public static ForgeConfigSpec.IntValue SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL;
+    public static ForgeConfigSpec.IntValue SYLVESTRIA_FEATHER_FLARE_STUN_TICKS;
     public static ForgeConfigSpec ATTRIBUTES_SPEC;
 
     // Cindervane
     public static ForgeConfigSpec.DoubleValue CINDERVANE_MAX_HEALTH;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_ARMOR;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_FLYING_SPEED;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_DOUBLE_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_SLASH_GRAB_HIT1_DAMAGE;
@@ -43,7 +65,6 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue RAEVYX_MAX_HEALTH;
     public static ForgeConfigSpec.DoubleValue RAEVYX_ARMOR;
     public static ForgeConfigSpec.DoubleValue RAEVYX_FLYING_SPEED;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_WILD_FLYING_SPEED_MULTIPLIER;
     public static ForgeConfigSpec.BooleanValue RAEVYX_DIVE_LOOP_ENABLED;
     public static ForgeConfigSpec.DoubleValue RAEVYX_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue RAEVYX_LIGHTNING_BEAM_DAMAGE;
@@ -89,7 +110,6 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_MAX_HEALTH;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_ARMOR;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_FLYING_SPEED;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_BODY_SLAM_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_LEAP_SLAM_DAMAGE;
@@ -137,7 +157,6 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue VOLITANS_ARMOR;
     public static ForgeConfigSpec.DoubleValue VOLITANS_FLYING_SPEED;
     public static ForgeConfigSpec.DoubleValue VOLITANS_RIDER_SWIM_SPEED;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_WILD_FLYING_SPEED_MULTIPLIER;
     public static ForgeConfigSpec.DoubleValue VOLITANS_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VOLITANS_CLAW_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VOLITANS_HORN_GORE_DAMAGE;
@@ -215,11 +234,23 @@ public final class ForgeDragonAttributesConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
+        builder.push("sylvestria");
+        SYLVESTRIA_MAX_HEALTH = builder.defineInRange("max_health", SylvestriaStatProfile.Entity.MAX_HEALTH, 1.0D, 100000.0D);
+        SYLVESTRIA_ARMOR = builder.defineInRange("armor", SylvestriaStatProfile.Entity.ARMOR, 0.0D, 1000.0D);
+        SYLVESTRIA_FLYING_SPEED = builder.defineInRange("flying_speed", SylvestriaStatProfile.Entity.FLYING_SPEED, 0.0D, 2.0D);
+        SYLVESTRIA_CLAW_DAMAGE = builder.defineInRange("claw_damage", (double) SylvestriaStatProfile.ClawAbility.BASE_DAMAGE_PER_HIT, 0.0D, 100000.0D);
+        SYLVESTRIA_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", SylvestriaStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        SYLVESTRIA_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", SylvestriaStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
+        SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL = builder.defineInRange("egg_hatch_time_ticks_normal", SylvestriaStatProfile.Egg.MAX_HATCH_TICKS, 20, SylvestriaStatProfile.Egg.MAX_HATCH_TICKS);
+        SYLVESTRIA_FEATHER_FLARE_STUN_TICKS = builder.defineInRange("feather_flare_stun_ticks", SylvestriaStatProfile.FeatherFlareAbility.MOB_STUN_TICKS, 0, 72000);
+        builder.pop();
+
         builder.push("cindervane");
+        CINDERVANE_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", CindervaneStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        CINDERVANE_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", CindervaneStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         CINDERVANE_MAX_HEALTH = builder.defineInRange("max_health", CindervaneStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         CINDERVANE_ARMOR = builder.defineInRange("armor", CindervaneStatProfile.Config.ARMOR, 0.0, 100000.0);
         CINDERVANE_FLYING_SPEED = builder.defineInRange("flying_speed", CindervaneStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
-        CINDERVANE_WILD_FLYING_SPEED_MULTIPLIER = builder.defineInRange("wild_flying_speed_multiplier", CindervaneStatProfile.Config.WILD_FLYING_SPEED_MULTIPLIER, 0.05, 10.0);
         CINDERVANE_BITE_DAMAGE = builder.defineInRange("bite_damage", CindervaneStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
         CINDERVANE_DOUBLE_BITE_DAMAGE = builder.defineInRange("double_bite_damage", CindervaneStatProfile.Config.DOUBLE_BITE_DAMAGE, 0.0, 100000.0);
         CINDERVANE_SLASH_GRAB_HIT1_DAMAGE = builder.defineInRange("slash_grab_hit1_damage", CindervaneStatProfile.Config.SLASH_GRAB_HIT1_DAMAGE, 0.0, 100000.0);
@@ -237,11 +268,12 @@ public final class ForgeDragonAttributesConfig {
         builder.pop();
 
         builder.push("raevyx");
+        RAEVYX_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", RaevyxStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        RAEVYX_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", RaevyxStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         RAEVYX_MAX_HEALTH = builder.defineInRange("max_health", RaevyxStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         RAEVYX_ARMOR = builder.defineInRange("armor", RaevyxStatProfile.Config.ARMOR, 0.0, 100000.0);
         RAEVYX_FLYING_SPEED = builder.defineInRange("flying_speed", RaevyxStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
         RAEVYX_DIVE_LOOP_ENABLED = builder.define("dive_loop_enabled", RaevyxStatProfile.Config.DIVE_LOOP_ENABLED);
-        RAEVYX_WILD_FLYING_SPEED_MULTIPLIER = builder.defineInRange("wild_flying_speed_multiplier", RaevyxStatProfile.Config.WILD_FLYING_SPEED_MULTIPLIER, 0.05, 10.0);
         RAEVYX_BITE_DAMAGE = builder.defineInRange("bite_damage", RaevyxStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
         RAEVYX_LIGHTNING_BEAM_DAMAGE = builder.defineInRange("lightning_beam_damage", RaevyxStatProfile.Config.LIGHTNING_BEAM_DAMAGE, 0.0, 100000.0);
         RAEVYX_HORN_GORE_DAMAGE = builder.defineInRange("horn_gore_damage", RaevyxStatProfile.Config.HORN_GORE_DAMAGE, 0.0, 100000.0);
@@ -264,6 +296,8 @@ public final class ForgeDragonAttributesConfig {
         builder.pop();
 
         builder.push("varasuchus");
+        VARASUCHUS_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", VarasuchusStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        VARASUCHUS_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", VarasuchusStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         VARASUCHUS_MAX_HEALTH = builder.defineInRange("max_health", VarasuchusStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         VARASUCHUS_ARMOR = builder.defineInRange("armor", VarasuchusStatProfile.Config.ARMOR, 0.0, 100000.0);
         VARASUCHUS_SWIM_SPEED = builder.defineInRange("swim_speed", VarasuchusStatProfile.Config.SWIM_SPEED, 0.1, 5.0);
@@ -288,10 +322,11 @@ public final class ForgeDragonAttributesConfig {
         builder.pop();
 
         builder.push("ignivorus");
+        IGNIVORUS_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", IgnivorusStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        IGNIVORUS_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", IgnivorusStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         IGNIVORUS_MAX_HEALTH = builder.defineInRange("max_health", IgnivorusStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         IGNIVORUS_ARMOR = builder.defineInRange("armor", IgnivorusStatProfile.Config.ARMOR, 0.0, 100000.0);
         IGNIVORUS_FLYING_SPEED = builder.defineInRange("flying_speed", IgnivorusStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
-        IGNIVORUS_WILD_FLYING_SPEED_MULTIPLIER = builder.defineInRange("wild_flying_speed_multiplier", IgnivorusStatProfile.Config.WILD_FLYING_SPEED_MULTIPLIER, 0.05, 10.0);
         IGNIVORUS_BITE_DAMAGE = builder.defineInRange("bite_damage", IgnivorusStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_BODY_SLAM_DAMAGE = builder.defineInRange("body_slam_damage", IgnivorusStatProfile.Config.BODY_SLAM_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_LEAP_SLAM_DAMAGE = builder.defineInRange("leap_slam_damage", IgnivorusStatProfile.Config.LEAP_SLAM_DAMAGE, 0.0, 100000.0);
@@ -319,6 +354,8 @@ public final class ForgeDragonAttributesConfig {
         builder.pop();
 
         builder.push("stegonaut");
+        STEGONAUT_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", StegonautStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        STEGONAUT_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", StegonautStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         STEGONAUT_MAX_HEALTH = builder.defineInRange("max_health", StegonautStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         STEGONAUT_ARMOR = builder.defineInRange("armor", StegonautStatProfile.Config.ARMOR, 0.0, 100000.0);
         STEGONAUT_BITE_DAMAGE = builder.defineInRange("bite_damage", StegonautStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
@@ -337,11 +374,12 @@ public final class ForgeDragonAttributesConfig {
         builder.pop();
 
         builder.push("volitans");
+        VOLITANS_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", VolitansStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        VOLITANS_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", VolitansStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         VOLITANS_MAX_HEALTH = builder.defineInRange("max_health", VolitansStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         VOLITANS_ARMOR = builder.defineInRange("armor", VolitansStatProfile.Config.ARMOR, 0.0, 100000.0);
         VOLITANS_FLYING_SPEED = builder.defineInRange("flying_speed", VolitansStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
         VOLITANS_RIDER_SWIM_SPEED = builder.defineInRange("rider_swim_speed", VolitansStatProfile.Config.RIDER_SWIM_SPEED, 0.1, 5.0);
-        VOLITANS_WILD_FLYING_SPEED_MULTIPLIER = builder.defineInRange("wild_flying_speed_multiplier", VolitansStatProfile.Config.WILD_FLYING_SPEED_MULTIPLIER, 0.05, 10.0);
         VOLITANS_BITE_DAMAGE = builder.defineInRange("bite_damage", VolitansStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
         VOLITANS_CLAW_DAMAGE = builder.defineInRange("claw_damage", VolitansStatProfile.Config.CLAW_DAMAGE, 0.0, 100000.0);
         VOLITANS_HORN_GORE_DAMAGE = builder.defineInRange("horn_gore_damage", VolitansStatProfile.Config.HORN_GORE_DAMAGE, 0.0, 100000.0);
@@ -378,6 +416,8 @@ public final class ForgeDragonAttributesConfig {
         builder.pop();
 
         builder.push("atroxiia");
+        ATROXIIA_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        ATROXIIA_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         ATROXIIA_MAX_HEALTH = builder.defineInRange("max_health", AtroxiiaStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         ATROXIIA_TAMING_STUN_HEALTH = builder.defineInRange("taming_stun_health", AtroxiiaStatProfile.Config.TAMING_STUN_HEALTH, 0.0, 100000.0);
         ATROXIIA_ARMOR = builder.defineInRange("armor", AtroxiiaStatProfile.Config.ARMOR, 0.0, 100000.0);

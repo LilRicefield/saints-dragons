@@ -314,6 +314,9 @@ public class ModItems {
             REGISTER.register("atroxiia_egg",
                     () -> new BlockItem(ModBlocks.ATROXIIA_EGG.get(),
                             new Item.Properties()));
+    public static final Supplier<Item> SYLVESTRIA_EGG =
+            REGISTER.register("sylvestria_egg",
+                    () -> new BlockItem(ModBlocks.SYLVESTRIA_EGG.get(), new Item.Properties()));
     public static final Supplier<Item> ATROXIIA_SCALE_BLOCK =
             REGISTER.register("atroxiia_scale_block",
                     () -> new BlockItem(ModBlocks.ATROXIIA_SCALE_BLOCK.get(),
@@ -576,6 +579,16 @@ public class ModItems {
                     () -> new Item(
                             new Item.Properties()
                     ));
+
+    public static final Supplier<Item> SYLVESTRIA_HORN =
+            REGISTER.register("sylvestria_horn", () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> SYLVESTRIA_MOSS =
+            REGISTER.register("sylvestria_moss", () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> SYLVESTRIA_BINDER =
+            REGISTER.register("sylvestria_binder",
+                    () -> new SylvestriaBinderItem(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<Item> ARROW_OF_VENOM =
             REGISTER.register("arrow_of_venom",

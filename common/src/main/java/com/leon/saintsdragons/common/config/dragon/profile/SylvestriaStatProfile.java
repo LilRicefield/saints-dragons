@@ -26,11 +26,15 @@ public final class SylvestriaStatProfile {
         public static final double GROUND_RUN_SPEED = 0.35D;
         public static final double MAX_HEALTH = 160.0D;
         public static final double ARMOR = 4.0D;
+        public static final double BABY_HEALTH_MULTIPLIER = 0.7D;
+        public static final double BABY_ARMOR = 0.0D;
+        public static final float BABY_HITBOX_SCALE = 0.5F;
+        public static final float MALE_HITBOX_SCALE = 0.85F;
         public static final double FLYING_SPEED = 0.75D;
         public static final double FOLLOW_RANGE = 48.0D;
         public static final float STEP_HEIGHT = 1.0F;
         public static final float FEMALE_MODEL_SCALE = 1.0F;
-        public static final float MALE_MODEL_SCALE = 0.8F;
+        public static final float MALE_MODEL_SCALE = 0.78F;
         public static final double PREFERRED_FLIGHT_ALTITUDE = 28.0D;
         public static final int TAKEOFF_ANIMATION_TICKS = 23;
         public static final int SIT_DOWN_ANIMATION_TICKS = 40;
@@ -40,12 +44,31 @@ public final class SylvestriaStatProfile {
         public static final int LANDED_ANIMATION_TICKS = 21;
         public static final int DEATH_ANIMATION_TICKS = 23;
         public static final int EAT_ANIMATION_TICKS = 28;
+        public static final int BABY_EAT_ANIMATION_TICKS = 13;
 
         private Entity() {
         }
     }
 
+    public static final class Egg {
+        public static final int MAX_HATCH_TICKS = 20 * 60 * 15;
+
+        private Egg() {
+        }
+    }
+
+    public static final class Harvesting {
+        public static final int HORN_COUNT = 2;
+        public static final int FEMALE_MOSS_COUNT = 10;
+        public static final int MALE_MOSS_COUNT = 6;
+
+        private Harvesting() {
+        }
+    }
+
     public static final class Brain {
+        public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
+        public static final double WATER_ESCAPE_SPEED = 0.12D;
         public static final int MELEE_CADENCE_TICKS = 20;
         public static final int COMBAT_LANDING_RETRY_TICKS = 10;
         public static final float COMBAT_TURN_DEGREES = 30.0F;
@@ -266,6 +289,8 @@ public final class SylvestriaStatProfile {
         public static final double HITBOX_FORWARD_OFFSET = 1.0D;
         public static final double HITBOX_HORIZONTAL_INFLATE = 1.5D;
         public static final double HITBOX_VERTICAL_INFLATE = 1.8D;
+        public static final double WILD_REACH_SLACK = 1.5D;
+        public static final double WILD_VERTICAL_REACH = 2.0D;
         public static final int DEBUG_COLOR = 0x66FFAA;
         public static final int DEBUG_TICKS = 20;
 
@@ -284,7 +309,6 @@ public final class SylvestriaStatProfile {
         public static final int COOLDOWN_TICKS = 60;
         public static final int TRANSITION_TICKS = 1;
         public static final int MOB_STUN_TICKS = 120;
-        public static final int PLAYER_BLINDNESS_TICKS = 120;
         public static final double RANGE = 30.0D;
         public static final double CONE_DEGREES = 140.0D;
         public static final double FACING_OFFSET_DEGREES = 0.0D;
@@ -345,11 +369,11 @@ public final class SylvestriaStatProfile {
                 0.15F, IDLE_CYCLE_TICKS);
         public static final DragonFlightAnimationProfile PROFILE = new DragonFlightAnimationProfile(
                 EFFORT, BLEND,
-                new DragonFlightAnimationProfile.Clips("sylvestria.animation.fly_glide",
-                        DragonFlightAnimationProfile.Clip.keyframed("sylvestria.animation.flap", 0.5417D),
-                        DragonFlightAnimationProfile.Clip.keyframed("sylvestria.animation.sprint_flap", 0.4063D / 0.7519D),
-                        DragonFlightAnimationProfile.Clip.keyframed("sylvestria.animation.fly_idle", 0.5417D),
-                        "sylvestria_flap", "sylvestria.animation.glide_down"),
+                new DragonFlightAnimationProfile.Clips("animation.sylvestria.fly_glide",
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.sylvestria.flap", 0.5417D),
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.sylvestria.sprint_flap", 0.4063D / 0.7519D),
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.sylvestria.fly_idle", 0.5417D),
+                        "sylvestria_flap", "animation.sylvestria.glide_down"),
                 new DragonFlightAnimationProfile.Speeds(RiderController.BASE_FLIGHT_SPEED_MULT,
                         RiderController.SPRINT_FLIGHT_SPEED_MULT, Brain.OWNER_FOLLOW.flightSpeed()),
                 0.10F, 6, 0.25F);
@@ -358,8 +382,34 @@ public final class SylvestriaStatProfile {
         }
     }
 
-    public static DragonAttributeConfig defaults() {
-        return new DragonAttributeConfig(Entity.MAX_HEALTH, Entity.ARMOR, Entity.FLYING_SPEED,
-                Map.of("claw", DragonAbilityOverride.ofDamage(ClawAbility.BASE_DAMAGE_PER_HIT)), Map.of(), Map.of());
+    public static DragonAttributeConfig defaults(boolean forge) {
+        double maxHealth = Entity.MAX_HEALTH;
+        double armor = Entity.ARMOR;
+        double flyingSpeed = Entity.FLYING_SPEED;
+        double clawDamage = ClawAbility.BASE_DAMAGE_PER_HIT;
+        double eggHatchTicks = Egg.MAX_HATCH_TICKS;
+        double flareStunTicks = FeatherFlareAbility.MOB_STUN_TICKS;
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
+        if (forge) {
+            try {
+                Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                maxHealth = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_MAX_HEALTH");
+                armor = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_ARMOR");
+                flyingSpeed = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_FLYING_SPEED");
+                clawDamage = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_CLAW_DAMAGE");
+                eggHatchTicks = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL");
+                flareStunTicks = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_FEATHER_FLARE_STUN_TICKS");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_GROUND_RUN_SPEED");
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return new DragonAttributeConfig(maxHealth, armor, flyingSpeed,
+                Map.of("claw", DragonAbilityOverride.ofDamage(clawDamage)),
+                Map.of("egg_hatch_time_ticks_normal", eggHatchTicks,
+                        "feather_flare_stun_ticks", flareStunTicks,
+                        "ground_walk_speed", walkSpeed,
+                        "ground_run_speed", runSpeed), Map.of());
     }
 }

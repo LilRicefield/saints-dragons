@@ -86,6 +86,15 @@ public final class DragonCodexRegistry {
                     new ResourceLocation("minecraft", "pufferfish")
                 ),
                 new Care(true, true, true), () -> ModSounds.VOLITANS_GRUMBLE_3.get()));
+        register(new ResourceLocation("saintsdragons", "sylvestria"), new Definition(
+                new ResourceLocation("saintsdragons", "ecology/sylvestria.txt"),
+                "saintsdragons.gui.draconic_codex.ecology.sylvestria.page1",
+                ModTags.Items.SYLVESTRIA_FOODS, List.of(
+                    new ResourceLocation("saintsdragons", "sylvestria_horn"),
+                    new ResourceLocation("saintsdragons", "sylvestria_moss"),
+                    new ResourceLocation("saintsdragons", "sylvestria_egg")
+                ),
+                new Care(true, true, false), () -> ModSounds.SYLVESTRIA_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "nulljaw"), new Definition(
                 new ResourceLocation("saintsdragons", "ecology/nulljaw.txt"),
                 "saintsdragons.gui.draconic_codex.ecology.nulljaw.page1",

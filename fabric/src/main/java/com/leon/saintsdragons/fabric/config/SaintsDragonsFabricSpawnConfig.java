@@ -8,6 +8,29 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry;
 @Config(name = "saintsdragons/server/spawning")
 public final class SaintsDragonsFabricSpawnConfig implements ConfigData {
     @ConfigEntry.Category("spawning")
+    public boolean sylvestriaSpawningEnabled = SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.BoundedDiscrete(min = 0, max = 5000)
+    public int sylvestriaSpawnWeight = SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+    public int sylvestriaMinGroupSize = SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+    public int sylvestriaMaxGroupSize = SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+    public int sylvestriaSpawnChance = SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+    public int cindervaneSpawnChance = SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip
     public boolean raevyxSpawningEnabled = SaintsDragonsConfig.RAEVYX_SPAWNING_ENABLED_DEFAULT;
 

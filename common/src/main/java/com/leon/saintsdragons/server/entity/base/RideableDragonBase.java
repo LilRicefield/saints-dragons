@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.base;
 
 
 import com.leon.saintsdragons.common.registry.AbilityRegistry;
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
@@ -74,6 +75,8 @@ public abstract class RideableDragonBase extends DragonEntity {
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_ACCELERATING =
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_CONFIGURED_GROUND_RUN_SPEED =
+            SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.FLOAT);
 
     private int riderControlLockTicks = 0;
     private int riderFlexCooldownTicks = 0;
@@ -88,7 +91,18 @@ public abstract class RideableDragonBase extends DragonEntity {
     }
 
     protected double getBaseGroundSpeed(boolean running) {
+        float runSpeed = entityData.get(DATA_CONFIGURED_GROUND_RUN_SPEED);
+        if (running && runSpeed >= 0.0F) return runSpeed;
         return getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    protected void applyConfiguredGroundSpeeds(DragonAttributeConfig config, double defaultWalkSpeed, double defaultRunSpeed) {
+        setAttributeBase(Attributes.MOVEMENT_SPEED,
+                config.groundWalkSpeed(defaultWalkSpeed));
+        if (!level().isClientSide) {
+            entityData.set(DATA_CONFIGURED_GROUND_RUN_SPEED,
+                    (float) config.groundRunSpeed(defaultRunSpeed));
+        }
     }
 
     public float getGroundSpeed(boolean running) {
@@ -150,6 +164,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         this.entityData.define(DATA_GOING_UP, false);
         this.entityData.define(DATA_GOING_DOWN, false);
         this.entityData.define(DATA_ACCELERATING, false);
+        this.entityData.define(DATA_CONFIGURED_GROUND_RUN_SPEED, -1.0F);
         defineRideableDragonData();
     }
 

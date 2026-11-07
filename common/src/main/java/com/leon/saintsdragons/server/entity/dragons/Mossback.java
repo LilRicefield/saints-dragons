@@ -306,6 +306,7 @@ public class Mossback extends Animal implements TickingGeoEntity {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob otherParent) {
+        if (isBaby()) return null;
         Mossback baby = ModEntities.MOSSBACK.get().create(level);
         if (baby != null) {
             baby.setBaby(true);

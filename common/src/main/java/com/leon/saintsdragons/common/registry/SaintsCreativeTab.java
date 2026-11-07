@@ -29,6 +29,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.VOLITANS_BINDER.get());
                                 output.accept(ModItems.NULLJAW_BINDER.get());
                                 output.accept(ModItems.ATROXIIA_BINDER.get());
+                                output.accept(ModItems.SYLVESTRIA_BINDER.get());
                                 output.accept(ModItems.DRACONIAN_CONTROLLER.get());
                                 output.accept(ModItems.DRACONIC_CODEX.get());
                                 output.accept(ModItems.DRAGON_BRUSH.get());
@@ -72,6 +73,8 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.VOLITANS_SCALE.get());
                                 output.accept(ModItems.VOLITANS_SPINE.get());
                                 output.accept(ModItems.ATROXIIA_SCALE.get());
+                                output.accept(ModItems.SYLVESTRIA_HORN.get());
+                                output.accept(ModItems.SYLVESTRIA_MOSS.get());
                                 output.accept(ModItems.DRACONIAN_FLESH.get());
                                 output.accept(ModItems.RAEVYX_EGG.get());
                                 output.accept(ModItems.CINDERVANE_EGG.get());
@@ -80,6 +83,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.IGNIVORUS_EGG.get());
                                 output.accept(ModItems.VOLITANS_EGG.get());
                                 output.accept(ModItems.ATROXIIA_EGG.get());
+                                output.accept(ModItems.SYLVESTRIA_EGG.get());
                                 output.accept(ModItems.IVY_OCTOPUS_PLUSHIE.get());
                                 output.accept(ModItems.SEARING_COAL.get());
                                 output.accept(ModItems.ANCIENT_DRAGONITE_FRAGMENT.get());

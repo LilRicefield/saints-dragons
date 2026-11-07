@@ -28,6 +28,8 @@ import com.leon.saintsdragons.forge.world.AddConditionalFeaturesBiomeModifier;
 import com.leon.saintsdragons.forge.world.AddDragonsBiomeModifier;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -272,6 +274,10 @@ public final class SaintsDragonsForge {
             for (var dragon : level.getEntitiesOfClass(DragonEntity.class, bounds)) {
                 if (dragon instanceof Cindervane cindervane) {
                     cindervane.applyConfiguredAttributes();
+                } else if (dragon instanceof Sylvestria sylvestria) {
+                    sylvestria.applyConfiguredAttributes();
+                } else if (dragon instanceof Atroxiia atroxiia) {
+                    atroxiia.applyConfiguredAttributes();
                 } else if (dragon instanceof Raevyx raevyx) {
                     raevyx.applyConfiguredAttributes();
                 } else if (dragon instanceof Varasuchus varasuchus) {

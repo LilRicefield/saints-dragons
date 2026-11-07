@@ -88,11 +88,6 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     public int getClientQuakeTailFlashTick() { return clientQuakeTailFlashTick; }
 
     @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED : AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED;
-    }
-
-    @Override
     public void handleEntityEvent(byte eventId) {
         if (eventId == QUAKE_TAIL_FLASH_EVENT) {
             clientQuakeTailFlashTick = tickCount;
@@ -310,9 +305,9 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     public static AttributeSupplier.Builder createAttributes() {
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
-        return TamableAnimal.createLivingAttributes()
+        return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.FOLLOW_RANGE, AtroxiiaStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.KNOCKBACK_RESISTANCE, AtroxiiaStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
                 .add(Attributes.ARMOR, config.armor())
@@ -320,9 +315,12 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     }
 
     public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED, AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
     }
 

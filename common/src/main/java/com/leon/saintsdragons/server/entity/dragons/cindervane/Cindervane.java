@@ -10,6 +10,7 @@ import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModEntities;
@@ -145,11 +146,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     public double getGroundForwardInput() {
         return 0.7D;
-    }
-
-    @Override
-    protected double getBaseGroundSpeed(boolean running) {
-        return running ? CindervaneStatProfile.Entity.GROUND_RUN_SPEED : CindervaneStatProfile.Entity.GROUND_WALK_SPEED;
     }
 
     @Override
@@ -402,6 +398,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
         if (!level.isClientSide) {
             applyConfiguredAttributes();
+            setHealth(getMaxHealth());
         }
     }
 
@@ -447,9 +444,12 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     }
 
     public void applyConfiguredAttributes() {
+        if (level().isClientSide) {
+            return;
+        }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
-        setAttributeBase(Attributes.MOVEMENT_SPEED, CindervaneStatProfile.Entity.GROUND_WALK_SPEED);
+        applyConfiguredGroundSpeeds(config, CindervaneStatProfile.Entity.GROUND_WALK_SPEED, CindervaneStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
     }
 
@@ -457,7 +457,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         return TamableAnimal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, config.maxHealth())
-                .add(Attributes.MOVEMENT_SPEED, CindervaneStatProfile.Entity.GROUND_WALK_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, config.groundWalkSpeed(CindervaneStatProfile.Entity.GROUND_WALK_SPEED))
                 .add(Attributes.FOLLOW_RANGE, CindervaneStatProfile.Entity.ATTRIBUTE_FOLLOW_RANGE)
                 .add(Attributes.FLYING_SPEED, config.flyingSpeed())
                 .add(Attributes.ARMOR, config.armor());
@@ -478,7 +478,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         return !level.getBiome(pos).is(Biomes.SNOWY_SLOPES)
                 && DragonSpawnRules.hasEstablishedCreaturePool(level, spawnType, pos)
                 && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
-                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Cindervane.class);
+                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Cindervane.class)
+                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE.get());
     }
 
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
@@ -1841,7 +1842,10 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     @Override
     public float getFlightSpeed() {
-        return (float) this.getAttributeValue(Attributes.FLYING_SPEED);
+        if (isBaby()) return 0.0F;
+        return getControllingPassenger() instanceof Player
+                ? (float) getAttributeValue(Attributes.FLYING_SPEED)
+                : (float) CindervaneStatProfile.Config.FLYING_SPEED;
     }
 
     @Override
