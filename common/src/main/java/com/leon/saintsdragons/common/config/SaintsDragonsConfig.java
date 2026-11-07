@@ -36,6 +36,7 @@ public final class SaintsDragonsConfig {
     public static final int ATROXIIA_SPAWN_WEIGHT_DEFAULT = 6;
     public static final int ATROXIIA_MIN_GROUP_SIZE_DEFAULT = 1;
     public static final int ATROXIIA_MAX_GROUP_SIZE_DEFAULT = 1;
+    public static final int ATROXIIA_SPAWN_CHANCE_DEFAULT = 25;
 
     public static final int VOLITANS_SPAWN_WEIGHT_DEFAULT = 6;
     public static final int VOLITANS_MIN_GROUP_SIZE_DEFAULT = 1;
@@ -98,6 +99,7 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.IntValue ATROXIIA_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue ATROXIIA_MIN_GROUP_SIZE;
     public static ConfigHelper.IntValue ATROXIIA_MAX_GROUP_SIZE;
+    public static ConfigHelper.IntValue ATROXIIA_SPAWN_CHANCE;
 
     public static ConfigHelper.IntValue VOLITANS_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue VOLITANS_MIN_GROUP_SIZE;
@@ -204,6 +206,7 @@ public final class SaintsDragonsConfig {
         ATROXIIA_SPAWN_WEIGHT = builder.defineInt("atroxiiaSpawnWeight", ATROXIIA_SPAWN_WEIGHT_DEFAULT, 0, SPAWN_WEIGHT_MAX);
         ATROXIIA_MIN_GROUP_SIZE = builder.defineInt("atroxiiaMinGroupSize", ATROXIIA_MIN_GROUP_SIZE_DEFAULT, 1, 10);
         ATROXIIA_MAX_GROUP_SIZE = builder.defineInt("atroxiiaMaxGroupSize", ATROXIIA_MAX_GROUP_SIZE_DEFAULT, 1, 10);
+        ATROXIIA_SPAWN_CHANCE = builder.defineInt("atroxiiaSpawnChance", ATROXIIA_SPAWN_CHANCE_DEFAULT, 0, 100);
 
         builder.comment("Volitans spawn settings (custom underwater spawner for ocean/wetland habitats)");
         VOLITANS_SPAWNING_ENABLED = builder.defineBoolean("volitansSpawningEnabled", VOLITANS_SPAWNING_ENABLED_DEFAULT);

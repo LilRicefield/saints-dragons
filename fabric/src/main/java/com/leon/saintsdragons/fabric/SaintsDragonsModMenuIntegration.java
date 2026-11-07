@@ -570,6 +570,12 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                     SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE_DEFAULT,
                     SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE_DEFAULT);
 
+            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.atroxiia_chance"), config.atroxiiaSpawnChance)
+                    .setDefaultValue(SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE_DEFAULT)
+                    .setMin(0).setMax(100)
+                    .setSaveConsumer(value -> config.atroxiiaSpawnChance = value)
+                    .build());
+
             addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.volitans"),
                     () -> config.volitansSpawningEnabled, value -> config.volitansSpawningEnabled = value,
                     SaintsDragonsConfig.VOLITANS_SPAWNING_ENABLED_DEFAULT,

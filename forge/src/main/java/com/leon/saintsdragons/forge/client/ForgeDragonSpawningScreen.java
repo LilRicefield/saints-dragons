@@ -272,6 +272,10 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT::get,
                 SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT::set,
                 SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT::save));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.chance"),
+                SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE::get,
+                SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE::set,
+                SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE::save));
         entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.min_group"),
                 SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE::get,
                 SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE::set,
@@ -422,10 +426,12 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
             case ATROXIIA -> {
                 SaintsDragonsConfig.ATROXIIA_SPAWNING_ENABLED.set(SaintsDragonsConfig.ATROXIIA_SPAWNING_ENABLED_DEFAULT);
                 SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT.set(SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT_DEFAULT);
+                SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE.set(SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE_DEFAULT);
                 SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE.set(SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE_DEFAULT);
                 SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE.set(SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE_DEFAULT);
                 SaintsDragonsConfig.ATROXIIA_SPAWNING_ENABLED.save();
                 SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT.save();
+                SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE.save();
                 SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE.save();
                 SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE.save();
             }

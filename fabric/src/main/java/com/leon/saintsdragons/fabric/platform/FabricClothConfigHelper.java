@@ -186,6 +186,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "sylvestriaSpawnWeight" -> () -> spawnHolder().getConfig().sylvestriaSpawnWeight;
             case "cindervaneSpawnChance" -> () -> spawnHolder().getConfig().cindervaneSpawnChance;
             case "sylvestriaSpawnChance" -> () -> spawnHolder().getConfig().sylvestriaSpawnChance;
+            case "atroxiiaSpawnChance" -> () -> spawnHolder().getConfig().atroxiiaSpawnChance;
             case "cindervaneMinGroupSize" -> () -> spawnHolder().getConfig().cindervaneMinGroupSize;
             case "sylvestriaMinGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMinGroupSize;
             case "cindervaneMaxGroupSize" -> () -> spawnHolder().getConfig().cindervaneMaxGroupSize;
@@ -229,6 +230,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "sylvestriaSpawnWeight" -> value -> spawnHolder().getConfig().sylvestriaSpawnWeight = value;
             case "cindervaneSpawnChance" -> value -> spawnHolder().getConfig().cindervaneSpawnChance = value;
             case "sylvestriaSpawnChance" -> value -> spawnHolder().getConfig().sylvestriaSpawnChance = value;
+            case "atroxiiaSpawnChance" -> value -> spawnHolder().getConfig().atroxiiaSpawnChance = value;
             case "cindervaneMinGroupSize" -> value -> spawnHolder().getConfig().cindervaneMinGroupSize = value;
             case "sylvestriaMinGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMinGroupSize = value;
             case "cindervaneMaxGroupSize" -> value -> spawnHolder().getConfig().cindervaneMaxGroupSize = value;
