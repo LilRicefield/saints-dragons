@@ -21,6 +21,7 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
         NULLJAW,
         VOLITANS,
         ATROXIIA,
+        SYLVESTRIA,
         OTHER
     }
 
@@ -42,6 +43,7 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
             case NULLJAW -> addNulljawEntries(entries);
             case VOLITANS -> addVolitansEntries(entries);
             case ATROXIIA -> addAtroxiiaEntries(entries);
+            case SYLVESTRIA -> addSylvestriaEntries(entries);
             case OTHER -> addOtherEntries(entries);
         }
     }
@@ -114,12 +116,19 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
             }
         }).bounds(startX + (buttonWidth + spacing), yBottom, buttonWidth, 20).build());
 
+        addRenderableWidget(Button.builder(Component.translatable("config.saintsdragons.spawn.sylvestria"), button -> {
+            if (section != Section.SYLVESTRIA) {
+                section = Section.SYLVESTRIA;
+                rebuildWidgets();
+            }
+        }).bounds(startX + (buttonWidth + spacing) * 2, yBottom, buttonWidth, 20).build());
+
         addRenderableWidget(Button.builder(Component.translatable("config.saintsdragons.spawn.other"), button -> {
             if (section != Section.OTHER) {
                 section = Section.OTHER;
                 rebuildWidgets();
             }
-        }).bounds(startX + (buttonWidth + spacing) * 2, yBottom, buttonWidth, 20).build());
+        }).bounds((width - buttonWidth) / 2, yBottom + 24, buttonWidth, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("saintsdragons.config_screen.reset"), button -> {
             resetSection();
@@ -129,7 +138,7 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
 
     @Override
     protected int getPanelTop() {
-        return 108;
+        return 132;
     }
 
     @Override
@@ -286,8 +295,9 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE::save));
     }
 
-    private void addOtherEntries(List<ConfigEntry> entries) {
+    private void addSylvestriaEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.sylvestria")));
+        entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.note.common")));
         addSpawnEnabledEntry(entries, SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED);
         entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.weight"),
                 SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT::get,
@@ -305,6 +315,9 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE::get,
                 SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE::set,
                 SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE::save));
+    }
+
+    private void addOtherEntries(List<ConfigEntry> entries) {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.other")));
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.moop")));
         addSpawnEnabledEntry(entries,
@@ -435,7 +448,7 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE.save();
                 SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE.save();
             }
-            case OTHER -> {
+            case SYLVESTRIA -> {
                 SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED.set(SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED_DEFAULT);
                 SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT.set(SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT_DEFAULT);
                 SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE.set(SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT);
@@ -446,6 +459,8 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE.save();
                 SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE.save();
                 SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE.save();
+            }
+            case OTHER -> {
                 SaintsDragonsConfig.MOOP_SPAWNING_ENABLED.set(SaintsDragonsConfig.MOOP_SPAWNING_ENABLED_DEFAULT);
                 SaintsDragonsConfig.MOOP_SPAWN_WEIGHT.set(SaintsDragonsConfig.MOOP_SPAWN_WEIGHT_DEFAULT);
                 SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE.set(SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE_DEFAULT);
