@@ -36,6 +36,8 @@ import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -65,6 +67,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -226,9 +229,20 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
                 && DragonBiomeMatcher.isAllowed(level.getBiome(pos), ModTags.Biomes.HAS_SYLVESTRIA)
                 && !level.getBiome(pos).value().coldEnoughToSnow(pos)
                 && DragonSpawnRules.hasEstablishedCreaturePool(level, spawnType, pos)
-                && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
+                && hasNaturalSpawnSpace(type, level, pos)
                 && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Sylvestria.class)
                 && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE.get());
+    }
+
+    private static boolean hasNaturalSpawnSpace(EntityType<? extends Sylvestria> type, LevelAccessor level, BlockPos pos) {
+        BlockPos below = pos.below();
+        var support = level.getBlockState(below);
+        boolean supported = support.is(BlockTags.LEAVES)
+                || support.isFaceSturdy(level, below, Direction.UP) && support.isValidSpawn(level, below, type);
+        if (!supported || !level.getFluidState(below).isEmpty()) return false;
+        AABB bounds = type.getAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D).deflate(1.0E-4D);
+        return level.getWorldBorder().isWithinBounds(bounds)
+                && !level.containsAnyLiquid(bounds) && level.noCollision(bounds);
     }
 
     public void applyConfiguredAttributes() {

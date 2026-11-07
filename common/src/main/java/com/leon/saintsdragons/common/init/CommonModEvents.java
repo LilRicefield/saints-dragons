@@ -87,8 +87,8 @@ public final class CommonModEvents {
         );
         registrar.register(
                 ModEntities.SYLVESTRIA.get(),
-                SpawnPlacements.Type.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING,
                 Sylvestria::canSpawnHere
         );
         registrar.register(
