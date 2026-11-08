@@ -28,7 +28,7 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
             Map.entry("roar", 112),
             Map.entry("roar_ground", 112),
             Map.entry("roar_air", 112),
-            Map.entry("flex", 80),
+            Map.entry("flex", RaevyxStatProfile.Entity.FLEX_ANIMATION_TICKS),
             Map.entry("raevyx_hurt", 20),
             Map.entry("raevyx_die", 62)
     );

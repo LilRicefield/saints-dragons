@@ -158,7 +158,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private static final int AIR_DODGE_DURATION_TICKS = RaevyxStatProfile.Entity.AIR_DODGE_DURATION_TICKS;
     private static final int DODGE_IFRAMES_TICKS = 8;
     private static final int RIDER_DODGE_COOLDOWN_TICKS = RaevyxStatProfile.Entity.RIDER_DODGE_COOLDOWN_TICKS;
-    private static final int FLEX_CONTROL_LOCK_TICKS = 65;
+    private static final int FLEX_CONTROL_LOCK_TICKS = RaevyxStatProfile.Entity.FLEX_ANIMATION_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = RaevyxStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int AI_DODGE_COOLDOWN_TICKS = RaevyxStatProfile.Entity.AI_DODGE_COOLDOWN_TICKS;
     private static final double DODGE_DISTANCE_BLOCKS = 10.0D;
