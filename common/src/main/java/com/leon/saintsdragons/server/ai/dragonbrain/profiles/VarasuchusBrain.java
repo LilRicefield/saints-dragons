@@ -88,7 +88,7 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                 ),
                 idleGroup(
                     new DragonFindFoodBehaviour<>(ModTags.EntityTypes.VARASUCHUS_HUNT_PREY, targeting::permitsFoodSearch,
-                            Varasuchus::isWithinRoostTerritory, false),
+                            Varasuchus::isWithinRoostWanderArea, false),
                     new DragonBreedBehaviour<>(
                             VarasuchusStatProfile.Brain.BREED_SPEED,
                             Varasuchus.class,
@@ -96,9 +96,7 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                             Varasuchus.BREED_DISTANCE_SQR
                     ),
                     new ReturnToRoostBehaviour<>(
-                            Varasuchus.ROOST_SLEEP_RADIUS,
-                            Varasuchus.ROOST_TERRITORY_RADIUS,
-                            Varasuchus.ROOST_TERRITORY_RETURN_RADIUS,
+                            VarasuchusStatProfile.Roost.PROFILE,
                             VarasuchusStatProfile.Brain.ROOST_RETURN_SWIM_SPEED,
                             VarasuchusStatProfile.Brain.ROOST_RETURN_SWIM_TURN_DEGREES
                     ),
@@ -118,14 +116,14 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                             VarasuchusStatProfile.Brain.SWIM_WANDER_SPEED,
                             30,
                             dragon -> !dragon.shouldSuspendRoostWandering(),
-                            Varasuchus::isWithinRoostTerritory
+                            Varasuchus::isWithinRoostWanderArea
                     ),
                     new DragonFollowParentBehaviour<>(Varasuchus.class),
                     new DragonGroundWanderBehaviour<>(100,
                             10,
                             dragon -> !dragon.isInWaterOrBubble()
                                     && !dragon.shouldSuspendRoostWandering(),
-                            Varasuchus::isWithinRoostTerritory
+                            Varasuchus::isWithinRoostWanderArea
                     )
                 )
         );

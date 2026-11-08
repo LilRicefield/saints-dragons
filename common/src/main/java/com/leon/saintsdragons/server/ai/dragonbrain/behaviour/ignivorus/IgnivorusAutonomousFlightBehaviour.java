@@ -21,7 +21,8 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
     private int repositionAttempts;
 
     public IgnivorusAutonomousFlightBehaviour() {
-        super(DragonFlightBehaviorProfile.ignivorus(), 2.25D, Ignivorus.TAKEOFF_ANIMATION_TICKS);
+        super(DragonFlightBehaviorProfile.ignivorus(), IgnivorusStatProfile.AutonomousFlightBehaviour.CRUISE_SPEED,
+                Ignivorus.TAKEOFF_ANIMATION_TICKS);
     }
 
     @Override
@@ -157,6 +158,14 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
     }
 
     @Override
+    protected Vec3 findCruiseTarget(Ignivorus dragon) {
+        Vec3 target = super.findCruiseTarget(dragon);
+        if (target != null || !dragon.hasRoostTerritory()) return target;
+        return findCruiseTarget(dragon, IgnivorusStatProfile.Brain.CRUISE_MIN_RANGE,
+                IgnivorusStatProfile.Brain.CRUISE_MAX_RANGE - IgnivorusStatProfile.Brain.CRUISE_MIN_RANGE);
+    }
+
+    @Override
     protected double getCruiseMinRange(Ignivorus dragon) {
         return dragon.hasRoostTerritory() ? IgnivorusStatProfile.Brain.ROOST_CRUISE_MIN_RANGE
                 : IgnivorusStatProfile.Brain.CRUISE_MIN_RANGE;
@@ -164,7 +173,7 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
 
     @Override
     protected double getCruiseExtraRange(Ignivorus dragon) {
-        double maxRange = dragon.hasRoostTerritory() ? Ignivorus.ROOST_WANDER_RADIUS
+        double maxRange = dragon.hasRoostTerritory() ? IgnivorusStatProfile.Brain.ROOST_CRUISE_MAX_RANGE
                 : IgnivorusStatProfile.Brain.CRUISE_MAX_RANGE;
         return maxRange - getCruiseMinRange(dragon);
     }

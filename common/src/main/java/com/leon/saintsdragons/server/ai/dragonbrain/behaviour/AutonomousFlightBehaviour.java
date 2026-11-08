@@ -232,13 +232,17 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     }
 
     protected Vec3 findCruiseTarget(T dragon) {
+        return findCruiseTarget(dragon, getCruiseMinRange(dragon), getCruiseExtraRange(dragon));
+    }
+
+    protected Vec3 findCruiseTarget(T dragon, double minimumRange, double extraRange) {
         int attempts = Math.max(1, getCruiseTargetAttempts(dragon));
         for (int attempt = 0; attempt < attempts; attempt++) {
             currentCruiseDive = false;
             Vec3 cruiseTarget = dragon.findStandardAiFlightTarget(
                     getCruiseTurnDegrees(dragon),
-                    getCruiseMinRange(dragon),
-                    getCruiseExtraRange(dragon),
+                    minimumRange,
+                    extraRange,
                     getMaxHeightAboveGround(dragon),
                     dragon.isFlightControllerStuck()
             );
@@ -267,6 +271,10 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
 
     protected boolean isCruiseTargetAllowed(T dragon, Vec3 cruiseTarget) {
         return true;
+    }
+
+    public final double getCruiseSpeed() {
+        return cruiseSpeed;
     }
 
     protected double getCruiseSpeed(Vec3 targetPosition) {

@@ -28,7 +28,7 @@ public final class DragonRoostComponent {
     private final DragonEntity dragon;
     private final ResourceKey<Structure> roostStructure;
     private final double sleepRadiusSqr;
-    private final double territoryRadius;
+    private final DragonRoostProfile profile;
     private final int requiredSleepSettleTicks;
 
     private int sleepSettleTicks;
@@ -40,13 +40,12 @@ public final class DragonRoostComponent {
 
     public DragonRoostComponent(DragonEntity dragon,
                                 ResourceKey<Structure> roostStructure,
-                                double sleepRadius,
-                                double territoryRadius,
+                                DragonRoostProfile profile,
                                 int requiredSleepSettleTicks) {
         this.dragon = dragon;
         this.roostStructure = roostStructure;
-        this.sleepRadiusSqr = sleepRadius * sleepRadius;
-        this.territoryRadius = territoryRadius;
+        this.sleepRadiusSqr = profile.sleepRadius() * profile.sleepRadius();
+        this.profile = profile;
         this.requiredSleepSettleTicks = requiredSleepSettleTicks;
     }
 
@@ -122,10 +121,14 @@ public final class DragonRoostComponent {
     }
 
     public boolean isWithinTerritory(Vec3 position) {
-        return isWithinTerritory(position, territoryRadius);
+        return isWithinTerritory(position, profile.territoryRadius());
     }
 
-    public boolean isWithinTerritory(Vec3 position, double radius) {
+    public boolean isWithinWanderArea(Vec3 position) {
+        return isWithinTerritory(position, profile.wanderRadius());
+    }
+
+    private boolean isWithinTerritory(Vec3 position, double radius) {
         GlobalPos home = getHome();
         if (dragon.isTame() || home == null || !home.dimension().equals(dragon.level().dimension())) {
             return true;

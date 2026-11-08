@@ -287,10 +287,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final float SHAKE_DECAY_PER_TICK = 0.025F;
     private static final double BABY_MAX_HEALTH = IgnivorusStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = IgnivorusStatProfile.Entity.BABY_ARMOR;
-    public static final double ROOST_SLEEP_RADIUS = IgnivorusStatProfile.Entity.ROOST_SLEEP_RADIUS;
-    public static final double ROOST_TERRITORY_RADIUS = IgnivorusStatProfile.Entity.ROOST_TERRITORY_RADIUS;
-    public static final double ROOST_TERRITORY_RETURN_RADIUS = IgnivorusStatProfile.Entity.ROOST_TERRITORY_RETURN_RADIUS;
-    public static final double ROOST_WANDER_RADIUS = IgnivorusStatProfile.Entity.ROOST_WANDER_RADIUS;
     private static final int ROOST_SLEEP_SETTLE_TICKS = 60;
     private static final float BABY_HITBOX_SCALE = 0.55F;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES =
@@ -448,8 +444,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private final DragonRoostComponent roostComponent = new DragonRoostComponent(
             this,
             IGNIVORUS_ROOST_STRUCTURE,
-            ROOST_SLEEP_RADIUS,
-            ROOST_TERRITORY_RADIUS,
+            IgnivorusStatProfile.Roost.PROFILE,
             ROOST_SLEEP_SETTLE_TICKS
     );
     private float cinematicZoomProgress = 0.0F;
@@ -1650,7 +1645,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     public boolean isWithinRoostWanderArea(Vec3 position) {
-        return roostComponent.isWithinTerritory(position, ROOST_WANDER_RADIUS);
+        return roostComponent.isWithinWanderArea(position);
     }
 
     public boolean isOutsideRoostTerritory() {

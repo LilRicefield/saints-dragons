@@ -56,12 +56,10 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                             Ignivorus.BREED_DISTANCE_SQR
                     ),
                     new ReturnToRoostBehaviour<>(
-                            Ignivorus.ROOST_SLEEP_RADIUS,
-                            Ignivorus.ROOST_TERRITORY_RADIUS,
-                            Ignivorus.ROOST_TERRITORY_RETURN_RADIUS,
+                            IgnivorusStatProfile.Roost.PROFILE,
                             IgnivorusStatProfile.Brain.ROOST_RETURN_SWIM_SPEED,
                             IgnivorusStatProfile.Brain.ROOST_RETURN_SWIM_TURN_DEGREES,
-                            IgnivorusStatProfile.Brain.ROOST_RETURN_AIR_SPEED
+                            explorationFlight
                     ),
                     new DragonFollowOwnerBehaviour<>(
                             DragonFollowOwnerBehaviour.Config.ignivorus(),

@@ -100,15 +100,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             Registries.STRUCTURE,
             SaintsDragonsCommon.rl("varasuchus_roost")
     );
-    public static final double ROOST_SLEEP_RADIUS = VarasuchusStatProfile.Entity.ROOST_SLEEP_RADIUS;
-    public static final double ROOST_TERRITORY_RADIUS = VarasuchusStatProfile.Entity.ROOST_TERRITORY_RADIUS;
-    public static final double ROOST_TERRITORY_RETURN_RADIUS = VarasuchusStatProfile.Entity.ROOST_TERRITORY_RETURN_RADIUS;
     private static final int ROOST_SLEEP_SETTLE_TICKS = 60;
     private final DragonRoostComponent roostComponent = new DragonRoostComponent(
             this,
             VARASUCHUS_ROOST_STRUCTURE,
-            ROOST_SLEEP_RADIUS,
-            ROOST_TERRITORY_RADIUS,
+            VarasuchusStatProfile.Roost.PROFILE,
             ROOST_SLEEP_SETTLE_TICKS
     );
     public Varasuchus(EntityType<? extends Varasuchus> type, Level level) {
@@ -1953,6 +1949,10 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     public boolean hasRoostTerritory() {
         return roostComponent.hasTerritory();
+    }
+
+    public boolean isWithinRoostWanderArea(Vec3 position) {
+        return roostComponent.isWithinWanderArea(position);
     }
 
     public boolean isWithinRoostTerritory(Vec3 position) {

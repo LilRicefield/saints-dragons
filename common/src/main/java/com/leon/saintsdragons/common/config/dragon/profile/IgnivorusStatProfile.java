@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.config.dragon.profile;
 
+import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
@@ -126,10 +127,17 @@ public final class IgnivorusStatProfile {
                         DragonFlightAnimationProfile.Clip.keyframed("animation.ignivorus.fly_idle", 1.0833D / 2.0833D),
                         "ignivorus_flap"),
                 new DragonFlightAnimationProfile.Speeds(RiderController.BASE_FLIGHT_SPEED_MULT,
-                        RiderController.SPRINT_FLIGHT_SPEED_MULT, 2.25D),
+                        RiderController.SPRINT_FLIGHT_SPEED_MULT, AutonomousFlightBehaviour.CRUISE_SPEED),
                 DIVE_POSE_PRIORITY_THRESHOLD, BLEND_ENTRY_TICKS, MIN_AUDIBLE_WINGBEAT_WEIGHT);
 
         private FlightAnimation() {
+        }
+    }
+
+    public static final class AutonomousFlightBehaviour {
+        public static final double CRUISE_SPEED = 2.25D;
+
+        private AutonomousFlightBehaviour() {
         }
     }
 
@@ -175,17 +183,26 @@ public final class IgnivorusStatProfile {
         public static final double GROUND_WANDER_MIN_DISTANCE = 24.0D;
         public static final double CRUISE_MIN_RANGE = 48.0D;
         public static final double CRUISE_MAX_RANGE = 112.0D;
-        public static final double ROOST_CRUISE_MIN_RANGE = 16.0D;
+        public static final double ROOST_CRUISE_MIN_RANGE = 256.0D;
+        public static final double ROOST_CRUISE_MAX_RANGE = 384.0D;
         public static final double BREED_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
-        public static final double ROOST_RETURN_AIR_SPEED = 3.5D;
         public static final double ROOST_RETURN_SWIM_SPEED = 0.25D;
         public static final float ROOST_RETURN_SWIM_TURN_DEGREES = 8.0F;
         public static final double WATER_CHASE_SPEED = 0.12D;
         public static final float WATER_CHASE_TURN_DEGREES = 8.0F;
 
         private Brain() {
+        }
+    }
+
+    public static final class Roost {
+        public static final double TERRITORY_RADIUS = 256.0D;
+        public static final double SLEEP_RADIUS = 6.0D;
+        public static final DragonRoostProfile PROFILE = new DragonRoostProfile(TERRITORY_RADIUS, SLEEP_RADIUS);
+
+        private Roost() {
         }
     }
 
@@ -226,10 +243,6 @@ public final class IgnivorusStatProfile {
         public static final int FLEX2_CONTROL_LOCK_TICKS = 168;
         public static final double BABY_MAX_HEALTH = 90.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final double ROOST_SLEEP_RADIUS = 6.0D;
-        public static final double ROOST_TERRITORY_RADIUS = 64.0D;
-        public static final double ROOST_TERRITORY_RETURN_RADIUS = 48.0D;
-        public static final double ROOST_WANDER_RADIUS = 56.0D;
         public static final float TAMING_HEALTH_RATIO = 1.0F / 3.0F;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 2.0D;
         public static final double FALLBACK_BITE = 15.0D;

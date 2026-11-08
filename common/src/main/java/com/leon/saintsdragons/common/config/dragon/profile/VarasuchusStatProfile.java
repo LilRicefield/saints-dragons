@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.config.dragon.profile;
 
+import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
@@ -106,11 +107,17 @@ public final class VarasuchusStatProfile {
         }
     }
 
+    public static final class Roost {
+        public static final double TERRITORY_RADIUS = 48.0D;
+        public static final double SLEEP_RADIUS = 3.0D;
+        public static final DragonRoostProfile PROFILE = new DragonRoostProfile(TERRITORY_RADIUS, SLEEP_RADIUS);
+
+        private Roost() {
+        }
+    }
+
     public static final class Entity {
         public static final double RIDDEN_SWIM_SPRINT_MULTIPLIER = 1.6D;
-        public static final double ROOST_SLEEP_RADIUS = 3.0D;
-        public static final double ROOST_TERRITORY_RADIUS = 48.0D;
-        public static final double ROOST_TERRITORY_RETURN_RADIUS = 32.0D;
         public static final double GROUND_WALK_SPEED = 0.11D;
         public static final double GROUND_RUN_SPEED = 0.30D;
         public static final double RIDER_JUMP_STRENGTH = 1.0D;

@@ -6,8 +6,11 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
+import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
@@ -49,7 +52,8 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
     private final double territoryReturnRadiusSqr;
     private final double swimSpeedModifier;
     private final float swimTurnSpeed;
-    private final double airSpeedModifier;
+    @Nullable
+    private final AutonomousFlightBehaviour<?> autonomousFlight;
     @Nullable
     private ShoreTarget shoreTarget;
     private final Set<BlockPos> rejectedShoreTargets = new HashSet<>();
@@ -69,39 +73,33 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
     private ReturnPhase returnPhase = ReturnPhase.INACTIVE;
     private String returnPhaseReason = "not-started";
 
-    public ReturnToRoostBehaviour(double arrivalRadius,
-                                  double territoryRadius,
-                                  double territoryReturnRadius,
+    public ReturnToRoostBehaviour(DragonRoostProfile profile,
                                   double swimSpeedModifier,
                                   float swimTurnSpeed) {
         this(
-                arrivalRadius,
-                territoryRadius,
-                territoryReturnRadius,
+                profile,
                 swimSpeedModifier,
                 swimTurnSpeed,
-                1.0D
+                null
         );
     }
 
-    public ReturnToRoostBehaviour(double arrivalRadius,
-                                  double territoryRadius,
-                                  double territoryReturnRadius,
+    public ReturnToRoostBehaviour(DragonRoostProfile profile,
                                   double swimSpeedModifier,
                                   float swimTurnSpeed,
-                                  double airSpeedModifier) {
+                                  @Nullable AutonomousFlightBehaviour<?> autonomousFlight) {
         super(Map.of(
                 DragonMemories.HOME, MemoryStatus.VALUE_PRESENT,
                 DragonMemories.ROOST_SLEEP_POSITION, MemoryStatus.REGISTERED,
                 DragonMemories.MOVEMENT_INTENT, MemoryStatus.REGISTERED
         ));
-        this.arrivalRadius = arrivalRadius;
-        this.arrivalRadiusSqr = arrivalRadius * arrivalRadius;
-        this.territoryRadiusSqr = territoryRadius * territoryRadius;
-        this.territoryReturnRadiusSqr = territoryReturnRadius * territoryReturnRadius;
+        this.arrivalRadius = profile.sleepRadius();
+        this.arrivalRadiusSqr = profile.sleepRadius() * profile.sleepRadius();
+        this.territoryRadiusSqr = profile.territoryRadius() * profile.territoryRadius();
+        this.territoryReturnRadiusSqr = profile.returnRadius() * profile.returnRadius();
         this.swimSpeedModifier = swimSpeedModifier;
         this.swimTurnSpeed = swimTurnSpeed;
-        this.airSpeedModifier = airSpeedModifier;
+        this.autonomousFlight = autonomousFlight;
     }
 
     @Override
@@ -404,22 +402,33 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         approachingShore = false;
         dragon.getAiSwimController().stop();
 
-        if (dragon instanceof RideableFlyingDragon && dragon.isAerial()) {
-            Vec3 landingTarget = Vec3.atBottomCenterOf(destination.pos());
+        if (dragon instanceof RideableFlyingDragon flying && dragon.isAerial()) {
+            Vec3 homePosition = Vec3.atBottomCenterOf(destination.pos());
+            var movement = dragon.getAIMovement();
             if (returnPhase != ReturnPhase.AIR_ROUTE) {
                 clearGroundReturnMovement(context);
-                dragon.getAIMovement().clearLandingPlanRetry();
+                movement.clearLandingPlanRetry();
             }
-            if (shouldIssueRouteIntent(context, ReturnPhase.AIR_ROUTE)) {
-                context.memories().set(
-                        DragonMemories.MOVEMENT_INTENT,
-                        DragonMovementIntent.transitionToGround(landingTarget, airSpeedModifier)
-                );
+            double landingRange = Math.max(32.0D, dragon.getBbWidth() * 3.0D);
+            boolean nearHome = dragon.position().subtract(homePosition).horizontalDistanceSqr() <= landingRange * landingRange;
+            boolean landing = movement.hasActiveLandingTransition();
+            if (!landing && !flying.isAiLandingRecoveryActive()) {
+                if (nearHome) {
+                    double landingSpeed = dragon instanceof DragonAirCombatSettingsProvider settings
+                            ? settings.getAiAirCombatSettings().landingSpeed() : 1.0D;
+                    context.memories().set(DragonMemories.MOVEMENT_INTENT,
+                            DragonMovementIntent.transitionToGround(homePosition, landingSpeed));
+                } else if (shouldIssueRouteIntent(context, ReturnPhase.AIR_ROUTE)) {
+                    Vec3 approach = homePosition.add(0.0D, Math.max(8.0D, dragon.getBbHeight() + 4.0D), 0.0D);
+                    double cruiseSpeed = autonomousFlight == null ? 1.0D : autonomousFlight.getCruiseSpeed();
+                    context.memories().set(DragonMemories.MOVEMENT_INTENT,
+                            DragonMovementIntent.flight(DragonFlightRequest.cruise(approach, cruiseSpeed)));
+                }
             }
             setReturnPhase(
                     context,
                     ReturnPhase.AIR_ROUTE,
-                    "flight-to-final-destination",
+                    landing || nearHome ? "landing-near-home" : "cruising-home",
                     returningForSleep,
                     destination
             );
