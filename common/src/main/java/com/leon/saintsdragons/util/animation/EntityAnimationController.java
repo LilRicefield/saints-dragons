@@ -20,6 +20,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     private boolean needsRenderSnapshots;
     private PlayState lastPlayState = PlayState.STOP;
     private RawAnimation incapacitatedIdle;
+    private String incapacitatedIdleName;
 
     public EntityAnimationController(T entity, String name, int transitionTicks,
                                      AnimationStateHandler<T> predicate) {
@@ -57,13 +58,9 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
                 && dragon.isIncapacitated() && !dragon.isTamingStunned()) {
             stopTriggeredAnimation();
             if (AnimationHelper.MOVEMENT_CONTROLLER.equals(getName())) {
-                if (incapacitatedIdle == null) {
-                    incapacitatedIdle = AnimationHelper.loop(
-                            BuiltInRegistries.ENTITY_TYPE.getKey(dragon.getType()).getPath(), "idle");
-                }
                 setAnimationSpeed(1.0D);
                 transitionLength(AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS);
-                AnimationHelper.setAndContinue(state, incapacitatedIdle);
+                AnimationHelper.setAndContinue(state, getIncapacitatedIdle(dragon));
                 lastPlayState = PlayState.CONTINUE;
             } else {
                 lastPlayState = PlayState.STOP;
@@ -72,6 +69,29 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         }
         lastPlayState = super.handleAnimationState(state);
         return lastPlayState;
+    }
+
+    private RawAnimation getIncapacitatedIdle(DragonEntity dragon) {
+        String prefix = "animation." + BuiltInRegistries.ENTITY_TYPE.getKey(dragon.getType()).getPath() + ".";
+        String name = prefix + "idle";
+        if (dragon.isInWaterOrBubble()) {
+            if (lastModel.getAnimation(animatable, prefix + "swim_idle") != null) {
+                name = prefix + "swim_idle";
+            } else if (lastModel.getAnimation(animatable, prefix + "swim") != null) {
+                name = prefix + "swim";
+            }
+        } else if (!dragon.onGround() && !dragon.verticalCollisionBelow) {
+            if (lastModel.getAnimation(animatable, prefix + "fly_idle") != null) {
+                name = prefix + "fly_idle";
+            } else if (lastModel.getAnimation(animatable, prefix + "hover") != null) {
+                name = prefix + "hover";
+            }
+        }
+        if (!name.equals(incapacitatedIdleName)) {
+            incapacitatedIdle = RawAnimation.begin().thenLoop(name);
+            incapacitatedIdleName = name;
+        }
+        return incapacitatedIdle;
     }
 
     private void processWithHandoff(CoreGeoModel<T> model, AnimationState<T> state,
