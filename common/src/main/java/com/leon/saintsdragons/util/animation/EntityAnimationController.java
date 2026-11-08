@@ -5,6 +5,7 @@ import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animatable.model.CoreGeoModel;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.core.state.BoneSnapshot;
 
 import java.util.Map;
@@ -14,6 +15,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     private int lastPlaybackTick = Integer.MIN_VALUE;
     private Object animationResource;
     private boolean needsRenderSnapshots;
+    private PlayState lastPlayState = PlayState.STOP;
 
     public EntityAnimationController(T entity, String name, int transitionTicks,
                                      AnimationStateHandler<T> predicate) {
@@ -35,7 +37,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         // In GeckoLib 4.8.4 an empty bone map skips track sampling and bone queue allocation,
         // while still advancing predicates, transitions, stages, loops and event keyframes.
         // Call the base implementation directly: flight blending only runs when posing a model.
-        super.process(model, state.withController(this), Map.of(), Map.of(), state.animationTick, false);
+        processWithHandoff(model, state.withController(this), Map.of(), Map.of(), state.animationTick, false);
         if (currentAnimation != previousAnimation) {
             needsRenderSnapshots = true;
         }
@@ -43,6 +45,22 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     }
 
     protected void onPlaybackTick(CoreGeoModel<T> model, AnimationState<T> state) {
+    }
+
+    @Override
+    protected PlayState handleAnimationState(AnimationState<T> state) {
+        lastPlayState = super.handleAnimationState(state);
+        return lastPlayState;
+    }
+
+    private void processWithHandoff(CoreGeoModel<T> model, AnimationState<T> state,
+                                    Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots,
+                                    double seekTime, boolean crashWhenCantFindBone) {
+        super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        if (lastPlayState == PlayState.CONTINUE && animationState == State.STOPPED
+                && currentAnimation != null) {
+            super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        }
     }
 
     @Override
@@ -66,6 +84,6 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
                 }
             }
         }
-        super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        processWithHandoff(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
     }
 }
