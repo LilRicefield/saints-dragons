@@ -1,10 +1,13 @@
 package com.leon.saintsdragons.util.animation;
 
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animatable.model.CoreGeoModel;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.core.state.BoneSnapshot;
 
@@ -16,6 +19,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     private Object animationResource;
     private boolean needsRenderSnapshots;
     private PlayState lastPlayState = PlayState.STOP;
+    private RawAnimation incapacitatedIdle;
 
     public EntityAnimationController(T entity, String name, int transitionTicks,
                                      AnimationStateHandler<T> predicate) {
@@ -49,6 +53,23 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
 
     @Override
     protected PlayState handleAnimationState(AnimationState<T> state) {
+        if (animatable instanceof DragonEntity dragon && dragon.isAlive() && !dragon.isDying()
+                && dragon.isIncapacitated() && !dragon.isTamingStunned()) {
+            stopTriggeredAnimation();
+            if (AnimationHelper.MOVEMENT_CONTROLLER.equals(getName())) {
+                if (incapacitatedIdle == null) {
+                    incapacitatedIdle = AnimationHelper.loop(
+                            BuiltInRegistries.ENTITY_TYPE.getKey(dragon.getType()).getPath(), "idle");
+                }
+                setAnimationSpeed(1.0D);
+                transitionLength(AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS);
+                AnimationHelper.setAndContinue(state, incapacitatedIdle);
+                lastPlayState = PlayState.CONTINUE;
+            } else {
+                lastPlayState = PlayState.STOP;
+            }
+            return lastPlayState;
+        }
         lastPlayState = super.handleAnimationState(state);
         return lastPlayState;
     }
