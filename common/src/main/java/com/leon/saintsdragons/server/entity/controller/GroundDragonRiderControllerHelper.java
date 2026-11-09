@@ -42,6 +42,7 @@ public final class GroundDragonRiderControllerHelper {
     }
 
     public static void smoothYawToRider(RideableDragonBase dragon, Player player, float blend) {
+        if (dragon.isRiderLookLocked()) return;
         float currentYaw = dragon.getYRot();
         float yawDelta = Mth.wrapDegrees(player.getYRot() - currentYaw);
         float newYaw = currentYaw + yawDelta * blend;

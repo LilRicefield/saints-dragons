@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.controller;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.control.LookControl;
@@ -25,6 +26,9 @@ public class DragonLookControl<T extends DragonEntity> extends LookControl {
 
     @Override
     public void tick() {
+        if (dragon instanceof RideableDragonBase rideable && rideable.isRiderLookLocked()) {
+            return;
+        }
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) {
             return;
         }

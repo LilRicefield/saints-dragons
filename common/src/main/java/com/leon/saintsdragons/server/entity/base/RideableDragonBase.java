@@ -53,6 +53,8 @@ public abstract class RideableDragonBase extends DragonEntity {
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_RIDER_LOCKED =
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RIDER_FLEX_LOOK_LOCKED =
+            SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_FLYING =
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_TAKEOFF =
@@ -80,6 +82,7 @@ public abstract class RideableDragonBase extends DragonEntity {
 
     private int riderControlLockTicks = 0;
     private int riderFlexCooldownTicks = 0;
+    private int riderFlexLookLockTicks = 0;
     private boolean wasVehicleLastTick = false;
     private boolean riderWasAirborneForLanding = false;
     private int riderAirborneTicksForLanding = 0;
@@ -153,6 +156,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         super.defineSynchedData();
         this.entityData.define(DATA_MELEE_MODE, 0);
         this.entityData.define(DATA_RIDER_LOCKED, false);
+        this.entityData.define(DATA_RIDER_FLEX_LOOK_LOCKED, false);
         this.entityData.define(DATA_FLYING, false);
         this.entityData.define(DATA_TAKEOFF, false);
         this.entityData.define(DATA_HOVERING, false);
@@ -469,6 +473,8 @@ public abstract class RideableDragonBase extends DragonEntity {
         if (spec.controlLockTicks() > 0) {
             lockRiderControls(spec.controlLockTicks());
         }
+        riderFlexLookLockTicks = Math.max(0, spec.controlLockTicks());
+        entityData.set(DATA_RIDER_FLEX_LOOK_LOCKED, riderFlexLookLockTicks > 0);
         riderFlexCooldownTicks = Math.max(0, spec.cooldownTicks());
         playRiderFlex(player, spec);
     }
@@ -829,7 +835,7 @@ public abstract class RideableDragonBase extends DragonEntity {
     }
 
     protected void copyRiderYaw(Player player) {
-        if (player == null) {
+        if (player == null || isRiderLookLocked()) {
             return;
         }
 
@@ -872,6 +878,16 @@ public abstract class RideableDragonBase extends DragonEntity {
             this.entityData.set(getFlightModeAccessor(), currentFlightMode);
             this.syncAnimState(currentGroundState, currentFlightMode);
         }
+    }
+
+    @Override
+    protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+        if (isRiderLookLocked()) {
+            player.fallDistance = 0.0F;
+            fallDistance = 0.0F;
+            return;
+        }
+        super.tickRidden(player, travelVector);
     }
 
     @Override
@@ -1158,7 +1174,7 @@ public abstract class RideableDragonBase extends DragonEntity {
             resetAnimationState();
         }
         tickMountedState();
-        tickRiderFlexCooldown();
+        tickRiderFlexTimers();
     }
 
     public void restoreMountedAnimationStateAfterLogin() {
@@ -1179,9 +1195,20 @@ public abstract class RideableDragonBase extends DragonEntity {
         }
     }
 
-    private void tickRiderFlexCooldown() {
+    private void tickRiderFlexTimers() {
         if (!level().isClientSide && riderFlexCooldownTicks > 0) {
             riderFlexCooldownTicks--;
+        }
+        if (!level().isClientSide && riderFlexLookLockTicks > 0) {
+            if (!isAlive() || isDying() || isIncapacitated()
+                    || !(getControllingPassenger() instanceof Player)) {
+                riderFlexLookLockTicks = 0;
+            } else {
+                riderFlexLookLockTicks--;
+            }
+            if (riderFlexLookLockTicks == 0) {
+                entityData.set(DATA_RIDER_FLEX_LOOK_LOCKED, false);
+            }
         }
     }
 
@@ -1281,11 +1308,18 @@ public abstract class RideableDragonBase extends DragonEntity {
         return areRiderControlsLocked();
     }
 
+    public final boolean isRiderLookLocked() {
+        return entityData.get(DATA_RIDER_FLEX_LOOK_LOCKED) && isAlive() && !isDying()
+                && !isIncapacitated() && getControllingPassenger() instanceof Player;
+    }
+
     public boolean canRiderShiftDismount() {
         return !isRiderDismountLocked();
     }
 
     public void clearRiderControlLock() {
+        riderFlexLookLockTicks = 0;
+        entityData.set(DATA_RIDER_FLEX_LOOK_LOCKED, false);
         if (riderControlLockTicks > 0 || this.entityData.get(DATA_RIDER_LOCKED)) {
             riderControlLockTicks = 0;
             this.entityData.set(DATA_RIDER_LOCKED, false);

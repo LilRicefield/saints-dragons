@@ -44,6 +44,7 @@ public final class DragonRiderControllerHelper {
     }
 
     public static void syncYawToRider(RideableDragonBase dragon, Player player, float flyingBlend, float groundBlend) {
+        if (dragon.isRiderLookLocked()) return;
         boolean flying = dragon.isFlying();
         float currentYaw = dragon.getYRot();
         float targetYaw = player.getYRot();
@@ -59,6 +60,7 @@ public final class DragonRiderControllerHelper {
     }
 
     public static void syncPitchToRider(RideableDragonBase dragon, Player player, float blend, float maxAbsPitchDegrees) {
+        if (dragon.isRiderLookLocked()) return;
         float targetPitch = Mth.clamp(player.getXRot(), -maxAbsPitchDegrees, maxAbsPitchDegrees);
         float blendedPitch = Mth.lerp(blend, dragon.getXRot(), targetPitch);
         dragon.xRotO = dragon.getXRot();
