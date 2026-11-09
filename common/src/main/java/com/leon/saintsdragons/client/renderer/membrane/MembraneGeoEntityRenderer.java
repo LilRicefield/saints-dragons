@@ -19,9 +19,7 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.model.GeoModel;
 
 public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> extends DragonGeoEntityRenderer<T> {
-    private static final int SHADOW_DETAIL = 2;
-    private static final float NEAR_BLOCKS = 32;
-    private static final float FAR_BLOCKS = 96;
+    private static final int GAME_DETAIL = MembraneDetail.LEVELS - 1;
     private BakedGeoModel boundModel;
     private MembraneDefinition boundDefinition;
     private MembraneMesh mesh;
@@ -83,7 +81,7 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
                 Matrix4f root = new Matrix4f(poseStack.last().pose());
                 boolean shadowPass = ShaderPassCompatibility.isIrisShadowPass();
                 boolean preview = EntityPreviewRenderContext.isRendering();
-                frame.valid = frame.mesh.prepare(root, preview ? 0 : shadowPass ? SHADOW_DETAIL : detailAt(root));
+                frame.valid = frame.mesh.prepare(root, preview ? 0 : GAME_DETAIL);
                 ResourceLocation texture = getTextureLocation(entity);
                 frame.bothSides = renderType == RenderType.entityCutoutNoCull(texture) && !shadowPass;
                 frame.renderType = frame.bothSides ? RenderType.entityCutout(texture) : renderType;
@@ -101,11 +99,6 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
         if (frame == null || !frame.valid || !frame.mesh.replaces(cube)) {
             super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         }
-    }
-
-    private static int detailAt(Matrix4f root) {
-        float distance = root.m30() * root.m30() + root.m31() * root.m31() + root.m32() * root.m32();
-        return distance < NEAR_BLOCKS * NEAR_BLOCKS ? 0 : distance < FAR_BLOCKS * FAR_BLOCKS ? 1 : 2;
     }
 
     private static final class Frame {
