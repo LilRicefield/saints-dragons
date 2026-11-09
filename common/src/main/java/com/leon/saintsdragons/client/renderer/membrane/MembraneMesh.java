@@ -358,13 +358,26 @@ final class MembraneMesh {
             posed = new float[data.positions().length];
             local = new float[posed.length];
             int[] topology = topology(data.triangles());
-            shapes = crease == null ? MembraneDetail.shapes(topology, data.positions()) : new int[][]{topology, topology, topology};
+            if (data.lodTriangles() != null) {
+                shapes = new int[MembraneDetail.LEVELS][];
+                for (int level = 0; level < shapes.length; level++) {
+                    shapes[level] = topology(data.lodTriangles()[level]);
+                }
+            } else {
+                shapes = crease == null ? MembraneDetail.shapes(topology, data.positions()) : new int[][]{topology, topology, topology};
+            }
             vertices = new int[shapes.length][];
             for (int level = 0; level < shapes.length; level++) {
                 vertices[level] = MembraneDetail.vertices(shapes[level], posed.length / 3);
             }
-            indices = new int[data.triangles().length / 3 * 4];
-            normals = new float[data.triangles().length];
+            int triangles = data.triangles().length;
+            if (data.lodTriangles() != null) {
+                for (int[] level : data.lodTriangles()) {
+                    triangles = Math.max(triangles, level.length);
+                }
+            }
+            indices = new int[triangles / 3 * 4];
+            normals = new float[triangles];
             posedNormals = new float[normals.length];
             skin = new Matrix4f[boneCount];
             for (int i = 0; i < skin.length; i++) {

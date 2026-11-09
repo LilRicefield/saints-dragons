@@ -14,7 +14,7 @@ record MembraneDefinition(List<Wing> wings) {
     record Control(String bone, Matrix4f inverseRest, int support, float[] weights) {}
 
     record Plane(String bone, int cubeIndex, float[] cubeSize, float[] positions, float[] uvs,
-                 int[] triangles, int[] skinBones, float[] skinWeights, float[] skinPoints,
+                 int[] triangles, int[][] lodTriangles, int[] skinBones, float[] skinWeights, float[] skinPoints,
                  Control source, Control crease) {}
 
     static MembraneDefinition read(JsonObject json) {
@@ -52,10 +52,16 @@ record MembraneDefinition(List<Wing> wings) {
                 totalVertices += vertices;
                 require(vertices >= 3 && positions.length % 3 == 0 && totalVertices <= 100_000, "Invalid vertex count");
                 float[] uvs = floats(plane.get("uvs"), vertices * 2);
-                int[] triangles = integers(plane.getAsJsonArray("triangles"));
-                require(triangles.length > 0 && triangles.length % 3 == 0, "Invalid triangle count");
-                for (int index : triangles) {
-                    require(index >= 0 && index < vertices, "Triangle index outside vertex array");
+                int[] triangles = triangles(plane.getAsJsonArray("triangles"), vertices);
+                int[][] lodTriangles = null;
+                if (present(plane, "lod_triangles")) {
+                    JsonArray levels = plane.getAsJsonArray("lod_triangles");
+                    require(levels.size() == MembraneDetail.LEVELS, "Expected three membrane LOD levels");
+                    lodTriangles = new int[levels.size()][];
+                    for (int level = 0; level < levels.size(); level++) {
+                        lodTriangles[level] = triangles(levels.get(level).getAsJsonArray(), vertices);
+                    }
+                    require(java.util.Arrays.equals(triangles, lodTriangles[0]), "First membrane LOD must match triangles");
                 }
                 int[] skinBones = integers(plane.getAsJsonArray("skin_bones"));
                 require(skinBones.length == vertices * 4, "Invalid skin bone count");
@@ -79,7 +85,7 @@ record MembraneDefinition(List<Wing> wings) {
                 float[] cubeSize = present(plane, "cube_size") ? floats(plane.get("cube_size"), 3) : null;
                 require(cubeIndex >= -1, "Invalid source cube index");
                 planes.add(new Plane(plane.get("bone").getAsString(), cubeIndex, cubeSize, positions, uvs,
-                        triangles, skinBones, weights, points, source, crease));
+                        triangles, lodTriangles, skinBones, weights, points, source, crease));
             }
             wings.add(new Wing(bones, rest, inverseRest, List.copyOf(planes)));
         }
@@ -131,6 +137,15 @@ record MembraneDefinition(List<Wing> wings) {
             double value = array.get(i).getAsDouble();
             require(value == (int) value, "Expected integer index");
             result[i] = (int) value;
+        }
+        return result;
+    }
+
+    private static int[] triangles(JsonArray array, int vertices) {
+        int[] result = integers(array);
+        require(result.length > 0 && result.length % 3 == 0, "Invalid triangle count");
+        for (int index : result) {
+            require(index >= 0 && index < vertices, "Triangle index outside vertex array");
         }
         return result;
     }
