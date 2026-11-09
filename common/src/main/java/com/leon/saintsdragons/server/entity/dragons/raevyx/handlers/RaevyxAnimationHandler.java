@@ -29,6 +29,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final RawAnimation SPRINT_FLAP = RawAnimation.begin().thenLoop("animation.raevyx.sprint_flap");
     private static final RawAnimation LANDING = RawAnimation.begin().thenPlay("animation.raevyx.landing");
     private static final RawAnimation LANDED = RawAnimation.begin().thenPlay("animation.raevyx.landed");
+    private static final RawAnimation GROUND_REND = RawAnimation.begin().thenPlay("animation.raevyx.ground_rend");
     private static final RawAnimation DASH_FORWARD_RIGHT = RawAnimation.begin().thenPlay("animation.raevyx.dash_forward_right");
     private static final RawAnimation DASH_FORWARD_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dash_forward_left");
     private static final RawAnimation DODGE_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_left");
@@ -69,6 +70,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final int ACTION_TRANSITION_TICKS = 3;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
     private static final int GROUND_DODGE_TRANSITION_TICKS = 1;
+    private static final int GROUND_REND_TRANSITION_TICKS = 1;
     private static final int DASH_DODGE_TRANSITION_TICKS = 2;
 
     public void triggerSitDownAnimation() {
@@ -138,8 +140,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
         controller.triggerableAnim("dodge_left", DODGE_LEFT);
         controller.triggerableAnim("dodge_right", DODGE_RIGHT);
         controller.triggerableAnim("dash_backward", DASH_BACKWARD);
-        controller.triggerableAnim("ground_rend",
-                RawAnimation.begin().thenPlay("animation.raevyx.ground_rend"));
+        controller.triggerableAnim("ground_rend", GROUND_REND);
         registerVocalTriggers(controller, MOVEMENT_CONTROLLER);
     }
 
@@ -174,6 +175,10 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     public PlayState movementPredicate(AnimationState<Raevyx> state) {
         if (wyvern.isDying()) {
             return PlayState.STOP;
+        }
+        if (GROUND_REND.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(GROUND_REND_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
         }
         if (LANDED.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
@@ -211,7 +216,9 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
                 return PlayState.STOP;
             }
             if (dragon.isGroundRending()) {
-                return PlayState.STOP;
+                state.getController().transitionLength(transitions.idle());
+                AnimationHelper.setAndContinue(state, animations.idle());
+                return PlayState.CONTINUE;
             }
             if (dragon.isDashing()) {
                 state.getController().transitionLength(DASH_DODGE_TRANSITION_TICKS);

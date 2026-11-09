@@ -33,16 +33,16 @@ import java.util.List;
 import java.util.Map;
 
 public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
-    private static final int STARTUP_TICKS = 20;
-    private static final int ACTIVE_TICKS = 30;
-    private static final int RECOVERY_TICKS = 20;
+    private static final int STARTUP_TICKS = 24;
+    private static final int ACTIVE_TICKS = 33;
+    private static final int RECOVERY_TICKS = 21;
     private static final int COOLDOWN_TICKS = RaevyxStatProfile.GroundRendAbility.COOLDOWN_TICKS;
     private static final int GROUND_REND_SOUND_TICKS = 100;
-    private static final int SLOWDOWN_START_TICKS = 25;
-    private static final int STOP_TICKS = 55;
-    public static final int GROUND_REND_TRAIL_END_TICKS = 40;
-    public static final int FALLING_BLOCK_TICKS = 23;
-    private static final int END_DUST_TICKS = 62;
+    private static final int SLOWDOWN_START_TICKS = 36;
+    private static final int STOP_TICKS = 60;
+    public static final int GROUND_REND_TRAIL_END_TICKS = STOP_TICKS;
+    public static final int FALLING_BLOCK_TICKS = STARTUP_TICKS;
+    private static final int END_DUST_TICKS = STOP_TICKS;
     private static final double DUST_VIEW_DISTANCE = 128.0D;
     private static final double AI_STEER_BACK_RANGE = RaevyxStatProfile.GroundRendAbility.AI_STEER_BACK_RANGE;
     private static final float RIDER_SURGE_SPEED = RaevyxStatProfile.GroundRendAbility.RIDER_SURGE_SPEED;
@@ -99,14 +99,9 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
             getUser().setAccelerating(false);
             getUser().setGroundRending(true);
             aiGroundRendDir = getForwardDir(getUser());
-            spawnedStartDust = true;
+            spawnedStartDust = false;
             spawnedStartBlocks = false;
             spawnedEndDust = false;
-            spawnGroundRendImpactRing(getUser());
-            spawnGroundRendDustBurst(getUser(), 32, 0.95D, 0.28D);
-        } else if (section.sectionType == AbilitySectionType.ACTIVE && !spawnedStartBlocks && getOverallTrackTick() >= FALLING_BLOCK_TICKS) {
-            spawnedStartBlocks = true;
-            spawnGroundRendFallingBlocks(getUser());
         }
     }
     @Override
@@ -126,23 +121,24 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
         }
 
         Raevyx wyvern = getUser();
-        if (!spawnedStartDust) {
+        if (wyvern.isFlying() || wyvern.isInWaterOrBubble()) {
+            interrupt();
+            return;
+        }
+
+        int trackTick = getOverallTrackTick();
+        if (!spawnedStartDust && trackTick >= FALLING_BLOCK_TICKS) {
             spawnedStartDust = true;
             spawnGroundRendImpactRing(wyvern);
             spawnGroundRendDustBurst(wyvern, 32, 0.95D, 0.28D);
         }
-        if (!spawnedStartBlocks && getOverallTrackTick() >= FALLING_BLOCK_TICKS) {
+        if (!spawnedStartBlocks && trackTick >= FALLING_BLOCK_TICKS) {
             spawnedStartBlocks = true;
             spawnGroundRendFallingBlocks(wyvern);
         }
-        if (!spawnedEndDust && getOverallTrackTick() >= END_DUST_TICKS) {
+        if (!spawnedEndDust && trackTick >= END_DUST_TICKS) {
             spawnedEndDust = true;
             spawnGroundRendDustBurst(wyvern, 42, 1.15D, 0.34D);
-        }
-
-        if (wyvern.isFlying() || wyvern.isInWaterOrBubble()) {
-            interrupt();
-            return;
         }
 
         if (section.sectionType == AbilitySectionType.STARTUP && wyvern.isVehicle()) {
@@ -291,7 +287,8 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
     }
 
     private boolean shouldSpawnGroundRendTrailParticles() {
-        return getOverallTrackTick() < GROUND_REND_TRAIL_END_TICKS;
+        int trackTick = getOverallTrackTick();
+        return trackTick >= FALLING_BLOCK_TICKS && trackTick < GROUND_REND_TRAIL_END_TICKS;
     }
 
     private float getRiddenTravelSpeed() {
