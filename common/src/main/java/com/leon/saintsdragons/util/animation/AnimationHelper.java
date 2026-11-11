@@ -163,24 +163,10 @@ public final class AnimationHelper {
             return PlayState.CONTINUE;
         }
 
-        if (dragon.isSleepTransitioning()) {
-            return PlayState.STOP;
-        }
-
-        if (dragon.isSleeping()) {
-            controller.transitionLength(transitions.sleep());
-            setAndContinue(state, animations.sleep());
-            return PlayState.CONTINUE;
-        }
-
-        float sitProgress = dragon.getSitProgress();
-        if (sitProgress >= dragon.maxSitTicks()) {
-            controller.transitionLength(transitions.sit());
-            setAndContinue(state, animations.sit());
-            return PlayState.CONTINUE;
-        }
-        if (sitProgress > 0f) {
-            return PlayState.STOP;
+        PlayState restPose = tryHandleRestPose(state, dragon, animations.idle(), animations.sleep(),
+                animations.sit(), transitions.sleep(), transitions.sit());
+        if (restPose != null) {
+            return restPose;
         }
 
         PlayState dance = tryHandleDance(state, dragon, transitions.idle());
@@ -345,49 +331,66 @@ public final class AnimationHelper {
 
     public static PlayState tryHandleRestPose(AnimationState<?> state,
                                               DragonEntity dragon,
+                                              RawAnimation idleAnimation,
                                               RawAnimation sleepAnimation,
                                               RawAnimation sitAnimation,
                                               int sleepTransitionTicks,
                                               int sitTransitionTicks) {
-        return tryHandleRestPose(state, dragon, sleepAnimation, sitAnimation, sleepTransitionTicks, sitTransitionTicks, true);
+        return tryHandleRestPose(state, dragon, idleAnimation, sleepAnimation, sitAnimation,
+                sleepTransitionTicks, sitTransitionTicks, true);
     }
 
     public static PlayState tryHandleRestPose(AnimationState<?> state,
                                               DragonEntity dragon,
+                                              RawAnimation idleAnimation,
                                               RawAnimation sleepAnimation,
                                               RawAnimation sitAnimation,
                                               int sleepTransitionTicks,
                                               int sitTransitionTicks,
                                               boolean allowSitPose) {
+        RawAnimation animation;
         if (dragon.isSleeping() && !dragon.isSleepTransitioning()) {
-            if (sleepAnimation == null) {
-                return PlayState.STOP;
+            animation = sleepAnimation;
+        } else if (dragon.isSleepTransitioning()) {
+            RawAnimation fallback = dragon.isSleepingExiting() ? sleepAnimation
+                    : dragon.getSitProgress() >= dragon.maxSitTicks() ? sitAnimation : idleAnimation;
+            animation = restHandoffPose(state, idleAnimation, sitAnimation, sleepAnimation, fallback);
+        } else {
+            float sitProgress = dragon.getSitProgress();
+            if (!allowSitPose || sitProgress <= 0f) {
+                return null;
             }
-            state.getController().transitionLength(sleepTransitionTicks);
-            setAndContinue(state, sleepAnimation);
-            return PlayState.CONTINUE;
+            if (sitProgress >= dragon.maxSitTicks()) {
+                animation = sitAnimation;
+            } else {
+                RawAnimation fallback = dragon.isOrderedToSit() ? sitAnimation : idleAnimation;
+                animation = restHandoffPose(state, idleAnimation, sitAnimation, sleepAnimation, fallback);
+            }
         }
-        if (dragon.isSleepTransitioning()) {
+        if (animation == null) {
             return PlayState.STOP;
         }
+        state.getController().transitionLength(animation == sleepAnimation ? sleepTransitionTicks
+                : animation == sitAnimation ? sitTransitionTicks : GROUND_LOCOMOTION_TRANSITION_TICKS);
+        setAndContinue(state, animation);
+        return PlayState.CONTINUE;
+    }
 
-        float sitProgress = dragon.getSitProgress();
-        if (!allowSitPose && sitProgress > 0f) {
-            return null;
-        }
-        if (sitProgress >= dragon.maxSitTicks()) {
-            if (sitAnimation == null) {
-                return PlayState.STOP;
-            }
-            state.getController().transitionLength(sitTransitionTicks);
-            setAndContinue(state, sitAnimation);
-            return PlayState.CONTINUE;
-        }
-        if (sitProgress > 0f) {
-            return PlayState.STOP;
-        }
-
-        return null;
+    private static RawAnimation restHandoffPose(AnimationState<?> state, RawAnimation idleAnimation,
+                                               RawAnimation sitAnimation, RawAnimation sleepAnimation,
+                                               RawAnimation fallback) {
+        if (idleAnimation != null && state.isCurrentAnimation(idleAnimation)) return idleAnimation;
+        if (sitAnimation != null && state.isCurrentAnimation(sitAnimation)) return sitAnimation;
+        if (sleepAnimation != null && state.isCurrentAnimation(sleepAnimation)) return sleepAnimation;
+        var current = state.getController().getCurrentAnimation();
+        if (current == null) return fallback;
+        String name = current.animation().name();
+        return switch (name.substring(name.lastIndexOf('.') + 1)) {
+            case "down", "down2", "wake_up" -> sitAnimation;
+            case "fall_asleep", "fall_asleep_underwater" -> sleepAnimation;
+            case "up", "up2", "wake_up_underwater" -> idleAnimation;
+            default -> fallback;
+        };
     }
 
     public static PlayState tryHandleDance(AnimationState<?> state, DancingEntity dancer, int transitionTicks) {

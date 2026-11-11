@@ -69,7 +69,7 @@ public record AtroxiiaAnimationHandler(Atroxiia dragon) {
         }
 
         PlayState restPose = AnimationHelper.tryHandleRestPose(
-                state, dragon, SLEEP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
+                state, dragon, IDLE, SLEEP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
         );
         if (restPose != null) {
             return restPose;

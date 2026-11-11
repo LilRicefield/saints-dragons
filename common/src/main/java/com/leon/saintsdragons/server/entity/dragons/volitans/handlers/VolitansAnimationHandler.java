@@ -173,7 +173,8 @@ public final class VolitansAnimationHandler {
 
         RawAnimation sleepPose = dragon.isInWaterOrBubble() ? SLEEP_UNDERWATER : SLEEP;
         PlayState restPose = AnimationHelper.tryHandleRestPose(
-                state, dragon, sleepPose, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
+                state, dragon, dragon.isInWaterOrBubble() ? SWIM_IDLE : IDLE,
+                sleepPose, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
         );
         if (restPose != null) {
             return restPose;

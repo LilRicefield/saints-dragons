@@ -250,7 +250,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         }
 
         PlayState restPose = AnimationHelper.tryHandleRestPose(
-                state, dragon, SLEEP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit(), !aerialState
+                state, dragon, dragon.isPhase2Active() ? PHASE2_IDLE : IDLE,
+                SLEEP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit(), !aerialState
         );
         if (restPose != null) {
             return restPose;

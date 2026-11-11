@@ -15,7 +15,7 @@ public final class IgnivorusHitboxes {
             new Region("hip", 1.0F, "hip"),
             new Region("leftWing", 0.9F, "leftwing"),
             new Region("leftWingOuter", 0.9F, "leftwingjoint", "leftfinger"),
-            new Region("leftWingTip", 0.9F, "leftinnerphalanges", "leftphalanges", "leftmiddlephalanges", "leftouterphalanges", "leftouterphanlangesBone"),
+            new Region("leftWingTip", 0.9F, "leftinnerphalanges", "leftphalanges", "leftmiddlephalanges", "leftouterphalanges", "leftouterphalangesBone"),
             new Region("rightWing", 0.9F, "rightwing"),
             new Region("rightWingOuter", 0.9F, "rightwingjoint", "rightfinger"),
             new Region("rightWingTip", 0.9F, "rightinnerphalanges", "rightphalanges", "rightmiddlephalanges", "rightouterphalanges", "rightouterphalangesBone"),

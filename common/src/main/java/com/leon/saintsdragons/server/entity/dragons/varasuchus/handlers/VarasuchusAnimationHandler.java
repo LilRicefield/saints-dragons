@@ -113,7 +113,8 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             AnimationHelper.setAndContinue(state, swimAnim);
         } else {
             PlayState restPose = AnimationHelper.tryHandleRestPose(
-                    state, drake, SLEEP_LOOP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
+                    state, drake, drake.isPhaseTwoActive() ? IDLE2 : IDLE,
+                    SLEEP_LOOP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
             );
             if (restPose != null) {
                 return restPose;

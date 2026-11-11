@@ -70,7 +70,7 @@ public class StegonautAnimationHandler {
         }
 
         PlayState restPose = AnimationHelper.tryHandleRestPose(
-                state, drake, SLEEP_ANIM, SIT_ANIM, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
+                state, drake, IDLE_ANIM, SLEEP_ANIM, SIT_ANIM, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit()
         );
         if (restPose != null) {
             return restPose;

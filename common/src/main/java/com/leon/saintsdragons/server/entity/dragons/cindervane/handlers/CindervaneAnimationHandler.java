@@ -123,7 +123,7 @@ public class CindervaneAnimationHandler {
         }
 
         PlayState sleepPose = AnimationHelper.tryHandleRestPose(
-                state, amphithere, SLEEP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit(), false
+                state, amphithere, IDLE, SLEEP, SIT, GROUND_TRANSITIONS.sleep(), GROUND_TRANSITIONS.sit(), false
         );
         if (sleepPose != null) {
             return sleepPose;
@@ -171,7 +171,7 @@ public class CindervaneAnimationHandler {
             return PlayState.CONTINUE;
         }
         PlayState sitPose = AnimationHelper.tryHandleRestPose(
-                state, amphithere, null, SIT, 0, GROUND_TRANSITIONS.sit()
+                state, amphithere, IDLE, null, SIT, 0, GROUND_TRANSITIONS.sit()
         );
         if (sitPose != null) {
             return sitPose;
