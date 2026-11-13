@@ -142,10 +142,14 @@ public final class DragonAirCombatHelper {
 
         if (clearInvalidOrMissingTarget && (target == null || !dragon.isTargetValid(target))) {
             dragon.setTarget(null);
-            if (dragon.isAerial() && !dragon.isLanding()) {
+            if (dragon.isAerial() && !dragon.isLanding() && !keepsCruising(dragon)) {
                 dragon.getAIMovement().requestGroundTransition((LivingEntity) null, landingSpeed);
             }
         }
+    }
+
+    private static boolean keepsCruising(RideableDragonBase dragon) {
+        return dragon instanceof RideableFlyingDragon flying && flying.isKeepingCruiseAfterCombat();
     }
 
     public static void stopAirCombatAndLandWhenTargetLost(RideableDragonBase dragon,
@@ -159,7 +163,7 @@ public final class DragonAirCombatHelper {
         if (!validTarget || targetOutOfRange) {
             dragon.setAggressive(false);
             dragon.setTarget(null);
-            if (dragon.isAerial() && !dragon.isLanding()) {
+            if (dragon.isAerial() && !dragon.isLanding() && !keepsCruising(dragon)) {
                 dragon.getAIMovement().requestGroundTransition((LivingEntity) null, landingSpeed);
             }
             return;

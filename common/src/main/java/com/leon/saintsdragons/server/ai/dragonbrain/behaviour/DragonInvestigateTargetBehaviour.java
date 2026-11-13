@@ -39,6 +39,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     private static final int FAILED_LOCATION_MEMORY_TICKS = 20 * 5;
     private static final int MAX_RECENT_LOCATIONS = 4;
     private static final double DESTINATION_REFRESH_DISTANCE_SQR = 1.0D;
+    private static final int AIR_CHASE_TICKS = 20 * 3;
+    private static final int CRUISE_HANDOFF_TICKS = 40;
     private static final int AIR_SEARCH_TICKS = 20 * 6;
     private static final int AIR_SEARCH_WAYPOINT_TICKS = 20 * 2;
     private static final int GROUND_PURSUIT_SEARCH_TICKS = 20 * 5;
@@ -61,6 +63,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
     private Vec3 destination;
     private DragonSensoryObservation activeObservation;
     private boolean airborneSearch;
+    private boolean airChase;
+    private int airChaseTicks;
     private Vec3 searchWaypoint;
     private double searchAngle;
     private int searchWaypointTicks;
@@ -153,6 +157,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         destination = null;
         activeObservation = null;
         airborneSearch = false;
+        airChase = false;
+        airChaseTicks = 0;
         searchWaypoint = null;
         searchWaypointTicks = 0;
         groundSearchForward = Vec3.ZERO;
@@ -225,6 +231,10 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
 
         if (!isDestinationUsable(context, destination)) {
             finish(context, dragon, Phase.FAILED, "invalid-destination", FAILED_LOCATION_MEMORY_TICKS);
+            return;
+        }
+        if (airChase && ++airChaseTicks >= AIR_CHASE_TICKS) {
+            finish(context, dragon, Phase.COMPLETE, "escaped", RECENT_LOCATION_MEMORY_TICKS);
             return;
         }
         reaimFromSoundTrack(context, dragon, profile);
@@ -300,6 +310,10 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
 
     private void tickSearch(DragonBrainContext<T> context, RideableDragonBase dragon,
                             DragonPerceptionProfile profile) {
+        if (airChase) {
+            finish(context, dragon, Phase.COMPLETE, "escaped", RECENT_LOCATION_MEMORY_TICKS);
+            return;
+        }
         outcome = "searching";
         if (airborneSearch) {
             tickAirSearch(context, dragon, profile);
@@ -360,6 +374,9 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
                 || track != null && observation.sourceUuid() != null
                 && observation.sourceUuid().equals(track.sourceUuid())
                 && DragonTargetMemory.hasActive(dragon.getBrain(), context.gameTime());
+        airChase = airborneSearch && combatPursuit
+                && observation.kind() != DragonSensoryObservation.Kind.PROJECTILE;
+        airChaseTicks = 0;
         pursuitSpeed = profile.investigationSpeed();
         if (combatPursuit) {
             var rememberedWalk = context.memories().get(DragonMemories.LAST_SEEN_WALK_TARGET).orElse(null);
@@ -622,18 +639,60 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         if (rememberTicks > 0 && destination != null) {
             rememberLocation(destination, context.gameTime() + rememberTicks);
         }
+        boolean gaveUp = finalPhase == Phase.FAILED || finalPhase == Phase.SKIPPED_RECENT
+                || (finalPhase == Phase.COMPLETE
+                && ("searched".equals(finalOutcome) || "escaped".equals(finalOutcome)));
+        boolean cruised = gaveUp && airChase && cruisedBeforeFight(context, dragon);
         clearOwnedInvestigationMemories(context);
         phase = finalPhase;
         outcome = finalOutcome;
         dragon.combatManager.recordAiDecision("investigation", finalOutcome);
-        if (finalPhase == Phase.FAILED || finalPhase == Phase.SKIPPED_RECENT
-                || (finalPhase == Phase.COMPLETE && "searched".equals(finalOutcome))) {
-            DragonTargetMemory.disengage(dragon.getBrain());
+        if (!gaveUp) {
+            return;
         }
-        if (finalPhase == Phase.FAILED || finalPhase == Phase.SKIPPED_RECENT
-                || (finalPhase == Phase.COMPLETE && "searched".equals(finalOutcome))) {
+        DragonTargetMemory.disengage(dragon.getBrain());
+        if (airChase) {
+            endAirChase(context, dragon, cruised);
+        } else {
             landAfterAirSearch(context, dragon);
         }
+    }
+
+    private boolean cruisedBeforeFight(DragonBrainContext<T> context, RideableDragonBase dragon) {
+        DragonTargetTrack track = DragonTargetMemory.get(dragon.getBrain());
+        return dragon instanceof RideableFlyingDragon flying && !dragon.isTame()
+                && track != null && activeObservation != null
+                && track.sourceUuid().equals(activeObservation.sourceUuid())
+                && flying.timeFlying > context.gameTime() - track.firstEvidenceAt();
+    }
+
+    private void endAirChase(DragonBrainContext<T> context, RideableDragonBase dragon, boolean cruised) {
+        if (activeObservation == null
+                || !(dragon instanceof RideableFlyingDragon flying)
+                || !(dragon instanceof DragonAirCombatSettingsProvider settings)
+                || !flying.isAerial() || flying.onGround()
+                || dragon.isVehicle() || dragon.isPassenger() || dragon.isOrderedToSit()
+                || dragon.isSleepLocked() || dragon.isDying()
+                || context.memories().has(DragonMemories.RESCUE_TARGET)) {
+            return;
+        }
+        LivingEntity target = dragon.getTarget();
+        LivingEntity rememberedTarget = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
+        if ((target != null && !target.getUUID().equals(activeObservation.sourceUuid()))
+                || (rememberedTarget != null && !rememberedTarget.getUUID().equals(activeObservation.sourceUuid()))) {
+            return;
+        }
+        DragonTargetLifecycle.clearCombatTarget(context.memories(), context.dragon(), true);
+        context.memories().erase(DragonMemories.MOVEMENT_INTENT);
+        if (cruised) {
+            flying.keepCruisingAfterCombat(CRUISE_HANDOFF_TICKS);
+            flying.beginAiFlight();
+            dragon.combatManager.recordAiDecision("investigation", "escaped:keep-flying");
+            return;
+        }
+        dragon.getAIMovement().requestGroundTransition((LivingEntity) null,
+                settings.getAiAirCombatSettings().landingSpeed());
+        dragon.combatManager.recordAiDecision("investigation", "escaped:landing");
     }
 
     private void landAfterAirSearch(DragonBrainContext<T> context, RideableDragonBase dragon) {
@@ -729,7 +788,13 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
             outcome = interruptionReason(context);
         }
         if (expired && context.dragon() instanceof RideableDragonBase dragon) {
-            landAfterAirSearch(context, dragon);
+            if (airChase) {
+                boolean cruised = cruisedBeforeFight(context, dragon);
+                DragonTargetMemory.disengage(dragon.getBrain());
+                endAirChase(context, dragon, cruised);
+            } else {
+                landAfterAirSearch(context, dragon);
+            }
             outcome = "memory-expired";
         }
         destination = null;
@@ -737,6 +802,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         context.dragon().combatManager.recordAiDecision("investigation", "stopped:" + outcome);
         activeObservation = null;
         airborneSearch = false;
+        airChase = false;
+        airChaseTicks = 0;
         searchWaypoint = null;
         searchWaypointTicks = 0;
         searchTicks = 0;
@@ -788,6 +855,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         details.put("search_ticks", Integer.toString(searchTicks));
         details.put("movement_owned", Boolean.toString(issuedMovement));
         details.put("airborne_search", Boolean.toString(airborneSearch));
+        details.put("air_chase", airChase ? Integer.toString(AIR_CHASE_TICKS - airChaseTicks) : "none");
         details.put("search_waypoint", searchWaypoint == null ? "none" : searchWaypoint.toString());
         details.put("ground_search_attempts", Integer.toString(groundSearchAttempts));
         details.put("recent_locations", Integer.toString(recentLocations.size()));

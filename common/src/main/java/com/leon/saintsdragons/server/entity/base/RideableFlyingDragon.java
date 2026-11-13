@@ -106,6 +106,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     private final DragonFlightBlend flightBlend = new DragonFlightBlend();
     protected final DragonFlightVisuals.State flightVisualState = new DragonFlightVisuals.State();
     public int timeFlying;
+    private long cruiseAfterCombatUntil;
     protected int airTicks;
     public int groundTicks;
     private Vec3 lastFlightAnimationPosition;
@@ -1332,6 +1333,14 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
 
     public final boolean isAiLandingRecoveryActive() {
         return !isVehicle() && isStandardLandedRecoveryActive();
+    }
+
+    public final void keepCruisingAfterCombat(int ticks) {
+        cruiseAfterCombatUntil = level().getGameTime() + ticks;
+    }
+
+    public final boolean isKeepingCruiseAfterCombat() {
+        return level().getGameTime() < cruiseAfterCombatUntil;
     }
 
     protected int clampGroundMoveStateForLandedRecovery(int state) {

@@ -20,6 +20,7 @@ public final class DragonTargetTrack {
     private static final long DEFAULT_SEARCH_TICKS = 20L * 12L;
 
     private final UUID sourceUuid;
+    private final long firstEvidenceAt;
     private Vec3 lastKnownPosition;
     private Vec3 lastKnownDirection = Vec3.ZERO;
     private DragonSensoryObservation.Kind strongestEvidence;
@@ -40,6 +41,7 @@ public final class DragonTargetTrack {
                              float confidence,
                              long observedAt) {
         this.sourceUuid = sourceUuid;
+        this.firstEvidenceAt = observedAt;
         this.lastKnownPosition = position;
         this.strongestEvidence = evidence;
         this.confidence = clamp(confidence);
@@ -58,6 +60,10 @@ public final class DragonTargetTrack {
 
     public UUID sourceUuid() {
         return sourceUuid;
+    }
+
+    public long firstEvidenceAt() {
+        return firstEvidenceAt;
     }
 
     public Vec3 lastKnownPosition() {
