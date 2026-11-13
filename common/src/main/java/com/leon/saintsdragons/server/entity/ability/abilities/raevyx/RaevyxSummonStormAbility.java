@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 
@@ -39,7 +40,7 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     public static final CastTiming GROUND_TIMING = new CastTiming(104, 3.1667F * 20, 10, 144,
             new ShakeWindow(1.59F * 20, 2.67F * 20, 1.25F),
             new ShakeWindow(3.35F * 20, 4.60F * 20, 1.75F));
-    public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 115,
+    public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 150,
             new ShakeWindow(35, 110, 1.5F), null);
 
     public static CastTiming timingFor(boolean airCast) {
@@ -129,8 +130,10 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
             timing = timingFor(!isGroundCast);
             getUser().setStormVisuals(true, !isGroundCast);
             getUser().startTemporaryInvuln(timing.castTicks());
-            getUser().lockRiderControls(timing.castTicks());
-            getUser().lockTakeoff(timing.castTicks());
+            int movementLockTicks = isGroundCast ? timing.castTicks()
+                    : RaevyxStatProfile.SummonStormAbility.AIR_MOVEMENT_LOCK_TICKS;
+            getUser().lockRiderControls(movementLockTicks);
+            getUser().lockTakeoff(movementLockTicks);
             clearCastShake();
 
             if (isGroundCast) {
@@ -139,6 +142,8 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
                     getUser().getSoundHandler().playMovingEntityClip(ModSounds.RAEVYX_SUMMON_STORM.get(), 1.6f, 1.0f, timing.soundTicks());
                 }
             } else {
+                getUser().setDeltaMovement(Vec3.ZERO);
+                getUser().resetRiderFlightThrottle();
                 getUser().triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, "summon_storm_air");
                 if (!getUser().level().isClientSide) {
                     getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_SUMMON_STORM_AIR.get(), 1.6f, 1.0f, timing.soundTicks());
@@ -169,7 +174,12 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     @Override
     protected void endSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == AbilitySectionType.STARTUP) {
-            releaseLocks();
+            if (isGroundCast) {
+                releaseLocks();
+            } else {
+                getUser().setStormVisuals(false, false);
+                clearCastShake();
+            }
         }
     }
 

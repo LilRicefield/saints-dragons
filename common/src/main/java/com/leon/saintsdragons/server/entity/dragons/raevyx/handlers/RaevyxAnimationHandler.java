@@ -1,7 +1,9 @@
 package com.leon.saintsdragons.server.entity.dragons.raevyx.handlers;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import software.bernie.geckolib.core.animation.*;
@@ -37,6 +39,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final RawAnimation DASH_BACKWARD = RawAnimation.begin().thenPlay("animation.raevyx.dash_backward");
     private static final RawAnimation AIR_DODGE_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_left");
     private static final RawAnimation AIR_DODGE_RIGHT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_air_right");
+    private static final RawAnimation SUMMON_STORM_AIR = RawAnimation.begin().thenPlay("animation.raevyx.summon_storm_air");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.raevyx.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.raevyx.up");
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.raevyx.fall_asleep");
@@ -72,6 +75,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final int GROUND_DODGE_TRANSITION_TICKS = 1;
     private static final int GROUND_REND_TRANSITION_TICKS = 1;
     private static final int DASH_DODGE_TRANSITION_TICKS = 2;
+    private static final int SUMMON_STORM_AIR_TRANSITION_TICKS = RaevyxStatProfile.SummonStormAbility.AIR_TRANSITION_TICKS;
 
     public void triggerSitDownAnimation() {
         AnimationHelper.triggerRestAnimation(wyvern, AnimationHelper.SIT_DOWN);
@@ -129,8 +133,10 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, RIDER_TAKEOFF, null);
         AnimationHelper.registerFlight(controller, DODGE_AIR_LEFT, AIR_DODGE_LEFT);
         AnimationHelper.registerFlight(controller, DODGE_AIR_RIGHT, AIR_DODGE_RIGHT);
-        AnimationHelper.registerFlight(controller, "summon_storm_air",
-                RawAnimation.begin().thenPlay("animation.raevyx.summon_storm_air"));
+        AnimationHelper.registerFlight(controller, "summon_storm_air", SUMMON_STORM_AIR);
+        if (controller instanceof DragonFlightAnimationController<?> flightController) {
+            flightController.setReturnTransitionTicks(SUMMON_STORM_AIR, SUMMON_STORM_AIR_TRANSITION_TICKS);
+        }
     }
 
     public void setupMovementController(AnimationController<Raevyx> controller) {
@@ -230,6 +236,10 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     }
 
     public PlayState flightPredicate(AnimationState<Raevyx> state) {
+        if (SUMMON_STORM_AIR.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(SUMMON_STORM_AIR_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
                 AIR_DODGE_LEFT, AIR_DODGE_RIGHT)) {
             return PlayState.CONTINUE;

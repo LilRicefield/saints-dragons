@@ -374,6 +374,9 @@ public final class RaevyxStatProfile {
     public static final class SummonStormAbility {
         public static final int DEFAULT_COOLDOWN_TICKS = 20 * 240;
         public static final int MIN_COOLDOWN_TICKS = 20;
+        public static final int AIR_ANIMATION_TICKS = 123;
+        public static final int AIR_TRANSITION_TICKS = 3;
+        public static final int AIR_MOVEMENT_LOCK_TICKS = AIR_ANIMATION_TICKS + 2 * AIR_TRANSITION_TICKS;
 
         private SummonStormAbility() {
         }

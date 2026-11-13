@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.entity.dragons.ignivorus.handlers;
 
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
 
@@ -43,6 +45,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation LEAP_TAKEOFF = RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_leap");
     private static final RawAnimation WING_SWIPE_LEFT = RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_left");
     private static final RawAnimation WING_SWIPE_RIGHT = RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_right");
+    private static final RawAnimation SKYFALL = RawAnimation.begin().thenPlay("animation.ignivorus.skyfall");
+    private static final RawAnimation SKYFALL_PHASE2 = RawAnimation.begin().thenPlay("animation.ignivorus.skyfall_phase2");
+    private static final RawAnimation SKYFALL_AIR = RawAnimation.begin().thenPlay("animation.ignivorus.skyfall_air");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP, WAKE_UP, SWIM, STUNNED, FALLING);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
@@ -58,6 +63,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
     private static final int WING_SWIPE_TRANSITION_TICKS = 1;
+    private static final int SKYFALL_RETURN_TRANSITION_TICKS = 3;
 
     public void triggerSitDownAnimation() {
         AnimationHelper.triggerRestAnimation(dragon, AnimationHelper.SIT_DOWN);
@@ -133,10 +139,12 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
                 RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_impact"));
         controller.triggerableAnim("ultimate_start",
                 RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_start"));
-        controller.triggerableAnim("skyfall",
-                RawAnimation.begin().thenPlay("animation.ignivorus.skyfall"));
-        controller.triggerableAnim("skyfall_phase2",
-                RawAnimation.begin().thenPlay("animation.ignivorus.skyfall_phase2"));
+        controller.triggerableAnim("skyfall", SKYFALL);
+        controller.triggerableAnim("skyfall_phase2", SKYFALL_PHASE2);
+        if (controller instanceof EntityAnimationController<?> entityController) {
+            entityController.setRotationReturnTransition(SKYFALL, SKYFALL_RETURN_TRANSITION_TICKS);
+            entityController.setRotationReturnTransition(SKYFALL_PHASE2, SKYFALL_RETURN_TRANSITION_TICKS);
+        }
         controller.triggerableAnim("ultimate",
                 RawAnimation.begin().thenPlay("animation.ignivorus.ultimate"));
         controller.triggerableAnim("ultimate_end",
@@ -161,8 +169,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
     public void setupFlightController(AnimationController<Ignivorus> controller) {
         controller.receiveTriggeredAnimations();
-        AnimationHelper.registerFlight(controller, "skyfall_air",
-                RawAnimation.begin().thenPlay("animation.ignivorus.skyfall_air"));
+        AnimationHelper.registerFlight(controller, "skyfall_air", SKYFALL_AIR);
+        if (controller instanceof DragonFlightAnimationController<?> flightController) {
+            flightController.setReturnTransitionTicks(SKYFALL_AIR, SKYFALL_RETURN_TRANSITION_TICKS);
+        }
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, null, null);
         AnimationHelper.registerFlight(controller, AnimationHelper.PHASE2_TAKEOFF, PHASE2_TAKEOFF);
         AnimationHelper.registerFlight(controller, "ultimate_start_air",
@@ -206,17 +216,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             state.getController().transitionLength(WING_SWIPE_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
-        var previousAnimation = state.getController().getCurrentAnimation();
-        boolean leavingSkyfall = previousAnimation != null
-                && ("animation.ignivorus.skyfall".equals(previousAnimation.animation().name())
-                    || "animation.ignivorus.skyfall_phase2".equals(previousAnimation.animation().name()));
-        PlayState result = selectMovementAnimation(state);
-        // Apply after the next pose selects its normal blend duration.
-        if (leavingSkyfall && !LANDED.equals(state.getController().getTriggeredAnimation())
-                && !PHASE2_LANDED.equals(state.getController().getTriggeredAnimation())) {
-            state.getController().transitionLength(0);
-        }
-        return result;
+        return selectMovementAnimation(state);
     }
 
     private PlayState selectMovementAnimation(AnimationState<Ignivorus> state) {
@@ -239,7 +239,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
         if (dragon.areRiderControlsLocked()) {
             if (dragon.isSkyfallIdlePause()) {
-                controller.transitionLength(0);
+                controller.transitionLength(SKYFALL_RETURN_TRANSITION_TICKS);
                 return state.setAndContinue(IDLE);
             }
             return PlayState.STOP;
@@ -366,15 +366,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     }
     public PlayState flightPredicate(AnimationState<Ignivorus> state) {
         if (AnimationHelper.holdTriggeredAnimation(state, 1,
-                RawAnimation.begin().thenPlay("animation.ignivorus.skyfall_air"))) {
+                SKYFALL_AIR)) {
             return PlayState.CONTINUE;
         }
-        var previous = state.getController().getCurrentAnimation();
-        boolean leavingSkyfall = previous != null
-                && "animation.ignivorus.skyfall_air".equals(previous.animation().name());
-        PlayState result = selectFlightAnimation(state);
-        if (leavingSkyfall) state.getController().transitionLength(0);
-        return result;
+        return selectFlightAnimation(state);
     }
 
     private PlayState selectFlightAnimation(AnimationState<Ignivorus> state) {

@@ -470,6 +470,7 @@
   "subtitles.saintsdragons.ignivorus_impact": "Ignivorus slams its body",
   "subtitles.saintsdragons.ignivorus_leap": "Ignivorus leaps",
   "subtitles.saintsdragons.ignivorus_roar": "Ignivorus roars",
+  "subtitles.saintsdragons.ignivorus_idle": "Ignivorus rumbles softly",
   "subtitles.saintsdragons.ignivorus_flex": "Ignivorus flexes",
   "subtitles.saintsdragons.ignivorus_flex2": "Ignivorus flexes",
   "subtitles.saintsdragons.ignivorus_magma_pillar": "Magma pillars emerge",
@@ -684,6 +685,7 @@
 
   "saintsdragons.variant.default": "Default",
   "saintsdragons.variant.crimson": "Crimson",
+  "saintsdragons.variant.zero": "Zero",
   "saintsdragons.variant.albino": "Albino",
   "saintsdragons.variant.piebald": "Piebald",
   "saintsdragons.variant.night_gold": "Night Gold",

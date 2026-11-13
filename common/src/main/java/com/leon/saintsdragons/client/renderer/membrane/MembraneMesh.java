@@ -361,7 +361,7 @@ final class MembraneMesh {
             if (data.lodTriangles() != null) {
                 shapes = new int[MembraneDetail.LEVELS][];
                 for (int level = 0; level < shapes.length; level++) {
-                    shapes[level] = topology(data.lodTriangles()[level]);
+                    shapes[level] = pair(data.lodTriangles()[level]);
                 }
             } else {
                 shapes = crease == null ? MembraneDetail.shapes(topology, data.positions()) : new int[][]{topology, topology, topology};
@@ -405,6 +405,105 @@ final class MembraneMesh {
 
     private static boolean flat(GeoCube cube) {
         return cube.size().x == 0 || cube.size().y == 0 || cube.size().z == 0;
+    }
+
+    private static long edge(int from, int to) {
+        return ((long) from << 32) | (to & 0xFFFFFFFFL);
+    }
+
+    private static int[] pair(int[] triangles) {
+        int count = triangles.length / 3;
+        Map<Long, Integer> edges = new HashMap<>();
+        for (int slot = 0; slot < count * 3; slot++) {
+            edges.putIfAbsent(edge(triangles[slot], triangles[slot - slot % 3 + (slot % 3 + 1) % 3]), slot);
+        }
+        int[] across = new int[count * 3];
+        int[] open = new int[count];
+        for (int slot = 0; slot < count * 3; slot++) {
+            int from = triangles[slot];
+            int to = triangles[slot - slot % 3 + (slot % 3 + 1) % 3];
+            across[slot] = -1;
+            if (from == to || edges.get(edge(from, to)) != slot) {
+                continue;
+            }
+            Integer other = edges.get(edge(to, from));
+            if (other == null || other / 3 == slot / 3) {
+                continue;
+            }
+            across[slot] = other;
+            open[slot / 3]++;
+        }
+        boolean[] used = new boolean[count];
+        int[] stack = new int[count * 3 + 1];
+        int top = 0;
+        for (int triangle = 0; triangle < count; triangle++) {
+            if (open[triangle] == 1) {
+                stack[top++] = triangle;
+            }
+        }
+        int[] result = new int[count * 4];
+        int length = 0;
+        int scan = 0;
+        while (true) {
+            int triangle;
+            if (top > 0) {
+                triangle = stack[--top];
+            } else {
+                while (scan < count && (used[scan] || open[scan] == 0)) {
+                    scan++;
+                }
+                if (scan == count) {
+                    break;
+                }
+                triangle = scan;
+            }
+            if (used[triangle] || open[triangle] == 0) {
+                continue;
+            }
+            int best = -1;
+            for (int slot = triangle * 3; slot < triangle * 3 + 3; slot++) {
+                int other = across[slot];
+                if (other < 0 || used[other / 3]) {
+                    continue;
+                }
+                if (best < 0 || open[other / 3] < open[across[best] / 3]) {
+                    best = slot;
+                }
+            }
+            if (best < 0) {
+                open[triangle] = 0;
+                continue;
+            }
+            int other = across[best];
+            int neighbour = other / 3;
+            int side = best % 3;
+            result[length++] = triangles[triangle * 3 + (side + 1) % 3];
+            result[length++] = triangles[triangle * 3 + (side + 2) % 3];
+            result[length++] = triangles[triangle * 3 + side];
+            result[length++] = triangles[neighbour * 3 + (other % 3 + 2) % 3];
+            used[triangle] = true;
+            used[neighbour] = true;
+            for (int done : new int[]{triangle, neighbour}) {
+                for (int slot = done * 3; slot < done * 3 + 3; slot++) {
+                    int next = across[slot];
+                    if (next < 0 || used[next / 3]) {
+                        continue;
+                    }
+                    if (--open[next / 3] == 1) {
+                        stack[top++] = next / 3;
+                    }
+                }
+            }
+        }
+        for (int triangle = 0; triangle < count; triangle++) {
+            if (!used[triangle]) {
+                result[length++] = triangles[triangle * 3];
+                result[length++] = triangles[triangle * 3 + 1];
+                result[length++] = triangles[triangle * 3 + 2];
+                result[length++] = triangles[triangle * 3 + 2];
+            }
+        }
+        return java.util.Arrays.copyOf(result, length);
     }
 
     private static int[] topology(int[] triangles) {

@@ -2793,5 +2793,192 @@
         "stream": true
       }
     ]
+  },
+  "ignivorus_zero_flex": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_flex",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_flex",
+        "volume": 3.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_zero_flex2": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_flex2",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_flex2",
+        "volume": 3.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_zero_skyfall": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_skyfall",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_skyfall",
+        "volume": 2.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_zero_skyfall_air": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_skyfall",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_skyfall_air",
+        "volume": 2.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_zero_skyfall_phase2": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_skyfall",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_skyfall_phase2",
+        "volume": 2.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_zero_fire_breath_start": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_fire_breath_start",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_fire_breath_start",
+        "volume": 3.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ignivorus_zero_fire_breathing": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_fire_breathing",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_fire_breathing",
+        "volume": 3.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ignivorus_zero_roar": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_roar",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_roar",
+        "volume": 2.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ignivorus_idle1": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_idle",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_idle1",
+        "volume": 2.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_idle2": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_idle",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_idle2",
+        "volume": 2.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_idle3": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_idle",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_idle3",
+        "volume": 1.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_idle4": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_idle",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_idle4",
+        "volume": 2.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_idle5": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_idle",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_idle5",
+        "volume": 2.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_idle6": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_idle",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_idle6",
+        "volume": 1.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_zero_grumble1": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_grumble1",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_grumble1",
+        "volume": 2.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_zero_grumble2": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_grumble2",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_grumble2",
+        "volume": 2.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_zero_grumble3": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_grumble3",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_zero_grumble3",
+        "volume": 1.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
   }
 }

@@ -139,9 +139,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
     public static final int VARIANT_DEFAULT = 0;
     public static final int VARIANT_CRIMSON = 1;
+    public static final int VARIANT_ZERO = 2;
     private static final DragonVariantSet VARIANTS = DragonVariantSet.of(
             DragonVariant.of(VARIANT_DEFAULT, "default", 95),
-            DragonVariant.of(VARIANT_CRIMSON, "crimson", 5)
+            DragonVariant.of(VARIANT_CRIMSON, "crimson", 5),
+            DragonVariant.of(VARIANT_ZERO, "zero", 0)
     );
     public static final int TAKEOFF_ANIMATION_TICKS = 27;
     private static final int SCENT_ASSESSMENT_TICKS = 120;
@@ -449,8 +451,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     );
     private float cinematicZoomProgress = 0.0F;
     private float prevCinematicZoomProgress = 0.0F;
-    private static final int MIN_AMBIENT_DELAY = 180;
-    private static final int MAX_AMBIENT_DELAY = 520;
+    private static final int MIN_AMBIENT_DELAY = 120;
+    private static final int MAX_AMBIENT_DELAY = 120;
     private int teethChipDropCooldownTicks = 0;
     public Ignivorus(EntityType<? extends Ignivorus> type, Level level) {
         super(type, level);
@@ -845,20 +847,20 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         if (getTarget() != null || getActiveAbility() != null || isBreathingFire()) {
             return;
         }
-        if (isOrderedToSit() || this.isStayOrSitMuted()) {
+        if (isAerial() || isInWaterOrBubble() || isInLava() || isRunning()
+                || isInSitTransition() || getSleepAmbientCooldownTicks() > 0) {
             return;
         }
         if (bulldozing || leaping || leapImpactRecoveryTicks > 0) {
             return;
         }
 
-        tickAmbientVocalSounds(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, this::selectAmbientGrumble);
+        tickAmbientVocalSounds(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, this::selectAmbientSound);
     }
 
-    private String selectAmbientGrumble() {
-        float roll = this.getRandom().nextFloat();
-        return roll < 0.34f ? "ignivorus_grumble1"
-                : (roll < 0.67f ? "ignivorus_grumble2" : "ignivorus_grumble3");
+    private String selectAmbientSound() {
+        int choice = getRandom().nextInt(isStayOrSitMuted() ? 6 : 9);
+        return choice < 6 ? "ignivorus_idle" + (choice + 1) : "ignivorus_grumble" + (choice - 5);
     }
 
     public boolean canFeed() {

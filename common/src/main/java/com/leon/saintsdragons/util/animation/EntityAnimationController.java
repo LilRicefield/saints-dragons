@@ -21,10 +21,16 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     private PlayState lastPlayState = PlayState.STOP;
     private RawAnimation incapacitatedIdle;
     private String incapacitatedIdleName;
+    private RotationAnimationHandoff rotationHandoff;
 
     public EntityAnimationController(T entity, String name, int transitionTicks,
                                      AnimationStateHandler<T> predicate) {
         super(entity, name, transitionTicks, predicate);
+    }
+
+    public void setRotationReturnTransition(RawAnimation animation, int ticks) {
+        if (rotationHandoff == null) rotationHandoff = new RotationAnimationHandoff();
+        rotationHandoff.register(animation, ticks);
     }
 
     public final void tickPlayback(CoreGeoModel<T> model, AnimationState<T> state, Object resource) {
@@ -34,6 +40,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         lastPlaybackTick = animatable.tickCount;
         if (animationResource != null && animationResource != resource) {
             forceAnimationReset();
+            if (rotationHandoff != null) rotationHandoff.reset();
         }
         animationResource = resource;
         var previousAnimation = currentAnimation;
@@ -56,6 +63,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     protected PlayState handleAnimationState(AnimationState<T> state) {
         if (animatable instanceof DragonEntity dragon && dragon.isAlive() && !dragon.isDying()
                 && dragon.isIncapacitated() && !dragon.isTamingStunned()) {
+            if (rotationHandoff != null) rotationHandoff.reset();
             stopTriggeredAnimation();
             if (AnimationHelper.MOVEMENT_CONTROLLER.equals(getName())) {
                 setAnimationSpeed(1.0D);
@@ -68,6 +76,11 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
             return lastPlayState;
         }
         lastPlayState = super.handleAnimationState(state);
+        if (rotationHandoff != null) {
+            int ticks = rotationHandoff.update(currentRawAnimation,
+                    currentAnimation == null ? null : currentAnimation.animation(), lastPlayState == PlayState.CONTINUE);
+            if (ticks >= 0) transitionLength(ticks);
+        }
         return lastPlayState;
     }
 
@@ -126,5 +139,9 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
             }
         }
         processWithHandoff(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        if (rotationHandoff != null && currentAnimation != null) {
+            rotationHandoff.apply(bones, snapshots, getBoneAnimationQueues(),
+                    animationState == State.TRANSITIONING, overrideEasingTypeFunction.apply(animatable), seekTime);
+        }
     }
 }

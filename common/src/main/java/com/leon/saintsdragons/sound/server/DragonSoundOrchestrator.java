@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.sound.api.DragonSoundMode;
 import com.leon.saintsdragons.sound.api.DragonSoundSpec;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,8 +22,16 @@ public final class DragonSoundOrchestrator {
         if (dragon == null || spec == null || spec.sound() == null) {
             return;
         }
+        var profile = dragon.getSoundProfile();
+        if (profile != null) {
+            var sound = profile.resolveSound(dragon, spec.sound());
+            if (sound != null && sound != spec.sound()) {
+                spec = new DragonSoundSpec(spec.mode(), sound, spec.source(), spec.volume(), spec.pitch(), spec.durationTicks());
+            }
+        }
         if (spec.mode() == DragonSoundMode.MOVING) {
-            playMoving(dragon, spec);
+            double broadcastRange = profile != null ? profile.getMovingSoundBroadcastRange(dragon, spec.sound()) : 0.0D;
+            playMoving(dragon, spec, broadcastRange);
             return;
         }
         playWorld(dragon, spec);
@@ -42,7 +51,7 @@ public final class DragonSoundOrchestrator {
         );
     }
 
-    private static void playMoving(DragonEntity dragon, DragonSoundSpec spec) {
+    private static void playMoving(DragonEntity dragon, DragonSoundSpec spec, double broadcastRange) {
         if (dragon.level().isClientSide) {
             return;
         }
@@ -63,6 +72,15 @@ public final class DragonSoundOrchestrator {
                 spec.durationTicks()
         );
         // A playback ID makes packet handling idempotent without suppressing a later use of the same sound.
-        NetworkHandler.sendToTracking(dragon, packet);
+        if (broadcastRange > 0.0D && dragon.level() instanceof ServerLevel level) {
+            double rangeSqr = broadcastRange * broadcastRange;
+            for (var player : level.players()) {
+                if (player.distanceToSqr(dragon) <= rangeSqr) {
+                    NetworkHandler.sendToPlayer(player, packet);
+                }
+            }
+        } else {
+            NetworkHandler.sendToTracking(dragon, packet);
+        }
     }
 }

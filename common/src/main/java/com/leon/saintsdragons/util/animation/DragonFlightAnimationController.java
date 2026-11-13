@@ -10,14 +10,13 @@ import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animatable.model.CoreGeoModel;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.keyframe.BoneAnimation;
 import software.bernie.geckolib.core.keyframe.BoneAnimationQueue;
 import software.bernie.geckolib.core.state.BoneSnapshot;
 
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
 
 /** Blends only the flight layer, before the model's procedural neck, tail and dive offsets */
 public final class DragonFlightAnimationController<T extends RideableFlyingDragon> extends EntityAnimationController<T> {
@@ -35,8 +34,10 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     private final Map<String, BoneAnimation> flapTracks = new HashMap<>();
     private final Map<String, BoneAnimation> sprintTracks = new HashMap<>();
     private final Map<String, BoneAnimation> idleTracks = new HashMap<>();
-    private final Set<String> flightBones = new LinkedHashSet<>();
     private final Map<String, Integer> flightChannels = new HashMap<>();
+    private final Map<String, Integer> actionChannels = new HashMap<>();
+    private final Map<String, Integer> entryChannels = new HashMap<>();
+    private final Map<RawAnimation, Integer> returnTransitionTicks = new HashMap<>();
     private final Map<String, float[]> entryPose = new HashMap<>();
     private final float[] glidePose = new float[9];
     private final float[] glideDownPose = new float[9];
@@ -48,6 +49,8 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     private final Quaternionf otherRotation = new Quaternionf();
     private final Vector3f angles = new Vector3f();
     private double entryTime = Double.NaN;
+    private int actionReturnTicks = -1;
+    private int entryBlendTicks;
     private double lastSeekTime = Double.NaN;
     private double lastSoundPhase = Double.NaN;
     private long lastSoundCycle = Long.MIN_VALUE;
@@ -63,11 +66,22 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         });
     }
 
+    public void setReturnTransitionTicks(RawAnimation animation, int ticks) {
+        returnTransitionTicks.put(animation, Math.max(0, ticks));
+    }
+
     @Override
     public void process(CoreGeoModel<T> model, AnimationState<T> state,
                         Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots,
                         double seekTime, boolean crashWhenCantFindBone) {
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        if (isPlayingTriggeredAnimation() && currentAnimation != null) {
+            actionReturnTicks = returnTransitionTicks.getOrDefault(getTriggeredAnimation(), -1);
+            actionChannels.clear();
+            for (BoneAnimation track : currentAnimation.animation().boneAnimations()) {
+                actionChannels.put(track.boneName(), channels(track));
+            }
+        }
         if (!prepareBlend(model)) {
             return;
         }
@@ -76,8 +90,8 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             captureEntryPose(bones, snapshots);
         }
         lastSeekTime = seekTime;
-        float entryWeight = profile.entryTicks() <= 0 ? 1.0F
-                : Mth.clamp((float) ((seekTime - entryTime) / profile.entryTicks()), 0.0F, 1.0F);
+        float entryWeight = entryBlendTicks <= 0 ? 1.0F
+                : Mth.clamp((float) ((seekTime - entryTime) / entryBlendTicks), 0.0F, 1.0F);
         float partialTick = state.getPartialTick();
         DragonFlightBlend blend = animatable.getFlightBlend();
         float flapWeight = blend.flap(partialTick);
@@ -95,7 +109,7 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         double idleTime = loopTick(idleSourceTime, idle.length());
 
         // Replace this controller's channels without taking ownership of unauthored channels.
-        for (String name : flightBones) {
+        for (String name : entryChannels.keySet()) {
             CoreGeoBone bone = bones.get(name);
             if (bone == null) continue;
             BoneSnapshot initial = bone.getInitialSnapshot();
@@ -116,7 +130,13 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
                 mixDivePose(mixedPose, glideDownPose, diveWeight);
             }
             BoneAnimationQueue queue = getBoneAnimationQueues().computeIfAbsent(name, ignored -> new BoneAnimationQueue(bone));
-            writePose(queue, mixedPose, flightChannels.get(name));
+            writePose(queue, mixedPose, entryChannels.get(name));
+        }
+        if (entryWeight >= 1.0F && !actionChannels.isEmpty()) {
+            actionChannels.clear();
+            actionReturnTicks = -1;
+            entryChannels.clear();
+            entryChannels.putAll(flightChannels);
         }
         playBlendedWingbeat(partialTick, entryWeight);
     }
@@ -135,12 +155,19 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             profile = nextProfile;
             glide = null; // Rebuild clip timing too, even when the animation resources are unchanged.
             entryTime = Double.NaN;
+            actionChannels.clear();
+            actionReturnTicks = -1;
         }
         if (profile == null || !animatable.isFlightBlendActive() || isPlayingTriggeredAnimation()
                 || getAnimationState() == State.STOPPED || !loadClips(model)) {
             entryTime = lastSeekTime = lastSoundPhase = Double.NaN;
             lastSoundCycle = Long.MIN_VALUE;
             entryPose.clear();
+            entryChannels.clear();
+            if (!isPlayingTriggeredAnimation()) {
+                actionChannels.clear();
+                actionReturnTicks = -1;
+            }
             return false;
         }
         return true;
@@ -179,7 +206,6 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             flap = nextFlap;
             sprint = nextSprint;
             idle = nextIdle;
-            flightBones.clear();
             flightChannels.clear();
             index(glide, glideTracks);
             glideDownTracks.clear();
@@ -201,17 +227,23 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         tracks.clear();
         for (BoneAnimation track : animation.boneAnimations()) {
             tracks.put(track.boneName(), track);
-            flightBones.add(track.boneName());
-            int channels = (track.rotationKeyFrames().xKeyframes().isEmpty() ? 0 : ROTATION)
-                    | (track.positionKeyFrames().xKeyframes().isEmpty() ? 0 : POSITION)
-                    | (track.scaleKeyFrames().xKeyframes().isEmpty() ? 0 : SCALE);
-            flightChannels.merge(track.boneName(), channels, (first, second) -> first | second);
+            flightChannels.merge(track.boneName(), channels(track), (first, second) -> first | second);
         }
     }
 
+    private static int channels(BoneAnimation track) {
+        return (track.rotationKeyFrames().xKeyframes().isEmpty() ? 0 : ROTATION)
+                | (track.positionKeyFrames().xKeyframes().isEmpty() ? 0 : POSITION)
+                | (track.scaleKeyFrames().xKeyframes().isEmpty() ? 0 : SCALE);
+    }
+
     private void captureEntryPose(Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots) {
+        entryBlendTicks = actionReturnTicks >= 0 ? actionReturnTicks : profile.entryTicks();
         entryPose.clear();
-        for (String name : flightBones) {
+        entryChannels.clear();
+        entryChannels.putAll(flightChannels);
+        actionChannels.forEach((name, channels) -> entryChannels.merge(name, channels, (first, second) -> first | second));
+        for (String name : entryChannels.keySet()) {
             CoreGeoBone bone = bones.get(name);
             if (bone == null) continue;
             BoneSnapshot initial = bone.getInitialSnapshot();

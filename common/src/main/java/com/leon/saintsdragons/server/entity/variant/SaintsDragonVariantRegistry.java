@@ -317,6 +317,7 @@ public final class SaintsDragonVariantRegistry {
         add(defaults, "cindervane", 2, "piebald", 0);
         add(defaults, "ignivorus", 0, "default", 95);
         add(defaults, "ignivorus", 1, "crimson", 5);
+        add(defaults, "ignivorus", 2, "zero", 0);
         add(defaults, "volitans", 0, "default", 85);
         add(defaults, "volitans", 1, "bloodshot", 15);
         add(defaults, "varasuchus", 0, "default", 100);

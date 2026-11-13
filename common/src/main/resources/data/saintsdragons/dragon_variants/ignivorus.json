@@ -9,6 +9,11 @@
       "id": "saintsdragons:crimson",
       "name": "crimson",
       "weight": 5
+    },
+    {
+      "id": "saintsdragons:zero",
+      "name": "zero",
+      "weight": 0
     }
   ]
 }

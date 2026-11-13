@@ -199,8 +199,11 @@ public final class ModSounds {
 
     // Ignivorus
     public static final Supplier<SoundEvent> IGNIVORUS_ROAR = registerSound("ignivorus_roar");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_ROAR = registerSound("ignivorus_zero_roar");
     public static final Supplier<SoundEvent> IGNIVORUS_FLEX = registerSound("ignivorus_flex");
     public static final Supplier<SoundEvent> IGNIVORUS_FLEX2 = registerSound("ignivorus_flex2");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_FLEX = registerSound("ignivorus_zero_flex");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_FLEX2 = registerSound("ignivorus_zero_flex2");
     public static final Supplier<SoundEvent> IGNIVORUS_BITE = registerSound("ignivorus_bite");
     public static final Supplier<SoundEvent> IGNIVORUS_MAGMA_PILLAR = registerSound("ignivorus_magma_pillar");
     public static final Supplier<SoundEvent> IGNIVORUS_BODY_SLAM = registerSound("ignivorus_body_slam");
@@ -208,6 +211,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> IGNIVORUS_DIE = registerSound("ignivorus_die");
     public static final Supplier<SoundEvent> IGNIVORUS_FIRE_BREATH_START = registerSound("ignivorus_fire_breath_start");
     public static final Supplier<SoundEvent> IGNIVORUS_FIRE_BREATHING = registerSound("ignivorus_fire_breathing");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_FIRE_BREATH_START = registerSound("ignivorus_zero_fire_breath_start");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_FIRE_BREATHING = registerSound("ignivorus_zero_fire_breathing");
     public static final Supplier<SoundEvent> IGNIVORUS_FIRE_BREATH_END = registerSound("ignivorus_fire_breath_end");
     public static final Supplier<SoundEvent> IGNIVORUS_YOL = registerSound("ignivorus_yol");
     public static final Supplier<SoundEvent> IGNIVORUS_TOOR_SHUL = registerSound("ignivorus_toor_shul");
@@ -216,11 +221,23 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_1 = registerSound("ignivorus_grumble1");
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_2 = registerSound("ignivorus_grumble2");
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_3 = registerSound("ignivorus_grumble3");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_1 = registerSound("ignivorus_zero_grumble1");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_2 = registerSound("ignivorus_zero_grumble2");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_3 = registerSound("ignivorus_zero_grumble3");
+    public static final Supplier<SoundEvent> IGNIVORUS_IDLE_1 = registerSound("ignivorus_idle1");
+    public static final Supplier<SoundEvent> IGNIVORUS_IDLE_2 = registerSound("ignivorus_idle2");
+    public static final Supplier<SoundEvent> IGNIVORUS_IDLE_3 = registerSound("ignivorus_idle3");
+    public static final Supplier<SoundEvent> IGNIVORUS_IDLE_4 = registerSound("ignivorus_idle4");
+    public static final Supplier<SoundEvent> IGNIVORUS_IDLE_5 = registerSound("ignivorus_idle5");
+    public static final Supplier<SoundEvent> IGNIVORUS_IDLE_6 = registerSound("ignivorus_idle6");
     public static final Supplier<SoundEvent> IGNIVORUS_ULTIMATE_START = registerSound("ignivorus_ultimate_start");
     public static final Supplier<SoundEvent> IGNIVORUS_ULTIMATE = registerSound("ignivorus_ultimate");
     public static final Supplier<SoundEvent> IGNIVORUS_SKYFALL = registerSound("ignivorus_skyfall");
     public static final Supplier<SoundEvent> IGNIVORUS_SKYFALL_PHASE2 = registerSound("ignivorus_skyfall_phase2");
     public static final Supplier<SoundEvent> IGNIVORUS_SKYFALL_AIR = registerSound("ignivorus_skyfall_air");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_SKYFALL = registerSound("ignivorus_zero_skyfall");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_SKYFALL_PHASE2 = registerSound("ignivorus_zero_skyfall_phase2");
+    public static final Supplier<SoundEvent> IGNIVORUS_ZERO_SKYFALL_AIR = registerSound("ignivorus_zero_skyfall_air");
     public static final Supplier<SoundEvent> IGNIVORUS_ULTIMATE_END = registerSound("ignivorus_ultimate_end");
     public static final Supplier<SoundEvent> IGNIVORUS_ULTIMATE_START_AIR = registerSound("ignivorus_ultimate_start_air");
     public static final Supplier<SoundEvent> IGNIVORUS_ULTIMATE_AIR = registerSound("ignivorus_ultimate_air");

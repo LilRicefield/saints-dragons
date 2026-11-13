@@ -3,9 +3,18 @@ package com.leon.saintsdragons.server.entity.interfaces;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.sound.api.DragonSoundSpec;
+import net.minecraft.sounds.SoundEvent;
 
 public interface DragonSoundProfile {
     DragonSoundProfile EMPTY = new DragonSoundProfile() {};
+    default SoundEvent resolveSound(DragonEntity dragon, SoundEvent sound) {
+        return sound;
+    }
+
+    default double getMovingSoundBroadcastRange(DragonEntity dragon, SoundEvent sound) {
+        return 0.0D;
+    }
+
     default boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
         return false;
     }

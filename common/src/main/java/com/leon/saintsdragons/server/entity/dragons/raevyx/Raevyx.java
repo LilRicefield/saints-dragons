@@ -2359,6 +2359,21 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return;
         }
 
+        if (isFlying() && areRiderControlsLocked() && !dashDodgeNudge.isActive()
+                && getControllingPassenger() instanceof Player player) {
+            setDeltaMovement(Vec3.ZERO);
+            resetRiderFlightThrottle();
+            setLastRiderForward(0.0F);
+            setLastRiderStrafe(0.0F);
+            setGoingUp(false);
+            setGoingDown(false);
+            setAccelerating(false);
+            player.fallDistance = 0.0F;
+            fallDistance = 0.0F;
+            calculateEntityAnimation(true);
+            return;
+        }
+
         if (!level().isClientSide && aiBeamRetreatActive && dashDodgeNudge.isActive()
                 && !canRetreatWithAiBeam(aiBeamRetreatVelocity)) {
             clearAiBeamRetreat();
