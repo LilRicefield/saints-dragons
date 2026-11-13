@@ -17,12 +17,12 @@ public final class SylvestriaTargetingBehaviour extends DragonTargetingBehaviour
 
     @Override
     protected boolean isTargetingEnabled(Sylvestria dragon) {
-        return dragon.isTame();
+        return dragon.isTame() || dragon.hasAssignedCombatTarget();
     }
 
     @Override
     protected boolean canAcquireTargets(Sylvestria dragon) {
-        return dragon.isTame() && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
+        return (dragon.isTame() || dragon.hasAssignedCombatTarget()) && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
                 && !dragon.isVehicle() && !dragon.isPassenger() && !dragon.isOrderedToSit()
                 && !dragon.isSleepLocked() && !dragon.isInLove() && !dragon.getWildHandler().hasPriorityTask();
     }

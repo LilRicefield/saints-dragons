@@ -69,7 +69,7 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
 
     @Override
     protected boolean canFight(Sylvestria dragon, @Nullable LivingEntity target) {
-        return dragon.isTame() && super.canFight(dragon, target) && dragon.canTarget(target)
+        return (dragon.isTame() || dragon.hasAssignedCombatTarget()) && super.canFight(dragon, target) && dragon.canTarget(target)
                 && !dragon.isSleepLocked() && !dragon.isInLove() && !dragon.getWildHandler().hasPriorityTask();
     }
 }

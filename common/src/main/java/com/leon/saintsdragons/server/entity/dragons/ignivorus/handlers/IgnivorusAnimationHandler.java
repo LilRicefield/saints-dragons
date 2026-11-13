@@ -237,11 +237,12 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             return PlayState.CONTINUE;
         }
 
+        if (dragon.isSkyfallIdlePause()) {
+            controller.transitionLength(SKYFALL_RETURN_TRANSITION_TICKS);
+            return state.setAndContinue(IDLE);
+        }
+
         if (dragon.areRiderControlsLocked()) {
-            if (dragon.isSkyfallIdlePause()) {
-                controller.transitionLength(SKYFALL_RETURN_TRANSITION_TICKS);
-                return state.setAndContinue(IDLE);
-            }
             return PlayState.STOP;
         }
 

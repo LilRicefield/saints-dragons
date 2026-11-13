@@ -78,7 +78,8 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         lastPlayState = super.handleAnimationState(state);
         if (rotationHandoff != null) {
             int ticks = rotationHandoff.update(currentRawAnimation,
-                    currentAnimation == null ? null : currentAnimation.animation(), lastPlayState == PlayState.CONTINUE);
+                    currentAnimation == null ? null : currentAnimation.animation(),
+                    lastPlayState == PlayState.CONTINUE, animatable.tickCount);
             if (ticks >= 0) transitionLength(ticks);
         }
         return lastPlayState;
@@ -139,7 +140,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
             }
         }
         processWithHandoff(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
-        if (rotationHandoff != null && currentAnimation != null) {
+        if (rotationHandoff != null && currentAnimation != null && lastPlayState == PlayState.CONTINUE) {
             rotationHandoff.apply(bones, snapshots, getBoneAnimationQueues(),
                     animationState == State.TRANSITIONING, overrideEasingTypeFunction.apply(animatable), seekTime);
         }

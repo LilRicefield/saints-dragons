@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 
 final class RotationAnimationHandoff {
+    private static final int STOP_GRACE_TICKS = 20;
     private final Map<RawAnimation, Integer> transitions = new HashMap<>();
     private final Map<String, BoneSnapshot> poses = new HashMap<>();
     private final Quaternionf rotation = new Quaternionf();
@@ -28,16 +29,22 @@ final class RotationAnimationHandoff {
     private RawAnimation target;
     private int ticks;
     private double startTime = Double.NaN;
+    private int stoppedAt = Integer.MIN_VALUE;
 
     void register(RawAnimation animation, int ticks) {
         transitions.put(animation, Math.max(1, ticks));
     }
 
-    int update(RawAnimation animation, Animation clip, boolean playing) {
+    int update(RawAnimation animation, Animation clip, boolean playing, int entityTick) {
         if (!playing) {
+            if (sourceAnimation != null) {
+                if (stoppedAt == Integer.MIN_VALUE) stoppedAt = entityTick;
+                if (entityTick - stoppedAt <= STOP_GRACE_TICKS) return -1;
+            }
             reset();
             return -1;
         }
+        stoppedAt = Integer.MIN_VALUE;
         Integer duration = transitions.get(animation);
         if (duration != null) {
             if (!Objects.equals(source, animation)) reset();
@@ -112,6 +119,7 @@ final class RotationAnimationHandoff {
         source = target = null;
         sourceAnimation = null;
         startTime = Double.NaN;
+        stoppedAt = Integer.MIN_VALUE;
         poses.clear();
     }
 }

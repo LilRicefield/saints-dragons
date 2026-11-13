@@ -158,7 +158,7 @@ final class DragonPursuitSafety {
         return false;
     }
 
-    void allowOwnerDefense(LivingEntity target) {
+    void allowFreshThreat(LivingEntity target) {
         if (target.getUUID().equals(abandonedTargetId)) {
             abandonedTargetId = null;
             abandonedUntil = 0L;

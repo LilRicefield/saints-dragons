@@ -56,7 +56,7 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
     protected boolean canStart(DragonBrainContext<Sylvestria> context) {
         Sylvestria dragon = context.dragon();
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
-        return dragon.isTame() && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
+        return (dragon.isTame() || dragon.hasAssignedCombatTarget()) && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
                 && !dragon.isVehicle() && !dragon.isPassenger() && !dragon.isOrderedToSit()
                 && !dragon.isSleepLocked() && !dragon.isInLove() && !dragon.getWildHandler().hasPriorityTask()
                 && DragonTargetLifecycle.isValidTarget(dragon, target) && dragon.canTarget(target)
@@ -135,7 +135,8 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
 
     @Override
     protected void stop(DragonBrainContext<Sylvestria> context) {
-        if (!context.dragon().isTame() || context.dragon().getWildHandler().hasPriorityTask()
+        if ((!context.dragon().isTame() && !context.dragon().hasAssignedCombatTarget())
+                || context.dragon().getWildHandler().hasPriorityTask()
                 || !context.memories().has(DragonMemories.ATTACK_TARGET)) endEngagement();
         decision = "stopped";
     }

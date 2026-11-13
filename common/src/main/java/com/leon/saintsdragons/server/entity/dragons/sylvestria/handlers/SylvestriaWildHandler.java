@@ -104,6 +104,7 @@ public final class SylvestriaWildHandler {
 
     public boolean hasTask() {
         return (!dragon.isTame() || phase == Phase.RETREAT || phase == Phase.SETTLE)
+                && !dragon.hasAssignedCombatTarget()
                 && dragon.isAlive() && !dragon.isDying()
                 && !dragon.isVehicle() && !dragon.isPassenger() && phase != Phase.IDLE;
     }
@@ -159,12 +160,14 @@ public final class SylvestriaWildHandler {
     }
 
     public @Nullable String perchRejection() {
+        if (dragon.hasAssignedCombatTarget()) return "assigned-combat";
         if (isPerching()) return null;
         String rejection = perchBlocker();
         return rejection != null ? rejection : perching.startRejection();
     }
 
     private @Nullable String routineRejection() {
+        if (dragon.hasAssignedCombatTarget()) return "assigned-combat";
         if (dragon.isTame()) return "tamed";
         if (dragon.isBaby()) return "baby";
         if (hasPriorityTask()) return "priority-task";
@@ -254,6 +257,7 @@ public final class SylvestriaWildHandler {
             perching.consider("wild-adult-unavailable", 0);
             return;
         }
+        if (dragon.hasAssignedCombatTarget()) return;
         if (dragon.isTame()) {
             observeTamedFear(now);
             return;
@@ -446,7 +450,7 @@ public final class SylvestriaWildHandler {
     }
 
     public void onHurt(DamageSource source) {
-        if (dragon.isTame() || dragon.level().isClientSide || !dragon.isAlive()) return;
+        if (dragon.isTame() || dragon.hasAssignedCombatTarget() || dragon.level().isClientSide || !dragon.isAlive()) return;
         if (source.getEntity() instanceof LivingEntity attacker) {
             if (attacker.getUUID().equals(tamingPlayer)) clearTamingProgress();
             rememberThreat(attacker.position());
@@ -998,7 +1002,7 @@ public final class SylvestriaWildHandler {
         }
         if (phase == Phase.RUSH && dragon.getTarget() != prey) {
             dragon.markPassiveHuntTarget(prey);
-            dragon.setTarget(prey);
+            dragon.setBrainTarget(prey);
         }
         preyLastSeenAt = now();
         foodSearchTarget = prey.position();
@@ -1031,7 +1035,7 @@ public final class SylvestriaWildHandler {
         double distance = dragon.distanceTo(prey);
         if (phase == Phase.STALK && distance <= Wild.HUNT_RUSH_DISTANCE) {
             dragon.markPassiveHuntTarget(prey);
-            dragon.setTarget(prey);
+            dragon.setBrainTarget(prey);
             DragonTargetMemory.observeVisible(dragon.getBrain(), prey, now());
             setPhase(Phase.RUSH, "ambush-rush");
         }
@@ -1154,8 +1158,11 @@ public final class SylvestriaWildHandler {
     }
 
     private void abandonHunt() {
+        LivingEntity assignedTarget = dragon.getAssignedCombatTarget();
         stopPreyPursuit();
-        if (dragon.isAbilityActive(ModAbilities.SYLVESTRIA_CLAW)) dragon.forceEndAbility(ModAbilities.SYLVESTRIA_CLAW);
+        if (assignedTarget == null && dragon.isAbilityActive(ModAbilities.SYLVESTRIA_CLAW)) {
+            dragon.forceEndAbility(ModAbilities.SYLVESTRIA_CLAW);
+        }
         if (dragon.getBrain().getMemory(DragonMemories.LOOK_TARGET).orElse(null) instanceof EntityTracker tracker
                 && tracker.getEntity() == prey) {
             dragon.getBrain().eraseMemory(DragonMemories.LOOK_TARGET);
@@ -1165,7 +1172,11 @@ public final class SylvestriaWildHandler {
         airHuntMovementIssued = false;
         airHuntFailed = false;
         dragon.clearPassiveHuntTarget();
-        DragonTargetLifecycle.clearCombatTarget(dragon, true);
+        if (assignedTarget == null) {
+            DragonTargetLifecycle.clearCombatTarget(dragon, true);
+        } else if (dragon.getTarget() != assignedTarget || !dragon.hasAssignedCombatTarget()) {
+            dragon.setTarget(assignedTarget);
+        }
     }
 
     private void moveGround(DragonBrainContext<Sylvestria> context, Vec3 position, boolean running,

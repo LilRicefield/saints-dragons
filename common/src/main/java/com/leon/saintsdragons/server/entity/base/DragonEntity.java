@@ -46,6 +46,8 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.sounds.SoundEvents;
 import java.util.Collections;
@@ -221,6 +223,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private int killDataRecentlyHit;
     private Player killDataAttackingPlayer;
     private @Nullable Player combatTargetPlayer;
+    private boolean settingBrainTarget;
+    private @Nullable LivingEntity assignedCombatTarget;
+    private @Nullable DragonSensoryObservation assignedCombatObservation;
     private boolean boundInBinder = false;
     private boolean growthStunted = false;
     @Nullable
@@ -2595,8 +2600,22 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             suppressSleep(DAMAGE_SLEEP_SUPPRESSION_TICKS);
         }
         super.setTarget(target);
+        if (!level().isClientSide && target == null && assignedCombatTarget != null) {
+            DragonTargetMemory.forget(getBrain());
+            getBrain().eraseMemory(DragonMemories.INVESTIGATION_TARGET);
+        }
+        if (!level().isClientSide && assignedCombatTarget != target) {
+            assignedCombatTarget = null;
+            assignedCombatObservation = null;
+        }
         if (!level().isClientSide && previousTarget != target) {
             DragonTargetLifecycle.combatTargetChanged(this, target);
+        }
+        if (!level().isClientSide && !settingBrainTarget && target != null && assignedCombatTarget == null) {
+            assignedCombatTarget = target;
+            assignedCombatObservation = new DragonSensoryObservation(target.getBoundingBox().getCenter(),
+                    target.getUUID(), DragonSensoryObservation.Kind.COMBAT, 1.0F, level().getGameTime());
+            DragonTargetMemory.observe(getBrain(), assignedCombatObservation, true, level().getGameTime());
         }
         if (target == null) {
             setAggressive(false);
@@ -2607,13 +2626,41 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return combatTargetPlayer != null ? combatTargetPlayer : getTarget();
     }
 
+    public final void setBrainTarget(@Nullable LivingEntity target) {
+        boolean previous = settingBrainTarget;
+        settingBrainTarget = true;
+        try {
+            setTarget(target);
+        } finally {
+            settingBrainTarget = previous;
+        }
+    }
+
+    public final @Nullable LivingEntity getAssignedCombatTarget() {
+        return assignedCombatTarget != null && assignedCombatTarget == getTarget()
+                && DragonTargetLifecycle.isValidTarget(this, assignedCombatTarget) && canTarget(assignedCombatTarget)
+                ? assignedCombatTarget : null;
+    }
+
+    public final boolean hasAssignedCombatTarget() {
+        return getAssignedCombatTarget() != null;
+    }
+
+    public final @Nullable DragonSensoryObservation getAssignedCombatObservation() {
+        return hasAssignedCombatTarget() ? assignedCombatObservation : null;
+    }
+
     public void refreshMountedCombatTarget() {
         LivingEntity source = getCombatTargetSource();
         if (source == null) return;
         if (!isTargetValid(source) || source.level() != level() || !canTarget(source)) {
             setTarget(null);
         } else if (DragonTargetingHelper.combatTarget(source) != getTarget()) {
-            setTarget(source);
+            if (hasAssignedCombatTarget()) {
+                setTarget(source);
+            } else {
+                setBrainTarget(source);
+            }
         }
     }
 

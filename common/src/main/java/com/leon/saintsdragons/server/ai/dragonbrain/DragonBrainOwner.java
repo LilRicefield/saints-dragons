@@ -121,6 +121,7 @@ public interface DragonBrainOwner<T extends DragonEntity> {
                 return;
             }
             dragon.refreshMountedCombatTarget();
+            DragonTargetLifecycle.adoptAssignedBrainTarget(dragon);
             dragon.getVision().tick();
             DragonImpressions impressions = DragonImpressionKeeper.get(dragon);
             if (impressions != null) impressions.tick();

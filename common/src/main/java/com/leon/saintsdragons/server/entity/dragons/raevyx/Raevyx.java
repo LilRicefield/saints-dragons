@@ -1592,7 +1592,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (attacker != null) {
             this.setLastHurtByMob(attacker);
             if (!this.isAlly(attacker)) {
-                this.setTarget(attacker);
+                this.setBrainTarget(attacker);
             }
         }
         return true;

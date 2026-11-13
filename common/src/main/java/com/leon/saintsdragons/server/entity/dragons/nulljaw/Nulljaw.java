@@ -916,7 +916,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                                                 UUID combatLeaderUuid) {
         nulljaw.setCombatFormationLeaderUuid(combatLeaderUuid);
         nulljaw.setLastHurtByMob(attacker);
-        nulljaw.setTarget(attacker);
+        nulljaw.setBrainTarget(attacker);
         nulljaw.beginAiFlight();
     }
 

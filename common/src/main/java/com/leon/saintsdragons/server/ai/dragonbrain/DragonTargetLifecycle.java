@@ -40,6 +40,20 @@ public final class DragonTargetLifecycle {
         return target != null && dragon.isTargetValid(target) && target.level() == dragon.level();
     }
 
+    public static void adoptAssignedBrainTarget(DragonEntity dragon) {
+        Brain<?> brain = dragon.getBrain();
+        LivingEntity target = brain.getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
+        if (target == null || target == dragon.getTarget()) return;
+        if (dragon.getTarget() == null && DragonTargetMemory.shouldPreserveCompatibilityTarget(
+                brain, target, dragon.level().getGameTime())) return;
+        if (!isValidTarget(dragon, target) || !dragon.canTarget(target)) {
+            brain.eraseMemory(DragonMemories.ATTACK_TARGET);
+            return;
+        }
+        dragon.setTarget(target);
+        brain.setMemory(DragonMemories.ATTACK_TARGET, dragon.getTarget());
+    }
+
     public static void clearPerceptionMemories(Brain<?> brain) {
         brain.eraseMemory(DragonMemories.TARGET_VISIBLE);
         brain.eraseMemory(DragonMemories.RECENT_TARGET_SIGHT);

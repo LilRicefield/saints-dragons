@@ -1090,7 +1090,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
         clearBabyProtectionAggroTarget();
         this.getBrain().setMemory(DragonMemories.ATTACK_TARGET, rider);
-        this.setTarget(rider);
+        this.setBrainTarget(rider);
     }
 
     public void markBabyProtectionAggroTarget(@Nullable LivingEntity target) {

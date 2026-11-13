@@ -44,6 +44,7 @@ public final class SylvestriaHuntingStrategy extends SylvestriaTaskBehaviour imp
     @Override
     protected boolean taskActive(Sylvestria dragon) {
         return !dragon.isTame() && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
+                && !dragon.hasAssignedCombatTarget()
                 && dragon.getWildHandler().isSeekingFood()
                 && (dragon.isHungerEnabled() && dragon.isHungry() || dragon.isTakeoff() || dragon.isLanding()
                 || dragon.getAIMovement().hasActiveLandingTransition());

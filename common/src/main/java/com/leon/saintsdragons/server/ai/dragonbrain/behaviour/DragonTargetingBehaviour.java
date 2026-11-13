@@ -45,6 +45,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private int lastNotedHurtTimestamp = Integer.MIN_VALUE;
     private String source = "none";
     private int sourcePriority = Integer.MAX_VALUE;
+    private UUID lastAssignedTarget;
     private int draconianSwarmPollCooldown;
     private long targetCommittedUntil;
     private long lastEvaluationAt;
@@ -101,6 +102,17 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         }
 
         LivingEntity current = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
+        LivingEntity assigned = dragon.getAssignedCombatTarget();
+        if (assigned != null && isUsableTarget(dragon, assigned)
+                && canRetainTarget(dragon, assigned, "assigned")
+                && (!assigned.getUUID().equals(lastAssignedTarget) || current != assigned
+                || !"assigned".equals(source) || sourcePriority != -1)) {
+            pursuitSafety.allowFreshThreat(assigned);
+            lastAssignedTarget = assigned.getUUID();
+            targetDecision = "external-assignment";
+            setTarget(context, new TargetChoice(assigned, "assigned", -1, dragon.getAssignedCombatObservation()));
+            return;
+        }
         if (isUsableTarget(dragon, current)) {
             String abandonmentReason = pursuitSafety.abandonmentReason(context, current);
             if (abandonmentReason != null) {
@@ -165,7 +177,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             choice = projectileThreat;
         }
         if (choice != null && choice.observation() != null) {
-            pursuitSafety.allowOwnerDefense(DragonTargetingHelper.combatTarget(choice.target()));
+            pursuitSafety.allowFreshThreat(DragonTargetingHelper.combatTarget(choice.target()));
         }
         if (choice != null
                 && !"memory_reacquisition".equals(choice.source())
@@ -198,7 +210,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             setTarget(context, choice);
             return;
         }
-        if (suppressesTargetRetention(context)) {
+        if (suppressesTargetRetention(context) && !dragon.hasAssignedCombatTarget()) {
             clearTarget(context);
             return;
         }
@@ -496,7 +508,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         LivingEntity oldTarget = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         String oldSource = source;
         prepareTargetChange(dragon, oldTarget, target, oldSource, newSource);
-        dragon.setTarget(target);
+        dragon.setBrainTarget(target);
         target = dragon.getTarget();
         if (target == null) {
             clearTarget(context);
@@ -531,7 +543,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private void syncTarget(DragonBrainContext<T> context, LivingEntity target) {
         T dragon = context.dragon();
         if (dragon.getTarget() != target) {
-            dragon.setTarget(target);
+            dragon.setBrainTarget(target);
         }
         if (dragon instanceof DragonAirCombatSettingsProvider provider) {
             context.memories().set(
@@ -565,6 +577,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         }
         source = "none";
         sourcePriority = Integer.MAX_VALUE;
+        lastAssignedTarget = null;
         targetCommittedUntil = 0L;
         DragonTargetLifecycle.clearCombatTarget(context.memories(), dragon, false);
         if (oldTarget != null || !"none".equals(oldSource)) {

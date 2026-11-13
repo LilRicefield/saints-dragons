@@ -82,7 +82,7 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
         Sylvestria dragon = getUser();
         float damage = dragon.getConfiguredAbilityDamage("claw", ClawAbility.BASE_DAMAGE_PER_HIT)
                 * dragon.getHungerMeleeDamageMultiplier();
-        if (!dragon.isTame()) {
+        if (!dragon.isTame() && !dragon.hasAssignedCombatTarget()) {
             LivingEntity prey = dragon.getWildHandler().huntedPrey();
             if (prey != null && reachesPrey(dragon, prey, aerial, ClawAbility.WILD_REACH_SLACK)
                     && dragon.getVision().canSee(prey)) {

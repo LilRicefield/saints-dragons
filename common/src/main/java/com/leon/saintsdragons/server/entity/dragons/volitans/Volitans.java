@@ -1891,7 +1891,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         if (attacker != null) {
             this.setLastHurtByMob(attacker);
             if (!this.isAlly(attacker)) {
-                this.setTarget(attacker);
+                this.setBrainTarget(attacker);
             }
         }
         return true;
