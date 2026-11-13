@@ -17,9 +17,13 @@ public final class NulljawTargetingBehaviour extends DragonTargetingBehaviour<Nu
     @Override
     protected TargetChoice findPriorityTarget(DragonBrainContext<Nulljaw> context) {
         Nulljaw dragon = context.dragon();
+        TargetChoice ownerDefense = pollOwnerDefense(dragon, 0, 1);
+        if (ownerDefense != null) {
+            return ownerDefense;
+        }
         LivingEntity assigned = dragon.getTarget();
         if (isUsableTarget(dragon, assigned)) {
-            return targetChoice(assigned, "assigned", 0);
+            return targetChoice(assigned, "assigned", 2);
         }
 
         if (shulkerPollCooldown-- > 0) {
@@ -27,7 +31,7 @@ public final class NulljawTargetingBehaviour extends DragonTargetingBehaviour<Nu
         }
         shulkerPollCooldown = 10;
         Shulker shulker = dragon.getVision().nearest(Shulker.class, candidate -> isUsableTarget(dragon, candidate));
-        return shulker == null ? null : targetChoice(shulker, "shulker_hunt", 1);
+        return shulker == null ? null : targetChoice(shulker, "shulker_hunt", 3);
     }
 
     @Override

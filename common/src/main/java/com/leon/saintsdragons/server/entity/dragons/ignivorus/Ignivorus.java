@@ -38,6 +38,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonCombatAim;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.base.DragonVariant;
 import com.leon.saintsdragons.server.entity.base.DragonVariantSet;
@@ -140,10 +141,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     public static final int VARIANT_DEFAULT = 0;
     public static final int VARIANT_CRIMSON = 1;
     public static final int VARIANT_ZERO = 2;
+    public static final int VARIANT_IVORY = 3;
     private static final DragonVariantSet VARIANTS = DragonVariantSet.of(
             DragonVariant.of(VARIANT_DEFAULT, "default", 95),
             DragonVariant.of(VARIANT_CRIMSON, "crimson", 5),
-            DragonVariant.of(VARIANT_ZERO, "zero", 0)
+            DragonVariant.of(VARIANT_ZERO, "zero", 0),
+            DragonVariant.of(VARIANT_IVORY, "ivory", 0)
     );
     public static final int TAKEOFF_ANIMATION_TICKS = 27;
     private static final int SCENT_ASSESSMENT_TICKS = 120;
@@ -351,6 +354,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     public void setAiFireballDecision(String decision) { aiFireballDecision = decision; }
     private final IgnivorusBreathStream fireBreathStream = new IgnivorusBreathStream(this);
+    private DragonAttributeConfig appliedAttributeConfig;
+    private DragonVariantDefinition appliedAttributeVariant;
     private int fireTime = 0;
     private Vec3 fireServerTarget = null;
     private boolean bulldozing = false;
@@ -624,6 +629,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     protected void beforeFlightTick() {
         if (!level().isClientSide) {
+            if (appliedAttributeConfig != getConfiguredDragonAttributes() || appliedAttributeVariant != getVariantDefinition()) {
+                applyConfiguredAttributes();
+            }
+            if (!isVariantBreedable() && isInLove()) {
+                resetLove();
+            }
             roostComponent.tick();
         }
     }
@@ -1294,15 +1305,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private float resolveLeapSlamDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("leap_slam", LEAP_SLAM_DAMAGE);
+        return getConfiguredAbilityDamage("leap_slam", LEAP_SLAM_DAMAGE);
     }
 
     private float resolveBulldozeDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("bulldoze", DEFAULT_BULLDOZE_DAMAGE);
+        return getConfiguredAbilityDamage("bulldoze", DEFAULT_BULLDOZE_DAMAGE);
     }
 
     private void spawnLeapImpactDirtParticles(ServerLevel level) {
@@ -2315,7 +2322,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return;
         }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
-        double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE);
+        double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE)
+                * getVariantDamageMultiplier("bite");
+        float previousMaxHealth = getMaxHealth();
+        float healthFraction = previousMaxHealth > 0.0F ? getHealth() / previousMaxHealth : 1.0F;
 
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
         applyConfiguredGroundSpeeds(config, IgnivorusStatProfile.Entity.GROUND_WALK_SPEED, IgnivorusStatProfile.Entity.GROUND_RUN_SPEED);
@@ -2325,7 +2335,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         if (followRange != null && followRange.getBaseValue() == 64.0D) {
             followRange.setBaseValue(BASE_FOLLOW_RANGE);
         }
+        if (getMaxHealth() != previousMaxHealth) {
+            setHealth(healthFraction * getMaxHealth());
+        }
         clampHealthToMax();
+        appliedAttributeConfig = config;
+        appliedAttributeVariant = getVariantDefinition();
     }
 
     @Override
@@ -3263,7 +3278,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public boolean canBreed() {
-        return this.isTame() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
+        return this.isVariantBreedable() && this.isTame() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
     }
 
     @Override

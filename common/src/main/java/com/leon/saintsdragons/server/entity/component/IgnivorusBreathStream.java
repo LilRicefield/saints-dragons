@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.server.entity.component;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.common.particle.FireBreathParticleData;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
@@ -75,8 +74,7 @@ public final class IgnivorusBreathStream {
         }
         long now = level.getGameTime();
         recentImpacts.values().removeIf(expiry -> expiry <= now);
-        var config = DragonAttributeConfigLoader.getInstance().getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
-        float damage = (float) Math.max(0, config.abilityDamage("fire_breath", 80)) * DAMAGE_INTERVAL / 20.0F;
+        float damage = Math.max(0, dragon.getConfiguredAbilityDamage("fire_breath", 80)) * DAMAGE_INTERVAL / 20.0F;
         List<Vec3> impacts = new ArrayList<>();
         Map<BlockPos, BlockState> blockHits = new LinkedHashMap<>();
         Set<BlockPos> cookingHits = new HashSet<>();

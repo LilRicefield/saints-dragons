@@ -206,6 +206,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
 
     protected boolean breedingAllowed(T dragon) {
         return DragonBreedingRules.isEnabled()
+                && dragon.isVariantBreedable()
                 && dragon.isTame()
                 && dragon.isInLove()
                 && (!dragon.isInWaterOrBubble() || canBreedInWater(dragon));
@@ -363,7 +364,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
     }
 
     protected void breed(ServerLevel level, T dragon) {
-        if (partner == null) {
+        if (partner == null || !dragon.isVariantBreedable() || !partner.isVariantBreedable()) {
             return;
         }
         if (!DragonBreedingRules.isEnabled()) {

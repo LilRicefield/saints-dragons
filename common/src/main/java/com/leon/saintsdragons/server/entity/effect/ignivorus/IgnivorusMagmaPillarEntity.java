@@ -92,7 +92,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
         this.warmupTicks = warmupTicks;
         this.lifetimeTicks = lifetimeTicks;
         setStage(stageIndex);
-        setVisualScale(1.0f + stageIndex * 0.2f);
+        setVisualScale(visualScaleForStage(stageIndex));
         initializeRotation(yaw);
         this.rotationLocked = true;
     }
@@ -186,16 +186,24 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
         }
     }
 
+    public static float visualScaleForStage(int stage) {
+        return 1.0F + Math.max(0, stage) * 0.2F;
+    }
+
+    public static AABB impactBounds(Vec3 position, float scale) {
+        double radius = DAMAGE_RADIUS_BASE + scale * DAMAGE_RADIUS_SCALE_MULTIPLIER;
+        double minY = position.y - DAMAGE_VERTICAL_BELOW;
+        double height = DAMAGE_VERTICAL_HEIGHT_BASE + scale * DAMAGE_VERTICAL_HEIGHT_SCALE_MULTIPLIER;
+        return new AABB(position.x - radius, minY, position.z - radius,
+                position.x + radius, minY + height, position.z + radius);
+    }
+
     private void applyImpact() {
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
 
-        double radius = DAMAGE_RADIUS_BASE + (getVisualScale() * DAMAGE_RADIUS_SCALE_MULTIPLIER);
-        double minY = getY() - DAMAGE_VERTICAL_BELOW;
-        double height = DAMAGE_VERTICAL_HEIGHT_BASE + getVisualScale() * DAMAGE_VERTICAL_HEIGHT_SCALE_MULTIPLIER;
-        AABB area = new AABB(getX() - radius, minY, getZ() - radius,
-                getX() + radius, minY + height, getZ() + radius);
+        AABB area = impactBounds(position(), getVisualScale());
 
         List<LivingEntity> hits = server.getEntitiesOfClass(LivingEntity.class, area, target -> {
             if (!target.isAlive() || !target.attackable()) {

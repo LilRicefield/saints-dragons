@@ -34,11 +34,13 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private static final int DRACONIAN_SWARM_POLL_INTERVAL_TICKS = 10;
     private static final long ATTACKER_MEMORY_TICKS = 20L * 30L;
     private static final int MAX_REMEMBERED_ATTACKERS = 8;
+    private static final int OWNER_COMBAT_EVENT_TICKS = 100;
 
     private final DragonPursuitSafety pursuitSafety = new DragonPursuitSafety();
     private final LinkedHashMap<UUID, RememberedAttacker> recentAttackers = new LinkedHashMap<>();
-    private int lastOwnerHurtTimestamp;
-    private int lastOwnerAttackTimestamp;
+    private int lastOwnerHurtTimestamp = Integer.MIN_VALUE;
+    private int lastOwnerAttackTimestamp = Integer.MIN_VALUE;
+    private UUID lastDefenseOwner;
     private int lastSelfHurtTimestamp;
     private int lastNotedHurtTimestamp = Integer.MIN_VALUE;
     private String source = "none";
@@ -139,6 +141,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             }
         }
         if (current == null && wakeChoice == null && rememberedChoice == null
+                && !hasPendingOwnerDefense(dragon)
                 && pursuitSafety.shouldThrottleAcquisition(dragon, context.gameTime())) {
             return;
         }
@@ -161,6 +164,9 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
                 && (choice == null || projectileThreat.priority() < choice.priority())) {
             choice = projectileThreat;
         }
+        if (choice != null && choice.observation() != null) {
+            pursuitSafety.allowOwnerDefense(DragonTargetingHelper.combatTarget(choice.target()));
+        }
         if (choice != null
                 && !"memory_reacquisition".equals(choice.source())
                 && !pursuitSafety.canReacquire(dragon, DragonTargetingHelper.combatTarget(choice.target()), context.gameTime())) {
@@ -170,6 +176,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             if (isUsableTarget(dragon, current) && canRetainTarget(dragon, current, source)) {
                 LivingEntity candidate = DragonTargetingHelper.combatTarget(choice.target());
                 if (candidate == current && choice.priority() >= sourcePriority) {
+                    rememberChoiceEvidence(context, current, choice.observation());
                     targetDecision = "same-target";
                     syncTarget(context, current);
                     return;
@@ -188,7 +195,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             } else {
                 targetDecision = current == null ? "acquired" : "previous-ineligible";
             }
-            setTarget(context, choice.target(), choice.source(), choice.priority());
+            setTarget(context, choice);
             return;
         }
         if (suppressesTargetRetention(context)) {
@@ -217,22 +224,64 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     @Nullable
     protected final TargetChoice pollOwnerDefense(T dragon, int hurtPriority, int attackPriority) {
         LivingEntity owner = dragon.getOwner();
-        if (owner == null) {
+        if (owner == null || !dragon.isTame()) {
             return null;
+        }
+        if (!owner.getUUID().equals(lastDefenseOwner)) {
+            lastDefenseOwner = owner.getUUID();
+            lastOwnerHurtTimestamp = Integer.MIN_VALUE;
+            lastOwnerAttackTimestamp = Integer.MIN_VALUE;
         }
         LivingEntity threat = owner.getLastHurtByMob();
         int timestamp = owner.getLastHurtByMobTimestamp();
-        if (timestamp != lastOwnerHurtTimestamp && isUsableTarget(dragon, threat)) {
+        TargetChoice choice = timestamp != lastOwnerHurtTimestamp
+                ? ownerDefenseChoice(dragon, owner, threat, timestamp, "owner_hurt", hurtPriority) : null;
+        if (choice != null) {
             lastOwnerHurtTimestamp = timestamp;
-            return targetChoice(threat, "owner_hurt", hurtPriority);
+            return choice;
         }
         threat = owner.getLastHurtMob();
         timestamp = owner.getLastHurtMobTimestamp();
-        if (timestamp != lastOwnerAttackTimestamp && isUsableTarget(dragon, threat)) {
+        choice = timestamp != lastOwnerAttackTimestamp
+                ? ownerDefenseChoice(dragon, owner, threat, timestamp, "owner_attacked", attackPriority) : null;
+        if (choice != null) {
             lastOwnerAttackTimestamp = timestamp;
-            return targetChoice(threat, "owner_attacked", attackPriority);
+            return choice;
         }
         return null;
+    }
+
+    private boolean hasPendingOwnerDefense(T dragon) {
+        LivingEntity owner = dragon.getOwner();
+        if (owner == null || !dragon.isTame()) return false;
+        boolean changedOwner = !owner.getUUID().equals(lastDefenseOwner);
+        return (changedOwner || owner.getLastHurtByMobTimestamp() != lastOwnerHurtTimestamp)
+                && ownerDefenseChoice(dragon, owner, owner.getLastHurtByMob(),
+                owner.getLastHurtByMobTimestamp(), "owner_hurt", 0) != null
+                || (changedOwner || owner.getLastHurtMobTimestamp() != lastOwnerAttackTimestamp)
+                && ownerDefenseChoice(dragon, owner, owner.getLastHurtMob(),
+                owner.getLastHurtMobTimestamp(), "owner_attacked", 1) != null;
+    }
+
+    @Nullable
+    private TargetChoice ownerDefenseChoice(T dragon, LivingEntity owner, @Nullable LivingEntity threat,
+                                            int timestamp, String source, int priority) {
+        long age = (long) owner.tickCount - timestamp;
+        if (age < 0L || age > OWNER_COMBAT_EVENT_TICKS || !isUsableTarget(dragon, threat)) return null;
+        double range = Math.max(32.0D, dragon.getAttributeValue(Attributes.FOLLOW_RANGE));
+        LivingEntity target = DragonTargetingHelper.combatTarget(threat);
+        if (dragon.distanceToSqr(owner) > range * range || !canRetainTarget(dragon, target, source)) return null;
+        return new TargetChoice(threat, source, priority, new DragonSensoryObservation(
+                target.getBoundingBox().getCenter(), target.getUUID(), DragonSensoryObservation.Kind.COMBAT,
+                1.0F, dragon.level().getGameTime() - age));
+    }
+
+    private void rememberChoiceEvidence(DragonBrainContext<T> context, LivingEntity target,
+                                        @Nullable DragonSensoryObservation observation) {
+        if (observation == null || !target.getUUID().equals(observation.sourceUuid())
+                || context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false)) return;
+        DragonTargetMemory.observe(context.dragon().getBrain(), observation, true, context.gameTime());
+        DragonInvestigation.remember(context.dragon(), observation);
     }
 
     /** Consume an eligible event only when the species reaches its retaliation branch. */
@@ -439,10 +488,10 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
                 .orElse(null);
     }
 
-    private void setTarget(DragonBrainContext<T> context,
-                           LivingEntity target,
-                           String newSource,
-                           int newPriority) {
+    private void setTarget(DragonBrainContext<T> context, TargetChoice choice) {
+        LivingEntity target = choice.target();
+        String newSource = choice.source();
+        int newPriority = choice.priority();
         T dragon = context.dragon();
         LivingEntity oldTarget = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         String oldSource = source;
@@ -470,6 +519,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             context.memories().erase(DragonMemories.HEARD_TARGET);
             DragonPerception.refreshTargetVisibility(dragon.getBrain(), dragon, context.gameTime());
         }
+        rememberChoiceEvidence(context, target, choice.observation());
         syncTarget(context, target);
         if (changed) {
             dragon.combatManager.recordAiDecision("target", "selected:" + newSource
@@ -576,7 +626,11 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         return Map.copyOf(details);
     }
 
-    protected record TargetChoice(LivingEntity target, String source, int priority) {
+    protected record TargetChoice(LivingEntity target, String source, int priority,
+                                   @Nullable DragonSensoryObservation observation) {
+        protected TargetChoice(LivingEntity target, String source, int priority) {
+            this(target, source, priority, null);
+        }
     }
 
     private record RememberedAttacker(int hurtAt, long struckAt) {

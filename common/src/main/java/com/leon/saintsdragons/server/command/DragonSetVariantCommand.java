@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.command;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Command to change dragon texture variants.
@@ -56,7 +58,9 @@ public final class DragonSetVariantCommand {
             UUID dragonId = UuidArgument.getUuid(context, "dragon");
             DragonEntity dragon = findDragon(context.getSource(), dragonId);
             if (dragon != null) {
-                return SharedSuggestionProvider.suggest(dragon.getTextureVariantCommandSuggestions(), builder);
+                var available = DragonVariantAccess.selectableVariants(dragon, context.getSource().getEntity());
+                return SharedSuggestionProvider.suggest(dragon.getTextureVariantCommandSuggestions().stream()
+                        .filter(available::containsKey), builder);
             }
         } catch (IllegalArgumentException ignored) {
             // Ignore and fall back to default suggestion.
@@ -98,13 +102,13 @@ public final class DragonSetVariantCommand {
             throw ERROR_UNKNOWN_DRAGON.create(dragonId.toString());
         }
 
-        ResourceLocation variant = dragon.getTextureVariantIdNameMap().get(variantStr);
+        ResourceLocation variant = DragonVariantAccess.selectableVariants(dragon, source.getEntity()).get(variantStr);
         if (variant == null) {
             throw ERROR_INVALID_VARIANT.create();
         }
 
         ResourceLocation oldVariant = dragon.getCodexTextureVariantId();
-        applyVariant(dragon, variant);
+        applyVariant(dragon, variant, source.getEntity());
 
         // Send success message
         String labelKey = dragon.getTextureVariantTranslationKey(variant);
@@ -127,7 +131,10 @@ public final class DragonSetVariantCommand {
         return 1;
     }
 
-    public static void applyVariant(DragonEntity dragon, ResourceLocation variant) {
+    public static void applyVariant(DragonEntity dragon, ResourceLocation variant, @Nullable Entity actor) throws CommandSyntaxException {
+        if (!DragonVariantAccess.canSelect(dragon, variant, actor)) {
+            throw ERROR_INVALID_VARIANT.create();
+        }
         dragon.setTextureVariantId(variant);
     }
 

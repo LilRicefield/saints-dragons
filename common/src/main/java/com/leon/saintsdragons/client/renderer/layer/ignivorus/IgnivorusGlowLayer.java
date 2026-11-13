@@ -26,6 +26,8 @@ public class IgnivorusGlowLayer extends GeoRenderLayer<Ignivorus> {
             SaintsDragonsCommon.rl("textures/entity/ignivorus/ignivorus_glow_female.png");
     private static final ResourceLocation CRIMSON_GLOW_TEXTURE =
             SaintsDragonsCommon.rl("textures/entity/ignivorus/crimson_ignivorus_glow.png");
+    private static final ResourceLocation IVORY_GLOW_TEXTURE =
+            SaintsDragonsCommon.rl("textures/entity/ignivorus/ignivorus_ivory_glow.png");
 
     public IgnivorusGlowLayer(GeoRenderer<Ignivorus> renderer) {
         super(renderer);
@@ -119,6 +121,9 @@ public class IgnivorusGlowLayer extends GeoRenderLayer<Ignivorus> {
     }
 
     private ResourceLocation getGlowTexture(Ignivorus animatable) {
+        if (animatable.getTextureVariant() == Ignivorus.VARIANT_IVORY) {
+            return IVORY_GLOW_TEXTURE;
+        }
         if (animatable.getTextureVariant() == Ignivorus.VARIANT_CRIMSON) {
             return CRIMSON_GLOW_TEXTURE;
         }

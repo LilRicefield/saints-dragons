@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.command.DragonSetVariantCommand;
 import com.leon.saintsdragons.server.command.DragonTameCommand;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -63,7 +64,7 @@ public final class CreativeDragonToolItem extends Item {
                         message = Component.translatable("saintsdragons.command.tame.success", dragon.getDisplayName(), player.getDisplayName());
                     }
                     case VARIANT -> {
-                        var names = dragon.getTextureVariantIdNameMap();
+                        var names = DragonVariantAccess.selectableVariants(dragon, player);
                         LinkedHashSet<ResourceLocation> ordered = new LinkedHashSet<>();
                         ResourceLocation defaultVariant = names.get("default");
                         if (defaultVariant != null) ordered.add(defaultVariant);
@@ -72,7 +73,7 @@ public final class CreativeDragonToolItem extends Item {
                         if (variants.isEmpty()) return InteractionResult.CONSUME;
                         int index = variants.indexOf(dragon.getCodexTextureVariantId());
                         ResourceLocation next = variants.get((index + 1) % variants.size());
-                        DragonSetVariantCommand.applyVariant(dragon, next);
+                        DragonSetVariantCommand.applyVariant(dragon, next, player);
                         message = Component.translatable("saintsdragons.command.setvariant.success", dragon.getDisplayName(),
                                 Component.translatable(dragon.getTextureVariantTranslationKey(next)));
                     }

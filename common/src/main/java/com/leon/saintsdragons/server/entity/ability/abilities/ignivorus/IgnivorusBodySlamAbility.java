@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
@@ -134,14 +133,12 @@ public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
         }
     }
 
-    private static float computeDamage() {
+    private float computeDamage() {
         return resolveBaseDamage();
     }
 
-    private static float resolveBaseDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("body_slam", BASE_DAMAGE);
+    private float resolveBaseDamage() {
+        return getUser().getConfiguredAbilityDamage("body_slam", BASE_DAMAGE);
     }
 
     @Override

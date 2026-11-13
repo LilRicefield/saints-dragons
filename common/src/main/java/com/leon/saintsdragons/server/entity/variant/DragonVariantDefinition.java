@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 public record DragonVariantDefinition(
         ResourceLocation id,
@@ -13,9 +14,38 @@ public record DragonVariantDefinition(
         int legacyId,
         @Nullable BiomeRestrictions allowedBiomes,
         @Nullable BiomeRestrictions bannedBiomes,
-        AltitudeRestriction altitudeRestriction
+        AltitudeRestriction altitudeRestriction,
+        StatMultipliers multipliers,
+        boolean breedable,
+        @Nullable StructureSpawn structureSpawn,
+        @Nullable Double armor,
+        double breedingChance
 ) {
     public static final int NO_LEGACY_ID = -1;
+
+    public DragonVariantDefinition(ResourceLocation id, ResourceLocation dragon, String name, int weight,
+                                   int legacyId, @Nullable BiomeRestrictions allowedBiomes,
+                                   @Nullable BiomeRestrictions bannedBiomes, AltitudeRestriction altitudeRestriction,
+                                   StatMultipliers multipliers, boolean breedable, @Nullable StructureSpawn structureSpawn,
+                                   @Nullable Double armor) {
+        this(id, dragon, name, weight, legacyId, allowedBiomes, bannedBiomes, altitudeRestriction,
+                multipliers, breedable, structureSpawn, armor, 0.0D);
+    }
+
+    public DragonVariantDefinition(ResourceLocation id, ResourceLocation dragon, String name, int weight,
+                                   int legacyId, @Nullable BiomeRestrictions allowedBiomes,
+                                   @Nullable BiomeRestrictions bannedBiomes, AltitudeRestriction altitudeRestriction,
+                                   StatMultipliers multipliers, boolean breedable, @Nullable StructureSpawn structureSpawn) {
+        this(id, dragon, name, weight, legacyId, allowedBiomes, bannedBiomes, altitudeRestriction,
+                multipliers, breedable, structureSpawn, null);
+    }
+
+    public DragonVariantDefinition(ResourceLocation id, ResourceLocation dragon, String name, int weight,
+                                   int legacyId, @Nullable BiomeRestrictions allowedBiomes,
+                                   @Nullable BiomeRestrictions bannedBiomes, AltitudeRestriction altitudeRestriction) {
+        this(id, dragon, name, weight, legacyId, allowedBiomes, bannedBiomes, altitudeRestriction,
+                StatMultipliers.DEFAULT, true, null);
+    }
 
     public DragonVariantDefinition {
         if (id == null) {
@@ -30,8 +60,17 @@ public record DragonVariantDefinition(
         if (weight < 0) {
             throw new IllegalArgumentException("Dragon variant weight must be >= 0");
         }
+        if (armor != null && (!Double.isFinite(armor) || armor < 0.0D)) {
+            throw new IllegalArgumentException("Dragon variant armor must be finite and >= 0");
+        }
+        if (!Double.isFinite(breedingChance) || breedingChance < 0.0D || breedingChance > 1.0D) {
+            throw new IllegalArgumentException("Dragon variant breeding chance must be between 0 and 1");
+        }
         if (altitudeRestriction == null) {
             altitudeRestriction = AltitudeRestriction.ANY;
+        }
+        if (multipliers == null) {
+            multipliers = StatMultipliers.DEFAULT;
         }
     }
 
@@ -73,6 +112,31 @@ public record DragonVariantDefinition(
 
         public boolean allows(int y) {
             return y >= min && y <= max;
+        }
+    }
+
+    public record StatMultipliers(double maxHealth, double attackDamage, Map<String, Double> abilityDamage) {
+        public static final StatMultipliers DEFAULT = new StatMultipliers(1.0D, 1.0D, Map.of());
+
+        public StatMultipliers {
+            abilityDamage = Map.copyOf(abilityDamage);
+            if (!Double.isFinite(maxHealth) || maxHealth <= 0.0D
+                    || !Double.isFinite(attackDamage) || attackDamage < 0.0D
+                    || abilityDamage.values().stream().anyMatch(value -> !Double.isFinite(value) || value < 0.0D)) {
+                throw new IllegalArgumentException("Invalid dragon variant stat multiplier");
+            }
+        }
+
+        public double damage(String ability) {
+            return abilityDamage.getOrDefault(ability, attackDamage);
+        }
+    }
+
+    public record StructureSpawn(ResourceLocation structure, double chance) {
+        public StructureSpawn {
+            if (structure == null || !Double.isFinite(chance) || chance < 0.0D || chance > 1.0D) {
+                throw new IllegalArgumentException("Invalid dragon variant structure spawn");
+            }
         }
     }
 }

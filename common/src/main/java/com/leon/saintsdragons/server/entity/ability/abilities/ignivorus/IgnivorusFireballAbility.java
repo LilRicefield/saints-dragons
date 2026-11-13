@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisionSupport;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
@@ -451,9 +450,7 @@ public class IgnivorusFireballAbility extends DragonAbility<Ignivorus> {
     private record AiSolution(Vec3 aimPoint, Vec3 direction, double travelTicks, double expectedDistance) { }
 
     private float resolveImpactDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("fireball", DEFAULT_IMPACT_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("fireball", DEFAULT_IMPACT_DAMAGE);
     }
 
     private String fireballAnimation(String animation) {

@@ -158,6 +158,14 @@ final class DragonPursuitSafety {
         return false;
     }
 
+    void allowOwnerDefense(LivingEntity target) {
+        if (target.getUUID().equals(abandonedTargetId)) {
+            abandonedTargetId = null;
+            abandonedUntil = 0L;
+            nextAcquisitionScanAt = 0L;
+        }
+    }
+
     boolean shouldThrottleAcquisition(RideableDragonBase dragon, long gameTime) {
         if (abandonedTargetId == null) {
             return false;

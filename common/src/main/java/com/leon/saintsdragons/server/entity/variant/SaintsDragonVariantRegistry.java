@@ -8,8 +8,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -176,6 +180,55 @@ public final class SaintsDragonVariantRegistry {
         return roll(entity.getRandom(), allowed, defaultVariantId(dragonId));
     }
 
+    public static ResourceLocation chooseSpawnVariant(ServerLevelAccessor levelAccessor, DragonEntity entity,
+                                                      ResourceLocation dragonId, MobSpawnType reason) {
+        if (reason == MobSpawnType.STRUCTURE) {
+            StructureManager structures = levelAccessor.getLevel().structureManager();
+            if (levelAccessor instanceof WorldGenRegion region) {
+                structures = structures.forWorldGenRegion(region);
+            }
+            double roll = entity.getRandom().nextDouble();
+            for (DragonVariantDefinition definition : getVariants(dragonId)) {
+                DragonVariantDefinition.StructureSpawn spawn = definition.structureSpawn();
+                if (spawn == null || spawn.chance() <= 0.0D) {
+                    continue;
+                }
+                var structure = structures.getStructureWithPieceAt(entity.blockPosition(),
+                        ResourceKey.create(Registries.STRUCTURE, spawn.structure()));
+                if (structure.isValid()) {
+                    roll -= spawn.chance();
+                    if (roll < 0.0D) {
+                        return definition.id();
+                    }
+                }
+            }
+        } else if (reason == MobSpawnType.BREEDING) {
+            ResourceLocation variant = chooseBreedingVariant(entity);
+            if (variant != null) {
+                return variant;
+            }
+        }
+        return chooseSpawnVariant(levelAccessor, entity, dragonId);
+    }
+
+    @Nullable
+    public static ResourceLocation chooseBreedingVariant(DragonEntity baby) {
+        List<DragonVariantDefinition> candidates = getVariants(dragonId(baby)).stream()
+                .filter(definition -> definition.breedingChance() > 0.0D)
+                .toList();
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        double roll = baby.getRandom().nextDouble();
+        for (DragonVariantDefinition definition : candidates) {
+            roll -= definition.breedingChance();
+            if (roll < 0.0D) {
+                return definition.id();
+            }
+        }
+        return null;
+    }
+
     public static ResourceLocation normalize(ResourceLocation dragonId, @Nullable ResourceLocation variantId) {
         if (variantId == null) {
             return defaultVariantId(dragonId);
@@ -269,7 +322,12 @@ public final class SaintsDragonVariantRegistry {
                 existing.legacyId(),
                 replacement.allowedBiomes(),
                 replacement.bannedBiomes(),
-                replacement.altitudeRestriction()
+                replacement.altitudeRestriction(),
+                replacement.multipliers(),
+                replacement.breedable(),
+                replacement.structureSpawn(),
+                replacement.armor(),
+                replacement.breedingChance()
         );
     }
 
@@ -317,7 +375,16 @@ public final class SaintsDragonVariantRegistry {
         add(defaults, "cindervane", 2, "piebald", 0);
         add(defaults, "ignivorus", 0, "default", 95);
         add(defaults, "ignivorus", 1, "crimson", 5);
-        add(defaults, "ignivorus", 2, "zero", 0);
+        defaults.get(SaintsDragonsCommon.rl("ignivorus")).add(new DragonVariantDefinition(
+                SaintsDragonsCommon.rl("zero"), SaintsDragonsCommon.rl("ignivorus"), "zero", 0, 2,
+                null, null, DragonVariantDefinition.AltitudeRestriction.ANY,
+                DragonVariantDefinition.StatMultipliers.DEFAULT, true,
+                new DragonVariantDefinition.StructureSpawn(SaintsDragonsCommon.rl("ignivorus_roost"), 0.01D), null, 0.01D));
+        defaults.get(SaintsDragonsCommon.rl("ignivorus")).add(new DragonVariantDefinition(
+                SaintsDragonsCommon.rl("ivory"), SaintsDragonsCommon.rl("ignivorus"), "ivory", 0, 3,
+                null, null, DragonVariantDefinition.AltitudeRestriction.ANY,
+                new DragonVariantDefinition.StatMultipliers(5.0D, 2.0D, Map.of("ultimate", 10.0D)),
+                false, new DragonVariantDefinition.StructureSpawn(SaintsDragonsCommon.rl("ignivorus_roost"), 0.005D), 6.0D));
         add(defaults, "volitans", 0, "default", 85);
         add(defaults, "volitans", 1, "bloodshot", 15);
         add(defaults, "varasuchus", 0, "default", 100);

@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
@@ -115,9 +114,7 @@ public class IgnivorusStompAbility extends DragonAbility<Ignivorus> {
     }
 
     private float resolveDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("stomp", DEFAULT_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("stomp", DEFAULT_DAMAGE);
     }
 
     private List<LivingEntity> selectTargets() {

@@ -14,6 +14,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireballAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireBreathAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusRoarAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -456,9 +457,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         best = consider(best, CombatAction.ROAR, roarScore,
                 dragon.isGroundedForAction()
                         && snapshot.targetGrounded()
-                        && snapshot.gap() >= 16.0D
-                        && snapshot.gap() <= 48.0D
-                        && snapshot.facingDot() >= 0.45D
+                        && snapshot.hasLineOfSight()
+                        && IgnivorusRoarAbility.canReachTarget(dragon, dragon.getTarget())
                         && canUseAiAbility(ModAbilities.IGNIVORUS_ROAR, true));
 
         return best.action();

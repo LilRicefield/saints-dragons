@@ -32,6 +32,10 @@ public final class DragonBreedingInteractionHelper {
         if (!client && !DragonBreedingRules.checkEnabled(player)) {
             return InteractionResult.CONSUME;
         }
+        if (!dragon.isVariantBreedable()) {
+            sendStatus(player, PREFIX + ".breeding_variant_disabled", dragon);
+            return InteractionResult.sidedSuccess(client);
+        }
 
         if (!canFeed.getAsBoolean()) {
             sendStatus(player, stillEatingKey, dragon);

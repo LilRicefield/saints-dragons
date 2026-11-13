@@ -427,9 +427,7 @@ public class IgnivorusUltimateAbility extends DragonAbility<Ignivorus> {
     }
 
     private float resolveExplosionDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("ultimate", EXPLOSION_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("ultimate", EXPLOSION_DAMAGE);
     }
 
     private float resolvePenaltyHealth() {

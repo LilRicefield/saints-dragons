@@ -20,6 +20,8 @@ public class IgnivorusModel extends DragonGeoModel<Ignivorus> {
     private static final ResourceLocation CRIMSON_FEMALE_TEXTURE = SaintsDragonsCommon.rl("textures/entity/ignivorus/crimson_ignivorus_female.png");
     private static final ResourceLocation ZERO_TEXTURE = SaintsDragonsCommon.rl("textures/entity/ignivorus/zero_ignivorus.png");
     private static final ResourceLocation ZERO_FEMALE_TEXTURE = SaintsDragonsCommon.rl("textures/entity/ignivorus/zero_ignivorus_female.png");
+    private static final ResourceLocation IVORY_TEXTURE = SaintsDragonsCommon.rl("textures/entity/ignivorus/ivory_ignivorus.png");
+    private static final ResourceLocation IVORY_FEMALE_TEXTURE = SaintsDragonsCommon.rl("textures/entity/ignivorus/ivory_ignivorus_female.png");
 
     @Override
     protected ResourceLocation getAdultTexture(Ignivorus entity) {
@@ -31,6 +33,9 @@ public class IgnivorusModel extends DragonGeoModel<Ignivorus> {
         }
         if (entity.getTextureVariant() == Ignivorus.VARIANT_ZERO) {
             return entity.isFemale() ? ZERO_FEMALE_TEXTURE : ZERO_TEXTURE;
+        }
+        if (entity.getTextureVariant() == Ignivorus.VARIANT_IVORY) {
+            return entity.isFemale() ? IVORY_FEMALE_TEXTURE : IVORY_TEXTURE;
         }
         return super.getAdultTexture(entity);
     }

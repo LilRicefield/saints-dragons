@@ -84,7 +84,12 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
                 DragonVariantDefinition.NO_LEGACY_ID,
                 allowedBiomes,
                 bannedBiomes,
-                altitude
+                altitude,
+                parseMultipliers(input),
+                GsonHelper.getAsBoolean(input, "breedable", true),
+                parseStructureSpawn(input),
+                input.has("armor") ? GsonHelper.getAsDouble(input, "armor") : null,
+                GsonHelper.getAsDouble(input, "breeding_chance", 0.0D)
         );
     }
 
@@ -93,6 +98,31 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
             return new ResourceLocation(name);
         }
         return new ResourceLocation(namespace, name);
+    }
+
+    private static DragonVariantDefinition.StatMultipliers parseMultipliers(JsonObject input) {
+        if (!input.has("multipliers")) {
+            return DragonVariantDefinition.StatMultipliers.DEFAULT;
+        }
+        JsonObject object = GsonHelper.getAsJsonObject(input, "multipliers");
+        Map<String, Double> abilities = new LinkedHashMap<>();
+        if (object.has("ability_damage")) {
+            GsonHelper.getAsJsonObject(object, "ability_damage").entrySet()
+                    .forEach(entry -> abilities.put(entry.getKey(), entry.getValue().getAsDouble()));
+        }
+        return new DragonVariantDefinition.StatMultipliers(
+                GsonHelper.getAsDouble(object, "max_health", 1.0D),
+                GsonHelper.getAsDouble(object, "attack_damage", 1.0D), abilities);
+    }
+
+    private static DragonVariantDefinition.StructureSpawn parseStructureSpawn(JsonObject input) {
+        if (!input.has("structure_spawn")) {
+            return null;
+        }
+        JsonObject object = GsonHelper.getAsJsonObject(input, "structure_spawn");
+        return new DragonVariantDefinition.StructureSpawn(
+                new ResourceLocation(GsonHelper.getAsString(object, "structure")),
+                GsonHelper.getAsDouble(object, "chance"));
     }
 
     private static DragonVariantDefinition.BiomeRestrictions parseBiomes(JsonObject input, String key) {

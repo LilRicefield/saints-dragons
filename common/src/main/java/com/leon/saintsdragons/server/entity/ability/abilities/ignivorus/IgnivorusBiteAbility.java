@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -92,7 +91,7 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
         float damage = resolveBiteDamage();
         float hungerMult = dragon.getHungerMeleeDamageMultiplier();
         DamageSource physicalSource = dragon.level().damageSources().mobAttack(dragon);
-        float armorPenDamage = (damage + ARMOR_PENETRATION) * hungerMult;
+        float armorPenDamage = (damage + (float) (ARMOR_PENETRATION * dragon.getVariantDamageMultiplier("bite"))) * hungerMult;
 
         target.hurt(physicalSource, armorPenDamage);
         target.setSecondsOnFire(3);
@@ -102,9 +101,7 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
     }
 
     private float resolveBiteDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("bite", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("bite", BASE_DAMAGE);
     }
 
     private List<LivingEntity> selectTargets() {

@@ -13,7 +13,31 @@
     {
       "id": "saintsdragons:zero",
       "name": "zero",
-      "weight": 0
+      "weight": 0,
+      "structure_spawn": {
+        "structure": "saintsdragons:ignivorus_roost",
+        "chance": 0.01
+      },
+      "breeding_chance": 0.01,
+      "breedable": true
+    },
+    {
+      "id": "saintsdragons:ivory",
+      "name": "ivory",
+      "weight": 0,
+      "armor": 6.0,
+      "structure_spawn": {
+        "structure": "saintsdragons:ignivorus_roost",
+        "chance": 0.005
+      },
+      "multipliers": {
+        "max_health": 5.0,
+        "attack_damage": 2.0,
+        "ability_damage": {
+          "ultimate": 10.0
+        }
+      },
+      "breedable": false
     }
   ]
 }

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -262,6 +263,10 @@ public abstract class AbstractTimedDragonEggBlock<E extends AbstractDragonEggBlo
                                                BlockPos pos,
                                                @Nullable E eggEntity,
                                                DragonEntity baby) {
+        ResourceLocation variant = SaintsDragonVariantRegistry.chooseBreedingVariant(baby);
+        if (variant != null) {
+            baby.setPendingAdultTextureVariantId(variant);
+        }
     }
 
     @Nullable

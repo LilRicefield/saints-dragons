@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -13,7 +12,9 @@ import com.leon.saintsdragons.server.entity.effect.ignivorus.IgnivorusMagmaPilla
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionDuration;
@@ -114,31 +115,15 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
             return;
         }
 
-        Vec3 forward = dragon.getLookAngle();
-        Vec3 horizontalForward = new Vec3(forward.x, 0.0D, forward.z);
-        if (horizontalForward.lengthSqr() < 1.0E-4D) {
-            horizontalForward = new Vec3(dragon.getForward().x, 0.0D, dragon.getForward().z);
-        }
-        if (horizontalForward.lengthSqr() < 1.0E-4D) {
-            horizontalForward = new Vec3(0.0D, 0.0D, 1.0D);
-        }
-        horizontalForward = horizontalForward.normalize();
+        Vec3 horizontalForward = horizontalForward(dragon);
         float pillarYaw = (float) Math.toDegrees(Math.atan2(horizontalForward.z, horizontalForward.x)) - 90.0F;
 
-        Vec3 right = new Vec3(-horizontalForward.z, 0.0D, horizontalForward.x).normalize();
-
-        double forwardOffset = BASE_FORWARD_OFFSET + waveIndex * FORWARD_STEP;
-
         for (int lane = -1; lane <= 1; lane++) {
-            double lateral = lane * LANE_SPACING;
-            Vec3 laneOffset = horizontalForward.scale(forwardOffset).add(right.scale(lateral));
-            Vec3 base = new Vec3(dragon.getX(), dragon.getY(), dragon.getZ()).add(laneOffset);
-
-            BlockPos column = BlockPos.containing(base.x, base.y, base.z);
-            BlockPos ground = server.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            Vec3 spawnPos = new Vec3(base.x, ground.getY(), base.z);
+            Vec3 base = pillarBase(dragon, horizontalForward, waveIndex, lane);
+            if (!server.hasChunkAt(BlockPos.containing(base))) continue;
+            Vec3 spawnPos = pillarPosition(server, base);
             IgnivorusMagmaPillarEntity pillar = new IgnivorusMagmaPillarEntity(server, spawnPos, dragon, waveIndex, pillarYaw,
-                    resolveMagmaPillarDamage() + waveIndex * DAMAGE_PER_WAVE,
+                    resolveMagmaPillarDamage() + (float) (waveIndex * DAMAGE_PER_WAVE * dragon.getVariantDamageMultiplier("magma_pillar")),
                     BASE_KNOCKBACK + waveIndex * KNOCKBACK_PER_WAVE,
                     PILLAR_WARMUP_TICKS,
                     PILLAR_LIFETIME_TICKS);
@@ -147,6 +132,45 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
                     ModSounds.IGNIVORUS_MAGMA_PILLAR.get(), SoundSource.HOSTILE,
                     1.2F, 0.9F + server.random.nextFloat() * 0.2F);
         }
+    }
+
+    public static boolean canReachTarget(Ignivorus dragon, LivingEntity target) {
+        if (target == null || !target.isAlive() || target.level() != dragon.level()
+                || !(dragon.level() instanceof ServerLevel server)) return false;
+        Vec3 forward = horizontalForward(dragon);
+        AABB targetBounds = target.getBoundingBox();
+        for (int wave = 0; wave < WAVES; wave++) {
+            float scale = IgnivorusMagmaPillarEntity.visualScaleForStage(wave);
+            for (int lane = -1; lane <= 1; lane++) {
+                Vec3 base = pillarBase(dragon, forward, wave, lane);
+                AABB footprint = IgnivorusMagmaPillarEntity.impactBounds(base, scale);
+                if (targetBounds.maxX <= footprint.minX || targetBounds.minX >= footprint.maxX
+                        || targetBounds.maxZ <= footprint.minZ || targetBounds.minZ >= footprint.maxZ
+                        || !server.hasChunkAt(BlockPos.containing(base))) continue;
+                Vec3 spawn = pillarPosition(server, base);
+                if (IgnivorusMagmaPillarEntity.impactBounds(spawn, scale).intersects(targetBounds)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static Vec3 horizontalForward(Ignivorus dragon) {
+        Vec3 forward = dragon.getLookAngle().multiply(1.0D, 0.0D, 1.0D);
+        if (forward.lengthSqr() < 1.0E-4D) {
+            forward = dragon.getForward().multiply(1.0D, 0.0D, 1.0D);
+        }
+        return forward.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : forward.normalize();
+    }
+
+    private static Vec3 pillarBase(Ignivorus dragon, Vec3 forward, int wave, int lane) {
+        Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
+        return dragon.position().add(forward.scale(BASE_FORWARD_OFFSET + wave * FORWARD_STEP))
+                .add(right.scale(lane * LANE_SPACING));
+    }
+
+    private static Vec3 pillarPosition(ServerLevel level, Vec3 base) {
+        BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(base));
+        return new Vec3(base.x, ground.getY(), base.z);
     }
 
     @Override
@@ -172,8 +196,6 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
     }
 
     private float resolveMagmaPillarDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                .abilityDamage("magma_pillar", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("magma_pillar", BASE_DAMAGE);
     }
 }

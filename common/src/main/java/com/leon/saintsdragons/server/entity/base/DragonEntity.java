@@ -45,6 +45,7 @@ import com.leon.saintsdragons.server.entity.handler.DragonAllyManager;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.sounds.SoundEvents;
 import java.util.Collections;
@@ -826,7 +827,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         if (!(otherAnimal instanceof DragonEntity otherDragon)) {
             return false;
         }
-        return !this.isBaby()
+        return this.isVariantBreedable()
+                && otherDragon.isVariantBreedable()
+                && !this.isBaby()
                 && !otherDragon.isBaby()
                 && this.isTame()
                 && otherDragon.isTame()
@@ -907,7 +910,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected <T extends DragonEntity> T createBreedOffspring(ServerLevel level, AgeableMob otherParent, EntityType<T> babyType, Consumer<T> configureBaby) {
-        if (isBaby()) return null;
+        if (isBaby() || !isVariantBreedable()
+                || otherParent instanceof DragonEntity otherDragon && !otherDragon.isVariantBreedable()) return null;
         T baby = babyType.create(level);
         if (baby == null) {
             return null;
@@ -923,6 +927,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
         baby.setAge(-24000);
         baby.setBaby(true);
+        ResourceLocation breedingVariant = SaintsDragonVariantRegistry.chooseBreedingVariant(baby);
+        if (breedingVariant != null) {
+            baby.setPendingAdultTextureVariantId(breedingVariant);
+        }
         configureBaby.accept(baby);
         baby.setHealth(baby.getMaxHealth());
 
@@ -1102,7 +1110,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                                                           @NotNull MobSpawnType reason,
                                                           @Nullable SpawnGroupData spawnData,
                                                           @Nullable CompoundTag spawnTag) {
-        return SaintsDragonVariantRegistry.chooseSpawnVariant(levelAccessor, this, getDragonVariantTypeId());
+        return SaintsDragonVariantRegistry.chooseSpawnVariant(levelAccessor, this, getDragonVariantTypeId(), reason);
     }
 
     public boolean hasCustomTextureVariant() {
@@ -2128,7 +2136,38 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public float getConfiguredAbilityDamage(String key, float fallback) {
-        return (float) getConfiguredDragonAttributes().abilityDamage(key, fallback);
+        return (float) (getConfiguredDragonAttributes().abilityDamage(key, fallback) * getVariantDamageMultiplier(key));
+    }
+
+    @Nullable
+    public DragonVariantDefinition getVariantDefinition() {
+        return SaintsDragonVariantRegistry.get(getDragonVariantTypeId(), getTextureVariantId());
+    }
+
+    public DragonVariantDefinition.StatMultipliers getVariantMultipliers() {
+        DragonVariantDefinition definition = getVariantDefinition();
+        return definition != null ? definition.multipliers() : DragonVariantDefinition.StatMultipliers.DEFAULT;
+    }
+
+    public double getVariantDamageMultiplier(String ability) {
+        return getVariantMultipliers().damage(ability);
+    }
+
+    public boolean isVariantBreedable() {
+        DragonVariantDefinition definition = getVariantDefinition();
+        return definition == null || definition.breedable();
+    }
+
+    @Override
+    public boolean canFallInLove() {
+        return isVariantBreedable() && super.canFallInLove();
+    }
+
+    @Override
+    public void setInLove(@Nullable Player player) {
+        if (isVariantBreedable()) {
+            super.setInLove(player);
+        }
     }
 
     public double getConfiguredExtra(String key, double fallback) {
@@ -2147,11 +2186,15 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected double configuredMaxHealth(DragonAttributeConfig config, double babyMaxHealth) {
-        return isBaby() ? babyMaxHealth : config.maxHealth();
+        return isBaby() ? babyMaxHealth : config.maxHealth() * getVariantMultipliers().maxHealth();
     }
 
     protected double configuredArmor(DragonAttributeConfig config, double babyArmor) {
-        return isBaby() ? babyArmor : config.armor();
+        if (isBaby()) {
+            return babyArmor;
+        }
+        DragonVariantDefinition definition = getVariantDefinition();
+        return definition != null && definition.armor() != null ? definition.armor() : config.armor();
     }
 
     protected void applyConfiguredHealthAndArmor(DragonAttributeConfig config, double babyMaxHealth, double babyArmor) {
