@@ -74,7 +74,8 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
                 owner,
                 config.stopDistance
         );
-        return DragonOwnerFollowTarget.groundFollowDistanceToSqr(dragon, owner, followTarget)
+        return dragon.getAIMovement().hasTravelCrossing()
+                || DragonOwnerFollowTarget.groundFollowDistanceToSqr(dragon, owner, followTarget)
                 > stopDistance * stopDistance;
     }
 
@@ -122,13 +123,13 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
                 10.0F,
                 dragon.getMaxHeadXRot()
         );
-        if (distance <= stopDistance) {
+        if (distance <= stopDistance && !dragon.getAIMovement().hasTravelCrossing()) {
             dragon.getAIMovement().stop();
             running = false;
             dragon.setAccelerating(false);
             return;
         }
-        dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
+        dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
                 followTarget, fast, mountedOwner
                         ? DragonGroundRequest.Arrival.atPosition(1.0D)
                         : DragonGroundRequest.Arrival.within(stopDistance)));
@@ -145,7 +146,7 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
     private boolean canFollow(T dragon, LivingEntity owner) {
         if (!dragon.isTame() || dragon.getCommand() != 0 || dragon.isOrderedToSit()
                 || dragon.isInLove() || dragon.isPassenger() || dragon.isSittingDownAnimation()
-                || dragon.isInWaterOrBubble()) {
+                || dragon.isVehicle()) {
             return false;
         }
         if (dragon.getTarget() != null && dragon.getTarget().isAlive()) return false;

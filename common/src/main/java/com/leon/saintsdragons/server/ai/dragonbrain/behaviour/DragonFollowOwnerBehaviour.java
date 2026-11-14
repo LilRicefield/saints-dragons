@@ -124,7 +124,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         T dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
         if (!canFollow(dragon, owner)) return false;
-        if (dragon.isAerial()) return true;
+        if (dragon.isAerial() || dragon.getAIMovement().hasTravelCrossing()) return true;
         if (!dragon.isBaby() && isOwnerAirborne(owner)) return true;
         double stopDistance = DragonOwnerFollowTarget.groundStopDistance(dragon, owner, configFor(dragon).stopDistance);
         return DragonOwnerFollowTarget.anchorDistanceToSqr(dragon, owner) > stopDistance * stopDistance;
@@ -176,6 +176,13 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
 
         Vec3 lookTarget = DragonOwnerFollowTarget.visualTarget(owner);
         dragon.getLookControl().setLookAt(lookTarget.x, lookTarget.y, lookTarget.z, 10.0F, 10.0F);
+        if (dragon.getAIMovement().hasTravelFlight()) {
+            mode = "water-crossing";
+            dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
+                    DragonOwnerFollowTarget.groundTarget(dragon, owner), false,
+                    DragonGroundRequest.Arrival.within(config.stopDistance)));
+            return;
+        }
         if (dragon.isBaby() && dragon.isAerial()) {
             if (dragon.onGround()) dragon.clearAerialState();
             else context.memories().set(DragonMemories.MOVEMENT_INTENT,
@@ -220,7 +227,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
     private boolean canFollow(T dragon, @Nullable LivingEntity owner) {
         return hasOwnerFollowPriority(dragon) && !dragon.isOrderedToSit() && !dragon.isInLove()
                 && !dragon.isVehicle() && !dragon.isPassenger() && !dragon.isDying() && !dragon.isSleepLocked()
-                && !dragon.isSittingDownAnimation() && !dragon.isInWaterOrBubble()
+                && !dragon.isSittingDownAnimation()
                 && owner != null && owner.isAlive() && owner.level() == dragon.level();
     }
 
@@ -455,7 +462,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         lastGroundTarget = followTarget;
         double distance = Math.sqrt(DragonOwnerFollowTarget.groundFollowDistanceToSqr(dragon, owner, followTarget));
         double stopDistance = DragonOwnerFollowTarget.groundStopDistance(dragon, owner, config.stopDistance);
-        if (distance <= stopDistance) {
+        if (distance <= stopDistance && !dragon.getAIMovement().hasTravelCrossing()) {
             dragon.setAccelerating(false);
             dragon.getAIMovement().stop();
             groundRunning = false;
@@ -470,7 +477,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         boolean running = DragonFollowGait.running(distance, config.runDistance, stopDistance, groundRunning);
         groundRunning = running;
         dragon.setAccelerating(running);
-        movement.requestGroundMovement(DragonGroundRequest.travel(followTarget, running,
+        movement.requestTravelMovement(DragonGroundRequest.travel(followTarget, running,
                 DragonOwnerFollowTarget.isMounted(owner)
                         ? DragonGroundRequest.Arrival.atPosition(1.0D)
                         : DragonGroundRequest.Arrival.within(stopDistance)));

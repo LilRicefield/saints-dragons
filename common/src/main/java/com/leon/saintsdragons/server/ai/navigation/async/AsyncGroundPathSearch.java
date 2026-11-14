@@ -66,6 +66,8 @@ final class AsyncGroundPathSearch {
     private final double maxRange;
     private final boolean allowWater;
     private final double waterMalus;
+    private boolean surfaceOnly;
+    private boolean dryArrival;
     private final boolean completeRoute;
     private final BooleanSupplier cancelled;
     private final Map<Long, NodeEvaluation> nodeEvaluations = new HashMap<>();
@@ -162,6 +164,12 @@ final class AsyncGroundPathSearch {
     @Nullable
     Path findPath(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
         return findResult(debugSession).path();
+    }
+
+    AsyncGroundPathSearch surfaceOnly(boolean surfaceOnly, boolean dryArrival) {
+        this.surfaceOnly = surfaceOnly;
+        this.dryArrival = dryArrival;
+        return this;
     }
 
     DragonPathResult<Path> findResult(@Nullable DragonPathSearchDebug.SearchSession debugSession) {
@@ -471,7 +479,8 @@ final class AsyncGroundPathSearch {
     private NodeEvaluation evaluateNode(BlockPos node) {
         return this.nodeEvaluations.computeIfAbsent(node.asLong(), ignored -> {
             AABB nominalBody = bodyAt(node);
-            boolean nominalWater = this.terrain.intersectsWater(nominalBody);
+            boolean nominalWater = this.terrain.intersectsWater(nominalBody)
+                    || this.surfaceOnly && this.terrain.intersectsWater(nominalBody.move(0, -0.5D, 0));
             double supportHeight = nominalWater
                     ? Double.NEGATIVE_INFINITY
                     : this.terrain.supportHeight(nominalBody);
@@ -484,6 +493,11 @@ final class AsyncGroundPathSearch {
                 return NodeEvaluation.BLOCKED;
             }
             boolean water = nominalWater || this.terrain.intersectsWater(body);
+            if (water && this.surfaceOnly && this.terrain.intersectsWater(new AABB(
+                    body.minX, body.minY + 1.01D, body.minZ,
+                    body.maxX, Math.max(body.maxY, body.minY + 1.1D), body.maxZ))) {
+                return NodeEvaluation.BLOCKED;
+            }
             if (water && !this.allowWater) {
                 return NodeEvaluation.BLOCKED;
             }
@@ -499,6 +513,7 @@ final class AsyncGroundPathSearch {
     }
 
     private boolean isGoal(BlockPos node) {
+        if (this.completeRoute && this.dryArrival && evaluateNode(node).water()) return false;
         if (this.arrival != null && this.completeRoute) {
             NodeEvaluation evaluation = evaluateNode(node);
             return evaluation.usable()

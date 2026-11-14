@@ -33,6 +33,15 @@ public final class DragonLandingSites {
         return findNear(dragon, target, 12, 0.0D, position -> true);
     }
 
+    public static @Nullable Vec3 findDryTravelSite(Mob dragon, Vec3 target) {
+        Vec3 origin = dragon.position();
+        Vec3 direction = target.subtract(origin).multiply(1, 0, 1).normalize();
+        double progress = Math.min(8.0D, horizontalDistance(origin, target) * 0.5D);
+        return findNear(dragon, target, 12, 0.0D,
+                position -> hasDrySupport(dragon, position)
+                        && position.subtract(origin).dot(direction) >= progress);
+    }
+
     public static @Nullable Vec3 findAlongCourse(Mob dragon, @Nullable Vec3 destination,
                                                 Vec3 threat, double separation) {
         Vec3 motion = dragon.getDeltaMovement().multiply(1, 0, 1);

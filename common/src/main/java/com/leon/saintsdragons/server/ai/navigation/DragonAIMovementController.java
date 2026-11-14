@@ -43,6 +43,8 @@ public class DragonAIMovementController {
 
     private final RideableDragonBase dragon;
     private final DragonFlightSpace flightSpace;
+    private final DragonTravelController travel;
+    private boolean issuingTravel;
     private @Nullable QueuedWaypoint currentWaypoint;
     private long movementCommandGeneration;
     private GroundPathState groundPathState = GroundPathState.IDLE;
@@ -67,6 +69,7 @@ public class DragonAIMovementController {
     public DragonAIMovementController(RideableDragonBase dragon) {
         this.dragon = dragon;
         this.flightSpace = new DragonFlightSpace(dragon);
+        this.travel = new DragonTravelController(dragon, this);
     }
 
     public DragonFlightSpace flightSpace() {
@@ -80,6 +83,10 @@ public class DragonAIMovementController {
         if (dragon.isVehicle() || dragon.isPassenger()) {
             clearAllWaypoints();
             return;
+        }
+        if (groundPathState == GroundPathState.FAILED || dragon.isMovementInputRestricted()) travel.clear();
+        if (!travel.tickSurface()) {
+            recordGroundPathFailure(currentWaypoint == null ? null : currentWaypoint.target(), "water-crossing-stalled");
         }
         if (groundPathFailureRetryTicks > 0) {
             groundPathFailureRetryTicks--;
@@ -209,10 +216,37 @@ public class DragonAIMovementController {
         return startWaypoint(groundWaypoint(request));
     }
 
+    public boolean requestTravelMovement(DragonGroundRequest request) {
+        if (dragon.level().isClientSide || dragon.isMovementInputRestricted()
+                || dragon.isVehicle() || dragon.isPassenger() || !dragon.isAlive()
+                || !brainMovement.canMutate(movementCommandGeneration)) return false;
+        boolean previous = issuingTravel;
+        issuingTravel = true;
+        try {
+            return travel.request(request);
+        } finally {
+            issuingTravel = previous;
+        }
+    }
+
+    public boolean hasTravelCrossing() {
+        return travel.crossing();
+    }
+
+    public boolean hasTravelFlight() {
+        return travel.flightActive();
+    }
+
+    public boolean hasSurfaceTravelRoute() {
+        return travel.surfaceActive() && currentWaypoint != null && currentWaypoint.mode().usesGroundPath()
+                && groundPathState != GroundPathState.FAILED && groundPathState != GroundPathState.ARRIVED;
+    }
+
     /** Hand off to a swim behaviour without leaving a ground search or an old auto waypoint active. */
     public boolean beginSwimMovement() {
         if (dragon.isMovementInputRestricted() || dragon.level().isClientSide
                 || !brainMovement.canMutate(movementCommandGeneration)) return false;
+        if (!issuingTravel) travel.clear();
         boolean retireWaypoint = currentWaypoint != null
                 && (currentWaypoint.mode().usesGroundPath() || currentWaypoint.mode().usesWater());
         if (groundPathState != GroundPathState.IDLE || groundPathRequest != null || retireWaypoint) {
@@ -237,6 +271,7 @@ public class DragonAIMovementController {
     private void moveAcrossShore(Vec3 target, boolean enteringWater) {
         if (dragon.level().isClientSide || !brainMovement.canMutate(movementCommandGeneration) || dragon.isVehicle()
                 || dragon.isPassenger() || dragon.isAerial()) return;
+        if (!issuingTravel) travel.clear();
         Vec3 horizontal = new Vec3(target.x - dragon.getX(), 0.0D, target.z - dragon.getZ());
         if (horizontal.lengthSqr() < 1.0E-4D) return;
         invalidateMovementCommand();
@@ -309,6 +344,7 @@ public class DragonAIMovementController {
             landingPlanDebugReason = "movement-owned-by-action";
             return false;
         }
+        if (!issuingTravel) travel.clear();
         if (!dragon.canFly() || !(dragon instanceof DragonFlightCapable flightCapable)) {
             landingPlanDebugReason = "flight-unavailable";
             return false;
@@ -540,6 +576,7 @@ public class DragonAIMovementController {
 
     public void clearAllWaypoints() {
         if (!brainMovement.canMutate(movementCommandGeneration)) return;
+        travel.clear();
         invalidateMovementCommand();
         currentWaypoint = null;
         resetGroundPathState();
@@ -552,6 +589,7 @@ public class DragonAIMovementController {
 
     public void stop() {
         if (!brainMovement.canMutate(movementCommandGeneration)) return;
+        travel.clear();
         invalidateMovementCommand();
         boolean wasUsingWater = currentWaypoint != null && currentWaypoint.mode().usesWater();
         if (groundPathState == GroundPathState.FOLLOWING
@@ -580,6 +618,7 @@ public class DragonAIMovementController {
 
     public void stopAndClearAllMovement() {
         if (!brainMovement.canMutate(movementCommandGeneration)) return;
+        travel.clear();
         invalidateMovementCommand();
         currentWaypoint = null;
         resetGroundPathState();
@@ -642,6 +681,7 @@ public class DragonAIMovementController {
     }
 
     public boolean isPathing() {
+        if (travel.flightActive()) return true;
         if (currentWaypoint != null && currentWaypoint.mode().usesWater()) {
             return !hasArrived();
         }
@@ -768,7 +808,7 @@ public class DragonAIMovementController {
     }
 
     private boolean shouldUseWaterMovement() {
-        return dragon instanceof SemiAquaticDragon
+        return !travel.surfaceActive() && dragon instanceof SemiAquaticDragon
                 && dragon.canSwim()
                 && dragon.isInWaterOrBubble()
                 && !dragon.isVehicle()
@@ -823,7 +863,7 @@ public class DragonAIMovementController {
     }
 
     private boolean hasReachedGroundWaypoint() {
-        return currentWaypoint != null && currentWaypoint.mode().usesGroundPath()
+        return travel.canArrive() && currentWaypoint != null && currentWaypoint.mode().usesGroundPath()
                 && groundArrival(currentWaypoint).reached(dragon.position(), currentWaypoint.target());
     }
 
@@ -840,6 +880,7 @@ public class DragonAIMovementController {
 
     private boolean startWaypoint(QueuedWaypoint waypoint) {
         if (dragon.isMovementInputRestricted() || !brainMovement.canMutate(movementCommandGeneration)) return false;
+        if (!issuingTravel) travel.clear();
         if (waypoint.mode() == MovementMode.AIR
                 || (waypoint.mode() == MovementMode.AUTO && shouldUseAirMovement() && !shouldUseWaterMovement())) {
             Vec3 fitted = flightSpace.fitDestination(waypoint.target());
@@ -862,7 +903,7 @@ public class DragonAIMovementController {
         }
         if (waypoint.mode().usesGroundPath()) {
             if (!canUseGroundNavigation()) return false;
-            if (groundArrival(waypoint).reached(dragon.position(), waypoint.target())) {
+            if (travel.canArrive() && groundArrival(waypoint).reached(dragon.position(), waypoint.target())) {
                 invalidateMovementCommand();
                 completeGroundArrival();
                 return true;
@@ -965,7 +1006,7 @@ public class DragonAIMovementController {
     }
 
     private boolean tryStartGroundPath(QueuedWaypoint waypoint) {
-        if (groundArrival(waypoint).reached(dragon.position(), waypoint.target())) {
+        if (travel.canArrive() && groundArrival(waypoint).reached(dragon.position(), waypoint.target())) {
             completeGroundArrival();
             return true;
         }
@@ -1212,7 +1253,11 @@ public class DragonAIMovementController {
 
         Vec3 endpoint = path.getEntityPosAtNode(dragon, path.getNodeCount() - 1);
         if (!groundArrival(waypoint).reached(endpoint, waypoint.target())) {
-            groundNavigation.clearFinalWaypointTolerance();
+            if (waypoint.mode() == MovementMode.PROGRESSIVE_GROUND) {
+                groundNavigation.setFinalWaypointTolerance(groundArrivalDistance(waypoint) / Math.sqrt(2.0D));
+            } else {
+                groundNavigation.clearFinalWaypointTolerance();
+            }
             return;
         }
 
@@ -1287,7 +1332,7 @@ public class DragonAIMovementController {
                 && !dragon.isTakeoff()
                 && !dragon.isHovering()
                 && !dragon.isLanding()
-                && !dragon.isInWaterOrBubble()
+                && (!dragon.isInWaterOrBubble() || travel.surfaceActive())
                 && !dragon.isInLava();
     }
 

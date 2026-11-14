@@ -191,6 +191,8 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
     private boolean shouldEscapeWater(T dragon) {
         return DragonBehaviourEligibility.rejection(dragon, DragonBehaviourEligibility.EMERGENCY) == null
                 && startCondition.test(dragon)
+                && !dragon.getAIMovement().hasSurfaceTravelRoute()
+                && !dragon.getAIMovement().hasTravelFlight()
                 && !dragon.isAerial()
                 && dragon.isInWaterOrBubble();
     }

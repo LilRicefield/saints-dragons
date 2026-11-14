@@ -145,7 +145,7 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
             returningToTerritory = true;
         }
         return returningToTerritory
-                && (context.dragon().isAerial()
+                && (context.dragon().getAIMovement().hasTravelCrossing() || context.dragon().isAerial()
                 || isOutsideTerritory(context, territoryReturnRadiusSqr));
     }
 
@@ -257,6 +257,18 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
             );
             logReturnState(context, returningForSleep, destination, false);
             stopReturnMovement(context);
+            return;
+        }
+
+        if (dragon.getAIMovement().hasTravelFlight()
+                || dragon.isInWaterOrBubble() && dragon.getAIMovement().hasSurfaceTravelRoute()) {
+            context.memories().erase(DragonMemories.MOVEMENT_INTENT);
+            context.memories().erase(DragonMemories.WALK_TARGET);
+            dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
+                    Vec3.atBottomCenterOf(destination.pos()), false,
+                    DragonGroundRequest.Arrival.atPosition(1.0D)));
+            setReturnPhase(context, dragon.isAerial() ? ReturnPhase.AIR_ROUTE : ReturnPhase.WATER_ROUTE,
+                    "travel-crossing", returningForSleep, destination);
             return;
         }
 
@@ -648,9 +660,8 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         DragonGroundRequest.Arrival arrival = Double.isFinite(arrivalTolerance) && arrivalTolerance > 0.0D
                 ? DragonGroundRequest.Arrival.atPosition(arrivalTolerance)
                 : DragonGroundRequest.Arrival.near(context.dragon());
-        DragonMovementIntent intent = DragonMovementIntent.ground(
-                DragonGroundRequest.travel(target, false, arrival));
-        context.memories().set(DragonMemories.MOVEMENT_INTENT, intent);
+        context.memories().erase(DragonMemories.MOVEMENT_INTENT);
+        context.dragon().getAIMovement().requestTravelMovement(DragonGroundRequest.travel(target, false, arrival));
     }
 
     private boolean shouldIssueRouteIntent(DragonBrainContext<T> context, ReturnPhase phase) {

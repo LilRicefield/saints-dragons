@@ -87,14 +87,22 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
     @Override
     protected void start(DragonBrainContext<T> context) {
         if (target != null) {
-            context.dragon().getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
+            context.dragon().getAIMovement().requestTravelMovement(DragonGroundRequest.complete(
+                    target, false, DragonGroundRequest.Arrival.near(context.dragon())));
+        }
+    }
+
+    @Override
+    protected void tick(DragonBrainContext<T> context) {
+        if (target != null && context.dragon().getAIMovement().hasTravelFlight()) {
+            context.dragon().getAIMovement().requestTravelMovement(DragonGroundRequest.complete(
                     target, false, DragonGroundRequest.Arrival.near(context.dragon())));
         }
     }
 
     @Override
     protected void stop(DragonBrainContext<T> context) {
-        if (!context.dragon().isAerial()) {
+        if (!context.dragon().isAerial() || context.dragon().getAIMovement().hasTravelCrossing()) {
             context.dragon().getAIMovement().stop();
         }
         target = null;
@@ -102,10 +110,10 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
 
     private boolean basicConditions(T dragon) {
         return DragonBehaviourEligibility.rejection(dragon, DragonBehaviourEligibility.AMBIENT) == null
-                && !dragon.isAerial()
+                && (!dragon.isAerial() || dragon.getAIMovement().hasTravelFlight())
                 && !dragon.isSittingDownAnimation()
-                && (dragon.canSwim() || !dragon.isInWaterOrBubble())
+                && (dragon.canSwim() || !dragon.isInWaterOrBubble() || dragon.getAIMovement().hasTravelCrossing())
                 && (!dragon.isTame() || dragon.getCommand() == 2)
-                && eligibility.test(dragon);
+                && (dragon.getAIMovement().hasTravelCrossing() || eligibility.test(dragon));
     }
 }

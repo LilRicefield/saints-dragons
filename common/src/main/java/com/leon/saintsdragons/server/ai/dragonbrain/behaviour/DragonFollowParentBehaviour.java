@@ -55,7 +55,8 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
             }
         }
         double distance = baby.distanceToSqr(parent);
-        return distance >= minimumDistanceSq(baby, parent) && distance <= MAX_DISTANCE_SQ;
+        return (baby.getAIMovement().hasTravelCrossing() || distance >= minimumDistanceSq(baby, parent))
+                && distance <= MAX_DISTANCE_SQ;
     }
 
     @Override
@@ -74,7 +75,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
         baby.getLookControl().setLookAt(parent, 10.0F, baby.getMaxHeadXRot());
         double distance = baby.distanceToSqr(parent);
         double minimum = minimumDistanceSq(baby, parent);
-        if (distance < minimum) {
+        if (distance < minimum && !baby.getAIMovement().hasTravelCrossing()) {
             stopMovement(baby);
             wanderCooldown = 40 + baby.getRandom().nextInt(40);
             return;
@@ -88,7 +89,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
         }
         if (--followDecisionCooldown <= 0) {
             followDecisionCooldown = 8;
-            if (distance >= minimum * 1.2D) {
+            if (distance >= minimum * 1.2D || baby.getAIMovement().hasTravelCrossing()) {
                 moveTo(baby, parent);
             } else {
                 stopMovement(baby);
@@ -108,8 +109,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
         return baby.isBaby()
                 && !baby.isTame()
                 && baby.getOwner() == null
-                && !baby.isVehicle()
-                && !baby.isInWaterOrBubble();
+                && !baby.isVehicle() && !baby.isPassenger();
     }
 
     @Nullable
@@ -145,7 +145,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     protected void moveTo(T baby, T adult) {
         running = DragonFollowGait.running(baby.distanceTo(adult), DragonBabyOwnerFollowTuning.RUN_DISTANCE,
                 Math.sqrt(minimumDistanceSq(baby, adult)), running);
-        baby.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
+        baby.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
                 adult.position(), running,
                 DragonGroundRequest.Arrival.within(Math.sqrt(minimumDistanceSq(baby, adult)))));
     }

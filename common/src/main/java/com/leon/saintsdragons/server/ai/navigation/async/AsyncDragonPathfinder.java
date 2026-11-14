@@ -262,12 +262,16 @@ public final class AsyncDragonPathfinder {
             boolean canPassThroughTrees = dragon instanceof DragonEntity dragonEntity
                     && DragonDestructionManager.canApplyPassiveTreeDestruction(serverLevel, dragonEntity);
             float configuredWaterMalus = dragon.getPathfindingMalus(BlockPathTypes.WATER);
+            boolean surfaceTravel = dragon.getNavigation() instanceof PathNavigateGround ground
+                    && ground.isSurfaceTravelAllowed();
+            boolean dryTravelArrival = dragon.getNavigation() instanceof PathNavigateGround ground
+                    && ground.isDryTravelArrival();
             boolean waterEntryAllowed = dragon.isInWaterOrBubble()
                     || dragon.getNavigation() instanceof PathNavigateGround navigation
                     && navigation.isWaterEntryAllowed();
             boolean allowWater = !avoidWater
                     && waterEntryAllowed
-                    && (configuredWaterMalus >= 0.0F || dragon.isInWaterOrBubble());
+                    && (surfaceTravel || configuredWaterMalus >= 0.0F || dragon.isInWaterOrBubble());
             Map<BlockPathTypes, Float> pathMalus = new EnumMap<>(BlockPathTypes.class);
             for (BlockPathTypes pathType : BlockPathTypes.values()) {
                 pathMalus.put(pathType, dragon.getPathfindingMalus(pathType));
@@ -296,11 +300,11 @@ public final class AsyncDragonPathfinder {
                             arrival,
                             searchRange,
                             allowWater,
-                            configuredWaterMalus,
+                            surfaceTravel ? 0.0D : configuredWaterMalus,
                             canPassThroughTrees,
                             pathMalus,
                             cancelled
-                    ).findResult(debugSession),
+                    ).surfaceOnly(surfaceTravel, dryTravelArrival).findResult(debugSession),
                     callback
             );
         } catch (Exception exception) {

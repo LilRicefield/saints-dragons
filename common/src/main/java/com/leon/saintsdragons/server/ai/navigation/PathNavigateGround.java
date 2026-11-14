@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -34,6 +35,8 @@ public class PathNavigateGround extends GroundPathNavigation {
     private static final int BLOCKED_ASCENT_JUMP_COOLDOWN_TICKS = 10;
     private static final int MAX_BLOCKED_ASCENT_JUMPS_PER_NODE = 2;
     private boolean waterEntryAllowed;
+    private boolean surfaceTravelAllowed;
+    private boolean dryTravelArrival;
     private float finalWaypointTolerance = Float.NaN;
     private @Nullable Path debugTrackedPath;
     private int debugTrackedNodeIndex = -1;
@@ -64,6 +67,53 @@ public class PathNavigateGround extends GroundPathNavigation {
 
     public boolean isWaterEntryAllowed() {
         return waterEntryAllowed;
+    }
+
+    public void setSurfaceTravelAllowed(boolean allowed) {
+        surfaceTravelAllowed = allowed;
+    }
+
+    public boolean isSurfaceTravelAllowed() {
+        return surfaceTravelAllowed;
+    }
+
+    public void setDryTravelArrival(boolean required) {
+        dryTravelArrival = required;
+    }
+
+    public boolean isDryTravelArrival() {
+        return dryTravelArrival;
+    }
+
+    @Override
+    protected boolean canUpdatePath() {
+        return super.canUpdatePath() || surfaceTravelAllowed && this.mob.isInWaterOrBubble();
+    }
+
+    @Nullable
+    Vec3 surfaceTravelTarget() {
+        return surfaceTravelAllowed && this.path != null && !this.path.isDone()
+                ? getNextGroundedPathPosition(this.path) : null;
+    }
+
+    double surfaceTravelY(Vec3 position) {
+        if (!surfaceTravelAllowed) return Double.NaN;
+        BlockPos origin = BlockPos.containing(position);
+        for (int offset = 1; offset >= -1; offset--) {
+            BlockPos water = origin.above(offset);
+            if (!this.level.hasChunkAt(water)) return Double.NaN;
+            if (!this.level.getFluidState(water).is(FluidTags.WATER)) continue;
+            for (int rise = 0; rise < 8; rise++) {
+                BlockPos above = water.above();
+                if (!this.level.hasChunkAt(above)) return Double.NaN;
+                if (!this.level.getFluidState(above).is(FluidTags.WATER)) {
+                    return water.getY() + this.level.getFluidState(water).getHeight(this.level, water) - 0.3D;
+                }
+                water = above;
+            }
+            return Double.NaN;
+        }
+        return Double.NaN;
     }
 
     public void setFinalWaypointTolerance(double tolerance) {
@@ -233,7 +283,9 @@ public class PathNavigateGround extends GroundPathNavigation {
         final double verticalOffset = this.mob.getY() - pathPos.y;
         final boolean reachedAscendingElevation = verticalOffset >= 0.0D
                 || this.mob.onGround()
-                && verticalOffset >= -MAX_GROUNDED_ASCENDING_WAYPOINT_OFFSET;
+                && verticalOffset >= -MAX_GROUNDED_ASCENDING_WAYPOINT_OFFSET
+                || surfaceTravelAllowed && this.mob.isInWaterOrBubble()
+                && Double.isFinite(surfaceTravelY(pathPos)) && verticalOffset >= -0.5D;
         return Mth.abs((float) (this.mob.getX() - pathPos.x)) < threshold &&
                 Mth.abs((float) (this.mob.getZ() - pathPos.z)) < threshold &&
                 reachedAscendingElevation &&
@@ -281,6 +333,8 @@ public class PathNavigateGround extends GroundPathNavigation {
     protected double getGroundY(Vec3 pathPos) {
         AABB body = this.mob.getBoundingBox().move(pathPos.subtract(this.mob.position()));
         double support = findSupportHeight(body);
+        double surfaceY = surfaceTravelY(pathPos);
+        if (Double.isFinite(surfaceY)) return Double.isFinite(support) ? Math.max(support, surfaceY) : surfaceY;
         return Double.isFinite(support) ? support : super.getGroundY(pathPos);
     }
 

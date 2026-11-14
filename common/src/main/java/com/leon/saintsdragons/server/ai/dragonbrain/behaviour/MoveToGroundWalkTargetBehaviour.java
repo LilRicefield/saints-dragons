@@ -210,7 +210,7 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
             return false;
         }
         DragonGroundRequest request = targetingWaterEntry
-                ? DragonGroundRequest.complete(resolvedPathTarget, true,
+                ? DragonGroundRequest.travel(resolvedPathTarget, true,
                         DragonGroundRequest.Arrival.atPosition(0.75D))
                 : DragonGroundRequest.travel(resolvedPathTarget, true,
                         DragonGroundRequest.Arrival.within(walkTarget.getCloseEnoughDist()));

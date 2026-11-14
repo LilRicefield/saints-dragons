@@ -49,7 +49,8 @@ public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase 
         if (!usableLeader(member, leader)) {
             leader = resolveLeader(context.level(), member);
         }
-        return leader != null && member.distanceToSqr(leader) > stopDistanceSq;
+        return leader != null && (member.getAIMovement().hasTravelCrossing()
+                || member.distanceToSqr(leader) > stopDistanceSq);
     }
 
     @Override
@@ -69,7 +70,7 @@ public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase 
 
         member.getLookControl().setLookAt(leader, 20.0F, 20.0F);
         double distance = member.distanceTo(leader);
-        if (distance * distance <= stopDistanceSq) {
+        if (distance * distance <= stopDistanceSq && !member.getAIMovement().hasTravelCrossing()) {
             member.setAccelerating(false);
             member.getAIMovement().stop();
             running = false;
@@ -79,7 +80,7 @@ public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase 
         boolean shouldRun = DragonFollowGait.running(distance, DragonAdultOwnerFollowTuning.RUN_DISTANCE,
                 Math.sqrt(stopDistanceSq), running);
         member.setAccelerating(shouldRun);
-        member.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
+        member.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
                 leader.position(), shouldRun,
                 DragonGroundRequest.Arrival.within(Math.sqrt(stopDistanceSq))));
         running = shouldRun;
@@ -101,7 +102,6 @@ public final class DragonGroundPackFollowBehaviour<T extends RideableDragonBase 
         }
         if (!member.isBaby() && member.hasNearbyAssignedBabies(memberClass)) return false;
         if (member.isOrderedToSit() || member.isVehicle() || member.isPassenger() || member.isInLove()) return false;
-        if (!member.canSwim() && member.isInWaterOrBubble()) return false;
         LivingEntity target = member.getTarget();
         return target == null || !member.isTargetValid(target);
     }

@@ -83,8 +83,8 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
         }
         if (member.isLanding()) return !member.onGround();
         refreshLeader(context);
-        return leader != null && (maintainsAirFormation(member, leader)
-                || member.distanceToSqr(leader) > stopDistanceSq);
+        return leader != null && (member.getAIMovement().hasTravelCrossing()
+                || maintainsAirFormation(member, leader) || member.distanceToSqr(leader) > stopDistanceSq);
     }
 
     protected boolean maintainsAirFormation(T member, T currentLeader) {
@@ -112,18 +112,23 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
         if (!usableLeader(member, leader)) return;
 
         member.getLookControl().setLookAt(leader, 20.0F, 20.0F);
+        if (member.getAIMovement().hasTravelFlight()) {
+            member.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(leader.position(), false,
+                    DragonGroundRequest.Arrival.within(Math.sqrt(stopDistanceSq))));
+            return;
+        }
         if (followInAir(context, member, leader)) return;
 
         mode = "ground";
         double distance = member.distanceTo(leader);
-        if (distance * distance <= stopDistanceSq) {
+        if (distance * distance <= stopDistanceSq && !member.getAIMovement().hasTravelCrossing()) {
             groundRunning = false;
             member.getAIMovement().stop();
             return;
         }
         groundRunning = DragonFollowGait.running(distance, DragonAdultOwnerFollowTuning.RUN_DISTANCE,
                 Math.sqrt(stopDistanceSq), groundRunning);
-        member.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
+        member.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
                 leader.position(), groundRunning,
                 DragonGroundRequest.Arrival.within(Math.sqrt(stopDistanceSq))));
     }

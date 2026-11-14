@@ -195,7 +195,8 @@ public final class DragonWaterEntryTargeting {
                                                                            BlockPos feet) {
         return context.level().getFluidState(feet).isEmpty()
                 && !context.level().getBlockState(feet.below()).getCollisionShape(context.level(), feet.below()).isEmpty()
-                && hasVerticalClearance(context, feet);
+                && hasVerticalClearance(context, feet)
+                && hasBodyClearance(context, Vec3.atBottomCenterOf(feet));
     }
 
     private static <T extends RideableDragonBase> boolean hasVerticalClearance(DragonBrainContext<T> context,
