@@ -160,6 +160,8 @@ public class VolitansPoisonBallAbility extends DragonAbility<Volitans> {
         if (!(dragon.level() instanceof ServerLevel server)) {
             return;
         }
+        if (dragon.isAerial() && !dragon.isVehicle()
+                && !dragon.hasAiAirPoisonBallShot(dragon.getTarget(), VolitansStatProfile.AirCombatBehaviour.POISON_MAX_RANGE)) return;
 
         Vec3 direction = getAimDirection(dragon);
         Vec3 spawnPos = dragon.getBreathOrigin();

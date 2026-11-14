@@ -48,6 +48,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
     private boolean breathLoopActive = false;
     private boolean openingBurstEmitted = false;
     private boolean aiControlled;
+    private boolean aiAirCast;
     private boolean aiAirTarget;
     private int aiActiveTicks;
     private long learningTrial;
@@ -73,7 +74,8 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
         Ignivorus dragon = getUser();
         if (section.sectionType == STARTUP) {
             aiControlled = dragon.getControllingPassenger() == null;
-            aiAirTarget = aiControlled && dragon.isAerial() && dragon.getCombatFlightState().targetNeedsFlight();
+            aiAirCast = aiControlled && dragon.isAerial();
+            aiAirTarget = aiAirCast && dragon.getCombatFlightState().targetNeedsFlight();
             aiActiveTicks = aiControlled ? 80 + dragon.getRandom().nextInt(81) : RIDER_ACTIVE_TICKS;
             shotGrace.reset();
             learningTrial = 0;
@@ -177,9 +179,9 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
         learnedAimOffset = Vec3.ZERO;
         dragon.getCombatAim().clear();
         if (isUsing() && aiControlled && !dragon.level().isClientSide) {
-            int minCooldown = aiAirTarget ? IgnivorusStatProfile.FireBreathAbility.AI_AIR_TARGET_COOLDOWN_MIN_TICKS
+            int minCooldown = aiAirCast ? IgnivorusStatProfile.FireBreathAbility.AI_AIR_TARGET_COOLDOWN_MIN_TICKS
                     : IgnivorusStatProfile.FireBreathAbility.AI_POST_BREATH_COOLDOWN_MIN_TICKS;
-            int maxCooldown = aiAirTarget ? IgnivorusStatProfile.FireBreathAbility.AI_AIR_TARGET_COOLDOWN_MAX_TICKS
+            int maxCooldown = aiAirCast ? IgnivorusStatProfile.FireBreathAbility.AI_AIR_TARGET_COOLDOWN_MAX_TICKS
                     : IgnivorusStatProfile.FireBreathAbility.AI_POST_BREATH_COOLDOWN_MAX_TICKS;
             int cooldown = learningFiringTicks == 0
                     ? IgnivorusStatProfile.FireBreathAbility.AI_ABORTED_START_COOLDOWN_TICKS

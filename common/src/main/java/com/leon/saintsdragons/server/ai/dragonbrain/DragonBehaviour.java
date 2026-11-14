@@ -178,7 +178,11 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
                 && !brain.getMemory(DragonMemories.TARGET_VISIBLE).orElse(true)
                 && !brain.hasMemoryValue(DragonMemories.RESCUE_TARGET)
                 && !brain.hasMemoryValue(DragonMemories.INTERCEPT_PROJECTILE)
-                && !continuesCommittedActionWithoutSight();
+                && !canTickWithoutSight(dragon);
+    }
+
+    protected boolean canTickWithoutSight(T dragon) {
+        return continuesCommittedActionWithoutSight();
     }
 
     @Override

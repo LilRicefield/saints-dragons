@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.perception;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class DragonPerception {
     private static final int SIGHT_INTERRUPTION_TICKS = 8;
+    private static final int FLIGHT_MANEUVER_SIGHT_TICKS = 100;
     private static final int FELT_TICKS = 30;
     private static final double FELT_REACH = 3.0D;
     private static final long HEARD_CLOSE_TICKS = 10L;
@@ -72,6 +74,13 @@ public final class DragonPerception {
             );
         } else {
             DragonTargetMemory.markLost(brain, gameTime);
+            DragonCombatFlightState flight = DragonCombatFlightState.get(dragon);
+            DragonSensoryObservation lastSeen = brain.getMemory(DragonMemories.LAST_SEEN_TARGET).orElse(null);
+            if (flight != null && flight.hasCommittedManeuver() && lastSeen != null
+                    && target.getUUID().equals(lastSeen.sourceUuid())
+                    && gameTime - lastSeen.observedAt() <= FLIGHT_MANEUVER_SIGHT_TICKS) {
+                brain.setMemoryWithExpiry(DragonMemories.RECENT_TARGET_SIGHT, true, 2L);
+            }
         }
         if (!visible && isSightInterruption(brain) && brain.getActiveActivities().contains(Activity.FIGHT)
                 && !dragon.isAerial() && !dragon.isInWaterOrBubble()

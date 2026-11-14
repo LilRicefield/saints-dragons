@@ -54,6 +54,11 @@ public final class DragonCombatFlightState {
     private boolean openingAvailable;
     private Vec3 landingPosition;
     private boolean waterLanding;
+    private boolean courseLanding;
+    private int rangedHits;
+    private long airCombatStarted = -1;
+    private long groundRestUntil;
+    private boolean endingSortie;
     private Vec3 observedTargetPosition;
     private Vec3 observedTargetVelocity = Vec3.ZERO;
     private long observedTargetTick;
@@ -93,6 +98,7 @@ public final class DragonCombatFlightState {
             targetNeedsFlight = targetSettled = false;
             landingPosition = null;
             waterLanding = false;
+            courseLanding = false;
             observedTargetPosition = null;
             observedTargetVelocity = Vec3.ZERO;
             nextObservation = nextLandingSearch = nextSpaceCheck = 0;
@@ -108,16 +114,28 @@ public final class DragonCombatFlightState {
         if (wasAerial != dragon.isAerial()) {
             wasAerial = dragon.isAerial();
             mediumSince = now;
+            if (wasAerial) {
+                airCombatStarted = target == null ? -1 : now;
+                rangedHits = 0;
+                endingSortie = false;
+            }
             if (!wasAerial) {
+                if (endingSortie) groundRestUntil = now + profile.groundCommitmentTicks();
+                airCombatStarted = -1;
+                endingSortie = false;
                 landingProgressPosition = null;
                 landingPosition = null;
                 waterLanding = false;
+                courseLanding = false;
                 dragon.getBrain().eraseMemory(DragonMemories.TACTICAL_LANDING_POSITION);
                 dragon.getBrain().eraseMemory(DragonMemories.GROUND_ROUTE_ABANDONED);
                 handoff = dragon.isInWaterOrBubble() ? "water:combat-plan" : "grounded:combat-plan";
             }
             revision++;
         }
+        if (dragon.isAerial() && target != null && airCombatStarted < 0) airCombatStarted = now;
+        if (dragon.isAerial() && target != null && profile.maximumAirCombatTicks() > 0 && airCombatStarted >= 0
+                && now - airCombatStarted >= profile.maximumAirCombatTicks()) finishSortie();
         if (target == null || !dragon.getBrain().getMemory(DragonMemories.TARGET_VISIBLE).orElse(false)) {
             if (!DragonPerception.isSightInterruption(dragon.getBrain())) airborneSince = groundedSince = -1;
             observedTargetPosition = null;
@@ -171,6 +189,7 @@ public final class DragonCombatFlightState {
 
     public void deferRangedFlightFor(int ticks) {
         rangedFlightDeferredUntil = Math.max(rangedFlightDeferredUntil, dragon.level().getGameTime() + ticks);
+        maneuverUntil = Math.min(maneuverUntil, dragon.level().getGameTime() + 20);
         revision++;
     }
 
@@ -191,7 +210,36 @@ public final class DragonCombatFlightState {
     }
 
     public void holdFlightFor(int ticks) {
-        maneuverUntil = Math.max(maneuverUntil, dragon.level().getGameTime() + ticks);
+        long now = dragon.level().getGameTime();
+        maneuverUntil = Math.max(maneuverUntil, now + (now < rangedFlightDeferredUntil ? Math.min(ticks, 20) : ticks));
+    }
+
+    public void recordRangedHit(UUID target) {
+        DragonCombatFlightProfile profile = profileProvider.get();
+        if (!dragon.isAerial() || !Objects.equals(targetId, target) || profile.rangedHitsBeforeLanding() <= 0) return;
+        rangedHits++;
+        if (rangedHits >= profile.rangedHitsBeforeLanding()) finishSortie();
+    }
+
+    private void finishSortie() {
+        if (endingSortie) return;
+        endingSortie = true;
+        maneuverUntil = 0;
+        if (!hasLandingReservation()) {
+            landingPosition = null;
+            courseLanding = false;
+        }
+        nextLandingSearch = 0;
+        revision++;
+    }
+
+    public boolean isEndingSortie() {
+        return endingSortie && dragon.isAerial();
+    }
+
+    public boolean hasCommittedManeuver() {
+        return dragon.isAerial() && (endingSortie || wantsFlight() && dragon.level().getGameTime() < maneuverUntil
+                || wantsLanding() && hasLandingReservation());
     }
 
     public List<Option> options(LivingEntity target, Vec3 focus) {
@@ -199,12 +247,24 @@ public final class DragonCombatFlightState {
         DragonCombatFlightProfile profile = observedProfile;
         long now = dragon.level().getGameTime();
         List<Option> options = new ArrayList<>();
+        if (endingSortie && dragon.isAerial() && profile.landAlongCourse()) {
+            if (!actionCommitted.getAsBoolean() && !dragon.isTakeoff()
+                    && DragonFlightEligibility.movementBlockReason(dragon) == null && now >= landingRetryAt) {
+                findCourseLanding(target, focus, now);
+                if (landingPosition != null) {
+                    options.add(new Option(DragonTactic.LANDING_APPROACH, 220, landingPosition, "sortie-complete:land-ahead"));
+                    return options;
+                }
+            }
+            options.add(new Option(DragonTactic.AERIAL_PURSUIT, 140, focus, "sortie-complete:finish-pass-or-find-ground"));
+            return options;
+        }
         double distance = dragon.distanceTo(DragonTargetingHelper.movementAnchor(target));
         boolean locked = actionCommitted.getAsBoolean();
         boolean canUseRanged = now >= rangedFlightDeferredUntil && rangedReady.getAsBoolean();
         boolean aerial = dragon.isAerial();
         boolean flightAllowed = DragonFlightEligibility.movementBlockReason(dragon) == null;
-        boolean canLaunch = !locked && flightAllowed && dragon.canTakeoff()
+        boolean canLaunch = now >= groundRestUntil && !locked && flightAllowed && dragon.canTakeoff()
                 && DragonAirCombatHelper.canTriggerAiFlight(dragon);
         boolean routeFailed = dragon.getAIMovement().hasRepeatedGroundPathFailures()
                 || dragon.getBrain().getMemory(DragonMemories.CANT_REACH_WALK_TARGET_SINCE)
@@ -281,25 +341,31 @@ public final class DragonCombatFlightState {
         int airScore = needsPursuit ? 140 : 80 + (canUseRanged ? 25 : 0) + (escaping ? 25 : 0);
         options.add(new Option(DragonTactic.AERIAL_PURSUIT, airScore, focus,
                 needsPursuit ? "intercept-target" : locked ? "committed-air-action" : "air-attack-position"));
-        if (!flightAllowed || locked || dragon.isTakeoff() || targetNeedsFlight || !targetSettled
-                || now < maneuverUntil || now < landingRetryAt
-                || now - mediumSince < profile.airCommitmentTicks()
+        if (!flightAllowed || locked || dragon.isTakeoff()
+                || !endingSortie && (targetNeedsFlight || !targetSettled || now < maneuverUntil
+                || now - mediumSince < profile.airCommitmentTicks()) || now < landingRetryAt
                 || DragonTargetingHelper.isMovementAnchorInWater(target)) return options;
 
         if (now >= nextLandingSearch && !hasLandingReservation()) {
             nextLandingSearch = now + landing.landingSearchIntervalTicks();
-            if (landingPosition == null || !validLanding(target)) {
+            if (landingPosition == null || !validLanding(target) || profile.landAlongCourse()) {
                 waterLanding = false;
-                landingPosition = dragon.getAIMovement().findTacticalGroundTransitionTarget(
+                courseLanding = profile.landAlongCourse();
+                landingPosition = courseLanding ? DragonLandingSites.findAlongCourse(dragon,
+                        dragon.getAIMovement().getDebugMovementTarget(), focus,
+                        Math.max(24, (dragon.getBbWidth() + target.getBbWidth()) * 0.5D + 12))
+                        : dragon.getAIMovement().findTacticalGroundTransitionTarget(
                         DragonTargetingHelper.livingMovementAnchor(target), landing.landingSearchRadius(),
                         landing.landingMaxVerticalDelta());
             }
         }
         if (landingPosition != null) {
-            int score = 82 + profile.groundPreference() - airPreference + (canUseRanged ? 0 : 25)
+            int score = endingSortie ? 220 : 82 + profile.groundPreference() - airPreference + (canUseRanged ? 0 : 25)
                     + (distance < 18.0D ? 12 : 0)
                     + (now - mediumSince > profile.airCommitmentTicks() * 3L ? 30 : 0);
-            options.add(new Option(DragonTactic.LANDING_APPROACH, score, landingPosition, "land-for-ground-pressure"));
+            if (endingSortie) options.removeIf(option -> option.tactic() == DragonTactic.AERIAL_PURSUIT);
+            options.add(new Option(DragonTactic.LANDING_APPROACH, score, landingPosition,
+                    endingSortie ? "sortie-complete:land-ahead" : courseLanding ? "land-along-course" : "land-for-ground-pressure"));
         }
         return options;
     }
@@ -334,9 +400,21 @@ public final class DragonCombatFlightState {
         return openingAvailable;
     }
 
+    private void findCourseLanding(LivingEntity target, Vec3 focus, long now) {
+        if (hasLandingReservation() || now < nextLandingSearch) return;
+        nextLandingSearch = now + landing.landingSearchIntervalTicks();
+        courseLanding = true;
+        waterLanding = false;
+        landingPosition = DragonLandingSites.findAlongCourse(dragon,
+                dragon.getAIMovement().getDebugMovementTarget(), focus,
+                Math.max(24, (dragon.getBbWidth() + target.getBbWidth()) * 0.5D + 12));
+    }
+
     public void applyPlan() {
+        boolean visible = dragon.getBrain().getMemory(DragonMemories.TARGET_VISIBLE).orElse(false);
         if (!dragon.getBrain().getActiveActivities().contains(Activity.FIGHT)
-                || !dragon.getBrain().getMemory(DragonMemories.TARGET_VISIBLE).orElse(false)
+                || !visible && !(DragonPerception.isSightInterruption(dragon.getBrain())
+                && wantsLanding() && (hasLandingReservation() || endingSortie && courseLanding && landingPosition != null))
                 || actionCommitted.getAsBoolean()
                 || DragonFlightEligibility.movementBlockReason(dragon) != null) return;
         LivingEntity target = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
@@ -350,7 +428,7 @@ public final class DragonCombatFlightState {
                 if (!dragon.onGround()) dragon.beginAiFlight();
                 handoff = "landing-cancelled:resume-pursuit";
             }
-            if (!dragon.isAerial() && dragon.canTakeoff() && DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+            if (!dragon.isAerial() && now >= groundRestUntil && dragon.canTakeoff() && DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
                 clearMovement();
                 dragon.getAIMovement().clearGroundPathFailureHistory();
                 DragonAirCombatHelper.startOrResumeFlight(dragon,
@@ -358,15 +436,15 @@ public final class DragonCombatFlightState {
                 handoff = "takeoff:combat-plan";
             }
         } else if (wantsLanding() && dragon.isAerial() && !dragon.isTakeoff()) {
-            if ((targetNeedsFlight && !waterLanding) || landingPosition == null) {
+            if ((targetNeedsFlight && !waterLanding && !courseLanding) || landingPosition == null) {
                 rejectLanding(now, targetNeedsFlight ? "target-airborne" : "missing-site");
                 return;
             }
-            if (now >= nextLandingValidation && !validLanding(target)) {
+            if (visible && now >= nextLandingValidation && !validLanding(target)) {
                 rejectLanding(now, "site-or-target-moved");
                 return;
             }
-            if (now >= nextLandingValidation) nextLandingValidation = now + 10;
+            if (visible && now >= nextLandingValidation) nextLandingValidation = now + 10;
             // APPROACH is already an accepted landing route, before the landing animation starts.
             if (dragon.getAIMovement().hasActiveLandingTransition() || dragon.isLanding()
                     || dragon.getBrain().hasMemoryValue(DragonMemories.TACTICAL_LANDING_POSITION)) {
@@ -414,6 +492,10 @@ public final class DragonCombatFlightState {
     }
 
     private boolean validLanding(LivingEntity target) {
+        if (courseLanding) {
+            return landingPosition != null && DragonLandingSites.isValid(dragon, landingPosition)
+                    && !DragonLandingSites.isWaterSurface(dragon, landingPosition);
+        }
         double retainedRadius = landing.landingSearchRadius() * (hasLandingReservation() ? 1.5D : 1.0D);
         if (waterLanding) {
             // A submerged opponent's depth is unrelated to the height of its water surface.
@@ -439,6 +521,7 @@ public final class DragonCombatFlightState {
         if (!dragon.onGround()) dragon.beginAiFlight();
         landingPosition = null;
         waterLanding = false;
+        courseLanding = false;
         lastLandingFailure = reason;
         nextLandingValidation = 0;
         landingRetryAt = now + 80;
@@ -470,6 +553,10 @@ public final class DragonCombatFlightState {
                 + ",actionCommitted=" + actionCommitted.getAsBoolean()
                 + ",rangedReady=" + rangedReady.getAsBoolean()
                 + ",rangedDeferred=" + Math.max(0, rangedFlightDeferredUntil - dragon.level().getGameTime())
+                + ",maneuverRemaining=" + Math.max(0, maneuverUntil - dragon.level().getGameTime())
+                + ",rangedHits=" + rangedHits + ",endingSortie=" + endingSortie
+                + ",landingAlongCourse=" + courseLanding
+                + ",groundRest=" + Math.max(0, groundRestUntil - dragon.level().getGameTime())
                 + ",mediumAge=" + (dragon.level().getGameTime() - mediumSince)
                 + ",lastLandingFailure=" + lastLandingFailure
                 + ",landingNoProgress=" + (landingProgressPosition == null ? 0 : dragon.level().getGameTime() - landingProgressAt);

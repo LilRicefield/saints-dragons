@@ -2239,8 +2239,23 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         LivingEntity target = getTarget();
         return target != null && isTargetValid(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
                 && canUseFireBreath() && getFireBreathEnergy() >= 0.4F
-                && combatManager.canStart(ModAbilities.IGNIVORUS_FIRE_BREATH)
-                && getAiCombatPacing().canUse(ModAbilities.IGNIVORUS_FIRE_BREATH, true);
+                && combatManager.getAiStartBlockReason(ModAbilities.IGNIVORUS_FIRE_BREATH, !isAerial()) == null;
+    }
+
+    public boolean isAiAirFireballReady() {
+        LivingEntity target = getTarget();
+        return target != null && isTargetValid(target) && !isInWaterOrBubble()
+                && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
+                && combatManager.getAiStartBlockReason(ModAbilities.IGNIVORUS_FIREBALL, false) == null;
+    }
+
+    public boolean isAiAirRangedRecoverySoon(int ticks) {
+        LivingEntity target = getTarget();
+        if (wildPhase2PendingLanding || target == null || !isTargetValid(target) || isInWaterOrBubble()
+                || DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)) return false;
+        return getAiCombatPacing().getRecoveryTicks(ModAbilities.IGNIVORUS_FIREBALL, false) <= ticks
+                || canUseFireBreath() && getFireBreathEnergy() >= 0.4F
+                && getAiCombatPacing().getRecoveryTicks(ModAbilities.IGNIVORUS_FIRE_BREATH, false) <= ticks;
     }
 
     public boolean shouldFavorRangedCombat(LivingEntity target) {
@@ -2262,7 +2277,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private boolean isAiRangedFlightReady() {
-        return !wildPhase2PendingLanding && isAiAirBreathReady();
+        return !wildPhase2PendingLanding && (isAiAirBreathReady() || isAiAirFireballReady());
     }
 
     public boolean isWaitingForWildPhase2Entry() {

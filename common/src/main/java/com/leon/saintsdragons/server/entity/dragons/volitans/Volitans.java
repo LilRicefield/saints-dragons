@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.volitans;
 
+import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
@@ -104,6 +105,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -316,7 +319,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private final VolitansBreathCombatComponent breathCombat = new VolitansBreathCombatComponent(this);
     private final DragonCombatFlightState combatFlightState = new DragonCombatFlightState(this,
             DragonCombatFlightProfile.volitans(VolitansBreathMotion.RANGE),
-            () -> breathCombat.ready(getTarget()),
+            this::isAiAirRangedReady,
             () -> getActiveAbility() != null || isGroundMobilityActive() || getAiAirCombatBlockReason() != null);
     private final VolitansAnimationHandler animationHandler = new VolitansAnimationHandler(this);
     private final VolitansInteractionHandler interactionHandler = new VolitansInteractionHandler(this);
@@ -1160,6 +1163,27 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     public VolitansBreathCombatComponent getBreathCombat() {
         return breathCombat;
+    }
+
+    public boolean isAiAirPoisonBallReady() {
+        LivingEntity target = getTarget();
+        return target != null && isTargetValid(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
+                && !isInWaterOrBubble() && !isAiSpecialCombatActive() && !isAiSpecialCombatReserved()
+                && combatManager.getAiStartBlockReason(ModAbilities.VOLITANS_POISON_BALL, false) == null;
+    }
+
+    private boolean isAiAirRangedReady() {
+        return breathCombat.readyForFlight(getTarget()) || isAiAirPoisonBallReady();
+    }
+
+    public boolean hasAiAirPoisonBallShot(LivingEntity target, double range) {
+        if (!getCombatLearning().hasVisibleObservation(target)) return false;
+        Vec3 origin = getBreathOrigin();
+        Vec3 aim = DragonAimHelper.targetAimPoint(target, 0.6D);
+        if (origin.distanceToSqr(aim) > range * range) return false;
+        var hit = level().clip(new ClipContext(origin, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getType() == HitResult.Type.MISS
+                || origin.distanceToSqr(hit.getLocation()) + 1.0E-6D >= origin.distanceToSqr(aim);
     }
 
     @Override

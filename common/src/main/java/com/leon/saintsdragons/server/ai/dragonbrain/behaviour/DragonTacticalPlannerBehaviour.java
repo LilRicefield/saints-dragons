@@ -76,6 +76,7 @@ public final class DragonTacticalPlannerBehaviour<T extends DragonEntity> extend
             executionDiagnostics = new WeakReference<>(decisions);
         }
         if (DragonPerception.isSightInterruption(context.dragon().getBrain())
+                && (combatFlight == null || !combatFlight.isEndingSortie())
                 && inactiveReason(context.dragon()) == null) {
             var current = context.memories().get(DragonMemories.TACTICAL_COMMITMENT).orElse(null);
             var target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
@@ -183,7 +184,7 @@ public final class DragonTacticalPlannerBehaviour<T extends DragonEntity> extend
         UUID targetUuid = target.getUUID();
         DragonCombatFlightState combatFlight = DragonCombatFlightState.get(dragon);
         if (combatFlight != null) {
-            if (targetVisible) {
+            if (targetVisible || combatFlight.isEndingSortie()) {
                 for (DragonCombatFlightState.Option option : combatFlight.options(target, focus)) {
                     int bias = learningBias(dragon, target, option.tactic());
                     var decisions = DragonCombatDecisionSupport.get(dragon);

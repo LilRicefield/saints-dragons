@@ -834,15 +834,15 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     public boolean isAiAirBeamReady() {
         LivingEntity target = getTarget();
-        return isAiBeamReady() && getBeamEnergy() >= 0.6F && target != null && target.isAlive()
+        return canUseBeam() && getAiBeamCooldownTicks() == 0 && (isAerial() || !aiBeamNeedsFollowup)
+                && getBeamEnergy() >= 0.6F && target != null && target.isAlive()
                 && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
-                && !RaevyxBeamAbility.isAtAiBeamMercyThreshold(target);
+                && !RaevyxBeamAbility.isAtAiBeamMercyThreshold(target)
+                && combatManager.getAiStartBlockReason(ModAbilities.RAEVYX_LIGHTNING_BEAM, !isAerial()) == null;
     }
 
     public boolean usesAiAirBeamPacing() {
-        LivingEntity target = getTarget();
-        return isAerial() && target != null
-                && (combatFlightState.targetNeedsFlight() || DragonWaterCombatProfile.prefersFlight(this, target));
+        return isAerial() && getTarget() != null;
     }
 
     public int getAiBeamCooldownTicks() {

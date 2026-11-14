@@ -245,6 +245,14 @@ public class DragonCombatHandler {
         return true;
     }
 
+    public boolean tryUseAiMajorFollowup(DragonAbilityType<?, ?> abilityType, int cadenceTicks,
+                                         int abilityCooldownTicks, int majorCooldownTicks, int repeatLockoutTicks) {
+        if (!canStartAiAbility(abilityType, false) || !tryUseAbility(abilityType)) return false;
+        dragon.getAiCombatPacing().recordUse(abilityType, cadenceTicks, abilityCooldownTicks,
+                true, majorCooldownTicks, repeatLockoutTicks);
+        return true;
+    }
+
     public void forceUseAbility(DragonAbilityType<?, ?> abilityType) {
         if (abilityType == null || dragon.level().isClientSide) {
             return;

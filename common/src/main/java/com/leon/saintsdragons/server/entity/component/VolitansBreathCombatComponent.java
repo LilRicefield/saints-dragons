@@ -42,13 +42,27 @@ public final class VolitansBreathCombatComponent {
     }
 
     public boolean ready(LivingEntity target) {
+        return ready(target, dragon.isAerial());
+    }
+
+    public boolean readyForFlight(LivingEntity target) {
+        return ready(target, true);
+    }
+
+    private boolean ready(LivingEntity target, boolean aerialPacing) {
         return canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
                 && !dragon.isGroundMobilityActive() && !dragon.isBurrowing()
                 && !dragon.isTakeoff() && !dragon.isLanding()
                 && dragon.level().getGameTime() >= recoveryUntil
                 && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= 0.25F
-                && dragon.combatManager.canStart(ModAbilities.VOLITANS_BREATH)
-                && dragon.getAiCombatPacing().canUse(ModAbilities.VOLITANS_BREATH, true);
+                && dragon.combatManager.getAiStartBlockReason(ModAbilities.VOLITANS_BREATH, !aerialPacing) == null;
+    }
+
+    public boolean recoveringSoon(LivingEntity target, int ticks) {
+        return canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= 0.25F
+                && recoveryUntil - dragon.level().getGameTime() <= ticks
+                && dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.VOLITANS_BREATH, false) <= ticks;
     }
 
     public boolean tryStart(LivingEntity target) {
@@ -64,7 +78,10 @@ public final class VolitansBreathCombatComponent {
         int mode = chooseMode(target);
         int previousMode = dragon.getBreathMode();
         dragon.setBreathMode(mode);
-        if (!dragon.combatManager.tryUseAiAbility(ModAbilities.VOLITANS_BREATH, true, 16, 0, 20, 0)) {
+        boolean started = dragon.isAerial()
+                ? dragon.combatManager.tryUseAiMajorFollowup(ModAbilities.VOLITANS_BREATH, 16, 0, 20, 0)
+                : dragon.combatManager.tryUseAiAbility(ModAbilities.VOLITANS_BREATH, true, 16, 0, 20, 0);
+        if (!started) {
             dragon.setBreathMode(previousMode);
             return false;
         }

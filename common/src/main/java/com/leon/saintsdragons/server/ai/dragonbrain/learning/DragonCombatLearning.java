@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.learning;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisionSupport;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.util.Mth;
@@ -272,7 +273,12 @@ public final class DragonCombatLearning {
 
     public void recordHit(long token, LivingEntity target) {
         Trial attack = findTrial(token);
-        if (attack != null && target != null && attack.target.equals(target.getUUID()) && available()) attack.hit = true;
+        if (attack == null || target == null || !attack.target.equals(target.getUUID()) || !available()) return;
+        if (!attack.hit && attack.aerial && (attack.attack == Attack.BREATH || attack.attack == Attack.PROJECTILE)) {
+            DragonCombatFlightState flight = DragonCombatFlightState.get(dragon);
+            if (flight != null) flight.recordRangedHit(target.getUUID());
+        }
+        attack.hit = true;
     }
 
     public void recordContact(long token) {
@@ -382,14 +388,16 @@ public final class DragonCombatLearning {
         Track track = currentTrack();
         Expectation expectation = expectation(target, primaryAttack(), dragon.isAerial());
         Expectation melee = expectation(target, Attack.MELEE, dragon.isAerial());
+        Expectation projectile = expectation(target, Attack.PROJECTILE, dragon.isAerial());
         return String.format(Locale.ROOT,
-                "sight=%s,samples=%d,motion=%.2f,targets=%d,species=%d,attack=%s,expected=%s:%.2f,trials=%d,success=%.2f,outcomes=%d,prediction=%.2f/%d,melee=%s:%.2f/%.2f/%d,flank=%.2f,pending=%d,last=%s",
+                "sight=%s,samples=%d,motion=%.2f,targets=%d,species=%d,attack=%s,expected=%s:%.2f,trials=%d,success=%.2f,outcomes=%d,prediction=%.2f/%d,melee=%s:%.2f/%.2f/%d,projectile=%s:%.2f/%.2f/%d,flank=%.2f,pending=%d,last=%s",
                 hasVisibleObservation(target), track == null ? 0 : track.samples,
                 track == null ? 0.0D : track.motionConfidence, targets.size(), species.size(), primaryAttack(),
                 expectation.response(), expectation.confidence(),
                 expectation.observations(), expectation.successRate(), expectation.outcomes(),
                 expectation.predictionAccuracy(), expectation.predictions(),
                 melee.response(), melee.confidence(), melee.successRate(), melee.outcomes(),
+                projectile.response(), projectile.confidence(), projectile.successRate(), projectile.outcomes(),
                 flankPressure(target), pendingResults.size(), lastResult);
     }
 

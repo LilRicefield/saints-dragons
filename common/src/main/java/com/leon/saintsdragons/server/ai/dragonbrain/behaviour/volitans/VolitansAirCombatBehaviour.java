@@ -40,6 +40,9 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
     private Volitans currentDragon;
     private String lastDecision = "idle";
     private int poisonHoldTicks;
+    private long nextRangedSetup;
+    private long rangedRecoveryUntil;
+    private Vec3 recoveryTarget;
 
     @Override
     protected boolean checkExtraStartConditions(Volitans dragon, LivingEntity target) {
@@ -57,6 +60,8 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
                                  boolean hasLineOfSight) {
         Volitans dragon = context.dragon();
         currentDragon = dragon;
+        hasLineOfSight &= dragon.getCombatLearning().hasVisibleObservation(target);
+        if (!hasLineOfSight) return;
         if (dragon.isTakeoff()) {
             tickTakeoff(context, target);
             return;
@@ -68,7 +73,7 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
 
         double distance = dragon.distanceTo(target);
         if (dragon.isAbilityActive(ModAbilities.VOLITANS_POISON_BALL)) {
-            setAbilityApproachIntent(context, target, POSITION_SPEED * 0.75D);
+            setBreathApproachIntent(context, target);
             if (--poisonHoldTicks <= 0 || !hasLineOfSight || distance < 8.0D || distance > 36.0D) {
                 dragon.requestPoisonBallRelease();
             }
@@ -87,48 +92,45 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
             return;
         }
 
+        double gap = Math.max(0, distance - (dragon.getBbWidth() + target.getBbWidth()) * 0.5D);
+        if (dragon.getActiveAbility() != null) {
+            setAbilityApproachIntent(context, target, POSITION_SPEED);
+            lastDecision = "ability:committed-pass";
+            return;
+        }
+        if (dragon.getBreathCombat().tryStart(target)) {
+            breathApproachTicks = 0;
+            rangedRecoveryUntil = 0;
+            setBreathApproachIntent(context, target);
+            lastDecision = "breath:starting";
+            return;
+        }
+        if (gap >= 6 && tryPoisonOpening(context, target, true)) return;
         if (dragon.getBreathCombat().makingSpace()) {
             setBreathApproachIntent(context, target);
             lastDecision = "breath:making-space";
             return;
         }
-
-        double gap = Math.max(0, distance - (dragon.getBbWidth() + target.getBbWidth()) * 0.5D);
-        if (gap <= MELEE_RANGE && hasLineOfSight) {
-            lastDecision = "melee:closing";
-            if (attackCooldown <= 0 && dragon.getAiCombatPacing().getCadenceCooldownTicks() <= 0) {
-                tryMelee(dragon, target);
-            }
-            setMeleePositionIntent(context, target, 0.0D, BITE_APPROACH_DISTANCE, 1.2D, 0.7D);
-            return;
-        }
-
-        if (hasLineOfSight && dragon.getBreathCombat().tryStart(target)) {
-            breathApproachTicks = 0;
-            setBreathApproachIntent(context, target);
-            lastDecision = "breath:starting";
-            return;
-        }
-        if (hasLineOfSight && dragon.getBreathCombat().ready(target)
-                && distance <= VolitansBreathCombatComponent.FIRING_RANGE + 8
-                && dragon.getAiBreathShot(target) != DragonCombatAim.Shot.BLOCKED) {
-            if (++breathApproachTicks <= 40) {
+        boolean rangedReady = dragon.getBreathCombat().ready(target) || dragon.isAiAirPoisonBallReady();
+        if (gap > 2 && context.gameTime() >= nextRangedSetup && rangedReady
+                && distance <= VolitansBreathCombatComponent.FIRING_RANGE + 8) {
+            if (++breathApproachTicks <= 60) {
+                dragon.getCombatFlightState().holdFlightFor(20);
                 setBreathApproachIntent(context, target);
-                lastDecision = "breath:aligning-pass";
+                lastDecision = context.gameTime() < nextRangedSetup ? "ranged:lane-unavailable" : "ranged:find-firing-lane";
                 return;
             }
+            nextRangedSetup = context.gameTime() + 60;
+            dragon.getCombatFlightState().deferRangedFlightFor(60);
+            breathApproachTicks = 0;
         } else {
             breathApproachTicks = 0;
         }
-
-        if (attackCooldown <= 0
-                && distance > ROAR_MAX_RANGE
-                && distance <= POISON_MAX_RANGE
-                && hasLineOfSight
-                && canUseAiAbility(dragon, ModAbilities.VOLITANS_POISON_BALL, true)
-                && startAiAbility(dragon, ModAbilities.VOLITANS_POISON_BALL, true, 14, 120, 90, 36)) {
-            poisonHoldTicks = 20 + dragon.getRandom().nextInt(8);
-            setAbilityApproachIntent(context, target, POSITION_SPEED * 0.8D);
+        if (!rangedReady && gap > 2 && waitForRangedRecovery(context, target)) return;
+        if (gap <= MELEE_RANGE) {
+            lastDecision = "melee:closing";
+            if (attackCooldown <= 0 && dragon.getAiCombatPacing().getCadenceCooldownTicks() <= 0) tryMelee(dragon, target);
+            setMeleePositionIntent(context, target, 0.0D, BITE_APPROACH_DISTANCE, 1.2D, 0.7D);
             return;
         }
 
@@ -162,6 +164,9 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
         dragon.setAiSpecialCombatReserved(false);
         attackCooldown = 0;
         breathApproachTicks = 0;
+        nextRangedSetup = 0;
+        rangedRecoveryUntil = 0;
+        recoveryTarget = null;
         takeoffTarget = null;
         lastDecision = "stopped";
         if (dragon.isAbilityActive(ModAbilities.VOLITANS_POISON_BALL)) {
@@ -181,14 +186,50 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
             return true;
         }
         if (dragon.getBreathCombat().tryStart(target)) return true;
-        if (!DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
-                && attackCooldown <= 0 && dragon.distanceTo(target) >= 12
-                && dragon.distanceTo(target) <= POISON_MAX_RANGE
-                && startAiAbility(dragon, ModAbilities.VOLITANS_POISON_BALL, true, 14, 120, 90, 36)) {
-            poisonHoldTicks = 20 + dragon.getRandom().nextInt(8);
-            return true;
+        return dragon.distanceTo(target) >= 12 && tryPoisonOpening(context, target, false);
+    }
+
+    private boolean tryPoisonOpening(DragonBrainContext<Volitans> context, LivingEntity target, boolean steer) {
+        Volitans dragon = context.dragon();
+        if (attackCooldown > 0 || !dragon.isAiAirPoisonBallReady()
+                || !dragon.hasAiAirPoisonBallShot(target, POISON_MAX_RANGE)
+                || !startAiAbility(dragon, ModAbilities.VOLITANS_POISON_BALL, true, 14, 120, 90, 36)) return false;
+        poisonHoldTicks = 20 + dragon.getRandom().nextInt(8);
+        breathApproachTicks = 0;
+        rangedRecoveryUntil = 0;
+        dragon.getCombatFlightState().holdFlightFor(60);
+        if (steer) setBreathApproachIntent(context, target);
+        lastDecision = "poison:clear-shot";
+        return true;
+    }
+
+    private boolean waitForRangedRecovery(DragonBrainContext<Volitans> context, LivingEntity target) {
+        Volitans dragon = context.dragon();
+        if (context.gameTime() < nextRangedSetup || dragon.getCombatFlightState().targetNeedsFlight()
+                || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+                || !dragon.getBreathCombat().recoveringSoon(target, 60)
+                && dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.VOLITANS_POISON_BALL, false) > 60) return false;
+        if (rangedRecoveryUntil == 0) {
+            rangedRecoveryUntil = context.gameTime() + 60;
+            recoveryTarget = null;
+            dragon.getCombatFlightState().holdFlightFor(60);
         }
-        return false;
+        if (context.gameTime() >= rangedRecoveryUntil) return false;
+        dragon.getAiBreathShot(target);
+        if (recoveryTarget == null || dragon.position().distanceToSqr(recoveryTarget) < 16) {
+            Vec3 radial = dragon.position().subtract(target.position()).multiply(1, 0, 1).normalize();
+            if (radial.lengthSqr() < 1.0E-6D) radial = Vec3.directionFromRotation(0, dragon.yBodyRot);
+            Vec3 tangent = new Vec3(-radial.z, 0, radial.x);
+            recoveryTarget = dragon.getAIMovement().flightSpace().fitDestination(
+                    new Vec3(target.getX() + radial.x * 20 + tangent.x * 12, dragon.getY(),
+                            target.getZ() + radial.z * 20 + tangent.z * 12));
+        }
+        if (recoveryTarget == null) return false;
+        context.memories().set(DragonMemories.MOVEMENT_INTENT,
+                DragonMovementIntent.flight(DragonFlightRequest.maneuver(recoveryTarget, POSITION_SPEED, 3,
+                        DragonFlightRequest.Arrival.PASS_THROUGH)));
+        lastDecision = "ranged:recovery-circuit";
+        return true;
     }
 
     @Override
@@ -276,7 +317,8 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
         if (fitted == null || fitted.y > ceiling) {
             context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
             // Give the normal chase/landing planner the next opening if this firing lane is unusable.
-            breathApproachTicks = 40;
+            breathApproachTicks = 60;
+            nextRangedSetup = context.gameTime() + 60;
             dragon.getCombatFlightState().deferRangedFlightFor(60);
             return;
         }
@@ -331,7 +373,9 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
     private boolean canUseAiAbility(Volitans dragon,
                                     DragonAbilityType<?, ?> abilityType,
                                     boolean majorAbility) {
-        return dragon.combatManager.canStartAiAbility(abilityType, majorAbility);
+        return abilityType == ModAbilities.VOLITANS_POISON_BALL && dragon.isAerial()
+                ? dragon.combatManager.getAiStartBlockReason(abilityType, false) == null
+                : dragon.combatManager.canStartAiAbility(abilityType, majorAbility);
     }
 
     private boolean startAiAbility(Volitans dragon,
@@ -341,7 +385,10 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
                                    int abilityCooldownTicks,
                                    int majorCooldownTicks,
                                    int repeatLockoutTicks) {
-        boolean started = dragon.combatManager.tryUseAiAbility(
+        boolean started = abilityType == ModAbilities.VOLITANS_POISON_BALL && dragon.isAerial()
+                ? dragon.combatManager.tryUseAiMajorFollowup(abilityType, cadenceTicks, abilityCooldownTicks,
+                        majorCooldownTicks, repeatLockoutTicks)
+                : dragon.combatManager.tryUseAiAbility(
                 abilityType,
                 majorAbility,
                 cadenceTicks,

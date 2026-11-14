@@ -33,6 +33,22 @@ public final class DragonLandingSites {
         return findNear(dragon, target, 12, 0.0D, position -> true);
     }
 
+    public static @Nullable Vec3 findAlongCourse(Mob dragon, @Nullable Vec3 destination,
+                                                Vec3 threat, double separation) {
+        Vec3 motion = dragon.getDeltaMovement().multiply(1, 0, 1);
+        Vec3 direction = motion.lengthSqr() > 0.04D ? motion
+                : destination == null ? Vec3.ZERO : destination.subtract(dragon.position()).multiply(1, 0, 1);
+        if (direction.lengthSqr() < 1.0E-6D) direction = Vec3.directionFromRotation(0, dragon.getYRot());
+        Vec3 forward = direction.normalize();
+        Vec3 anchor = dragon.position().add(forward.scale(Mth.clamp(motion.length() * 16, 12, 28)));
+        DragonFlightSpace space = space(dragon);
+        return findNear(dragon, anchor, 16, 0.0D,
+                position -> position.subtract(dragon.position()).dot(forward) >= 4
+                        && horizontalDistance(position, threat) >= separation
+                        && hasDrySupport(dragon, position)
+                        && space.corridorClear(dragon.position(), approachPosition(position)));
+    }
+
     public static @Nullable Vec3 findForOwner(Mob dragon, Vec3 owner, double stopDistance,
                                              double maxDistance, double maxVerticalDelta) {
         return findNear(dragon, owner, Mth.ceil(maxDistance), stopDistance,

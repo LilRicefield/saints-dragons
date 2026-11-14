@@ -34,7 +34,9 @@ public class IgnivorusFireballAbility extends DragonAbility<Ignivorus> {
     private static final double FIREBALL_SPEED = IgnivorusStatProfile.FireballAbility.FIREBALL_SPEED;
     private static final int FIRE_RELEASE_TICKS = 15;
     private static final int AI_ALIGNMENT_TICKS = 30;
-    private static final DragonCombatAim.Profile AIR_AIM = new DragonCombatAim.Profile(70, 55, 3, 0);
+    private static final DragonCombatAim.Profile AIR_AIM = new DragonCombatAim.Profile(70, 55, 3, 0,
+            IgnivorusStatProfile.FireBreathAbility.AI_AIR_AIM_TURN_DEGREES,
+            IgnivorusStatProfile.FireBreathAbility.AI_AIR_BODY_TURN_DEGREES);
     private static final int CHARGE_LEVEL_2_TICKS = 25;
     private static final int CHARGE_LEVEL_3_TICKS = 50;
     private static final int MAX_CHARGE_TICKS = 95;

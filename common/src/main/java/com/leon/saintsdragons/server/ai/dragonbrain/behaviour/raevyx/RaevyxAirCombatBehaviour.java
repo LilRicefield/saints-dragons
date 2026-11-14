@@ -72,6 +72,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     private int minimumChaseTicks;
     private int attackCooldown;
     private int rangedCooldown;
+    private long beamRecoveryUntil;
     private int roarCooldown;
     private int nextRoarTick;
     private int nextRoarDecisionTick;
@@ -147,6 +148,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                 && !waterCombat
                 && !isTargetFleeing(context.dragon(), target) ? AirPhase.ORBIT : AirPhase.CHASE;
         phaseTicks = 0;
+        beamRecoveryUntil = 0;
         chaseCaptureTicks = 0;
         minimumChaseTicks = CHASE_MINIMUM_TICKS;
         routeGraceTicks = 0;
@@ -272,13 +274,9 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             beamEscape = true;
             return;
         }
-        if (waterCombat || phaseTicks >= BEAM_OPENING_TICKS) {
-            if ((waterCombat || dragon.getCombatFlightState().targetNeedsFlight())
-                    && tryBeamOpening(context, target, hasLineOfSight)) return;
-            if (tryRoarOpening(context, target, hasLineOfSight)) return;
-            if (!waterCombat && !dragon.getCombatFlightState().targetNeedsFlight()
-                    && tryBeamOpening(context, target, hasLineOfSight)) return;
-        }
+        if (tryBeamOpening(context, target, hasLineOfSight)) return;
+        if (hasLineOfSight && waitForBeamRecovery(context, target)) return;
+        if ((waterCombat || phaseTicks >= BEAM_OPENING_TICKS) && tryRoarOpening(context, target, hasLineOfSight)) return;
 
         if (attackCooldown <= 0
                 && !waterCombat
@@ -406,11 +404,9 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             return;
         }
 
-        if (waterCombat || phaseTicks >= BEAM_OPENING_TICKS) {
-            if (waterCombat && tryBeamOpening(context, target, hasLineOfSight)) return;
-            if (tryRoarOpening(context, target, hasLineOfSight)) return;
-            if (!waterCombat && tryBeamOpening(context, target, hasLineOfSight)) return;
-        }
+        if (tryBeamOpening(context, target, hasLineOfSight)) return;
+        if (hasLineOfSight && waitForBeamRecovery(context, target)) return;
+        if ((waterCombat || phaseTicks >= BEAM_OPENING_TICKS) && tryRoarOpening(context, target, hasLineOfSight)) return;
 
         if (phaseTicks >= ORBIT_MINIMUM_TICKS && !isCurrentlyAttacking(dragon)
                 && !"ready".equals(beamAvailability)) {
@@ -451,9 +447,31 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     }
 
     private void startAttackPass(DragonBrainContext<Raevyx> context, LivingEntity target, boolean hasLineOfSight) {
-        if (waterCombat && tryBeamOpening(context, target, hasLineOfSight)) return;
+        if (tryBeamOpening(context, target, hasLineOfSight)) return;
+        if (hasLineOfSight && waitForBeamRecovery(context, target)) return;
         if (tryRoarOpening(context, target, hasLineOfSight)) return;
         enterMeleeCommit(context, target);
+    }
+
+    private boolean waitForBeamRecovery(DragonBrainContext<Raevyx> context, LivingEntity target) {
+        Raevyx dragon = context.dragon();
+        long now = context.gameTime();
+        if (!dragon.getCombatLearning().hasVisibleObservation(target) || isCurrentlyAttacking(dragon)
+                || dragon.areRiderControlsLocked() || !dragon.canUseBeam() || dragon.getBeamEnergy() < 0.6F
+                || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+                || RaevyxBeamAbility.isAtAiBeamMercyThreshold(target) || dragon.tickCount < beamRetryTick
+                || dragon.getAiBeamCooldownTicks() > 60 || isTargetFleeing(dragon, target)
+                || dragon.getCombatFlightState().targetNeedsFlight() || maneuverDistance(dragon, target) > ORBIT_ABORT_RANGE
+                || dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.RAEVYX_LIGHTNING_BEAM, false) > 60) return false;
+        if (beamRecoveryUntil == 0) {
+            beamRecoveryUntil = now + 60;
+            dragon.getCombatFlightState().holdFlightFor(60);
+        }
+        if (now >= beamRecoveryUntil) return false;
+        if (phase != AirPhase.ORBIT) enterOrbit(context, target, "orbit:beam-recovery");
+        else if (routeReached(dragon)) commandOrbitRoute(context, target);
+        lastDecision = "orbit:beam-recovery";
+        return true;
     }
 
     private boolean tryRoarOpening(DragonBrainContext<Raevyx> context, LivingEntity target, boolean hasLineOfSight) {
@@ -1023,6 +1041,13 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         Raevyx dragon = context.dragon();
         beamAvailability = beamBlockReason(dragon, target, hasLineOfSight);
         if (!"ready".equals(beamAvailability)) return false;
+        if (!waterCombat && dragon.getAiBeamShot(target, RANGED_MAX_RANGE) == DragonCombatAim.Shot.ALIGNED
+                && dragon.getCombatAim().ready(3) && tryStartRangedAttack(dragon)) {
+            beamRecoveryUntil = 0;
+            attackCooldown = BEAM_ATTACK_COOLDOWN_TICKS;
+            enterBeamPass(context, target, "beam:clear-shot");
+            return true;
+        }
         clearRouteState();
         if (waterCombat ? !selectWaterBeamLane(dragon, target)
                 : !dragon.getCombatFlightState().targetNeedsFlight() && !selectBeamPosition(dragon, target)) {
@@ -1031,6 +1056,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             return false;
         }
         phase = AirPhase.BEAM_SETUP;
+        dragon.getCombatFlightState().holdFlightFor(BEAM_SETUP_TIMEOUT_TICKS);
         phaseTicks = 0;
         beamAlignmentTicks = 0;
         chaseCaptureTicks = 0;
@@ -1102,7 +1128,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         if (dragon.isTakeoff()) return "takeoff";
         if (dragon.getAiBeamCooldownTicks() > 0) return "cooldown";
         if (dragon.getBeamEnergy() < 0.6F || !dragon.canUseBeam()) return "energy";
-        if (!dragon.isAiBeamReady()) return "followup-needed";
+        if (!dragon.isAerial() && !dragon.isAiBeamReady()) return "followup-needed";
         if (RaevyxBeamAbility.isAtAiBeamMercyThreshold(target)) return "target-low-health";
         if (DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)) return "bite-prey";
         if (dragon.tickCount < beamRetryTick) return "setup-retry";
@@ -1258,7 +1284,9 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     private boolean canUseAiAbility(Raevyx dragon,
                                     DragonAbilityType<?, ?> abilityType,
                                     boolean majorAbility) {
-        return dragon.combatManager.canStartAiAbility(abilityType, majorAbility);
+        return abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM && dragon.isAerial()
+                ? dragon.combatManager.getAiStartBlockReason(abilityType, false) == null
+                : dragon.combatManager.canStartAiAbility(abilityType, majorAbility);
     }
 
     private boolean startAiAbility(Raevyx dragon,
@@ -1268,7 +1296,10 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                                    int abilityCooldownTicks,
                                    int majorCooldownTicks,
                                    int repeatLockoutTicks) {
-        boolean started = dragon.combatManager.tryUseAiAbility(
+        boolean started = abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM && dragon.isAerial()
+                ? dragon.combatManager.tryUseAiMajorFollowup(abilityType, cadenceTicks, abilityCooldownTicks,
+                        majorCooldownTicks, repeatLockoutTicks)
+                : dragon.combatManager.tryUseAiAbility(
                 abilityType,
                 majorAbility,
                 cadenceTicks,
@@ -1276,6 +1307,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                 majorCooldownTicks,
                 repeatLockoutTicks
         );
+        if (started && abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM) beamRecoveryUntil = 0;
         if (started && abilityType != ModAbilities.RAEVYX_LIGHTNING_BEAM
                 && abilityType != ModAbilities.RAEVYX_ROAR) dragon.recordAiBeamFollowup();
         return started;
@@ -1400,6 +1432,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     @Override
     protected void stopAirCombat(DragonBrainContext<Raevyx> context) {
         context.dragon().getCombatAim().clear();
+        beamRecoveryUntil = 0;
         beamAlignmentTicks = 0;
         phase = AirPhase.CHASE;
         phaseTicks = 0;

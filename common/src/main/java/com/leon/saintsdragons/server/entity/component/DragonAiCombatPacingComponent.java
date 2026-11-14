@@ -114,6 +114,13 @@ public final class DragonAiCombatPacingComponent {
         return cadenceCooldownTicks;
     }
 
+    public int getRecoveryTicks(DragonAbilityType<?, ?> abilityType, boolean majorAbility) {
+        return Math.max(Math.max(globalActionLockTicks, cadenceCooldownTicks),
+                Math.max(majorAbility ? majorAbilityCooldownTicks : 0,
+                        Math.max(abilityCooldowns.getOrDefault(abilityType, 0),
+                                repeatLockouts.getOrDefault(abilityType, 0))));
+    }
+
     private static void tickCooldownMap(Map<DragonAbilityType<?, ?>, Integer> map) {
         Iterator<Map.Entry<DragonAbilityType<?, ?>, Integer>> iterator = map.entrySet().iterator();
         while (iterator.hasNext()) {
