@@ -27,6 +27,7 @@
     "DragonPartInteractionMixin"
   ],
   "mixins": [
+    "IvyWanderingTraderOffersMixin",
     "ChunkGeneratorStructureStateMixin",
     "FeatherFlareMobMixin",
     "NameTagItemMixin",

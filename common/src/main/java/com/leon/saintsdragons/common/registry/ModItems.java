@@ -207,6 +207,10 @@ public class ModItems {
                             new Item.Properties()
                     ));
 
+    public static final Supplier<Item> IVY_HOUSE_MAP =
+            REGISTER.register("ivy_house_map",
+                    () -> new IvyHouseMapItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
     public static final Supplier<Item> IVY_OCTOPUS_PLUSHIE =
             REGISTER.register("ivy_octopus_plushie",
                     () -> new IvyOctopusPlushieItem(

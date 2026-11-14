@@ -1158,9 +1158,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 SaintsDragonsConfig.MOSSBACK_SPAWN_WEIGHT_DEFAULT,
                 SaintsDragonsConfig.MOSSBACK_MIN_GROUP_SIZE_DEFAULT,
                 SaintsDragonsConfig.MOSSBACK_MAX_GROUP_SIZE_DEFAULT));
-        entries.add(buildStructureSpawnEntry(entryBuilder, Component.translatable("config.saintsdragons.spawn.ivy"),
-                () -> config.ivySpawningEnabled, value -> config.ivySpawningEnabled = value,
-                SaintsDragonsConfig.IVY_SPAWNING_ENABLED_DEFAULT));
         @SuppressWarnings({"rawtypes", "unchecked"})
         List<AbstractConfigListEntry> rawEntries = (List) entries;
         category.addEntry(entryBuilder.startSubCategory(

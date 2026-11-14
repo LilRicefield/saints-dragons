@@ -171,7 +171,10 @@ public final class DialogueSessionRegistry {
             continueWithChosenName(player, entityId, target.dialogue(), target.node(), chosenName, nextFlags);
             return;
         }
-        applyNodeAction(player, ivy, target.node());
+        if (!applyNodeAction(player, ivy, target.node())) {
+            end(player);
+            return;
+        }
         SESSIONS.put(player.getUUID(), new DialogueSession(entityId, target.dialogue().id(), target.nodeId(), session.chosenName(), nextFlags));
         sendNode(player, entityId, target.dialogue(), target.nodeId(), target.node(), session.chosenName(), nextFlags);
     }
@@ -217,7 +220,10 @@ public final class DialogueSessionRegistry {
         String chosenName = ivy.getRememberedDialogueName(player);
         Set<String> flags = ivy.getRememberedDialogueFlags(player);
         flags = collectFlags(player, ivy, flags);
-        applyNodeAction(player, ivy, node);
+        if (!applyNodeAction(player, ivy, node)) {
+            end(player);
+            return;
+        }
         SESSIONS.put(player.getUUID(), new DialogueSession(ivy.getId(), dialogue.id(), nodeId, chosenName, flags));
         sendNode(player, ivy.getId(), dialogue, nodeId, node, chosenName, flags);
     }
@@ -344,8 +350,9 @@ public final class DialogueSessionRegistry {
             end(player);
             return;
         }
-        if (ivy != null) {
-            applyNodeAction(player, ivy, target.node());
+        if (ivy != null && !applyNodeAction(player, ivy, target.node())) {
+            end(player);
+            return;
         }
         SESSIONS.put(player.getUUID(), new DialogueSession(entityId, target.dialogue().id(), target.nodeId(), chosenName, nextFlags));
         sendNode(player, entityId, target.dialogue(), target.nodeId(), target.node(), chosenName, nextFlags);
@@ -526,9 +533,9 @@ public final class DialogueSessionRegistry {
         return flags;
     }
 
-    private static void applyNodeAction(ServerPlayer player, IvyTheDragonMerchant ivy, DialogueDefinition.Node node) {
+    private static boolean applyNodeAction(ServerPlayer player, IvyTheDragonMerchant ivy, DialogueDefinition.Node node) {
         if (node.recruitsIvy()) {
-            ivy.recruitAsCompanion(player);
+            if (!ivy.recruitAsCompanion(player)) return false;
             ivy.rememberDialogueFlag(player, "ivy_recruited");
             ivy.rememberDialogueFlag(player, "cindervane_quest_completed");
         }
@@ -543,6 +550,7 @@ public final class DialogueSessionRegistry {
         if (!animationTrigger.isBlank()) {
             ivy.playDialogueAnimation(animationTrigger);
         }
+        return true;
     }
 
     private static boolean hasUsableIvyPlushie(ServerPlayer player, IvyTheDragonMerchant ivy) {

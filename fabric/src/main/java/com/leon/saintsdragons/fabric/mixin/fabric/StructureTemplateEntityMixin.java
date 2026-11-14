@@ -36,7 +36,6 @@ public abstract class StructureTemplateEntityMixin {
             case "saintsdragons:nulljaw" -> !SaintsDragonsConfig.isNulljawSpawningEnabled();
             case "saintsdragons:moop" -> !SaintsDragonsConfig.isMoopSpawningEnabled();
             case "saintsdragons:mossback" -> !SaintsDragonsConfig.isMossbackSpawningEnabled();
-            case "saintsdragons:ivy_oleander" -> !SaintsDragonsConfig.isIvySpawningEnabled();
             default -> false;
         };
     }

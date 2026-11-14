@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
+import com.leon.saintsdragons.server.entity.npc.trade.IvyWanderingTraderTrades;
 import com.leon.saintsdragons.forge.entity.part.ForgeDragonPart;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +24,7 @@ import net.minecraftforge.event.entity.living.LivingMakeBrainEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.event.village.WandererTradesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -31,6 +33,11 @@ import java.util.List;
 
 @Mod.EventBusSubscriber(modid = SaintsDragonsCommon.MOD_ID)
 public class ServerEventHandler {
+
+    @SubscribeEvent
+    public static void onWandererTrades(WandererTradesEvent event) {
+        event.getRareTrades().add(IvyWanderingTraderTrades.MAP);
+    }
 
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {

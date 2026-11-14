@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.server.entity.npc.trade.IvyWanderingTraderTrades;
 import com.leon.saintsdragons.common.init.CommonModEvents;
 import com.leon.saintsdragons.common.registry.ModPotionItems;
 import com.leon.saintsdragons.common.registry.ModPotions;
@@ -20,6 +21,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.PackType;
@@ -62,6 +64,7 @@ public final class SaintsDragonsFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricDraconicCrucibleThermalReloadListener());
         FabricServerEvents.init();
         FabricLootTableModifier.register();
+        TradeOfferHelper.registerWanderingTraderOffers(2, trades -> trades.add(IvyWanderingTraderTrades.MAP));
         CommonModEvents.registerEntityAttributes(SaintsDragonsFabric::registerDefaultAttributes);
         CommonModEvents.registerSpawnPlacements(SpawnPlacements::register);
         Spawns.register();

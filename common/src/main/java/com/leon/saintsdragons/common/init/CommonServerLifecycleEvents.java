@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.item.BloodTempestArmorSetBonus;
 import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
+import com.leon.saintsdragons.common.item.IvyHouseMapItem;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncDragonPathfinder;
 import com.leon.saintsdragons.server.data.WikiReminderSavedData;
 import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
@@ -14,6 +15,7 @@ import com.leon.saintsdragons.server.world.RaevyxStormSpawner;
 import com.leon.saintsdragons.server.data.RaevyxStormSavedData;
 import com.leon.saintsdragons.server.world.StegonautLushCaveSpawner;
 import com.leon.saintsdragons.server.world.VolitansUnderwaterSpawner;
+import com.leon.saintsdragons.server.world.IvyHouseGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -29,6 +31,7 @@ public final class CommonServerLifecycleEvents {
     }
 
     public static void onEndServerTick(MinecraftServer server) {
+        IvyHouseGenerator.tick(server);
         RaevyxStormSavedData.tick(server.overworld());
         DragonPathDebugTracker.tick(server);
 
@@ -60,6 +63,7 @@ public final class CommonServerLifecycleEvents {
     }
 
     public static void onServerStopping(MinecraftServer server) {
+        IvyHouseGenerator.stop(server);
         AsyncDragonPathfinder.onServerStopping(server);
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -74,6 +78,7 @@ public final class CommonServerLifecycleEvents {
     }
 
     public static void onPlayerJoin(ServerPlayer player) {
+        IvyHouseMapItem.deliverGeneratedMap(player);
         sendWikiReminder(player);
         DragonlordArmorSetBonus.queueHealthRestore(player);
 

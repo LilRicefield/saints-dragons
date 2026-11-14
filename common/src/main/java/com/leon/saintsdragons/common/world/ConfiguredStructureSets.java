@@ -25,7 +25,7 @@ public final class ConfiguredStructureSets {
 
     private static boolean isEnabled(Holder<StructureSet> structureSet) {
         if (structureSet.is(IVY_HOUSE)) {
-            return SaintsDragonsConfig.isIvySpawningEnabled();
+            return false;
         }
         if (structureSet.is(IGNIVORUS_ROOST)) {
             return SaintsDragonsConfig.isIgnivorusSpawningEnabled();

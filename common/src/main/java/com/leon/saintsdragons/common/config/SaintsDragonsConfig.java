@@ -63,7 +63,6 @@ public final class SaintsDragonsConfig {
     public static final boolean NULLJAW_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean MOOP_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean MOSSBACK_SPAWNING_ENABLED_DEFAULT = true;
-    public static final boolean IVY_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean RAEVYX_CUSTOM_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean STEGONAUT_CUSTOM_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean VOLITANS_CUSTOM_SPAWNING_ENABLED_DEFAULT = true;
@@ -127,7 +126,6 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.BooleanValue NULLJAW_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue MOOP_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue MOSSBACK_SPAWNING_ENABLED;
-    public static ConfigHelper.BooleanValue IVY_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue RAEVYX_CUSTOM_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue STEGONAUT_CUSTOM_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue VOLITANS_CUSTOM_SPAWNING_ENABLED;
@@ -233,9 +231,6 @@ public final class SaintsDragonsConfig {
         MOSSBACK_MIN_GROUP_SIZE = builder.defineInt("mossbackMinGroupSize", MOSSBACK_MIN_GROUP_SIZE_DEFAULT, 1, 10);
         MOSSBACK_MAX_GROUP_SIZE = builder.defineInt("mossbackMaxGroupSize", MOSSBACK_MAX_GROUP_SIZE_DEFAULT, 1, 10);
 
-        builder.comment("Ivy structure spawn settings");
-        IVY_SPAWNING_ENABLED = builder.defineBoolean("ivySpawningEnabled", IVY_SPAWNING_ENABLED_DEFAULT);
-
         builder.pop();
         builder.build();
 
@@ -330,10 +325,6 @@ public final class SaintsDragonsConfig {
 
     public static boolean isMossbackSpawningEnabled() {
         return MOSSBACK_SPAWNING_ENABLED == null || MOSSBACK_SPAWNING_ENABLED.get();
-    }
-
-    public static boolean isIvySpawningEnabled() {
-        return IVY_SPAWNING_ENABLED == null || IVY_SPAWNING_ENABLED.get();
     }
 
     public static boolean isRaevyxCustomSpawningEnabled() {

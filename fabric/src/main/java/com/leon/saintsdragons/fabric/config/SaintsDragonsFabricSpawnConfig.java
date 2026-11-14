@@ -71,10 +71,6 @@ public final class SaintsDragonsFabricSpawnConfig implements ConfigData {
     public boolean mossbackSpawningEnabled = SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED_DEFAULT;
 
     @ConfigEntry.Category("spawning")
-    @ConfigEntry.Gui.Tooltip
-    public boolean ivySpawningEnabled = SaintsDragonsConfig.IVY_SPAWNING_ENABLED_DEFAULT;
-
-    @ConfigEntry.Category("spawning")
     public boolean raevyxCustomSpawningEnabled = SaintsDragonsConfig.RAEVYX_CUSTOM_SPAWNING_ENABLED_DEFAULT;
 
     @ConfigEntry.Category("spawning")

@@ -272,7 +272,6 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "nulljawSpawningEnabled" -> () -> spawnHolder().getConfig().nulljawSpawningEnabled;
             case "moopSpawningEnabled" -> () -> spawnHolder().getConfig().moopSpawningEnabled;
             case "mossbackSpawningEnabled" -> () -> spawnHolder().getConfig().mossbackSpawningEnabled;
-            case "ivySpawningEnabled" -> () -> spawnHolder().getConfig().ivySpawningEnabled;
             case "raevyxCustomSpawningEnabled" -> () -> spawnHolder().getConfig().raevyxCustomSpawningEnabled;
             case "stegonautCustomSpawningEnabled" -> () -> spawnHolder().getConfig().stegonautCustomSpawningEnabled;
             case "volitansCustomSpawningEnabled" -> () -> spawnHolder().getConfig().volitansCustomSpawningEnabled;
@@ -310,7 +309,6 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "nulljawSpawningEnabled" -> value -> spawnHolder().getConfig().nulljawSpawningEnabled = value;
             case "moopSpawningEnabled" -> value -> spawnHolder().getConfig().moopSpawningEnabled = value;
             case "mossbackSpawningEnabled" -> value -> spawnHolder().getConfig().mossbackSpawningEnabled = value;
-            case "ivySpawningEnabled" -> value -> spawnHolder().getConfig().ivySpawningEnabled = value;
             case "raevyxCustomSpawningEnabled" -> value -> spawnHolder().getConfig().raevyxCustomSpawningEnabled = value;
             case "stegonautCustomSpawningEnabled" -> value -> spawnHolder().getConfig().stegonautCustomSpawningEnabled = value;
             case "volitansCustomSpawningEnabled" -> value -> spawnHolder().getConfig().volitansCustomSpawningEnabled = value;

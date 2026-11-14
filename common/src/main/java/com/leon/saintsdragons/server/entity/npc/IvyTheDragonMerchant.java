@@ -21,6 +21,7 @@ import com.leon.saintsdragons.server.ai.navigation.GenericSwimSteeringController
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.menu.IvyInventoryMenu;
+import com.leon.saintsdragons.server.data.IvyHouseSavedData;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.IvyLocomotionAnimationController;
@@ -370,12 +371,28 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
         }
     }
 
-    public void recruitAsCompanion(Player player) {
+    public boolean recruitAsCompanion(Player player) {
+        if (!(level() instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) return false;
+        IvyHouseSavedData data = IvyHouseSavedData.get(serverLevel);
+        data.rememberRecruitment(serverPlayer);
+        if (isTame()) {
+            if (isOwnedBy(player)) {
+                data.markRecruited(player.getUUID(), getUUID());
+                return true;
+            }
+            player.displayClientMessage(Component.translatable("message.saintsdragons.ivy.already_owned"), true);
+            return false;
+        }
+        if (data.hasRecruited(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("message.saintsdragons.ivy.recruitment_used"), true);
+            return false;
+        }
         setTame(true);
         setOwnerUUID(player.getUUID());
         setCommand(CompanionCommand.FOLLOW.id);
         clearHouseHome();
         this.setPersistenceRequired();
+        return true;
     }
 
     public int getCommand() {
@@ -536,6 +553,9 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
 
     public void setOwnerUUID(@Nullable UUID ownerUuid) {
         this.entityData.set(DATA_OWNER_UUID, Optional.ofNullable(ownerUuid));
+        if (ownerUuid != null && level() instanceof ServerLevel serverLevel) {
+            IvyHouseSavedData.get(serverLevel).markRecruited(ownerUuid, getUUID());
+        }
     }
 
     @Nullable
