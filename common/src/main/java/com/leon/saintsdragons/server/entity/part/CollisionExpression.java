@@ -9,6 +9,7 @@ final class CollisionExpression {
     private CollisionExpression(String text) { this.text = text.replaceAll("\\s+", ""); }
 
     static DoubleUnaryOperator compile(String text) {
+        if (text.isBlank()) return t -> 0;
         CollisionExpression parser = new CollisionExpression(text);
         DoubleUnaryOperator result = parser.sum();
         if (parser.cursor != parser.text.length()) throw new IllegalArgumentException("Unsupported collision expression: " + text);
