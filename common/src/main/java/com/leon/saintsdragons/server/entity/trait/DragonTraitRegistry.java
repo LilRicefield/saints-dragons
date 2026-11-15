@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ravager;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import net.minecraft.util.RandomSource;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
@@ -50,6 +51,10 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation RAVAGER_III = SaintsDragonsCommon.rl("ravager_3");
     public static final ResourceLocation RAVAGER_IV = SaintsDragonsCommon.rl("ravager_4");
     public static final ResourceLocation RAVAGER_V = SaintsDragonsCommon.rl("ravager_5");
+    public static final ResourceLocation TENACIOUS = SaintsDragonsCommon.rl("tenacious");
+    public static final ResourceLocation TENACIOUS_I = SaintsDragonsCommon.rl("tenacious_1");
+    public static final ResourceLocation TENACIOUS_II = SaintsDragonsCommon.rl("tenacious_2");
+    public static final ResourceLocation TENACIOUS_III = SaintsDragonsCommon.rl("tenacious_3");
     private static final Map<ResourceLocation, DragonTraitDefinition> DEFAULTS = Map.ofEntries(
             Map.entry(ANCIENT, new DragonTraitDefinition(ANCIENT, IgnivorusStatProfile.AncientTrait.MODIFIERS)),
             Map.entry(SENTINEL_I, sentinel(SENTINEL_I, Sentinel.I_HEALTH_MULTIPLIER, Sentinel.I_ROLL_WEIGHT)),
@@ -71,7 +76,10 @@ public final class DragonTraitRegistry {
             Map.entry(RAVAGER_II, ravager(RAVAGER_II, Ravager.II_DAMAGE_MULTIPLIER, TierRoll.II_WEIGHT)),
             Map.entry(RAVAGER_III, ravager(RAVAGER_III, Ravager.III_DAMAGE_MULTIPLIER, TierRoll.III_WEIGHT)),
             Map.entry(RAVAGER_IV, ravager(RAVAGER_IV, Ravager.IV_DAMAGE_MULTIPLIER, TierRoll.IV_WEIGHT)),
-            Map.entry(RAVAGER_V, ravager(RAVAGER_V, Ravager.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)));
+            Map.entry(RAVAGER_V, ravager(RAVAGER_V, Ravager.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)),
+            Map.entry(TENACIOUS_I, tenacious(TENACIOUS_I, Tenacious.I_DAMAGE_REDUCTION, Tenacious.I_ROLL_WEIGHT)),
+            Map.entry(TENACIOUS_II, tenacious(TENACIOUS_II, Tenacious.II_DAMAGE_REDUCTION, Tenacious.II_ROLL_WEIGHT)),
+            Map.entry(TENACIOUS_III, tenacious(TENACIOUS_III, Tenacious.III_DAMAGE_REDUCTION, Tenacious.III_ROLL_WEIGHT)));
     private static volatile Map<ResourceLocation, DragonTraitDefinition> definitions = DEFAULTS;
     private static volatile long revision;
 
@@ -104,6 +112,17 @@ public final class DragonTraitRegistry {
                 .sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
+    public static List<Integer> rollableTiers(ResourceLocation family) {
+        List<Integer> tiers = new ArrayList<>();
+        for (int tier = 1; tier <= 5; tier++) {
+            DragonTraitDefinition trait = get(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier));
+            if (trait != null && trait.roll() != null && trait.roll().family().equals(family)) {
+                tiers.add(tier);
+            }
+        }
+        return List.copyOf(tiers);
+    }
+
     public static long revision() {
         return revision;
     }
@@ -126,6 +145,11 @@ public final class DragonTraitRegistry {
     private static DragonTraitDefinition ravager(ResourceLocation id, double damageMultiplier, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, damageMultiplier, Map.of(), null),
                 new DragonTraitDefinition.Roll(RAVAGER, weight));
+    }
+
+    private static DragonTraitDefinition tenacious(ResourceLocation id, double reduction, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, 0.0D, 0.0D, reduction),
+                new DragonTraitDefinition.Roll(TENACIOUS, weight));
     }
 
     public static ResourceLocation family(ResourceLocation id) {

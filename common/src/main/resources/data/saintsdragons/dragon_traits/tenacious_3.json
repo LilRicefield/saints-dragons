@@ -1,0 +1,7 @@
+{
+  "critical_damage_reduction": 0.15,
+  "roll": {
+    "family": "saintsdragons:tenacious",
+    "weight": 100
+  }
+}

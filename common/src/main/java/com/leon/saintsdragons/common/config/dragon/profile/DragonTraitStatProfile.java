@@ -15,6 +15,19 @@ public final class DragonTraitStatProfile {
         }
     }
 
+    public static final class Tenacious {
+        public static final float HEALTH_THRESHOLD = 0.25F;
+        public static final double I_DAMAGE_REDUCTION = 0.05D;
+        public static final double II_DAMAGE_REDUCTION = 0.10D;
+        public static final double III_DAMAGE_REDUCTION = 0.15D;
+        public static final int I_ROLL_WEIGHT = TierRoll.I_WEIGHT;
+        public static final int II_ROLL_WEIGHT = TierRoll.II_WEIGHT;
+        public static final int III_ROLL_WEIGHT = TierRoll.III_WEIGHT + TierRoll.IV_WEIGHT + TierRoll.V_WEIGHT;
+
+        private Tenacious() {
+        }
+    }
+
     public static final class Ravager {
         public static final double I_DAMAGE_MULTIPLIER = 1.04D;
         public static final double II_DAMAGE_MULTIPLIER = 1.08D;

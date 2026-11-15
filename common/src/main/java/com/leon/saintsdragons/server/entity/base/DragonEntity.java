@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.base;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
@@ -1425,6 +1426,16 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     protected boolean avoidsOneWayDrops() {
         return false;
+    }
+
+    @Override
+    protected float getDamageAfterMagicAbsorb(@NotNull DamageSource source, float amount) {
+        boolean critical = getHealth() > 0.0F && getHealth() <= getMaxHealth() * Tenacious.HEALTH_THRESHOLD;
+        float damage = super.getDamageAfterMagicAbsorb(source, amount);
+        if (!critical || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return damage;
+        }
+        return damage * (1.0F - (float) getStatModifiers().criticalDamageReduction());
     }
 
     @Override

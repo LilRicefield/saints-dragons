@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import net.minecraft.ChatFormatting;
@@ -179,6 +180,12 @@ public class CodexPhysiologyPanel {
                     lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.regeneration_delay",
                             Renewal.COMBAT_DELAY_TICKS / 20));
                     lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.regeneration_blocked"));
+                }
+                if (modifiers.criticalDamageReduction() > 0.0D) {
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.critical_reduction",
+                            formatTraitNumber(modifiers.criticalDamageReduction() * 100.0D),
+                            formatTraitNumber(Tenacious.HEALTH_THRESHOLD * 100.0D)));
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.critical_reduction_rules"));
                 }
                 graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;

@@ -66,7 +66,8 @@ public final class DragonSetTraitCommand {
                                                 ? id.getPath() : id.toString()), builder))
                         .then(Commands.argument("tier", StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                        List.of("1", "2", "3", "4", "5"), builder))
+                                        DragonTraitRegistry.rollableTiers(resolveFamily(context)).stream()
+                                                .map(tier -> Integer.toString(tier)), builder))
                                 .executes(context -> setTrait(context, explicitTarget))));
     }
 
@@ -97,19 +98,14 @@ public final class DragonSetTraitCommand {
             case "5", "v" -> 5;
             default -> throw error("invalid_tier");
         };
-        ResourceLocation family = ResourceLocationArgument.getId(context, "trait");
-        List<ResourceLocation> families = DragonTraitRegistry.rollableFamilies();
-        if (!families.contains(family) && family.getNamespace().equals("minecraft")) {
-            family = SaintsDragonsCommon.rl(family.getPath());
-        }
-        family = DragonTraitRegistry.normalizeId(family);
-        if (!families.contains(family)) {
+        ResourceLocation family = resolveFamily(context);
+        if (!DragonTraitRegistry.rollableFamilies().contains(family)) {
             throw error("invalid_trait");
         }
         ResourceLocation traitId = new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier);
         DragonTraitDefinition trait = DragonTraitRegistry.get(traitId);
         if (trait == null || trait.roll() == null || !trait.roll().family().equals(family)) {
-            throw error("invalid_trait");
+            throw error("unsupported_tier");
         }
 
         DragonTraitComponent.SetResult result = dragon.setTraitSlot(slot, traitId);
@@ -119,6 +115,14 @@ public final class DragonSetTraitCommand {
         source.sendSuccess(() -> Component.translatable("saintsdragons.command.settrait.success",
                 dragon.getDisplayName(), slot, Component.translatable(trait.translationKey())), false);
         return 1;
+    }
+
+    private static ResourceLocation resolveFamily(CommandContext<CommandSourceStack> context) {
+        ResourceLocation family = ResourceLocationArgument.getId(context, "trait");
+        if (!DragonTraitRegistry.rollableFamilies().contains(family) && family.getNamespace().equals("minecraft")) {
+            family = SaintsDragonsCommon.rl(family.getPath());
+        }
+        return DragonTraitRegistry.normalizeId(family);
     }
 
     private static CommandSyntaxException error(String key) {
