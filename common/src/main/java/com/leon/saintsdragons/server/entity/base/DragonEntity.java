@@ -2158,7 +2158,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public float getConfiguredAbilityDamage(String key, float fallback) {
-        return (float) (getConfiguredDragonAttributes().abilityDamage(key, fallback) * getDamageMultiplier(key));
+        return scaleAbilityDamage(key, getConfiguredDragonAttributes().abilityDamage(key, fallback));
+    }
+
+    public float scaleAbilityDamage(String key, double damage) {
+        return (float) (damage * getDamageMultiplier(key));
     }
 
     @Nullable

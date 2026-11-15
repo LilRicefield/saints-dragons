@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.varasuchus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -204,9 +203,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
     }
 
     private float resolveParryDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID)
-                .abilityDamage("tailguard_parry", DEFAULT_PARRY_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("tailguard_parry", DEFAULT_PARRY_DAMAGE);
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.atroxiia;
 
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -85,9 +84,7 @@ public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
     }
 
     private void applyHit(Atroxiia dragon, LivingEntity target) {
-        float damage = (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.ATROXIIA_ID)
-                .abilityDamage("swipe", BASE_DAMAGE);
+        float damage = getUser().getConfiguredAbilityDamage("swipe", BASE_DAMAGE);
         damage *= dragon.getHungerMeleeDamageMultiplier();
 
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);

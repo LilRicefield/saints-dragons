@@ -2578,7 +2578,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                         && entity.isAlive()
                         && entity.attackable()
                         && !this.isAlly(entity))) {
-            target.hurt(this.damageSources().mobAttack(this), RIDER_FORWARD_DASH_DAMAGE);
+            target.hurt(this.damageSources().mobAttack(this), scaleAbilityDamage("dash", RIDER_FORWARD_DASH_DAMAGE));
         }
     }
 
@@ -2635,7 +2635,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             VolitansSpineEntity spine = new VolitansSpineEntity(level(), this);
             spine.setPos(origin.x, origin.y, origin.z);
             spine.setImpactEffects(
-                    RIDER_BACK_DASH_SPIKE_DAMAGE,
+                    scaleAbilityDamage("back_dash_spike", RIDER_BACK_DASH_SPIKE_DAMAGE),
                     RIDER_BACK_DASH_SPIKE_POISON_DURATION_TICKS,
                     RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER
             );

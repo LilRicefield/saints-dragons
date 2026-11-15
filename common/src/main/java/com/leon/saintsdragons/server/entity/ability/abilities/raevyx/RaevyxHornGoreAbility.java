@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -160,9 +159,7 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
     }
 
     private float resolveGoreDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .abilityDamage("horn_gore", DEFAULT_GORE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("horn_gore", DEFAULT_GORE_DAMAGE);
     }
 
     @Override

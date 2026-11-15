@@ -1697,9 +1697,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     private float getConfiguredDashDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .abilityDamage("dash", DEFAULT_DASH_DAMAGE);
+        return getConfiguredAbilityDamage("dash", DEFAULT_DASH_DAMAGE);
     }
 
     @Override

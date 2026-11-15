@@ -355,7 +355,7 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
 
             float armor = (float) target.getAttributeValue(Attributes.ARMOR);
             float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-            float desiredDamage = wyvern.isSupercharged() ? SUPERCHARGED_HIT_DAMAGE : HIT_DAMAGE;
+            float desiredDamage = wyvern.scaleAbilityDamage("ground_rend", wyvern.isSupercharged() ? SUPERCHARGED_HIT_DAMAGE : HIT_DAMAGE);
             float rawDamage = rawDamageForDesiredPostArmor(desiredDamage, Math.max(0f, armor), toughness);
             target.hurt(wyvern.damageSources().mobAttack(wyvern), rawDamage);
             if (wyvern.isSupercharged()) {

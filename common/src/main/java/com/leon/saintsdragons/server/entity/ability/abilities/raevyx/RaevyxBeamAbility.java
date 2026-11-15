@@ -298,9 +298,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
         if (!(wyvern.level() instanceof ServerLevel server)) return;
 
         boolean riderControlled = wyvern.getControllingPassenger() != null;
-        final float configuredBaseDamage = (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .abilityDamage("lightning_beam", DEFAULT_BEAM_DAMAGE);
+        final float configuredBaseDamage = getUser().getConfiguredAbilityDamage("lightning_beam", DEFAULT_BEAM_DAMAGE);
         final double radiusBase = riderControlled ? RIDER_BEAM_RADIUS : AI_BEAM_RADIUS;
         final double RADIUS = radiusBase;
         final float DAMAGE = configuredBaseDamage * wyvern.getDamageMultiplier();

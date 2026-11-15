@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.varasuchus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -106,9 +105,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
     }
 
     private float resolveBaseDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID)
-                .abilityDamage("tail_attack", DEFAULT_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("tail_attack", DEFAULT_DAMAGE);
     }
 
     private List<LivingEntity> findAllTargetsInCone() {

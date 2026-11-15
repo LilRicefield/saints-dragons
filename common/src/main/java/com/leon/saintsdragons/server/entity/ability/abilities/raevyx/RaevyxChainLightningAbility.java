@@ -169,7 +169,7 @@ public final class RaevyxChainLightningAbility {
 
     private static void hurtWithLightning(LivingEntity caster, LivingEntity target, float damage) {
         float scaledDamage = caster instanceof Raevyx wyvern
-                ? damage * wyvern.getDamageMultiplier()
+                ? wyvern.scaleAbilityDamage("chain_lightning", damage) * wyvern.getDamageMultiplier()
                 : damage;
         DamageSource source = caster instanceof ServerPlayer player
                 ? caster.level().damageSources().playerAttack(player)

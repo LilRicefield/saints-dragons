@@ -559,15 +559,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     private float resolveDashTailSwipeDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID)
-                .abilityDamage("dash_tail_swipe", DEFAULT_DASH_TAIL_SWIPE_DAMAGE);
+        return getConfiguredAbilityDamage("dash_tail_swipe", DEFAULT_DASH_TAIL_SWIPE_DAMAGE);
     }
 
     private float resolveDashClawDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID)
-                .abilityDamage("dash_claw", DEFAULT_DASH_CLAW_DAMAGE);
+        return getConfiguredAbilityDamage("dash_claw", DEFAULT_DASH_CLAW_DAMAGE);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

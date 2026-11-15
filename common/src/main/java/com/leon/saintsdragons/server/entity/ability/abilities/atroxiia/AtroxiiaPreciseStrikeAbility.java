@@ -143,9 +143,7 @@ public class AtroxiiaPreciseStrikeAbility extends DragonAbility<Atroxiia> {
         Atroxiia dragon = getUser();
         List<LivingEntity> targets = findTargets();
         for (LivingEntity target : targets) {
-            float damage = (float) DragonAttributeConfigLoader.getInstance()
-                    .getConfig(DragonAttributeConfigLoader.ATROXIIA_ID)
-                    .abilityDamage("precise_strike", BASE_DAMAGE);
+            float damage = getUser().getConfiguredAbilityDamage("precise_strike", BASE_DAMAGE);
             damage *= dragon.getHungerMeleeDamageMultiplier();
 
             DamageSource source = dragon.level().damageSources().mobAttack(dragon);

@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxAnimationHandler;
@@ -112,9 +111,7 @@ public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
     }
 
     private float resolveBiteDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .abilityDamage("bite", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("bite", BASE_DAMAGE);
     }
 
     private boolean isAllied(Raevyx wyvern, Entity other) {

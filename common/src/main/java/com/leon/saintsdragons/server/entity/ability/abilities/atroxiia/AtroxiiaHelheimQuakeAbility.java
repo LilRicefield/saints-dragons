@@ -176,7 +176,7 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
 
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
-        float damage = (float) config.abilityDamage("helheim_quake", DEFAULT_QUAKE_DAMAGE);
+        float damage = dragon.getConfiguredAbilityDamage("helheim_quake", DEFAULT_QUAKE_DAMAGE);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         boolean firstQuake = phase == Phase.QUAKE_ONE;
         double knockback = firstQuake

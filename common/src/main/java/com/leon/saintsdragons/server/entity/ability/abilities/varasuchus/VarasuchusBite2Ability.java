@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.varasuchus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -128,8 +127,6 @@ public class VarasuchusBite2Ability extends DragonAbility<Varasuchus> {
     }
 
     private float resolveBaseDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID)
-                .abilityDamage("bite_phase2", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("bite_phase2", BASE_DAMAGE);
     }
 }

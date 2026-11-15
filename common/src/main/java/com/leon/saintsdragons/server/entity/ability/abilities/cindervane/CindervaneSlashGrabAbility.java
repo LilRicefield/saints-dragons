@@ -263,9 +263,7 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
 
     private void applyDamage(LivingEntity target, String damageKey, float fallback) {
         Cindervane dragon = getUser();
-        float damage = (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID)
-                .abilityDamage(damageKey, fallback);
+        float damage = getUser().getConfiguredAbilityDamage(damageKey, fallback);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(source, damage);

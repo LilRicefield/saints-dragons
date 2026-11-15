@@ -214,7 +214,7 @@ public class VolitansUltimateAbility extends DragonAbility<Volitans> {
         );
 
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        float damage = BASE_DAMAGE;
+        float damage = dragon.scaleAbilityDamage("ultimate", BASE_DAMAGE);
         boolean poisonActive = !dragon.isVenomNeutralized();
 
         List<LivingEntity> targets = dragon.level().getEntitiesOfClass(LivingEntity.class, hitBox,

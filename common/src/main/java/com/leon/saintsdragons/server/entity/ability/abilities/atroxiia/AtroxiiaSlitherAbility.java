@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.atroxiia;
 
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
@@ -136,9 +135,7 @@ public final class AtroxiiaSlitherAbility extends DragonAbility<Atroxiia> {
     }
 
     private void damageContactTargets(Atroxiia dragon) {
-        float contactDamage = (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.ATROXIIA_ID)
-                .abilityDamage("slither", DEFAULT_CONTACT_DAMAGE);
+        float contactDamage = getUser().getConfiguredAbilityDamage("slither", DEFAULT_CONTACT_DAMAGE);
         AABB contactArea = dragon.getBoundingBox().inflate(
                 CONTACT_HORIZONTAL_INFLATE,
                 CONTACT_VERTICAL_INFLATE,

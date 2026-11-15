@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.stegonaut;
 
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -205,8 +204,6 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
     }
 
     private float resolveDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.STEGONAUT_ID)
-                .abilityDamage("ground_eating", PROJECTILE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("ground_eating", PROJECTILE_DAMAGE);
     }
 }

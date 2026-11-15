@@ -366,9 +366,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
     }
 
     private float resolveSlamDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.STEGONAUT_ID)
-                .abilityDamage("ground_slam", DEFAULT_SLAM_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("ground_slam", DEFAULT_SLAM_DAMAGE);
     }
 
     private double resolveSlamKnockback() {
@@ -378,9 +376,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
     }
 
     private float resolvePillarDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.STEGONAUT_ID)
-                .abilityDamage("ground_slam_pillar", DEFAULT_PILLAR_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("ground_slam_pillar", DEFAULT_PILLAR_DAMAGE);
     }
 
     private double resolvePillarKnockback() {
@@ -390,9 +386,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
     }
 
     private float resolveSlam2Damage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.STEGONAUT_ID)
-                .abilityDamage("ground_slam2", DEFAULT_SLAM2_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("ground_slam2", DEFAULT_SLAM2_DAMAGE);
     }
 
     private double resolveSlam2Knockback() {

@@ -117,9 +117,7 @@ public class CindervaneFireballVolleyAbility extends DragonAbility<Cindervane> {
     }
 
     private float resolveImpactDamage() {
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID)
-                .abilityDamage("magma_volley", DEFAULT_IMPACT_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("magma_volley", DEFAULT_IMPACT_DAMAGE);
     }
 
     private Vec3 getMagmaVolleyOrigin(Cindervane dragon) {

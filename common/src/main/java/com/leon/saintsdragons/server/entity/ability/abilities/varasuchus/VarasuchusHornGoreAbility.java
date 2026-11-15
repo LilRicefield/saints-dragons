@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.varasuchus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -156,8 +155,6 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
     private float resolveBaseDamage(boolean phaseTwo) {
         String key = phaseTwo ? "horn_gore_phase2" : "horn_gore_phase1";
         float fallback = phaseTwo ? DEFAULT_PHASE2_DAMAGE : DEFAULT_PHASE1_DAMAGE;
-        return (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID)
-                .abilityDamage(key, fallback);
+        return getUser().getConfiguredAbilityDamage(key, fallback);
     }
 }

@@ -1346,7 +1346,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         double configuredDamage = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID)
                 .extraDouble("fire_body_explosion_damage", FIRE_BODY_EXPLOSION_DAMAGE);
-        float blastDamage = (float) Math.max(0.0D, configuredDamage);
+        float blastDamage = scaleAbilityDamage("fire_body_explosion", Math.max(0.0D, configuredDamage));
 
         Set<Integer> immuneIds = new HashSet<>();
         for (Entity entity : immune) {

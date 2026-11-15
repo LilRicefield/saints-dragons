@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.cindervane;
 
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -81,9 +80,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
     }
 
     static boolean applyHit(Cindervane dragon, LivingEntity target, String damageKey, float baseDamage) {
-        float damage = (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID)
-                .abilityDamage(damageKey, baseDamage);
+        float damage = dragon.getConfiguredAbilityDamage(damageKey, baseDamage);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         boolean hurt = target.hurt(source, damage);

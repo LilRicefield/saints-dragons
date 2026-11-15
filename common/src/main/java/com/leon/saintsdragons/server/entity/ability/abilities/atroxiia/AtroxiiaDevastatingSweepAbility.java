@@ -75,7 +75,7 @@ public class AtroxiiaDevastatingSweepAbility extends DragonAbility<Atroxiia> {
     private void applyHit(Atroxiia dragon, LivingEntity target) {
         var config = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.ATROXIIA_ID);
-        float damage = (float)config.abilityDamage("devastating_sweep", BASE_DAMAGE);
+        float damage = dragon.getConfiguredAbilityDamage("devastating_sweep", BASE_DAMAGE);
         double knockback = config.abilityKnockback("devastating_sweep", KNOCKBACK);
         damage *= dragon.getHungerMeleeDamageMultiplier();
 

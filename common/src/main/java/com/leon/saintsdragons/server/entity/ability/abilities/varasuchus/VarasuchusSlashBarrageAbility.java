@@ -106,7 +106,7 @@ public class VarasuchusSlashBarrageAbility extends DragonAbility<Varasuchus> {
             return;
         }
 
-        float damage = HIT_DAMAGE * dragon.getHungerMeleeDamageMultiplier();
+        float damage = dragon.scaleAbilityDamage("slash_barrage", HIT_DAMAGE) * dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         Vec3 push = dragon.getLookAngle().scale(VarasuchusStatProfile.SlashBarrageAbility.PUSH_DIRECTION_SCALE);
 

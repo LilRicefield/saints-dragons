@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.atroxiia;
 
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 
-import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
@@ -104,9 +103,7 @@ public class AtroxiiaGungnirStabAbility extends DragonAbility<Atroxiia> {
     }
 
     private void damageTargets(Atroxiia dragon) {
-        float damage = (float) DragonAttributeConfigLoader.getInstance()
-                .getConfig(DragonAttributeConfigLoader.ATROXIIA_ID)
-                .abilityDamage("gungnir_stab", DEFAULT_DAMAGE);
+        float damage = getUser().getConfiguredAbilityDamage("gungnir_stab", DEFAULT_DAMAGE);
         int stunTicks = Math.max(1, ANIMATION_TICKS - getTicksInUse() + POST_HIT_STUN_TICKS);
         List<LivingEntity> targets = DragonMeleeGeometry.findBodySweepTargets(
                 dragon,
