@@ -123,7 +123,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider,
@@ -254,39 +253,39 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final int RIDER_LANDING_BLEND_DURATION = IgnivorusStatProfile.Entity.RIDER_LANDING_BLEND_DURATION;
     public static final double BREED_PARTNER_RANGE = IgnivorusStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = IgnivorusStatProfile.Entity.BREED_DISTANCE_SQR;
-    public static final double RIDER_BULLDOZE_SPEED = IgnivorusStatProfile.Entity.RIDER_BULLDOZE_SPEED;
+    public static final double RIDER_BULLDOZE_SPEED = IgnivorusStatProfile.BulldozeAbility.RIDER_SPEED;
     public static final float RIDER_KEY_PITCH_DEG = 25.0f;
     private static final float DEFAULT_MAX_UP_STEP = 1.5F;
-    private static final float BULLDOZE_MAX_UP_STEP = 0;
-    private static final double BULLDOZE_TUNNEL_REACH = IgnivorusStatProfile.Entity.BULLDOZE_TUNNEL_REACH;
-    private static final double BULLDOZE_HEAD_FORWARD_FALLBACK = 0.5D;
-    private static final double BULLDOZE_TUNNEL_HALF_WIDTH = 7.0D;
-    private static final int BULLDOZE_TUNNEL_HEIGHT = 7;
-    private static final int BULLDOZE_TUNNEL_MAX_BREAKS_PER_TICK = 60;
-    private static final double BULLDOZE_BODY_COLLISION_REACH = IgnivorusStatProfile.Entity.BULLDOZE_BODY_COLLISION_REACH;
-    private static final double BULLDOZE_DAMAGE_FORWARD_REACH = IgnivorusStatProfile.Entity.BULLDOZE_DAMAGE_FORWARD_REACH;
-    private static final double BULLDOZE_DAMAGE_HALF_WIDTH = IgnivorusStatProfile.Entity.BULLDOZE_DAMAGE_HALF_WIDTH;
-    private static final double BULLDOZE_DAMAGE_HALF_HEIGHT = IgnivorusStatProfile.Entity.BULLDOZE_DAMAGE_HALF_HEIGHT;
-    private static final int BULLDOZE_ENTER_TICKS = 25;
+    private static final float BULLDOZE_MAX_UP_STEP = IgnivorusStatProfile.BulldozeAbility.MAX_UP_STEP;
+    private static final double BULLDOZE_TUNNEL_REACH = IgnivorusStatProfile.BulldozeAbility.TUNNEL_REACH;
+    private static final double BULLDOZE_HEAD_FORWARD_FALLBACK = IgnivorusStatProfile.BulldozeAbility.HEAD_FORWARD_FALLBACK;
+    private static final double BULLDOZE_TUNNEL_HALF_WIDTH = IgnivorusStatProfile.BulldozeAbility.TUNNEL_HALF_WIDTH;
+    private static final int BULLDOZE_TUNNEL_HEIGHT = IgnivorusStatProfile.BulldozeAbility.TUNNEL_HEIGHT;
+    private static final int BULLDOZE_TUNNEL_MAX_BREAKS_PER_TICK = IgnivorusStatProfile.BulldozeAbility.TUNNEL_MAX_BREAKS_PER_TICK;
+    private static final double BULLDOZE_BODY_COLLISION_REACH = IgnivorusStatProfile.BulldozeAbility.BODY_COLLISION_REACH;
+    private static final double BULLDOZE_DAMAGE_FORWARD_REACH = IgnivorusStatProfile.BulldozeAbility.DAMAGE_FORWARD_REACH;
+    private static final double BULLDOZE_DAMAGE_HALF_WIDTH = IgnivorusStatProfile.BulldozeAbility.DAMAGE_HALF_WIDTH;
+    private static final double BULLDOZE_DAMAGE_HALF_HEIGHT = IgnivorusStatProfile.BulldozeAbility.DAMAGE_HALF_HEIGHT;
+    private static final int BULLDOZE_ENTER_TICKS = IgnivorusStatProfile.BulldozeAbility.ENTER_TICKS;
     private static final float MAX_FIRE_YAW_DEG = IgnivorusStatProfile.FireBreathAbility.MAX_AIM_YAW_DEGREES;
     private static final float MAX_FIRE_PITCH_DEG = IgnivorusStatProfile.FireBreathAbility.MAX_AIM_PITCH_DEGREES;
-    private static final double LEAP_ARC_FORWARD_DISTANCE = IgnivorusStatProfile.Entity.LEAP_ARC_FORWARD_DISTANCE;
-    private static final double LEAP_ARC_HEIGHT = IgnivorusStatProfile.Entity.LEAP_ARC_HEIGHT;
-    private static final int LEAP_ARC_ASCENT_TICKS = IgnivorusStatProfile.Entity.LEAP_ARC_ASCENT_TICKS;
-    private static final int LEAP_ARC_DESCENT_TICKS = IgnivorusStatProfile.Entity.LEAP_ARC_DESCENT_TICKS;
+    private static final double LEAP_ARC_FORWARD_DISTANCE = IgnivorusStatProfile.LeapSlamAbility.ARC_FORWARD_DISTANCE;
+    private static final double LEAP_ARC_HEIGHT = IgnivorusStatProfile.LeapSlamAbility.ARC_HEIGHT;
+    private static final int LEAP_ARC_ASCENT_TICKS = IgnivorusStatProfile.LeapSlamAbility.ARC_ASCENT_TICKS;
+    private static final int LEAP_ARC_DESCENT_TICKS = IgnivorusStatProfile.LeapSlamAbility.ARC_DESCENT_TICKS;
     private static final int LEAP_ARC_DURATION_TICKS = LEAP_ARC_ASCENT_TICKS + LEAP_ARC_DESCENT_TICKS;
-    private static final float LEAP_SLAM_DAMAGE = IgnivorusStatProfile.Entity.LEAP_SLAM_DAMAGE;
-    private static final float DEFAULT_BULLDOZE_DAMAGE = IgnivorusStatProfile.Entity.DEFAULT_BULLDOZE_DAMAGE;
-    private static final double LEAP_SLAM_RADIUS = IgnivorusStatProfile.Entity.LEAP_SLAM_RADIUS;
-    private static final double LEAP_KNOCKBACK = IgnivorusStatProfile.Entity.LEAP_KNOCKBACK;
-    private static final double LEAP_LIFT = IgnivorusStatProfile.Entity.LEAP_LIFT;
-    private static final double LEAP_IMPACT_TRIGGER_HEIGHT = IgnivorusStatProfile.Entity.LEAP_IMPACT_TRIGGER_HEIGHT;
-    private static final int LEAP_GROUNDED_FAILSAFE_TICKS = IgnivorusStatProfile.Entity.LEAP_GROUNDED_FAILSAFE_TICKS;
-    private static final int LEAP_COOLDOWN_TICKS = IgnivorusStatProfile.Entity.LEAP_COOLDOWN_TICKS;
-    private static final int LEAP_WINDUP_TICKS = IgnivorusStatProfile.Entity.LEAP_WINDUP_TICKS;
+    private static final float LEAP_SLAM_DAMAGE = IgnivorusStatProfile.LeapSlamAbility.BASE_DAMAGE;
+    private static final float DEFAULT_BULLDOZE_DAMAGE = IgnivorusStatProfile.BulldozeAbility.BASE_DAMAGE;
+    private static final double LEAP_SLAM_RADIUS = IgnivorusStatProfile.LeapSlamAbility.AOE_RADIUS;
+    private static final double LEAP_KNOCKBACK = IgnivorusStatProfile.LeapSlamAbility.KNOCKBACK;
+    private static final double LEAP_LIFT = IgnivorusStatProfile.LeapSlamAbility.LIFT;
+    private static final double LEAP_IMPACT_TRIGGER_HEIGHT = IgnivorusStatProfile.LeapSlamAbility.IMPACT_TRIGGER_HEIGHT;
+    private static final int LEAP_GROUNDED_FAILSAFE_TICKS = IgnivorusStatProfile.LeapSlamAbility.GROUNDED_FAILSAFE_TICKS;
+    private static final int LEAP_COOLDOWN_TICKS = IgnivorusStatProfile.LeapSlamAbility.COOLDOWN_TICKS;
+    private static final int LEAP_WINDUP_TICKS = IgnivorusStatProfile.LeapSlamAbility.WINDUP_TICKS;
     private static final int LEAP_STATE_NONE = IgnivorusStatProfile.Entity.LEAP_STATE_NONE;
     private static final int LEAP_STATE_TAKEOFF = IgnivorusStatProfile.Entity.LEAP_STATE_TAKEOFF;
-    private static final int LEAP_IMPACT_RECOVERY_DURATION = IgnivorusStatProfile.Entity.LEAP_IMPACT_RECOVERY_DURATION;
+    private static final int LEAP_IMPACT_RECOVERY_DURATION = IgnivorusStatProfile.LeapSlamAbility.RECOVERY_TICKS;
     private static final int FLEX_CONTROL_LOCK_TICKS = 170;
     private static final int FLEX_COOLDOWN_TICKS = IgnivorusStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final float SHAKE_DECAY_PER_TICK = 0.025F;
@@ -368,9 +367,13 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final DragonCombatFlightProfile COMBAT_FLIGHT_PHASE2 =
             DragonCombatFlightProfile.ignivorus(ExpandingBreathSection.DEFAULT_RANGE, true);
     private static final DragonCombatAim.Profile GROUND_FIRE_AIM =
-            new DragonCombatAim.Profile(MAX_FIRE_YAW_DEG, MAX_FIRE_PITCH_DEG, 6, 1.0);
+            new DragonCombatAim.Profile(MAX_FIRE_YAW_DEG, MAX_FIRE_PITCH_DEG,
+                    IgnivorusStatProfile.FireBreathAbility.GROUND_AIM_TURN_DEGREES,
+                    IgnivorusStatProfile.FireBreathAbility.AIM_LEAD_TICKS);
     private static final DragonCombatAim.Profile AIR_FIRE_AIM =
-            new DragonCombatAim.Profile(MAX_FIRE_YAW_DEG, MAX_FIRE_PITCH_DEG, 3, 1.0,
+            new DragonCombatAim.Profile(MAX_FIRE_YAW_DEG, MAX_FIRE_PITCH_DEG,
+                    IgnivorusStatProfile.FireBreathAbility.AIR_ALIGNMENT_TURN_DEGREES,
+                    IgnivorusStatProfile.FireBreathAbility.AIM_LEAD_TICKS,
                     IgnivorusStatProfile.FireBreathAbility.AI_AIR_AIM_TURN_DEGREES,
                     IgnivorusStatProfile.FireBreathAbility.AI_AIR_BODY_TURN_DEGREES);
     private final DragonCombatFlightState combatFlightState = new DragonCombatFlightState(this,
@@ -993,7 +996,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 bulldozing = false;
                 this.entityData.set(DATA_BULLDOZING, false);
                 setAccelerating(false);
-                bulldozeCooldownTicks = 40;
+                bulldozeCooldownTicks = IgnivorusStatProfile.BulldozeAbility.COOLDOWN_TICKS;
                 clearRiderControlLock();
                 bulldozeHitCooldowns.clear();
             }
@@ -1028,7 +1031,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                     }
 
                     target.hurt(this.damageSources().mobAttack(this), resolveBulldozeDamage());
-                    double knockbackStrength = 2.0D;
+                    double knockbackStrength = IgnivorusStatProfile.BulldozeAbility.KNOCKBACK_STRENGTH;
                     double dx = this.getX() - target.getX();
                     double dz = this.getZ() - target.getZ();
                     double dist = Math.sqrt(dx * dx + dz * dz);
@@ -1041,7 +1044,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                     } else {
                         target.knockback(knockbackStrength, -forward.x, -forward.z);
                     }
-                    bulldozeHitCooldowns.put(entityId, 5);
+                    bulldozeHitCooldowns.put(entityId, IgnivorusStatProfile.BulldozeAbility.HIT_INTERVAL_TICKS);
                 }
             }
             bulldozeWasVehicle = currentlyVehicle;
@@ -1276,10 +1279,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         spawnLeapImpactDirtParticles(server);
         AABB damageArea = new AABB(
             landPos.x - LEAP_SLAM_RADIUS,
-            landPos.y - 1.0,
+            landPos.y - IgnivorusStatProfile.LeapSlamAbility.HITBOX_BELOW,
             landPos.z - LEAP_SLAM_RADIUS,
             landPos.x + LEAP_SLAM_RADIUS,
-            landPos.y + getBbHeight() + 1.0,
+            landPos.y + getBbHeight() + IgnivorusStatProfile.LeapSlamAbility.HITBOX_ABOVE,
             landPos.z + LEAP_SLAM_RADIUS
         );
         List<LivingEntity> targets = server.getEntitiesOfClass(LivingEntity.class, damageArea,
@@ -1858,7 +1861,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             bulldozing = false;
             this.entityData.set(DATA_BULLDOZING, false);
             setAccelerating(false);
-            bulldozeCooldownTicks = 40;
+            bulldozeCooldownTicks = IgnivorusStatProfile.BulldozeAbility.COOLDOWN_TICKS;
             lockRiderControls(20);
             animationHandler.triggerBulldozeExitAnimation();
             getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BULLDOZER_EXIT.get(), 1.0f, 1.0f, 45);

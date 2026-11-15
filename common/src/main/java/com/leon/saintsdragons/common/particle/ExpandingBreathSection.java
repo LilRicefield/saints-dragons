@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.particle;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FireBreathAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockCollisions;
@@ -15,15 +16,15 @@ import java.util.List;
 
 /** Server collision geometry. Each square section travels independently of its emitter. */
 public final class ExpandingBreathSection {
-    public static final double DEFAULT_RANGE = 96;
-    public static final double DEFAULT_SPEED = 4;
-    public static final int MAX_TICKS = 40;
+    public static final double DEFAULT_RANGE = FireBreathAbility.RANGE;
+    public static final double DEFAULT_SPEED = FireBreathAbility.STREAM_SPEED;
+    public static final int MAX_TICKS = FireBreathAbility.STREAM_MAX_TICKS;
     public static final int GRID_SIZE = 5;
     public static final int LANE_COUNT = GRID_SIZE * GRID_SIZE;
-    private static final double START_HALF_WIDTH = 0.6;
-    private static final double MAX_HALF_WIDTH = 8;
-    private static final double GROWTH_PER_BLOCK = 0.3;
-    private static final double THICKNESS = 0.08;
+    private static final double START_HALF_WIDTH = FireBreathAbility.START_HALF_WIDTH;
+    private static final double MAX_HALF_WIDTH = FireBreathAbility.MAX_HALF_WIDTH;
+    private static final double GROWTH_PER_BLOCK = FireBreathAbility.GROWTH_PER_BLOCK;
+    private static final double THICKNESS = FireBreathAbility.COLLISION_THICKNESS;
 
     private final Vec3 origin;
     private final Vec3 forward;
@@ -40,7 +41,7 @@ public final class ExpandingBreathSection {
     public ExpandingBreathSection(Vec3 origin, Vec3 velocity, double range) {
         this(origin, velocity.lengthSqr() < 1.0E-8 ? new Vec3(0, 0, 0.5)
                         : velocity.normalize().scale(Math.max(0.5, Math.min(12, velocity.length()))),
-                Math.max(1, Math.min(96, Math.min(range, Math.max(0.5, Math.min(12, velocity.length())) * MAX_TICKS))),
+                Math.max(1, Math.min(DEFAULT_RANGE, Math.min(range, Math.max(0.5, Math.min(12, velocity.length())) * MAX_TICKS))),
                 Profile.FIRE);
     }
 

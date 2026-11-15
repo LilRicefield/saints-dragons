@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.StompAbility;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -34,14 +34,10 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 
 public class IgnivorusStompAbility extends DragonAbility<Ignivorus> {
-    private static final float DEFAULT_DAMAGE = IgnivorusStatProfile.StompAbility.DEFAULT_DAMAGE;
-    private static final double AOE_RADIUS = IgnivorusStatProfile.StompAbility.AOE_RADIUS;
-    private static final double UPWARD_FORCE = 0.75;
-
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[]{
-            new AbilitySectionDuration(STARTUP, 20),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 7)
+            new AbilitySectionDuration(STARTUP, StompAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, StompAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, StompAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
@@ -50,7 +46,7 @@ public class IgnivorusStompAbility extends DragonAbility<Ignivorus> {
 
     public IgnivorusStompAbility(DragonAbilityType<Ignivorus, IgnivorusStompAbility> type,
                                  Ignivorus user) {
-        super(type, user, TRACK, 6);
+        super(type, user, TRACK, StompAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -66,12 +62,12 @@ public class IgnivorusStompAbility extends DragonAbility<Ignivorus> {
 
         if (section.sectionType == STARTUP) {
             Ignivorus dragon = getUser();
-            dragon.lockRiderControls(29);
+            dragon.lockRiderControls(StompAbility.CONTROL_LOCK_TICKS);
             boolean useRight = dragon.shouldUseRightWingSwipe();
             String animationName = useRight ? "stomp_right" : "stomp_left";
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, animationName);
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_STOMP.get(), 1.0f, 1.0f, 68);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_STOMP.get(), 1.0f, 1.0f, StompAbility.SOUND_TICKS);
             }
             dragon.toggleWingSwipeSide();
             appliedHit = false;
@@ -109,18 +105,18 @@ public class IgnivorusStompAbility extends DragonAbility<Ignivorus> {
     private void applyHit(Ignivorus dragon, LivingEntity target) {
         DamageSource physicalSource = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(physicalSource, resolveDamage() * dragon.getHungerMeleeDamageMultiplier());
-        target.push(0, UPWARD_FORCE, 0);
+        target.push(0, StompAbility.UPWARD_FORCE, 0);
         target.hurtMarked = true; // Force velocity sync to client
     }
 
     private float resolveDamage() {
-        return getUser().getConfiguredAbilityDamage("stomp", DEFAULT_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("stomp", StompAbility.DEFAULT_DAMAGE);
     }
 
     private List<LivingEntity> selectTargets() {
         Ignivorus dragon = getUser();
         Vec3 dragonPos = dragon.position();
-        AABB detectionBox = new AABB(dragonPos, dragonPos).inflate(AOE_RADIUS);
+        AABB detectionBox = new AABB(dragonPos, dragonPos).inflate(StompAbility.AOE_RADIUS);
         List<LivingEntity> candidates = dragon.level().getEntitiesOfClass(LivingEntity.class, detectionBox,
                 entity -> {
                     if (entity == dragon || !entity.isAlive() || !entity.attackable() || dragon.isAlly(entity)) {
@@ -129,7 +125,7 @@ public class IgnivorusStompAbility extends DragonAbility<Ignivorus> {
 
                     Vec3 entityCenter = entity.getBoundingBox().getCenter();
                     double distSqr = entityCenter.distanceToSqr(dragonPos);
-                    return distSqr <= (AOE_RADIUS * AOE_RADIUS);
+                    return distSqr <= (StompAbility.AOE_RADIUS * StompAbility.AOE_RADIUS);
                 });
         candidates.sort(Comparator.comparingDouble(e ->
                 e.getBoundingBox().getCenter().distanceToSqr(dragonPos)

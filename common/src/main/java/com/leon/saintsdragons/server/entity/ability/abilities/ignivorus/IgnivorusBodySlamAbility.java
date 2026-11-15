@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.BodySlamAbility;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -33,26 +33,16 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
-    private static final int STARTUP_TICKS = 15;
-    private static final int ACTIVE_TICKS = 7;
-    private static final int RECOVERY_TICKS = 8;
-    private static final int CONTROL_LOCK_TICKS = 29;
-    private static final int COOLDOWN_TICKS = IgnivorusStatProfile.BodySlamAbility.COOLDOWN_TICKS;
-
-    private static final float BASE_DAMAGE = IgnivorusStatProfile.BodySlamAbility.BASE_DAMAGE;
-    private static final double PUSH_STRENGTH = 1.1D;
-    private static final double LIFT_FORCE = 0.6D;
-
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[]{
-            new AbilitySectionDuration(STARTUP, STARTUP_TICKS),
-            new AbilitySectionDuration(ACTIVE, ACTIVE_TICKS),
-            new AbilitySectionDuration(RECOVERY, RECOVERY_TICKS)
+            new AbilitySectionDuration(STARTUP, BodySlamAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, BodySlamAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, BodySlamAbility.RECOVERY_TICKS)
     };
 
     private boolean impactApplied;
 
     public IgnivorusBodySlamAbility(DragonAbilityType<Ignivorus, IgnivorusBodySlamAbility> type, Ignivorus user) {
-        super(type, user, TRACK, COOLDOWN_TICKS);
+        super(type, user, TRACK, BodySlamAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -65,9 +55,9 @@ public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
             impactApplied = false;
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, "body_slam");
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BODY_SLAM.get(), 1.0f, 1.0f, 53);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BODY_SLAM.get(), 1.0f, 1.0f, BodySlamAbility.SOUND_TICKS);
             }
-            dragon.lockRiderControls(CONTROL_LOCK_TICKS);
+            dragon.lockRiderControls(BodySlamAbility.CONTROL_LOCK_TICKS);
         }
     }
 
@@ -101,8 +91,8 @@ public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
             return;
         }
 
-        double inflateXZ = Math.max(1.5D, dragon.getBbWidth()) * 1.75D;
-        double inflateY = Math.max(1.5D, dragon.getBbHeight() * 1.75D);
+        double inflateXZ = Math.max(BodySlamAbility.MIN_BODY_WIDTH, dragon.getBbWidth()) * BodySlamAbility.HITBOX_WIDTH_MULTIPLIER;
+        double inflateY = Math.max(BodySlamAbility.MIN_VERTICAL_INFLATE, dragon.getBbHeight() * BodySlamAbility.HITBOX_HEIGHT_MULTIPLIER);
         AABB slamArea = dragon.getBoundingBox().inflate(inflateXZ, inflateY, inflateXZ);
 
         // Spawn visual effects - blocks and particles
@@ -127,8 +117,8 @@ public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
                 push = new Vec3(0, 0, 1);
             }
             push = push.normalize();
-            double scaledPush = PUSH_STRENGTH + dragon.getBbWidth() * 0.15D;
-            target.push(push.x * scaledPush, LIFT_FORCE, push.z * scaledPush);
+            double scaledPush = BodySlamAbility.PUSH_STRENGTH + dragon.getBbWidth() * BodySlamAbility.PUSH_WIDTH_MULTIPLIER;
+            target.push(push.x * scaledPush, BodySlamAbility.LIFT_FORCE, push.z * scaledPush);
             target.hasImpulse = true;
         }
     }
@@ -138,7 +128,7 @@ public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
     }
 
     private float resolveBaseDamage() {
-        return getUser().getConfiguredAbilityDamage("body_slam", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("body_slam", BodySlamAbility.BASE_DAMAGE);
     }
 
     @Override

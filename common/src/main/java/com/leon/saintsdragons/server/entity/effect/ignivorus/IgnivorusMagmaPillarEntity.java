@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.MagmaPillar;
 import com.leon.saintsdragons.common.item.tools.SwordAbilityTargeting;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -47,13 +48,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
             RawAnimation.begin().thenPlay("animation.ignivorus_magma_pillar.emerge");
     private static final RawAnimation SUBSIDE_ANIMATION =
             RawAnimation.begin().thenPlay("animation.ignivorus_magma_pillar.subside");
-    private static final int SUBSIDE_DURATION_TICKS = 9;
-    private static final EntityDimensions BASE_DIMENSIONS = EntityDimensions.scalable(5.5F, 5.5F);
-    private static final double DAMAGE_RADIUS_BASE = 2.25D;
-    private static final double DAMAGE_RADIUS_SCALE_MULTIPLIER = 0.65D;
-    private static final double DAMAGE_VERTICAL_BELOW = 0.75D;
-    private static final double DAMAGE_VERTICAL_HEIGHT_BASE = 5.5D;
-    private static final double DAMAGE_VERTICAL_HEIGHT_SCALE_MULTIPLIER = 2.4D;
+    private static final EntityDimensions BASE_DIMENSIONS = EntityDimensions.scalable(MagmaPillar.WIDTH, MagmaPillar.HEIGHT);
     private static final EntityDataAccessor<Integer> DATA_STAGE =
             SynchedEntityData.defineId(IgnivorusMagmaPillarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SCALE =
@@ -63,10 +58,10 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private LivingEntity owner;
     private UUID ownerUUID;
-    private float impactDamage = 16.0f;
-    private double knockbackStrength = 1.0D;
-    private int warmupTicks = 6;
-    private int lifetimeTicks = 36;
+    private float impactDamage = MagmaPillar.DEFAULT_IMPACT_DAMAGE;
+    private double knockbackStrength = MagmaPillar.DEFAULT_KNOCKBACK;
+    private int warmupTicks = MagmaPillar.DEFAULT_WARMUP_TICKS;
+    private int lifetimeTicks = MagmaPillar.DEFAULT_LIFETIME_TICKS;
     private int livedTicks;
     private int subsideTicks;
     private final Set<UUID> hitEntities = new HashSet<>();
@@ -141,7 +136,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
 
         if (isSubsiding()) {
             subsideTicks++;
-            if (!level().isClientSide && subsideTicks >= SUBSIDE_DURATION_TICKS) {
+            if (!level().isClientSide && subsideTicks >= MagmaPillar.SUBSIDE_DURATION_TICKS) {
                 discard();
             }
             return;
@@ -187,13 +182,13 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
     }
 
     public static float visualScaleForStage(int stage) {
-        return 1.0F + Math.max(0, stage) * 0.2F;
+        return MagmaPillar.BASE_SCALE + Math.max(0, stage) * MagmaPillar.SCALE_PER_STAGE;
     }
 
     public static AABB impactBounds(Vec3 position, float scale) {
-        double radius = DAMAGE_RADIUS_BASE + scale * DAMAGE_RADIUS_SCALE_MULTIPLIER;
-        double minY = position.y - DAMAGE_VERTICAL_BELOW;
-        double height = DAMAGE_VERTICAL_HEIGHT_BASE + scale * DAMAGE_VERTICAL_HEIGHT_SCALE_MULTIPLIER;
+        double radius = MagmaPillar.DAMAGE_RADIUS_BASE + scale * MagmaPillar.DAMAGE_RADIUS_SCALE_MULTIPLIER;
+        double minY = position.y - MagmaPillar.DAMAGE_VERTICAL_BELOW;
+        double height = MagmaPillar.DAMAGE_VERTICAL_HEIGHT_BASE + scale * MagmaPillar.DAMAGE_VERTICAL_HEIGHT_SCALE_MULTIPLIER;
         return new AABB(position.x - radius, minY, position.z - radius,
                 position.x + radius, minY + height, position.z + radius);
     }
@@ -237,7 +232,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
             hitEntities.add(target.getUUID());
 
             target.hurt(source, impactDamage);
-            target.setSecondsOnFire(4);
+            target.setSecondsOnFire(MagmaPillar.FIRE_SECONDS);
 
             Vec3 knockDir = target.position().subtract(position());
             knockDir = new Vec3(knockDir.x, 0.0D, knockDir.z);
@@ -245,7 +240,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
                 knockDir = new Vec3(0, 0, 1);
             }
             knockDir = knockDir.normalize().scale(knockbackStrength);
-            double verticalBoost = 0.35D + (getStage() * 0.05D);
+            double verticalBoost = MagmaPillar.BASE_LIFT + (getStage() * MagmaPillar.LIFT_PER_STAGE);
             target.push(knockDir.x, verticalBoost, knockDir.z);
             target.hasImpulse = true;
             target.hurtMarked = true;

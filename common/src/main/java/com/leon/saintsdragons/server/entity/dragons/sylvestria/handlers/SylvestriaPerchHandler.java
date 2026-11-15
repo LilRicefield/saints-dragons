@@ -326,7 +326,7 @@ public final class SylvestriaPerchHandler {
         scoutEndsAt = 0;
         wasSleeping = dragon.isSleepLocked();
         if (resetDeparture || nextDepartureAt <= 0) {
-            boolean napAvailable = dragon.getNapCooldownTicks() == 0 && dragon.getHunger() >= 35;
+            boolean napAvailable = dragon.getNapCooldownTicks() == 0 && dragon.getHunger() >= Perching.NAP_MIN_HUNGER;
             nextDepartureAt = now() + randomTicks(
                     napAvailable ? Perching.NAP_REST_MIN_TICKS : Perching.REST_MIN_TICKS,
                     napAvailable ? Perching.NAP_REST_MAX_TICKS : Perching.REST_MAX_TICKS);

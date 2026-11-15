@@ -29,7 +29,9 @@ public record FireBreathParticleData(float range, float density, float scale, in
     }
 
     public FireBreathParticleData {
-        range = Float.isFinite(range) ? Math.max(1, Math.min(96, range)) : (float) ExpandingBreathSection.DEFAULT_RANGE;
+        range = Float.isFinite(range)
+                ? Math.max(1, Math.min((float) ExpandingBreathSection.DEFAULT_RANGE, range))
+                : (float) ExpandingBreathSection.DEFAULT_RANGE;
         density = Float.isFinite(density) ? Math.max(0, Math.min(5, density)) : 1;
         scale = Float.isFinite(scale) ? Math.max(0.1F, Math.min(5.0F, scale)) : 1.0F;
     }

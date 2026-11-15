@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FireballProjectile;
 import com.leon.saintsdragons.client.particle.IgnivorusFireballTrail;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -65,12 +66,8 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     private long learningTrial;
     private double learningExpectedDistance;
 
-    private static final double STAGE_ONE_STRAIGHT_DISTANCE = 25.0D;
-    private static final double STAGE_TWO_STRAIGHT_DISTANCE = 50.0D;
-    private static final double STAGE_THREE_STRAIGHT_DISTANCE = 85.0D;
-    private static final double FIREBALL_GRAVITY = 0.01D;
-    private static final SphereOffsets OFFSETS_RADIUS_6 = SphereOffsets.create(6);
-    private static final SphereOffsets OFFSETS_RADIUS_12 = SphereOffsets.create(12);
+    private static final SphereOffsets OFFSETS_RADIUS_6 = SphereOffsets.create(FireballProjectile.STAGE_TWO_DESTRUCTION_RADIUS);
+    private static final SphereOffsets OFFSETS_RADIUS_12 = SphereOffsets.create(FireballProjectile.STAGE_THREE_DESTRUCTION_RADIUS);
 
     public IgnivorusFireballEntity(EntityType<? extends IgnivorusFireballEntity> type, Level level) {
         super(type, level);
@@ -123,9 +120,9 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     }
 
     public static Vec3 motionForTick(Vec3 motion, double travelled, float scale) {
-        double straightDistance = scale >= 8.0F ? STAGE_THREE_STRAIGHT_DISTANCE
-                : scale >= 6.0F ? STAGE_TWO_STRAIGHT_DISTANCE : STAGE_ONE_STRAIGHT_DISTANCE;
-        return travelled >= straightDistance ? motion.add(0, -FIREBALL_GRAVITY, 0) : motion;
+        double straightDistance = scale >= FireballProjectile.STAGE_THREE_SCALE ? FireballProjectile.STAGE_THREE_STRAIGHT_DISTANCE
+                : scale >= FireballProjectile.STAGE_TWO_SCALE ? FireballProjectile.STAGE_TWO_STRAIGHT_DISTANCE : FireballProjectile.STAGE_ONE_STRAIGHT_DISTANCE;
+        return travelled >= straightDistance ? motion.add(0, -FireballProjectile.FIREBALL_GRAVITY, 0) : motion;
     }
 
     @Override
@@ -194,7 +191,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
         if (level().isClientSide) {
             return null;
         }
-        AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(1.0D);
+        AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(FireballProjectile.COLLISION_INFLATE);
         return ProjectileUtil.getEntityHitResult(level(), this, start, end, bounds, target -> {
             if (!(target instanceof LivingEntity living)) {
                 return false;
@@ -226,19 +223,19 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
         BlockPos impactPos = BlockPos.containing(impact);
         boolean aiFireball = owner != null && owner.getControllingPassenger() == null;
         boolean allowGriefing = DragonGriefingRules.canDestroyBlocks(server);
-        if (scale >= 8.0F) spawnStageThreeGroundImpact(server, impact);
+        if (scale >= FireballProjectile.STAGE_THREE_SCALE) spawnStageThreeGroundImpact(server, impact);
 
-        if (scale <= 4.01F) {
+        if (scale <= FireballProjectile.STAGE_ONE_MAX_SCALE) {
             spawnStageOneImpact(server, impact);
         }
-        if (scale >= 6.0F && allowGriefing) {
-            destroyBlocks(server, impactPos, 6, false);
+        if (scale >= FireballProjectile.STAGE_TWO_SCALE && allowGriefing) {
+            destroyBlocks(server, impactPos, FireballProjectile.STAGE_TWO_DESTRUCTION_RADIUS, false);
         }
-        if (scale >= 8.0F && allowGriefing) {
-            destroyBlocks(server, impactPos, 12, true);
+        if (scale >= FireballProjectile.STAGE_THREE_SCALE && allowGriefing) {
+            destroyBlocks(server, impactPos, FireballProjectile.STAGE_THREE_DESTRUCTION_RADIUS, true);
         }
 
-        if (scale > 4.01F && scale < 8.0F) spawnStageTwoImpact(server, impact);
+        if (scale > FireballProjectile.STAGE_ONE_MAX_SCALE && scale < FireballProjectile.STAGE_THREE_SCALE) spawnStageTwoImpact(server, impact);
 
         float volume = 1.0F + (scale * 0.2F);
         float pitch = Math.max(0.4F, 0.9F / scale);
@@ -261,12 +258,13 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
                 if (damaged) owner.getCombatLearning().recordHit(learningTrial, target);
                 else owner.getCombatLearning().recordContact(learningTrial, target);
             }
-            target.setSecondsOnFire((int)(4 * scale));
+            target.setSecondsOnFire((int)(FireballProjectile.FIRE_SECONDS_PER_SCALE * scale));
 
             // Knockback for larger explosions - stronger for max charge
-            if (scale >= 6.0F) {
-                double knockbackStrength = scale >= 8.0F ? scale * 0.25D : scale * 0.15D;
-                double upwardBoost = scale >= 8.0F ? 0.5D : 0.3D;
+            if (scale >= FireballProjectile.STAGE_TWO_SCALE) {
+                double knockbackStrength = scale >= FireballProjectile.STAGE_THREE_SCALE ? scale * FireballProjectile.STAGE_THREE_KNOCKBACK_PER_SCALE
+                        : scale * FireballProjectile.STAGE_TWO_KNOCKBACK_PER_SCALE;
+                double upwardBoost = scale >= FireballProjectile.STAGE_THREE_SCALE ? FireballProjectile.STAGE_THREE_LIFT : FireballProjectile.STAGE_TWO_LIFT;
                 Vec3 knockback = target.position().subtract(impact).normalize().scale(knockbackStrength);
                 target.push(knockback.x, knockback.y + upwardBoost, knockback.z);
             }
@@ -350,7 +348,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     }
 
     private void destroyBlocks(ServerLevel server, BlockPos center, int radius, boolean maxPower) {
-        SphereOffsets offsets = radius == 12 ? OFFSETS_RADIUS_12 : OFFSETS_RADIUS_6;
+        SphereOffsets offsets = radius == FireballProjectile.STAGE_THREE_DESTRUCTION_RADIUS ? OFFSETS_RADIUS_12 : OFFSETS_RADIUS_6;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         double innerCore = maxPower ? radius * 0.6 : radius * 0.5;
         double outerRadius = radius - innerCore;

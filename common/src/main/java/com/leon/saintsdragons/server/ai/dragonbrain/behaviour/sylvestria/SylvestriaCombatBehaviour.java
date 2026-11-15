@@ -44,7 +44,8 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
 
     public double approachRange(Sylvestria dragon, LivingEntity target) {
         return !openingFlareUsed || !target.getUUID().equals(engagementTarget)
-                ? Math.max(0.5D, FeatherFlareAbility.RANGE - 1.0D) : Math.max(0.5D, ClawAbility.RANGE - 0.25D);
+                ? Math.max(Brain.COMBAT_MIN_APPROACH_RANGE, FeatherFlareAbility.RANGE - Brain.FLARE_APPROACH_BUFFER)
+                : Math.max(Brain.COMBAT_MIN_APPROACH_RANGE, ClawAbility.RANGE - Brain.CLAW_APPROACH_BUFFER);
     }
 
     public boolean isMovementLocked(Sylvestria dragon, LivingEntity target) {

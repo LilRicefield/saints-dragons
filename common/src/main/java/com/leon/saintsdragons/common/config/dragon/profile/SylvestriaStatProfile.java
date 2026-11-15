@@ -73,6 +73,9 @@ public final class SylvestriaStatProfile {
         public static final int COMBAT_LANDING_RETRY_TICKS = 10;
         public static final float COMBAT_TURN_DEGREES = 30.0F;
         public static final float COMBAT_FACING_TOLERANCE = 15.0F;
+        public static final double COMBAT_MIN_APPROACH_RANGE = 0.5D;
+        public static final double FLARE_APPROACH_BUFFER = 1.0D;
+        public static final double CLAW_APPROACH_BUFFER = 0.25D;
         public static final int GROUND_WANDER_INTERVAL = 160;
         public static final int WILD_GROUND_WANDER_INTERVAL = 60;
         public static final int WILD_GROUND_WANDER_ATTEMPTS = 4;
@@ -110,6 +113,7 @@ public final class SylvestriaStatProfile {
         public static final int TAME_RETRY_TICKS = 200;
         public static final int TAME_PROGRESS_MEMORY_TICKS = 2400;
         public static final double TAME_NOTICE_RANGE = 16.0D;
+        public static final double TAME_NOTICE_VERTICAL_RANGE = 4.0D;
         public static final int HUNT_START_HUNGER = 60;
         public static final int HUNGER_DECAY_INTERVAL_TICKS = 1200;
         public static final int HUNT_ASSESS_TICKS = 40;
@@ -118,8 +122,13 @@ public final class SylvestriaStatProfile {
         public static final int HUNT_MAX_GROUP_SIZE = 2;
         public static final double HUNT_COMPANION_RADIUS = 10.0D;
         public static final double HUNT_RUSH_DISTANCE = 9.0D;
+        public static final float HUNT_LOOK_TURN_DEGREES = 30.0F;
+        public static final int HUNT_ATTACK_CADENCE_TICKS = 20;
+        public static final double HUNT_GROUND_ARRIVAL_RADIUS = 2.0D;
         public static final double HUNT_AIR_SPEED = 0.6D;
         public static final double HUNT_AIR_CLEARANCE = 0.75D;
+        public static final double HUNT_AIR_MIN_CLEARANCE = 0.25D;
+        public static final double HUNT_AIR_TARGET_PADDING = 0.5D;
         public static final double HUNT_AIR_ARRIVAL_RADIUS = 0.15D;
         public static final int HUNT_AIR_REPATH_TICKS = 5;
         public static final float FOOD_BASE_DESIRE = 0.45F;
@@ -196,6 +205,7 @@ public final class SylvestriaStatProfile {
         public static final int REST_MAX_TICKS = 20 * 60;
         public static final int NAP_REST_MIN_TICKS = 20 * 75;
         public static final int NAP_REST_MAX_TICKS = 20 * 105;
+        public static final int NAP_MIN_HUNGER = 35;
         public static final int POST_NAP_MIN_TICKS = 20 * 15;
         public static final int POST_NAP_MAX_TICKS = 20 * 30;
         public static final float RELOCATE_CHANCE = 0.5F;

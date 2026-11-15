@@ -1,9 +1,9 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.AirCombatBehaviour;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModAbilities;
-import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisionSupport;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
@@ -29,16 +29,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviour<Ignivorus> {
-    private static final double CHASE_SPEED = IgnivorusStatProfile.AirCombatBehaviour.CHASE_SPEED;
-    private static final double DIVE_SPEED = IgnivorusStatProfile.AirCombatBehaviour.DIVE_SPEED;
-    private static final double APPROACH_SPEED = IgnivorusStatProfile.AirCombatBehaviour.APPROACH_SPEED;
-    private static final double BREATH_PASS_SPEED = IgnivorusStatProfile.AirCombatBehaviour.BREATH_PASS_SPEED;
-    private static final double EGRESS_SPEED = IgnivorusStatProfile.AirCombatBehaviour.EGRESS_SPEED;
-    private static final double FIRING_RANGE = ExpandingBreathSection.DEFAULT_RANGE * 0.65D;
-    private static final int APPROACH_TIMEOUT = 80;
-    private static final int EGRESS_TIMEOUT = 100;
-    private static final int RANGED_RECOVERY_WINDOW = 60;
-    private static final int AIR_FIREBALL_COOLDOWN = 160;
 
     private AirPhase phase = AirPhase.CHASE;
     private int phaseTicks;
@@ -105,7 +95,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                 if (!approachInbound && approachAnchor != null && reachedRoute(dragon) && routeTarget != null) {
                     Vec3 destination = dragon.getAIMovement().flightSpace().fitDestination(
                             new Vec3(approachAnchor.x, routeTarget.y, approachAnchor.z));
-                    issueRoute(context, destination, APPROACH_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+                    issueRoute(context, destination, AirCombatBehaviour.APPROACH_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
                     approachInbound = true;
                 }
                 if (approachAnchor != null) {
@@ -115,7 +105,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             }
             return;
         }
-        dragon.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        dragon.getLookControl().setLookAt(target, AirCombatBehaviour.LOOK_TURN_DEGREES, AirCombatBehaviour.LOOK_TURN_DEGREES);
         if (dragon.isTakeoff()) {
             tickTakeoff(context, target);
             return;
@@ -175,7 +165,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                 }
             }
         }
-        issueRoute(context, takeoffTarget, APPROACH_SPEED, DragonFlightRequest.Arrival.BRAKE);
+        issueRoute(context, takeoffTarget, AirCombatBehaviour.APPROACH_SPEED, DragonFlightRequest.Arrival.BRAKE);
         lastDecision = takeoffTarget == null ? "takeoff:no-clear-lane" : "takeoff:forward-lift";
     }
 
@@ -186,7 +176,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             Vec3 heading = horizontal(dragon.getDeltaMovement().horizontalDistanceSqr() > 0.04D
                     ? dragon.getDeltaMovement() : Vec3.directionFromRotation(0, dragon.yBodyRot), dragon);
             Vec3 destination = dragon.getAIMovement().flightSpace().fitDestination(dragon.position().add(heading.scale(24)));
-            issueRoute(context, destination, EGRESS_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+            issueRoute(context, destination, AirCombatBehaviour.EGRESS_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
         }
         lastDecision = "egress:find-landing-ahead";
     }
@@ -212,37 +202,37 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         Vec3 toward = horizontal(targetCenter(target).subtract(dragon.position()), dragon);
         Vec3 heading = horizontal(dragon.getDeltaMovement().horizontalDistanceSqr() > 0.04D
                 ? dragon.getDeltaMovement() : Vec3.directionFromRotation(0, dragon.yBodyRot), dragon);
-        if (visible && gap >= (airborneTarget ? 10.0D : 18.0D) && dragon.distanceTo(target) <= FIRING_RANGE
+        if (visible && gap >= (airborneTarget ? AirCombatBehaviour.AIR_TARGET_BREATH_GAP : AirCombatBehaviour.GROUND_TARGET_BREATH_GAP) && dragon.distanceTo(target) <= AirCombatBehaviour.FIRING_RANGE
                 && ready && (airborneTarget || dragon.level().getGameTime() >= nextApproach && heading.dot(toward) > 0.15D)
-                && tryRangedOpening(context, target, dragon.getAiFireBreathShot(target, FIRING_RANGE))) {
+                && tryRangedOpening(context, target, dragon.getAiFireBreathShot(target, AirCombatBehaviour.FIRING_RANGE))) {
             return;
         }
         if (visible && dragon.shouldFavorRangedCombat(target)
-                && (recovering || gap < 18.0D + dragon.getAiBreathSpacingBonus(target))
+                && (recovering || gap < AirCombatBehaviour.GROUND_TARGET_BREATH_GAP + dragon.getAiBreathSpacingBonus(target))
                 && dragon.level().getGameTime() >= nextApproach && (ready || recovering)) {
             nextApproach = dragon.level().getGameTime() + 20;
             enterEgress(context, target, "make-firing-space");
             return;
         }
-        if (visible && gap <= 7.0D) {
+        if (visible && gap <= AirCombatBehaviour.BITE_GAP) {
             phase = AirPhase.BITE_PASS;
             phaseTicks = 0;
             runDirection = horizontal(targetCenter(target).subtract(dragon.getBoundingBox().getCenter()), dragon);
             issueRoute(context, attackPosition(dragon, target,
                     predictedFeet(dragon, target, 4).add(runDirection.scale(14)), 5),
-                    EGRESS_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+                    AirCombatBehaviour.EGRESS_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
             tickBitePass(context, target, true);
             return;
         }
         if (!airborneTarget && visible && dragon.level().getGameTime() >= nextApproach
-                && gap >= 10.0D && dragon.distanceTo(target) <= FIRING_RANGE && rangedReady(dragon, target)) {
+                && gap >= 10.0D && dragon.distanceTo(target) <= AirCombatBehaviour.FIRING_RANGE && rangedReady(dragon, target)) {
             enterApproach(context, target);
             return;
         }
         Vec3 destination = attackPosition(dragon, target, predictedFeet(dragon, target, 5),
                 rangedReady(dragon, target) ? 14 : 6);
         if (destination == null) {
-            issueRoute(context, null, CHASE_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+            issueRoute(context, null, AirCombatBehaviour.CHASE_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
             lastDecision = "chase:no-clear-destination";
             return;
         }
@@ -256,8 +246,8 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             dive = destination.y < dragon.getY() - 2;
         }
         context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.flight(dive
-                ? DragonFlightRequest.dive(destination, DIVE_SPEED)
-                : DragonFlightRequest.chase(destination, CHASE_SPEED)));
+                ? DragonFlightRequest.dive(destination, AirCombatBehaviour.DIVE_SPEED)
+                : DragonFlightRequest.chase(destination, AirCombatBehaviour.CHASE_SPEED)));
         routeTarget = destination;
         lastDecision = dive ? "chase:descending-intercept" : "chase:match-target-altitude";
     }
@@ -279,7 +269,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                 .add(tangent.scale(12)).add(learnedOffset);
         var decisions = dragon.getCombatDecisionSupport();
         Vec3 destination = decisions == null ? attackPosition(dragon, target, preferred, 14)
-                : decisions.choosePosition("fire-approach", target, preferred, dragon.getFireBreathStartAnchor(1.0F), FIRING_RANGE,
+                : decisions.choosePosition("fire-approach", target, preferred, dragon.getFireBreathStartAnchor(1.0F), AirCombatBehaviour.FIRING_RANGE,
                 candidate -> attackPosition(dragon, target, candidate, 14));
         if (destination == null) {
             deferApproach(dragon);
@@ -292,8 +282,8 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         approachInbound = false;
         runDirection = null;
         routeTarget = null;
-        dragon.getCombatFlightState().holdFlightFor(APPROACH_TIMEOUT);
-        issueRoute(context, destination, APPROACH_SPEED, DragonFlightRequest.Arrival.BRAKE);
+        dragon.getCombatFlightState().holdFlightFor(AirCombatBehaviour.APPROACH_TIMEOUT);
+        issueRoute(context, destination, AirCombatBehaviour.APPROACH_SPEED, DragonFlightRequest.Arrival.BRAKE);
         lastDecision = "approach:broad-firing-angle";
     }
 
@@ -306,14 +296,14 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             tickChase(context, target, visible);
             return;
         }
-        if (phaseTicks >= APPROACH_TIMEOUT || routeFailed(dragon) || !visible
-                || !rangedReady(dragon, target) || bodyGap(dragon, target) < 8
-                || approachAnchor == null || targetCenter(target).distanceToSqr(approachAnchor) > 400) {
+        if (phaseTicks >= AirCombatBehaviour.APPROACH_TIMEOUT || routeFailed(dragon) || !visible
+                || !rangedReady(dragon, target) || bodyGap(dragon, target) < AirCombatBehaviour.MIN_APPROACH_GAP
+                || approachAnchor == null || targetCenter(target).distanceToSqr(approachAnchor) > AirCombatBehaviour.APPROACH_ABORT_DISTANCE_SQR) {
             var decisions = dragon.getCombatDecisionSupport();
             if (decisions != null && visible && approachAnchor != null
-                    && targetCenter(target).distanceToSqr(approachAnchor) <= 144) {
+                    && targetCenter(target).distanceToSqr(approachAnchor) <= AirCombatBehaviour.APPROACH_ALIGN_DISTANCE_SQR) {
                 if (routeFailed(dragon)) decisions.fail(DragonCombatDecisionSupport.Failure.ROUTE_FAILED, routeTarget);
-                else if (phaseTicks >= APPROACH_TIMEOUT) decisions.failSetup(routeTarget);
+                else if (phaseTicks >= AirCombatBehaviour.APPROACH_TIMEOUT) decisions.failSetup(routeTarget);
             }
             deferApproach(dragon);
             enterEgress(context, target, "approach-aborted");
@@ -323,14 +313,14 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         Vec3 heading = horizontal(dragon.getDeltaMovement().horizontalDistanceSqr() > 0.04D
                 ? dragon.getDeltaMovement() : Vec3.directionFromRotation(0, dragon.yBodyRot), dragon);
         boolean inbound = heading.dot(toward) > 0.15D;
-        DragonCombatAim.Shot shot = inbound ? dragon.getAiFireBreathShot(target, FIRING_RANGE)
+        DragonCombatAim.Shot shot = inbound ? dragon.getAiFireBreathShot(target, AirCombatBehaviour.FIRING_RANGE)
                 : DragonCombatAim.Shot.ALIGNING;
         if (!inbound) dragon.getCombatAim().clear();
-        if (bodyGap(dragon, target) >= 18.0D && inbound
+        if (bodyGap(dragon, target) >= AirCombatBehaviour.GROUND_TARGET_BREATH_GAP && inbound
                 && tryRangedOpening(context, target, shot)) return;
         if (reachedRoute(dragon)) {
             Vec3 destination = attackPosition(dragon, target, dragon.position().add(toward.scale(16)), 12);
-            issueRoute(context, destination, APPROACH_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+            issueRoute(context, destination, AirCombatBehaviour.APPROACH_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
             approachInbound = true;
             if (destination == null) {
                 deferApproach(dragon);
@@ -339,7 +329,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             }
         }
         context.memories().set(DragonMemories.MOVEMENT_INTENT,
-                DragonMovementIntent.flight(DragonFlightRequest.track(routeTarget, APPROACH_SPEED, 3)));
+                DragonMovementIntent.flight(DragonFlightRequest.track(routeTarget, AirCombatBehaviour.APPROACH_SPEED, 3)));
         lastDecision = inbound ? "approach:" + shot.name().toLowerCase() : "approach:turning-inbound";
     }
 
@@ -353,7 +343,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             boolean favorRanged = dragon.shouldFavorRangedCombat(target);
             boolean airborneTarget = dragon.getCombatFlightState().targetNeedsFlight();
             boolean fireballReady = canUseAirFireball(dragon, target)
-                    && dragon.hasAiFireballShot(target, 64);
+                    && dragon.hasAiFireballShot(target, AirCombatBehaviour.FIREBALL_SHOT_RANGE);
             if (!breathReady && !fireballReady) return false;
             nextAttackDecision = now + 16;
             double fireballWeight = dragon.getCombatLearning()
@@ -364,7 +354,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             double fireballChance = baseChance * fireballWeight
                     / (baseChance * fireballWeight + (1.0D - baseChance) * breathWeight);
             if (fireballReady && (!breathReady || !airborneTarget && dragon.getRandom().nextFloat() < fireballChance)
-                    && tryUseAirRangedAbility(dragon, ModAbilities.IGNIVORUS_FIREBALL, AIR_FIREBALL_COOLDOWN, 60, 80)) {
+                    && tryUseAirRangedAbility(dragon, ModAbilities.IGNIVORUS_FIREBALL, AirCombatBehaviour.AIR_FIREBALL_COOLDOWN, 60, 80)) {
                 phase = AirPhase.FIREBALL_PASS;
                 rangedRecoveryUntil = 0;
                 phaseTicks = 0;
@@ -401,7 +391,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                 ? dragon.getDeltaMovement() : Vec3.directionFromRotation(0, dragon.yBodyRot), dragon);
         Vec3 destination = dragon.getCombatAim().steerFlightPass(predictedFeet(dragon, target, 3), attackSide * 6.0D);
         double speed = dragon.getCombatAim().flightPassSpeed(target.position(),
-                dragon.getCombatFlightState().targetVelocity(), BREATH_PASS_SPEED,
+                dragon.getCombatFlightState().targetVelocity(), AirCombatBehaviour.BREATH_PASS_SPEED,
                 IgnivorusStatProfile.FireBreathAbility.AI_AIR_FIRING_DISTANCE);
         issueRoute(context, attackPosition(dragon, target, destination, 12),
                 speed, DragonFlightRequest.Arrival.PASS_THROUGH);
@@ -432,25 +422,25 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             boolean turnAround = heading.dot(toward) < 0;
             Vec3 destination = turnAround
                     ? dragon.position().add(DragonAimHelper.turnDirection(heading, toward, 45).scale(22))
-                    : dragon.getCombatAim().firingApproach(target, APPROACH_SPEED,
+                    : dragon.getCombatAim().firingApproach(target, AirCombatBehaviour.APPROACH_SPEED,
                             28 + dragon.getBbWidth() * 0.5D, attackSide * 6).target();
             var decisions = dragon.getCombatDecisionSupport();
             destination = decisions == null || turnAround ? attackPosition(dragon, target, destination, 14)
-                    : decisions.choosePosition("fireball-approach", target, destination, dragon.getFireBreathStartAnchor(1.0F), FIRING_RANGE,
+                    : decisions.choosePosition("fireball-approach", target, destination, dragon.getFireBreathStartAnchor(1.0F), AirCombatBehaviour.FIRING_RANGE,
                     candidate -> attackPosition(dragon, target, candidate, 14));
             if (destination == null) {
                 fireball.cancelAiCast("no-alignment-space");
                 enterEgress(context, target, "fireball:no-alignment-space");
                 return;
             }
-            issueRoute(context, destination, APPROACH_SPEED, DragonFlightRequest.Arrival.BRAKE);
+            issueRoute(context, destination, AirCombatBehaviour.APPROACH_SPEED, DragonFlightRequest.Arrival.BRAKE);
         }
         if (routeFailed(dragon)) {
             fireball.cancelAiCast("alignment-route-blocked");
             enterEgress(context, target, "fireball:alignment-route-blocked");
             return;
         }
-        double speed = Math.min(APPROACH_SPEED,
+        double speed = Math.min(AirCombatBehaviour.APPROACH_SPEED,
                 (shot.needsAlignment() ? 0.4D : 0.65D) / Math.max(0.01D, dragon.getFlightSpeed()));
         context.memories().set(DragonMemories.MOVEMENT_INTENT,
                 DragonMovementIntent.flight(DragonFlightRequest.track(routeTarget, speed, 3)));
@@ -477,7 +467,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
     private void tickBitePass(DragonBrainContext<Ignivorus> context, LivingEntity target, boolean visible) {
         Ignivorus dragon = context.dragon();
         Vec3 toTarget = targetCenter(target).subtract(dragon.getBoundingBox().getCenter()).normalize();
-        if (visible && bodyGap(dragon, target) <= 7 && dragon.getLookAngle().dot(toTarget) > 0.1D
+        if (visible && bodyGap(dragon, target) <= AirCombatBehaviour.BITE_GAP && dragon.getLookAngle().dot(toTarget) > 0.1D
                 && canUse(dragon, ModAbilities.IGNIVORUS_BITE, false)) {
             dragon.combatManager.tryUseAiAbility(ModAbilities.IGNIVORUS_BITE, false, 30, 30, 0, 24);
         }
@@ -511,9 +501,9 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                     + dragon.getAiBreathSpacingBonus(target);
             destination = egressFocus.add(away.scale(spacing)).add(lateral);
         }
-        dragon.getCombatFlightState().holdFlightFor(EGRESS_TIMEOUT);
+        dragon.getCombatFlightState().holdFlightFor(AirCombatBehaviour.EGRESS_TIMEOUT);
         issueRoute(context, attackPosition(dragon, target, destination, 12),
-                EGRESS_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+                AirCombatBehaviour.EGRESS_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
         lastDecision = "egress:" + reason;
     }
 
@@ -525,7 +515,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             if (readyToReturn && !returningFromEgress && egressFocus != null && routeTarget != null) {
                 Vec3 destination = dragon.getAIMovement().flightSpace().fitDestination(
                         new Vec3(egressFocus.x, routeTarget.y, egressFocus.z));
-                issueRoute(context, destination, APPROACH_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
+                issueRoute(context, destination, AirCombatBehaviour.APPROACH_SPEED, DragonFlightRequest.Arrival.PASS_THROUGH);
                 returningFromEgress = true;
             }
             if (egressFocus != null) dragon.getLookControl().setLookAt(egressFocus.x, egressFocus.y, egressFocus.z);
@@ -533,7 +523,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             return;
         }
         if (returningFromEgress || readyToReturn
-                || dragon.distanceTo(target) > FIRING_RANGE + 12) {
+                || dragon.distanceTo(target) > AirCombatBehaviour.FIRING_RANGE + 12) {
             if (!rangedReady(dragon, target) && canWaitForRanged(context, target)) {
                 enterEgress(context, target, "waiting-ranged-recovery");
                 return;
@@ -543,7 +533,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             clearRouteState();
             attackSide = -attackSide;
             if (!dragon.getCombatFlightState().targetNeedsFlight() && rangedReady(dragon, target)
-                    && dragon.level().getGameTime() >= nextApproach && dragon.distanceTo(target) <= FIRING_RANGE + 12) {
+                    && dragon.level().getGameTime() >= nextApproach && dragon.distanceTo(target) <= AirCombatBehaviour.FIRING_RANGE + 12) {
                 enterApproach(context, target);
             } else {
                 tickChase(context, target, true);
@@ -576,7 +566,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             return true;
         }
         return rangedReady(dragon, target)
-                && tryRangedOpening(context, target, dragon.getAiFireBreathShot(target, FIRING_RANGE));
+                && tryRangedOpening(context, target, dragon.getAiFireBreathShot(target, AirCombatBehaviour.FIRING_RANGE));
     }
 
     @Override
@@ -595,8 +585,8 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         Ignivorus dragon = context.dragon();
         long now = dragon.level().getGameTime();
         if (now < nextApproach || !dragon.shouldFavorRangedCombat(target)
-                || !dragon.isAiAirRangedRecoverySoon(RANGED_RECOVERY_WINDOW)) return false;
-        if (rangedRecoveryUntil == 0) rangedRecoveryUntil = now + RANGED_RECOVERY_WINDOW;
+                || !dragon.isAiAirRangedRecoverySoon(AirCombatBehaviour.RANGED_RECOVERY_WINDOW)) return false;
+        if (rangedRecoveryUntil == 0) rangedRecoveryUntil = now + AirCombatBehaviour.RANGED_RECOVERY_WINDOW;
         return now < rangedRecoveryUntil;
     }
 
@@ -637,7 +627,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
     }
 
     private boolean reachedRoute(Ignivorus dragon) {
-        return routeTarget != null && dragon.position().distanceToSqr(routeTarget) <= 16;
+        return routeTarget != null && dragon.position().distanceToSqr(routeTarget) <= AirCombatBehaviour.APPROACH_REACH_DISTANCE_SQR;
     }
 
     private Vec3 targetCenter(LivingEntity target) {

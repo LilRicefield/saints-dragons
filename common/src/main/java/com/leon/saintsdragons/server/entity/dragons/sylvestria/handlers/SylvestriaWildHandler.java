@@ -273,7 +273,7 @@ public final class SylvestriaWildHandler {
                 && dragon.level().players().stream().anyMatch(player -> DragonDemeanor.isCalm(player)
                         && dragon.distanceToSqr(player) <= Wild.TAME_NOTICE_RANGE * Wild.TAME_NOTICE_RANGE);
         foodOfferings = noticeFood ? dragon.level().getEntitiesOfClass(ItemEntity.class,
-                dragon.getBoundingBox().inflate(Wild.TAME_NOTICE_RANGE, 4.0D, Wild.TAME_NOTICE_RANGE),
+                dragon.getBoundingBox().inflate(Wild.TAME_NOTICE_RANGE, Wild.TAME_NOTICE_VERTICAL_RANGE, Wild.TAME_NOTICE_RANGE),
                 item -> item.isAlive() && !item.getItem().isEmpty() && dragon.isFood(item.getItem())
                         && item.getAge() <= Wild.THROWN_FOOD_MAX_AGE_TICKS && item.getOwner() instanceof Player)
                 : List.of();
@@ -1026,10 +1026,12 @@ public final class SylvestriaWildHandler {
             return;
         }
         context.memories().set(DragonMemories.LOOK_TARGET, new EntityTracker(prey, true));
-        dragon.getLookControl().setLookAt(prey, 30.0F, dragon.getMaxHeadXRot());
+        dragon.getLookControl().setLookAt(prey, Wild.HUNT_LOOK_TURN_DEGREES, dragon.getMaxHeadXRot());
         if (phase == Phase.STALK && now() - phaseStartedAt < Wild.HUNT_ASSESS_TICKS) {
             moveForFood(context, prey.position(), false,
-                    DragonGroundRequest.Arrival.within(Math.max(0.5D, SylvestriaStatProfile.ClawAbility.RANGE - 0.25D)));
+                    DragonGroundRequest.Arrival.within(Math.max(
+                            SylvestriaStatProfile.Brain.COMBAT_MIN_APPROACH_RANGE,
+                            SylvestriaStatProfile.ClawAbility.RANGE - SylvestriaStatProfile.Brain.CLAW_APPROACH_BUFFER)));
             return;
         }
         double distance = dragon.distanceTo(prey);
@@ -1041,23 +1043,24 @@ public final class SylvestriaWildHandler {
         }
         if (phase == Phase.RUSH && inStrikeRange) {
             if (face(prey.position())
-                    && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, 20, 0, 0, 0)) {
+                    && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, Wild.HUNT_ATTACK_CADENCE_TICKS, 0, 0, 0)) {
                 setPhase(Phase.STRIKE, "ambush-strike");
                 stop(context, "ambush-strike");
                 return;
             }
         }
-        moveForFood(context, prey.position(), phase == Phase.RUSH, DragonGroundRequest.Arrival.within(2.0D));
+        moveForFood(context, prey.position(), phase == Phase.RUSH,
+                DragonGroundRequest.Arrival.within(Wild.HUNT_GROUND_ARRIVAL_RADIUS));
     }
 
     private void actAirHunting(DragonBrainContext<Sylvestria> context) {
         foodLocomotion = "flying-after-prey";
         context.memories().set(DragonMemories.LOOK_TARGET, new EntityTracker(prey, true));
-        dragon.getLookControl().setLookAt(prey, 30.0F, dragon.getMaxHeadXRot());
+        dragon.getLookControl().setLookAt(prey, Wild.HUNT_LOOK_TURN_DEGREES, dragon.getMaxHeadXRot());
         double clearance = Wild.HUNT_AIR_CLEARANCE;
         if (face(prey.position())
                 && SylvestriaClawAbility.reachesPrey(dragon, prey, true, 0.0D)
-                && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, 20, 0, 0, 0)) {
+                && dragon.combatManager.tryUseAiAbility(ModAbilities.SYLVESTRIA_CLAW, false, Wild.HUNT_ATTACK_CADENCE_TICKS, 0, 0, 0)) {
             foodDecision = "air-claw-started";
             setPhase(Phase.STRIKE, "air-ambush-strike");
             context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
@@ -1071,9 +1074,9 @@ public final class SylvestriaWildHandler {
         if (now() < nextMoveAt) return;
         Vec3 away = dragon.position().subtract(prey.position()).multiply(1.0D, 0.0D, 1.0D);
         if (away.lengthSqr() < 1.0E-6D) away = Vec3.directionFromRotation(0.0F, dragon.getYRot()).scale(-1.0D);
-        double separation = (dragon.getBbWidth() + prey.getBbWidth()) * 0.5D + 0.5D;
+        double separation = (dragon.getBbWidth() + prey.getBbWidth()) * 0.5D + Wild.HUNT_AIR_TARGET_PADDING;
         Vec3 approach = prey.position().add(away.normalize().scale(separation)).add(0.0D, clearance, 0.0D);
-        if (clearance < 0.25D || !dragon.getAIMovement().flightSpace().fits(approach)) {
+        if (clearance < Wild.HUNT_AIR_MIN_CLEARANCE || !dragon.getAIMovement().flightSpace().fits(approach)) {
             landAfterAirHunt(context, "air-hunt-no-clear-approach");
             return;
         }

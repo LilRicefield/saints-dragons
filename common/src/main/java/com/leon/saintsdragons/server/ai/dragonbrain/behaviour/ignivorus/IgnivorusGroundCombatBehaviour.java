@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.GroundCombatBehaviour;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Map;
 
 public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
-    public static final double MELEE_ENGAGE_RANGE = IgnivorusStatProfile.GroundCombatBehaviour.MELEE_ENGAGE_RANGE;
+    public static final double MELEE_ENGAGE_RANGE = GroundCombatBehaviour.MELEE_ENGAGE_RANGE;
     private Ignivorus dragon;
     private DragonBrainContext<Ignivorus> currentContext;
     private int attackCooldown = 0;
@@ -39,23 +40,13 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     private int fireballDesiredLevel = 0;
     private CombatAction lastAction = CombatAction.NONE;
     private CombatAction previousAction = CombatAction.NONE;
-    private static final int DECISION_INTERVAL_TICKS = 8;
-    private static final int FIREBALL_DECISION_COOLDOWN_TICKS = IgnivorusStatProfile.GroundCombatBehaviour.FIREBALL_DECISION_COOLDOWN_TICKS;
-    private static final int FIREBALL_POST_COOLDOWN_TICKS = IgnivorusStatProfile.GroundCombatBehaviour.FIREBALL_POST_COOLDOWN_TICKS;
-    private static final double FIREBALL_MIN_GAP = 8.0;
-    private static final double FIREBALL_MAX_GAP = 48.0;
-    private static final double BODY_SLAM_POINT_BLANK_GAP = 2.5D;
-    private static final double AI_PHASE2_LEAP_TRIGGER_GAP = IgnivorusStatProfile.GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP;
-    private static final double AI_PHASE2_LEAP_MAX_GAP = IgnivorusStatProfile.GroundCombatBehaviour.AI_PHASE2_LEAP_MAX_GAP;
-    private static final int AI_PHASE2_LEAP_POST_COOLDOWN = IgnivorusStatProfile.GroundCombatBehaviour.AI_PHASE2_LEAP_POST_COOLDOWN;
-    private static final double MIN_ABILITY_SCORE = 50.0D;
 
     public IgnivorusGroundCombatBehaviour() {
         super(Map.of(DragonMemories.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
     }
 
     public double getPreferredStopDistance(Ignivorus dragon, LivingEntity target) {
-        double gap = MELEE_ENGAGE_RANGE;
+        double gap = GroundCombatBehaviour.MELEE_ENGAGE_RANGE;
         if (dragon.shouldFavorRangedCombat(target) && dragon.getSensing().hasLineOfSight(target)) {
             boolean breathReady = dragon.isAiAirBreathReady()
                     && IgnivorusFireBreathAbility.canStartAiBreath(dragon, target);
@@ -63,8 +54,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                     && (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIREBALL)
                         || fireballDecisionCooldown <= 0 && fireballPostCooldown <= 0
                         && dragon.combatManager.canStartAiAbility(ModAbilities.IGNIVORUS_FIREBALL, true))
-                    && dragon.hasAiFireballShot(target, 64.0D);
-            if (breathReady || fireballReady) gap = 22.0D + (breathReady ? dragon.getAiBreathSpacingBonus(target) : 0);
+                    && dragon.hasAiFireballShot(target, GroundCombatBehaviour.FIREBALL_SHOT_RANGE);
+            if (breathReady || fireballReady) gap = GroundCombatBehaviour.RANGED_STOP_GAP + (breathReady ? dragon.getAiBreathSpacingBonus(target) : 0);
         }
         return gap + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D;
     }
@@ -210,7 +201,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return;
         }
 
-        dragon.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        dragon.getLookControl().setLookAt(target, GroundCombatBehaviour.LOOK_TURN_DEGREES, GroundCombatBehaviour.LOOK_TURN_DEGREES);
 
         boolean biteOnlyPrey = DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target);
 
@@ -239,7 +230,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return;
         }
 
-        if (gap <= MELEE_ENGAGE_RANGE) {
+        if (gap <= GroundCombatBehaviour.MELEE_ENGAGE_RANGE) {
             stopMovement("ignivorus-combat:close-range-hold");
         }
 
@@ -250,7 +241,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return;
         }
 
-        decisionCooldown = DECISION_INTERVAL_TICKS;
+        decisionCooldown = GroundCombatBehaviour.DECISION_INTERVAL_TICKS;
         CombatSnapshot snapshot = createCombatSnapshot(target, gap, hasLineOfSight);
         CombatAction action = selectAbility(snapshot);
         startSelectedAbility(action, target, snapshot);
@@ -281,7 +272,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     }
 
     private void handleBiteOnlyTarget(LivingEntity target, double gap, boolean hasLineOfSight) {
-        if (gap > MELEE_ENGAGE_RANGE || !hasLineOfSight) {
+        if (gap > GroundCombatBehaviour.MELEE_ENGAGE_RANGE || !hasLineOfSight) {
             return;
         }
         stopMovement("ignivorus-combat:bite-only");
@@ -300,12 +291,12 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             if (fireballMode != FireballMode.NONE) {
                 fireballMode = FireballMode.NONE;
                 fireballDesiredLevel = 0;
-                fireballPostCooldown = FIREBALL_POST_COOLDOWN_TICKS;
+                fireballPostCooldown = GroundCombatBehaviour.FIREBALL_POST_COOLDOWN_TICKS;
             }
             return false;
         }
 
-        dragon.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        dragon.getLookControl().setLookAt(target, GroundCombatBehaviour.LOOK_TURN_DEGREES, GroundCombatBehaviour.LOOK_TURN_DEGREES);
 
         if (fireball.updateAiAim().needsAlignment() || fireballMode == FireballMode.STATIONARY) {
             stopMovement("ignivorus-combat:stationary-fireball");
@@ -339,8 +330,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                 Math.max(0.0D, closingSpeed),
                 target.getDeltaMovement().horizontalDistance(),
                 Mth.clamp(facingDot, -1.0D, 1.0D),
-                countEnemiesAround(dragon.position(), 18.0D),
-                countEnemiesAround(target.position(), 8.0D),
+                countEnemiesAround(dragon.position(), GroundCombatBehaviour.NEARBY_ENEMY_RADIUS),
+                countEnemiesAround(target.position(), GroundCombatBehaviour.TARGET_CLUSTER_RADIUS),
                 target.onGround(),
                 dragon.canStartLeapSlamForAI(target)
         );
@@ -367,12 +358,12 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
 
         if (!dragon.isPhase2Active()
                 && snapshot.hasLineOfSight()
-                && snapshot.gap() <= MELEE_ENGAGE_RANGE) {
+                && snapshot.gap() <= GroundCombatBehaviour.MELEE_ENGAGE_RANGE) {
             double biteScore = 66.0D
                     + snapshot.gap() * 2.0D
-                    - (snapshot.gap() <= BODY_SLAM_POINT_BLANK_GAP ? 12.0D : 0.0D)
+                    - (snapshot.gap() <= GroundCombatBehaviour.BODY_SLAM_POINT_BLANK_GAP ? 12.0D : 0.0D)
                     - extraNearbyEnemies * 8.0D;
-            if (favorRanged) biteScore = Math.max(MIN_ABILITY_SCORE, biteScore - 16.0D);
+            if (favorRanged) biteScore = Math.max(GroundCombatBehaviour.MIN_ABILITY_SCORE, biteScore - 16.0D);
             best = consider(best, CombatAction.BITE, biteScore,
                     canUseAiAbility(ModAbilities.IGNIVORUS_BITE, false));
         }
@@ -381,11 +372,11 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             double bodySlamScore = 82.0D
                     + extraNearbyEnemies * 22.0D
                     + extraClusteredEnemies * 10.0D
-                    + (BODY_SLAM_POINT_BLANK_GAP - snapshot.gap()) * 6.0D
+                    + (GroundCombatBehaviour.BODY_SLAM_POINT_BLANK_GAP - snapshot.gap()) * 6.0D
                     + snapshot.closingSpeed() * 45.0D;
             best = consider(best, CombatAction.BODY_SLAM, bodySlamScore,
                     dragon.isGroundedForAction()
-                            && snapshot.gap() <= BODY_SLAM_POINT_BLANK_GAP
+                            && snapshot.gap() <= GroundCombatBehaviour.BODY_SLAM_POINT_BLANK_GAP
                             && canUseAiAbility(ModAbilities.IGNIVORUS_BODY_SLAM, false));
         } else {
             double stompScore = 48.0D
@@ -396,7 +387,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                     + snapshot.closingSpeed() * 45.0D;
             best = consider(best, CombatAction.STOMP, stompScore,
                     dragon.isGroundedForAction()
-                            && snapshot.gap() <= 18.0D
+                            && snapshot.gap() <= IgnivorusStatProfile.StompAbility.AOE_RADIUS
                             && canUseAiAbility(ModAbilities.IGNIVORUS_STOMP, false));
 
             double wingSwipeScore = 50.0D
@@ -407,7 +398,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                     + snapshot.closingSpeed() * 35.0D;
             best = consider(best, CombatAction.WING_SWIPE, wingSwipeScore,
                     dragon.isGroundedForAction()
-                            && snapshot.gap() <= 22.0D
+                            && snapshot.gap() <= IgnivorusStatProfile.WingSwipeAbility.AOE_RADIUS
                             && canUseAiAbility(ModAbilities.IGNIVORUS_WING_SWIPE, false));
 
             double fireballScore = 54.0D
@@ -418,33 +409,33 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                     - snapshot.closingSpeed() * 30.0D;
             best = consider(best, CombatAction.FIREBALL, fireballScore,
                     snapshot.hasLineOfSight()
-                            && snapshot.gap() >= FIREBALL_MIN_GAP
-                            && snapshot.gap() <= FIREBALL_MAX_GAP
+                            && snapshot.gap() >= GroundCombatBehaviour.FIREBALL_MIN_GAP
+                            && snapshot.gap() <= GroundCombatBehaviour.FIREBALL_MAX_GAP
                             && fireballDecisionCooldown <= 0
                             && fireballPostCooldown <= 0
                             && canUseAiAbility(ModAbilities.IGNIVORUS_FIREBALL, true));
 
             double leapScore = 50.0D
-                    + Mth.clamp((snapshot.gap() - AI_PHASE2_LEAP_TRIGGER_GAP) * 1.3D, 0.0D, 30.0D)
+                    + Mth.clamp((snapshot.gap() - GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP) * 1.3D, 0.0D, 30.0D)
                     + (snapshot.targetGrounded() ? 8.0D : -40.0D);
             best = consider(best, CombatAction.LEAP, leapScore,
                     snapshot.hasLineOfSight()
                             && snapshot.targetGrounded()
                             && snapshot.leapReady()
-                            && snapshot.gap() >= AI_PHASE2_LEAP_TRIGGER_GAP
-                            && snapshot.gap() <= AI_PHASE2_LEAP_MAX_GAP);
+                            && snapshot.gap() >= GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP
+                            && snapshot.gap() <= GroundCombatBehaviour.AI_PHASE2_LEAP_MAX_GAP);
         }
 
         double breathScore = 52.0D
                 + (favorRanged ? 28.0D : 0.0D)
-                + (snapshot.gap() >= 10.0D && snapshot.gap() <= 20.0D ? 14.0D : 0.0D)
+                + (snapshot.gap() >= GroundCombatBehaviour.BREATH_MIN_GAP && snapshot.gap() <= GroundCombatBehaviour.BREATH_SWEET_SPOT_MAX_GAP ? 14.0D : 0.0D)
                 + extraClusteredEnemies * 12.0D
                 + (snapshot.targetSpeed() < 0.18D ? 8.0D : 0.0D)
                 - snapshot.closingSpeed() * 20.0D;
         best = consider(best, CombatAction.FIRE_BREATH, breathScore,
                 snapshot.hasLineOfSight()
-                        && snapshot.gap() >= 10.0D
-                        && snapshot.gap() <= (favorRanged ? 48.0D : 24.0D)
+                        && snapshot.gap() >= GroundCombatBehaviour.BREATH_MIN_GAP
+                        && snapshot.gap() <= (favorRanged ? GroundCombatBehaviour.FAVORED_BREATH_MAX_GAP : GroundCombatBehaviour.BREATH_MAX_GAP)
                         && canUseAiAbility(ModAbilities.IGNIVORUS_FIRE_BREATH, true)
                         && IgnivorusFireBreathAbility.canStartAiBreath(dragon, dragon.getTarget())
                         && dragon.getRandom().nextFloat() < (favorRanged ? 0.90F : 0.65F));
@@ -470,7 +461,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                                    boolean eligible) {
         // Suitability is checked before repetition penalties. Those penalties rank valid
         // attacks; they must not leave a stationary melee target with no selectable attack.
-        if (!eligible || score < MIN_ABILITY_SCORE) {
+        if (!eligible || score < GroundCombatBehaviour.MIN_ABILITY_SCORE) {
             return current;
         }
         DragonCombatLearning.Attack learnedAttack = switch (action) {
@@ -563,16 +554,16 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return false;
         }
 
-        if (snapshot.gap() >= 30.0D && snapshot.targetSpeed() < 0.22D) {
+        if (snapshot.gap() >= GroundCombatBehaviour.FIREBALL_FULL_CHARGE_GAP && snapshot.targetSpeed() < 0.22D) {
             fireballMode = FireballMode.STATIONARY;
             fireballDesiredLevel = 3;
             stopMovement("ignivorus-combat:stationary-fireball");
         } else {
             fireballMode = FireballMode.MOVING;
-            fireballDesiredLevel = snapshot.gap() >= 18.0D && snapshot.closingSpeed() < 0.25D ? 2 : 1;
+            fireballDesiredLevel = snapshot.gap() >= GroundCombatBehaviour.FIREBALL_MEDIUM_CHARGE_GAP && snapshot.closingSpeed() < 0.25D ? 2 : 1;
         }
         attackCooldown = 24;
-        fireballDecisionCooldown = FIREBALL_DECISION_COOLDOWN_TICKS;
+        fireballDecisionCooldown = GroundCombatBehaviour.FIREBALL_DECISION_COOLDOWN_TICKS;
         return true;
     }
 
@@ -611,10 +602,10 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         if (!dragon.isPhase2Active()) {
             return false;
         }
-        if (gap < AI_PHASE2_LEAP_TRIGGER_GAP) {
+        if (gap < GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP) {
             return false;
         }
-        if (gap > AI_PHASE2_LEAP_MAX_GAP) {
+        if (gap > GroundCombatBehaviour.AI_PHASE2_LEAP_MAX_GAP) {
             return false;
         }
         if (attackCooldown > 0) {
@@ -633,8 +624,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return false;
         }
         if (dragon.tryStartLeapSlamForAI(target)) {
-            dragon.getAiCombatPacing().setCadenceCooldownMin(AI_PHASE2_LEAP_POST_COOLDOWN);
-            attackCooldown = AI_PHASE2_LEAP_POST_COOLDOWN;
+            dragon.getAiCombatPacing().setCadenceCooldownMin(GroundCombatBehaviour.AI_PHASE2_LEAP_POST_COOLDOWN);
+            attackCooldown = GroundCombatBehaviour.AI_PHASE2_LEAP_POST_COOLDOWN;
             return true;
         }
         return false;

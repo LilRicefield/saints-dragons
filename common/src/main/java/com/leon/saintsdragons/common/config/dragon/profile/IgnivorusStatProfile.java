@@ -147,6 +147,20 @@ public final class IgnivorusStatProfile {
         public static final double APPROACH_SPEED = 2.4D;
         public static final double BREATH_PASS_SPEED = 2.8D;
         public static final double EGRESS_SPEED = 3.5D;
+        public static final double FIRING_RANGE = FireBreathAbility.RANGE * 0.65D;
+        public static final int APPROACH_TIMEOUT = 80;
+        public static final int EGRESS_TIMEOUT = 100;
+        public static final int RANGED_RECOVERY_WINDOW = 60;
+        public static final int AIR_FIREBALL_COOLDOWN = 160;
+        public static final double BITE_GAP = 7.0D;
+        public static final double AIR_TARGET_BREATH_GAP = 10.0D;
+        public static final double GROUND_TARGET_BREATH_GAP = 18.0D;
+        public static final double MIN_APPROACH_GAP = 8.0D;
+        public static final double FIREBALL_SHOT_RANGE = GroundCombatBehaviour.FIREBALL_SHOT_RANGE;
+        public static final double APPROACH_ABORT_DISTANCE_SQR = 400.0D;
+        public static final double APPROACH_ALIGN_DISTANCE_SQR = 144.0D;
+        public static final double APPROACH_REACH_DISTANCE_SQR = 16.0D;
+        public static final float LOOK_TURN_DEGREES = 30.0F;
 
         private AirCombatBehaviour() {
         }
@@ -160,10 +174,26 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = 50.0f;
+        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
         public static final float ARMOR_PENETRATION = 5.0f;
         public static final double RANGE = 6.0;
         public static final double AIR_RANGE_BONUS = 2.0;
+        public static final double HITBOX_FORWARD_OFFSET = 5.0;
+        public static final int DEBUG_COLOR = 0xFF6A22;
+        public static final int DEBUG_TICKS = 20;
+        public static final int STARTUP_TICKS = 6;
+        public static final int ACTIVE_TICKS = 3;
+        public static final int RECOVERY_TICKS = 8;
+        public static final int COOLDOWN_TICKS = 20;
+        public static final int SOUND_TICKS = 60;
+        public static final int FIRE_SECONDS = 3;
+        public static final double GROUND_PUSH = 0.25D;
+        public static final double AIR_PUSH = 0.4D;
+        public static final double GROUND_LIFT = 0.08D;
+        public static final double AIR_LIFT = 0.2D;
+        public static final double HITBOX_HORIZONTAL_INFLATE = RANGE;
+        public static final double HITBOX_VERTICAL_INFLATE = RANGE;
+        public static final double AIR_HITBOX_INFLATE_BONUS = AIR_RANGE_BONUS;
 
         private BiteAbility() {
         }
@@ -171,7 +201,19 @@ public final class IgnivorusStatProfile {
 
     public static final class BodySlamAbility {
         public static final int COOLDOWN_TICKS = 20;
-        public static final float BASE_DAMAGE = 40.0f;
+        public static final float BASE_DAMAGE = (float) Config.BODY_SLAM_DAMAGE;
+        public static final int STARTUP_TICKS = 15;
+        public static final int ACTIVE_TICKS = 7;
+        public static final int RECOVERY_TICKS = 8;
+        public static final int CONTROL_LOCK_TICKS = 29;
+        public static final double PUSH_STRENGTH = 1.1D;
+        public static final double LIFT_FORCE = 0.6D;
+        public static final double MIN_BODY_WIDTH = 1.5D;
+        public static final double HITBOX_WIDTH_MULTIPLIER = 1.75D;
+        public static final double MIN_VERTICAL_INFLATE = 1.5D;
+        public static final double HITBOX_HEIGHT_MULTIPLIER = 1.75D;
+        public static final double PUSH_WIDTH_MULTIPLIER = 0.15D;
+        public static final int SOUND_TICKS = 53;
 
         private BodySlamAbility() {
         }
@@ -215,28 +257,8 @@ public final class IgnivorusStatProfile {
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double GROUND_WALK_SPEED = 0.13D;
         public static final double GROUND_RUN_SPEED = 0.275D;
-        public static final double RIDER_BULLDOZE_SPEED = 0.55D;
-        public static final double BULLDOZE_TUNNEL_REACH = 2.5D;
-        public static final double BULLDOZE_BODY_COLLISION_REACH = 8.0D;
-        public static final double BULLDOZE_DAMAGE_FORWARD_REACH = 4.5D;
-        public static final double BULLDOZE_DAMAGE_HALF_WIDTH = 7.0D;
-        public static final double BULLDOZE_DAMAGE_HALF_HEIGHT = 2.5D;
-        public static final double LEAP_ARC_FORWARD_DISTANCE = 42.0D;
-        public static final double LEAP_ARC_HEIGHT = 15.0D;
-        public static final int LEAP_ARC_ASCENT_TICKS = 20;
-        public static final int LEAP_ARC_DESCENT_TICKS = 10;
-        public static final float LEAP_SLAM_DAMAGE = 50.0F;
-        public static final float DEFAULT_BULLDOZE_DAMAGE = 10.0F;
-        public static final double LEAP_SLAM_RADIUS = 20.0D;
-        public static final double LEAP_KNOCKBACK = 5.5D;
-        public static final double LEAP_LIFT = 0.8D;
-        public static final double LEAP_IMPACT_TRIGGER_HEIGHT = 7.0D;
-        public static final int LEAP_GROUNDED_FAILSAFE_TICKS = 6;
-        public static final int LEAP_COOLDOWN_TICKS = 140;
-        public static final int LEAP_WINDUP_TICKS = 20;
         public static final int LEAP_STATE_NONE = 0;
         public static final int LEAP_STATE_TAKEOFF = 1;
-        public static final int LEAP_IMPACT_RECOVERY_DURATION = 18;
         public static final int FLEX_COOLDOWN_TICKS = 200;
         public static final int FLEX_SOUND_TICKS = 189;
         public static final int FLEX2_SOUND_TICKS = 237;
@@ -256,9 +278,38 @@ public final class IgnivorusStatProfile {
         public static final int COOLDOWN_TICKS = 20;
         public static final double FIREBALL_SPEED = 5.0D;
         public static final double BASE_IMPACT_RADIUS = 8.0D;
-        public static final float DEFAULT_IMPACT_DAMAGE = 70.0F;
+        public static final float DEFAULT_IMPACT_DAMAGE = (float) Config.FIREBALL_DAMAGE;
         public static final float LEVEL_2_MULTIPLIER = 1.5F;
         public static final float LEVEL_3_MULTIPLIER = 2.0F;
+        public static final int MAGMA_LIFETIME_TICKS = 200;
+        public static final int FIRE_RELEASE_TICKS = 15;
+        public static final int AI_ALIGNMENT_TICKS = 30;
+        public static final int CHARGE_LEVEL_2_TICKS = 25;
+        public static final int CHARGE_LEVEL_3_TICKS = 50;
+        public static final int MAX_CHARGE_TICKS = 95;
+        public static final int MIN_CHARGE_DISPLAY_TICKS = 3;
+        public static final float BASE_SCALE = 4.0F;
+        public static final int AI_AIR_RELEASE_MIN_TICKS = 25;
+        public static final int AI_AIR_RELEASE_MAX_TICKS = 45;
+        public static final double AI_STOP_GAP = 6.0D;
+        public static final int AI_LOST_SIGHT_TICKS = 12;
+        public static final int AI_ALIGNED_TICKS = 2;
+        public static final double AI_SHOT_TOLERANCE_DEGREES = 5.0D;
+        public static final int AI_MAX_TRAVEL_TICKS = 32;
+        public static final int AI_PREDICTION_TICKS = 12;
+        public static final int AI_PREDICTION_ITERATIONS = 4;
+        public static final int LEARNING_START_TICKS = 20;
+        public static final double AIM_TARGET_HEIGHT_FRACTION = 0.6D;
+        public static final float AI_AIR_MAX_YAW_DEGREES = 70.0F;
+        public static final float AI_AIR_MAX_PITCH_DEGREES = 55.0F;
+        public static final float AI_AIR_TURN_DEGREES = 3.0F;
+        public static final double AI_AIR_LEAD_TICKS = 0.0D;
+        public static final int LEVEL_1_CHARGE_SOUND_TICKS = 54;
+        public static final int LEVEL_2_CHARGE_SOUND_TICKS = 68;
+        public static final int LEVEL_3_CHARGE_SOUND_TICKS = 94;
+        public static final int LEVEL_1_SHOOT_SOUND_TICKS = 66;
+        public static final int LEVEL_2_SHOOT_SOUND_TICKS = 76;
+        public static final int LEVEL_3_SHOOT_SOUND_TICKS = 45;
 
         private FireballAbility() {
         }
@@ -276,6 +327,39 @@ public final class IgnivorusStatProfile {
         public static final float AI_AIR_AIM_TURN_DEGREES = 6.0F;
         public static final double AI_AIR_FIRING_DISTANCE = 30.0D;
         public static final float AI_AIR_BODY_TURN_DEGREES = 6.0F;
+        public static final int STARTUP_TICKS = 9;
+        public static final int START_SOUND_MAX_LIFETIME_TICKS = 1200;
+        public static final int RIDER_ACTIVE_TICKS = 240;
+        public static final int AI_ACTIVE_TICKS = 240;
+        public static final int BLOCK_BREAK_START_TICKS = 120;
+        public static final float DEFAULT_FIRE_BREATH_DRAIN_PER_TICK = 1.0f / RIDER_ACTIVE_TICKS;
+        public static final double AI_START_GAP = 10.0D;
+        public static final double AI_STOP_GAP = 6.0D;
+        public static final int AI_LOST_SHOT_GRACE_TICKS = 12;
+        public static final double RANGE = 96.0D;
+        public static final double STREAM_SPEED = 4.0D;
+        public static final int STREAM_MAX_TICKS = 40;
+        public static final double START_HALF_WIDTH = 0.6D;
+        public static final double MAX_HALF_WIDTH = 8.0D;
+        public static final double GROWTH_PER_BLOCK = 0.3D;
+        public static final double COLLISION_THICKNESS = 0.08D;
+        public static final int DAMAGE_INTERVAL_TICKS = 10;
+        public static final float BASE_DAMAGE = (float) Config.FIRE_BREATH_DAMAGE;
+        public static final int FIRE_SECONDS = 3;
+        public static final double IGNITION_RADIUS = 1.2D;
+        public static final int AI_BURST_MIN_TICKS = 80;
+        public static final int AI_BURST_MAX_TICKS = 160;
+        public static final float AI_MIN_START_ENERGY = 0.4F;
+        public static final double AI_START_RANGE_FRACTION = 0.85D;
+        public static final double AI_UNDERNEATH_GAP = 2.0D;
+        public static final double AI_LEARNED_AIM_OFFSET = 2.0D;
+        public static final int AI_SHOT_ALIGNMENT_GRACE_TICKS = 20;
+        public static final int AI_COMPLETION_MIN_TICKS = 10;
+        public static final int PROGRESS_TICKS = 40;
+        public static final int STOP_SOUND_TICKS = 40;
+        public static final float GROUND_AIM_TURN_DEGREES = 6.0F;
+        public static final float AIR_ALIGNMENT_TURN_DEGREES = 3.0F;
+        public static final double AIM_LEAD_TICKS = 1.0D;
 
         private FireBreathAbility() {
         }
@@ -313,6 +397,22 @@ public final class IgnivorusStatProfile {
         public static final double AI_PHASE2_LEAP_TRIGGER_GAP = 24.0;
         public static final double AI_PHASE2_LEAP_MAX_GAP = 56.0;
         public static final int AI_PHASE2_LEAP_POST_COOLDOWN = 30;
+        public static final int DECISION_INTERVAL_TICKS = 8;
+        public static final double FIREBALL_MIN_GAP = 8.0;
+        public static final double FIREBALL_MAX_GAP = 48.0;
+        public static final double BODY_SLAM_POINT_BLANK_GAP = 2.5D;
+        public static final double MIN_ABILITY_SCORE = 50.0D;
+        public static final double FIREBALL_SHOT_RANGE = 64.0D;
+        public static final double RANGED_STOP_GAP = 22.0D;
+        public static final double NEARBY_ENEMY_RADIUS = 18.0D;
+        public static final double TARGET_CLUSTER_RADIUS = 8.0D;
+        public static final double BREATH_MIN_GAP = 10.0D;
+        public static final double BREATH_MAX_GAP = 24.0D;
+        public static final double FAVORED_BREATH_MAX_GAP = 48.0D;
+        public static final double BREATH_SWEET_SPOT_MAX_GAP = 20.0D;
+        public static final double FIREBALL_FULL_CHARGE_GAP = 30.0D;
+        public static final double FIREBALL_MEDIUM_CHARGE_GAP = 18.0D;
+        public static final float LOOK_TURN_DEGREES = 30.0F;
 
         private GroundCombatBehaviour() {
         }
@@ -345,18 +445,40 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class RoarAbility {
-        public static final float BASE_DAMAGE = 18.0f;
+        public static final float BASE_DAMAGE = (float) Config.MAGMA_PILLAR_DAMAGE;
         public static final float DAMAGE_PER_WAVE = 4.0f;
         public static final double BASE_KNOCKBACK = 0.9D;
         public static final double KNOCKBACK_PER_WAVE = 0.2D;
+        public static final int STARTUP_TICKS = 8;
+        public static final int ACTIVE_TICKS = 36;
+        public static final int RECOVERY_TICKS = 16;
+        public static final int SOUND_DELAY_TICKS = 4;
+        public static final int WAVES = 3;
+        public static final int FIRST_WAVE_TICK = STARTUP_TICKS + 2;
+        public static final int WAVE_INTERVAL_TICKS = 6;
+        public static final double LANE_SPACING = 5.0D;
+        public static final double BASE_FORWARD_OFFSET = 20.0D;
+        public static final double FORWARD_STEP = 6.0D;
+        public static final int PILLAR_WARMUP_TICKS = 5;
+        public static final int PILLAR_LIFETIME_TICKS = 34;
+        public static final int COOLDOWN_TICKS = 50;
+        public static final int LANES_PER_SIDE = 1;
+        public static final int SOUND_TICKS = 89;
 
         private RoarAbility() {
         }
     }
 
     public static final class StompAbility {
-        public static final float DEFAULT_DAMAGE = 18.0f;
+        public static final float DEFAULT_DAMAGE = (float) Config.STOMP_DAMAGE;
         public static final double AOE_RADIUS = 18.0;
+        public static final double UPWARD_FORCE = 0.75;
+        public static final int STARTUP_TICKS = 20;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 7;
+        public static final int COOLDOWN_TICKS = 6;
+        public static final int CONTROL_LOCK_TICKS = 29;
+        public static final int SOUND_TICKS = 68;
 
         private StompAbility() {
         }
@@ -372,8 +494,22 @@ public final class IgnivorusStatProfile {
     public static final class UltimateAbility {
         public static final int COOLDOWN_TICKS_RIDER = 0;
         public static final int COOLDOWN_TICKS_AI = 6000;
-        public static final float EXPLOSION_DAMAGE = 200.0F;
-        public static final float PENALTY_HEALTH = 50.0F;
+        public static final float EXPLOSION_DAMAGE = (float) Config.ULTIMATE_DAMAGE;
+        public static final float PENALTY_HEALTH = (float) Config.ULTIMATE_PENALTY_HEALTH;
+        public static final int SKYFALL_TICKS = 14 * 20;
+        public static final int SKYFALL_AIR_SOUND_TICKS = 15 * 20;
+        public static final int SKYFALL_EXPLOSION_TICK = (int) Math.round(6.23D * 20.0D);
+        public static final int SKYFALL_STAR_TICK = SKYFALL_EXPLOSION_TICK - 4;
+        public static final int SKYFALL_CHARGE_TICK = SKYFALL_EXPLOSION_TICK - 20;
+        public static final int SKYFALL_AURA_TICK = SKYFALL_CHARGE_TICK + 2;
+        public static final int SKYFALL_SHARP_TICK = SKYFALL_EXPLOSION_TICK - 8;
+        public static final int SKYFALL_SWIRL_TICK = SKYFALL_EXPLOSION_TICK - 24;
+        public static final int SKYFALL_ABSORB_TICK = 5 * 20;
+        public static final double EXPLOSION_VISUAL_HEIGHT = 20.0D;
+        public static final int FIRE_PUFF_COUNT = 96;
+        public static final int SPEC_PUFF_COUNT = 64;
+        public static final double FIRE_PUFF_VIEW_DISTANCE_SQR = 128.0D * 128.0D;
+        public static final int PHASE2_SKYFALL_OFFSET = 16;
 
         private UltimateAbility() {
         }
@@ -383,11 +519,118 @@ public final class IgnivorusStatProfile {
         public static final int HIT_TICK = 24;
         public static final int ACTIVE_TICKS = 2;
         public static final int DURATION_TICKS = 34;
-        public static final float DEFAULT_DAMAGE = 15.0f;
+        public static final float DEFAULT_DAMAGE = (float) Config.WING_SWIPE_DAMAGE;
         public static final double AOE_RADIUS = 22.0;
         public static final double KNOCKBACK_STRENGTH = 4.0;
+        public static final int COOLDOWN_TICKS = 3;
+        public static final int SOUND_TICKS = 55;
+        public static final double LIFT_FORCE = 0.5D;
+        public static final double HITBOX_HEIGHT_FRACTION = 0.5D;
+        public static final double RIGHT_MIN_ANGLE_RADIANS = -2.356D;
+        public static final double RIGHT_MAX_ANGLE_RADIANS = 2.356D;
+        public static final double LEFT_MIN_ANGLE_RADIANS = -0.785D;
+        public static final double LEFT_MAX_ANGLE_RADIANS = 2.356D;
 
         private WingSwipeAbility() {
+        }
+    }
+
+    public static final class FireballProjectile {
+        public static final double STAGE_ONE_STRAIGHT_DISTANCE = 25.0D;
+        public static final double STAGE_TWO_STRAIGHT_DISTANCE = 50.0D;
+        public static final double STAGE_THREE_STRAIGHT_DISTANCE = 85.0D;
+        public static final double FIREBALL_GRAVITY = 0.01D;
+        public static final float STAGE_TWO_SCALE = FireballAbility.BASE_SCALE * FireballAbility.LEVEL_2_MULTIPLIER;
+        public static final float STAGE_THREE_SCALE = FireballAbility.BASE_SCALE * FireballAbility.LEVEL_3_MULTIPLIER;
+        public static final float STAGE_ONE_MAX_SCALE = 4.01F;
+        public static final double COLLISION_INFLATE = 1.0D;
+        public static final int FIRE_SECONDS_PER_SCALE = 4;
+        public static final double STAGE_TWO_KNOCKBACK_PER_SCALE = 0.15D;
+        public static final double STAGE_THREE_KNOCKBACK_PER_SCALE = 0.25D;
+        public static final double STAGE_TWO_LIFT = 0.3D;
+        public static final double STAGE_THREE_LIFT = 0.5D;
+        public static final int STAGE_TWO_DESTRUCTION_RADIUS = 6;
+        public static final int STAGE_THREE_DESTRUCTION_RADIUS = 12;
+
+        private FireballProjectile() {
+        }
+    }
+
+    public static final class MagmaPillar {
+        public static final int SUBSIDE_DURATION_TICKS = 9;
+        public static final double DAMAGE_RADIUS_BASE = 2.25D;
+        public static final double DAMAGE_RADIUS_SCALE_MULTIPLIER = 0.65D;
+        public static final double DAMAGE_VERTICAL_BELOW = 0.75D;
+        public static final double DAMAGE_VERTICAL_HEIGHT_BASE = 5.5D;
+        public static final double DAMAGE_VERTICAL_HEIGHT_SCALE_MULTIPLIER = 2.4D;
+        public static final float WIDTH = 5.5F;
+        public static final float HEIGHT = 5.5F;
+        public static final float DEFAULT_IMPACT_DAMAGE = 16.0F;
+        public static final double DEFAULT_KNOCKBACK = 1.0D;
+        public static final int DEFAULT_WARMUP_TICKS = 6;
+        public static final int DEFAULT_LIFETIME_TICKS = 36;
+        public static final float BASE_SCALE = 1.0F;
+        public static final float SCALE_PER_STAGE = 0.2F;
+        public static final int FIRE_SECONDS = 4;
+        public static final double BASE_LIFT = 0.35D;
+        public static final double LIFT_PER_STAGE = 0.05D;
+
+        private MagmaPillar() {
+        }
+    }
+
+    public static final class SkyfallEffect {
+        public static final int DURATION = 20;
+        public static final double MAX_RADIUS = 48.0;
+        public static final float DEFAULT_DAMAGE = 100.0F;
+        public static final int FIRE_SECONDS = 8;
+        public static final double KNOCKBACK_STRENGTH = 1.2D;
+        public static final double LIFT_FORCE = 0.4D;
+
+        private SkyfallEffect() {
+        }
+    }
+
+    public static final class BulldozeAbility {
+        public static final double RIDER_SPEED = 0.55D;
+        public static final double TUNNEL_REACH = 2.5D;
+        public static final double BODY_COLLISION_REACH = 8.0D;
+        public static final double DAMAGE_FORWARD_REACH = 4.5D;
+        public static final double DAMAGE_HALF_WIDTH = 7.0D;
+        public static final double DAMAGE_HALF_HEIGHT = 2.5D;
+        public static final float BASE_DAMAGE = (float) Config.BULLDOZE_DAMAGE;
+        public static final float MAX_UP_STEP = 0;
+        public static final double HEAD_FORWARD_FALLBACK = 0.5D;
+        public static final double TUNNEL_HALF_WIDTH = 7.0D;
+        public static final int TUNNEL_HEIGHT = 7;
+        public static final int TUNNEL_MAX_BREAKS_PER_TICK = 60;
+        public static final int ENTER_TICKS = 25;
+        public static final int COOLDOWN_TICKS = 40;
+        public static final int HIT_INTERVAL_TICKS = 5;
+        public static final double KNOCKBACK_STRENGTH = 2.0D;
+
+        private BulldozeAbility() {
+        }
+    }
+
+    public static final class LeapSlamAbility {
+        public static final double ARC_FORWARD_DISTANCE = 42.0D;
+        public static final double ARC_HEIGHT = 15.0D;
+        public static final int ARC_ASCENT_TICKS = 20;
+        public static final int ARC_DESCENT_TICKS = 10;
+        public static final float BASE_DAMAGE = (float) Config.LEAP_SLAM_DAMAGE;
+        public static final double AOE_RADIUS = 20.0D;
+        public static final double KNOCKBACK = 5.5D;
+        public static final double LIFT = 0.8D;
+        public static final double IMPACT_TRIGGER_HEIGHT = 7.0D;
+        public static final int GROUNDED_FAILSAFE_TICKS = 6;
+        public static final int COOLDOWN_TICKS = 140;
+        public static final int WINDUP_TICKS = 20;
+        public static final int RECOVERY_TICKS = 18;
+        public static final double HITBOX_BELOW = 1.0D;
+        public static final double HITBOX_ABOVE = 1.0D;
+
+        private LeapSlamAbility() {
         }
     }
 

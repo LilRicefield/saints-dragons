@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.ignivorus;
 
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.SkyfallEffect;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
@@ -27,9 +28,6 @@ import java.util.UUID;
 
 public class IgnivorusSkyfallEntity extends Entity {
 
-    private static final int DURATION = 20;
-    private static final double MAX_RADIUS = 48.0;
-
     private static final EntityDataAccessor<Float> DATA_DAMAGE =
             SynchedEntityData.defineId(IgnivorusSkyfallEntity.class, EntityDataSerializers.FLOAT);
 
@@ -53,7 +51,7 @@ public class IgnivorusSkyfallEntity extends Entity {
 
     @Override
     protected void defineSynchedData() {
-        this.entityData.define(DATA_DAMAGE, 100.0F);
+        this.entityData.define(DATA_DAMAGE, SkyfallEffect.DEFAULT_DAMAGE);
     }
 
     public void setDamage(float damage) {
@@ -69,16 +67,16 @@ public class IgnivorusSkyfallEntity extends Entity {
     }
 
     public int getDuration() {
-        return DURATION;
+        return SkyfallEffect.DURATION;
     }
 
     public float getScale(float partialTicks) {
-        float ageFrac = (this.age + partialTicks) / (float) DURATION;
+        float ageFrac = (this.age + partialTicks) / (float) SkyfallEffect.DURATION;
         return ageFrac * 5.0F;
     }
 
     public float getOpacity(float partialTicks) {
-        float ageFrac = (this.age + partialTicks) / (float) DURATION;
+        float ageFrac = (this.age + partialTicks) / (float) SkyfallEffect.DURATION;
         return (float) Math.max((1.0 - ageFrac * ageFrac) * 0.8, 0.0);
     }
 
@@ -88,7 +86,7 @@ public class IgnivorusSkyfallEntity extends Entity {
         this.age++;
 
         if (!this.level().isClientSide) {
-            if (this.age >= DURATION) {
+            if (this.age >= SkyfallEffect.DURATION) {
                 this.discard();
                 return;
             }
@@ -98,8 +96,8 @@ public class IgnivorusSkyfallEntity extends Entity {
     }
 
     private void applyDamage() {
-        float ageFrac = this.age / (float) DURATION;
-        double currentRadius = ageFrac * MAX_RADIUS;
+        float ageFrac = this.age / (float) SkyfallEffect.DURATION;
+        double currentRadius = ageFrac * SkyfallEffect.MAX_RADIUS;
 
         AABB searchBox = this.getBoundingBox().inflate(currentRadius);
         List<LivingEntity> targets = level().getEntitiesOfClass(
@@ -129,10 +127,10 @@ public class IgnivorusSkyfallEntity extends Entity {
 
             if (distanceSqr <= radiusSqr) {
                 target.hurt(damageSource, getDamage());
-                target.setSecondsOnFire(8);
+                target.setSecondsOnFire(SkyfallEffect.FIRE_SECONDS);
 
-                Vec3 knockback = target.position().subtract(position()).normalize().scale(1.2);
-                target.push(knockback.x, 0.4, knockback.z);
+                Vec3 knockback = target.position().subtract(position()).normalize().scale(SkyfallEffect.KNOCKBACK_STRENGTH);
+                target.push(knockback.x, SkyfallEffect.LIFT_FORCE, knockback.z);
 
                 damagedEntities.add(target.getUUID());
             }
