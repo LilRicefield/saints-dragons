@@ -38,24 +38,24 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
     };
 
     private static final int COOLDOWN_TICKS = StegonautStatProfile.GroundSlamAbility.COOLDOWN_TICKS;
-    private static final int FIRST_SLAM_TICKS = (int) Math.round(0.875D * 20.0D) + 5;
-    private static final int SECOND_SLAM_TICKS = (int) Math.round(1.25D * 20.0D);
-    private static final int FIRST_HIT_TICK = 18;
-    private static final int PILLAR_SPAWN_TICK = 25;
+    private static final int FIRST_SLAM_TICKS = StegonautStatProfile.GroundSlamAbility.FIRST_SLAM_TICKS;
+    private static final int SECOND_SLAM_TICKS = StegonautStatProfile.GroundSlamAbility.SECOND_SLAM_TICKS;
+    private static final int FIRST_HIT_TICK = StegonautStatProfile.GroundSlamAbility.FIRST_HIT_TICK;
+    private static final int PILLAR_SPAWN_TICK = StegonautStatProfile.GroundSlamAbility.PILLAR_SPAWN_TICK;
     private static final float DEFAULT_SLAM_DAMAGE = StegonautStatProfile.GroundSlamAbility.DEFAULT_SLAM_DAMAGE;
     private static final float DEFAULT_PILLAR_DAMAGE = StegonautStatProfile.GroundSlamAbility.DEFAULT_PILLAR_DAMAGE;
     private static final double SLAM_RADIUS = StegonautStatProfile.GroundSlamAbility.SLAM_RADIUS;
-    private static final double SLAM_VERTICAL = 3.0D;
+    private static final double SLAM_VERTICAL = StegonautStatProfile.GroundSlamAbility.SLAM_VERTICAL;
     private static final double DEFAULT_SLAM_KNOCKBACK = StegonautStatProfile.GroundSlamAbility.DEFAULT_SLAM_KNOCKBACK;
     private static final float DEFAULT_SLAM2_DAMAGE = StegonautStatProfile.GroundSlamAbility.DEFAULT_SLAM2_DAMAGE;
     private static final double SLAM2_RADIUS = StegonautStatProfile.GroundSlamAbility.SLAM2_RADIUS;
-    private static final double SLAM2_VERTICAL = 6.0D;
+    private static final double SLAM2_VERTICAL = StegonautStatProfile.GroundSlamAbility.SLAM2_VERTICAL;
     private static final double DEFAULT_SLAM2_KNOCKBACK = StegonautStatProfile.GroundSlamAbility.DEFAULT_SLAM2_KNOCKBACK;
     private static final double DEFAULT_PILLAR_KNOCKBACK = StegonautStatProfile.GroundSlamAbility.DEFAULT_PILLAR_KNOCKBACK;
-    private static final int PILLARS_PER_AXIS = 4;
-    private static final double PILLAR_SPACING = 4.5D;
-    private static final float PILLAR_SCALE = 2.0F;
-    private static final double DUST_VIEW_DISTANCE = 56.0D;
+    private static final int PILLARS_PER_AXIS = StegonautStatProfile.GroundSlamAbility.PILLARS_PER_AXIS;
+    private static final double PILLAR_SPACING = StegonautStatProfile.GroundSlamAbility.PILLAR_SPACING;
+    private static final float PILLAR_SCALE = StegonautStatProfile.GroundSlamAbility.PILLAR_SCALE;
+    private static final double DUST_VIEW_DISTANCE = StegonautStatProfile.GroundSlamAbility.DUST_VIEW_DISTANCE;
 
     private Phase phase = Phase.FIRST_SLAM;
     private int phaseTicks;
@@ -92,7 +92,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
         firstHitApplied = false;
         pillarsSpawned = false;
         Stegonaut dragon = getUser();
-        dragon.lockRiderControls(3);
+        dragon.lockRiderControls(StegonautStatProfile.GroundSlamAbility.CONTROL_LOCK_REFRESH_TICKS);
         dragon.triggerAnim(StegonautAnimationHandler.MOVEMENT_CONTROLLER, "ground_slam");
         playSlamSound(false);
     }
@@ -100,7 +100,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
     @Override
     public void tickUsing() {
         Stegonaut dragon = getUser();
-        dragon.lockRiderControls(3);
+        dragon.lockRiderControls(StegonautStatProfile.GroundSlamAbility.CONTROL_LOCK_REFRESH_TICKS);
 
         switch (phase) {
             case FIRST_SLAM -> tickFirstSlam();
@@ -183,7 +183,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
                 direction = dragon.getLookAngle();
             }
             Vec3 push = direction.normalize().scale(knockback);
-            target.push(push.x, 0.38D, push.z);
+            target.push(push.x, StegonautStatProfile.GroundSlamAbility.FIRST_SLAM_LIFT, push.z);
             target.hurtMarked = true;
         }
     }
@@ -243,7 +243,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
                 direction = dragon.getLookAngle();
             }
             Vec3 push = direction.normalize().scale(knockback);
-            target.push(push.x, 0.5D, push.z);
+            target.push(push.x, StegonautStatProfile.GroundSlamAbility.SECOND_SLAM_LIFT, push.z);
             target.hurtMarked = true;
         }
     }

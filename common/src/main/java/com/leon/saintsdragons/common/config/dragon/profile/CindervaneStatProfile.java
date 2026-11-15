@@ -125,6 +125,12 @@ public final class CindervaneStatProfile {
         public static final double DIVE_CHASE_MAX_HORIZONTAL_DISTANCE = 42.0D;
         public static final int POST_ABILITY_CHASE_TICKS = 8;
 
+        public static final double MELEE_FACING_DOT = 0.25D;
+        public static final double BITE_APPROACH_DISTANCE = 3.5D;
+        public static final int DECISION_INTERVAL_TICKS = 6;
+        public static final int FIRE_BODY_MIN_TICKS = 60;
+        public static final int FIRE_BODY_MAX_TICKS = 160;
+
         private AirCombatMovementBehaviour() {
         }
     }
@@ -145,9 +151,27 @@ public final class CindervaneStatProfile {
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = 12.0f;
+        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
         public static final double RANGE = 4;
         public static final double AIR_RANGE_BONUS = 0.6;
+
+        public static final double HITBOX_FORWARD_OFFSET = 5.0;
+        public static final int DEBUG_COLOR = 0xFF5533;
+        public static final int DEBUG_TICKS = 20;
+
+        public static final int STARTUP_TICKS = 5;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 5;
+        public static final int COOLDOWN_TICKS = 15;
+
+        public static final double GROUND_LIFT = 0.05;
+        public static final double AERIAL_OR_SWIM_LIFT = 0.15;
+        public static final double PUSH_STRENGTH = 0.3;
+
+        public static final double HITBOX_HORIZONTAL_INFLATE = RANGE;
+        public static final double HITBOX_VERTICAL_INFLATE = RANGE;
+
+        public static final int SOUND_TICKS = 25;
 
         private BiteAbility() {
         }
@@ -165,7 +189,15 @@ public final class CindervaneStatProfile {
     }
 
     public static final class DoubleBiteAbility {
-        public static final float BASE_DAMAGE_PER_BITE = 15.0F;
+        public static final float BASE_DAMAGE_PER_BITE = (float) Config.DOUBLE_BITE_DAMAGE;
+
+        public static final int ANIMATION_TICKS = 16;
+        public static final int SOUND_TICKS = 20;
+
+        public static final int RECOVERY_TICKS = 4;
+        public static final int COOLDOWN_TICKS = 20;
+        public static final int FIRST_HIT_TICK = 4;
+        public static final int SECOND_HIT_TICK = 11;
 
         private DoubleBiteAbility() {
         }
@@ -174,11 +206,7 @@ public final class CindervaneStatProfile {
     public static final class Entity {
         public static final double BABY_MAX_HEALTH = 40.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final float FIRE_BODY_EXPLOSION_RADIUS = 15.0F;
-        public static final double FIRE_BODY_IMPRINT_RADIUS = 9.0D;
         public static final int RIDER_LANDING_BLEND_DURATION = 3;
-        public static final float FIRE_BODY_EXPLOSION_DAMAGE = 200.0F;
-        public static final float FIRE_BODY_SELF_DAMAGE_ON_CRASH = 40.0F;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;
@@ -187,6 +215,15 @@ public final class CindervaneStatProfile {
         public static final double GROUND_WALK_SPEED = 0.12D;
         public static final double GROUND_RUN_SPEED = 0.23D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
+
+        public static final int LANDED_RECOVERY_TICKS = 34;
+        public static final int TAKEOFF_ANIMATION_TICKS = 23;
+        public static final int MAX_PACK_SIZE = 4;
+        public static final int MIN_AMBIENT_DELAY = 180;
+        public static final int MAX_AMBIENT_DELAY = 420;
+        public static final int FLEX_CONTROL_LOCK_TICKS = 69;
+        public static final float RIDER_KEY_PITCH_DEG = 25.0f;
+        public static final float TAIL_BANK_FOLLOW_BLEND = 0.45F;
 
         private Entity() {
         }
@@ -197,7 +234,21 @@ public final class CindervaneStatProfile {
         public static final double VELOCITY_DOWN = -0.15D;
         public static final double VELOCITY_FORWARD = 0.55D;
         public static final double MAGMA_IMPACT_RADIUS = 7.0D;
-        public static final float DEFAULT_IMPACT_DAMAGE = 20.0F;
+        public static final float DEFAULT_IMPACT_DAMAGE = (float) Config.MAGMA_VOLLEY_DAMAGE;
+
+        public static final int MAX_VOLLEYS = 3;
+        public static final int BLOCKS_PER_VOLLEY = 3;
+        public static final int VOLLEY_INTERVAL_TICKS = 10;
+        public static final int ACTIVE_DURATION_TICKS = VOLLEY_INTERVAL_TICKS * (MAX_VOLLEYS - 1) + 1;
+        public static final int MAGMA_BLOCK_LIFETIME = 200;
+        public static final double SPAWN_FORWARD_OFFSET = 5.0D;
+        public static final double SPAWN_VERTICAL_OFFSET = 1.5D;
+
+        public static final int STARTUP_TICKS = 3;
+        public static final int RECOVERY_TICKS = 5;
+        public static final int COOLDOWN_TICKS = 0;
+
+        public static final int SOUND_TICKS = 66;
 
         private FireballVolleyAbility() {
         }
@@ -205,9 +256,32 @@ public final class CindervaneStatProfile {
 
     public static final class FireBodyAbility {
         public static final double AURA_RADIUS = 3.5D;
-        public static final float BASE_DAMAGE = 3.0F;
+        public static final float BASE_DAMAGE = (float) Config.FIRE_BODY_DAMAGE;
         public static final double COOKING_RADIUS = 3.5D;
         public static final int ALLY_DAMAGE_RESIST_TICKS = 40;
+
+        public static final double AURA_VERTICAL = 2.5D;
+        public static final int FIRE_SECONDS = 4;
+        public static final int ALLY_FIRE_RESIST_TICKS = 60;
+
+        public static final int STARTUP_TICKS = 1;
+        public static final int ACTIVE_TICKS = 1000;
+        public static final int COOLDOWN_TICKS = 40;
+
+        public static final double PUSH_STRENGTH = 0.15D;
+        public static final double LIFT_FORCE = 0.05D;
+        public static final double ALLY_HORIZONTAL_INFLATE = 1.5D;
+        public static final double ALLY_VERTICAL_INFLATE = 0.75D;
+        public static final int ALLY_DAMAGE_RESIST_AMPLIFIER = 4;
+        public static final int IGNITION_SAMPLES_PER_TICK = 6;
+        public static final float IGNITION_CHANCE = 0.12F;
+
+        public static final float EXPLOSION_RADIUS = 15.0F;
+        public static final double IMPRINT_RADIUS = 9.0D;
+        public static final float EXPLOSION_DAMAGE = (float) Config.FIRE_BODY_EXPLOSION_DAMAGE;
+        public static final float SELF_DAMAGE_ON_CRASH = 40.0F;
+        public static final double CRASH_MIN_DROP = 7.0D;
+        public static final double IMPRINT_DEPTH_FACTOR = 0.6D;
 
         private FireBodyAbility() {
         }
@@ -227,6 +301,13 @@ public final class CindervaneStatProfile {
         public static final int INITIAL_CHASE_COMMIT_TICKS = 12;
         public static final int RETREAT_CHASE_COMMIT_TICKS = 18;
         public static final int POST_ABILITY_CHASE_COMMIT_TICKS = 8;
+
+        public static final double CLOSE_FACING_DOT = 0.35D;
+        public static final double BOMBARDMENT_FACING_DOT = 0.55D;
+        public static final int DECISION_INTERVAL_TICKS = 6;
+        public static final int FIRE_BODY_MIN_TICKS = 60;
+        public static final int FIRE_BODY_MAX_TICKS = 180;
+        public static final float COMBAT_TURN_DEGREES_PER_TICK = 12.0F;
 
         private GroundCombatBehaviour() {
         }
@@ -274,9 +355,25 @@ public final class CindervaneStatProfile {
     }
 
     public static final class SlashGrabAbility {
-        public static final float DEFAULT_DAMAGE_HIT_1 = 5.0f;
-        public static final float DEFAULT_DAMAGE_HIT_2 = 7.0f;
+        public static final float DEFAULT_DAMAGE_HIT_1 = (float) Config.SLASH_GRAB_HIT1_DAMAGE;
+        public static final float DEFAULT_DAMAGE_HIT_2 = (float) Config.SLASH_GRAB_HIT2_DAMAGE;
         public static final double GRAB_SEARCH_RADIUS = 3.00D;
+
+        public static final int DEFAULT_HIT_1_TICK = 16;
+        public static final int DEFAULT_DISMOUNT_TICK = 26;
+        public static final int DEFAULT_MOUNT_TICK = 16;
+        public static final int DEFAULT_ANIMATION_TICKS = 35;
+        public static final double RELEASE_DROP_Y = -0.65D;
+        public static final double GRAB_SIDE_OFFSET = 1.60D;
+        public static final double GRAB_FORWARD_OFFSET = 5.25D;
+        public static final double GRAB_VERTICAL_OFFSET = 1.15D;
+        public static final double DEFAULT_MAX_TARGET_WIDTH = 4.30D;
+        public static final double DEFAULT_MAX_TARGET_HEIGHT = 4.30D;
+
+        public static final int RECOVERY_TICKS = 5;
+        public static final int COOLDOWN_TICKS = 7;
+
+        public static final int SOUND_TICKS = 40;
 
         private SlashGrabAbility() {
         }
@@ -287,6 +384,16 @@ public final class CindervaneStatProfile {
         public static final double PACK_ASSIST_RANGE = 36.0D;
 
         private TargetingBehaviour() {
+        }
+    }
+
+    public static final class FireballEffect {
+        public static final double COLLISION_INFLATE = 0.75D;
+        public static final float HITBOX_WIDTH = 0.98F;
+        public static final float HITBOX_HEIGHT = 0.98F;
+        public static final int FIRE_SECONDS = 4;
+
+        private FireballEffect() {
         }
     }
 

@@ -25,24 +25,24 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
-    private static final int HORN_GORE_SOUND_TICKS = 30; // 1.5s
+    private static final int HORN_GORE_SOUND_TICKS = VolitansStatProfile.HornGoreAbility.HORN_GORE_SOUND_TICKS; // 1.5s
     private static final float BASE_DAMAGE = VolitansStatProfile.HornGoreAbility.BASE_DAMAGE;
     private static final double RANGE = VolitansStatProfile.HornGoreAbility.RANGE;
-    private static final double HITBOX_FORWARD_OFFSET = 2.0;
-    private static final int DEBUG_COLOR = 0xFFCC33;
-    private static final int DEBUG_TICKS = 20;
+    private static final double HITBOX_FORWARD_OFFSET = VolitansStatProfile.HornGoreAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = VolitansStatProfile.HornGoreAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = VolitansStatProfile.HornGoreAbility.DEBUG_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 5),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 8)
+            new AbilitySectionDuration(STARTUP, VolitansStatProfile.HornGoreAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VolitansStatProfile.HornGoreAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VolitansStatProfile.HornGoreAbility.RECOVERY_TICKS)
     };
 
     private final Set<Integer> hitIds = new HashSet<>();
     private boolean sentDebugThisUse;
 
     public VolitansHornGoreAbility(DragonAbilityType<Volitans, VolitansHornGoreAbility> type, Volitans user) {
-        super(type, user, TRACK, 12);
+        super(type, user, TRACK, VolitansStatProfile.HornGoreAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -96,8 +96,8 @@ public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
         return DragonMeleeGeometry.findBodySweepTargets(
                 dragon,
                 range,
-                range,
-                range,
+                VolitansStatProfile.HornGoreAbility.HITBOX_HORIZONTAL_INFLATE,
+                VolitansStatProfile.HornGoreAbility.HITBOX_VERTICAL_INFLATE,
                 HITBOX_FORWARD_OFFSET,
                 entity -> !dragon.isAlly(entity)
         );
@@ -108,7 +108,7 @@ public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
             return;
         }
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, range, range), DEBUG_COLOR, DEBUG_TICKS);
+        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, VolitansStatProfile.HornGoreAbility.HITBOX_HORIZONTAL_INFLATE, VolitansStatProfile.HornGoreAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
         sentDebugThisUse = true;
     }
 
@@ -119,7 +119,7 @@ public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
         target.hurt(source, damage);
 
         Vec3 look = dragon.getLookAngle().normalize();
-        target.knockback(1.4f, -look.x, -look.z);
+        target.knockback(VolitansStatProfile.HornGoreAbility.KNOCKBACK_STRENGTH, -look.x, -look.z);
         Vec3 motion = target.getDeltaMovement();
         target.setDeltaMovement(motion.x, Math.max(motion.y, 0.35), motion.z);
     }

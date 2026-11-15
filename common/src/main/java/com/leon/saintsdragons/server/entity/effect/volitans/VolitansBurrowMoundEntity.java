@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.volitans;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -34,8 +35,8 @@ public class VolitansBurrowMoundEntity extends Entity implements GeoEntity {
     private static final RawAnimation SPAWN =
             RawAnimation.begin().thenPlay("animation.burrow_mound.spawn");
     private static final EntityDimensions DIMENSIONS = EntityDimensions.fixed(9.0F, 4.5F);
-    private static final int LIFETIME_TICKS = 38;
-    private static final int FADE_TICKS = 12;
+    private static final int LIFETIME_TICKS = VolitansStatProfile.BurrowMoundEffect.LIFETIME_TICKS;
+    private static final int FADE_TICKS = VolitansStatProfile.BurrowMoundEffect.FADE_TICKS;
     private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE =
             SynchedEntityData.defineId(VolitansBurrowMoundEntity.class, EntityDataSerializers.BLOCK_STATE);
     private static final EntityDataAccessor<Float> DATA_VISUAL_YAW =

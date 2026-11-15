@@ -100,7 +100,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             Registries.STRUCTURE,
             SaintsDragonsCommon.rl("varasuchus_roost")
     );
-    private static final int ROOST_SLEEP_SETTLE_TICKS = 60;
+    private static final int ROOST_SLEEP_SETTLE_TICKS = VarasuchusStatProfile.Entity.ROOST_SLEEP_SETTLE_TICKS;
     private final DragonRoostComponent roostComponent = new DragonRoostComponent(
             this,
             VARASUCHUS_ROOST_STRUCTURE,
@@ -196,26 +196,26 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             .add("varasuchus_hurt", AnimationHelper.INTERACTION_CONTROLLER, "animation.varasuchus.hurt", ModSounds.VARASUCHUS_HURT, 1.1f, 0.95f, 0.1f, false, true, true)
             .add("varasuchus_die", AnimationHelper.INTERACTION_CONTROLLER, "animation.varasuchus.die", ModSounds.VARASUCHUS_DIE, 1.35f, 0.9f, 0.05f, false, true, true)
             .build();
-    public static final int RECENT_ATTACKER_PRIORITY_TICKS = 20 * 30;
-    public static final float RIDER_KEY_PITCH_DEG = 25.0f;
+    public static final int RECENT_ATTACKER_PRIORITY_TICKS = VarasuchusStatProfile.Entity.RECENT_ATTACKER_PRIORITY_TICKS;
+    public static final float RIDER_KEY_PITCH_DEG = VarasuchusStatProfile.Entity.RIDER_KEY_PITCH_DEG;
     private static final double RIDER_JUMP_STRENGTH = VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH;
     private static final double RIDER_JUMP_FORWARD_BOOST = VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST;
-    private static final int MIN_AMBIENT_DELAY = 200;
-    private static final int MAX_AMBIENT_DELAY = 600;
-    private static final int SCENT_ASSESSMENT_TICKS = 70;
+    private static final int MIN_AMBIENT_DELAY = VarasuchusStatProfile.Entity.MIN_AMBIENT_DELAY;
+    private static final int MAX_AMBIENT_DELAY = VarasuchusStatProfile.Entity.MAX_AMBIENT_DELAY;
+    private static final int SCENT_ASSESSMENT_TICKS = VarasuchusStatProfile.Entity.SCENT_ASSESSMENT_TICKS;
     private static final double BABY_MAX_HEALTH = VarasuchusStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = VarasuchusStatProfile.Entity.BABY_ARMOR;
-    private static final float BABY_HITBOX_SCALE = 0.5F;
+    private static final float BABY_HITBOX_SCALE = VarasuchusStatProfile.Entity.BABY_HITBOX_SCALE;
     private static final double LEAP_HORIZONTAL_DRAG = VarasuchusStatProfile.Entity.LEAP_HORIZONTAL_DRAG;
-    private static final float DEFAULT_DASH_TAIL_SWIPE_DAMAGE = VarasuchusStatProfile.Entity.DEFAULT_DASH_TAIL_SWIPE_DAMAGE;
-    private static final float DEFAULT_DASH_CLAW_DAMAGE = VarasuchusStatProfile.Entity.DEFAULT_DASH_CLAW_DAMAGE;
+    private static final float DEFAULT_DASH_TAIL_SWIPE_DAMAGE = VarasuchusStatProfile.DashAbility.TAIL_SWIPE_DAMAGE;
+    private static final float DEFAULT_DASH_CLAW_DAMAGE = VarasuchusStatProfile.DashAbility.CLAW_DAMAGE;
     private static final int WILD_RIDE_BUCK_COOLDOWN_TICKS = VarasuchusStatProfile.Entity.WILD_RIDE_BUCK_COOLDOWN_TICKS;
     private static final int WILD_RIDE_BUCK_DURATION_TICKS = VarasuchusStatProfile.Entity.WILD_RIDE_BUCK_DURATION_TICKS;
     public static final double BREED_PARTNER_RANGE = VarasuchusStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = VarasuchusStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final int PHASE_TWO_LINGER_TICKS = 20 * 30;
-    private static final int FLEX_CONTROL_LOCK_TICKS = 70;
-    private static final int FLEX2_CONTROL_LOCK_TICKS = 140;
+    private static final int PHASE_TWO_LINGER_TICKS = VarasuchusStatProfile.PhaseShiftAbility.LINGER_TICKS;
+    private static final int FLEX_CONTROL_LOCK_TICKS = VarasuchusStatProfile.Entity.FLEX_CONTROL_LOCK_TICKS;
+    private static final int FLEX2_CONTROL_LOCK_TICKS = VarasuchusStatProfile.Entity.FLEX2_CONTROL_LOCK_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = VarasuchusStatProfile.Entity.FLEX_COOLDOWN_TICKS;
 
     @Override
@@ -253,7 +253,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private float prevClientSwimPitchRad = 0f;
     private boolean useLeftClawNext = true;
     private boolean useLeftTailAttackNext = true;
-    private static final float SHAKE_DECAY_PER_TICK = 0.02F;
+    private static final float SHAKE_DECAY_PER_TICK = VarasuchusStatProfile.Entity.SHAKE_DECAY_PER_TICK;
     private final ScreenShakeComponent screenShakeComponent;
     private int phaseTwoLingerTicks = 0;
     private final DragonForwardMovementComponent groundDash = new DragonForwardMovementComponent(
@@ -533,11 +533,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
 
         boolean phaseTwo = isPhaseTwoActive();
-        int damageTick = phaseTwo ? 18 : 32;
+        int damageTick = phaseTwo ? VarasuchusStatProfile.DashAbility.PHASE_TWO_HIT_TICK : VarasuchusStatProfile.DashAbility.PHASE_ONE_HIT_TICK;
         if (groundDash.getElapsedTicks() >= damageTick && this.isVehicle()) {
             leapDamageApplied = true;
             Vec3 tailPos = this.getBoundingBox().getCenter();
-            AABB damageBox = new AABB(tailPos, tailPos).inflate(8.0D);
+            AABB damageBox = new AABB(tailPos, tailPos).inflate(VarasuchusStatProfile.DashAbility.HITBOX_INFLATE);
             List<LivingEntity> entities = this.level().getEntitiesOfClass(
                 LivingEntity.class,
                 damageBox,
@@ -550,7 +550,8 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
                 if (!phaseTwo) {
                     Vec3 knockbackDir = target.position().subtract(this.position()).normalize();
-                    target.push(knockbackDir.x * 2.0, 0.8, knockbackDir.z * 2.0);
+                    target.push(knockbackDir.x * VarasuchusStatProfile.DashAbility.TAIL_SWIPE_KNOCKBACK,
+                            VarasuchusStatProfile.DashAbility.TAIL_SWIPE_LIFT, knockbackDir.z * VarasuchusStatProfile.DashAbility.TAIL_SWIPE_KNOCKBACK);
                     target.hurtMarked = true;
                 }
             }

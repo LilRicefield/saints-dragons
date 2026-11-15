@@ -30,17 +30,17 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
     private static final float BASE_DAMAGE = VarasuchusStatProfile.ClawAbility.BASE_DAMAGE;
     private static final double RANGE = VarasuchusStatProfile.ClawAbility.RANGE;
-    private static final double CLAW_ANGLE_DEG = 100.0;
-    private static final double CLAW_SWIPE_HORIZONTAL = 3.0;
-    private static final double CLAW_SWIPE_VERTICAL = 4.0;
+    private static final double CLAW_ANGLE_DEG = VarasuchusStatProfile.ClawAbility.CLAW_ANGLE_DEG;
+    private static final double CLAW_SWIPE_HORIZONTAL = VarasuchusStatProfile.ClawAbility.CLAW_SWIPE_HORIZONTAL;
+    private static final double CLAW_SWIPE_VERTICAL = VarasuchusStatProfile.ClawAbility.CLAW_SWIPE_VERTICAL;
     private static final double BLOCK_BREAK_RANGE = VarasuchusStatProfile.ClawAbility.BLOCK_BREAK_RANGE;
-    private static final double BLOCK_BREAK_WIDTH = 3.0;
-    private static final double BLOCK_BREAK_HEIGHT = 6.0;
+    private static final double BLOCK_BREAK_WIDTH = VarasuchusStatProfile.ClawAbility.BLOCK_BREAK_WIDTH;
+    private static final double BLOCK_BREAK_HEIGHT = VarasuchusStatProfile.ClawAbility.BLOCK_BREAK_HEIGHT;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 1),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 2)
+            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.ClawAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.ClawAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.ClawAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
@@ -48,7 +48,7 @@ public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
 
     public VarasuchusClawAbility(DragonAbilityType<Varasuchus, VarasuchusClawAbility> type,
                                  Varasuchus user) {
-        super(type, user, TRACK, 3);
+        super(type, user, TRACK, VarasuchusStatProfile.ClawAbility.COOLDOWN_TICKS);
         this.useLeftClaw = user.shouldUseLeftClaw();
         user.toggleClawSide();
     }
@@ -74,7 +74,7 @@ public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
             String animName = getAnimationName(dragon);
             dragon.triggerAnim(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, animName);
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUSCLAW.get(), 1.0f, 1.0f, 30);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUSCLAW.get(), 1.0f, 1.0f, VarasuchusStatProfile.ClawAbility.SOUND_TICKS);
             }
             appliedHit = false;
         }

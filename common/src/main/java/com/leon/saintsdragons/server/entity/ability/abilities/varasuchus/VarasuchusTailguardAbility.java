@@ -21,17 +21,17 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.ACTIVE;
 
 public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
-    private static final int STARTUP_TICKS = (int) Math.round(0.8438D * 20.0D);
-    private static final int MAX_USE_TICKS = 20 * 20;
-    private static final int MAX_HOLD_TICKS = Math.max(1, MAX_USE_TICKS - STARTUP_TICKS);
-    private static final int CANCEL_TICKS = (int) Math.round(0.4063D * 20.0D);
-    private static final int PARRY_TICKS = (int) Math.round(0.8333D * 20.0D);
+    private static final int STARTUP_TICKS = VarasuchusStatProfile.TailguardAbility.STARTUP_TICKS;
+    private static final int MAX_USE_TICKS = VarasuchusStatProfile.TailguardAbility.MAX_USE_TICKS;
+    private static final int MAX_HOLD_TICKS = VarasuchusStatProfile.TailguardAbility.MAX_HOLD_TICKS;
+    private static final int CANCEL_TICKS = VarasuchusStatProfile.TailguardAbility.CANCEL_TICKS;
+    private static final int PARRY_TICKS = VarasuchusStatProfile.TailguardAbility.PARRY_TICKS;
     private static final int GUARD_COOLDOWN_TICKS = VarasuchusStatProfile.TailguardAbility.GUARD_COOLDOWN_TICKS;
     private static final int PARRY_COOLDOWN_TICKS = VarasuchusStatProfile.TailguardAbility.PARRY_COOLDOWN_TICKS;
     private static final float DEFAULT_PARRY_DAMAGE = VarasuchusStatProfile.TailguardAbility.DEFAULT_PARRY_DAMAGE;
     private static final double PARRY_RANGE_SQR = VarasuchusStatProfile.TailguardAbility.PARRY_RANGE_SQR;
-    private static final double PARRY_SWEEP_HORIZONTAL = 6.5D;
-    private static final double PARRY_SWEEP_VERTICAL = 3.0D;
+    private static final double PARRY_SWEEP_HORIZONTAL = VarasuchusStatProfile.TailguardAbility.PARRY_SWEEP_HORIZONTAL;
+    private static final double PARRY_SWEEP_VERTICAL = VarasuchusStatProfile.TailguardAbility.PARRY_SWEEP_VERTICAL;
     private static final double KNOCKBACK_STRENGTH = VarasuchusStatProfile.TailguardAbility.KNOCKBACK_STRENGTH;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
@@ -77,7 +77,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             parriedTarget = null;
             phase = Phase.STARTUP;
             phaseTicks = 0;
-            dragon.lockRiderControls(3);
+            dragon.lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
             dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
             dragon.getSoundHandler().playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_GUARDING.get(), 1.2f, 1.0f);
         }
@@ -89,14 +89,14 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         switch (phase) {
             case STARTUP -> {
                 phaseTicks++;
-                dragon.lockRiderControls(3);
+                dragon.lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
                 if (phaseTicks >= STARTUP_TICKS) {
                     beginHold();
                 }
             }
             case HOLD -> {
                 phaseTicks++;
-                dragon.lockRiderControls(3);
+                dragon.lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
                 if (phaseTicks >= MAX_HOLD_TICKS) {
                     requestRelease();
                 }
@@ -161,7 +161,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             Varasuchus dragon = getUser();
             dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_hold");
         }
-        getUser().lockRiderControls(3);
+        getUser().lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
     }
 
     private void applyParryHit() {
@@ -199,7 +199,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             direction = dragon.getLookAngle();
         }
         Vec3 push = direction.normalize().scale(KNOCKBACK_STRENGTH);
-        target.push(push.x, 0.35D, push.z);
+        target.push(push.x, VarasuchusStatProfile.TailguardAbility.LIFT_FORCE, push.z);
         target.hurtMarked = true;
     }
 

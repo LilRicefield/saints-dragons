@@ -27,25 +27,25 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
             new AbilitySectionInfinite(ACTIVE)
     };
 
-    private static final int QUAKE_ONE_TICKS = (int) Math.round(1.7083D * 20.0D);
-    private static final int QUAKE_TWO_TICKS = (int) Math.round(0.85 * 20.0D);
-    private static final int CHAIN_TICK = (int) Math.round(1.1D * 20.0D);
-    private static final int QUAKE_ONE_IMPACT_TICK = (int) Math.round(0.90D * 20.0D);
-    private static final int QUAKE_TWO_IMPACT_TICK = (int) Math.round(0.70D * 20.0D);
-    private static final int QUAKE_TWO_TAIL_FLASH_TICK = (int) Math.round(0.33D * 20.0D);
+    private static final int QUAKE_ONE_TICKS = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_ONE_TICKS;
+    private static final int QUAKE_TWO_TICKS = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_TWO_TICKS;
+    private static final int CHAIN_TICK = AtroxiiaStatProfile.HelheimQuakeAbility.CHAIN_TICK;
+    private static final int QUAKE_ONE_IMPACT_TICK = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_ONE_IMPACT_TICK;
+    private static final int QUAKE_TWO_IMPACT_TICK = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_TWO_IMPACT_TICK;
+    private static final int QUAKE_TWO_TAIL_FLASH_TICK = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_TWO_TAIL_FLASH_TICK;
     private static final int COOLDOWN_TICKS = AtroxiiaStatProfile.HelheimQuakeAbility.COOLDOWN_TICKS;
     private static final float DEFAULT_QUAKE_DAMAGE = AtroxiiaStatProfile.HelheimQuakeAbility.DEFAULT_QUAKE_DAMAGE;
     private static final double QUAKE_RADIUS = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_RADIUS;
     private static final double QUAKE_VERTICAL_RADIUS = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_VERTICAL_RADIUS;
     private static final double DEFAULT_QUAKE_ONE_KNOCKBACK = AtroxiiaStatProfile.HelheimQuakeAbility.DEFAULT_QUAKE_ONE_KNOCKBACK;
     private static final double DEFAULT_QUAKE_TWO_KNOCKBACK = AtroxiiaStatProfile.HelheimQuakeAbility.DEFAULT_QUAKE_TWO_KNOCKBACK;
-    private static final double QUAKE_ONE_LIFT = 0.2D;
-    private static final double QUAKE_TWO_LIFT = 0.5D;
-    private static final int DEFAULT_QUAKE_STUN_TICKS = 5 * 20;
-    private static final float QUAKE_ONE_SCREEN_SHAKE = 0.55F;
-    private static final int QUAKE_ONE_SCREEN_SHAKE_TICKS = 6;
-    private static final float QUAKE_TWO_SCREEN_SHAKE = 1.1F;
-    private static final int QUAKE_TWO_SCREEN_SHAKE_TICKS = 10;
+    private static final double QUAKE_ONE_LIFT = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_ONE_LIFT;
+    private static final double QUAKE_TWO_LIFT = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_TWO_LIFT;
+    private static final int DEFAULT_QUAKE_STUN_TICKS = AtroxiiaStatProfile.HelheimQuakeAbility.DEFAULT_QUAKE_STUN_TICKS;
+    private static final float QUAKE_ONE_SCREEN_SHAKE = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_ONE_SCREEN_SHAKE;
+    private static final int QUAKE_ONE_SCREEN_SHAKE_TICKS = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_ONE_SCREEN_SHAKE_TICKS;
+    private static final float QUAKE_TWO_SCREEN_SHAKE = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_TWO_SCREEN_SHAKE;
+    private static final int QUAKE_TWO_SCREEN_SHAKE_TICKS = AtroxiiaStatProfile.HelheimQuakeAbility.QUAKE_TWO_SCREEN_SHAKE_TICKS;
     private static final int FROST_WALKER_LEVEL = AtroxiiaStatProfile.HelheimQuakeAbility.FROST_WALKER_LEVEL;
 
     private Phase phase = Phase.QUAKE_ONE;
@@ -82,7 +82,7 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
         chainRequested = false;
         appliedQuakeOneImpact = false;
         appliedQuakeTwoImpact = false;
-        getUser().lockRiderControls(3);
+        getUser().lockRiderControls(AtroxiiaStatProfile.HelheimQuakeAbility.CONTROL_LOCK_REFRESH_TICKS);
         getUser().triggerAnim(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "helheim_quake1");
         getUser().getSoundHandler().playMovingEntitySound(
                 ModSounds.ATROXIIA_HELHEIM_QUAKE_1.get(), 1.5F, 1.0F, 90
@@ -91,7 +91,7 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
 
     @Override
     public void tickUsing() {
-        getUser().lockRiderControls(3);
+        getUser().lockRiderControls(AtroxiiaStatProfile.HelheimQuakeAbility.CONTROL_LOCK_REFRESH_TICKS);
         phaseTicks++;
 
         if (phase == Phase.QUAKE_ONE) {

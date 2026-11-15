@@ -31,8 +31,8 @@ public class VolitansAirCombatBehaviour extends AirCombatMovementBehaviour<Volit
     private static final double DIVE_CHASE_MIN_HEIGHT_ADVANTAGE = VolitansStatProfile.AirCombatBehaviour.DIVE_CHASE_MIN_HEIGHT_ADVANTAGE;
     private static final double DIVE_CHASE_MAX_HORIZONTAL_DISTANCE = VolitansStatProfile.AirCombatBehaviour.DIVE_CHASE_MAX_HORIZONTAL_DISTANCE;
     private static final double POSITION_SPEED = VolitansStatProfile.AirCombatBehaviour.POSITION_SPEED;
-    private static final double BITE_APPROACH_DISTANCE = 3.5D;
-    private static final int MELEE_CADENCE_TICKS = 30;
+    private static final double BITE_APPROACH_DISTANCE = VolitansStatProfile.AirCombatBehaviour.BITE_APPROACH_DISTANCE;
+    private static final int MELEE_CADENCE_TICKS = VolitansStatProfile.AirCombatBehaviour.MELEE_CADENCE_TICKS;
 
     private int attackCooldown;
     private int breathApproachTicks;

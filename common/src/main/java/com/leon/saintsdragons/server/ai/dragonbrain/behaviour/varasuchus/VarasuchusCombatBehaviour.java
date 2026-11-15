@@ -22,7 +22,7 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
     public static final double LAND_PREY_BITE_RANGE = VarasuchusStatProfile.CombatBehaviour.LAND_PREY_BITE_RANGE;
     private static final double HORN_RANGE = VarasuchusStatProfile.CombatBehaviour.HORN_RANGE;
     private static final double CLAW_RANGE = VarasuchusStatProfile.CombatBehaviour.CLAW_RANGE;
-    private static final int MELEE_CADENCE_TICKS = 30;
+    private static final int MELEE_CADENCE_TICKS = VarasuchusStatProfile.CombatBehaviour.MELEE_CADENCE_TICKS;
     private static final float PHASE_TWO_HEALTH_THRESHOLD = VarasuchusStatProfile.CombatBehaviour.PHASE_TWO_HEALTH_THRESHOLD;
 
     private Varasuchus drake;

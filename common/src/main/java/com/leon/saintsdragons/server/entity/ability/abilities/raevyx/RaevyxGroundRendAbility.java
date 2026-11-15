@@ -33,24 +33,24 @@ import java.util.List;
 import java.util.Map;
 
 public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
-    private static final int STARTUP_TICKS = 24;
-    private static final int ACTIVE_TICKS = 33;
-    private static final int RECOVERY_TICKS = 21;
+    private static final int STARTUP_TICKS = RaevyxStatProfile.GroundRendAbility.STARTUP_TICKS;
+    private static final int ACTIVE_TICKS = RaevyxStatProfile.GroundRendAbility.ACTIVE_TICKS;
+    private static final int RECOVERY_TICKS = RaevyxStatProfile.GroundRendAbility.RECOVERY_TICKS;
     private static final int COOLDOWN_TICKS = RaevyxStatProfile.GroundRendAbility.COOLDOWN_TICKS;
-    private static final int GROUND_REND_SOUND_TICKS = 100;
-    private static final int SLOWDOWN_START_TICKS = 36;
-    private static final int STOP_TICKS = 60;
-    public static final int GROUND_REND_TRAIL_END_TICKS = STOP_TICKS;
-    public static final int FALLING_BLOCK_TICKS = STARTUP_TICKS;
-    private static final int END_DUST_TICKS = STOP_TICKS;
-    private static final double DUST_VIEW_DISTANCE = 128.0D;
+    private static final int GROUND_REND_SOUND_TICKS = RaevyxStatProfile.GroundRendAbility.GROUND_REND_SOUND_TICKS;
+    private static final int SLOWDOWN_START_TICKS = RaevyxStatProfile.GroundRendAbility.SLOWDOWN_START_TICKS;
+    private static final int STOP_TICKS = RaevyxStatProfile.GroundRendAbility.STOP_TICKS;
+    public static final int GROUND_REND_TRAIL_END_TICKS = RaevyxStatProfile.GroundRendAbility.GROUND_REND_TRAIL_END_TICKS;
+    public static final int FALLING_BLOCK_TICKS = RaevyxStatProfile.GroundRendAbility.FALLING_BLOCK_TICKS;
+    private static final int END_DUST_TICKS = RaevyxStatProfile.GroundRendAbility.END_DUST_TICKS;
+    private static final double DUST_VIEW_DISTANCE = RaevyxStatProfile.GroundRendAbility.DUST_VIEW_DISTANCE;
     private static final double AI_STEER_BACK_RANGE = RaevyxStatProfile.GroundRendAbility.AI_STEER_BACK_RANGE;
     private static final float RIDER_SURGE_SPEED = RaevyxStatProfile.GroundRendAbility.RIDER_SURGE_SPEED;
     private static final float RIDER_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.RIDER_RECOVERY_END_SPEED;
     private static final double AI_FORWARD_SPEED = RaevyxStatProfile.GroundRendAbility.AI_FORWARD_SPEED;
-    private static final double AI_RECOVERY_END_SPEED = AI_FORWARD_SPEED * (RIDER_RECOVERY_END_SPEED / RIDER_SURGE_SPEED);
+    private static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.AI_RECOVERY_END_SPEED;
     private static final float HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.HIT_DAMAGE;
-    private static final float SUPERCHARGED_HIT_DAMAGE = HIT_DAMAGE * 2.0F;
+    private static final float SUPERCHARGED_HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.SUPERCHARGED_HIT_DAMAGE;
     private static final double HIT_KNOCKBACK = RaevyxStatProfile.GroundRendAbility.HIT_KNOCKBACK;
     private static final int HIT_COOLDOWN_TICKS = RaevyxStatProfile.GroundRendAbility.HIT_COOLDOWN_TICKS;
 
@@ -334,8 +334,8 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
         }
 
         Vec3 attackOrigin = DragonMeleeGeometry.forwardAttack(wyvern).origin();
-        AABB dragonBox = wyvern.getBoundingBox().inflate(0.9D);
-        AABB mouthBox = new AABB(attackOrigin, attackOrigin).inflate(1.35D);
+        AABB dragonBox = wyvern.getBoundingBox().inflate(RaevyxStatProfile.GroundRendAbility.BODY_HITBOX_INFLATE);
+        AABB mouthBox = new AABB(attackOrigin, attackOrigin).inflate(RaevyxStatProfile.GroundRendAbility.MOUTH_HITBOX_INFLATE);
         AABB combinedBox = dragonBox.minmax(mouthBox);
 
         List<LivingEntity> targets = wyvern.level().getEntitiesOfClass(

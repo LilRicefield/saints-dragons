@@ -24,12 +24,12 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public class AtroxiiaSlamAbility extends DragonAbility<Atroxiia> {
     private static final float BASE_DAMAGE = AtroxiiaStatProfile.SlamAbility.BASE_DAMAGE;
     private static final double RANGE = AtroxiiaStatProfile.SlamAbility.RANGE;
-    private static final double SWEEP_HORIZONTAL = 4.0D;
-    private static final double SWEEP_VERTICAL = 4.0D;
-    private static final double ANGLE_DEG = 100.0D;
-    private static final int HIT_TICK = 10;
-    private static final int ACTIVE_TICKS = 2;
-    private static final int RECOVERY_TICKS = 13;
+    private static final double SWEEP_HORIZONTAL = AtroxiiaStatProfile.SlamAbility.SWEEP_HORIZONTAL;
+    private static final double SWEEP_VERTICAL = AtroxiiaStatProfile.SlamAbility.SWEEP_VERTICAL;
+    private static final double ANGLE_DEG = AtroxiiaStatProfile.SlamAbility.ANGLE_DEG;
+    private static final int HIT_TICK = AtroxiiaStatProfile.SlamAbility.HIT_TICK;
+    private static final int ACTIVE_TICKS = AtroxiiaStatProfile.SlamAbility.ACTIVE_TICKS;
+    private static final int RECOVERY_TICKS = AtroxiiaStatProfile.SlamAbility.RECOVERY_TICKS;
 
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
@@ -42,7 +42,7 @@ public class AtroxiiaSlamAbility extends DragonAbility<Atroxiia> {
     private final boolean rightSide;
 
     public AtroxiiaSlamAbility(DragonAbilityType<Atroxiia, AtroxiiaSlamAbility> type, Atroxiia user) {
-        super(type, user, TRACK, 12);
+        super(type, user, TRACK, AtroxiiaStatProfile.SlamAbility.COOLDOWN_TICKS);
         this.rightSide = user.useRightMeleeSide();
     }
 
@@ -56,7 +56,7 @@ public class AtroxiiaSlamAbility extends DragonAbility<Atroxiia> {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
             dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, rightSide ? "slam_right" : "slam_left");
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_SLAM.get(), 1.0f, 1.0f, 30);
+            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_SLAM.get(), 1.0f, 1.0f, AtroxiiaStatProfile.SlamAbility.SOUND_TICKS);
             appliedHit = false;
         }
     }
@@ -94,7 +94,7 @@ public class AtroxiiaSlamAbility extends DragonAbility<Atroxiia> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(source, damage);
 
-        Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(0.45D);
-        target.push(push.x, 0.18D, push.z);
+        Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(AtroxiiaStatProfile.SlamAbility.PUSH_STRENGTH);
+        target.push(push.x, AtroxiiaStatProfile.SlamAbility.LIFT_FORCE, push.z);
     }
 }

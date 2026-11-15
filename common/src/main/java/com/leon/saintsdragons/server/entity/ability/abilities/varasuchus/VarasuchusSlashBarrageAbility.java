@@ -21,22 +21,23 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class VarasuchusSlashBarrageAbility extends DragonAbility<Varasuchus> {
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(ACTIVE, 93)
+            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.SlashBarrageAbility.ACTIVE_TICKS)
     };
 
-    private static final int TOTAL_TICKS = 93;
-    private static final int SOUND_TICKS = 140;
-    private static final int[] HIT_TICKS = new int[] {2, 8, 14, 20, 24, 30, 36, 41, 46, 51, 61, 71, 78, 82};
+    private static final int TOTAL_TICKS = VarasuchusStatProfile.SlashBarrageAbility.TOTAL_TICKS;
+    private static final int SOUND_TICKS = VarasuchusStatProfile.SlashBarrageAbility.SOUND_TICKS;
+    private static final int[] HIT_TICKS = VarasuchusStatProfile.SlashBarrageAbility.HIT_TICKS.stream()
+            .mapToInt(Integer::intValue).toArray();
     private static final float HIT_DAMAGE = VarasuchusStatProfile.SlashBarrageAbility.HIT_DAMAGE;
     private static final double CLAW_RANGE = VarasuchusStatProfile.SlashBarrageAbility.CLAW_RANGE;
-    private static final double CLAW_HORIZONTAL = 3.0;
-    private static final double CLAW_VERTICAL = 4.0;
-    private static final double CLAW_ANGLE_DEG = 100.0;
+    private static final double CLAW_HORIZONTAL = VarasuchusStatProfile.SlashBarrageAbility.CLAW_HORIZONTAL;
+    private static final double CLAW_VERTICAL = VarasuchusStatProfile.SlashBarrageAbility.CLAW_VERTICAL;
+    private static final double CLAW_ANGLE_DEG = VarasuchusStatProfile.SlashBarrageAbility.CLAW_ANGLE_DEG;
 
     private final boolean[] hitsApplied = new boolean[HIT_TICKS.length];
 
     public VarasuchusSlashBarrageAbility(DragonAbilityType<Varasuchus, VarasuchusSlashBarrageAbility> type, Varasuchus user) {
-        super(type, user, TRACK, 16);
+        super(type, user, TRACK, VarasuchusStatProfile.SlashBarrageAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -107,12 +108,12 @@ public class VarasuchusSlashBarrageAbility extends DragonAbility<Varasuchus> {
 
         float damage = HIT_DAMAGE * dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        Vec3 push = dragon.getLookAngle().scale(0.25);
+        Vec3 push = dragon.getLookAngle().scale(VarasuchusStatProfile.SlashBarrageAbility.PUSH_DIRECTION_SCALE);
 
         for (LivingEntity target : targets) {
             target.hurt(source, damage);
             target.setDeltaMovement(Vec3.ZERO);
-            target.push(push.x * 0.1D, 0.0D, push.z * 0.1D);
+            target.push(push.x * VarasuchusStatProfile.SlashBarrageAbility.PUSH_STRENGTH, 0.0D, push.z * VarasuchusStatProfile.SlashBarrageAbility.PUSH_STRENGTH);
             target.hurtMarked = true;
             target.hasImpulse = true;
         }

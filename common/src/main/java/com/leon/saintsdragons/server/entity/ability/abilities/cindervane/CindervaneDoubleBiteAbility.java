@@ -20,13 +20,14 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class CindervaneDoubleBiteAbility extends DragonAbility<Cindervane> {
     private static final float BASE_DAMAGE_PER_BITE = CindervaneStatProfile.DoubleBiteAbility.BASE_DAMAGE_PER_BITE;
-    private static final int[] DAMAGE_OUTPUT_TICKS = {4, 11};
-    private static final int ANIMATION_TICKS = 16;
-    private static final int SOUND_TICKS = 20;
+    private static final int[] DAMAGE_OUTPUT_TICKS = {CindervaneStatProfile.DoubleBiteAbility.FIRST_HIT_TICK,
+            CindervaneStatProfile.DoubleBiteAbility.SECOND_HIT_TICK};
+    private static final int ANIMATION_TICKS = CindervaneStatProfile.DoubleBiteAbility.ANIMATION_TICKS;
+    private static final int SOUND_TICKS = CindervaneStatProfile.DoubleBiteAbility.SOUND_TICKS;
 
     private static final DragonAbilitySection[] TRACK = {
             new AbilitySectionDuration(STARTUP, ANIMATION_TICKS),
-            new AbilitySectionDuration(RECOVERY, 4)
+            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.DoubleBiteAbility.RECOVERY_TICKS)
     };
 
     private final boolean[] appliedHits = new boolean[DAMAGE_OUTPUT_TICKS.length];
@@ -36,7 +37,7 @@ public class CindervaneDoubleBiteAbility extends DragonAbility<Cindervane> {
             DragonAbilityType<Cindervane, CindervaneDoubleBiteAbility> type,
             Cindervane user
     ) {
-        super(type, user, TRACK, 20);
+        super(type, user, TRACK, CindervaneStatProfile.DoubleBiteAbility.COOLDOWN_TICKS);
     }
 
     @Override

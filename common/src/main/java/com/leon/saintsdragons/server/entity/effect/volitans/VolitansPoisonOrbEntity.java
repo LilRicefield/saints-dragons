@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.volitans;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -163,7 +164,7 @@ public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
         if (level().isClientSide) {
             return null;
         }
-        AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(1.0D);
+        AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(VolitansStatProfile.PoisonOrbEffect.COLLISION_INFLATE);
         LivingEntity resolvedOwner = getOwner();
         return ProjectileUtil.getEntityHitResult(level(), this, start, end, bounds, target -> {
             if (!(target instanceof LivingEntity living)) {
@@ -254,8 +255,8 @@ public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
 
             Vec3 knockback = target.position().subtract(impact);
             if (knockback.lengthSqr() > 1.0E-6) {
-                knockback = knockback.normalize().scale(0.18D * scale);
-                target.push(knockback.x, 0.05D, knockback.z);
+                knockback = knockback.normalize().scale(VolitansStatProfile.PoisonOrbEffect.KNOCKBACK_PER_SCALE * scale);
+                target.push(knockback.x, VolitansStatProfile.PoisonOrbEffect.LIFT_FORCE, knockback.z);
                 target.hasImpulse = true;
             }
         }
@@ -364,6 +365,6 @@ public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
     @Override
     public EntityDimensions getDimensions(@NotNull Pose pose) {
         float scale = getVisualScale();
-        return EntityDimensions.fixed(0.98F * scale, 0.98F * scale);
+        return EntityDimensions.fixed(VolitansStatProfile.PoisonOrbEffect.HITBOX_WIDTH * scale, VolitansStatProfile.PoisonOrbEffect.HITBOX_HEIGHT * scale);
     }
 }

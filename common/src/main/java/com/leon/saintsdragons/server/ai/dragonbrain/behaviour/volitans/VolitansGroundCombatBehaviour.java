@@ -30,20 +30,20 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     private static final double ROAR_OPEN_RANGE = VolitansStatProfile.GroundCombatBehaviour.ROAR_OPEN_RANGE;
     private static final double BURROW_MIN_RANGE = VolitansStatProfile.GroundCombatBehaviour.BURROW_MIN_RANGE;
     private static final double BURROW_MAX_RANGE = VolitansStatProfile.GroundCombatBehaviour.BURROW_MAX_RANGE;
-    private static final int MELEE_CADENCE_TICKS = 30;
+    private static final int MELEE_CADENCE_TICKS = VolitansStatProfile.GroundCombatBehaviour.MELEE_CADENCE_TICKS;
     private static final int INITIAL_CHASE_COMMIT_TICKS = VolitansStatProfile.GroundCombatBehaviour.INITIAL_CHASE_COMMIT_TICKS;
     private static final int RETREAT_CHASE_COMMIT_TICKS = VolitansStatProfile.GroundCombatBehaviour.RETREAT_CHASE_COMMIT_TICKS;
     private static final int POST_ABILITY_CHASE_COMMIT_TICKS = VolitansStatProfile.GroundCombatBehaviour.POST_ABILITY_CHASE_COMMIT_TICKS;
     private static final int FAILED_PRESSURE_CHASE_COMMIT_TICKS = VolitansStatProfile.GroundCombatBehaviour.FAILED_PRESSURE_CHASE_COMMIT_TICKS;
-    private static final int PRESSURE_STABLE_TICKS = 12;
-    private static final int PRESSURE_DECISION_INTERVAL_TICKS = 8;
-    private static final int ROAR_OPENER_WINDOW_TICKS = 100;
-    private static final int BURROW_ROUTE_STALL_TICKS = 24;
+    private static final int PRESSURE_STABLE_TICKS = VolitansStatProfile.GroundCombatBehaviour.PRESSURE_STABLE_TICKS;
+    private static final int PRESSURE_DECISION_INTERVAL_TICKS = VolitansStatProfile.GroundCombatBehaviour.PRESSURE_DECISION_INTERVAL_TICKS;
+    private static final int ROAR_OPENER_WINDOW_TICKS = VolitansStatProfile.GroundCombatBehaviour.ROAR_OPENER_WINDOW_TICKS;
+    private static final int BURROW_ROUTE_STALL_TICKS = VolitansStatProfile.GroundCombatBehaviour.BURROW_ROUTE_STALL_TICKS;
     private static final double TARGET_STABLE_SPEED = VolitansStatProfile.GroundCombatBehaviour.TARGET_STABLE_SPEED;
-    private static final double STABLE_GAP_DELTA = 0.06D;
+    private static final double STABLE_GAP_DELTA = VolitansStatProfile.GroundCombatBehaviour.STABLE_GAP_DELTA;
     private static final double RETREATING_SPEED = VolitansStatProfile.GroundCombatBehaviour.RETREATING_SPEED;
 
-    private static final int BURROW_LOST_SIGHT_TICKS = 80;
+    private static final int BURROW_LOST_SIGHT_TICKS = VolitansStatProfile.GroundCombatBehaviour.BURROW_LOST_SIGHT_TICKS;
 
     private Volitans dragon;
     private DragonBrainContext<Volitans> currentContext;

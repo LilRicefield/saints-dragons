@@ -27,15 +27,15 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
     };
 
     private static final int COOLDOWN_TICKS = StegonautStatProfile.GroundEatingAbility.COOLDOWN_TICKS;
-    private static final int CHARGE_ANIM_TICKS = 29; // 1.4583s
-    private static final int HOLD_LOOP_TRIGGER_TICKS = 29;
-    private static final int FIRE_RELEASE_TICKS = 18;
+    private static final int CHARGE_ANIM_TICKS = StegonautStatProfile.GroundEatingAbility.CHARGE_ANIM_TICKS; // 1.4583s
+    private static final int HOLD_LOOP_TRIGGER_TICKS = StegonautStatProfile.GroundEatingAbility.HOLD_LOOP_TRIGGER_TICKS;
+    private static final int FIRE_RELEASE_TICKS = StegonautStatProfile.GroundEatingAbility.FIRE_RELEASE_TICKS;
     private static final double PROJECTILE_SPEED = StegonautStatProfile.GroundEatingAbility.PROJECTILE_SPEED;
-    private static final int PROJECTILE_LIFETIME_TICKS = 80;
-    private static final float PROJECTILE_SCALE = 1.2F;
+    private static final int PROJECTILE_LIFETIME_TICKS = StegonautStatProfile.GroundEatingAbility.PROJECTILE_LIFETIME_TICKS;
+    private static final float PROJECTILE_SCALE = StegonautStatProfile.GroundEatingAbility.PROJECTILE_SCALE;
     private static final double PROJECTILE_RADIUS = StegonautStatProfile.GroundEatingAbility.PROJECTILE_RADIUS;
     private static final float PROJECTILE_DAMAGE = StegonautStatProfile.GroundEatingAbility.PROJECTILE_DAMAGE;
-    private static final double TARGET_LEAD_FACTOR = 0.55D;
+    private static final double TARGET_LEAD_FACTOR = StegonautStatProfile.GroundEatingAbility.TARGET_LEAD_FACTOR;
     private int chargeTicks = 0;
     private boolean holdLoopActive = false;
     private boolean releaseRequested = false;
@@ -63,7 +63,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
             shootAnimTriggered = false;
             getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating");
             if (!getUser().level().isClientSide) {
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, 37);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.GroundEatingAbility.GROUND_EATING_SOUND_TICKS);
             }
         }
     }
@@ -84,7 +84,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
             if (cancelRequested) {
                 getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_cancel");
                 if (!getUser().level().isClientSide) {
-                    getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING_CANCEL.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, 22);
+                    getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING_CANCEL.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.GroundEatingAbility.GROUND_EATING_CANCEL_SOUND_TICKS);
                 }
                 resolved = true;
                 end();
@@ -94,7 +94,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
             if (!shootAnimTriggered) {
                 getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_shoot");
                 if (!getUser().level().isClientSide) {
-                    getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING_SHOOT.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, 75);
+                    getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING_SHOOT.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.GroundEatingAbility.GROUND_EATING_SHOOT_SOUND_TICKS);
                 }
                 shootAnimTriggered = true;
                 releaseTicks = 0;

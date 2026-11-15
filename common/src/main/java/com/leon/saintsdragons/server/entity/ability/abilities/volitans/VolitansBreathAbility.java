@@ -16,12 +16,12 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class VolitansBreathAbility extends DragonAbility<Volitans> {
 
-    private static final int STARTUP_TICKS = 17;
+    private static final int STARTUP_TICKS = VolitansStatProfile.BreathAbility.STARTUP_TICKS;
     private static final int ACTIVE_TICKS_CAP = 20 * 60; // hard failsafe cap, real duration is config-driven
     private static final int COOLDOWN_TICKS = VolitansStatProfile.BreathAbility.COOLDOWN_TICKS;
-    private static final int BREATH_START_SOUND_TICKS = 20; // 1.0s
-    private static final int BREATH_END_SOUND_TICKS = 50;   // 2.5s
-    private static final float BREATH_VOLUME = 2.0F;
+    private static final int BREATH_START_SOUND_TICKS = VolitansStatProfile.BreathAbility.BREATH_START_SOUND_TICKS; // 1.0s
+    private static final int BREATH_END_SOUND_TICKS = VolitansStatProfile.BreathAbility.BREATH_END_SOUND_TICKS;   // 2.5s
+    private static final float BREATH_VOLUME = VolitansStatProfile.BreathAbility.BREATH_VOLUME;
     private boolean aiControlled;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {

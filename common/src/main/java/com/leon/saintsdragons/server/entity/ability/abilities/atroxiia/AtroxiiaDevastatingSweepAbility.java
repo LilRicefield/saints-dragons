@@ -23,9 +23,9 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class AtroxiiaDevastatingSweepAbility extends DragonAbility<Atroxiia> {
     private static final float BASE_DAMAGE = AtroxiiaStatProfile.DevastatingSweepAbility.BASE_DAMAGE;
-    private static final int HIT_TICK = 10;
-    private static final int ACTIVE_TICKS = 2;
-    private static final int RECOVERY_TICKS = 14;
+    private static final int HIT_TICK = AtroxiiaStatProfile.DevastatingSweepAbility.HIT_TICK;
+    private static final int ACTIVE_TICKS = AtroxiiaStatProfile.DevastatingSweepAbility.ACTIVE_TICKS;
+    private static final int RECOVERY_TICKS = AtroxiiaStatProfile.DevastatingSweepAbility.RECOVERY_TICKS;
     private static final double RADIUS = AtroxiiaStatProfile.DevastatingSweepAbility.RADIUS;
     private static final double VERTICAL_RANGE = AtroxiiaStatProfile.DevastatingSweepAbility.VERTICAL_RANGE;
     private static final double KNOCKBACK = AtroxiiaStatProfile.DevastatingSweepAbility.KNOCKBACK;
@@ -40,7 +40,7 @@ public class AtroxiiaDevastatingSweepAbility extends DragonAbility<Atroxiia> {
     private boolean appliedHit;
 
     public AtroxiiaDevastatingSweepAbility(DragonAbilityType<Atroxiia, AtroxiiaDevastatingSweepAbility> type, Atroxiia user) {
-        super(type, user, TRACK, 18);
+        super(type, user, TRACK, AtroxiiaStatProfile.DevastatingSweepAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class AtroxiiaDevastatingSweepAbility extends DragonAbility<Atroxiia> {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
             dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, "devastating_sweep");
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_DEVASTATING_SWEEP.get(), 1.4f, 1.0f, 40);
+            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_DEVASTATING_SWEEP.get(), 1.4f, 1.0f, AtroxiiaStatProfile.DevastatingSweepAbility.SOUND_TICKS);
             appliedHit = false;
         }
     }

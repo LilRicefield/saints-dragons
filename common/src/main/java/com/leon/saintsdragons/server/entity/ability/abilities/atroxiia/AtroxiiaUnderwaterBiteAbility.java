@@ -24,15 +24,15 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public final class AtroxiiaUnderwaterBiteAbility extends DragonAbility<Atroxiia> {
     private static final float BASE_DAMAGE = AtroxiiaStatProfile.UnderwaterBiteAbility.BASE_DAMAGE;
     private static final double RANGE = AtroxiiaStatProfile.UnderwaterBiteAbility.RANGE;
-    private static final double HITBOX_HALF_WIDTH = 3.0D;
-    private static final double HITBOX_HALF_HEIGHT = 2.75D;
-    private static final double ANGLE_DEGREES = 95.0D;
+    private static final double HITBOX_HALF_WIDTH = AtroxiiaStatProfile.UnderwaterBiteAbility.HITBOX_HALF_WIDTH;
+    private static final double HITBOX_HALF_HEIGHT = AtroxiiaStatProfile.UnderwaterBiteAbility.HITBOX_HALF_HEIGHT;
+    private static final double ANGLE_DEGREES = AtroxiiaStatProfile.UnderwaterBiteAbility.ANGLE_DEGREES;
     private static final double CLOSE_HIT_RANGE = AtroxiiaStatProfile.UnderwaterBiteAbility.CLOSE_HIT_RANGE;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 9),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 8)
+            new AbilitySectionDuration(STARTUP, AtroxiiaStatProfile.UnderwaterBiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, AtroxiiaStatProfile.UnderwaterBiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, AtroxiiaStatProfile.UnderwaterBiteAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
@@ -40,7 +40,7 @@ public final class AtroxiiaUnderwaterBiteAbility extends DragonAbility<Atroxiia>
     public AtroxiiaUnderwaterBiteAbility(
             DragonAbilityType<Atroxiia, AtroxiiaUnderwaterBiteAbility> type,
             Atroxiia user) {
-        super(type, user, TRACK, 12);
+        super(type, user, TRACK, AtroxiiaStatProfile.UnderwaterBiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -123,7 +123,7 @@ public final class AtroxiiaUnderwaterBiteAbility extends DragonAbility<Atroxiia>
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(source, damage);
 
-        Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(0.2D);
-        target.push(push.x, 0.05D, push.z);
+        Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(AtroxiiaStatProfile.UnderwaterBiteAbility.PUSH_STRENGTH);
+        target.push(push.x, AtroxiiaStatProfile.UnderwaterBiteAbility.LIFT_FORCE, push.z);
     }
 }

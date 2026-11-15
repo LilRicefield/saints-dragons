@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.cindervane;
 
+import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
@@ -165,7 +166,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
                 this,
                 start,
                 end,
-                getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.75D),
+                getBoundingBox().expandTowards(getDeltaMovement()).inflate(CindervaneStatProfile.FireballEffect.COLLISION_INFLATE),
                 this::canImpactEntity);
         if (entityHit != null) {
             setPos(entityHit.getLocation());
@@ -214,7 +215,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
 
         for (LivingEntity target : hits) {
             target.hurt(server.damageSources().explosion(this, owner != null ? owner : this), impactDamage);
-            target.setSecondsOnFire(4);
+            target.setSecondsOnFire(CindervaneStatProfile.FireballEffect.FIRE_SECONDS);
         }
 
         igniteArea(server, BlockPos.containing(impact));
@@ -337,7 +338,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
 
     @Override
     public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        return EntityDimensions.fixed(0.98F, 0.98F);
+        return EntityDimensions.fixed(CindervaneStatProfile.FireballEffect.HITBOX_WIDTH, CindervaneStatProfile.FireballEffect.HITBOX_HEIGHT);
     }
 
     @Nullable

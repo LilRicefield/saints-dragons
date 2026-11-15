@@ -104,31 +104,31 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     private static final double NATURAL_SPAWN_NULLJAW_RADIUS = NulljawStatProfile.Entity.NATURAL_SPAWN_NULLJAW_RADIUS;
-    private static final int MAX_NEARBY_WILD_NULLJAWS = 4;
+    private static final int MAX_NEARBY_WILD_NULLJAWS = NulljawStatProfile.Entity.MAX_NEARBY_WILD_NULLJAWS;
     public static final double BREED_PARTNER_RANGE = NulljawStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = NulljawStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final double CARRIED_HITBOX_DOWNWARD_EXTENSION = 1.65D;
-    private static final double CARRIED_COLLISION_ESCAPE_LIFT = 0.20D;
-    private static final int MAX_CARRIED_RIDER_ESCAPE_LIFTS = 8;
-    private static final int MIN_AMBIENT_DELAY = 220;
-    private static final int MAX_AMBIENT_DELAY = 420;
+    private static final double CARRIED_HITBOX_DOWNWARD_EXTENSION = NulljawStatProfile.Entity.CARRIED_HITBOX_DOWNWARD_EXTENSION;
+    private static final double CARRIED_COLLISION_ESCAPE_LIFT = NulljawStatProfile.Entity.CARRIED_COLLISION_ESCAPE_LIFT;
+    private static final int MAX_CARRIED_RIDER_ESCAPE_LIFTS = NulljawStatProfile.Entity.MAX_CARRIED_RIDER_ESCAPE_LIFTS;
+    private static final int MIN_AMBIENT_DELAY = NulljawStatProfile.Entity.MIN_AMBIENT_DELAY;
+    private static final int MAX_AMBIENT_DELAY = NulljawStatProfile.Entity.MAX_AMBIENT_DELAY;
     private static final int TAME_CHANCE_DENOMINATOR = NulljawStatProfile.Entity.TAME_CHANCE_DENOMINATOR;
     private static final int DEATH_SOUND_DURATION_TICKS = NulljawStatProfile.Entity.DEATH_SOUND_DURATION_TICKS;
     private static final double RIDER_FLIGHT_SPEED = NulljawStatProfile.Entity.RIDER_FLIGHT_SPEED;
     private static final double RIDER_ASCEND_SPEED = NulljawStatProfile.Entity.RIDER_ASCEND_SPEED;
     private static final double RIDER_DESCEND_SPEED = NulljawStatProfile.Entity.RIDER_DESCEND_SPEED;
-    private static final double FORWARD_TELEPORT_DISTANCE = 16.0D;
-    private static final double FORWARD_TELEPORT_SAMPLE_STEP = 0.5D;
-    private static final double MIN_FORWARD_TELEPORT_DISTANCE = 1.0D;
-    private static final double GROUND_CLEARANCE_LIFT = 0.08D;
+    private static final double FORWARD_TELEPORT_DISTANCE = NulljawStatProfile.ForwardTeleportAbility.DISTANCE;
+    private static final double FORWARD_TELEPORT_SAMPLE_STEP = NulljawStatProfile.ForwardTeleportAbility.SAMPLE_STEP;
+    private static final double MIN_FORWARD_TELEPORT_DISTANCE = NulljawStatProfile.ForwardTeleportAbility.MIN_DISTANCE;
+    private static final double GROUND_CLEARANCE_LIFT = NulljawStatProfile.Entity.GROUND_CLEARANCE_LIFT;
     private static final double BABY_MAX_HEALTH = NulljawStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = NulljawStatProfile.Entity.BABY_ARMOR;
-    private static final float BABY_HITBOX_SCALE = 0.55F;
+    private static final float BABY_HITBOX_SCALE = NulljawStatProfile.Entity.BABY_HITBOX_SCALE;
     private static final String CLOAK_ABILITY_ID = "nulljaw_cloak";
     private static final String CLOAK_TICKS_TAG = "NulljawCloakTicks";
     private static final String CLOAK_RIDER_TAG = "NulljawCloakRider";
     private static final int DEFAULT_CLOAK_DURATION_TICKS = NulljawStatProfile.Entity.DEFAULT_CLOAK_DURATION_TICKS;
-    private static final int MAX_PACK_SIZE = 4;
+    private static final int MAX_PACK_SIZE = NulljawStatProfile.Entity.MAX_PACK_SIZE;
     private static final double PACK_SEARCH_RADIUS = NulljawStatProfile.Entity.PACK_SEARCH_RADIUS;
     private static final EntityDataAccessor<Float> DATA_FLIGHT_PITCH =
             SynchedEntityData.defineId(Nulljaw.class, EntityDataSerializers.FLOAT);

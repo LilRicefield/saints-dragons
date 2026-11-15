@@ -21,17 +21,17 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
     private static final double DOUBLE_BITE_RANGE = CindervaneStatProfile.AirCombatMovementBehaviour.DOUBLE_BITE_RANGE;
     private static final double FIRE_BODY_RANGE = CindervaneStatProfile.AirCombatMovementBehaviour.FIRE_BODY_RANGE;
     private static final double FIRE_BODY_EXIT_RANGE = CindervaneStatProfile.AirCombatMovementBehaviour.FIRE_BODY_EXIT_RANGE;
-    private static final double MELEE_FACING_DOT = 0.25D;
-    private static final double BITE_APPROACH_DISTANCE = 3.5D;
+    private static final double MELEE_FACING_DOT = CindervaneStatProfile.AirCombatMovementBehaviour.MELEE_FACING_DOT;
+    private static final double BITE_APPROACH_DISTANCE = CindervaneStatProfile.AirCombatMovementBehaviour.BITE_APPROACH_DISTANCE;
     private static final double CHASE_HEIGHT_OFFSET = CindervaneStatProfile.AirCombatMovementBehaviour.CHASE_HEIGHT_OFFSET;
     private static final double CHASE_SPEED = CindervaneStatProfile.AirCombatMovementBehaviour.CHASE_SPEED;
     private static final double DIVE_CHASE_SPEED = CindervaneStatProfile.AirCombatMovementBehaviour.DIVE_CHASE_SPEED;
     private static final double DIVE_CHASE_MIN_HEIGHT_ADVANTAGE = CindervaneStatProfile.AirCombatMovementBehaviour.DIVE_CHASE_MIN_HEIGHT_ADVANTAGE;
     private static final double DIVE_CHASE_MAX_HORIZONTAL_DISTANCE = CindervaneStatProfile.AirCombatMovementBehaviour.DIVE_CHASE_MAX_HORIZONTAL_DISTANCE;
-    private static final int DECISION_INTERVAL_TICKS = 6;
+    private static final int DECISION_INTERVAL_TICKS = CindervaneStatProfile.AirCombatMovementBehaviour.DECISION_INTERVAL_TICKS;
     private static final int POST_ABILITY_CHASE_TICKS = CindervaneStatProfile.AirCombatMovementBehaviour.POST_ABILITY_CHASE_TICKS;
-    private static final int FIRE_BODY_MIN_TICKS = 60;
-    private static final int FIRE_BODY_MAX_TICKS = 160;
+    private static final int FIRE_BODY_MIN_TICKS = CindervaneStatProfile.AirCombatMovementBehaviour.FIRE_BODY_MIN_TICKS;
+    private static final int FIRE_BODY_MAX_TICKS = CindervaneStatProfile.AirCombatMovementBehaviour.FIRE_BODY_MAX_TICKS;
 
     private int decisionCooldown;
     private int chaseCommitTicks;

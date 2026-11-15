@@ -23,22 +23,22 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
     private static final float BASE_DAMAGE = RaevyxStatProfile.BiteAbility.BASE_DAMAGE;
     private static final double RANGE = RaevyxStatProfile.BiteAbility.RANGE;
-    private static final double HITBOX_HALF_WIDTH = 3.75;
-    private static final double HITBOX_HALF_HEIGHT = 3.4;
-    private static final double HITBOX_FORWARD_OFFSET = 2.0;
-    private static final int DEBUG_COLOR = 0x33D1FF;
-    private static final int DEBUG_TICKS = 20;
+    private static final double HITBOX_HALF_WIDTH = RaevyxStatProfile.BiteAbility.HITBOX_HALF_WIDTH;
+    private static final double HITBOX_HALF_HEIGHT = RaevyxStatProfile.BiteAbility.HITBOX_HALF_HEIGHT;
+    private static final double HITBOX_FORWARD_OFFSET = RaevyxStatProfile.BiteAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = RaevyxStatProfile.BiteAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = RaevyxStatProfile.BiteAbility.DEBUG_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(AbilitySectionType.STARTUP, 3),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, 2),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, 3)
+            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.BiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.BiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.BiteAbility.RECOVERY_TICKS)
     };
 
     private boolean didHitThisActive = false;
 
     public RaevyxBiteAbility(DragonAbilityType<Raevyx, RaevyxBiteAbility> type, Raevyx user) {
-        super(type, user, TRACK, 3);
+        super(type, user, TRACK, RaevyxStatProfile.BiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
             getUser().triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_bite");
             if (!getUser().level().isClientSide) {
                 float pitch = 0.95f + getUser().getRandom().nextFloat() * 0.10f;
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_BITE.get(), 1.0f, pitch, 50);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_BITE.get(), 1.0f, pitch, RaevyxStatProfile.BiteAbility.SOUND_TICKS);
             }
             didHitThisActive = false;
         }

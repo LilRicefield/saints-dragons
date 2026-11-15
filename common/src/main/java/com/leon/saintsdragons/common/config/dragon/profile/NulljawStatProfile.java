@@ -36,8 +36,19 @@ public final class NulljawStatProfile {
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = 8.0F;
+        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
         public static final double RANGE = 2.75D;
+
+        public static final double HITBOX_HALF_WIDTH = 3.3D;
+        public static final double HITBOX_HALF_HEIGHT = 3.3D;
+        public static final double HITBOX_FORWARD_OFFSET = 1.75D;
+
+        public static final int COOLDOWN_TICKS = 12;
+
+        public static final double LIFT_FORCE = 0.05D;
+        public static final double PUSH_STRENGTH = 0.2D;
+
+        public static final int SOUND_TICKS = 40;
 
         private BiteAbility() {
         }
@@ -66,6 +77,16 @@ public final class NulljawStatProfile {
         public static final double ATTRIBUTE_MOVEMENT_SPEED = 0.20D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 48.0D;
 
+        public static final int MAX_NEARBY_WILD_NULLJAWS = 4;
+        public static final double CARRIED_HITBOX_DOWNWARD_EXTENSION = 1.65D;
+        public static final double CARRIED_COLLISION_ESCAPE_LIFT = 0.20D;
+        public static final int MAX_CARRIED_RIDER_ESCAPE_LIFTS = 8;
+        public static final int MIN_AMBIENT_DELAY = 220;
+        public static final int MAX_AMBIENT_DELAY = 420;
+        public static final double GROUND_CLEARANCE_LIFT = 0.08D;
+        public static final float BABY_HITBOX_SCALE = 0.55F;
+        public static final int MAX_PACK_SIZE = 4;
+
         private Entity() {
         }
     }
@@ -75,12 +96,21 @@ public final class NulljawStatProfile {
         public static final int VERTICAL_RANGE = 8;
         public static final double SPEED = 1.0D;
 
+        public static final int TARGET_ATTEMPTS = 8;
+        public static final int MIN_REST_TICKS = 20;
+        public static final int RANDOM_REST_TICKS = 41;
+
         private FloatWanderBehaviour() {
         }
     }
 
     public static final class FollowOwnerBehaviour {
         public static final double FLIGHT_SPEED = 1.0D;
+
+        public static final double ADULT_START_DISTANCE_SQR = 20.0D * 20.0D;
+        public static final double ADULT_STOP_DISTANCE_SQR = 8.0D * 8.0D;
+        public static final double ADULT_CATCH_UP_DISTANCE_SQR = 18.0D * 18.0D;
+        public static final double TARGET_EPSILON_SQR = 9.0D;
 
         private FollowOwnerBehaviour() {
         }
@@ -96,6 +126,10 @@ public final class NulljawStatProfile {
     public static final class ForwardTeleportAbility {
         public static final int COOLDOWN_TICKS = 40;
 
+        public static final double DISTANCE = 16.0D;
+        public static final double SAMPLE_STEP = 0.5D;
+        public static final double MIN_DISTANCE = 1.0D;
+
         private ForwardTeleportAbility() {
         }
     }
@@ -105,6 +139,19 @@ public final class NulljawStatProfile {
         public static final double STAGE_RADIUS = 10.0D;
         public static final double ORBIT_ANGULAR_SPEED = 0.035D;
 
+        public static final double EGRESS_DISTANCE = 11.0D;
+        public static final double STAGE_ARRIVAL_DISTANCE_SQR = 9.0D;
+        public static final double EGRESS_ARRIVAL_DISTANCE_SQR = 12.25D;
+        public static final double TARGET_PREDICTION_TICKS = 2.0D;
+        public static final int MEMBERSHIP_REFRESH_TICKS = 10;
+        public static final int FORMATION_WARMUP_TICKS = 20;
+        public static final int PINCER_STAGGER_TICKS = 6;
+        public static final int BITE_COMMIT_TICKS = 7;
+        public static final int STAGE_TIMEOUT_TICKS = 55;
+        public static final int DIVE_TIMEOUT_TICKS = 35;
+        public static final int EGRESS_TIMEOUT_TICKS = 55;
+        public static final int GROUP_EXPIRY_TICKS = 200;
+
         private PackCombatCoordinator() {
         }
     }
@@ -113,6 +160,9 @@ public final class NulljawStatProfile {
         public static final double SEARCH_RADIUS = 32.0D;
         public static final double MAX_CHASE_DISTANCE_FROM_OWNER_SQR = 40.0D * 40.0D;
         public static final double LAST_CHANCE_INTERCEPT_DISTANCE_SQR = 8.0D * 8.0D;
+
+        public static final double MAX_DEFENDER_DISTANCE_FROM_OWNER_SQR = 48.0D * 48.0D;
+        public static final int SEARCH_INTERVAL_TICKS = 4;
 
         private ShulkerBulletSensorBehaviour() {
         }
@@ -124,6 +174,12 @@ public final class NulljawStatProfile {
         public static final double PROJECTILE_CHASE_SPEED = 1.35D;
         public static final double PROJECTILE_VELOCITY_BLEND = 0.65D;
 
+        public static final double WAYPOINT_CHANGE_DISTANCE_SQR = 16.0D;
+        public static final double PROJECTILE_MIN_LEAD_TICKS = 1.5D;
+        public static final double PROJECTILE_MAX_LEAD_TICKS = 10.0D;
+        public static final int PROJECTILE_OBSTRUCTED_REFRESH_TICKS = 5;
+        public static final double PROJECTILE_OBSTRUCTED_RETARGET_DISTANCE_SQR = 9.0D;
+
         private TacticalCombatBehaviour() {
         }
     }
@@ -132,6 +188,8 @@ public final class NulljawStatProfile {
         public static final double START_RANGE = 32.0D;
         public static final double CONTINUE_RANGE = 34.0D;
         public static final double SPEED = 1.0D;
+
+        public static final double STOP_DISTANCE_SQR = 5.0D * 5.0D;
 
         private TemptBehaviour() {
         }

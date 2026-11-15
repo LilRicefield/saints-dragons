@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
+import java.util.List;
 import java.util.Map;
 
 public final class VarasuchusStatProfile {
@@ -51,20 +52,49 @@ public final class VarasuchusStatProfile {
     }
 
     public static final class Bite2Ability {
-        public static final float BASE_DAMAGE = 25.0f;
+        public static final float BASE_DAMAGE = (float) Config.BITE_PHASE2_DAMAGE;
         public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double RANGE = 6.0;
         public static final double CLOSE_HIT_RANGE = 2.75;
+
+        public static final int SOUND_TICKS = 24;
+        public static final double HITBOX_HALF_WIDTH = 2.4;
+        public static final double HITBOX_HALF_HEIGHT = 1.55;
+        public static final double ANGLE_DEGREES = 95.0;
+
+        public static final int STARTUP_TICKS = 5;
+        public static final int ACTIVE_TICKS = 6;
+        public static final int RECOVERY_TICKS = 6;
+        public static final int COOLDOWN_TICKS = 15;
+
+        public static final double GROUND_LIFT = 0.08;
+        public static final double AERIAL_OR_SWIM_LIFT = 0.2;
+        public static final double PUSH_STRENGTH = 0.35;
 
         private Bite2Ability() {
         }
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = 15.0f;
+        public static final float BASE_DAMAGE = (float) Config.BITE_PHASE1_DAMAGE;
         public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double RANGE = 5.0;
         public static final double CLOSE_HIT_RANGE = 2.5;
+
+        public static final int SOUND_TICKS = 24;
+        public static final double HITBOX_HALF_WIDTH = 3.0;
+        public static final double HITBOX_HALF_HEIGHT = 1.35;
+        public static final double ANGLE_DEGREES = 90.0;
+        public static final double AI_DIRECT_EXTRA_REACH = VarasuchusStatProfile.BiteAbility.RANGE;
+
+        public static final int STARTUP_TICKS = 5;
+        public static final int ACTIVE_TICKS = 6;
+        public static final int RECOVERY_TICKS = 6;
+        public static final int COOLDOWN_TICKS = 15;
+
+        public static final double GROUND_LIFT = 0.05;
+        public static final double AERIAL_OR_SWIM_LIFT = 0.15;
+        public static final double PUSH_STRENGTH = 0.3;
 
         private BiteAbility() {
         }
@@ -88,9 +118,22 @@ public final class VarasuchusStatProfile {
     }
 
     public static final class ClawAbility {
-        public static final float BASE_DAMAGE = 12.0f;
+        public static final float BASE_DAMAGE = (float) Config.CLAW_ATTACK_DAMAGE;
         public static final double RANGE = 6.5;
         public static final double BLOCK_BREAK_RANGE = 6.0;
+
+        public static final double CLAW_ANGLE_DEG = 100.0;
+        public static final double CLAW_SWIPE_HORIZONTAL = 3.0;
+        public static final double CLAW_SWIPE_VERTICAL = 4.0;
+        public static final double BLOCK_BREAK_WIDTH = 3.0;
+        public static final double BLOCK_BREAK_HEIGHT = 6.0;
+
+        public static final int STARTUP_TICKS = 1;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 2;
+        public static final int COOLDOWN_TICKS = 3;
+
+        public static final int SOUND_TICKS = 30;
 
         private ClawAbility() {
         }
@@ -102,6 +145,8 @@ public final class VarasuchusStatProfile {
         public static final double HORN_RANGE = 5.0D;
         public static final double CLAW_RANGE = 3.5D;
         public static final float PHASE_TWO_HEALTH_THRESHOLD = 0.5F;
+
+        public static final int MELEE_CADENCE_TICKS = 30;
 
         private CombatBehaviour() {
         }
@@ -126,8 +171,6 @@ public final class VarasuchusStatProfile {
         public static final double BABY_ARMOR = 0.0D;
         public static final float MAX_UP_STEP = 1.25F;
         public static final double LEAP_HORIZONTAL_DRAG = 0.92D;
-        public static final float DEFAULT_DASH_TAIL_SWIPE_DAMAGE = 14.0F;
-        public static final float DEFAULT_DASH_CLAW_DAMAGE = 16.0F;
         public static final int WILD_RIDE_BUCK_COOLDOWN_TICKS = 20 * 5;
         public static final int WILD_RIDE_BUCK_DURATION_TICKS = 90;
         public static final double WILD_RIDE_BUCK_HORIZONTAL_SPEED = 1.0D;
@@ -142,15 +185,42 @@ public final class VarasuchusStatProfile {
         public static final double ATTRIBUTE_ATTACK_DAMAGE = 10.0D;
         public static final double FALLBACK_SWIM_SPEED = 1.45D;
 
+        public static final int ROOST_SLEEP_SETTLE_TICKS = 60;
+        public static final int RECENT_ATTACKER_PRIORITY_TICKS = 20 * 30;
+        public static final float RIDER_KEY_PITCH_DEG = 25.0f;
+        public static final int MIN_AMBIENT_DELAY = 200;
+        public static final int MAX_AMBIENT_DELAY = 600;
+        public static final int SCENT_ASSESSMENT_TICKS = 70;
+        public static final float BABY_HITBOX_SCALE = 0.5F;
+        public static final int FLEX_CONTROL_LOCK_TICKS = 70;
+        public static final int FLEX2_CONTROL_LOCK_TICKS = 140;
+        public static final float SHAKE_DECAY_PER_TICK = 0.02F;
+
         private Entity() {
         }
     }
 
     public static final class HornGoreAbility {
-        public static final float DEFAULT_PHASE1_DAMAGE = 16.0f;
-        public static final float DEFAULT_PHASE2_DAMAGE = 20.8f;
+        public static final float DEFAULT_PHASE1_DAMAGE = (float) Config.HORN_PHASE1_DAMAGE;
+        public static final float DEFAULT_PHASE2_DAMAGE = (float) Config.HORN_PHASE2_DAMAGE;
         public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double GORE_RANGE = 5.0;
+
+        public static final double GORE_ANGLE_DEG = 90.0;
+        public static final double AI_DIRECT_EXTRA_REACH = VarasuchusStatProfile.HornGoreAbility.GORE_RANGE;
+
+        public static final int STARTUP_TICKS = 5;
+        public static final int ACTIVE_TICKS = 6;
+        public static final int RECOVERY_TICKS = 6;
+        public static final int COOLDOWN_TICKS = 3;
+
+        public static final int SOUND_TICKS = 24;
+        public static final float BASE_ARMOR_PENETRATION = 3.0f;
+        public static final float BOOSTED_ARMOR_PENETRATION = 5.0f;
+        public static final double BASE_KNOCKBACK = 2.0;
+        public static final double BOOSTED_KNOCKBACK = 3.5;
+        public static final float BASE_LIFT = 0.5f;
+        public static final float BOOSTED_LIFT = 0.9f;
 
         private HornGoreAbility() {
         }
@@ -169,14 +239,40 @@ public final class VarasuchusStatProfile {
         public static final float HIT_DAMAGE = 15.0F;
         public static final double CLAW_RANGE = 6.5;
 
+        public static final int TOTAL_TICKS = 93;
+        public static final int SOUND_TICKS = 140;
+        public static final double CLAW_HORIZONTAL = 3.0;
+        public static final double CLAW_VERTICAL = 4.0;
+        public static final double CLAW_ANGLE_DEG = 100.0;
+
+        public static final int ACTIVE_TICKS = 93;
+        public static final int COOLDOWN_TICKS = 16;
+        public static final List<Integer> HIT_TICKS = List.of(2, 8, 14, 20, 24, 30, 36, 41, 46, 51, 61, 71, 78, 82);
+
+        public static final double PUSH_DIRECTION_SCALE = 0.25D;
+        public static final double PUSH_STRENGTH = 0.1D;
+
         private SlashBarrageAbility() {
         }
     }
 
     public static final class TailAttackAbility {
-        public static final float DEFAULT_DAMAGE = 8.0f;
+        public static final float DEFAULT_DAMAGE = (float) Config.TAIL_ATTACK_DAMAGE;
         public static final double RANGE = 9.8;
         public static final double KNOCKBACK_STRENGTH = 1.4;
+
+        public static final double TAIL_ANGLE_DEG = 170.0;
+        public static final double TAIL_SWIPE_HORIZONTAL = 4.0;
+        public static final double TAIL_SWIPE_VERTICAL = 7.0;
+        public static final int CONTROL_LOCK_TICKS = (int) Math.round(1.4583 * 20);
+        public static final int TAIL_ATTACK_SOUND_TICKS = 50;
+
+        public static final int STARTUP_TICKS = 12;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 15;
+        public static final int COOLDOWN_TICKS = 5;
+
+        public static final double LIFT_FORCE = 0.2;
 
         private TailAttackAbility() {
         }
@@ -185,9 +281,21 @@ public final class VarasuchusStatProfile {
     public static final class TailguardAbility {
         public static final int GUARD_COOLDOWN_TICKS = 4 * 10;
         public static final int PARRY_COOLDOWN_TICKS = 15 * 20;
-        public static final float DEFAULT_PARRY_DAMAGE = 10.0F;
+        public static final float DEFAULT_PARRY_DAMAGE = (float) Config.TAILGUARD_PARRY_DAMAGE;
         public static final double PARRY_RANGE_SQR = 8.0D * 8.0D;
         public static final double KNOCKBACK_STRENGTH = 1.5D;
+
+        public static final int STARTUP_TICKS = (int) Math.round(0.8438D * 20.0D);
+        public static final int MAX_USE_TICKS = 20 * 20;
+        public static final int MAX_HOLD_TICKS = Math.max(1, MAX_USE_TICKS - STARTUP_TICKS);
+        public static final int CANCEL_TICKS = (int) Math.round(0.4063D * 20.0D);
+        public static final int PARRY_TICKS = (int) Math.round(0.8333D * 20.0D);
+        public static final double PARRY_SWEEP_HORIZONTAL = 6.5D;
+        public static final double PARRY_SWEEP_VERTICAL = 3.0D;
+
+        public static final double LIFT_FORCE = 0.35D;
+
+        public static final int CONTROL_LOCK_REFRESH_TICKS = 3;
 
         private TailguardAbility() {
         }
@@ -203,7 +311,37 @@ public final class VarasuchusStatProfile {
 
     public static final class RiderController {
         public static final double SWIM_SPRINT_MULTIPLIER = 1.3D;
+
         private RiderController() {
+        }
+    }
+
+    public static final class PhaseShiftAbility {
+        public static final int GROUND_TRANSITION_TICKS = 21;
+        public static final int UNDERWATER_TRANSITION_TICKS = 33;
+        public static final int PHASE_TWO_SOUND_TICKS = 60;
+        public static final int PHASE_TWO_UNDERWATER_SOUND_TICKS = 60;
+        public static final int PHASE_ONE_UNDERWATER_SOUND_TICKS = 20;
+
+        public static final int COOLDOWN_TICKS = 0;
+
+        public static final int LINGER_TICKS = 20 * 30;
+
+        private PhaseShiftAbility() {
+        }
+    }
+
+    public static final class DashAbility {
+        public static final float TAIL_SWIPE_DAMAGE = (float) Config.DASH_TAIL_SWIPE_DAMAGE;
+        public static final float CLAW_DAMAGE = (float) Config.DASH_CLAW_DAMAGE;
+
+        public static final int PHASE_ONE_HIT_TICK = 32;
+        public static final int PHASE_TWO_HIT_TICK = 18;
+        public static final double HITBOX_INFLATE = 8.0D;
+        public static final double TAIL_SWIPE_KNOCKBACK = 2.0D;
+        public static final double TAIL_SWIPE_LIFT = 0.8D;
+
+        private DashAbility() {
         }
     }
 

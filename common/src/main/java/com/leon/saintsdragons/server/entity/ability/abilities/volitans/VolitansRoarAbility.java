@@ -28,27 +28,27 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public class VolitansRoarAbility extends DragonAbility<Volitans> {
-    private static final int STARTUP_TICKS = 8;
-    private static final int ACTIVE_TICKS = 46;
-    private static final int RECOVERY_TICKS = 10;
-    private static final int ROAR_ANIM_TOTAL_TICKS = STARTUP_TICKS + ACTIVE_TICKS + RECOVERY_TICKS; // 64 ticks (~3.2083s)
+    private static final int STARTUP_TICKS = VolitansStatProfile.RoarAbility.STARTUP_TICKS;
+    private static final int ACTIVE_TICKS = VolitansStatProfile.RoarAbility.ACTIVE_TICKS;
+    private static final int RECOVERY_TICKS = VolitansStatProfile.RoarAbility.RECOVERY_TICKS;
+    private static final int ROAR_ANIM_TOTAL_TICKS = VolitansStatProfile.RoarAbility.ROAR_ANIM_TOTAL_TICKS; // 64 ticks (~3.2083s)
     private static final int SOUND_DURATION_TICKS = VolitansStatProfile.RoarAbility.SOUND_DURATION_TICKS;
-    private static final int AIR_WATER_ROAR_TICKS = 33; // 1.6667s
-    private static final int AIR_WATER_ROAR_SOUND_TICKS = 60;
-    private static final int GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS = 10;
-    private static final int AIR_WATER_SPINE_START_DELAY_TICKS = 5;
-    private static final int ROAR_EFFECT_START_TICK = 23;
+    private static final int AIR_WATER_ROAR_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_TICKS; // 1.6667s
+    private static final int AIR_WATER_ROAR_SOUND_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_SOUND_TICKS;
+    private static final int GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS = VolitansStatProfile.RoarAbility.GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS;
+    private static final int AIR_WATER_SPINE_START_DELAY_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_SPINE_START_DELAY_TICKS;
+    private static final int ROAR_EFFECT_START_TICK = VolitansStatProfile.RoarAbility.ROAR_EFFECT_START_TICK;
     private static final int ROAR_EFFECT_DURATION_TICKS = VolitansStatProfile.RoarAbility.ROAR_EFFECT_DURATION_TICKS;
-    private static final int ROAR_SPINE_PULSE_INTERVAL_TICKS = 6;
+    private static final int ROAR_SPINE_PULSE_INTERVAL_TICKS = VolitansStatProfile.RoarAbility.ROAR_SPINE_PULSE_INTERVAL_TICKS;
     private static final float GROUNDED_ROAR_DAMAGE = VolitansStatProfile.RoarAbility.GROUNDED_ROAR_DAMAGE;
     private static final float AIR_WATER_ROAR_DAMAGE = VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_DAMAGE;
-    private static final float ROAR_SHAKE_INTENSITY = 0.85F;
+    private static final float ROAR_SHAKE_INTENSITY = VolitansStatProfile.RoarAbility.ROAR_SHAKE_INTENSITY;
     private static final int GROUNDED_POISON_DURATION_TICKS = VolitansStatProfile.RoarAbility.GROUNDED_POISON_DURATION_TICKS;
-    private static final int GROUNDED_POISON_LEVEL = 3;
+    private static final int GROUNDED_POISON_LEVEL = VolitansStatProfile.RoarAbility.GROUNDED_POISON_LEVEL;
     private static final int AIR_WATER_POISON_DURATION_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_POISON_DURATION_TICKS;
-    private static final int AIR_WATER_POISON_LEVEL = 2;
-    private static final int GROUNDED_STUN_TICKS = 40;
-    private static final int AIR_WATER_STUN_TICKS = 20;
+    private static final int AIR_WATER_POISON_LEVEL = VolitansStatProfile.RoarAbility.AIR_WATER_POISON_LEVEL;
+    private static final int GROUNDED_STUN_TICKS = VolitansStatProfile.RoarAbility.GROUNDED_STUN_TICKS;
+    private static final int AIR_WATER_STUN_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_STUN_TICKS;
     private static final double GROUNDED_HIT_RADIUS = VolitansStatProfile.RoarAbility.GROUNDED_HIT_RADIUS;
     private static final double AIR_WATER_HIT_RADIUS = VolitansStatProfile.RoarAbility.AIR_WATER_HIT_RADIUS;
 
@@ -64,7 +64,7 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
     private boolean groundedRoar;
 
     public VolitansRoarAbility(DragonAbilityType<Volitans, VolitansRoarAbility> type, Volitans user) {
-        super(type, user, TRACK, 30);
+        super(type, user, TRACK, VolitansStatProfile.RoarAbility.COOLDOWN_TICKS);
     }
 
     @Override

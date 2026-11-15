@@ -23,7 +23,7 @@ final class AtroxiiaFrostWalker {
             return;
         }
 
-        int radius = Math.min(MAX_RADIUS, 2 + Math.max(0, frostWalkerLevel));
+        int radius = Math.min(MAX_RADIUS, AtroxiiaStatProfile.FrostWalker.BASE_RADIUS + Math.max(0, frostWalkerLevel));
         int radiusSqr = radius * radius;
         int centerX = Mth.floor(dragon.getX());
         int centerZ = Mth.floor(dragon.getZ());

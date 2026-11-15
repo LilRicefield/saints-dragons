@@ -24,12 +24,12 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
     private static final float BASE_DAMAGE = AtroxiiaStatProfile.SwipeAbility.BASE_DAMAGE;
     private static final double RANGE = AtroxiiaStatProfile.SwipeAbility.RANGE;
-    private static final double SWEEP_HORIZONTAL = 4.5D;
-    private static final double SWEEP_VERTICAL = 3.5D;
-    private static final double ANGLE_DEG = 115.0D;
-    private static final int HIT_TICK = 13;
-    private static final int ACTIVE_TICKS = 2;
-    private static final int RECOVERY_TICKS = 5;
+    private static final double SWEEP_HORIZONTAL = AtroxiiaStatProfile.SwipeAbility.SWEEP_HORIZONTAL;
+    private static final double SWEEP_VERTICAL = AtroxiiaStatProfile.SwipeAbility.SWEEP_VERTICAL;
+    private static final double ANGLE_DEG = AtroxiiaStatProfile.SwipeAbility.ANGLE_DEG;
+    private static final int HIT_TICK = AtroxiiaStatProfile.SwipeAbility.HIT_TICK;
+    private static final int ACTIVE_TICKS = AtroxiiaStatProfile.SwipeAbility.ACTIVE_TICKS;
+    private static final int RECOVERY_TICKS = AtroxiiaStatProfile.SwipeAbility.RECOVERY_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(STARTUP, HIT_TICK),
@@ -41,7 +41,7 @@ public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
     private final boolean rightSide;
 
     public AtroxiiaSwipeAbility(DragonAbilityType<Atroxiia, AtroxiiaSwipeAbility> type, Atroxiia user) {
-        super(type, user, TRACK, 8);
+        super(type, user, TRACK, AtroxiiaStatProfile.SwipeAbility.COOLDOWN_TICKS);
         this.rightSide = user.useRightMeleeSide();
     }
 
@@ -55,7 +55,7 @@ public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
             dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, rightSide ? "swipe_right" : "swipe_left");
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_SWIPE.get(), 1.0f, 1.0f, 30);
+            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_SWIPE.get(), 1.0f, 1.0f, AtroxiiaStatProfile.SwipeAbility.SOUND_TICKS);
             appliedHit = false;
         }
     }
@@ -93,7 +93,7 @@ public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(source, damage);
 
-        Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(0.3D);
-        target.push(push.x, 0.1D, push.z);
+        Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(AtroxiiaStatProfile.SwipeAbility.PUSH_STRENGTH);
+        target.push(push.x, AtroxiiaStatProfile.SwipeAbility.LIFT_FORCE, push.z);
     }
 }

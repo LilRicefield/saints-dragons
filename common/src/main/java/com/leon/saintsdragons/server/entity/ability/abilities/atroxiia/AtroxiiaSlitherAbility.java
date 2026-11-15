@@ -26,17 +26,17 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public final class AtroxiiaSlitherAbility extends DragonAbility<Atroxiia> {
-    private static final int ANIMATION_TICKS = 75;
-    private static final int NUDGE_TICK = 7;
-    private static final int AUTO_MOVE_TICK = 22;
-    private static final int STOP_TICK = 67;
+    private static final int ANIMATION_TICKS = AtroxiiaStatProfile.SlitherAbility.ANIMATION_TICKS;
+    private static final int NUDGE_TICK = AtroxiiaStatProfile.SlitherAbility.NUDGE_TICK;
+    private static final int AUTO_MOVE_TICK = AtroxiiaStatProfile.SlitherAbility.AUTO_MOVE_TICK;
+    private static final int STOP_TICK = AtroxiiaStatProfile.SlitherAbility.STOP_TICK;
     private static final float DEFAULT_CONTACT_DAMAGE = AtroxiiaStatProfile.SlitherAbility.DEFAULT_CONTACT_DAMAGE;
     private static final double CONTACT_KNOCKBACK = AtroxiiaStatProfile.SlitherAbility.CONTACT_KNOCKBACK;
-    private static final int CONTACT_HIT_INTERVAL_TICKS = 10;
-    private static final double CONTACT_HORIZONTAL_INFLATE = 0.75D;
-    private static final double CONTACT_VERTICAL_INFLATE = 0.35D;
-    private static final int DUST_PARTICLES_PER_TICK = 2;
-    private static final int DIRT_PARTICLES_PER_TICK = 4;
+    private static final int CONTACT_HIT_INTERVAL_TICKS = AtroxiiaStatProfile.SlitherAbility.CONTACT_HIT_INTERVAL_TICKS;
+    private static final double CONTACT_HORIZONTAL_INFLATE = AtroxiiaStatProfile.SlitherAbility.CONTACT_HORIZONTAL_INFLATE;
+    private static final double CONTACT_VERTICAL_INFLATE = AtroxiiaStatProfile.SlitherAbility.CONTACT_VERTICAL_INFLATE;
+    private static final int DUST_PARTICLES_PER_TICK = AtroxiiaStatProfile.SlitherAbility.DUST_PARTICLES_PER_TICK;
+    private static final int DIRT_PARTICLES_PER_TICK = AtroxiiaStatProfile.SlitherAbility.DIRT_PARTICLES_PER_TICK;
     private static final BlockParticleOption DIRT_PARTICLE =
             new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState());
 
@@ -53,7 +53,7 @@ public final class AtroxiiaSlitherAbility extends DragonAbility<Atroxiia> {
             DragonAbilityType<Atroxiia, AtroxiiaSlitherAbility> type,
             Atroxiia user
     ) {
-        super(type, user, TRACK, 30);
+        super(type, user, TRACK, AtroxiiaStatProfile.SlitherAbility.COOLDOWN_TICKS);
     }
 
     @Override

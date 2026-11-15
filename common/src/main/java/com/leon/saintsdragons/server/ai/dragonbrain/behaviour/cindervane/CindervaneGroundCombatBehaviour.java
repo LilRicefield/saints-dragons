@@ -33,15 +33,15 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
     private static final double FIRE_BODY_POINT_BLANK_RANGE = CindervaneStatProfile.GroundCombatBehaviour.FIRE_BODY_POINT_BLANK_RANGE;
     private static final double FIRE_BODY_GROUP_RANGE = CindervaneStatProfile.GroundCombatBehaviour.FIRE_BODY_GROUP_RANGE;
     private static final double FIRE_BODY_EXIT_RANGE = CindervaneStatProfile.GroundCombatBehaviour.FIRE_BODY_EXIT_RANGE;
-    private static final double CLOSE_FACING_DOT = 0.35D;
-    private static final double BOMBARDMENT_FACING_DOT = 0.55D;
-    private static final int DECISION_INTERVAL_TICKS = 6;
+    private static final double CLOSE_FACING_DOT = CindervaneStatProfile.GroundCombatBehaviour.CLOSE_FACING_DOT;
+    private static final double BOMBARDMENT_FACING_DOT = CindervaneStatProfile.GroundCombatBehaviour.BOMBARDMENT_FACING_DOT;
+    private static final int DECISION_INTERVAL_TICKS = CindervaneStatProfile.GroundCombatBehaviour.DECISION_INTERVAL_TICKS;
     private static final int INITIAL_CHASE_COMMIT_TICKS = CindervaneStatProfile.GroundCombatBehaviour.INITIAL_CHASE_COMMIT_TICKS;
     private static final int RETREAT_CHASE_COMMIT_TICKS = CindervaneStatProfile.GroundCombatBehaviour.RETREAT_CHASE_COMMIT_TICKS;
     private static final int POST_ABILITY_CHASE_COMMIT_TICKS = CindervaneStatProfile.GroundCombatBehaviour.POST_ABILITY_CHASE_COMMIT_TICKS;
-    private static final int FIRE_BODY_MIN_TICKS = 60;
-    private static final int FIRE_BODY_MAX_TICKS = 180;
-    private static final float COMBAT_TURN_DEGREES_PER_TICK = 12.0F;
+    private static final int FIRE_BODY_MIN_TICKS = CindervaneStatProfile.GroundCombatBehaviour.FIRE_BODY_MIN_TICKS;
+    private static final int FIRE_BODY_MAX_TICKS = CindervaneStatProfile.GroundCombatBehaviour.FIRE_BODY_MAX_TICKS;
+    private static final float COMBAT_TURN_DEGREES_PER_TICK = CindervaneStatProfile.GroundCombatBehaviour.COMBAT_TURN_DEGREES_PER_TICK;
 
     private int decisionCooldown;
     private int chaseCommitTicks;

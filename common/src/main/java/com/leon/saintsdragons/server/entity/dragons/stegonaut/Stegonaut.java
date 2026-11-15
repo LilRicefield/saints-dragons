@@ -96,18 +96,18 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.FLOAT);
     public static final double BREED_PARTNER_RANGE = StegonautStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = StegonautStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final int MIN_AMBIENT_DELAY = 200;
-    private static final int MAX_AMBIENT_DELAY = 600;
+    private static final int MIN_AMBIENT_DELAY = StegonautStatProfile.Entity.MIN_AMBIENT_DELAY;
+    private static final int MAX_AMBIENT_DELAY = StegonautStatProfile.Entity.MAX_AMBIENT_DELAY;
     private static final double BABY_MAX_HEALTH = StegonautStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = StegonautStatProfile.Entity.BABY_ARMOR;
-    private static final float BABY_HITBOX_SCALE = 0.65F;
-    private static final float MAX_UP_STEP = 1.25F;
+    private static final float BABY_HITBOX_SCALE = StegonautStatProfile.Entity.BABY_HITBOX_SCALE;
+    private static final float MAX_UP_STEP = StegonautStatProfile.Entity.MAX_UP_STEP;
     private static final double RIDER_JUMP_STRENGTH = StegonautStatProfile.Entity.RIDER_JUMP_STRENGTH;
     private static final double RIDER_JUMP_FORWARD_BOOST = StegonautStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST;
-    private static final int FLEX_CONTROL_LOCK_TICKS = 100;
+    private static final int FLEX_CONTROL_LOCK_TICKS = StegonautStatProfile.Entity.FLEX_CONTROL_LOCK_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = StegonautStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int STEGONAUT_CHEST_SLOTS = 15;
-    private static final int MAX_PACK_SIZE = 4;
+    private static final int MAX_PACK_SIZE = StegonautStatProfile.Entity.MAX_PACK_SIZE;
     private static final double PACK_SEARCH_RADIUS = StegonautStatProfile.Entity.PACK_SEARCH_RADIUS;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
              .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.stegonaut.grumble1", ModSounds.STEGONAUT_GRUMBLE_1, 0.6f, 1.1f, 0.2f, false, false, true)

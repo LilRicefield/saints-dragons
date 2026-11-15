@@ -14,7 +14,7 @@ import java.util.Map;
 
 public final class AtroxiiaWaterCombatBehaviour extends DragonBehaviour<Atroxiia> {
     private static final double BITE_RANGE = AtroxiiaStatProfile.WaterCombatBehaviour.BITE_RANGE;
-    private static final int ATTACK_CADENCE_TICKS = 24;
+    private static final int ATTACK_CADENCE_TICKS = AtroxiiaStatProfile.WaterCombatBehaviour.ATTACK_CADENCE_TICKS;
 
     public AtroxiiaWaterCombatBehaviour() {
         super(Map.of(DragonMemories.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));

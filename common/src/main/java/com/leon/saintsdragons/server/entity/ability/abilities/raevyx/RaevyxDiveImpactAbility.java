@@ -24,8 +24,8 @@ import java.util.List;
 
 public final class RaevyxDiveImpactAbility {
     private static final double MIN_IMPACT_SPEED = RaevyxStatProfile.DiveImpactAbility.MIN_IMPACT_SPEED;
-    private static final int MIN_DIVE_TICKS = 8;
-    private static final double MIN_DIVE_DROP = 12.0D;
+    private static final int MIN_DIVE_TICKS = RaevyxStatProfile.DiveImpactAbility.MIN_DIVE_TICKS;
+    private static final double MIN_DIVE_DROP = RaevyxStatProfile.DiveImpactAbility.MIN_DIVE_DROP;
     private static final double FULL_POWER_SPEED = RaevyxStatProfile.DiveImpactAbility.FULL_POWER_SPEED;
     private static final float BASE_DAMAGE = RaevyxStatProfile.DiveImpactAbility.BASE_DAMAGE;
     private static final float DAMAGE_PER_EXCESS_SPEED = RaevyxStatProfile.DiveImpactAbility.DAMAGE_PER_EXCESS_SPEED;
@@ -34,7 +34,7 @@ public final class RaevyxDiveImpactAbility {
     private static final double MAX_RADIUS = RaevyxStatProfile.DiveImpactAbility.MAX_RADIUS;
     private static final double MIN_KNOCKBACK = RaevyxStatProfile.DiveImpactAbility.MIN_KNOCKBACK;
     private static final double MAX_KNOCKBACK = RaevyxStatProfile.DiveImpactAbility.MAX_KNOCKBACK;
-    private static final int SONIC_RING_INTERVAL_TICKS = 3;
+    private static final int SONIC_RING_INTERVAL_TICKS = RaevyxStatProfile.DiveImpactAbility.SONIC_RING_INTERVAL_TICKS;
 
     private final Raevyx dragon;
     private double peakDiveSpeed;
@@ -138,7 +138,7 @@ public final class RaevyxDiveImpactAbility {
         double knockback = Mth.lerp(power, MIN_KNOCKBACK, MAX_KNOCKBACK);
         Vec3 origin = impactOrigin();
         Player rider = dragon.getControllingPassenger() instanceof Player player ? player : null;
-        AABB area = dragon.getBoundingBox().inflate(radius, Math.max(3.0D, radius * 0.6D), radius);
+        AABB area = dragon.getBoundingBox().inflate(radius, Math.max(RaevyxStatProfile.DiveImpactAbility.MIN_VERTICAL_RADIUS, radius * RaevyxStatProfile.DiveImpactAbility.VERTICAL_RADIUS_SCALE), radius);
         List<LivingEntity> impactTargets = new ArrayList<>();
 
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, area, entity ->
@@ -155,7 +155,7 @@ public final class RaevyxDiveImpactAbility {
                 outward = new Vec3(0.0D, 0.0D, 1.0D);
             }
             outward = outward.normalize().scale(knockback);
-            target.push(outward.x, 0.3D + power * 0.35D, outward.z);
+            target.push(outward.x, RaevyxStatProfile.DiveImpactAbility.BASE_LIFT + power * RaevyxStatProfile.DiveImpactAbility.LIFT_PER_POWER, outward.z);
             target.hasImpulse = true;
         }
 

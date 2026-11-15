@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class VolitansUnderwaterBreedBehaviour extends DragonBreedBehaviour<Volitans> {
     private static final int NEST_SEARCH_RADIUS = VolitansStatProfile.UnderwaterBreedBehaviour.NEST_SEARCH_RADIUS;
-    private static final int NEST_SEARCH_DEPTH = 12;
+    private static final int NEST_SEARCH_DEPTH = VolitansStatProfile.UnderwaterBreedBehaviour.NEST_SEARCH_DEPTH;
     private static final double COURTSHIP_SWIM_SPEED_SCALE = VolitansStatProfile.UnderwaterBreedBehaviour.COURTSHIP_SWIM_SPEED_SCALE;
 
     public VolitansUnderwaterBreedBehaviour(double speedModifier,

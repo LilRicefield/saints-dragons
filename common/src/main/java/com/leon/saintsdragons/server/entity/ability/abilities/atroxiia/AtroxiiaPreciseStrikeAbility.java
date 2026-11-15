@@ -24,36 +24,36 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class AtroxiiaPreciseStrikeAbility extends DragonAbility<Atroxiia> {
     private static final float BASE_DAMAGE = AtroxiiaStatProfile.PreciseStrikeAbility.BASE_DAMAGE;
-    private static final int ANIMATION_TICKS = 100;
-    private static final int RECOVERY_TICKS = 8;
+    private static final int ANIMATION_TICKS = AtroxiiaStatProfile.PreciseStrikeAbility.ANIMATION_TICKS;
+    private static final int RECOVERY_TICKS = AtroxiiaStatProfile.PreciseStrikeAbility.RECOVERY_TICKS;
     private static final int FIRST_NUDGE_AND_DAMAGE_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.FIRST_NUDGE_AND_DAMAGE_TICK;
-    private static final int PULL_TARGETS_TICK = 25;
-    private static final int SECOND_NUDGE_TICK = 39;
+    private static final int PULL_TARGETS_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.PULL_TARGETS_TICK;
+    private static final int SECOND_NUDGE_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.SECOND_NUDGE_TICK;
     private static final int SECOND_DAMAGE_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.SECOND_DAMAGE_TICK;
-    private static final int THIRD_NUDGE_TICK = 53;
+    private static final int THIRD_NUDGE_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.THIRD_NUDGE_TICK;
     private static final int THIRD_DAMAGE_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.THIRD_DAMAGE_TICK;
-    private static final int NUDGE_TICKS = 5;
-    private static final double NUDGE_DISTANCE = 5.0D;
+    private static final int NUDGE_TICKS = AtroxiiaStatProfile.PreciseStrikeAbility.NUDGE_TICKS;
+    private static final double NUDGE_DISTANCE = AtroxiiaStatProfile.PreciseStrikeAbility.NUDGE_DISTANCE;
     private static final double RANGE = AtroxiiaStatProfile.PreciseStrikeAbility.RANGE;
-    private static final double SWEEP_HORIZONTAL = 10.5D;
-    private static final double SWEEP_VERTICAL = 10.5D;
-    private static final double ANGLE_DEG = 100.0D;
-    private static final double PULL_STRENGTH = 1.0D;
+    private static final double SWEEP_HORIZONTAL = AtroxiiaStatProfile.PreciseStrikeAbility.SWEEP_HORIZONTAL;
+    private static final double SWEEP_VERTICAL = AtroxiiaStatProfile.PreciseStrikeAbility.SWEEP_VERTICAL;
+    private static final double ANGLE_DEG = AtroxiiaStatProfile.PreciseStrikeAbility.ANGLE_DEG;
+    private static final double PULL_STRENGTH = AtroxiiaStatProfile.PreciseStrikeAbility.PULL_STRENGTH;
     private static final double DAMAGE_KNOCKBACK = AtroxiiaStatProfile.PreciseStrikeAbility.DAMAGE_KNOCKBACK;
     private static final double DAMAGE_KNOCKBACK_Y = AtroxiiaStatProfile.PreciseStrikeAbility.DAMAGE_KNOCKBACK_Y;
-    private static final int POST_COMBO_STUN_TICKS = 40;
-    private static final float THIRD_STRIKE_SCREEN_SHAKE = 0.75F;
-    private static final int THIRD_STRIKE_SCREEN_SHAKE_TICKS = 8;
-    private static final float AI_STEERING_DEGREES_PER_TICK = 10.0F;
+    private static final int POST_COMBO_STUN_TICKS = AtroxiiaStatProfile.PreciseStrikeAbility.POST_COMBO_STUN_TICKS;
+    private static final float THIRD_STRIKE_SCREEN_SHAKE = AtroxiiaStatProfile.PreciseStrikeAbility.THIRD_STRIKE_SCREEN_SHAKE;
+    private static final int THIRD_STRIKE_SCREEN_SHAKE_TICKS = AtroxiiaStatProfile.PreciseStrikeAbility.THIRD_STRIKE_SCREEN_SHAKE_TICKS;
+    private static final float AI_STEERING_DEGREES_PER_TICK = AtroxiiaStatProfile.PreciseStrikeAbility.AI_STEERING_DEGREES_PER_TICK;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 1),
+            new AbilitySectionDuration(STARTUP, AtroxiiaStatProfile.PreciseStrikeAbility.STARTUP_TICKS),
             new AbilitySectionDuration(ACTIVE, ANIMATION_TICKS),
             new AbilitySectionDuration(RECOVERY, RECOVERY_TICKS)
     };
 
     public AtroxiiaPreciseStrikeAbility(DragonAbilityType<Atroxiia, AtroxiiaPreciseStrikeAbility> type, Atroxiia user) {
-        super(type, user, TRACK, 30);
+        super(type, user, TRACK, AtroxiiaStatProfile.PreciseStrikeAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -66,7 +66,7 @@ public class AtroxiiaPreciseStrikeAbility extends DragonAbility<Atroxiia> {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
             dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, "precise_strike");
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_PRECISE_STRIKE.get(), 1.0f, 1.0f, 120);
+            dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_PRECISE_STRIKE.get(), 1.0f, 1.0f, AtroxiiaStatProfile.PreciseStrikeAbility.SOUND_TICKS);
         }
     }
 
@@ -191,7 +191,7 @@ public class AtroxiiaPreciseStrikeAbility extends DragonAbility<Atroxiia> {
                 continue;
             }
             Vec3 motion = horizontalPull.normalize().scale(PULL_STRENGTH);
-            target.push(motion.x, 0.12D, motion.z);
+            target.push(motion.x, AtroxiiaStatProfile.PreciseStrikeAbility.PULL_LIFT, motion.z);
             target.hurtMarked = true;
         }
     }

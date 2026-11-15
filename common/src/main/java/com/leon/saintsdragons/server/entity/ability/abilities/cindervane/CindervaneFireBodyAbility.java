@@ -31,21 +31,21 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 1),
-            new AbilitySectionDuration(ACTIVE, 1000)
+            new AbilitySectionDuration(STARTUP, CindervaneStatProfile.FireBodyAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, CindervaneStatProfile.FireBodyAbility.ACTIVE_TICKS)
     };
 
     private static final double AURA_RADIUS = CindervaneStatProfile.FireBodyAbility.AURA_RADIUS;
-    private static final double AURA_VERTICAL = 2.5D;
+    private static final double AURA_VERTICAL = CindervaneStatProfile.FireBodyAbility.AURA_VERTICAL;
     private static final float BASE_DAMAGE = CindervaneStatProfile.FireBodyAbility.BASE_DAMAGE;
-    private static final int FIRE_SECONDS = 4;
+    private static final int FIRE_SECONDS = CindervaneStatProfile.FireBodyAbility.FIRE_SECONDS;
     private static final double COOKING_RADIUS = CindervaneStatProfile.FireBodyAbility.COOKING_RADIUS;
-    private static final int ALLY_FIRE_RESIST_TICKS = 60;
+    private static final int ALLY_FIRE_RESIST_TICKS = CindervaneStatProfile.FireBodyAbility.ALLY_FIRE_RESIST_TICKS;
     private static final int ALLY_DAMAGE_RESIST_TICKS = CindervaneStatProfile.FireBodyAbility.ALLY_DAMAGE_RESIST_TICKS;
 
     public CindervaneFireBodyAbility(DragonAbilityType<Cindervane, CindervaneFireBodyAbility> type,
                                      Cindervane user) {
-        super(type, user, TRACK, 40);
+        super(type, user, TRACK, CindervaneStatProfile.FireBodyAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -132,13 +132,13 @@ public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
 
             Vec3 pushDir = target.position().subtract(center);
             if (pushDir.lengthSqr() > 1.0E-4) {
-                pushDir = pushDir.normalize().scale(0.15D);
-                target.push(pushDir.x, 0.05D, pushDir.z);
+                pushDir = pushDir.normalize().scale(CindervaneStatProfile.FireBodyAbility.PUSH_STRENGTH);
+                target.push(pushDir.x, CindervaneStatProfile.FireBodyAbility.LIFT_FORCE, pushDir.z);
             }
         }
 
         var rng = dragon.getRandom();
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < CindervaneStatProfile.FireBodyAbility.IGNITION_SAMPLES_PER_TICK; i++) {
             double angle = rng.nextDouble() * (Math.PI * 2.0);
             double radius = 0.5D + rng.nextDouble() * (AURA_RADIUS - 0.5D);
             double height = rng.nextDouble() * AURA_VERTICAL;
@@ -151,7 +151,7 @@ public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
         if (!DragonGriefingRules.canSetBlocksOnFire(level)) {
             return;
         }
-        if (dragon.getRandom().nextFloat() > 0.12F) {
+        if (dragon.getRandom().nextFloat() > CindervaneStatProfile.FireBodyAbility.IGNITION_CHANCE) {
             return;
         }
         BlockPos pos = BlockPos.containing(sample.x, sample.y - 0.5D, sample.z);
@@ -170,11 +170,11 @@ public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
     }
 
     private void protectAllies(ServerLevel level, Cindervane dragon, AABB area) {
-        AABB expanded = area.inflate(1.5D, 0.75D, 1.5D);
+        AABB expanded = area.inflate(CindervaneStatProfile.FireBodyAbility.ALLY_HORIZONTAL_INFLATE, CindervaneStatProfile.FireBodyAbility.ALLY_VERTICAL_INFLATE, CindervaneStatProfile.FireBodyAbility.ALLY_HORIZONTAL_INFLATE);
         for (LivingEntity ally : level.getEntitiesOfClass(LivingEntity.class, expanded,
                 entity -> entity != dragon && entity.isAlive() && dragon.isAlly(entity))) {
             ally.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, ALLY_FIRE_RESIST_TICKS, 0, true, false, false));
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ALLY_DAMAGE_RESIST_TICKS, 4, true, false, false));
+            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ALLY_DAMAGE_RESIST_TICKS, CindervaneStatProfile.FireBodyAbility.ALLY_DAMAGE_RESIST_AMPLIFIER, true, false, false));
             ally.setRemainingFireTicks(0);
         }
     }

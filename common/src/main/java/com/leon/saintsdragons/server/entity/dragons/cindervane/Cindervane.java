@@ -193,8 +193,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
-    private static final int LANDED_RECOVERY_TICKS = 34;
-    public static final int TAKEOFF_ANIMATION_TICKS = 23;
+    private static final int LANDED_RECOVERY_TICKS = CindervaneStatProfile.Entity.LANDED_RECOVERY_TICKS;
+    public static final int TAKEOFF_ANIMATION_TICKS = CindervaneStatProfile.Entity.TAKEOFF_ANIMATION_TICKS;
     public static final DragonAirCombatSettings AI_AIR_COMBAT_SETTINGS =
             new DragonAirCombatSettings(
                     TAKEOFF_ANIMATION_TICKS,
@@ -205,23 +205,23 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
                     8.0D,
                     5.0D
             );
-    private static final double FIRE_BODY_CRASH_MIN_DROP = 7.0D;
-    private static final float FIRE_BODY_EXPLOSION_RADIUS = CindervaneStatProfile.Entity.FIRE_BODY_EXPLOSION_RADIUS;
-    private static final double FIRE_BODY_IMPRINT_RADIUS = CindervaneStatProfile.Entity.FIRE_BODY_IMPRINT_RADIUS;
+    private static final double FIRE_BODY_CRASH_MIN_DROP = CindervaneStatProfile.FireBodyAbility.CRASH_MIN_DROP;
+    private static final float FIRE_BODY_EXPLOSION_RADIUS = CindervaneStatProfile.FireBodyAbility.EXPLOSION_RADIUS;
+    private static final double FIRE_BODY_IMPRINT_RADIUS = CindervaneStatProfile.FireBodyAbility.IMPRINT_RADIUS;
     private static final int RIDER_LANDING_BLEND_DURATION = CindervaneStatProfile.Entity.RIDER_LANDING_BLEND_DURATION;
-    private static final double FIRE_BODY_IMPRINT_DEPTH_FACTOR = 0.6D;
-    private static final float FIRE_BODY_EXPLOSION_DAMAGE = CindervaneStatProfile.Entity.FIRE_BODY_EXPLOSION_DAMAGE;
-    private static final float FIRE_BODY_SELF_DAMAGE_ON_CRASH = CindervaneStatProfile.Entity.FIRE_BODY_SELF_DAMAGE_ON_CRASH;
+    private static final double FIRE_BODY_IMPRINT_DEPTH_FACTOR = CindervaneStatProfile.FireBodyAbility.IMPRINT_DEPTH_FACTOR;
+    private static final float FIRE_BODY_EXPLOSION_DAMAGE = CindervaneStatProfile.FireBodyAbility.EXPLOSION_DAMAGE;
+    private static final float FIRE_BODY_SELF_DAMAGE_ON_CRASH = CindervaneStatProfile.FireBodyAbility.SELF_DAMAGE_ON_CRASH;
     public static final double BREED_PARTNER_RANGE = CindervaneStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = CindervaneStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final int MAX_PACK_SIZE = 4;
+    private static final int MAX_PACK_SIZE = CindervaneStatProfile.Entity.MAX_PACK_SIZE;
     private static final double PACK_SEARCH_RADIUS = CindervaneStatProfile.Entity.PACK_SEARCH_RADIUS;
-    private static final int MIN_AMBIENT_DELAY = 180;
-    private static final int MAX_AMBIENT_DELAY = 420;
-    private static final int FLEX_CONTROL_LOCK_TICKS = 69;
+    private static final int MIN_AMBIENT_DELAY = CindervaneStatProfile.Entity.MIN_AMBIENT_DELAY;
+    private static final int MAX_AMBIENT_DELAY = CindervaneStatProfile.Entity.MAX_AMBIENT_DELAY;
+    private static final int FLEX_CONTROL_LOCK_TICKS = CindervaneStatProfile.Entity.FLEX_CONTROL_LOCK_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = CindervaneStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int CINDERVANE_CHEST_SLOTS = 15;
-    public static final float RIDER_KEY_PITCH_DEG = 25.0f;
+    public static final float RIDER_KEY_PITCH_DEG = CindervaneStatProfile.Entity.RIDER_KEY_PITCH_DEG;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES =
             new VocalEntryBuilder()
                     .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.cindervane.grumble1", ModSounds.CINDERVANE_GRUMBLE_1, 1.1f, 0.98f, 0.06f, false, false, false)
@@ -256,7 +256,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     private UUID packLeaderUuid;
     private final CindervanePackFlightCoordinator packFlightCoordinator = new CindervanePackFlightCoordinator();
     private static final float[] TAIL_COUNTER_BANK_DEGREES = {2.0F, 3.0F, 4.0F, 3.0F};
-    private static final float TAIL_BANK_FOLLOW_BLEND = 0.45F;
+    private static final float TAIL_BANK_FOLLOW_BLEND = CindervaneStatProfile.Entity.TAIL_BANK_FOLLOW_BLEND;
     private final float[] tailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
     private final float[] previousTailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
     private final ScreenShakeComponent screenShakeComponent;

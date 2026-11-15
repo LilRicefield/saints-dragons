@@ -27,14 +27,14 @@ public final class RaevyxChainLightningAbility {
     private static final float BITE_CHAIN_DAMAGE = RaevyxStatProfile.ChainLightningAbility.BITE_CHAIN_DAMAGE;
     private static final double BITE_CHAIN_RADIUS = RaevyxStatProfile.ChainLightningAbility.BITE_CHAIN_RADIUS;
     private static final int BITE_CHAIN_JUMPS = RaevyxStatProfile.ChainLightningAbility.BITE_CHAIN_JUMPS;
-    private static final float BITE_CHAIN_FALLOFF = 0.75F;
-    private static final int CHAIN_VISUAL_LIFETIME = 5;
+    private static final float BITE_CHAIN_FALLOFF = RaevyxStatProfile.ChainLightningAbility.BITE_CHAIN_FALLOFF;
+    private static final int CHAIN_VISUAL_LIFETIME = RaevyxStatProfile.ChainLightningAbility.CHAIN_VISUAL_LIFETIME;
 
     private static final float IMPACT_CHAIN_DAMAGE_MIN = RaevyxStatProfile.ChainLightningAbility.IMPACT_CHAIN_DAMAGE_MIN;
     private static final float IMPACT_CHAIN_DAMAGE_MAX = RaevyxStatProfile.ChainLightningAbility.IMPACT_CHAIN_DAMAGE_MAX;
     private static final double IMPACT_CHAIN_RADIUS = RaevyxStatProfile.ChainLightningAbility.IMPACT_CHAIN_RADIUS;
     private static final int IMPACT_CHAIN_JUMPS = RaevyxStatProfile.ChainLightningAbility.IMPACT_CHAIN_JUMPS;
-    private static final float IMPACT_CHAIN_FALLOFF = 0.8F;
+    private static final float IMPACT_CHAIN_FALLOFF = RaevyxStatProfile.ChainLightningAbility.IMPACT_CHAIN_FALLOFF;
 
     private RaevyxChainLightningAbility() {
     }

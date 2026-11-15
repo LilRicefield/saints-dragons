@@ -23,20 +23,20 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class StegonautBiteAbility extends DragonAbility<Stegonaut> {
     private static final float BASE_DAMAGE = StegonautStatProfile.BiteAbility.BASE_DAMAGE;
-    private static final int HIT_TICK = 13;
+    private static final int HIT_TICK = StegonautStatProfile.BiteAbility.HIT_TICK;
     private static final double RANGE = StegonautStatProfile.BiteAbility.RANGE;
-    private static final double ANGLE_DEGREES = 80.0;
+    private static final double ANGLE_DEGREES = StegonautStatProfile.BiteAbility.ANGLE_DEGREES;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 7),
-            new AbilitySectionDuration(ACTIVE, 3),
-            new AbilitySectionDuration(RECOVERY, 11)
+            new AbilitySectionDuration(STARTUP, StegonautStatProfile.BiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, StegonautStatProfile.BiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, StegonautStatProfile.BiteAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
     public StegonautBiteAbility(DragonAbilityType<Stegonaut, StegonautBiteAbility> type, Stegonaut user) {
-        super(type, user, TRACK, 16);
+        super(type, user, TRACK, StegonautStatProfile.BiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -47,7 +47,7 @@ public class StegonautBiteAbility extends DragonAbility<Stegonaut> {
         if (section.sectionType == STARTUP) {
             getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "bite");
             if (!getUser().level().isClientSide) {
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_BITE.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, 59);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_BITE.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.BiteAbility.SOUND_TICKS);
             }
             appliedHit = false;
         }
@@ -70,8 +70,8 @@ public class StegonautBiteAbility extends DragonAbility<Stegonaut> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(source, damage);
 
-        Vec3 push = dragon.getLookAngle().scale(0.25);
-        target.push(push.x, 0.06, push.z);
+        Vec3 push = dragon.getLookAngle().scale(StegonautStatProfile.BiteAbility.PUSH_STRENGTH);
+        target.push(push.x, StegonautStatProfile.BiteAbility.LIFT_FORCE, push.z);
     }
 
     private List<LivingEntity> findTargets() {

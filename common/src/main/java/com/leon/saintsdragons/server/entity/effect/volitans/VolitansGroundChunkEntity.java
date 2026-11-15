@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.volitans;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -44,8 +45,8 @@ public class VolitansGroundChunkEntity extends Entity implements GeoEntity {
             SynchedEntityData.defineId(VolitansGroundChunkEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_READY =
             SynchedEntityData.defineId(VolitansGroundChunkEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final int HOLD_TICKS = 18;
-    private static final int DESPAWN_TICKS = 9;
+    private static final int HOLD_TICKS = VolitansStatProfile.GroundChunkEffect.HOLD_TICKS;
+    private static final int DESPAWN_TICKS = VolitansStatProfile.GroundChunkEffect.DESPAWN_TICKS;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int despawnTicks;

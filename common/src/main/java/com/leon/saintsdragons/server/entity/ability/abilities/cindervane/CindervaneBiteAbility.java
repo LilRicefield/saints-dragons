@@ -26,21 +26,21 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
     private static final float BASE_DAMAGE = CindervaneStatProfile.BiteAbility.BASE_DAMAGE;
     private static final double RANGE = CindervaneStatProfile.BiteAbility.RANGE;
     private static final double AIR_RANGE_BONUS = CindervaneStatProfile.BiteAbility.AIR_RANGE_BONUS;
-    private static final double HITBOX_FORWARD_OFFSET = 5.0;
-    private static final int DEBUG_COLOR = 0xFF5533;
-    private static final int DEBUG_TICKS = 20;
+    private static final double HITBOX_FORWARD_OFFSET = CindervaneStatProfile.BiteAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = CindervaneStatProfile.BiteAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = CindervaneStatProfile.BiteAbility.DEBUG_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 5),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 5)
+            new AbilitySectionDuration(STARTUP, CindervaneStatProfile.BiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, CindervaneStatProfile.BiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.BiteAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
     public CindervaneBiteAbility(DragonAbilityType<Cindervane, CindervaneBiteAbility> type,
                                  Cindervane user) {
-        super(type, user, TRACK, 15);
+        super(type, user, TRACK, CindervaneStatProfile.BiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
             String animation = dragon.isFlying() ? "bite_air" : "bite";
             dragon.triggerAnim(CindervaneAnimationHandler.ACTION_CONTROLLER, animation);
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_BITE.get(), 1.0f, 0.95f, 25);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_BITE.get(), 1.0f, 0.95f, CindervaneStatProfile.BiteAbility.SOUND_TICKS);
             }
             appliedHit = false;
         }
@@ -88,8 +88,8 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         boolean hurt = target.hurt(source, damage);
 
-        Vec3 push = dragon.getLookAngle().scale(0.3);
-        target.push(push.x, dragon.isFlying() ? 0.15 : 0.05, push.z);
+        Vec3 push = dragon.getLookAngle().scale(CindervaneStatProfile.BiteAbility.PUSH_STRENGTH);
+        target.push(push.x, dragon.isFlying() ? CindervaneStatProfile.BiteAbility.AERIAL_OR_SWIM_LIFT : CindervaneStatProfile.BiteAbility.GROUND_LIFT, push.z);
         return hurt;
     }
 
@@ -115,8 +115,8 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
         return DragonMeleeGeometry.findBodySweepTargets(
                 dragon,
                 range,
-                range,
-                range,
+                CindervaneStatProfile.BiteAbility.HITBOX_HORIZONTAL_INFLATE + (dragon.isFlying() ? AIR_RANGE_BONUS : 0.0D),
+                CindervaneStatProfile.BiteAbility.HITBOX_VERTICAL_INFLATE + (dragon.isFlying() ? AIR_RANGE_BONUS : 0.0D),
                 HITBOX_FORWARD_OFFSET,
                 entity -> !dragon.isAlly(entity)
         );
@@ -127,7 +127,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
             return;
         }
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, range, range), DEBUG_COLOR, DEBUG_TICKS);
+        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, CindervaneStatProfile.BiteAbility.HITBOX_HORIZONTAL_INFLATE + (dragon.isFlying() ? AIR_RANGE_BONUS : 0.0D), CindervaneStatProfile.BiteAbility.HITBOX_VERTICAL_INFLATE + (dragon.isFlying() ? AIR_RANGE_BONUS : 0.0D)), DEBUG_COLOR, DEBUG_TICKS);
     }
 
     private void applyHit(Cindervane dragon, LivingEntity target) {

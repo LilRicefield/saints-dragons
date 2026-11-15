@@ -115,6 +115,23 @@ public final class RaevyxStatProfile {
         public static final int CHASE_CAPTURE_TICKS = 12;
         public static final int CHASE_MINIMUM_TICKS = 12;
 
+        public static final double RANGED_MAX_RANGE = RaevyxStatProfile.BeamAbility.RANGE * 0.85D;
+        public static final double GROUND_ATTACK_MIN_HEIGHT = 22.0D;
+        public static final double GROUND_ATTACK_EXTRA_HEIGHT = 12.0D;
+        public static final double ORBIT_STEP_RADIANS = Math.toRadians(58.0D);
+        public static final double BREAKAWAY_DISTANCE = 30.0D;
+        public static final double BREAKAWAY_LATERAL_OFFSET = 6.0D;
+        public static final double ROUTE_ARRIVAL_DISTANCE_SQR = 25.0D;
+        public static final double ORBIT_RETARGET_DISTANCE_SQR = 100.0D;
+        public static final double COMMIT_ABORT_DISTANCE_SQR = 324.0D;
+        public static final double BREAKAWAY_CLEAR_DISTANCE_SQR = 34.0D * 34.0D;
+        public static final int BEAM_OPENING_TICKS = 10;
+        public static final int ROAR_DECISION_INTERVAL_TICKS = 40;
+        public static final int ORBIT_MINIMUM_TICKS = 20;
+        public static final int ORBIT_MAXIMUM_TICKS = 40;
+        public static final int BEAM_SETUP_TIMEOUT_TICKS = 60;
+        public static final int ORBIT_RETARGET_INTERVAL_TICKS = 10;
+
         private AirCombatBehaviour() {
         }
     }
@@ -195,15 +212,47 @@ public final class RaevyxStatProfile {
         public static final double AI_TARGET_HIT_RADIUS = 0.55D;
         public static final double RIDER_BEAM_RADIUS = 1.2D;
         public static final double AI_BEAM_RADIUS = 0.75D;
-        public static final float DEFAULT_BEAM_DAMAGE = 20.0f;
+        public static final float DEFAULT_BEAM_DAMAGE = (float) Config.LIGHTNING_BEAM_DAMAGE;
+
+        public static final int STARTUP_TICKS = 20;
+        public static final float ENERGY_COST_PER_TICK = 0.014f;
+
+        public static final int RIDER_ACTIVE_TICKS = 400;
+        public static final int AI_ACTIVE_TICKS = 80;
+        public static final int COOLDOWN_TICKS = 0;
+
+        public static final double PUSH_STRENGTH = 0.15D;
+        public static final double LIFT_FORCE = 0.08D;
+
+        public static final double RANGE = 64.0D;
+        public static final double FALLBACK_REGEN_PER_TICK = 0.0025D;
+
+        public static final int LIGHTNING_BEAM_START_SOUND_TICKS = 40;
+        public static final int LIGHTNING_BEAM_STOP_SOUND_TICKS = 50;
+
+        public static final float AIM_TURN_DEGREES = 9.0F;
+        public static final double AIM_LEAD_TICKS = 0.0D;
 
         private BeamAbility() {
         }
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = 15.0f;
+        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
         public static final double RANGE = 6.0;
+
+        public static final double HITBOX_HALF_WIDTH = 3.75;
+        public static final double HITBOX_HALF_HEIGHT = 3.4;
+        public static final double HITBOX_FORWARD_OFFSET = 2.0;
+        public static final int DEBUG_COLOR = 0x33D1FF;
+        public static final int DEBUG_TICKS = 20;
+
+        public static final int STARTUP_TICKS = 3;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 3;
+        public static final int COOLDOWN_TICKS = 3;
+
+        public static final int SOUND_TICKS = 50;
 
         private BiteAbility() {
         }
@@ -249,6 +298,10 @@ public final class RaevyxStatProfile {
         public static final double IMPACT_CHAIN_RADIUS = 12.0D;
         public static final int IMPACT_CHAIN_JUMPS = 4;
 
+        public static final float BITE_CHAIN_FALLOFF = 0.75F;
+        public static final int CHAIN_VISUAL_LIFETIME = 5;
+        public static final float IMPACT_CHAIN_FALLOFF = 0.8F;
+
         private ChainLightningAbility() {
         }
     }
@@ -264,6 +317,15 @@ public final class RaevyxStatProfile {
         public static final double MIN_KNOCKBACK = 0.8D;
         public static final double MAX_KNOCKBACK = 2.0D;
 
+        public static final int MIN_DIVE_TICKS = 8;
+        public static final double MIN_DIVE_DROP = 12.0D;
+        public static final int SONIC_RING_INTERVAL_TICKS = 3;
+
+        public static final double MIN_VERTICAL_RADIUS = 3.0D;
+        public static final double VERTICAL_RADIUS_SCALE = 0.6D;
+        public static final double BASE_LIFT = 0.3D;
+        public static final double LIFT_PER_POWER = 0.35D;
+
         private DiveImpactAbility() {
         }
     }
@@ -272,8 +334,6 @@ public final class RaevyxStatProfile {
         public static final double GROUND_WALK_SPEED = 0.11D;
         public static final double GROUND_RUN_SPEED = 0.28D;
         public static final float TAMING_HEALTH_RATIO = 1.0F / 3.0F;
-        public static final float DEFAULT_DASH_DAMAGE = 10.0F;
-        public static final double GROUND_REND_BOLT_LINK_START_REACH = 1.1D;
         public static final double BREED_PARTNER_RANGE = 8.0D;
         public static final double BREED_DISTANCE_SQR = 16.0D;
         public static final int GROUND_DODGE_DURATION_TICKS = 20;
@@ -288,13 +348,23 @@ public final class RaevyxStatProfile {
         public static final double AIR_DODGE_DISTANCE_MULTIPLIER = 3.0D;
         public static final double DASH_NUDGE_DRAG = 0.9D;
         public static final float REACTIVE_HIT_DODGE_CHANCE = 0.35F;
-        public static final double BEAM_RANGE = 64.0D;
         public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BABY_MAX_HEALTH = 60.0D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
-        public static final double FALLBACK_BEAM_REGEN_PER_TICK = 0.0025D;
-        public static final double FALLBACK_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER = 2.0D;
+
+        public static final int MIN_AMBIENT_DELAY = 200;
+        public static final int MAX_AMBIENT_DELAY = 600;
+        public static final float MODEL_SCALE = 1.0f;
+        public static final int TAKEOFF_ANIMATION_TICKS = 29;
+        public static final int SCENT_ASSESSMENT_TICKS = 129;
+        public static final int LANDED_RECOVERY_TICKS = 38;
+        public static final int COMBAT_LANDED_RECOVERY_TICKS = 8;
+        public static final int AGGRO_TTL_TICKS = 200;
+        public static final int DODGE_IFRAMES_TICKS = 8;
+        public static final double DODGE_DISTANCE_BLOCKS = 10.0D;
+        public static final float RIDER_KEY_PITCH_DEG = 25.0f;
+        public static final float TAIL_BANK_FOLLOW_BLEND = 0.45F;
 
         private Entity() {
         }
@@ -313,6 +383,14 @@ public final class RaevyxStatProfile {
         public static final float BUDGET_REGEN_PER_TICK = 0.025F;
         public static final float DASH_COST = 0.62F;
 
+        public static final double BEAM_MIN_GAP = 12.0D;
+        public static final double BEAM_START_RANGE = RaevyxStatProfile.BeamAbility.RANGE * 0.85D;
+        public static final int BEAM_DECISION_TICKS = 10;
+        public static final int MODE_REEVALUATE_TICKS = 6;
+        public static final float BEAM_COST = 0.25F;
+        public static final int MOBILITY_LOCK_TICKS = 24;
+        public static final int BEAM_LOCK_TICKS = 30;
+
         private GroundCombatBehaviour() {
         }
     }
@@ -327,13 +405,53 @@ public final class RaevyxStatProfile {
         public static final double HIT_KNOCKBACK = 0.55D;
         public static final int HIT_COOLDOWN_TICKS = 5;
 
+        public static final int STARTUP_TICKS = 24;
+        public static final int ACTIVE_TICKS = 33;
+        public static final int RECOVERY_TICKS = 21;
+        public static final int GROUND_REND_SOUND_TICKS = 100;
+        public static final int SLOWDOWN_START_TICKS = 36;
+        public static final int STOP_TICKS = 60;
+        public static final int GROUND_REND_TRAIL_END_TICKS = STOP_TICKS;
+        public static final int FALLING_BLOCK_TICKS = STARTUP_TICKS;
+        public static final int END_DUST_TICKS = STOP_TICKS;
+        public static final double DUST_VIEW_DISTANCE = 128.0D;
+        public static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.AI_FORWARD_SPEED * (RaevyxStatProfile.GroundRendAbility.RIDER_RECOVERY_END_SPEED / RaevyxStatProfile.GroundRendAbility.RIDER_SURGE_SPEED);
+        public static final float SUPERCHARGED_HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.HIT_DAMAGE * 2.0F;
+
+        public static final double BODY_HITBOX_INFLATE = 0.9D;
+        public static final double MOUTH_HITBOX_INFLATE = 1.35D;
+
+        public static final double BOLT_LINK_START_REACH = 1.1D;
+        public static final double MAX_LINK_DISTANCE_SQR = 16.0D;
+        public static final int BOLT_LIFETIME = 5;
+
         private GroundRendAbility() {
         }
     }
 
     public static final class HornGoreAbility {
-        public static final float DEFAULT_GORE_DAMAGE = 15.0f;
+        public static final float DEFAULT_GORE_DAMAGE = (float) Config.HORN_GORE_DAMAGE;
         public static final double GORE_RANGE = 4.0;
+
+        public static final double HITBOX_FORWARD_OFFSET = 2.0;
+        public static final int DEBUG_COLOR = 0xFFCC33;
+        public static final int DEBUG_TICKS = 20;
+
+        public static final int STARTUP_TICKS = 3;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 3;
+        public static final int COOLDOWN_TICKS = 3;
+
+        public static final double HITBOX_HORIZONTAL_INFLATE = GORE_RANGE;
+        public static final double HITBOX_VERTICAL_INFLATE = GORE_RANGE;
+
+        public static final int SOUND_TICKS = 19;
+        public static final float BASE_ARMOR_PENETRATION = 2.0f;
+        public static final float BOOSTED_ARMOR_PENETRATION = 4.0f;
+        public static final double BASE_KNOCKBACK = 1.4;
+        public static final double BOOSTED_KNOCKBACK = 2.8;
+        public static final float BASE_LIFT = 0.35f;
+        public static final float BOOSTED_LIFT = 0.7f;
 
         private HornGoreAbility() {
         }
@@ -367,6 +485,25 @@ public final class RaevyxStatProfile {
     public static final class RoarAbility {
         public static final float LIGHTNING_DAMAGE = 5.0F;
 
+        public static final int STARTUP_TICKS = 6;
+        public static final int ACTIVE_TICKS = 12;
+        public static final int RECOVERY_TICKS = 12;
+        public static final int COOLDOWN_TICKS = 30;
+
+        public static final double TARGET_SEARCH_RADIUS = 24.0D;
+        public static final int MAX_TARGETS = 6;
+        public static final int MAX_STRIKES = 6;
+        public static final int MIN_MULTI_TARGET_STRIKES = 3;
+        public static final int STRIKES_PER_TARGET = 2;
+        public static final int SINGLE_TARGET_MIN_STRIKES = 2;
+        public static final int SINGLE_TARGET_RANDOM_STRIKES = 2;
+        public static final int SUPERCHARGED_STRIKE_MULTIPLIER = 2;
+        public static final int STRIKE_INTERVAL_MIN_TICKS = 6;
+        public static final int STRIKE_INTERVAL_RANDOM_TICKS = 6;
+        public static final int DEBUFF_TICKS = 30;
+        public static final int SLOWNESS_AMPLIFIER = 5;
+        public static final int MAX_BLINDNESS_TICKS = 20;
+
         private RoarAbility() {
         }
     }
@@ -378,6 +515,14 @@ public final class RaevyxStatProfile {
         public static final int AIR_TRANSITION_TICKS = 3;
         public static final int AIR_MOVEMENT_LOCK_TICKS = AIR_ANIMATION_TICKS + 2 * AIR_TRANSITION_TICKS;
 
+        public static final int DEFAULT_SUPERCHARGE_TICKS = 20 * 60;
+        public static final int MIN_SUPERCHARGE_TICKS = 20;
+
+        public static final int RECOVERY_TICKS = 20;
+        public static final int COOLDOWN_TICKS = 0;
+
+        public static final double DEFAULT_DAMAGE_MULTIPLIER = 2.0D;
+
         private SummonStormAbility() {
         }
     }
@@ -386,6 +531,19 @@ public final class RaevyxStatProfile {
         public static final double BABY_PROTECTION_RANGE = 16.0D;
 
         private TargetingBehaviour() {
+        }
+    }
+
+    public static final class DashAbility {
+        public static final float BASE_DAMAGE = (float) Config.DASH_DAMAGE;
+
+        public static final double HITBOX_FORWARD_WIDTH_FACTOR = 0.75D;
+        public static final double BODY_HITBOX_INFLATE = 1.5D;
+        public static final double FORWARD_HITBOX_INFLATE = 2.0D;
+        public static final double KNOCKBACK_STRENGTH = 1.5D;
+        public static final int HIT_INTERVAL_TICKS = 5;
+
+        private DashAbility() {
         }
     }
 

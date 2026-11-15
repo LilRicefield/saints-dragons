@@ -23,23 +23,23 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class StegonautChinSlamAbility extends DragonAbility<Stegonaut> {
     private static final float BASE_DAMAGE = StegonautStatProfile.ChinSlamAbility.BASE_DAMAGE;
-    private static final int HIT_TICK = 13;
+    private static final int HIT_TICK = StegonautStatProfile.ChinSlamAbility.HIT_TICK;
     private static final float ARMOR_PENETRATION = StegonautStatProfile.ChinSlamAbility.ARMOR_PENETRATION;
     private static final double RANGE = StegonautStatProfile.ChinSlamAbility.RANGE;
-    private static final double SLAM_ANGLE_DEG = 95.0;
-    private static final double SWEEP_HORIZONTAL = 4.5;
-    private static final double SWEEP_VERTICAL = 4.5;
+    private static final double SLAM_ANGLE_DEG = StegonautStatProfile.ChinSlamAbility.SLAM_ANGLE_DEG;
+    private static final double SWEEP_HORIZONTAL = StegonautStatProfile.ChinSlamAbility.SWEEP_HORIZONTAL;
+    private static final double SWEEP_VERTICAL = StegonautStatProfile.ChinSlamAbility.SWEEP_VERTICAL;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 6),
-            new AbilitySectionDuration(ACTIVE, 3),
-            new AbilitySectionDuration(RECOVERY, 8)
+            new AbilitySectionDuration(STARTUP, StegonautStatProfile.ChinSlamAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, StegonautStatProfile.ChinSlamAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, StegonautStatProfile.ChinSlamAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
     public StegonautChinSlamAbility(DragonAbilityType<Stegonaut, StegonautChinSlamAbility> type, Stegonaut user) {
-        super(type, user, TRACK, 18);
+        super(type, user, TRACK, StegonautStatProfile.ChinSlamAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -50,7 +50,7 @@ public class StegonautChinSlamAbility extends DragonAbility<Stegonaut> {
         if (section.sectionType == STARTUP) {
             getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "chin_slam");
             if (!getUser().level().isClientSide) {
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_CHIN_SLAM.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, 51);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_CHIN_SLAM.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.ChinSlamAbility.SOUND_TICKS);
             }
             appliedHit = false;
         }
@@ -73,8 +73,8 @@ public class StegonautChinSlamAbility extends DragonAbility<Stegonaut> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         target.hurt(source, damage);
 
-        Vec3 push = dragon.getLookAngle().scale(0.3);
-        target.push(push.x, 0.14, push.z);
+        Vec3 push = dragon.getLookAngle().scale(StegonautStatProfile.ChinSlamAbility.PUSH_STRENGTH);
+        target.push(push.x, StegonautStatProfile.ChinSlamAbility.LIFT_FORCE, push.z);
     }
 
     private List<LivingEntity> findTargets() {

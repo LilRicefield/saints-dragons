@@ -157,17 +157,17 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     private static final double BABY_MAX_HEALTH = VolitansStatProfile.Entity.BABY_MAX_HEALTH;
     private static final double BABY_ARMOR = VolitansStatProfile.Entity.BABY_ARMOR;
-    private static final float BABY_HITBOX_SCALE = 0.55F;
-    private static final int SLEEP_AFTER_SPAWN_GRACE_TICKS = 600;
-    private static final int SCENT_ASSESSMENT_TICKS = 90;
+    private static final float BABY_HITBOX_SCALE = VolitansStatProfile.Entity.BABY_HITBOX_SCALE;
+    private static final int SLEEP_AFTER_SPAWN_GRACE_TICKS = VolitansStatProfile.Entity.SLEEP_AFTER_SPAWN_GRACE_TICKS;
+    private static final int SCENT_ASSESSMENT_TICKS = VolitansStatProfile.Entity.SCENT_ASSESSMENT_TICKS;
 
     @Override
     public int getScentAssessmentDurationTicks() {
         return SCENT_ASSESSMENT_TICKS;
     }
 
-    private static final int WATER_SURFACE_SLEEP_SCAN_BLOCKS = 16;
-    private static final double MIN_UNDERWATER_SLEEP_SURFACE_CLEARANCE = 10D;
+    private static final int WATER_SURFACE_SLEEP_SCAN_BLOCKS = VolitansStatProfile.Entity.WATER_SURFACE_SLEEP_SCAN_BLOCKS;
+    private static final double MIN_UNDERWATER_SLEEP_SURFACE_CLEARANCE = VolitansStatProfile.Entity.MIN_UNDERWATER_SLEEP_SURFACE_CLEARANCE;
     public static final int VARIANT_DEFAULT = 0;
     public static final int VARIANT_BLOODSHOT = 1;
     private static final DragonVariantSet VARIANTS = DragonVariantSet.of(
@@ -225,9 +225,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final EntityDataAccessor<Float> DATA_RIDER_NUDGE_STEER_OFFSET =
             SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.FLOAT);
 
-    private static final double RIDER_BURROW_SPEED = VolitansStatProfile.Entity.RIDER_BURROW_SPEED;
+    private static final double RIDER_BURROW_SPEED = VolitansStatProfile.BurrowAbility.RIDER_SPEED;
     private static final double RIDER_SWIM_SPEED = VolitansStatProfile.Entity.RIDER_SWIM_SPEED;
-    public static final int TAKEOFF_ANIMATION_TICKS = 31;
+    public static final int TAKEOFF_ANIMATION_TICKS = VolitansStatProfile.Entity.TAKEOFF_ANIMATION_TICKS;
     public static final DragonAirCombatSettings AI_AIR_COMBAT_SETTINGS =
             new DragonAirCombatSettings(
                     TAKEOFF_ANIMATION_TICKS,
@@ -238,18 +238,18 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                     8.0D,
                     5.0D
             );
-    public static final int TAKEOFF_LAUNCH_DELAY_TICKS = 15;
-    private static final int SLEEP_EXIT_SUPPRESSION_TICKS = 20;
-    private static final int SLEEP_WAKE_SUPPRESSION_TICKS = 20;
-    private static final int LANDED_CONTROL_LOCK_TICKS = 20;
-    private static final int LANDED_RECOVERY_TICKS = 23;
+    public static final int TAKEOFF_LAUNCH_DELAY_TICKS = VolitansStatProfile.Entity.TAKEOFF_LAUNCH_DELAY_TICKS;
+    private static final int SLEEP_EXIT_SUPPRESSION_TICKS = VolitansStatProfile.Entity.SLEEP_EXIT_SUPPRESSION_TICKS;
+    private static final int SLEEP_WAKE_SUPPRESSION_TICKS = VolitansStatProfile.Entity.SLEEP_WAKE_SUPPRESSION_TICKS;
+    private static final int LANDED_CONTROL_LOCK_TICKS = VolitansStatProfile.Entity.LANDED_CONTROL_LOCK_TICKS;
+    private static final int LANDED_RECOVERY_TICKS = VolitansStatProfile.Entity.LANDED_RECOVERY_TICKS;
     private static final int EAT_SOUND_DURATION_TICKS = VolitansStatProfile.Entity.EAT_SOUND_DURATION_TICKS;
-    private static final int MIN_AMBIENT_DELAY = 220;
-    private static final int MAX_AMBIENT_DELAY = 420;
+    private static final int MIN_AMBIENT_DELAY = VolitansStatProfile.Entity.MIN_AMBIENT_DELAY;
+    private static final int MAX_AMBIENT_DELAY = VolitansStatProfile.Entity.MAX_AMBIENT_DELAY;
     private static final int RIDER_BACK_DASH_COOLDOWN_TICKS = VolitansStatProfile.Entity.RIDER_BACK_DASH_COOLDOWN_TICKS;
     private static final int RIDER_DASH_SOUND_TICKS = VolitansStatProfile.Entity.RIDER_DASH_SOUND_TICKS;
-    private static final int RIDER_DODGE_SOUND_TICKS = 60;
-    private static final int FLEX_CONTROL_LOCK_TICKS = 65;
+    private static final int RIDER_DODGE_SOUND_TICKS = VolitansStatProfile.Entity.RIDER_DODGE_SOUND_TICKS;
+    private static final int FLEX_CONTROL_LOCK_TICKS = VolitansStatProfile.Entity.FLEX_CONTROL_LOCK_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = VolitansStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int RIDER_BACK_DASH_LOCK_TICKS = VolitansStatProfile.Entity.RIDER_BACK_DASH_LOCK_TICKS;
     private static final int RIDER_BACK_DASH_DURATION_TICKS = VolitansStatProfile.Entity.RIDER_BACK_DASH_DURATION_TICKS;
@@ -258,38 +258,38 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final double RIDER_BACK_DASH_VERTICAL_DRAG = VolitansStatProfile.Entity.RIDER_BACK_DASH_VERTICAL_DRAG;
     private static final int RIDER_BACK_DASH_RECOVERY_TICKS = VolitansStatProfile.Entity.RIDER_BACK_DASH_RECOVERY_TICKS;
     private static final double RIDER_BACK_DASH_RECOVERY_DRAG = VolitansStatProfile.Entity.RIDER_BACK_DASH_RECOVERY_DRAG;
-    private static final int RIDER_BACK_DASH_SPIKE_COUNT = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_COUNT;
-    private static final float RIDER_BACK_DASH_SPIKE_DAMAGE = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_DAMAGE;
-    private static final int RIDER_BACK_DASH_SPIKE_POISON_DURATION_TICKS = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_POISON_DURATION_TICKS;
-    private static final int RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER;
-    private static final float RIDER_BACK_DASH_SPIKE_SPEED = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_SPEED;
-    private static final float RIDER_BACK_DASH_SPIKE_INACCURACY = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_INACCURACY;
-    private static final int RIDER_BACK_DASH_SPIKE_DELAY_TICKS = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_DELAY_TICKS;
-    private static final double RIDER_BACK_DASH_SPIKE_Y_OFFSET = VolitansStatProfile.Entity.RIDER_BACK_DASH_SPIKE_Y_OFFSET;
+    private static final int RIDER_BACK_DASH_SPIKE_COUNT = VolitansStatProfile.DashAbility.BACK_SPIKE_COUNT;
+    private static final float RIDER_BACK_DASH_SPIKE_DAMAGE = VolitansStatProfile.DashAbility.BACK_SPIKE_DAMAGE;
+    private static final int RIDER_BACK_DASH_SPIKE_POISON_DURATION_TICKS = VolitansStatProfile.DashAbility.BACK_SPIKE_POISON_DURATION_TICKS;
+    private static final int RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER = VolitansStatProfile.DashAbility.BACK_SPIKE_POISON_AMPLIFIER;
+    private static final float RIDER_BACK_DASH_SPIKE_SPEED = VolitansStatProfile.DashAbility.BACK_SPIKE_SPEED;
+    private static final float RIDER_BACK_DASH_SPIKE_INACCURACY = VolitansStatProfile.DashAbility.BACK_SPIKE_INACCURACY;
+    private static final int RIDER_BACK_DASH_SPIKE_DELAY_TICKS = VolitansStatProfile.DashAbility.BACK_SPIKE_DELAY_TICKS;
+    private static final double RIDER_BACK_DASH_SPIKE_Y_OFFSET = VolitansStatProfile.DashAbility.BACK_SPIKE_Y_OFFSET;
     private static final float REACTIVE_HIT_EVADE_CHANCE = VolitansStatProfile.Entity.REACTIVE_HIT_EVADE_CHANCE;
     private static final int RIDER_FORWARD_DASH_DURATION_TICKS = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DURATION_TICKS;
     private static final double RIDER_FORWARD_DASH_DISTANCE_BLOCKS = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DISTANCE_BLOCKS;
     private static final double RIDER_FORWARD_DASH_HORIZONTAL_DRAG = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_HORIZONTAL_DRAG;
-    private static final int RIDER_FORWARD_DASH_DAMAGE_TICK = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DAMAGE_TICK;
-    private static final float RIDER_FORWARD_DASH_DAMAGE = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DAMAGE;
-    private static final double RIDER_FORWARD_DASH_DAMAGE_RADIUS = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DAMAGE_RADIUS;
+    private static final int RIDER_FORWARD_DASH_DAMAGE_TICK = VolitansStatProfile.DashAbility.FORWARD_HIT_TICK;
+    private static final float RIDER_FORWARD_DASH_DAMAGE = VolitansStatProfile.DashAbility.FORWARD_DAMAGE;
+    private static final double RIDER_FORWARD_DASH_DAMAGE_RADIUS = VolitansStatProfile.DashAbility.FORWARD_DAMAGE_RADIUS;
     private static final int RIDER_SIDE_DODGE_DURATION_TICKS = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_DURATION_TICKS;
     private static final double RIDER_SIDE_DODGE_VERTICAL_DRAG = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_VERTICAL_DRAG;
-    private static final double RIDER_SIDE_DODGE_DISTANCE_BLOCKS = 7.0D;
-    private static final int RIDER_SIDE_DODGE_RECOVERY_TICKS = 5;
+    private static final double RIDER_SIDE_DODGE_DISTANCE_BLOCKS = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_DISTANCE_BLOCKS;
+    private static final int RIDER_SIDE_DODGE_RECOVERY_TICKS = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_RECOVERY_TICKS;
     private static final double RIDER_SIDE_DODGE_RECOVERY_DRAG = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_RECOVERY_DRAG;
-    private static final int RIDER_NUDGE_NONE = 0;
+    private static final int RIDER_NUDGE_NONE = VolitansStatProfile.Entity.RIDER_NUDGE_NONE;
     private static final int RIDER_NUDGE_FORWARD_DASH = VolitansStatProfile.Entity.RIDER_NUDGE_FORWARD_DASH;
     private static final int RIDER_NUDGE_BACK_DASH = VolitansStatProfile.Entity.RIDER_NUDGE_BACK_DASH;
-    private static final int RIDER_NUDGE_SIDE_DODGE = 3;
-    private static final float BREATH_DEPLETED_THRESHOLD = 0.01F;
-    private static final float BREATH_REARM_THRESHOLD = 0.20F;
+    private static final int RIDER_NUDGE_SIDE_DODGE = VolitansStatProfile.Entity.RIDER_NUDGE_SIDE_DODGE;
+    private static final float BREATH_DEPLETED_THRESHOLD = VolitansStatProfile.Entity.BREATH_DEPLETED_THRESHOLD;
+    private static final float BREATH_REARM_THRESHOLD = VolitansStatProfile.Entity.BREATH_REARM_THRESHOLD;
     private static final int SPINE_DROP_COOLDOWN_TICKS = VolitansStatProfile.Entity.SPINE_DROP_COOLDOWN_TICKS;
-    public static final double LANDING_BLEND_ALTITUDE = RideableFlyingDragon.LANDING_BLEND_ALTITUDE;
+    public static final double LANDING_BLEND_ALTITUDE = VolitansStatProfile.Entity.LANDING_BLEND_ALTITUDE;
     public static final double BREED_PARTNER_RANGE = VolitansStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = VolitansStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final float BURROW_MOVE_SHAKE_INTENSITY = 0.12F;
-    private static final int BURROW_EXIT_TAKEOFF_BLOCK_BUFFER_TICKS = 8;
+    private static final float BURROW_MOVE_SHAKE_INTENSITY = VolitansStatProfile.BurrowAbility.MOVE_SHAKE_INTENSITY;
+    private static final int BURROW_EXIT_TAKEOFF_BLOCK_BUFFER_TICKS = VolitansStatProfile.BurrowAbility.EXIT_TAKEOFF_BLOCK_BUFFER_TICKS;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.volitans.grumble1", ModSounds.VOLITANS_GRUMBLE_1, 1.0f, 0.98f, 0.08f, false, false, false)
             .add("grumble2", AnimationHelper.VOCAL_CONTROLLER, "animation.volitans.grumble2", ModSounds.VOLITANS_GRUMBLE_2, 1.0f, 0.98f, 0.08f, false, false, false)
@@ -300,7 +300,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private final DragonBreathPose breathPose = new DragonBreathPose(VolitansStatProfile.BreathPose.PROFILE);
     private static final DragonCombatAim.Profile BREATH_AIM = new DragonCombatAim.Profile(
             VolitansStatProfile.BreathAbility.MAX_AIM_YAW_DEGREES,
-            VolitansStatProfile.BreathAbility.MAX_AIM_PITCH_DEGREES, 8, 1.0,
+            VolitansStatProfile.BreathAbility.MAX_AIM_PITCH_DEGREES,
+                    VolitansStatProfile.BreathAbility.AIM_TURN_DEGREES, VolitansStatProfile.BreathAbility.AIM_LEAD_TICKS,
             VolitansStatProfile.BreathAbility.AI_AIR_AIM_TURN_DEGREES,
             VolitansStatProfile.BreathAbility.AI_AIR_BODY_TURN_DEGREES);
     private final VolitansBreathStream breathStream = new VolitansBreathStream(this);
@@ -2567,7 +2568,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             return;
         }
         riderForwardDashDamageApplied = true;
-        Vec3 center = this.getBoundingBox().getCenter().add(getLookAngle().normalize().scale(this.getBbWidth() * 0.75D));
+        Vec3 center = this.getBoundingBox().getCenter().add(getLookAngle().normalize().scale(this.getBbWidth() * VolitansStatProfile.DashAbility.FORWARD_HITBOX_WIDTH_FACTOR));
         AABB box = new AABB(center, center).inflate(RIDER_FORWARD_DASH_DAMAGE_RADIUS);
         for (LivingEntity target : level().getEntitiesOfClass(
                 LivingEntity.class,

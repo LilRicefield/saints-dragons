@@ -23,7 +23,7 @@ public class VolitansWaterCombatBehaviour extends DragonBehaviour<Volitans> {
     private static final double GORE_RANGE = VolitansStatProfile.WaterCombatBehaviour.GORE_RANGE;
     private static final double ROAR_MIN_RANGE = VolitansStatProfile.WaterCombatBehaviour.ROAR_MIN_RANGE;
     private static final double ROAR_MAX_RANGE = VolitansStatProfile.WaterCombatBehaviour.ROAR_MAX_RANGE;
-    private static final int MELEE_CADENCE_TICKS = 30;
+    private static final int MELEE_CADENCE_TICKS = VolitansStatProfile.WaterCombatBehaviour.MELEE_CADENCE_TICKS;
 
     private Volitans dragon;
     private int attackCooldown = 0;

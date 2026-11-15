@@ -17,16 +17,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 public final class NulljawFollowOwnerBehaviour extends DragonBehaviour<Nulljaw> {
-    private static final double ADULT_START_DISTANCE_SQR = 20.0D * 20.0D;
-    private static final double ADULT_STOP_DISTANCE_SQR = 8.0D * 8.0D;
-    private static final double ADULT_CATCH_UP_DISTANCE_SQR = 18.0D * 18.0D;
+    private static final double ADULT_START_DISTANCE_SQR = NulljawStatProfile.FollowOwnerBehaviour.ADULT_START_DISTANCE_SQR;
+    private static final double ADULT_STOP_DISTANCE_SQR = NulljawStatProfile.FollowOwnerBehaviour.ADULT_STOP_DISTANCE_SQR;
+    private static final double ADULT_CATCH_UP_DISTANCE_SQR = NulljawStatProfile.FollowOwnerBehaviour.ADULT_CATCH_UP_DISTANCE_SQR;
     private static final double BABY_START_DISTANCE_SQR = DragonBabyOwnerFollowTuning.START_DISTANCE
             * DragonBabyOwnerFollowTuning.START_DISTANCE;
     private static final double BABY_STOP_DISTANCE_SQR = DragonBabyOwnerFollowTuning.STOP_DISTANCE
             * DragonBabyOwnerFollowTuning.STOP_DISTANCE;
     private static final double BABY_CATCH_UP_DISTANCE_SQR = DragonBabyOwnerFollowTuning.RUN_DISTANCE
             * DragonBabyOwnerFollowTuning.RUN_DISTANCE;
-    private static final double TARGET_EPSILON_SQR = 9.0D;
+    private static final double TARGET_EPSILON_SQR = NulljawStatProfile.FollowOwnerBehaviour.TARGET_EPSILON_SQR;
     private static final double FLIGHT_SPEED = NulljawStatProfile.FollowOwnerBehaviour.FLIGHT_SPEED;
 
     @Nullable

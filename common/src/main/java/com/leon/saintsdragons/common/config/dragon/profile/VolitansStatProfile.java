@@ -140,6 +140,9 @@ public final class VolitansStatProfile {
         public static final double DIVE_CHASE_MAX_HORIZONTAL_DISTANCE = 42.0D;
         public static final double POSITION_SPEED = 0.85D;
 
+        public static final double BITE_APPROACH_DISTANCE = 3.5D;
+        public static final int MELEE_CADENCE_TICKS = 30;
+
         private AirCombatBehaviour() {
         }
     }
@@ -153,8 +156,24 @@ public final class VolitansStatProfile {
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = 12.0f;
+        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
         public static final double RANGE = 4.5;
+
+        public static final int SOUND_TICKS = 30;
+        public static final double HITBOX_FORWARD_OFFSET = 2.0;
+        public static final int DEBUG_COLOR = 0x33D1FF;
+        public static final int DEBUG_TICKS = 20;
+
+        public static final int STARTUP_TICKS = 5;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 7;
+        public static final int COOLDOWN_TICKS = 10;
+
+        public static final double LIFT_FORCE = 0.1;
+        public static final double PUSH_STRENGTH = 0.30;
+
+        public static final double HITBOX_HORIZONTAL_INFLATE = RANGE;
+        public static final double HITBOX_VERTICAL_INFLATE = RANGE;
 
         private BiteAbility() {
         }
@@ -185,6 +204,28 @@ public final class VolitansStatProfile {
         public static final double AI_AIR_FIRING_DISTANCE = 18.0D;
         public static final float AI_AIR_BODY_TURN_DEGREES = 8.0F;
 
+        public static final int STARTUP_TICKS = 17;
+        public static final int BREATH_START_SOUND_TICKS = 20;
+        public static final int BREATH_END_SOUND_TICKS = 50;
+        public static final float BREATH_VOLUME = 2.0F;
+
+        public static final double STREAM_SPEED = 1.6D;
+        public static final double STREAM_DRAG = 0.997D;
+        public static final int STREAM_LIFETIME_TICKS = 28;
+        public static final double STREAM_SPREAD = 0.20D;
+        public static final double STREAM_RANGE = STREAM_SPEED * (1.0D - Math.pow(STREAM_DRAG, STREAM_LIFETIME_TICKS - 1)) / (1.0D - STREAM_DRAG);
+        public static final int DAMAGE_INTERVAL_TICKS = 2;
+        public static final double START_HALF_WIDTH = 0.8D;
+        public static final float WATER_DAMAGE = (float) Config.WATER_BREATH_DAMAGE;
+        public static final float POISON_DAMAGE = (float) Config.POISON_BREATH_DAMAGE;
+        public static final float WATER_PUSH = 0.14F;
+        public static final double WATER_LIFT = 0.04D;
+        public static final int POISON_TICKS = (int) Config.POISON_BREATH_POISON_DURATION_TICKS;
+        public static final int POISON_LEVEL = (int) Config.POISON_BREATH_POISON_LEVEL;
+
+        public static final float AIM_TURN_DEGREES = 8.0F;
+        public static final double AIM_LEAD_TICKS = 1.0D;
+
         private BreathAbility() {
         }
     }
@@ -212,7 +253,7 @@ public final class VolitansStatProfile {
     public static final class BurrowAbility {
         public static final double BURROW_MOVEMENT_PARTICLE_SPEED_SQR = 0.015D;
         public static final int COOLDOWN_TICKS = 50;
-        public static final float EXIT_DAMAGE = 30.0F;
+        public static final float EXIT_DAMAGE = (float) Config.BURROW_DAMAGE;
         public static final double EXIT_RADIUS = 12.0D;
         public static final double EXIT_DUST_COLUMN_SPEED = 0.32D;
         public static final double EXIT_LATE_DUST_RADIUS = 4.2D;
@@ -223,13 +264,51 @@ public final class VolitansStatProfile {
         public static final double EXIT_FALLING_BLOCK_UP_SPEED_MIN = 0.32D;
         public static final double EXIT_FALLING_BLOCK_UP_SPEED_MAX = 0.58D;
 
+        public static final int STARTUP_TICKS = 14;
+        public static final int ACTIVE_TICKS_MAX = 20 * 15;
+        public static final int EXIT_TICKS = 52;
+        public static final int EXIT_BURST_DELAY_TICKS = 28;
+        public static final int EXIT_LATE_DUST_DELAY_TICKS = 50;
+        public static final int ENTER_BURROW_MOUND_DELAY_TICKS = 13;
+        public static final int EXIT_BURROW_MOUND_DELAY_TICKS = 26;
+        public static final int ENTER_BURROW_SOUND_TICKS = 60;
+        public static final int EXIT_BURROW_SOUND_TICKS = 100;
+        public static final int GROUND_CHUNK_INTERVAL_TICKS = 6;
+        public static final double GROUND_CHUNK_MIN_DISTANCE_SQR = 2.25D;
+        public static final double EXIT_UPWARD_KNOCK = 1.0D;
+        public static final double EXIT_DUST_COLUMN_HEIGHT = 6.0D;
+        public static final int EXIT_DUST_COLUMN_STEPS = 10;
+        public static final int EXIT_DUST_COLUMN_PARTICLES_PER_STEP = 5;
+        public static final int EXIT_LATE_DUST_COUNT = 42;
+        public static final int EXIT_BLOCK_PARTICLE_COUNT = 120;
+        public static final int EXIT_BLOCK_TRAIL_PARTICLE_COUNT = 96;
+        public static final int EXIT_FALLING_BLOCK_COUNT = 16;
+        public static final int EXIT_FALLING_BLOCK_LIFETIME = 48;
+
+        public static final double RIDER_SPEED = 0.40D;
+        public static final float MOVE_SHAKE_INTENSITY = 0.12F;
+        public static final int EXIT_TAKEOFF_BLOCK_BUFFER_TICKS = 8;
+
         private BurrowAbility() {
         }
     }
 
     public static final class ClawAbility {
-        public static final float BASE_DAMAGE = 11.0f;
+        public static final float BASE_DAMAGE = (float) Config.CLAW_DAMAGE;
         public static final double RANGE = 3.5;
+
+        public static final double HITBOX_FORWARD_OFFSET = 2.0;
+        public static final int DEBUG_COLOR = 0x66FFAA;
+        public static final int DEBUG_TICKS = 20;
+        public static final int CLAW_SOUND_TICKS = 26;
+
+        public static final int STARTUP_TICKS = 3;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 5;
+        public static final int COOLDOWN_TICKS = 8;
+
+        public static final double HITBOX_HORIZONTAL_INFLATE = RANGE;
+        public static final double HITBOX_VERTICAL_INFLATE = RANGE;
 
         private ClawAbility() {
         }
@@ -240,7 +319,6 @@ public final class VolitansStatProfile {
         public static final double BABY_ARMOR = 0.0D;
         public static final double GROUND_WALK_SPEED = 0.11D;
         public static final double GROUND_RUN_SPEED = 0.25D;
-        public static final double RIDER_BURROW_SPEED = 0.40D;
         public static final double RIDER_SWIM_SPEED = 1.42D;
         public static final int EAT_SOUND_DURATION_TICKS = 34;
         public static final int RIDER_BACK_DASH_COOLDOWN_TICKS = 30;
@@ -254,21 +332,10 @@ public final class VolitansStatProfile {
         public static final double RIDER_BACK_DASH_VERTICAL_DRAG = 0.95D;
         public static final int RIDER_BACK_DASH_RECOVERY_TICKS = 5;
         public static final double RIDER_BACK_DASH_RECOVERY_DRAG = 0.82D;
-        public static final int RIDER_BACK_DASH_SPIKE_COUNT = 3;
-        public static final float RIDER_BACK_DASH_SPIKE_DAMAGE = 5.0F;
-        public static final int RIDER_BACK_DASH_SPIKE_POISON_DURATION_TICKS = 100;
-        public static final int RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER = 0;
-        public static final float RIDER_BACK_DASH_SPIKE_SPEED = 2.9F;
-        public static final float RIDER_BACK_DASH_SPIKE_INACCURACY = 0.10F;
-        public static final int RIDER_BACK_DASH_SPIKE_DELAY_TICKS = 8;
-        public static final double RIDER_BACK_DASH_SPIKE_Y_OFFSET = -3.0D;
         public static final float REACTIVE_HIT_EVADE_CHANCE = 0.35F;
         public static final int RIDER_FORWARD_DASH_DURATION_TICKS = 25;
         public static final double RIDER_FORWARD_DASH_DISTANCE_BLOCKS = 26.0D;
         public static final double RIDER_FORWARD_DASH_HORIZONTAL_DRAG = 0.90D;
-        public static final int RIDER_FORWARD_DASH_DAMAGE_TICK = 14;
-        public static final float RIDER_FORWARD_DASH_DAMAGE = 16.0F;
-        public static final double RIDER_FORWARD_DASH_DAMAGE_RADIUS = 8.0D;
         public static final int RIDER_SIDE_DODGE_DURATION_TICKS = 7;
         public static final double RIDER_SIDE_DODGE_VERTICAL_DRAG = 0.95D;
         public static final double RIDER_SIDE_DODGE_RECOVERY_DRAG = 0.82D;
@@ -280,6 +347,29 @@ public final class VolitansStatProfile {
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
         public static final double FALLBACK_TAMING_STUN_HEALTH = 60.0D;
 
+        public static final float BABY_HITBOX_SCALE = 0.55F;
+        public static final int SLEEP_AFTER_SPAWN_GRACE_TICKS = 600;
+        public static final int SCENT_ASSESSMENT_TICKS = 90;
+        public static final int WATER_SURFACE_SLEEP_SCAN_BLOCKS = 16;
+        public static final double MIN_UNDERWATER_SLEEP_SURFACE_CLEARANCE = 10D;
+        public static final int TAKEOFF_ANIMATION_TICKS = 31;
+        public static final int TAKEOFF_LAUNCH_DELAY_TICKS = 15;
+        public static final int SLEEP_EXIT_SUPPRESSION_TICKS = 20;
+        public static final int SLEEP_WAKE_SUPPRESSION_TICKS = 20;
+        public static final int LANDED_CONTROL_LOCK_TICKS = 20;
+        public static final int LANDED_RECOVERY_TICKS = 23;
+        public static final int MIN_AMBIENT_DELAY = 220;
+        public static final int MAX_AMBIENT_DELAY = 420;
+        public static final int RIDER_DODGE_SOUND_TICKS = 60;
+        public static final int FLEX_CONTROL_LOCK_TICKS = 65;
+        public static final double RIDER_SIDE_DODGE_DISTANCE_BLOCKS = 7.0D;
+        public static final int RIDER_SIDE_DODGE_RECOVERY_TICKS = 5;
+        public static final int RIDER_NUDGE_NONE = 0;
+        public static final int RIDER_NUDGE_SIDE_DODGE = 3;
+        public static final float BREATH_DEPLETED_THRESHOLD = 0.01F;
+        public static final float BREATH_REARM_THRESHOLD = 0.20F;
+        public static final double LANDING_BLEND_ALTITUDE = RideableFlyingDragon.LANDING_BLEND_ALTITUDE;
+
         private Entity() {
         }
     }
@@ -287,6 +377,11 @@ public final class VolitansStatProfile {
     public static final class FindSleepDepthBehaviour {
         public static final int HORIZONTAL_RADIUS = 14;
         public static final int COOLDOWN_TICKS = 80;
+
+        public static final int TARGET_ATTEMPTS = 24;
+        public static final int DOWN_SCAN_BLOCKS = 24;
+        public static final double ARRIVAL_DISTANCE_SQR = 9.0D;
+        public static final int FLOOR_CLEARANCE_BLOCKS = 2;
 
         private FindSleepDepthBehaviour() {
         }
@@ -310,13 +405,36 @@ public final class VolitansStatProfile {
         public static final double TARGET_STABLE_SPEED = 0.12D;
         public static final double RETREATING_SPEED = 0.07D;
 
+        public static final int MELEE_CADENCE_TICKS = 30;
+        public static final int PRESSURE_STABLE_TICKS = 12;
+        public static final int PRESSURE_DECISION_INTERVAL_TICKS = 8;
+        public static final int ROAR_OPENER_WINDOW_TICKS = 100;
+        public static final int BURROW_ROUTE_STALL_TICKS = 24;
+        public static final double STABLE_GAP_DELTA = 0.06D;
+        public static final int BURROW_LOST_SIGHT_TICKS = 80;
+
         private GroundCombatBehaviour() {
         }
     }
 
     public static final class HornGoreAbility {
-        public static final float BASE_DAMAGE = 15.0f;
+        public static final float BASE_DAMAGE = (float) Config.HORN_GORE_DAMAGE;
         public static final double RANGE = 4.5;
+
+        public static final int HORN_GORE_SOUND_TICKS = 30;
+        public static final double HITBOX_FORWARD_OFFSET = 2.0;
+        public static final int DEBUG_COLOR = 0xFFCC33;
+        public static final int DEBUG_TICKS = 20;
+
+        public static final int STARTUP_TICKS = 5;
+        public static final int ACTIVE_TICKS = 2;
+        public static final int RECOVERY_TICKS = 8;
+        public static final int COOLDOWN_TICKS = 12;
+
+        public static final float KNOCKBACK_STRENGTH = 1.4f;
+
+        public static final double HITBOX_HORIZONTAL_INFLATE = RANGE;
+        public static final double HITBOX_VERTICAL_INFLATE = RANGE;
 
         private HornGoreAbility() {
         }
@@ -334,8 +452,18 @@ public final class VolitansStatProfile {
         public static final int COOLDOWN_TICKS = 20;
         public static final double PROJECTILE_SPEED = 3.5D;
         public static final double IMPACT_RADIUS = 5.0D;
-        public static final float IMPACT_DAMAGE = 12.0F;
+        public static final float IMPACT_DAMAGE = (float) Config.POISON_BALL_DAMAGE;
         public static final int POISON_DURATION_TICKS = 120;
+
+        public static final int READY_TICKS = 13;
+        public static final int SHOOT_RELEASE_TICKS = 8;
+        public static final int RELEASE_TAKEOFF_BLOCK_TICKS = 16;
+        public static final int READY_SOUND_TICKS = 25;
+        public static final int SHOOT_SOUND_TICKS = 52;
+        public static final int PROJECTILE_LIFETIME_TICKS = 200;
+        public static final float PROJECTILE_SCALE = 2.2F;
+        public static final int POISON_AMPLIFIER = 0;
+        public static final double TARGET_LEAD_FACTOR = 0.6D;
 
         private PoisonBallAbility() {
         }
@@ -363,12 +491,30 @@ public final class VolitansStatProfile {
     public static final class RoarAbility {
         public static final int SOUND_DURATION_TICKS = 100;
         public static final int ROAR_EFFECT_DURATION_TICKS = 40;
-        public static final float GROUNDED_ROAR_DAMAGE = 10.0F;
-        public static final float AIR_WATER_ROAR_DAMAGE = 7.0F;
+        public static final float GROUNDED_ROAR_DAMAGE = (float) Config.ROAR_GROUND_DAMAGE;
+        public static final float AIR_WATER_ROAR_DAMAGE = (float) Config.ROAR_AIR_WATER_DAMAGE;
         public static final int GROUNDED_POISON_DURATION_TICKS = 1200;
         public static final int AIR_WATER_POISON_DURATION_TICKS = 200;
         public static final double GROUNDED_HIT_RADIUS = 20.0D;
         public static final double AIR_WATER_HIT_RADIUS = 12.0D;
+
+        public static final int STARTUP_TICKS = 8;
+        public static final int ACTIVE_TICKS = 46;
+        public static final int RECOVERY_TICKS = 10;
+        public static final int ROAR_ANIM_TOTAL_TICKS = STARTUP_TICKS + ACTIVE_TICKS + RECOVERY_TICKS;
+        public static final int AIR_WATER_ROAR_TICKS = 33;
+        public static final int AIR_WATER_ROAR_SOUND_TICKS = 60;
+        public static final int GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS = 10;
+        public static final int AIR_WATER_SPINE_START_DELAY_TICKS = 5;
+        public static final int ROAR_EFFECT_START_TICK = 23;
+        public static final int ROAR_SPINE_PULSE_INTERVAL_TICKS = 6;
+        public static final float ROAR_SHAKE_INTENSITY = 0.85F;
+        public static final int GROUNDED_POISON_LEVEL = 3;
+        public static final int AIR_WATER_POISON_LEVEL = 2;
+        public static final int GROUNDED_STUN_TICKS = 40;
+        public static final int AIR_WATER_STUN_TICKS = 20;
+
+        public static final int COOLDOWN_TICKS = 30;
 
         private RoarAbility() {
         }
@@ -388,6 +534,21 @@ public final class VolitansStatProfile {
         public static final double IMPACT_RADIUS = 20.0D;
         public static final int POISON_DURATION_TICKS = 20 * 30;
 
+        public static final int SLAMMING_ANIM_TICKS = 25;
+        public static final int RECOVERY_TICKS = 20;
+        public static final int POST_IMPACT_TAKEOFF_BLOCK_TICKS = 8;
+        public static final double SLAM_EXTRA_PULL_PER_TICK = 0.15D;
+        public static final double HORIZONTAL_DAMPING = 0.78D;
+        public static final float IMPACT_SCREEN_SHAKE = 1.2F;
+        public static final int IMPACT_SHAKE_TICKS = 12;
+        public static final int POISON_AMPLIFIER = 1;
+        public static final int STUN_TICKS = 40;
+        public static final int SLAMMING_SOUND_TICKS = 90;
+        public static final int IMPACT_SPINE_WAVES = 3;
+
+        public static final double PUSH_STRENGTH = 1.0D;
+        public static final double LIFT_FORCE = 0.45D;
+
         private UltimateAbility() {
         }
     }
@@ -395,6 +556,8 @@ public final class VolitansStatProfile {
     public static final class UnderwaterBreedBehaviour {
         public static final int NEST_SEARCH_RADIUS = 8;
         public static final double COURTSHIP_SWIM_SPEED_SCALE = 0.20D;
+
+        public static final int NEST_SEARCH_DEPTH = 12;
 
         private UnderwaterBreedBehaviour() {
         }
@@ -408,7 +571,105 @@ public final class VolitansStatProfile {
         public static final double ROAR_MIN_RANGE = 4.5D;
         public static final double ROAR_MAX_RANGE = 12.0D;
 
+        public static final int MELEE_CADENCE_TICKS = 30;
+
         private WaterCombatBehaviour() {
+        }
+    }
+
+    public static final class BurrowMoundEffect {
+        public static final int LIFETIME_TICKS = 38;
+        public static final int FADE_TICKS = 12;
+
+        private BurrowMoundEffect() {
+        }
+    }
+
+    public static final class GroundChunkEffect {
+        public static final int HOLD_TICKS = 18;
+        public static final int DESPAWN_TICKS = 9;
+
+        private GroundChunkEffect() {
+        }
+    }
+
+    public static final class SpineEffect {
+        public static final int LIFETIME_TICKS = 40;
+
+        private SpineEffect() {
+        }
+    }
+
+    public static final class PoisonOrbEffect {
+        public static final double COLLISION_INFLATE = 1.0D;
+        public static final float HITBOX_WIDTH = 0.98F;
+        public static final float HITBOX_HEIGHT = 0.98F;
+        public static final double KNOCKBACK_PER_SCALE = 0.18D;
+        public static final double LIFT_FORCE = 0.05D;
+
+        private PoisonOrbEffect() {
+        }
+    }
+
+    public static final class DashAbility {
+        public static final float BACK_SPIKE_DAMAGE = 5.0F;
+        public static final int BACK_SPIKE_POISON_DURATION_TICKS = 100;
+        public static final int BACK_SPIKE_POISON_AMPLIFIER = 0;
+        public static final int FORWARD_HIT_TICK = 14;
+        public static final float FORWARD_DAMAGE = 16.0F;
+        public static final double FORWARD_DAMAGE_RADIUS = 8.0D;
+
+        public static final double FORWARD_HITBOX_WIDTH_FACTOR = 0.75D;
+        public static final int BACK_SPIKE_COUNT = 3;
+        public static final float BACK_SPIKE_SPEED = 2.9F;
+        public static final float BACK_SPIKE_INACCURACY = 0.10F;
+        public static final int BACK_SPIKE_DELAY_TICKS = 8;
+        public static final double BACK_SPIKE_Y_OFFSET = -3.0D;
+
+        private DashAbility() {
+        }
+    }
+
+    public static final class BreathCombat {
+        public static final double FIRING_RANGE = BreathAbility.STREAM_RANGE * 0.9D;
+        public static final double START_GAP = 7.0D;
+        public static final double STOP_GAP = 4.5D;
+        public static final float MIN_START_ENERGY = 0.25F;
+        public static final int DECISION_INTERVAL_TICKS = 8;
+        public static final int START_CADENCE_TICKS = 16;
+        public static final int MAJOR_COOLDOWN_TICKS = 20;
+        public static final int POISON_REFRESH_TICKS = 40;
+        public static final int MAX_WATER_BURSTS = 2;
+        public static final float POISON_CHANCE_AFTER_WATER = 0.75F;
+        public static final float INITIAL_POISON_CHANCE = 0.5F;
+        public static final int BURST_MIN_TICKS = 40;
+        public static final int BURST_RANDOM_TICKS = 41;
+        public static final int ALIGNMENT_GRACE_TICKS = 20;
+        public static final int OBSTRUCTION_GRACE_TICKS = 12;
+        public static final double EXTENSION_MIN_GAP = 10.0D;
+        public static final float EXTENSION_MIN_ENERGY = 0.4F;
+        public static final double EXTENSION_MAX_TARGET_SPEED_SQR = 0.04D;
+        public static final float EXTENSION_CHANCE = 0.4F;
+        public static final int EXTENSION_TICKS = 20;
+        public static final int MIN_COMPLETED_FIRING_TICKS = 10;
+        public static final int RECOVERY_MIN_TICKS = 40;
+        public static final int RECOVERY_RANDOM_TICKS = 21;
+        public static final int RECOVERY_CADENCE_TICKS = 12;
+        public static final int RECOVERY_PASS_TICKS = 24;
+        public static final double AIR_PASS_SIDE_OFFSET = 4.0D;
+        public static final double ACTIVE_PASS_FORWARD_OFFSET = 14.0D;
+        public static final double ACTIVE_PASS_SIDE_OFFSET = 8.0D;
+        public static final double RECOVERY_PASS_FORWARD_OFFSET = 18.0D;
+        public static final double RECOVERY_PASS_SIDE_OFFSET = 6.0D;
+        public static final int PREDICTION_TICKS = 3;
+        public static final double MAX_PREDICTION_DISTANCE = 6.0D;
+        public static final double APPROACH_LEAD_TICKS = 4.0D;
+        public static final double MAX_APPROACH_LEAD_SQR = 36.0D;
+        public static final double APPROACH_SIDE_OFFSET = 4.0D;
+        public static final double APPROACH_GAP = 18.0D;
+        public static final double MELEE_STOP_GAP = 3.5D;
+
+        private BreathCombat() {
         }
     }
 

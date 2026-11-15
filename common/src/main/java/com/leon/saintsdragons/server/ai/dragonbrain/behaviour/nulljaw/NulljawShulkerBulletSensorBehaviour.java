@@ -19,10 +19,10 @@ import java.util.Map;
 
 public final class NulljawShulkerBulletSensorBehaviour extends DragonBehaviour<Nulljaw> {
     private static final double SEARCH_RADIUS = NulljawStatProfile.ShulkerBulletSensorBehaviour.SEARCH_RADIUS;
-    private static final double MAX_DEFENDER_DISTANCE_FROM_OWNER_SQR = 48.0D * 48.0D;
+    private static final double MAX_DEFENDER_DISTANCE_FROM_OWNER_SQR = NulljawStatProfile.ShulkerBulletSensorBehaviour.MAX_DEFENDER_DISTANCE_FROM_OWNER_SQR;
     private static final double MAX_CHASE_DISTANCE_FROM_OWNER_SQR = NulljawStatProfile.ShulkerBulletSensorBehaviour.MAX_CHASE_DISTANCE_FROM_OWNER_SQR;
     private static final double LAST_CHANCE_INTERCEPT_DISTANCE_SQR = NulljawStatProfile.ShulkerBulletSensorBehaviour.LAST_CHANCE_INTERCEPT_DISTANCE_SQR;
-    private static final int SEARCH_INTERVAL_TICKS = 4;
+    private static final int SEARCH_INTERVAL_TICKS = NulljawStatProfile.ShulkerBulletSensorBehaviour.SEARCH_INTERVAL_TICKS;
 
     private int searchCooldown;
     private String state = "idle";

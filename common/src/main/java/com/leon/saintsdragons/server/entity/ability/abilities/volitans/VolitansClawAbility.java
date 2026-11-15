@@ -24,22 +24,22 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public class VolitansClawAbility extends DragonAbility<Volitans> {
     private static final float BASE_DAMAGE = VolitansStatProfile.ClawAbility.BASE_DAMAGE;
     private static final double RANGE = VolitansStatProfile.ClawAbility.RANGE;
-    private static final double HITBOX_FORWARD_OFFSET = 2.0;
-    private static final int DEBUG_COLOR = 0x66FFAA;
-    private static final int DEBUG_TICKS = 20;
-    private static final int CLAW_SOUND_TICKS = 26; // 1.3s
+    private static final double HITBOX_FORWARD_OFFSET = VolitansStatProfile.ClawAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = VolitansStatProfile.ClawAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = VolitansStatProfile.ClawAbility.DEBUG_TICKS;
+    private static final int CLAW_SOUND_TICKS = VolitansStatProfile.ClawAbility.CLAW_SOUND_TICKS; // 1.3s
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 3),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 5)
+            new AbilitySectionDuration(STARTUP, VolitansStatProfile.ClawAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VolitansStatProfile.ClawAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VolitansStatProfile.ClawAbility.RECOVERY_TICKS)
     };
 
     private final boolean useLeftClaw;
     private boolean appliedHit;
 
     public VolitansClawAbility(DragonAbilityType<Volitans, VolitansClawAbility> type, Volitans user) {
-        super(type, user, TRACK, 8);
+        super(type, user, TRACK, VolitansStatProfile.ClawAbility.COOLDOWN_TICKS);
         // Alternate swipes to make spam look less repetitive.
         this.useLeftClaw = user.getRandom().nextBoolean();
     }
@@ -102,8 +102,8 @@ public class VolitansClawAbility extends DragonAbility<Volitans> {
         return DragonMeleeGeometry.findBodySweepTargets(
                 dragon,
                 range,
-                range,
-                range,
+                VolitansStatProfile.ClawAbility.HITBOX_HORIZONTAL_INFLATE,
+                VolitansStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE,
                 HITBOX_FORWARD_OFFSET,
                 entity -> !dragon.isAlly(entity)
         );
@@ -114,7 +114,7 @@ public class VolitansClawAbility extends DragonAbility<Volitans> {
             return;
         }
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, range, range), DEBUG_COLOR, DEBUG_TICKS);
+        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, VolitansStatProfile.ClawAbility.HITBOX_HORIZONTAL_INFLATE, VolitansStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
     }
 
     private void applyHit(LivingEntity target) {

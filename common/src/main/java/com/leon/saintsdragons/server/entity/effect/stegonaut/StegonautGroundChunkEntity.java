@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.stegonaut;
 
+import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import net.minecraft.core.particles.ParticleTypes;
@@ -135,7 +136,7 @@ public class StegonautGroundChunkEntity extends Entity {
         if (level().isClientSide) {
             return null;
         }
-        AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(0.8D);
+        AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(StegonautStatProfile.GroundChunkEffect.COLLISION_INFLATE);
         return ProjectileUtil.getEntityHitResult(level(), this, start, end, bounds, target -> {
             if (!(target instanceof LivingEntity living) || !living.isAlive()) {
                 return false;
@@ -172,8 +173,8 @@ public class StegonautGroundChunkEntity extends Entity {
             } else {
                 target.hurt(server.damageSources().generic(), impactDamage);
             }
-            Vec3 kb = target.position().subtract(impact).normalize().scale(0.55D * scale);
-            target.push(kb.x, 0.16D, kb.z);
+            Vec3 kb = target.position().subtract(impact).normalize().scale(StegonautStatProfile.GroundChunkEffect.KNOCKBACK_PER_SCALE * scale);
+            target.push(kb.x, StegonautStatProfile.GroundChunkEffect.LIFT_FORCE, kb.z);
         }
         discard();
     }
@@ -232,6 +233,6 @@ public class StegonautGroundChunkEntity extends Entity {
     @Override
     public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
         float scale = getVisualScale();
-        return EntityDimensions.fixed(0.98F * scale, 0.98F * scale);
+        return EntityDimensions.fixed(StegonautStatProfile.GroundChunkEffect.HITBOX_WIDTH * scale, StegonautStatProfile.GroundChunkEffect.HITBOX_HEIGHT * scale);
     }
 }

@@ -23,23 +23,23 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public class VolitansBiteAbility extends DragonAbility<Volitans> {
-    private static final int SOUND_TICKS = 30;
+    private static final int SOUND_TICKS = VolitansStatProfile.BiteAbility.SOUND_TICKS;
     private static final float BASE_DAMAGE = VolitansStatProfile.BiteAbility.BASE_DAMAGE;
     private static final double RANGE = VolitansStatProfile.BiteAbility.RANGE;
-    private static final double HITBOX_FORWARD_OFFSET = 2.0;
-    private static final int DEBUG_COLOR = 0x33D1FF;
-    private static final int DEBUG_TICKS = 20;
+    private static final double HITBOX_FORWARD_OFFSET = VolitansStatProfile.BiteAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = VolitansStatProfile.BiteAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = VolitansStatProfile.BiteAbility.DEBUG_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 5),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 7)
+            new AbilitySectionDuration(STARTUP, VolitansStatProfile.BiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VolitansStatProfile.BiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VolitansStatProfile.BiteAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
     public VolitansBiteAbility(DragonAbilityType<Volitans, VolitansBiteAbility> type, Volitans user) {
-        super(type, user, TRACK, 10);
+        super(type, user, TRACK, VolitansStatProfile.BiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -91,8 +91,8 @@ public class VolitansBiteAbility extends DragonAbility<Volitans> {
         return DragonMeleeGeometry.findBodySweepTargets(
                 dragon,
                 RANGE,
-                RANGE,
-                RANGE,
+                VolitansStatProfile.BiteAbility.HITBOX_HORIZONTAL_INFLATE,
+                VolitansStatProfile.BiteAbility.HITBOX_VERTICAL_INFLATE,
                 HITBOX_FORWARD_OFFSET,
                 entity -> !dragon.isAlly(entity)
         );
@@ -103,7 +103,7 @@ public class VolitansBiteAbility extends DragonAbility<Volitans> {
             return;
         }
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(dragon, attack.sweep(RANGE, RANGE, RANGE), DEBUG_COLOR, DEBUG_TICKS);
+        DragonAbilityDebug.sendBox(dragon, attack.sweep(RANGE, VolitansStatProfile.BiteAbility.HITBOX_HORIZONTAL_INFLATE, VolitansStatProfile.BiteAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
     }
 
     private void applyHit(LivingEntity target) {
@@ -114,8 +114,8 @@ public class VolitansBiteAbility extends DragonAbility<Volitans> {
         damage *= dragon.getHungerMeleeDamageMultiplier();
 
         target.hurt(source, damage);
-        Vec3 push = dragon.getLookAngle().scale(0.30);
-        target.push(push.x, 0.1, push.z);
+        Vec3 push = dragon.getLookAngle().scale(VolitansStatProfile.BiteAbility.PUSH_STRENGTH);
+        target.push(push.x, VolitansStatProfile.BiteAbility.LIFT_FORCE, push.z);
     }
 
     @Override

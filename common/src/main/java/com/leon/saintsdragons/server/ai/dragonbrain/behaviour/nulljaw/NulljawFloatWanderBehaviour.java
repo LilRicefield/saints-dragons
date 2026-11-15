@@ -20,9 +20,9 @@ import java.util.UUID;
 public final class NulljawFloatWanderBehaviour extends DragonBehaviour<Nulljaw> {
     private static final int HORIZONTAL_RANGE = NulljawStatProfile.FloatWanderBehaviour.HORIZONTAL_RANGE;
     private static final int VERTICAL_RANGE = NulljawStatProfile.FloatWanderBehaviour.VERTICAL_RANGE;
-    private static final int TARGET_ATTEMPTS = 8;
-    private static final int MIN_REST_TICKS = 20;
-    private static final int RANDOM_REST_TICKS = 41;
+    private static final int TARGET_ATTEMPTS = NulljawStatProfile.FloatWanderBehaviour.TARGET_ATTEMPTS;
+    private static final int MIN_REST_TICKS = NulljawStatProfile.FloatWanderBehaviour.MIN_REST_TICKS;
+    private static final int RANDOM_REST_TICKS = NulljawStatProfile.FloatWanderBehaviour.RANDOM_REST_TICKS;
     private static final double SPEED = NulljawStatProfile.FloatWanderBehaviour.SPEED;
 
     @Nullable

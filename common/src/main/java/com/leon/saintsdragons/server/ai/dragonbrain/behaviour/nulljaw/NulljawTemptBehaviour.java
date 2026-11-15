@@ -17,7 +17,7 @@ import java.util.Map;
 public final class NulljawTemptBehaviour extends DragonBehaviour<Nulljaw> {
     private static final double START_RANGE = NulljawStatProfile.TemptBehaviour.START_RANGE;
     private static final double CONTINUE_RANGE = NulljawStatProfile.TemptBehaviour.CONTINUE_RANGE;
-    private static final double STOP_DISTANCE_SQR = 5.0D * 5.0D;
+    private static final double STOP_DISTANCE_SQR = NulljawStatProfile.TemptBehaviour.STOP_DISTANCE_SQR;
     private static final double SPEED = NulljawStatProfile.TemptBehaviour.SPEED;
 
     @Nullable

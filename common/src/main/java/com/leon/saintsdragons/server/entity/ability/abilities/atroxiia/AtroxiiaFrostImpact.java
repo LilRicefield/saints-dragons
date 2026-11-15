@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.atroxiia;
 
+import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
@@ -12,10 +13,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 final class AtroxiiaFrostImpact {
-    private static final int SLOWNESS_AMPLIFIER = 6;
-    private static final int WEAKNESS_AMPLIFIER = 1;
-    private static final int SNOW_BURST_PARTICLES = 28;
-    private static final int CINDERVANE_FIRE_BODY_SUPPRESSION_TICKS = 5 * 20;
+    private static final int SLOWNESS_AMPLIFIER = AtroxiiaStatProfile.FrostImpact.SLOWNESS_AMPLIFIER;
+    private static final int WEAKNESS_AMPLIFIER = AtroxiiaStatProfile.FrostImpact.WEAKNESS_AMPLIFIER;
+    private static final int SNOW_BURST_PARTICLES = AtroxiiaStatProfile.FrostImpact.SNOW_BURST_PARTICLES;
+    private static final int CINDERVANE_FIRE_BODY_SUPPRESSION_TICKS = AtroxiiaStatProfile.FrostImpact.CINDERVANE_FIRE_BODY_SUPPRESSION_TICKS;
 
     private AtroxiiaFrostImpact() {
     }

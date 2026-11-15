@@ -27,9 +27,9 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
     private static final float LIGHTNING_DAMAGE = RaevyxStatProfile.RoarAbility.LIGHTNING_DAMAGE;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(AbilitySectionType.STARTUP, 6),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, 12),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, 12)
+            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.RoarAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.RoarAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.RoarAbility.RECOVERY_TICKS)
     };
 
     private int strikesLeft = 0;
@@ -38,7 +38,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
     private int targetCursor = 0;
 
     public RaevyxRoarAbility(DragonAbilityType<Raevyx, RaevyxRoarAbility> type, Raevyx user) {
-        super(type, user, TRACK, 30);
+        super(type, user, TRACK, RaevyxStatProfile.RoarAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -51,12 +51,12 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
             boolean isSupercharged = getUser().isSupercharged();
             
             if (count > 1) {
-                strikesLeft = Math.min(6, Math.max(3, count * 2));
+                strikesLeft = Math.min(RaevyxStatProfile.RoarAbility.MAX_STRIKES, Math.max(RaevyxStatProfile.RoarAbility.MIN_MULTI_TARGET_STRIKES, count * RaevyxStatProfile.RoarAbility.STRIKES_PER_TARGET));
             } else {
-                strikesLeft = 2 + getUser().getRandom().nextInt(2);
+                strikesLeft = RaevyxStatProfile.RoarAbility.SINGLE_TARGET_MIN_STRIKES + getUser().getRandom().nextInt(RaevyxStatProfile.RoarAbility.SINGLE_TARGET_RANDOM_STRIKES);
             }
             if (isSupercharged) {
-                strikesLeft *= 2;
+                strikesLeft *= RaevyxStatProfile.RoarAbility.SUPERCHARGED_STRIKE_MULTIPLIER;
             }
             strikeCooldown = 0;
         }
@@ -77,7 +77,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
             } else {
                 spawnLightningStrike();
                 strikesLeft--;
-                strikeCooldown = 6 + getUser().getRandom().nextInt(6);
+                strikeCooldown = RaevyxStatProfile.RoarAbility.STRIKE_INTERVAL_MIN_TICKS + getUser().getRandom().nextInt(RaevyxStatProfile.RoarAbility.STRIKE_INTERVAL_RANDOM_TICKS);
             }
         }
     }
@@ -88,7 +88,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
 
         Set<Integer> ids = new LinkedHashSet<>();
         if (dragon.level() instanceof ServerLevel server) {
-            var box = dragon.getBoundingBox().inflate(24.0);
+            var box = dragon.getBoundingBox().inflate(RaevyxStatProfile.RoarAbility.TARGET_SEARCH_RADIUS);
             var chasers = server.getEntitiesOfClass(Mob.class, box, m -> {
                 var t = m.getTarget();
                 return m.isAlive() && (t == dragon || (rider != null && t == rider));
@@ -109,7 +109,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
         int added = 0;
         for (Integer id : ids) {
             this.targetIds.add(id);
-            if (++added >= 6) break;
+            if (++added >= RaevyxStatProfile.RoarAbility.MAX_TARGETS) break;
         }
         this.targetCursor = 0;
     }
@@ -192,11 +192,11 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
     }
 
 private static void applyStun(LivingEntity target) {
-    final int durationTicks = 30;
+    final int durationTicks = RaevyxStatProfile.RoarAbility.DEBUFF_TICKS;
 
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, durationTicks, 5, false, true));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, durationTicks, RaevyxStatProfile.RoarAbility.SLOWNESS_AMPLIFIER, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, durationTicks, 0, false, true));
-        target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(durationTicks, 20), 0, false, true));
+        target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(durationTicks, RaevyxStatProfile.RoarAbility.MAX_BLINDNESS_TICKS), 0, false, true));
     }
 
     private LivingEntity nextValidTarget(ServerLevel server) {

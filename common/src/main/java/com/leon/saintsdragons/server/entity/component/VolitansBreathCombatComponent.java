@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.component;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.particle.VolitansBreathMotion;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
@@ -16,9 +17,9 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Locale;
 
 public final class VolitansBreathCombatComponent {
-    public static final double FIRING_RANGE = VolitansBreathMotion.RANGE * 0.9D;
-    private static final double START_GAP = 7.0D;
-    private static final double STOP_GAP = 4.5D;
+    public static final double FIRING_RANGE = VolitansStatProfile.BreathCombat.FIRING_RANGE;
+    private static final double START_GAP = VolitansStatProfile.BreathCombat.START_GAP;
+    private static final double STOP_GAP = VolitansStatProfile.BreathCombat.STOP_GAP;
     private final Volitans dragon;
     private final DragonCombatAim.ShotGrace shotGrace = new DragonCombatAim.ShotGrace();
     private int lastMode = -1;
@@ -54,13 +55,13 @@ public final class VolitansBreathCombatComponent {
                 && !dragon.isGroundMobilityActive() && !dragon.isBurrowing()
                 && !dragon.isTakeoff() && !dragon.isLanding()
                 && dragon.level().getGameTime() >= recoveryUntil
-                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= 0.25F
+                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= VolitansStatProfile.BreathCombat.MIN_START_ENERGY
                 && dragon.combatManager.getAiStartBlockReason(ModAbilities.VOLITANS_BREATH, !aerialPacing) == null;
     }
 
     public boolean recoveringSoon(LivingEntity target, int ticks) {
         return canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
-                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= 0.25F
+                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= VolitansStatProfile.BreathCombat.MIN_START_ENERGY
                 && recoveryUntil - dragon.level().getGameTime() <= ticks
                 && dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.VOLITANS_BREATH, false) <= ticks;
     }
@@ -74,13 +75,13 @@ public final class VolitansBreathCombatComponent {
         DragonCombatAim.Shot shot = dragon.getAiBreathShot(target);
         long now = dragon.level().getGameTime();
         if (shot != DragonCombatAim.Shot.ALIGNED || now < nextDecision) return false;
-        nextDecision = now + 8;
+        nextDecision = now + VolitansStatProfile.BreathCombat.DECISION_INTERVAL_TICKS;
         int mode = chooseMode(target);
         int previousMode = dragon.getBreathMode();
         dragon.setBreathMode(mode);
         boolean started = dragon.isAerial()
-                ? dragon.combatManager.tryUseAiMajorFollowup(ModAbilities.VOLITANS_BREATH, 16, 0, 20, 0)
-                : dragon.combatManager.tryUseAiAbility(ModAbilities.VOLITANS_BREATH, true, 16, 0, 20, 0);
+                ? dragon.combatManager.tryUseAiMajorFollowup(ModAbilities.VOLITANS_BREATH, VolitansStatProfile.BreathCombat.START_CADENCE_TICKS, 0, VolitansStatProfile.BreathCombat.MAJOR_COOLDOWN_TICKS, 0)
+                : dragon.combatManager.tryUseAiAbility(ModAbilities.VOLITANS_BREATH, true, VolitansStatProfile.BreathCombat.START_CADENCE_TICKS, 0, VolitansStatProfile.BreathCombat.MAJOR_COOLDOWN_TICKS, 0);
         if (!started) {
             dragon.setBreathMode(previousMode);
             return false;
@@ -90,14 +91,14 @@ public final class VolitansBreathCombatComponent {
 
     private int chooseMode(LivingEntity target) {
         MobEffectInstance poison = target.getEffect(MobEffects.POISON);
-        int amplifier = dragon.getConfiguredPoisonAmplifier("poison_breath_poison_level", 1);
-        int duration = Math.max(0, (int) Math.round(dragon.getConfiguredExtra("poison_breath_poison_duration_ticks", 80)));
+        int amplifier = dragon.getConfiguredPoisonAmplifier("poison_breath_poison_level", VolitansStatProfile.BreathAbility.POISON_LEVEL);
+        int duration = Math.max(0, (int) Math.round(dragon.getConfiguredExtra("poison_breath_poison_duration_ticks", VolitansStatProfile.BreathAbility.POISON_TICKS)));
         boolean poisonUseful = !dragon.isVenomNeutralized() && !DragonElementalImmunity.isPoisonImmune(target)
                 && duration > 0 && target.canBeAffected(new MobEffectInstance(MobEffects.POISON, duration, amplifier))
-                && (poison == null || poison.getDuration() <= 40 || poison.getAmplifier() < amplifier);
+                && (poison == null || poison.getDuration() <= VolitansStatProfile.BreathCombat.POISON_REFRESH_TICKS || poison.getAmplifier() < amplifier);
         if (!poisonUseful || lastMode == 1) return 0;
-        if (waterBursts >= 2) return 1;
-        return dragon.getRandom().nextFloat() < (lastMode == 0 ? 0.75F : 0.5F) ? 1 : 0;
+        if (waterBursts >= VolitansStatProfile.BreathCombat.MAX_WATER_BURSTS) return 1;
+        return dragon.getRandom().nextFloat() < (lastMode == 0 ? VolitansStatProfile.BreathCombat.POISON_CHANCE_AFTER_WATER : VolitansStatProfile.BreathCombat.INITIAL_POISON_CHANCE) ? 1 : 0;
     }
 
     public void begin() {
@@ -105,8 +106,8 @@ public final class VolitansBreathCombatComponent {
         firingOpportunityTicks = 0;
         LivingEntity target = dragon.getTarget();
         learningTrial = target != null ? dragon.getCombatLearning().beginAttack(
-                DragonCombatLearning.Attack.BREATH, target, 17) : 0;
-        burstTicks = 40 + dragon.getRandom().nextInt(41);
+                DragonCombatLearning.Attack.BREATH, target, VolitansStatProfile.BreathAbility.STARTUP_TICKS) : 0;
+        burstTicks = VolitansStatProfile.BreathCombat.BURST_MIN_TICKS + dragon.getRandom().nextInt(VolitansStatProfile.BreathCombat.BURST_RANDOM_TICKS);
         extended = false;
         shotGrace.reset();
         passDestination = null;
@@ -118,7 +119,7 @@ public final class VolitansBreathCombatComponent {
     public void startedBreathing() {
         dragon.getCombatLearning().releaseAttack(learningTrial);
         lastMode = dragon.getBreathMode();
-        waterBursts = lastMode == 0 ? Math.min(2, waterBursts + 1) : 0;
+        waterBursts = lastMode == 0 ? Math.min(VolitansStatProfile.BreathCombat.MAX_WATER_BURSTS, waterBursts + 1) : 0;
         decision = "breathing:" + modeName(lastMode);
     }
 
@@ -129,14 +130,14 @@ public final class VolitansBreathCombatComponent {
         // The neck can now aim vertically; let shot alignment decide whether a target
         // below us is reachable instead of cancelling every overhead breath pass.
         DragonCombatAim.Shot shot = dragon.getAiBreathShot(target);
-        if (!shotGrace.allows(shot, dragon.tickCount, 20, 12)) return stop("shot:" + shot.name().toLowerCase(Locale.ROOT));
+        if (!shotGrace.allows(shot, dragon.tickCount, VolitansStatProfile.BreathCombat.ALIGNMENT_GRACE_TICKS, VolitansStatProfile.BreathCombat.OBSTRUCTION_GRACE_TICKS)) return stop("shot:" + shot.name().toLowerCase(Locale.ROOT));
         if (active && shot == DragonCombatAim.Shot.ALIGNED) firingOpportunityTicks++;
         if (active && activeTicks >= burstTicks) {
-            if (!extended && shot == DragonCombatAim.Shot.ALIGNED && gap(target) >= 10
-                    && dragon.getWaterBreathEnergy() >= 0.4F
-                    && dragon.getCombatFlightState().targetVelocity().lengthSqr() < 0.04D
-                    && dragon.getRandom().nextFloat() < 0.4F) {
-                burstTicks += 20;
+            if (!extended && shot == DragonCombatAim.Shot.ALIGNED && gap(target) >= VolitansStatProfile.BreathCombat.EXTENSION_MIN_GAP
+                    && dragon.getWaterBreathEnergy() >= VolitansStatProfile.BreathCombat.EXTENSION_MIN_ENERGY
+                    && dragon.getCombatFlightState().targetVelocity().lengthSqr() < VolitansStatProfile.BreathCombat.EXTENSION_MAX_TARGET_SPEED_SQR
+                    && dragon.getRandom().nextFloat() < VolitansStatProfile.BreathCombat.EXTENSION_CHANCE) {
+                burstTicks += VolitansStatProfile.BreathCombat.EXTENSION_TICKS;
                 extended = true;
             } else {
                 return stop("burst-complete");
@@ -151,17 +152,17 @@ public final class VolitansBreathCombatComponent {
         DragonCombatLearning.Outcome outcome = switch (decision) {
             case "shot:blocked" -> DragonCombatLearning.Outcome.BLOCKED;
             case "melee-range", "target-underneath", "burst-complete", "pass-overextended", "shot:aligning", "shot:out_of_arc", "shot:out_of_range" ->
-                    firingOpportunityTicks >= 10 ? DragonCombatLearning.Outcome.COMPLETED : DragonCombatLearning.Outcome.RESPONSE_ONLY;
+                    firingOpportunityTicks >= VolitansStatProfile.BreathCombat.MIN_COMPLETED_FIRING_TICKS ? DragonCombatLearning.Outcome.COMPLETED : DragonCombatLearning.Outcome.RESPONSE_ONLY;
             default -> DragonCombatLearning.Outcome.CANCELLED;
         };
         dragon.getCombatLearning().deferAttackResult(learningTrial, outcome, VolitansBreathMotion.LIFETIME + 2);
         learningTrial = 0;
-        int recovery = 40 + dragon.getRandom().nextInt(21);
+        int recovery = VolitansStatProfile.BreathCombat.RECOVERY_MIN_TICKS + dragon.getRandom().nextInt(VolitansStatProfile.BreathCombat.RECOVERY_RANDOM_TICKS);
         recoveryUntil = dragon.level().getGameTime() + recovery;
-        dragon.getAiCombatPacing().recordUse(ModAbilities.VOLITANS_BREATH, 12, recovery, true, 20, 0);
+        dragon.getAiCombatPacing().recordUse(ModAbilities.VOLITANS_BREATH, VolitansStatProfile.BreathCombat.RECOVERY_CADENCE_TICKS, recovery, true, VolitansStatProfile.BreathCombat.MAJOR_COOLDOWN_TICKS, 0);
         if (decision.startsWith("breathing:") || decision.startsWith("startup:")) decision = "breath-ended";
         passDestination = null;
-        passUntil = dragon.level().getGameTime() + 24;
+        passUntil = dragon.level().getGameTime() + VolitansStatProfile.BreathCombat.RECOVERY_PASS_TICKS;
     }
 
     public long learningTrial() { return learningTrial; }
@@ -179,9 +180,9 @@ public final class VolitansBreathCombatComponent {
             passDirection = null;
         }
         if (running && air) {
-            Vec3 prediction = dragon.getCombatLearning().predictCenter(target, 3, 6);
+            Vec3 prediction = dragon.getCombatLearning().predictCenter(target, VolitansStatProfile.BreathCombat.PREDICTION_TICKS, VolitansStatProfile.BreathCombat.MAX_PREDICTION_DISTANCE);
             Vec3 targetFeet = prediction == null ? feet : prediction.add(0, -dragon.getBbHeight() * 0.5D, 0);
-            passDestination = dragon.getCombatAim().steerFlightPass(targetFeet, side * 4.0D);
+            passDestination = dragon.getCombatAim().steerFlightPass(targetFeet, side * VolitansStatProfile.BreathCombat.AIR_PASS_SIDE_OFFSET);
             passDirection = horizontal(dragon.getDeltaMovement().horizontalDistanceSqr() > 0.01D
                     ? dragon.getDeltaMovement() : passDestination.subtract(dragon.position()));
             return passDestination;
@@ -191,25 +192,25 @@ public final class VolitansBreathCombatComponent {
                 Vec3 heading = passDirection != null ? passDirection : horizontal(center.subtract(dragon.position()));
                 passDirection = heading;
                 Vec3 lateral = new Vec3(-heading.z, 0, heading.x).scale(side);
-                passDestination = running ? feet.add(heading.scale(14)).add(lateral.scale(8))
-                        : dragon.position().add(heading.scale(18)).add(lateral.scale(6));
+                passDestination = running ? feet.add(heading.scale(VolitansStatProfile.BreathCombat.ACTIVE_PASS_FORWARD_OFFSET)).add(lateral.scale(VolitansStatProfile.BreathCombat.ACTIVE_PASS_SIDE_OFFSET))
+                        : dragon.position().add(heading.scale(VolitansStatProfile.BreathCombat.RECOVERY_PASS_FORWARD_OFFSET)).add(lateral.scale(VolitansStatProfile.BreathCombat.RECOVERY_PASS_SIDE_OFFSET));
                 if (!air) passDestination = passDestination.add(0, dragon.getBbHeight() * 0.5D, 0);
             }
             // Ground/water passes and the short recovery leg keep their committed course.
             return passDestination;
         }
-        Vec3 lead = dragon.getCombatFlightState().targetVelocity().scale(4);
-        if (lead.lengthSqr() > 36) lead = lead.normalize().scale(6);
+        Vec3 lead = dragon.getCombatFlightState().targetVelocity().scale(VolitansStatProfile.BreathCombat.APPROACH_LEAD_TICKS);
+        if (lead.lengthSqr() > VolitansStatProfile.BreathCombat.MAX_APPROACH_LEAD_SQR) lead = lead.normalize().scale(VolitansStatProfile.BreathCombat.MAX_PREDICTION_DISTANCE);
         Vec3 heading = horizontal(center.subtract(dragon.getBoundingBox().getCenter()));
-        Vec3 lateral = new Vec3(-heading.z, 0, heading.x).scale(side * 4);
-        return (air ? feet : center).add(lead).subtract(heading.scale(18)).add(lateral);
+        Vec3 lateral = new Vec3(-heading.z, 0, heading.x).scale(side * VolitansStatProfile.BreathCombat.APPROACH_SIDE_OFFSET);
+        return (air ? feet : center).add(lead).subtract(heading.scale(VolitansStatProfile.BreathCombat.APPROACH_GAP)).add(lateral);
     }
 
     public double groundStopDistance(LivingEntity target) {
         double radii = (dragon.getBbWidth() + target.getBbWidth()) * 0.5D;
         return ready(target) && dragon.getAiBreathShot(target) == DragonCombatAim.Shot.ALIGNED
-                ? 18 + radii + dragon.getCombatLearning().expectation(target,
-                DragonCombatLearning.Attack.BREATH, false).spacingBonus() * 0.5D : 3.5D + radii;
+                ? VolitansStatProfile.BreathCombat.APPROACH_GAP + radii + dragon.getCombatLearning().expectation(target,
+                DragonCombatLearning.Attack.BREATH, false).spacingBonus() * 0.5D : VolitansStatProfile.BreathCombat.MELEE_STOP_GAP + radii;
     }
 
     public String debugSummary() {

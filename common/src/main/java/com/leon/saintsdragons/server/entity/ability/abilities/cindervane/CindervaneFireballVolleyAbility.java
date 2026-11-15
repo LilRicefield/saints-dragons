@@ -20,22 +20,22 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public class CindervaneFireballVolleyAbility extends DragonAbility<Cindervane> {
-    private static final int MAX_VOLLEYS = 3;
-    private static final int BLOCKS_PER_VOLLEY = 3;
-    private static final int VOLLEY_INTERVAL_TICKS = 10;
-    private static final int ACTIVE_DURATION_TICKS = VOLLEY_INTERVAL_TICKS * (MAX_VOLLEYS - 1) + 1;
+    private static final int MAX_VOLLEYS = CindervaneStatProfile.FireballVolleyAbility.MAX_VOLLEYS;
+    private static final int BLOCKS_PER_VOLLEY = CindervaneStatProfile.FireballVolleyAbility.BLOCKS_PER_VOLLEY;
+    private static final int VOLLEY_INTERVAL_TICKS = CindervaneStatProfile.FireballVolleyAbility.VOLLEY_INTERVAL_TICKS;
+    private static final int ACTIVE_DURATION_TICKS = CindervaneStatProfile.FireballVolleyAbility.ACTIVE_DURATION_TICKS;
     private static final double DEFAULT_COOLDOWN_SECONDS = CindervaneStatProfile.FireballVolleyAbility.DEFAULT_COOLDOWN_SECONDS;
     private static final double TICKS_PER_SECOND = 20.0D;
-    private static final int MAGMA_BLOCK_LIFETIME = 200;
+    private static final int MAGMA_BLOCK_LIFETIME = CindervaneStatProfile.FireballVolleyAbility.MAGMA_BLOCK_LIFETIME;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 3),
+            new AbilitySectionDuration(STARTUP, CindervaneStatProfile.FireballVolleyAbility.STARTUP_TICKS),
             new AbilitySectionDuration(ACTIVE, ACTIVE_DURATION_TICKS),
-            new AbilitySectionDuration(RECOVERY, 5)
+            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.FireballVolleyAbility.RECOVERY_TICKS)
     };
 
-    private static final double SPAWN_FORWARD_OFFSET = 5.0D;
-    private static final double SPAWN_VERTICAL_OFFSET = 1.5D;
+    private static final double SPAWN_FORWARD_OFFSET = CindervaneStatProfile.FireballVolleyAbility.SPAWN_FORWARD_OFFSET;
+    private static final double SPAWN_VERTICAL_OFFSET = CindervaneStatProfile.FireballVolleyAbility.SPAWN_VERTICAL_OFFSET;
     private static final double VELOCITY_DOWN = CindervaneStatProfile.FireballVolleyAbility.VELOCITY_DOWN;
     private static final double VELOCITY_FORWARD = CindervaneStatProfile.FireballVolleyAbility.VELOCITY_FORWARD;
     private static final double MAGMA_IMPACT_RADIUS = CindervaneStatProfile.FireballVolleyAbility.MAGMA_IMPACT_RADIUS;
@@ -46,7 +46,7 @@ public class CindervaneFireballVolleyAbility extends DragonAbility<Cindervane> {
 
     public CindervaneFireballVolleyAbility(DragonAbilityType<Cindervane, CindervaneFireballVolleyAbility> type,
                                            Cindervane user) {
-        super(type, user, TRACK, 0);
+        super(type, user, TRACK, CindervaneStatProfile.FireballVolleyAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -68,7 +68,7 @@ public class CindervaneFireballVolleyAbility extends DragonAbility<Cindervane> {
             volleysFired = 0;
             getUser().triggerAnim(CindervaneAnimationHandler.ACTION_CONTROLLER, "magma_volley");
             if (!getUser().level().isClientSide) {
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_MAGMA_VOLLEY.get(), 2.0f, 1.0f, 66);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_MAGMA_VOLLEY.get(), 2.0f, 1.0f, CindervaneStatProfile.FireballVolleyAbility.SOUND_TICKS);
             }
         }
     }

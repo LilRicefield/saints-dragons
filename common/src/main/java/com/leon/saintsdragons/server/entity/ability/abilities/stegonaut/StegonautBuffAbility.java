@@ -30,10 +30,10 @@ import java.util.UUID;
 
 public class StegonautBuffAbility {
     private static final double BUFF_RANGE = StegonautStatProfile.BuffAbility.BUFF_RANGE;
-    private static final int UPDATE_INTERVAL = 20;
+    private static final int UPDATE_INTERVAL = StegonautStatProfile.BuffAbility.UPDATE_INTERVAL;
     private static final int BUFF_DURATION_TICKS = StegonautStatProfile.BuffAbility.BUFF_DURATION_TICKS;
     private static final int RESISTANCE_AMPLIFIER = StegonautStatProfile.BuffAbility.RESISTANCE_AMPLIFIER;
-    private static final int ABSORPTION_AMPLIFIER = 0;
+    private static final int ABSORPTION_AMPLIFIER = StegonautStatProfile.BuffAbility.ABSORPTION_AMPLIFIER;
 
     private static final Map<ResourceKey<Level>, Set<UUID>> PORTABLE_BUFF_TARGETS = new HashMap<>();
 

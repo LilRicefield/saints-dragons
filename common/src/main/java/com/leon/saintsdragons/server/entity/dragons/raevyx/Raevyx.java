@@ -117,21 +117,21 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     private static final float TAMING_HEALTH_RATIO = RaevyxStatProfile.Entity.TAMING_HEALTH_RATIO;
-    private static final float DEFAULT_DASH_DAMAGE = RaevyxStatProfile.Entity.DEFAULT_DASH_DAMAGE;
-    private static final double GROUND_REND_BOLT_LINK_START_REACH = RaevyxStatProfile.Entity.GROUND_REND_BOLT_LINK_START_REACH;
-    private static final double GROUND_REND_MAX_LINK_DISTANCE_SQR = 16.0D;
-    private static final int GROUND_REND_BOLT_LIFETIME = 5;
+    private static final float DEFAULT_DASH_DAMAGE = RaevyxStatProfile.DashAbility.BASE_DAMAGE;
+    private static final double GROUND_REND_BOLT_LINK_START_REACH = RaevyxStatProfile.GroundRendAbility.BOLT_LINK_START_REACH;
+    private static final double GROUND_REND_MAX_LINK_DISTANCE_SQR = RaevyxStatProfile.GroundRendAbility.MAX_LINK_DISTANCE_SQR;
+    private static final int GROUND_REND_BOLT_LIFETIME = RaevyxStatProfile.GroundRendAbility.BOLT_LIFETIME;
     public static final int VARIANT_DEFAULT = 0;
     public static final int VARIANT_NIGHT_GOLD = 1;
     private static final DragonVariantSet VARIANTS = DragonVariantSet.of(
             DragonVariant.of(VARIANT_DEFAULT, "default", 90),
             DragonVariant.of(VARIANT_NIGHT_GOLD, "night_gold", 10)
     );
-    public static final int MIN_AMBIENT_DELAY = 200;
-    public static final int MAX_AMBIENT_DELAY = 600;
-    public static final float MODEL_SCALE = 1.0f;
-    public static final int TAKEOFF_ANIMATION_TICKS = 29;
-    private static final int SCENT_ASSESSMENT_TICKS = 129;
+    public static final int MIN_AMBIENT_DELAY = RaevyxStatProfile.Entity.MIN_AMBIENT_DELAY;
+    public static final int MAX_AMBIENT_DELAY = RaevyxStatProfile.Entity.MAX_AMBIENT_DELAY;
+    public static final float MODEL_SCALE = RaevyxStatProfile.Entity.MODEL_SCALE;
+    public static final int TAKEOFF_ANIMATION_TICKS = RaevyxStatProfile.Entity.TAKEOFF_ANIMATION_TICKS;
+    private static final int SCENT_ASSESSMENT_TICKS = RaevyxStatProfile.Entity.SCENT_ASSESSMENT_TICKS;
 
     @Override
     public int getScentAssessmentDurationTicks() {
@@ -148,20 +148,20 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                     8.0D,
                     5.0D
             );
-    private static final int LANDED_RECOVERY_TICKS = 38;
-    private static final int COMBAT_LANDED_RECOVERY_TICKS = 8;
-    public static final int AGGRO_TTL_TICKS = 200;
+    private static final int LANDED_RECOVERY_TICKS = RaevyxStatProfile.Entity.LANDED_RECOVERY_TICKS;
+    private static final int COMBAT_LANDED_RECOVERY_TICKS = RaevyxStatProfile.Entity.COMBAT_LANDED_RECOVERY_TICKS;
+    public static final int AGGRO_TTL_TICKS = RaevyxStatProfile.Entity.AGGRO_TTL_TICKS;
     public static final double BREED_PARTNER_RANGE = RaevyxStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = RaevyxStatProfile.Entity.BREED_DISTANCE_SQR;
     private static final int GROUND_DODGE_DURATION_TICKS = RaevyxStatProfile.Entity.GROUND_DODGE_DURATION_TICKS;
     private static final int GROUND_DODGE_MOVEMENT_TICKS = RaevyxStatProfile.Entity.GROUND_DODGE_MOVEMENT_TICKS;
     private static final int AIR_DODGE_DURATION_TICKS = RaevyxStatProfile.Entity.AIR_DODGE_DURATION_TICKS;
-    private static final int DODGE_IFRAMES_TICKS = 8;
+    private static final int DODGE_IFRAMES_TICKS = RaevyxStatProfile.Entity.DODGE_IFRAMES_TICKS;
     private static final int RIDER_DODGE_COOLDOWN_TICKS = RaevyxStatProfile.Entity.RIDER_DODGE_COOLDOWN_TICKS;
     private static final int FLEX_CONTROL_LOCK_TICKS = RaevyxStatProfile.Entity.FLEX_ANIMATION_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = RaevyxStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int AI_DODGE_COOLDOWN_TICKS = RaevyxStatProfile.Entity.AI_DODGE_COOLDOWN_TICKS;
-    private static final double DODGE_DISTANCE_BLOCKS = 10.0D;
+    private static final double DODGE_DISTANCE_BLOCKS = RaevyxStatProfile.Entity.DODGE_DISTANCE_BLOCKS;
     private static final double GROUND_DODGE_DISTANCE_BLOCKS = RaevyxStatProfile.Entity.GROUND_DODGE_DISTANCE_BLOCKS;
     private static final double AIR_DODGE_DISTANCE_MULTIPLIER = RaevyxStatProfile.Entity.AIR_DODGE_DISTANCE_MULTIPLIER;
     private static final double DASH_NUDGE_DRAG = RaevyxStatProfile.Entity.DASH_NUDGE_DRAG;
@@ -201,11 +201,12 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final float MAX_BEAM_YAW_DEG = RaevyxStatProfile.BeamAbility.MAX_AIM_YAW_DEGREES;
     public static final float MAX_BEAM_PITCH_DEG = RaevyxStatProfile.BeamAbility.MAX_AIM_PITCH_DEGREES;
     private static final DragonCombatAim.Profile BEAM_AIM =
-            new DragonCombatAim.Profile(MAX_BEAM_YAW_DEG, MAX_BEAM_PITCH_DEG, 9, 0.0,
+            new DragonCombatAim.Profile(MAX_BEAM_YAW_DEG, MAX_BEAM_PITCH_DEG,
+                    RaevyxStatProfile.BeamAbility.AIM_TURN_DEGREES, RaevyxStatProfile.BeamAbility.AIM_LEAD_TICKS,
                     RaevyxStatProfile.BeamAbility.AI_AIR_AIM_TURN_DEGREES,
                     RaevyxStatProfile.BeamAbility.AI_AIR_BODY_TURN_DEGREES);
-    public static final double BEAM_RANGE = RaevyxStatProfile.Entity.BEAM_RANGE;
-    public static final float RIDER_KEY_PITCH_DEG = 25.0f;
+    public static final double BEAM_RANGE = RaevyxStatProfile.BeamAbility.RANGE;
+    public static final float RIDER_KEY_PITCH_DEG = RaevyxStatProfile.Entity.RIDER_KEY_PITCH_DEG;
     private static final int RIDER_LANDING_BLEND_DURATION = RaevyxStatProfile.Entity.RIDER_LANDING_BLEND_DURATION; // ticks to keep landing blend active after triggering
     private static final double BABY_MAX_HEALTH = RaevyxStatProfile.Entity.BABY_MAX_HEALTH;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
@@ -228,7 +229,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public int landingTimer = 0;
     public int landedTimer = 0;
     private static final float[] TAIL_COUNTER_BANK_DEGREES = {2.0F, 3.0F, 4.0F, 4.0F, 3.0F};
-    private static final float TAIL_BANK_FOLLOW_BLEND = 0.45F;
+    private static final float TAIL_BANK_FOLLOW_BLEND = RaevyxStatProfile.Entity.TAIL_BANK_FOLLOW_BLEND;
     private final float[] tailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
     private final float[] previousTailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
     private final DragonForwardMovementComponent dashDodgeNudge = new DragonForwardMovementComponent(
@@ -1608,9 +1609,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
         if (isDashing()) {
             Vec3 damageCenter = this.getBoundingBox().getCenter()
-                    .add(getLookAngle().normalize().scale(this.getBbWidth() * 0.75D));
-            AABB dragonBox = this.getBoundingBox().inflate(1.5D);
-            AABB forwardBox = new AABB(damageCenter, damageCenter).inflate(2.0D);
+                    .add(getLookAngle().normalize().scale(this.getBbWidth() * RaevyxStatProfile.DashAbility.HITBOX_FORWARD_WIDTH_FACTOR));
+            AABB dragonBox = this.getBoundingBox().inflate(RaevyxStatProfile.DashAbility.BODY_HITBOX_INFLATE);
+            AABB forwardBox = new AABB(damageCenter, damageCenter).inflate(RaevyxStatProfile.DashAbility.FORWARD_HITBOX_INFLATE);
             AABB combinedBox = dragonBox.minmax(forwardBox);
             List<LivingEntity> entities;
             if (this.isVehicle()) {
@@ -1640,7 +1641,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 }
 
                 target.hurt(this.damageSources().mobAttack(this), getConfiguredDashDamage());
-                double knockbackStrength = 1.5D;
+                double knockbackStrength = RaevyxStatProfile.DashAbility.KNOCKBACK_STRENGTH;
                 double dx = target.getX() - damageCenter.x;
                 double dz = target.getZ() - damageCenter.z;
                 double dist = Math.sqrt(dx * dx + dz * dz);
@@ -1651,7 +1652,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                         -dz / dist
                     );
                 }
-                dashHitCooldowns.put(entityId, 5);
+                dashHitCooldowns.put(entityId, RaevyxStatProfile.DashAbility.HIT_INTERVAL_TICKS);
             }
         }
     }
@@ -1875,7 +1876,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (!isBeaming() && getBeamEnergy() < 1.0f) {
             float regen = (float) DragonAttributeConfigLoader.getInstance()
                     .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                    .extraDouble("beam_regen_per_tick", RaevyxStatProfile.Entity.FALLBACK_BEAM_REGEN_PER_TICK);
+                    .extraDouble("beam_regen_per_tick", RaevyxStatProfile.BeamAbility.FALLBACK_REGEN_PER_TICK);
             regen = Math.max(0.0f, regen);
             if (regen > 0.0f) {
                 regenerateBeamEnergy(regen);
@@ -2694,7 +2695,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         }
         double configured = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .extraDouble("summon_storm_supercharge_damage_multiplier", RaevyxStatProfile.Entity.FALLBACK_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER);
+                .extraDouble("summon_storm_supercharge_damage_multiplier", RaevyxStatProfile.SummonStormAbility.DEFAULT_DAMAGE_MULTIPLIER);
         return (float) Math.max(0.0D, configured);
     }
 

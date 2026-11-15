@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.volitans;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -24,7 +25,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class VolitansSpineEntity extends AbstractArrow implements GeoEntity {
-    private static final int LIFETIME_TICKS = 40;
+    private static final int LIFETIME_TICKS = VolitansStatProfile.SpineEffect.LIFETIME_TICKS;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("volitans_spine");
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private float impactDamage = 0.0F;

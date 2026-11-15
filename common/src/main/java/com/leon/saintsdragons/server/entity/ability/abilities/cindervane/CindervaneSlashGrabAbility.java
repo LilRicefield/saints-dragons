@@ -29,22 +29,22 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
     private static final float DEFAULT_DAMAGE_HIT_1 = CindervaneStatProfile.SlashGrabAbility.DEFAULT_DAMAGE_HIT_1;
     private static final float DEFAULT_DAMAGE_HIT_2 = CindervaneStatProfile.SlashGrabAbility.DEFAULT_DAMAGE_HIT_2;
 
-    private static final int DEFAULT_HIT_1_TICK = 16;
-    private static final int DEFAULT_DISMOUNT_TICK = 26;
-    private static final int DEFAULT_MOUNT_TICK = 16;
-    private static final int DEFAULT_ANIMATION_TICKS = 35;
-    private static final double RELEASE_DROP_Y = -0.65D;
+    private static final int DEFAULT_HIT_1_TICK = CindervaneStatProfile.SlashGrabAbility.DEFAULT_HIT_1_TICK;
+    private static final int DEFAULT_DISMOUNT_TICK = CindervaneStatProfile.SlashGrabAbility.DEFAULT_DISMOUNT_TICK;
+    private static final int DEFAULT_MOUNT_TICK = CindervaneStatProfile.SlashGrabAbility.DEFAULT_MOUNT_TICK;
+    private static final int DEFAULT_ANIMATION_TICKS = CindervaneStatProfile.SlashGrabAbility.DEFAULT_ANIMATION_TICKS;
+    private static final double RELEASE_DROP_Y = CindervaneStatProfile.SlashGrabAbility.RELEASE_DROP_Y;
 
-    private static final double GRAB_SIDE_OFFSET = 1.60D;
-    private static final double GRAB_FORWARD_OFFSET = 5.25D;
-    private static final double GRAB_VERTICAL_OFFSET = 1.15D;
+    private static final double GRAB_SIDE_OFFSET = CindervaneStatProfile.SlashGrabAbility.GRAB_SIDE_OFFSET;
+    private static final double GRAB_FORWARD_OFFSET = CindervaneStatProfile.SlashGrabAbility.GRAB_FORWARD_OFFSET;
+    private static final double GRAB_VERTICAL_OFFSET = CindervaneStatProfile.SlashGrabAbility.GRAB_VERTICAL_OFFSET;
     private static final double GRAB_SEARCH_RADIUS = CindervaneStatProfile.SlashGrabAbility.GRAB_SEARCH_RADIUS;
-    private static final double DEFAULT_MAX_TARGET_WIDTH = 4.30D;
-    private static final double DEFAULT_MAX_TARGET_HEIGHT = 4.30D;
+    private static final double DEFAULT_MAX_TARGET_WIDTH = CindervaneStatProfile.SlashGrabAbility.DEFAULT_MAX_TARGET_WIDTH;
+    private static final double DEFAULT_MAX_TARGET_HEIGHT = CindervaneStatProfile.SlashGrabAbility.DEFAULT_MAX_TARGET_HEIGHT;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(STARTUP, DEFAULT_ANIMATION_TICKS),
-            new AbilitySectionDuration(RECOVERY, 5)
+            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.SlashGrabAbility.RECOVERY_TICKS)
     };
 
     private int grabbedTargetId = -1;
@@ -55,7 +55,7 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
     private boolean mountAttempted;
 
     public CindervaneSlashGrabAbility(DragonAbilityType<Cindervane, CindervaneSlashGrabAbility> type, Cindervane user) {
-        super(type, user, TRACK, 7);
+        super(type, user, TRACK, CindervaneStatProfile.SlashGrabAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -78,7 +78,7 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
             Cindervane dragon = getUser();
             dragon.triggerAnim(CindervaneAnimationHandler.MOVEMENT_CONTROLLER, "slash_left");
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_SLASH.get(), 1.0f, 1.0f, 40);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_SLASH.get(), 1.0f, 1.0f, CindervaneStatProfile.SlashGrabAbility.SOUND_TICKS);
             }
             grabbedTargetId = -1;
             strikeTargetId = -1;

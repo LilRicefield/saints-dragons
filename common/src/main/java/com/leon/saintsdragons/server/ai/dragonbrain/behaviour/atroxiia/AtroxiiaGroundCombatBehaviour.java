@@ -28,18 +28,18 @@ public final class AtroxiiaGroundCombatBehaviour extends DragonBehaviour<Atroxii
     private static final double PRECISE_STRIKE_MAX_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.PRECISE_STRIKE_MAX_RANGE;
     private static final double GUNGNIR_MIN_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_MIN_RANGE;
     private static final double GUNGNIR_MAX_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_MAX_RANGE;
-    private static final double GUNGNIR_FACING_DOT = 0.82D;
+    private static final double GUNGNIR_FACING_DOT = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_FACING_DOT;
     private static final double GUNGNIR_MAX_LATERAL_SPEED = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_MAX_LATERAL_SPEED;
     private static final double GUNGNIR_RETREAT_SPEED = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_RETREAT_SPEED;
-    private static final double GUNGNIR_LUNGE_DISTANCE = 8.0D;
-    private static final int GUNGNIR_PRESSURE_TRIGGER_TICKS = 12;
-    private static final int GUNGNIR_COMBO_WINDOW_TICKS = 100;
+    private static final double GUNGNIR_LUNGE_DISTANCE = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_LUNGE_DISTANCE;
+    private static final int GUNGNIR_PRESSURE_TRIGGER_TICKS = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_PRESSURE_TRIGGER_TICKS;
+    private static final int GUNGNIR_COMBO_WINDOW_TICKS = AtroxiiaStatProfile.GroundCombatBehaviour.GUNGNIR_COMBO_WINDOW_TICKS;
     private static final double DEVASTATING_SWEEP_POINT_BLANK_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.DEVASTATING_SWEEP_POINT_BLANK_RANGE;
     private static final double QUAKE_RANGE = AtroxiiaStatProfile.GroundCombatBehaviour.QUAKE_RANGE;
-    private static final int KITE_PRESSURE_TRIGGER_TICKS = 50;
-    private static final int DECISION_INTERVAL_TICKS = 6;
-    private static final double FACING_DOT = 0.42D;
-    private static final float COMBAT_TURN_DEGREES_PER_TICK = 10.0F;
+    private static final int KITE_PRESSURE_TRIGGER_TICKS = AtroxiiaStatProfile.GroundCombatBehaviour.KITE_PRESSURE_TRIGGER_TICKS;
+    private static final int DECISION_INTERVAL_TICKS = AtroxiiaStatProfile.GroundCombatBehaviour.DECISION_INTERVAL_TICKS;
+    private static final double FACING_DOT = AtroxiiaStatProfile.GroundCombatBehaviour.FACING_DOT;
+    private static final float COMBAT_TURN_DEGREES_PER_TICK = AtroxiiaStatProfile.GroundCombatBehaviour.COMBAT_TURN_DEGREES_PER_TICK;
 
     private int decisionCooldown;
     private int kitePressureTicks;

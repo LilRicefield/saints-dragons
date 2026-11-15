@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.stegonaut;
 
+import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,18 +43,18 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
             RawAnimation.begin().thenPlay("animation.amethyst_pillar_emerge");
     private static final RawAnimation SUBSIDE =
             RawAnimation.begin().thenPlay("animation.amethyst_pillar_subside");
-    private static final EntityDimensions BASE_DIMENSIONS = EntityDimensions.scalable(2.0F, 4.0F);
+    private static final EntityDimensions BASE_DIMENSIONS = EntityDimensions.scalable(StegonautStatProfile.AmethystPillarEffect.HITBOX_WIDTH, StegonautStatProfile.AmethystPillarEffect.HITBOX_HEIGHT);
     private static final EntityDataAccessor<Boolean> DATA_SUBSIDING =
             SynchedEntityData.defineId(StegonautAmethystPillarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SCALE =
             SynchedEntityData.defineId(StegonautAmethystPillarEntity.class, EntityDataSerializers.FLOAT);
 
-    private static final int DEFAULT_WARMUP_TICKS = 4;
-    private static final int DEFAULT_LIFETIME_TICKS = 26;
-    private static final int SUBSIDE_TICKS = 10;
-    private static final double DAMAGE_RADIUS = 4.5D;
-    private static final double DAMAGE_HEIGHT = 7.5D;
-    private static final double DEFAULT_KNOCKBACK_STRENGTH = 0.9D;
+    private static final int DEFAULT_WARMUP_TICKS = StegonautStatProfile.AmethystPillarEffect.DEFAULT_WARMUP_TICKS;
+    private static final int DEFAULT_LIFETIME_TICKS = StegonautStatProfile.AmethystPillarEffect.DEFAULT_LIFETIME_TICKS;
+    private static final int SUBSIDE_TICKS = StegonautStatProfile.AmethystPillarEffect.SUBSIDE_TICKS;
+    private static final double DAMAGE_RADIUS = StegonautStatProfile.AmethystPillarEffect.DAMAGE_RADIUS;
+    private static final double DAMAGE_HEIGHT = StegonautStatProfile.AmethystPillarEffect.DAMAGE_HEIGHT;
+    private static final double DEFAULT_KNOCKBACK_STRENGTH = StegonautStatProfile.AmethystPillarEffect.DEFAULT_KNOCKBACK_STRENGTH;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private Stegonaut owner;
@@ -171,7 +172,7 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
                 knockDir = new Vec3(0.0D, 0.0D, 1.0D);
             }
             Vec3 push = knockDir.normalize().scale(knockbackStrength);
-            target.push(push.x, 0.32D, push.z);
+            target.push(push.x, StegonautStatProfile.AmethystPillarEffect.LIFT_FORCE, push.z);
             target.hurtMarked = true;
             if (target instanceof ServerPlayer serverPlayer) {
                 serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(target));

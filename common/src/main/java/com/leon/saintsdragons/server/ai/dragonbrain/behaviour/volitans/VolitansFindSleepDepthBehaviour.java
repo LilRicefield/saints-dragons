@@ -16,12 +16,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 public final class VolitansFindSleepDepthBehaviour extends DragonBehaviour<Volitans> {
-    private static final int TARGET_ATTEMPTS = 24;
+    private static final int TARGET_ATTEMPTS = VolitansStatProfile.FindSleepDepthBehaviour.TARGET_ATTEMPTS;
     private static final int HORIZONTAL_RADIUS = VolitansStatProfile.FindSleepDepthBehaviour.HORIZONTAL_RADIUS;
-    private static final int DOWN_SCAN_BLOCKS = 24;
+    private static final int DOWN_SCAN_BLOCKS = VolitansStatProfile.FindSleepDepthBehaviour.DOWN_SCAN_BLOCKS;
     private static final int COOLDOWN_TICKS = VolitansStatProfile.FindSleepDepthBehaviour.COOLDOWN_TICKS;
-    private static final double ARRIVAL_DISTANCE_SQR = 9.0D;
-    private static final int FLOOR_CLEARANCE_BLOCKS = 2;
+    private static final double ARRIVAL_DISTANCE_SQR = VolitansStatProfile.FindSleepDepthBehaviour.ARRIVAL_DISTANCE_SQR;
+    private static final int FLOOR_CLEARANCE_BLOCKS = VolitansStatProfile.FindSleepDepthBehaviour.FLOOR_CLEARANCE_BLOCKS;
 
     private final float turnSpeed;
     private final double swimSpeed;

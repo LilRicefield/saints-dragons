@@ -31,25 +31,25 @@ import java.util.List;
 
 
 public class VolitansUltimateAbility extends DragonAbility<Volitans> {
-    private static final int SLAMMING_ANIM_TICKS = 25;
+    private static final int SLAMMING_ANIM_TICKS = VolitansStatProfile.UltimateAbility.SLAMMING_ANIM_TICKS;
     private static final int SLAM_MAX_TICKS = 12000; // Failsafe timeout - usually ends on ground impact
-    private static final int RECOVERY_TICKS = 20;
+    private static final int RECOVERY_TICKS = VolitansStatProfile.UltimateAbility.RECOVERY_TICKS;
     private static final int COOLDOWN_TICKS = VolitansStatProfile.UltimateAbility.COOLDOWN_TICKS;
-    private static final int POST_IMPACT_TAKEOFF_BLOCK_TICKS = 8;
+    private static final int POST_IMPACT_TAKEOFF_BLOCK_TICKS = VolitansStatProfile.UltimateAbility.POST_IMPACT_TAKEOFF_BLOCK_TICKS;
 
     private static final double SLAM_INITIAL_SPEED = VolitansStatProfile.UltimateAbility.SLAM_INITIAL_SPEED;
-    private static final double SLAM_EXTRA_PULL_PER_TICK = 0.15D;
-    private static final double HORIZONTAL_DAMPING = 0.78D;
+    private static final double SLAM_EXTRA_PULL_PER_TICK = VolitansStatProfile.UltimateAbility.SLAM_EXTRA_PULL_PER_TICK;
+    private static final double HORIZONTAL_DAMPING = VolitansStatProfile.UltimateAbility.HORIZONTAL_DAMPING;
 
     private static final float BASE_DAMAGE = VolitansStatProfile.UltimateAbility.BASE_DAMAGE;
     private static final double IMPACT_RADIUS = VolitansStatProfile.UltimateAbility.IMPACT_RADIUS;
-    private static final float IMPACT_SCREEN_SHAKE = 1.2F;
-    private static final int IMPACT_SHAKE_TICKS = 12;
+    private static final float IMPACT_SCREEN_SHAKE = VolitansStatProfile.UltimateAbility.IMPACT_SCREEN_SHAKE;
+    private static final int IMPACT_SHAKE_TICKS = VolitansStatProfile.UltimateAbility.IMPACT_SHAKE_TICKS;
     private static final int POISON_DURATION_TICKS = VolitansStatProfile.UltimateAbility.POISON_DURATION_TICKS; // 30 seconds
-    private static final int POISON_AMPLIFIER = 1;
-    private static final int STUN_TICKS = 40;
-    private static final int SLAMMING_SOUND_TICKS = 90;
-    private static final int IMPACT_SPINE_WAVES = 3;
+    private static final int POISON_AMPLIFIER = VolitansStatProfile.UltimateAbility.POISON_AMPLIFIER;
+    private static final int STUN_TICKS = VolitansStatProfile.UltimateAbility.STUN_TICKS;
+    private static final int SLAMMING_SOUND_TICKS = VolitansStatProfile.UltimateAbility.SLAMMING_SOUND_TICKS;
+    private static final int IMPACT_SPINE_WAVES = VolitansStatProfile.UltimateAbility.IMPACT_SPINE_WAVES;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[]{
             new AbilitySectionDuration(STARTUP, SLAMMING_ANIM_TICKS),
@@ -235,8 +235,8 @@ public class VolitansUltimateAbility extends DragonAbility<Volitans> {
             if (push.lengthSqr() < 1.0E-4) {
                 push = new Vec3(0.0D, 0.0D, 1.0D);
             }
-            push = push.normalize().scale(1.0D);
-            target.push(push.x, 0.45D, push.z);
+            push = push.normalize().scale(VolitansStatProfile.UltimateAbility.PUSH_STRENGTH);
+            target.push(push.x, VolitansStatProfile.UltimateAbility.LIFT_FORCE, push.z);
             target.hasImpulse = true;
         }
     }

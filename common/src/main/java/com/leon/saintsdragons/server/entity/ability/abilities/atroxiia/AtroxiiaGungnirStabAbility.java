@@ -19,18 +19,18 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 public class AtroxiiaGungnirStabAbility extends DragonAbility<Atroxiia> {
-    private static final int ANIMATION_TICKS = 37;
-    private static final int FIRST_NUDGE_TICK = 12;
+    private static final int ANIMATION_TICKS = AtroxiiaStatProfile.GungnirStabAbility.ANIMATION_TICKS;
+    private static final int FIRST_NUDGE_TICK = AtroxiiaStatProfile.GungnirStabAbility.FIRST_NUDGE_TICK;
     private static final int SECOND_NUDGE_AND_DAMAGE_TICK = AtroxiiaStatProfile.GungnirStabAbility.SECOND_NUDGE_AND_DAMAGE_TICK;
-    private static final int SHORT_NUDGE_TICKS = 4;
-    private static final int FAR_NUDGE_TICKS = 7;
-    private static final double SHORT_NUDGE_DISTANCE = 2.0D;
-    private static final double FAR_NUDGE_DISTANCE = 8.0D;
+    private static final int SHORT_NUDGE_TICKS = AtroxiiaStatProfile.GungnirStabAbility.SHORT_NUDGE_TICKS;
+    private static final int FAR_NUDGE_TICKS = AtroxiiaStatProfile.GungnirStabAbility.FAR_NUDGE_TICKS;
+    private static final double SHORT_NUDGE_DISTANCE = AtroxiiaStatProfile.GungnirStabAbility.SHORT_NUDGE_DISTANCE;
+    private static final double FAR_NUDGE_DISTANCE = AtroxiiaStatProfile.GungnirStabAbility.FAR_NUDGE_DISTANCE;
     private static final double DAMAGE_RANGE = AtroxiiaStatProfile.GungnirStabAbility.DAMAGE_RANGE;
     private static final double DAMAGE_HORIZONTAL = AtroxiiaStatProfile.GungnirStabAbility.DAMAGE_HORIZONTAL;
     private static final double DAMAGE_VERTICAL = AtroxiiaStatProfile.GungnirStabAbility.DAMAGE_VERTICAL;
     private static final float DEFAULT_DAMAGE = AtroxiiaStatProfile.GungnirStabAbility.DEFAULT_DAMAGE;
-    private static final int POST_HIT_STUN_TICKS = 40;
+    private static final int POST_HIT_STUN_TICKS = AtroxiiaStatProfile.GungnirStabAbility.POST_HIT_STUN_TICKS;
 
     private static final DragonAbilitySection[] TRACK = {
             new AbilitySectionDuration(STARTUP, ANIMATION_TICKS)
@@ -44,7 +44,7 @@ public class AtroxiiaGungnirStabAbility extends DragonAbility<Atroxiia> {
             DragonAbilityType<Atroxiia, AtroxiiaGungnirStabAbility> type,
             Atroxiia user
     ) {
-        super(type, user, TRACK, 30);
+        super(type, user, TRACK, AtroxiiaStatProfile.GungnirStabAbility.COOLDOWN_TICKS);
     }
 
     @Override

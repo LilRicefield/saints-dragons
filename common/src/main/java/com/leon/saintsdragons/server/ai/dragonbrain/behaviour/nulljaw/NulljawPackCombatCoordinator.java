@@ -20,19 +20,19 @@ import java.util.WeakHashMap;
 public final class NulljawPackCombatCoordinator {
     private static final double ORBIT_RADIUS = NulljawStatProfile.PackCombatCoordinator.ORBIT_RADIUS;
     private static final double STAGE_RADIUS = NulljawStatProfile.PackCombatCoordinator.STAGE_RADIUS;
-    private static final double EGRESS_DISTANCE = 11.0D;
+    private static final double EGRESS_DISTANCE = NulljawStatProfile.PackCombatCoordinator.EGRESS_DISTANCE;
     private static final double ORBIT_ANGULAR_SPEED = NulljawStatProfile.PackCombatCoordinator.ORBIT_ANGULAR_SPEED;
-    private static final double STAGE_ARRIVAL_DISTANCE_SQR = 9.0D;
-    private static final double EGRESS_ARRIVAL_DISTANCE_SQR = 12.25D;
-    private static final double TARGET_PREDICTION_TICKS = 2.0D;
-    private static final int MEMBERSHIP_REFRESH_TICKS = 10;
-    private static final int FORMATION_WARMUP_TICKS = 20;
-    private static final int PINCER_STAGGER_TICKS = 6;
-    private static final int BITE_COMMIT_TICKS = 7;
-    private static final int STAGE_TIMEOUT_TICKS = 55;
-    private static final int DIVE_TIMEOUT_TICKS = 35;
-    private static final int EGRESS_TIMEOUT_TICKS = 55;
-    private static final int GROUP_EXPIRY_TICKS = 200;
+    private static final double STAGE_ARRIVAL_DISTANCE_SQR = NulljawStatProfile.PackCombatCoordinator.STAGE_ARRIVAL_DISTANCE_SQR;
+    private static final double EGRESS_ARRIVAL_DISTANCE_SQR = NulljawStatProfile.PackCombatCoordinator.EGRESS_ARRIVAL_DISTANCE_SQR;
+    private static final double TARGET_PREDICTION_TICKS = NulljawStatProfile.PackCombatCoordinator.TARGET_PREDICTION_TICKS;
+    private static final int MEMBERSHIP_REFRESH_TICKS = NulljawStatProfile.PackCombatCoordinator.MEMBERSHIP_REFRESH_TICKS;
+    private static final int FORMATION_WARMUP_TICKS = NulljawStatProfile.PackCombatCoordinator.FORMATION_WARMUP_TICKS;
+    private static final int PINCER_STAGGER_TICKS = NulljawStatProfile.PackCombatCoordinator.PINCER_STAGGER_TICKS;
+    private static final int BITE_COMMIT_TICKS = NulljawStatProfile.PackCombatCoordinator.BITE_COMMIT_TICKS;
+    private static final int STAGE_TIMEOUT_TICKS = NulljawStatProfile.PackCombatCoordinator.STAGE_TIMEOUT_TICKS;
+    private static final int DIVE_TIMEOUT_TICKS = NulljawStatProfile.PackCombatCoordinator.DIVE_TIMEOUT_TICKS;
+    private static final int EGRESS_TIMEOUT_TICKS = NulljawStatProfile.PackCombatCoordinator.EGRESS_TIMEOUT_TICKS;
+    private static final int GROUP_EXPIRY_TICKS = NulljawStatProfile.PackCombatCoordinator.GROUP_EXPIRY_TICKS;
 
     private static final Map<ServerLevel, Map<GroupKey, GroupState>> GROUPS = new WeakHashMap<>();
 

@@ -22,9 +22,9 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public final class NulljawBiteAbility extends DragonAbility<Nulljaw> {
     private static final float BASE_DAMAGE = NulljawStatProfile.BiteAbility.BASE_DAMAGE;
     private static final double RANGE = NulljawStatProfile.BiteAbility.RANGE;
-    private static final double HITBOX_HALF_WIDTH = 3.3D;
-    private static final double HITBOX_HALF_HEIGHT = 3.3D;
-    private static final double HITBOX_FORWARD_OFFSET = 1.75D;
+    private static final double HITBOX_HALF_WIDTH = NulljawStatProfile.BiteAbility.HITBOX_HALF_WIDTH;
+    private static final double HITBOX_HALF_HEIGHT = NulljawStatProfile.BiteAbility.HITBOX_HALF_HEIGHT;
+    private static final double HITBOX_FORWARD_OFFSET = NulljawStatProfile.BiteAbility.HITBOX_FORWARD_OFFSET;
 
     private static final DragonAbilitySection[] TRACK = {
             new DragonAbilitySection.AbilitySectionDuration(STARTUP, 5),
@@ -35,7 +35,7 @@ public final class NulljawBiteAbility extends DragonAbility<Nulljaw> {
     private boolean appliedHit;
 
     public NulljawBiteAbility(DragonAbilityType<Nulljaw, NulljawBiteAbility> type, Nulljaw user) {
-        super(type, user, TRACK, 12);
+        super(type, user, TRACK, NulljawStatProfile.BiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -44,7 +44,7 @@ public final class NulljawBiteAbility extends DragonAbility<Nulljaw> {
             Nulljaw dragon = getUser();
             dragon.triggerAnim(NulljawAnimationHandler.ACTION_CONTROLLER, NulljawAnimationHandler.BITE_TRIGGER);
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.NULLJAW_BITE.get(), 1.0F, 1.0F, 40);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.NULLJAW_BITE.get(), 1.0F, 1.0F, NulljawStatProfile.BiteAbility.SOUND_TICKS);
             }
             this.appliedHit = false;
         }
@@ -92,8 +92,8 @@ public final class NulljawBiteAbility extends DragonAbility<Nulljaw> {
         float damage = dragon.getConfiguredAbilityDamage("bite", BASE_DAMAGE)
                 * dragon.getHungerMeleeDamageMultiplier();
         if (target.hurt(source, damage)) {
-            Vec3 push = dragon.getLookAngle().scale(0.2D);
-            target.push(push.x, 0.05D, push.z);
+            Vec3 push = dragon.getLookAngle().scale(NulljawStatProfile.BiteAbility.PUSH_STRENGTH);
+            target.push(push.x, NulljawStatProfile.BiteAbility.LIFT_FORCE, push.z);
         }
     }
 }

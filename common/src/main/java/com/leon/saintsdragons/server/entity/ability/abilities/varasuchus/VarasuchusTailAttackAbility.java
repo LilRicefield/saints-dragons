@@ -27,16 +27,16 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
     private static final float DEFAULT_DAMAGE = VarasuchusStatProfile.TailAttackAbility.DEFAULT_DAMAGE;
     private static final double RANGE = VarasuchusStatProfile.TailAttackAbility.RANGE;
-    private static final double TAIL_ANGLE_DEG = 170.0;
-    private static final double TAIL_SWIPE_HORIZONTAL = 4.0;
-    private static final double TAIL_SWIPE_VERTICAL = 7.0;
+    private static final double TAIL_ANGLE_DEG = VarasuchusStatProfile.TailAttackAbility.TAIL_ANGLE_DEG;
+    private static final double TAIL_SWIPE_HORIZONTAL = VarasuchusStatProfile.TailAttackAbility.TAIL_SWIPE_HORIZONTAL;
+    private static final double TAIL_SWIPE_VERTICAL = VarasuchusStatProfile.TailAttackAbility.TAIL_SWIPE_VERTICAL;
     private static final double KNOCKBACK_STRENGTH = VarasuchusStatProfile.TailAttackAbility.KNOCKBACK_STRENGTH;
-    private static final int CONTROL_LOCK_TICKS = (int) Math.round(1.4583 * 20);
-    private static final int TAIL_ATTACK_SOUND_TICKS = 50;
+    private static final int CONTROL_LOCK_TICKS = VarasuchusStatProfile.TailAttackAbility.CONTROL_LOCK_TICKS;
+    private static final int TAIL_ATTACK_SOUND_TICKS = VarasuchusStatProfile.TailAttackAbility.TAIL_ATTACK_SOUND_TICKS;
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, 12),
-            new AbilitySectionDuration(ACTIVE, 2),
-            new AbilitySectionDuration(RECOVERY, 15)
+            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.TailAttackAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.TailAttackAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.TailAttackAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
@@ -44,7 +44,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
 
     public VarasuchusTailAttackAbility(DragonAbilityType<Varasuchus, VarasuchusTailAttackAbility> type,
                                        Varasuchus user) {
-        super(type, user, TRACK, 5);
+        super(type, user, TRACK, VarasuchusStatProfile.TailAttackAbility.COOLDOWN_TICKS);
         this.useLeftTail = user.shouldUseLeftTailAttack();
         user.toggleTailAttackSide();
     }
@@ -101,7 +101,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
 
         Vec3 knockbackDir = target.position().subtract(dragon.position()).normalize();
         Vec3 push = knockbackDir.scale(KNOCKBACK_STRENGTH);
-        target.push(push.x, 0.2, push.z);
+        target.push(push.x, VarasuchusStatProfile.TailAttackAbility.LIFT_FORCE, push.z);
         target.hurtMarked = true;
     }
 
