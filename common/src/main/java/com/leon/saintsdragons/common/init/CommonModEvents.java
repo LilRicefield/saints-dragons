@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.command.DragonAllyCommand;
 import com.leon.saintsdragons.server.command.DragonSetGenderCommand;
 import com.leon.saintsdragons.server.command.DragonSetHungerCommand;
 import com.leon.saintsdragons.server.command.DragonSetVariantCommand;
+import com.leon.saintsdragons.server.command.DragonSetTraitCommand;
 import com.leon.saintsdragons.server.command.DragonTameCommand;
 import com.leon.saintsdragons.server.command.DragonVisionDebugCommand;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
@@ -142,6 +143,7 @@ public final class CommonModEvents {
         DragonSetGenderCommand.register(dispatcher);
         DragonSetHungerCommand.register(dispatcher);
         DragonSetVariantCommand.register(dispatcher);
+        DragonSetTraitCommand.register(dispatcher);
     }
 
     @FunctionalInterface

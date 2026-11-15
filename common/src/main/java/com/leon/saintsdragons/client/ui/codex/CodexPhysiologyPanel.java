@@ -150,9 +150,15 @@ public class CodexPhysiologyPanel {
                     }
                 }
                 if (modifiers.attackDamage() != 1.0D) {
-                    String key = modifiers.abilityDamage().isEmpty() ? "damage" : "other_damage";
-                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait." + key,
-                            formatTraitNumber(modifiers.attackDamage())));
+                    if (modifiers.abilityDamage().isEmpty() && modifiers.attackDamage() > 1.0D
+                            && modifiers.attackDamage() < 2.0D) {
+                        lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.direct_damage_bonus",
+                                formatTraitNumber((modifiers.attackDamage() - 1.0D) * 100.0D)));
+                    } else {
+                        String key = modifiers.abilityDamage().isEmpty() ? "damage" : "other_damage";
+                        lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait." + key,
+                                formatTraitNumber(modifiers.attackDamage())));
+                    }
                 }
                 for (Map.Entry<String, Double> ability : new TreeMap<>(modifiers.abilityDamage()).entrySet()) {
                     Component abilityName = Component.translatable("saintsdragons.trait.ability." + ability.getKey());

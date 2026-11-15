@@ -1,0 +1,9 @@
+{
+  "multipliers": {
+    "attack_damage": 1.16
+  },
+  "roll": {
+    "family": "saintsdragons:ravager",
+    "weight": 18
+  }
+}

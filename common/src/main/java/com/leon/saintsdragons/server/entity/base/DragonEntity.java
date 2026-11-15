@@ -2184,6 +2184,17 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return traitComponent.rolledTraits();
     }
 
+    public DragonTraitComponent.SetResult setTraitSlot(int slot, ResourceLocation traitId) {
+        DragonTraitComponent.SetResult result = traitComponent.setSlot(slot, traitId);
+        if (result == DragonTraitComponent.SetResult.SUCCESS) {
+            refreshTraitAttributes();
+            if (isTame() && getOwnerUUID() != null && level() instanceof ServerLevel serverLevel) {
+                DragonCodexSavedData.get(serverLevel).updateDragonStats(getOwnerUUID(), this);
+            }
+        }
+        return result;
+    }
+
     public List<DragonTraitDefinition> getTraits() {
         initializeTraits();
         getStatModifiers();

@@ -17,6 +17,15 @@ import java.util.List;
 import java.util.Set;
 
 public final class DragonTraitComponent {
+    public enum SetResult {
+        SUCCESS,
+        LOCKED_SLOT,
+        LOCKED_FAMILY,
+        INVALID_SLOT,
+        INVALID_TRAIT,
+        DUPLICATE_FAMILY
+    }
+
     private static final String SAVE_KEY = "DragonTraits";
     private final DragonEntity dragon;
     private List<ResourceLocation> rolledTraits = List.of();
@@ -65,6 +74,54 @@ public final class DragonTraitComponent {
         return rolledTraits;
     }
 
+    public SetResult setSlot(int slot, ResourceLocation traitId) {
+        if (dragon.level().isClientSide || slot < 1 || slot > DragonTraitRegistry.MAX_TRAITS) {
+            return SetResult.INVALID_SLOT;
+        }
+        initialize();
+        DragonVariantDefinition variant = SaintsDragonVariantRegistry.get(
+                dragon.getDragonSpeciesId(), dragon.getCodexTextureVariantId());
+        List<DragonTraitDefinition> guaranteed = DragonTraitRegistry.resolve(variant);
+        if (slot <= guaranteed.size()) {
+            return SetResult.LOCKED_SLOT;
+        }
+        DragonTraitDefinition replacement = DragonTraitRegistry.get(traitId);
+        if (replacement == null || replacement.roll() == null) {
+            return SetResult.INVALID_TRAIT;
+        }
+        ResourceLocation family = replacement.roll().family();
+        if (guaranteed.stream().anyMatch(trait -> DragonTraitRegistry.family(trait.id()).equals(family))) {
+            return SetResult.LOCKED_FAMILY;
+        }
+        int index = slot - guaranteed.size() - 1;
+        if (index > rolledTraits.size()) {
+            return SetResult.INVALID_SLOT;
+        }
+        List<ResourceLocation> updated = new ArrayList<>(rolledTraits);
+        int previous = -1;
+        for (int i = 0; i < updated.size(); i++) {
+            if (DragonTraitRegistry.family(updated.get(i)).equals(family)) {
+                previous = i;
+                break;
+            }
+        }
+        if (index == updated.size()) {
+            if (previous >= 0) {
+                return SetResult.DUPLICATE_FAMILY;
+            }
+            updated.add(replacement.id());
+        } else {
+            if (previous >= 0 && previous != index) {
+                updated.set(previous, updated.get(index));
+            }
+            updated.set(index, replacement.id());
+        }
+        if (!updated.equals(rolledTraits)) {
+            rolledTraits = List.copyOf(updated);
+        }
+        return SetResult.SUCCESS;
+    }
+
     public void save(CompoundTag tag) {
         initialize();
         writeTraitIds(tag, rolledTraits());
@@ -83,8 +140,11 @@ public final class DragonTraitComponent {
         ListTag values = tag.getList(SAVE_KEY, Tag.TAG_STRING);
         for (int i = 0; i < values.size() && ids.size() < DragonTraitRegistry.MAX_TRAITS; i++) {
             ResourceLocation id = ResourceLocation.tryParse(values.getString(i));
-            if (id != null && families.add(DragonTraitRegistry.family(id))) {
-                ids.add(id);
+            if (id != null) {
+                id = DragonTraitRegistry.normalizeId(id);
+                if (families.add(DragonTraitRegistry.family(id))) {
+                    ids.add(id);
+                }
             }
         }
         return List.copyOf(ids);
@@ -93,7 +153,7 @@ public final class DragonTraitComponent {
     public static void writeTraitIds(CompoundTag tag, List<ResourceLocation> ids) {
         ListTag values = new ListTag();
         for (ResourceLocation id : ids) {
-            values.add(StringTag.valueOf(id.toString()));
+            values.add(StringTag.valueOf(DragonTraitRegistry.normalizeId(id).toString()));
         }
         tag.put(SAVE_KEY, values);
     }

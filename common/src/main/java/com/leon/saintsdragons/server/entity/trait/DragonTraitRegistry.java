@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ironhide;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ravager;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import net.minecraft.util.RandomSource;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
@@ -43,6 +44,12 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation RENEWAL_III = SaintsDragonsCommon.rl("renewal_3");
     public static final ResourceLocation RENEWAL_IV = SaintsDragonsCommon.rl("renewal_4");
     public static final ResourceLocation RENEWAL_V = SaintsDragonsCommon.rl("renewal_5");
+    public static final ResourceLocation RAVAGER = SaintsDragonsCommon.rl("ravager");
+    public static final ResourceLocation RAVAGER_I = SaintsDragonsCommon.rl("ravager_1");
+    public static final ResourceLocation RAVAGER_II = SaintsDragonsCommon.rl("ravager_2");
+    public static final ResourceLocation RAVAGER_III = SaintsDragonsCommon.rl("ravager_3");
+    public static final ResourceLocation RAVAGER_IV = SaintsDragonsCommon.rl("ravager_4");
+    public static final ResourceLocation RAVAGER_V = SaintsDragonsCommon.rl("ravager_5");
     private static final Map<ResourceLocation, DragonTraitDefinition> DEFAULTS = Map.ofEntries(
             Map.entry(ANCIENT, new DragonTraitDefinition(ANCIENT, IgnivorusStatProfile.AncientTrait.MODIFIERS)),
             Map.entry(SENTINEL_I, sentinel(SENTINEL_I, Sentinel.I_HEALTH_MULTIPLIER, Sentinel.I_ROLL_WEIGHT)),
@@ -59,11 +66,42 @@ public final class DragonTraitRegistry {
             Map.entry(RENEWAL_II, renewal(RENEWAL_II, Renewal.II_REGENERATION_PER_SECOND, TierRoll.II_WEIGHT)),
             Map.entry(RENEWAL_III, renewal(RENEWAL_III, Renewal.III_REGENERATION_PER_SECOND, TierRoll.III_WEIGHT)),
             Map.entry(RENEWAL_IV, renewal(RENEWAL_IV, Renewal.IV_REGENERATION_PER_SECOND, TierRoll.IV_WEIGHT)),
-            Map.entry(RENEWAL_V, renewal(RENEWAL_V, Renewal.V_REGENERATION_PER_SECOND, TierRoll.V_WEIGHT)));
+            Map.entry(RENEWAL_V, renewal(RENEWAL_V, Renewal.V_REGENERATION_PER_SECOND, TierRoll.V_WEIGHT)),
+            Map.entry(RAVAGER_I, ravager(RAVAGER_I, Ravager.I_DAMAGE_MULTIPLIER, TierRoll.I_WEIGHT)),
+            Map.entry(RAVAGER_II, ravager(RAVAGER_II, Ravager.II_DAMAGE_MULTIPLIER, TierRoll.II_WEIGHT)),
+            Map.entry(RAVAGER_III, ravager(RAVAGER_III, Ravager.III_DAMAGE_MULTIPLIER, TierRoll.III_WEIGHT)),
+            Map.entry(RAVAGER_IV, ravager(RAVAGER_IV, Ravager.IV_DAMAGE_MULTIPLIER, TierRoll.IV_WEIGHT)),
+            Map.entry(RAVAGER_V, ravager(RAVAGER_V, Ravager.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)));
     private static volatile Map<ResourceLocation, DragonTraitDefinition> definitions = DEFAULTS;
     private static volatile long revision;
 
     private DragonTraitRegistry() {
+    }
+
+    public static ResourceLocation normalizeId(ResourceLocation id) {
+        if (!id.getNamespace().equals(SaintsDragonsCommon.MOD_ID)) {
+            return id;
+        }
+        return switch (id.getPath()) {
+            case "ravanger" -> RAVAGER;
+            case "ravanger_1" -> RAVAGER_I;
+            case "ravanger_2" -> RAVAGER_II;
+            case "ravanger_3" -> RAVAGER_III;
+            case "ravanger_4" -> RAVAGER_IV;
+            case "ravanger_5" -> RAVAGER_V;
+            default -> id;
+        };
+    }
+
+    @Nullable
+    public static DragonTraitDefinition get(ResourceLocation id) {
+        return definitions.get(normalizeId(id));
+    }
+
+    public static List<ResourceLocation> rollableFamilies() {
+        return definitions.values().stream().filter(trait -> trait.roll() != null)
+                .map(trait -> trait.roll().family()).distinct()
+                .sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
     public static long revision() {
@@ -85,7 +123,13 @@ public final class DragonTraitRegistry {
                 new DragonTraitDefinition.Roll(RENEWAL, weight));
     }
 
+    private static DragonTraitDefinition ravager(ResourceLocation id, double damageMultiplier, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, damageMultiplier, Map.of(), null),
+                new DragonTraitDefinition.Roll(RAVAGER, weight));
+    }
+
     public static ResourceLocation family(ResourceLocation id) {
+        id = normalizeId(id);
         DragonTraitDefinition definition = definitions.get(id);
         return definition != null && definition.roll() != null ? definition.roll().family() : id;
     }
@@ -128,7 +172,7 @@ public final class DragonTraitRegistry {
         Set<ResourceLocation> families = new HashSet<>();
         Map<ResourceLocation, DragonTraitDefinition> current = definitions;
         for (ResourceLocation id : ids) {
-            DragonTraitDefinition trait = current.get(id);
+            DragonTraitDefinition trait = current.get(normalizeId(id));
             if (trait != null && families.add(trait.roll() != null ? trait.roll().family() : trait.id())) {
                 resolved.add(trait);
                 if (resolved.size() >= MAX_TRAITS) {
@@ -150,7 +194,14 @@ public final class DragonTraitRegistry {
 
     public static synchronized void replaceDatapackTraits(Map<ResourceLocation, DragonTraitDefinition> replacements) {
         Map<ResourceLocation, DragonTraitDefinition> merged = new LinkedHashMap<>(DEFAULTS);
-        merged.putAll(replacements);
+        replacements.forEach((id, definition) -> {
+            ResourceLocation normalized = normalizeId(id);
+            DragonTraitDefinition.Roll roll = definition.roll();
+            if (roll != null) {
+                roll = new DragonTraitDefinition.Roll(normalizeId(roll.family()), roll.weight());
+            }
+            merged.put(normalized, new DragonTraitDefinition(normalized, definition.modifiers(), roll));
+        });
         definitions = Map.copyOf(merged);
         revision++;
         SaintsDragonsCommon.LOGGER.info("Loaded {} dragon trait definition(s)", definitions.size());
