@@ -2341,7 +2341,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         }
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         double attackDamage = config.abilityDamage("bite", IgnivorusStatProfile.Entity.FALLBACK_BITE)
-                * getVariantDamageMultiplier("bite");
+                * getDamageMultiplier("bite");
         float previousMaxHealth = getMaxHealth();
         float healthFraction = previousMaxHealth > 0.0F ? getHealth() / previousMaxHealth : 1.0F;
 

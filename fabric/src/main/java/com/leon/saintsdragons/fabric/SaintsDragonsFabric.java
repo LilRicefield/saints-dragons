@@ -11,6 +11,7 @@ import com.leon.saintsdragons.fabric.mixin.RangedAttributeAccessor;
 import com.leon.saintsdragons.fabric.resource.FabricDragonAttributeReloadListener;
 import com.leon.saintsdragons.fabric.resource.FabricDragonChestLootReloadListener;
 import com.leon.saintsdragons.fabric.resource.FabricDragonVariantReloadListener;
+import com.leon.saintsdragons.fabric.resource.FabricDragonTraitReloadListener;
 import com.leon.saintsdragons.fabric.resource.FabricDialogueReloadListener;
 import com.leon.saintsdragons.fabric.resource.FabricDraconicCrucibleThermalReloadListener;
 import com.leon.saintsdragons.fabric.resource.FabricIvyChatterReloadListener;
@@ -56,6 +57,7 @@ public final class SaintsDragonsFabric implements ModInitializer {
         raiseVanillaAttributeCaps();
         FabricPartEntities.register();
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricDragonAttributeReloadListener());
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricDragonTraitReloadListener());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricDragonVariantReloadListener());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricIvyChatterReloadListener());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricIvyTradeReloadListener());

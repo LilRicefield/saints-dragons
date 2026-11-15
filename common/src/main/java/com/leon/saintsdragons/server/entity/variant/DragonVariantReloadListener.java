@@ -89,7 +89,8 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
                 GsonHelper.getAsBoolean(input, "breedable", true),
                 parseStructureSpawn(input),
                 input.has("armor") ? GsonHelper.getAsDouble(input, "armor") : null,
-                GsonHelper.getAsDouble(input, "breeding_chance", 0.0D)
+                GsonHelper.getAsDouble(input, "breeding_chance", 0.0D),
+                parseResourceList(input, "traits")
         );
     }
 

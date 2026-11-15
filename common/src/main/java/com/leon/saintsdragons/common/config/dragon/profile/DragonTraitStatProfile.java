@@ -1,0 +1,62 @@
+package com.leon.saintsdragons.common.config.dragon.profile;
+
+public final class DragonTraitStatProfile {
+    private DragonTraitStatProfile() {
+    }
+
+    public static final class TierRoll {
+        public static final int I_WEIGHT = 650;
+        public static final int II_WEIGHT = 250;
+        public static final int III_WEIGHT = 80;
+        public static final int IV_WEIGHT = 18;
+        public static final int V_WEIGHT = 2;
+
+        private TierRoll() {
+        }
+    }
+
+    public static final class Renewal {
+        public static final double I_REGENERATION_PER_SECOND = 0.001D;
+        public static final double II_REGENERATION_PER_SECOND = 0.002D;
+        public static final double III_REGENERATION_PER_SECOND = 0.003D;
+        public static final double IV_REGENERATION_PER_SECOND = 0.004D;
+        public static final double V_REGENERATION_PER_SECOND = 0.005D;
+        public static final int COMBAT_DELAY_TICKS = 20 * 12;
+        public static final int HEAL_INTERVAL_TICKS = 20;
+
+        private Renewal() {
+        }
+    }
+
+    public static final class Ironhide {
+        public static final double I_ARMOR_BONUS = 5.0D;
+        public static final double II_ARMOR_BONUS = 10.0D;
+        public static final double III_ARMOR_BONUS = 15.0D;
+        public static final double IV_ARMOR_BONUS = 20.0D;
+        public static final double V_ARMOR_BONUS = 25.0D;
+        public static final int I_ROLL_WEIGHT = TierRoll.I_WEIGHT;
+        public static final int II_ROLL_WEIGHT = TierRoll.II_WEIGHT;
+        public static final int III_ROLL_WEIGHT = TierRoll.III_WEIGHT;
+        public static final int IV_ROLL_WEIGHT = TierRoll.IV_WEIGHT;
+        public static final int V_ROLL_WEIGHT = TierRoll.V_WEIGHT;
+
+        private Ironhide() {
+        }
+    }
+
+    public static final class Sentinel {
+        public static final double I_HEALTH_MULTIPLIER = 1.05D;
+        public static final double II_HEALTH_MULTIPLIER = 1.10D;
+        public static final double III_HEALTH_MULTIPLIER = 1.15D;
+        public static final double IV_HEALTH_MULTIPLIER = 1.20D;
+        public static final double V_HEALTH_MULTIPLIER = 1.25D;
+        public static final int I_ROLL_WEIGHT = TierRoll.I_WEIGHT;
+        public static final int II_ROLL_WEIGHT = TierRoll.II_WEIGHT;
+        public static final int III_ROLL_WEIGHT = TierRoll.III_WEIGHT;
+        public static final int IV_ROLL_WEIGHT = TierRoll.IV_WEIGHT;
+        public static final int V_ROLL_WEIGHT = TierRoll.V_WEIGHT;
+
+        private Sentinel() {
+        }
+    }
+}

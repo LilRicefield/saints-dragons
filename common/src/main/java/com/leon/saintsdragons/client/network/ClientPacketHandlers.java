@@ -83,7 +83,8 @@ public final class ClientPacketHandlers {
                         entry.posX(),
                         entry.posY(),
                         entry.posZ(),
-                        entry.biomeId()
+                        entry.biomeId(),
+                        entry.traits()
                 ));
             }
             codexScreen.updateDragonList(entries);

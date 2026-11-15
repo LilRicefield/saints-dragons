@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.data;
 
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -72,11 +74,12 @@ public class DragonCodexSavedData extends SavedData {
                 entry.setMossRegrowthPercent(dragon.getMossRegrowthPercent());
                 entry.setPosition(dragon.getX(), dragon.getY(), dragon.getZ());
                 entry.setBiomeId(resolveBiomeId(dragon));
+                entry.setRolledTraits(dragon.getRolledTraitIds());
                 setDirty();
                 return;
             }
         }
-        entries.add(new DragonCodexEntry(
+        DragonCodexEntry created = new DragonCodexEntry(
                 dragonId,
                 dragon.getName().getString(),
                 dragon.getMaxHealth(),
@@ -99,7 +102,9 @@ public class DragonCodexSavedData extends SavedData {
                 dragon.getY(),
                 dragon.getZ(),
                 resolveBiomeId(dragon)
-        ));
+        );
+        created.setRolledTraits(dragon.getRolledTraitIds());
+        entries.add(created);
         setDirty();
     }
 
@@ -197,6 +202,7 @@ public class DragonCodexSavedData extends SavedData {
                 entry.setMossRegrowthPercent(dragon.getMossRegrowthPercent());
                 entry.setPosition(dragon.getX(), dragon.getY(), dragon.getZ());
                 entry.setBiomeId(resolveBiomeId(dragon));
+                entry.setRolledTraits(dragon.getRolledTraitIds());
                 setDirty();
                 return;
             }
@@ -244,6 +250,7 @@ public class DragonCodexSavedData extends SavedData {
             for (DragonCodexEntry dragonEntry : entry.getValue()) {
                 CompoundTag dragonTag = new CompoundTag();
                 dragonTag.putUUID("DragonId", dragonEntry.dragonId());
+                DragonTraitComponent.writeTraitIds(dragonTag, dragonEntry.rolledTraits());
                 dragonTag.putString("Name", dragonEntry.displayName());
                 dragonTag.putDouble("MaxHealth", dragonEntry.maxHealth());
                 dragonTag.putDouble("CurrentHealth", dragonEntry.currentHealth());
@@ -318,9 +325,11 @@ public class DragonCodexSavedData extends SavedData {
                         double posY = dragonTag.contains("PosY") ? dragonTag.getDouble("PosY") : 0.0D;
                         double posZ = dragonTag.contains("PosZ") ? dragonTag.getDouble("PosZ") : 0.0D;
                         String biomeId = dragonTag.contains("BiomeId") ? dragonTag.getString("BiomeId") : "minecraft:unknown";
-                        entries.add(new DragonCodexEntry(dragonId, name, maxHealth, currentHealth, armor, hunger, happiness,
+                        DragonCodexEntry loaded = new DragonCodexEntry(dragonId, name, maxHealth, currentHealth, armor, hunger, happiness,
                                 variantId, variantResourceId, genderId, genderKnown, dragonType, isBaby, boundInBinder,
-                                brushingAvailable, brushingProgress, hornRegrowthPercent, mossRegrowthPercent, posX, posY, posZ, biomeId));
+                                brushingAvailable, brushingProgress, hornRegrowthPercent, mossRegrowthPercent, posX, posY, posZ, biomeId);
+                        loaded.setRolledTraits(DragonTraitComponent.readTraitIds(dragonTag));
+                        entries.add(loaded);
                     }
                 }
                 data.entriesByOwner.computeIfAbsent(ownerId, ignored -> new ArrayList<>()).addAll(entries);
@@ -353,6 +362,7 @@ public class DragonCodexSavedData extends SavedData {
         private double posY;
         private double posZ;
         private String biomeId;
+        private List<ResourceLocation> rolledTraits = List.of();
 
         public DragonCodexEntry(UUID dragonId, String displayName, double maxHealth, double currentHealth, double armor,
                                 double hunger, double happiness, int variantId, String variantResourceId, byte genderId, boolean genderKnown,
@@ -382,6 +392,14 @@ public class DragonCodexSavedData extends SavedData {
             this.posY = posY;
             this.posZ = posZ;
             this.biomeId = biomeId;
+        }
+
+        public List<ResourceLocation> rolledTraits() {
+            return rolledTraits;
+        }
+
+        public void setRolledTraits(List<ResourceLocation> traits) {
+            rolledTraits = List.copyOf(traits);
         }
 
         public UUID dragonId() {

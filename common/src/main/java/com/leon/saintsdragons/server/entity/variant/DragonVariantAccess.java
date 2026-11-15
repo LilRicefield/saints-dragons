@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.variant;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -25,7 +26,8 @@ public final class DragonVariantAccess {
     public static boolean canSelect(DragonEntity dragon, ResourceLocation variant, @Nullable Entity actor) {
         return !IGNIVORUS.equals(dragon.getDragonSpeciesId())
                 || !IVORY.equals(variant)
-                || actor instanceof Player player && DEVELOPERS.contains(player.getUUID());
+                || actor instanceof Player player && DEVELOPERS.contains(player.getUUID())
+                || Services.PLATFORM.isDevelopmentEnvironment();
     }
 
     public static Map<String, ResourceLocation> selectableVariants(DragonEntity dragon, @Nullable Entity actor) {

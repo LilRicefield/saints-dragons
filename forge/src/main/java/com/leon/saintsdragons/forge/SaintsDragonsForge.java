@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.ConfigStorageLayout;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.block.crucible.DraconicCrucibleThermalReloadListener;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantReloadListener;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitReloadListener;
 import com.leon.saintsdragons.server.entity.npc.chatter.IvyChatterReloadListener;
 import com.leon.saintsdragons.server.entity.npc.trade.IvyTradeReloadListener;
 import com.leon.saintsdragons.server.entity.npc.dialogue.DialogueReloadListener;
@@ -223,6 +224,7 @@ public final class SaintsDragonsForge {
 
     private void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(DragonAttributeConfigLoader.getInstance());
+        event.addListener(DragonTraitReloadListener.getInstance());
         event.addListener(DragonVariantReloadListener.getInstance());
         event.addListener(IvyChatterReloadListener.getInstance());
         event.addListener(IvyTradeReloadListener.getInstance());

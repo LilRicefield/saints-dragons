@@ -5,11 +5,17 @@ import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
+import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public record MessageDraconicCodexList(List<Entry> entries) {
@@ -45,7 +51,8 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                     dragon.level().getBiome(dragon.blockPosition())
                             .unwrapKey()
                             .map(key -> key.location().toString())
-                            .orElse("minecraft:unknown")
+                            .orElse("minecraft:unknown"),
+                    dragon.getTraits()
             ));
         }
         return new MessageDraconicCodexList(entries);
@@ -79,10 +86,17 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                     entry.posX(),
                     entry.posY(),
                     entry.posZ(),
-                    entry.biomeId()
+                    entry.biomeId(),
+                    traitsForEntry(entry)
             ));
         }
         return new MessageDraconicCodexList(entries);
+    }
+
+    public static List<DragonTraitDefinition> traitsForEntry(DragonCodexSavedData.DragonCodexEntry entry) {
+        ResourceLocation variant = ResourceLocation.tryParse(entry.variantResourceId());
+        return variant == null ? List.of() : DragonTraitRegistry.resolve(
+                DragonCodexRegistry.speciesId(entry.dragonType()), variant, entry.rolledTraits());
     }
 
     public static void encode(MessageDraconicCodexList message, FriendlyByteBuf buffer) {
@@ -109,6 +123,24 @@ public record MessageDraconicCodexList(List<Entry> entries) {
             buffer.writeDouble(entry.posY());
             buffer.writeDouble(entry.posZ());
             buffer.writeUtf(entry.biomeId(), 128);
+            buffer.writeVarInt(entry.traits().size());
+            for (DragonTraitDefinition trait : entry.traits()) {
+                buffer.writeResourceLocation(trait.id());
+                DragonStatModifiers modifiers = trait.modifiers();
+                buffer.writeDouble(modifiers.maxHealth());
+                buffer.writeDouble(modifiers.attackDamage());
+                buffer.writeBoolean(modifiers.armor() != null);
+                if (modifiers.armor() != null) {
+                    buffer.writeDouble(modifiers.armor());
+                }
+                buffer.writeDouble(modifiers.armorBonus());
+                buffer.writeDouble(modifiers.regenerationPerSecond());
+                buffer.writeVarInt(modifiers.abilityDamage().size());
+                for (Map.Entry<String, Double> damage : modifiers.abilityDamage().entrySet()) {
+                    buffer.writeUtf(damage.getKey(), 128);
+                    buffer.writeDouble(damage.getValue());
+                }
+            }
         }
     }
 
@@ -137,9 +169,32 @@ public record MessageDraconicCodexList(List<Entry> entries) {
             double posY = buffer.readDouble();
             double posZ = buffer.readDouble();
             String biomeId = buffer.readUtf(128);
+            int traitCount = buffer.readVarInt();
+            if (traitCount < 0 || traitCount > DragonTraitRegistry.MAX_TRAITS) {
+                throw new IllegalArgumentException("Invalid dragon trait count");
+            }
+            List<DragonTraitDefinition> traits = new ArrayList<>(traitCount);
+            for (int slot = 0; slot < traitCount; slot++) {
+                ResourceLocation traitId = buffer.readResourceLocation();
+                double traitHealth = buffer.readDouble();
+                double traitDamage = buffer.readDouble();
+                Double traitArmor = buffer.readBoolean() ? buffer.readDouble() : null;
+                double traitArmorBonus = buffer.readDouble();
+                double traitRegeneration = buffer.readDouble();
+                int abilityCount = buffer.readVarInt();
+                if (abilityCount < 0 || abilityCount > 256) {
+                    throw new IllegalArgumentException("Invalid dragon trait ability count");
+                }
+                Map<String, Double> abilities = new LinkedHashMap<>();
+                for (int ability = 0; ability < abilityCount; ability++) {
+                    abilities.put(buffer.readUtf(128), buffer.readDouble());
+                }
+                traits.add(new DragonTraitDefinition(traitId,
+                        new DragonStatModifiers(traitHealth, traitDamage, abilities, traitArmor, traitArmorBonus, traitRegeneration)));
+            }
             entries.add(new Entry(id, name, currentHealth, maxHealth, armor, hunger, happiness,
                     variantId, variantResourceId, genderId, genderKnown, dragonType, isBaby,
-                    brushingAvailable, brushingProgressPercent, hornRegrowthPercent, mossRegrowthPercent, posX, posY, posZ, biomeId));
+                    brushingAvailable, brushingProgressPercent, hornRegrowthPercent, mossRegrowthPercent, posX, posY, posZ, biomeId, traits));
         }
         return new MessageDraconicCodexList(entries);
     }
@@ -153,6 +208,12 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                         boolean genderKnown, String dragonType, boolean isBaby,
                         boolean brushingAvailable, int brushingProgressPercent,
                         int hornRegrowthPercent, int mossRegrowthPercent,
-                        double posX, double posY, double posZ, String biomeId) {
+                        double posX, double posY, double posZ, String biomeId, List<DragonTraitDefinition> traits) {
+        public Entry {
+            traits = List.copyOf(traits);
+            if (traits.size() > DragonTraitRegistry.MAX_TRAITS) {
+                throw new IllegalArgumentException("Too many dragon traits");
+            }
+        }
     }
 }

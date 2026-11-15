@@ -1,0 +1,9 @@
+{
+  "multipliers": {
+    "max_health": 1.2
+  },
+  "roll": {
+    "family": "saintsdragons:sentinel",
+    "weight": 18
+  }
+}

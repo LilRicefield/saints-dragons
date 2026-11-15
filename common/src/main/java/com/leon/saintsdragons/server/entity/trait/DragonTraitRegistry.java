@@ -1,0 +1,158 @@
+package com.leon.saintsdragons.server.entity.trait;
+
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Sentinel;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ironhide;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
+import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import net.minecraft.util.RandomSource;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
+import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class DragonTraitRegistry {
+    public static final int MAX_TRAITS = 3;
+    public static final ResourceLocation ANCIENT = SaintsDragonsCommon.rl("ancient");
+    public static final ResourceLocation SENTINEL = SaintsDragonsCommon.rl("sentinel");
+    public static final ResourceLocation SENTINEL_I = SaintsDragonsCommon.rl("sentinel_1");
+    public static final ResourceLocation SENTINEL_II = SaintsDragonsCommon.rl("sentinel_2");
+    public static final ResourceLocation SENTINEL_III = SaintsDragonsCommon.rl("sentinel_3");
+    public static final ResourceLocation SENTINEL_IV = SaintsDragonsCommon.rl("sentinel_4");
+    public static final ResourceLocation SENTINEL_V = SaintsDragonsCommon.rl("sentinel_5");
+    public static final ResourceLocation IRONHIDE = SaintsDragonsCommon.rl("ironhide");
+    public static final ResourceLocation IRONHIDE_I = SaintsDragonsCommon.rl("ironhide_1");
+    public static final ResourceLocation IRONHIDE_II = SaintsDragonsCommon.rl("ironhide_2");
+    public static final ResourceLocation IRONHIDE_III = SaintsDragonsCommon.rl("ironhide_3");
+    public static final ResourceLocation IRONHIDE_IV = SaintsDragonsCommon.rl("ironhide_4");
+    public static final ResourceLocation IRONHIDE_V = SaintsDragonsCommon.rl("ironhide_5");
+    public static final ResourceLocation RENEWAL = SaintsDragonsCommon.rl("renewal");
+    public static final ResourceLocation RENEWAL_I = SaintsDragonsCommon.rl("renewal_1");
+    public static final ResourceLocation RENEWAL_II = SaintsDragonsCommon.rl("renewal_2");
+    public static final ResourceLocation RENEWAL_III = SaintsDragonsCommon.rl("renewal_3");
+    public static final ResourceLocation RENEWAL_IV = SaintsDragonsCommon.rl("renewal_4");
+    public static final ResourceLocation RENEWAL_V = SaintsDragonsCommon.rl("renewal_5");
+    private static final Map<ResourceLocation, DragonTraitDefinition> DEFAULTS = Map.ofEntries(
+            Map.entry(ANCIENT, new DragonTraitDefinition(ANCIENT, IgnivorusStatProfile.AncientTrait.MODIFIERS)),
+            Map.entry(SENTINEL_I, sentinel(SENTINEL_I, Sentinel.I_HEALTH_MULTIPLIER, Sentinel.I_ROLL_WEIGHT)),
+            Map.entry(SENTINEL_II, sentinel(SENTINEL_II, Sentinel.II_HEALTH_MULTIPLIER, Sentinel.II_ROLL_WEIGHT)),
+            Map.entry(SENTINEL_III, sentinel(SENTINEL_III, Sentinel.III_HEALTH_MULTIPLIER, Sentinel.III_ROLL_WEIGHT)),
+            Map.entry(SENTINEL_IV, sentinel(SENTINEL_IV, Sentinel.IV_HEALTH_MULTIPLIER, Sentinel.IV_ROLL_WEIGHT)),
+            Map.entry(SENTINEL_V, sentinel(SENTINEL_V, Sentinel.V_HEALTH_MULTIPLIER, Sentinel.V_ROLL_WEIGHT)),
+            Map.entry(IRONHIDE_I, ironhide(IRONHIDE_I, Ironhide.I_ARMOR_BONUS, Ironhide.I_ROLL_WEIGHT)),
+            Map.entry(IRONHIDE_II, ironhide(IRONHIDE_II, Ironhide.II_ARMOR_BONUS, Ironhide.II_ROLL_WEIGHT)),
+            Map.entry(IRONHIDE_III, ironhide(IRONHIDE_III, Ironhide.III_ARMOR_BONUS, Ironhide.III_ROLL_WEIGHT)),
+            Map.entry(IRONHIDE_IV, ironhide(IRONHIDE_IV, Ironhide.IV_ARMOR_BONUS, Ironhide.IV_ROLL_WEIGHT)),
+            Map.entry(IRONHIDE_V, ironhide(IRONHIDE_V, Ironhide.V_ARMOR_BONUS, Ironhide.V_ROLL_WEIGHT)),
+            Map.entry(RENEWAL_I, renewal(RENEWAL_I, Renewal.I_REGENERATION_PER_SECOND, TierRoll.I_WEIGHT)),
+            Map.entry(RENEWAL_II, renewal(RENEWAL_II, Renewal.II_REGENERATION_PER_SECOND, TierRoll.II_WEIGHT)),
+            Map.entry(RENEWAL_III, renewal(RENEWAL_III, Renewal.III_REGENERATION_PER_SECOND, TierRoll.III_WEIGHT)),
+            Map.entry(RENEWAL_IV, renewal(RENEWAL_IV, Renewal.IV_REGENERATION_PER_SECOND, TierRoll.IV_WEIGHT)),
+            Map.entry(RENEWAL_V, renewal(RENEWAL_V, Renewal.V_REGENERATION_PER_SECOND, TierRoll.V_WEIGHT)));
+    private static volatile Map<ResourceLocation, DragonTraitDefinition> definitions = DEFAULTS;
+    private static volatile long revision;
+
+    private DragonTraitRegistry() {
+    }
+
+    public static long revision() {
+        return revision;
+    }
+
+    private static DragonTraitDefinition sentinel(ResourceLocation id, double health, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(health, 1.0D, Map.of(), null),
+                new DragonTraitDefinition.Roll(SENTINEL, weight));
+    }
+
+    private static DragonTraitDefinition ironhide(ResourceLocation id, double armorBonus, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, armorBonus),
+                new DragonTraitDefinition.Roll(IRONHIDE, weight));
+    }
+
+    private static DragonTraitDefinition renewal(ResourceLocation id, double regeneration, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, 0.0D, regeneration),
+                new DragonTraitDefinition.Roll(RENEWAL, weight));
+    }
+
+    public static ResourceLocation family(ResourceLocation id) {
+        DragonTraitDefinition definition = definitions.get(id);
+        return definition != null && definition.roll() != null ? definition.roll().family() : id;
+    }
+
+    public static List<ResourceLocation> roll(RandomSource random) {
+        return roll(random, Set.of(), MAX_TRAITS);
+    }
+
+    public static List<ResourceLocation> roll(RandomSource random, Set<ResourceLocation> excludedFamilies, int slots) {
+        Map<ResourceLocation, List<DragonTraitDefinition>> families = new TreeMap<>(Comparator.comparing(ResourceLocation::toString));
+        definitions.values().stream().filter(trait -> trait.roll() != null
+                        && !excludedFamilies.contains(trait.roll().family()))
+                .sorted(Comparator.comparing(trait -> trait.id().toString()))
+                .forEach(trait -> families.computeIfAbsent(trait.roll().family(), ignored -> new ArrayList<>()).add(trait));
+        List<ResourceLocation> selected = new ArrayList<>();
+        List<List<DragonTraitDefinition>> available = new ArrayList<>(families.values());
+        while (selected.size() < slots && !available.isEmpty()) {
+            List<DragonTraitDefinition> candidates = available.remove(random.nextInt(available.size()));
+            long total = candidates.stream().mapToLong(trait -> trait.roll().weight()).sum();
+            long draw = (long) (random.nextDouble() * total);
+            for (DragonTraitDefinition candidate : candidates) {
+                draw -= candidate.roll().weight();
+                if (draw < 0L) {
+                    selected.add(candidate.id());
+                    break;
+                }
+            }
+        }
+        return List.copyOf(selected);
+    }
+
+    public static List<DragonTraitDefinition> resolve(@Nullable DragonVariantDefinition variant) {
+        return resolve(variant, List.of());
+    }
+
+    public static List<DragonTraitDefinition> resolve(@Nullable DragonVariantDefinition variant, List<ResourceLocation> rolled) {
+        List<ResourceLocation> ids = new ArrayList<>(variant != null ? variant.traits() : List.of());
+        ids.addAll(rolled);
+        List<DragonTraitDefinition> resolved = new ArrayList<>();
+        Set<ResourceLocation> families = new HashSet<>();
+        Map<ResourceLocation, DragonTraitDefinition> current = definitions;
+        for (ResourceLocation id : ids) {
+            DragonTraitDefinition trait = current.get(id);
+            if (trait != null && families.add(trait.roll() != null ? trait.roll().family() : trait.id())) {
+                resolved.add(trait);
+                if (resolved.size() >= MAX_TRAITS) {
+                    break;
+                }
+            }
+        }
+        return List.copyOf(resolved);
+    }
+
+    public static List<DragonTraitDefinition> resolve(ResourceLocation species, ResourceLocation variant) {
+        return resolve(species, variant, List.of());
+    }
+
+    public static List<DragonTraitDefinition> resolve(ResourceLocation species, ResourceLocation variant,
+                                                     List<ResourceLocation> rolled) {
+        return resolve(SaintsDragonVariantRegistry.get(species, variant), rolled);
+    }
+
+    public static synchronized void replaceDatapackTraits(Map<ResourceLocation, DragonTraitDefinition> replacements) {
+        Map<ResourceLocation, DragonTraitDefinition> merged = new LinkedHashMap<>(DEFAULTS);
+        merged.putAll(replacements);
+        definitions = Map.copyOf(merged);
+        revision++;
+        SaintsDragonsCommon.LOGGER.info("Loaded {} dragon trait definition(s)", definitions.size());
+    }
+}

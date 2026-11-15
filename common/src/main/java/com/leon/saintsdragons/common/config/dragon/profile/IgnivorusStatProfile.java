@@ -2,6 +2,7 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
@@ -16,6 +17,14 @@ import java.util.Map;
 
 public final class IgnivorusStatProfile {
     private IgnivorusStatProfile() {
+    }
+
+    public static final class AncientTrait {
+        public static final DragonStatModifiers MODIFIERS = new DragonStatModifiers(
+                5.0D, 2.0D, Map.of("ultimate", 10.0D), 6.0D);
+
+        private AncientTrait() {
+        }
     }
 
     public static final class Vision {

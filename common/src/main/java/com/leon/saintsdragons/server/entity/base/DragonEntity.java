@@ -1,6 +1,10 @@
 package com.leon.saintsdragons.server.entity.base;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
+import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.block.AbstractDragonEggBlockEntity;
 import com.leon.saintsdragons.common.registry.Dragons;
@@ -117,6 +121,13 @@ import java.util.EnumSet;
 
 public abstract class DragonEntity extends TamableAnimal implements TickingGeoEntity, SoundHandledDragon, DragonMovementCapable, DancingEntity {
     private DragonBrainUtilities brainUtilities;
+    private final DragonTraitComponent traitComponent = new DragonTraitComponent(this);
+    private List<ResourceLocation> cachedRolledTraits;
+    private DragonVariantDefinition cachedTraitVariant;
+    private long cachedTraitRevision = -1L;
+    private List<DragonTraitDefinition> cachedTraits = List.of();
+    private DragonStatModifiers cachedStatModifiers = DragonStatModifiers.NONE;
+    private DragonStatModifiers appliedTraitModifiers;
 
     public final DragonBrainUtilities getBrainUtilities() {
         if (brainUtilities == null) brainUtilities = new DragonBrainUtilities();
@@ -895,6 +906,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 assignMotherToBaby(baby, null);
                 baby.setBaby(true);
                 baby.setAge(-24000);
+                baby.initializeTraits();
                 configureBaby.accept(baby);
                 baby.setHealth(baby.getMaxHealth());
 
@@ -936,6 +948,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         if (breedingVariant != null) {
             baby.setPendingAdultTextureVariantId(breedingVariant);
         }
+        baby.initializeTraits();
         configureBaby.accept(baby);
         baby.setHealth(baby.getMaxHealth());
 
@@ -1227,6 +1240,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             setTextureVariantId(chosenVariant);
         }
 
+        initializeTraits();
         if (this.isBaby() && reason == MobSpawnType.SPAWN_EGG) {
             BlockPos safePos = findSafeBabySpawnPos(levelAccessor, this.blockPosition());
             if (safePos != null && safePos.getY() < this.getY()) {
@@ -1422,6 +1436,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         rememberIncomingProjectile(source);
         boolean result = super.hurt(source, amount);
         if (result) {
+            if (!level().isClientSide && recoveryComponent != null) {
+                recoveryComponent.markCombat();
+            }
             if (isSleeping() || isSleepingEntering() || isSleepTransitioning()) {
                 startSleepExit();
             }
@@ -2141,7 +2158,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public float getConfiguredAbilityDamage(String key, float fallback) {
-        return (float) (getConfiguredDragonAttributes().abilityDamage(key, fallback) * getVariantDamageMultiplier(key));
+        return (float) (getConfiguredDragonAttributes().abilityDamage(key, fallback) * getDamageMultiplier(key));
     }
 
     @Nullable
@@ -2154,8 +2171,64 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return definition != null ? definition.multipliers() : DragonVariantDefinition.StatMultipliers.DEFAULT;
     }
 
+    public final void initializeTraits() {
+        traitComponent.initialize();
+    }
+
+    public List<ResourceLocation> getRolledTraitIds() {
+        initializeTraits();
+        return traitComponent.rolledTraits();
+    }
+
+    public List<DragonTraitDefinition> getTraits() {
+        initializeTraits();
+        getStatModifiers();
+        return cachedTraits;
+    }
+
+    public DragonStatModifiers getStatModifiers() {
+        DragonVariantDefinition variant = getVariantDefinition();
+        long revision = DragonTraitRegistry.revision();
+        List<ResourceLocation> rolled = traitComponent.rolledTraits();
+        if (cachedTraitVariant != variant || cachedTraitRevision != revision || cachedRolledTraits != rolled) {
+            DragonVariantDefinition.StatMultipliers legacy = getVariantMultipliers();
+            DragonStatModifiers modifiers = new DragonStatModifiers(legacy.maxHealth(), legacy.attackDamage(),
+                    legacy.abilityDamage(), variant != null ? variant.armor() : null);
+            cachedTraits = DragonTraitRegistry.resolve(variant, rolled);
+            for (DragonTraitDefinition trait : cachedTraits) {
+                modifiers = modifiers.combine(trait.modifiers());
+            }
+            cachedRolledTraits = rolled;
+            cachedTraitVariant = variant;
+            cachedTraitRevision = revision;
+            cachedStatModifiers = modifiers;
+        }
+        return cachedStatModifiers;
+    }
+
+    public double getDamageMultiplier(String ability) {
+        return getStatModifiers().damage(ability);
+    }
+
     public double getVariantDamageMultiplier(String ability) {
-        return getVariantMultipliers().damage(ability);
+        return getDamageMultiplier(ability);
+    }
+
+    public void applyConfiguredAttributes() {
+    }
+
+    private void refreshTraitAttributes() {
+        DragonStatModifiers modifiers = getStatModifiers();
+        if (appliedTraitModifiers == modifiers) {
+            return;
+        }
+        float previousMaxHealth = getMaxHealth();
+        float healthFraction = previousMaxHealth > 0.0F ? getHealth() / previousMaxHealth : 1.0F;
+        applyConfiguredAttributes();
+        if (getMaxHealth() != previousMaxHealth) {
+            setHealth(healthFraction * getMaxHealth());
+        }
+        appliedTraitModifiers = modifiers;
     }
 
     public boolean isVariantBreedable() {
@@ -2191,15 +2264,13 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected double configuredMaxHealth(DragonAttributeConfig config, double babyMaxHealth) {
-        return isBaby() ? babyMaxHealth : config.maxHealth() * getVariantMultipliers().maxHealth();
+        return (isBaby() ? babyMaxHealth : config.maxHealth()) * getStatModifiers().maxHealth();
     }
 
     protected double configuredArmor(DragonAttributeConfig config, double babyArmor) {
-        if (isBaby()) {
-            return babyArmor;
-        }
-        DragonVariantDefinition definition = getVariantDefinition();
-        return definition != null && definition.armor() != null ? definition.armor() : config.armor();
+        DragonStatModifiers modifiers = getStatModifiers();
+        double baseArmor = isBaby() ? babyArmor : modifiers.armor() != null ? modifiers.armor() : config.armor();
+        return baseArmor + modifiers.armorBonus();
     }
 
     protected void applyConfiguredHealthAndArmor(DragonAttributeConfig config, double babyMaxHealth, double babyArmor) {
@@ -2353,6 +2424,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     public void tick() {
+        if (!level().isClientSide) {
+            initializeTraits();
+            refreshTraitAttributes();
+        }
         refreshIncapacitatedState();
         super.tick();
         clearUnsupportedRestPose();
@@ -2726,6 +2801,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        traitComponent.save(tag);
+        if (recoveryComponent != null) {
+            recoveryComponent.save(tag);
+        }
         if (commandComponent != null) {
             commandComponent.saveToNBT(tag);
         }
@@ -2768,6 +2847,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        traitComponent.load(tag);
+        if (recoveryComponent != null) {
+            recoveryComponent.load(tag);
+        }
         super.readAdditionalSaveData(tag);
 
         if (commandComponent != null) {
@@ -2823,6 +2906,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         allyManager.loadFromNBT(tag);
         DragonImpressions impressions = DragonImpressionKeeper.get(this);
         if (impressions != null) impressions.load(tag);
+        initializeTraits();
     }
 
     private void applyHappinessHitPenalty(ServerLevel serverLevel) {

@@ -20,6 +20,10 @@ public final class CodexLayout {
     public static final int BRUSHING_ICON_OFFSET_X = 231;
     public static final int BRUSHING_ICON_OFFSET_Y = 76;
     public static final int BRUSHING_ICON_SIZE = 16;
+    public static final int TRAITS_OFFSET_X = BRUSHING_ICON_OFFSET_X;
+    public static final int TRAITS_OFFSET_Y = BRUSHING_ICON_OFFSET_Y + BRUSHING_ICON_SIZE + 12;
+    public static final int TRAIT_ROW_SPACING = 20;
+    public static final int TRAIT_TEXT_WIDTH = 129;
     public static final int STAT_ICON_GAP_Y = 5;
     public static final int STAT_TEXT_OFFSET_Y = 1;
     public static final int NAME_BOX_X = 110;

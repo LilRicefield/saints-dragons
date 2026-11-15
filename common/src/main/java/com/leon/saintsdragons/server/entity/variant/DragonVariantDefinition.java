@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.variant;
 
+import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +20,8 @@ public record DragonVariantDefinition(
         boolean breedable,
         @Nullable StructureSpawn structureSpawn,
         @Nullable Double armor,
-        double breedingChance
+        double breedingChance,
+        List<ResourceLocation> traits
 ) {
     public static final int NO_LEGACY_ID = -1;
 
@@ -47,7 +49,20 @@ public record DragonVariantDefinition(
                 StatMultipliers.DEFAULT, true, null);
     }
 
+    public DragonVariantDefinition(ResourceLocation id, ResourceLocation dragon, String name, int weight,
+                                   int legacyId, @Nullable BiomeRestrictions allowedBiomes,
+                                   @Nullable BiomeRestrictions bannedBiomes, AltitudeRestriction altitudeRestriction,
+                                   StatMultipliers multipliers, boolean breedable, @Nullable StructureSpawn structureSpawn,
+                                   @Nullable Double armor, double breedingChance) {
+        this(id, dragon, name, weight, legacyId, allowedBiomes, bannedBiomes, altitudeRestriction,
+                multipliers, breedable, structureSpawn, armor, breedingChance, List.of());
+    }
+
     public DragonVariantDefinition {
+        traits = List.copyOf(traits);
+        if (traits.size() > DragonTraitRegistry.MAX_TRAITS || traits.stream().distinct().count() != traits.size()) {
+            throw new IllegalArgumentException("Dragon variants must have at most three unique traits");
+        }
         if (id == null) {
             throw new IllegalArgumentException("Dragon variant id must not be null");
         }

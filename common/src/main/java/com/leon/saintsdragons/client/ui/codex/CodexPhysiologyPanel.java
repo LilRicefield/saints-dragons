@@ -2,6 +2,11 @@ package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
+import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,7 +14,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class CodexPhysiologyPanel {
     private static final ResourceLocation AXING_AVAILABLE_ICON_1 =
@@ -94,11 +103,85 @@ public class CodexPhysiologyPanel {
             } else if (selected.supportsBrushing()) {
                 drawBrushingIndicator(guiGraphics, font, selected, leftPos, topPos);
             }
+            drawTraits(guiGraphics, font, selected, leftPos, topPos);
         } else if (activeTab == CodexTab.ECOLOGY) {
             ecologyPanel.draw(guiGraphics, font, selected, ecologyPage, contentX, contentY, mouseX, mouseY);
         } else {
             guiGraphics.drawString(font, activeTab.description(), contentX, contentY + 16, CodexLayout.TEXT_COLOR, false);
         }
+    }
+
+    private void drawTraits(GuiGraphics graphics, Font font, CodexDragonEntry selected, int leftPos, int topPos) {
+        int x = leftPos + CodexLayout.TRAITS_OFFSET_X;
+        int y = topPos + CodexLayout.TRAITS_OFFSET_Y;
+        graphics.drawString(font, Component.translatable("saintsdragons.gui.draconic_codex.physiology.traits"),
+                x, y, CodexLayout.TEXT_COLOR, false);
+        for (int slot = 0; slot < DragonTraitRegistry.MAX_TRAITS; slot++) {
+            String text = slot < selected.traits().size()
+                    ? Component.translatable(selected.traits().get(slot).translationKey()).getString()
+                    : Component.translatable("saintsdragons.gui.draconic_codex.physiology.trait_empty").getString();
+            graphics.drawString(font, font.plainSubstrByWidth(text, CodexLayout.TRAIT_TEXT_WIDTH),
+                    x, y + (slot + 1) * CodexLayout.TRAIT_ROW_SPACING, CodexLayout.TEXT_COLOR, false);
+        }
+    }
+
+    public void drawTraitTooltip(GuiGraphics graphics, Font font, CodexTab activeTab, CodexDragonEntry selected,
+                                 int leftPos, int topPos, int mouseX, int mouseY) {
+        if (activeTab != CodexTab.PHYSIOLOGY || selected == null) {
+            return;
+        }
+        int x = leftPos + CodexLayout.TRAITS_OFFSET_X;
+        for (int slot = 0; slot < selected.traits().size(); slot++) {
+            DragonTraitDefinition trait = selected.traits().get(slot);
+            Component name = Component.translatable(trait.translationKey());
+            int y = topPos + CodexLayout.TRAITS_OFFSET_Y + (slot + 1) * CodexLayout.TRAIT_ROW_SPACING;
+            int width = font.width(font.plainSubstrByWidth(name.getString(), CodexLayout.TRAIT_TEXT_WIDTH));
+            if (mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + font.lineHeight) {
+                List<Component> lines = new ArrayList<>();
+                lines.add(name.copy().withStyle(ChatFormatting.GOLD));
+                DragonStatModifiers modifiers = trait.modifiers();
+                if (modifiers.maxHealth() != 1.0D) {
+                    if (modifiers.maxHealth() > 1.0D && modifiers.maxHealth() < 2.0D) {
+                        lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.max_health_bonus",
+                                formatTraitNumber((modifiers.maxHealth() - 1.0D) * 100.0D)));
+                    } else {
+                        lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.max_health",
+                                formatTraitNumber(modifiers.maxHealth())));
+                    }
+                }
+                if (modifiers.attackDamage() != 1.0D) {
+                    String key = modifiers.abilityDamage().isEmpty() ? "damage" : "other_damage";
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait." + key,
+                            formatTraitNumber(modifiers.attackDamage())));
+                }
+                for (Map.Entry<String, Double> ability : new TreeMap<>(modifiers.abilityDamage()).entrySet()) {
+                    Component abilityName = Component.translatable("saintsdragons.trait.ability." + ability.getKey());
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.ability_damage",
+                            abilityName, formatTraitNumber(ability.getValue())));
+                }
+                if (modifiers.armor() != null) {
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.armor",
+                            formatTraitNumber(modifiers.armor())));
+                }
+                if (modifiers.armorBonus() != 0.0D) {
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.armor_bonus",
+                            formatTraitNumber(modifiers.armorBonus())));
+                }
+                if (modifiers.regenerationPerSecond() > 0.0D) {
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.regeneration",
+                            formatTraitNumber(modifiers.regenerationPerSecond() * 100.0D)));
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.regeneration_delay",
+                            Renewal.COMBAT_DELAY_TICKS / 20));
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.regeneration_blocked"));
+                }
+                graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+                return;
+            }
+        }
+    }
+
+    private String formatTraitNumber(double value) {
+        return String.format(Locale.ROOT, "%.4f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
     }
 
     private void drawHealthStat(GuiGraphics guiGraphics, Font font, CodexDragonEntry selected, int leftPos, int topPos) {

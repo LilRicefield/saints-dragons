@@ -1,0 +1,69 @@
+package com.leon.saintsdragons.common.config.dragon;
+
+import com.google.gson.JsonObject;
+import net.minecraft.util.GsonHelper;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeSet;
+
+public record DragonStatModifiers(double maxHealth, double attackDamage,
+                                  Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
+                                  double regenerationPerSecond) {
+    public static final DragonStatModifiers NONE = new DragonStatModifiers(1.0D, 1.0D, Map.of(), null);
+
+    public DragonStatModifiers(double maxHealth, double attackDamage,
+                               Map<String, Double> abilityDamage, @Nullable Double armor) {
+        this(maxHealth, attackDamage, abilityDamage, armor, 0.0D, 0.0D);
+    }
+
+    public DragonStatModifiers(double maxHealth, double attackDamage,
+                               Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus) {
+        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, 0.0D);
+    }
+
+    public DragonStatModifiers {
+        abilityDamage = Map.copyOf(abilityDamage);
+        if (!Double.isFinite(maxHealth) || maxHealth <= 0.0D
+                || !Double.isFinite(attackDamage) || attackDamage < 0.0D
+                || abilityDamage.entrySet().stream().anyMatch(entry -> entry.getKey().isBlank()
+                || !Double.isFinite(entry.getValue()) || entry.getValue() < 0.0D)
+                || armor != null && (!Double.isFinite(armor) || armor < 0.0D)
+                || !Double.isFinite(armorBonus) || armorBonus < 0.0D
+                || !Double.isFinite(regenerationPerSecond) || regenerationPerSecond < 0.0D) {
+            throw new IllegalArgumentException("Invalid dragon stat modifiers");
+        }
+    }
+
+    public double damage(String ability) {
+        return abilityDamage.getOrDefault(ability, attackDamage);
+    }
+
+    public DragonStatModifiers combine(DragonStatModifiers other) {
+        Map<String, Double> abilities = new LinkedHashMap<>();
+        TreeSet<String> keys = new TreeSet<>(abilityDamage.keySet());
+        keys.addAll(other.abilityDamage.keySet());
+        for (String key : keys) {
+            abilities.put(key, damage(key) * other.damage(key));
+        }
+        return new DragonStatModifiers(maxHealth * other.maxHealth, attackDamage * other.attackDamage,
+                abilities, other.armor != null ? other.armor : armor, armorBonus + other.armorBonus,
+                regenerationPerSecond + other.regenerationPerSecond);
+    }
+
+    public static DragonStatModifiers parse(JsonObject input) {
+        JsonObject multipliers = input.has("multipliers")
+                ? GsonHelper.getAsJsonObject(input, "multipliers") : new JsonObject();
+        Map<String, Double> abilities = new LinkedHashMap<>();
+        if (multipliers.has("ability_damage")) {
+            GsonHelper.getAsJsonObject(multipliers, "ability_damage").entrySet()
+                    .forEach(entry -> abilities.put(entry.getKey(), entry.getValue().getAsDouble()));
+        }
+        return new DragonStatModifiers(GsonHelper.getAsDouble(multipliers, "max_health", 1.0D),
+                GsonHelper.getAsDouble(multipliers, "attack_damage", 1.0D), abilities,
+                input.has("armor") ? GsonHelper.getAsDouble(input, "armor") : null,
+                GsonHelper.getAsDouble(input, "armor_bonus", 0.0D),
+                GsonHelper.getAsDouble(input, "regeneration_per_second", 0.0D));
+    }
+}

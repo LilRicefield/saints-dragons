@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import java.util.UUID;
+import java.util.List;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 
 
@@ -9,7 +11,11 @@ public record CodexDragonEntry(UUID entityId, String displayName, double current
                                boolean genderKnown, String dragonType, boolean isBaby,
                                boolean brushingAvailable, int brushingProgressPercent,
                                int hornRegrowthPercent, int mossRegrowthPercent,
-                               double posX, double posY, double posZ, String biomeId) {
+                               double posX, double posY, double posZ, String biomeId, List<DragonTraitDefinition> traits) {
+    public CodexDragonEntry {
+        traits = List.copyOf(traits);
+    }
+
     public boolean supportsBrushing() {
         return care().brushing();
     }

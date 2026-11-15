@@ -113,7 +113,8 @@ public class MessageDraconicCodexRequest {
                     entry.posX(),
                     entry.posY(),
                     entry.posZ(),
-                    entry.biomeId()
+                    entry.biomeId(),
+                    MessageDraconicCodexList.traitsForEntry(entry)
             ));
         }
         MessageDraconicCodexList response = new MessageDraconicCodexList(payload);

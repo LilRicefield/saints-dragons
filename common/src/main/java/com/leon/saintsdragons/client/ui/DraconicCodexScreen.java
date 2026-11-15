@@ -217,6 +217,8 @@ public class DraconicCodexScreen extends Screen {
                 allyList, allyScrollOffset);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         dragonRenderer.drawDragonPortrait(guiGraphics, this.minecraft, getSelectedEntry(), leftPos, topPos, mouseX, mouseY);
+        detailPanel.drawTraitTooltip(guiGraphics, this.font, activeTab, getSelectedEntry(),
+                leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

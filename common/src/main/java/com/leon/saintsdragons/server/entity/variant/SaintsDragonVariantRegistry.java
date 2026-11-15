@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -327,7 +328,8 @@ public final class SaintsDragonVariantRegistry {
                 replacement.breedable(),
                 replacement.structureSpawn(),
                 replacement.armor(),
-                replacement.breedingChance()
+                replacement.breedingChance(),
+                replacement.traits()
         );
     }
 
@@ -383,8 +385,9 @@ public final class SaintsDragonVariantRegistry {
         defaults.get(SaintsDragonsCommon.rl("ignivorus")).add(new DragonVariantDefinition(
                 SaintsDragonsCommon.rl("ivory"), SaintsDragonsCommon.rl("ignivorus"), "ivory", 0, 3,
                 null, null, DragonVariantDefinition.AltitudeRestriction.ANY,
-                new DragonVariantDefinition.StatMultipliers(5.0D, 2.0D, Map.of("ultimate", 10.0D)),
-                false, new DragonVariantDefinition.StructureSpawn(SaintsDragonsCommon.rl("ignivorus_roost"), 0.005D), 6.0D));
+                DragonVariantDefinition.StatMultipliers.DEFAULT,
+                false, new DragonVariantDefinition.StructureSpawn(SaintsDragonsCommon.rl("ignivorus_roost"), 0.005D),
+                null, 0.0D, List.of(DragonTraitRegistry.ANCIENT)));
         add(defaults, "volitans", 0, "default", 85);
         add(defaults, "volitans", 1, "bloodshot", 15);
         add(defaults, "varasuchus", 0, "default", 100);

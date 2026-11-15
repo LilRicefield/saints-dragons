@@ -83,7 +83,7 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
         float damage = resolveBiteDamage();
         float hungerMult = dragon.getHungerMeleeDamageMultiplier();
         DamageSource physicalSource = dragon.level().damageSources().mobAttack(dragon);
-        float armorPenDamage = (damage + (float) (BiteAbility.ARMOR_PENETRATION * dragon.getVariantDamageMultiplier("bite"))) * hungerMult;
+        float armorPenDamage = (damage + (float) (BiteAbility.ARMOR_PENETRATION * dragon.getDamageMultiplier("bite"))) * hungerMult;
 
         target.hurt(physicalSource, armorPenDamage);
         target.setSecondsOnFire(BiteAbility.FIRE_SECONDS);
