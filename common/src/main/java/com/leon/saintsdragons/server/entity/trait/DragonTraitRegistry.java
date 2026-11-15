@@ -8,6 +8,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ravager;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Fortitude;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import net.minecraft.util.RandomSource;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
@@ -55,6 +56,12 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation TENACIOUS_I = SaintsDragonsCommon.rl("tenacious_1");
     public static final ResourceLocation TENACIOUS_II = SaintsDragonsCommon.rl("tenacious_2");
     public static final ResourceLocation TENACIOUS_III = SaintsDragonsCommon.rl("tenacious_3");
+    public static final ResourceLocation FORTITUDE = SaintsDragonsCommon.rl("fortitude");
+    public static final ResourceLocation FORTITUDE_I = SaintsDragonsCommon.rl("fortitude_1");
+    public static final ResourceLocation FORTITUDE_II = SaintsDragonsCommon.rl("fortitude_2");
+    public static final ResourceLocation FORTITUDE_III = SaintsDragonsCommon.rl("fortitude_3");
+    public static final ResourceLocation FORTITUDE_IV = SaintsDragonsCommon.rl("fortitude_4");
+    public static final ResourceLocation FORTITUDE_V = SaintsDragonsCommon.rl("fortitude_5");
     private static final Map<ResourceLocation, DragonTraitDefinition> DEFAULTS = Map.ofEntries(
             Map.entry(ANCIENT, new DragonTraitDefinition(ANCIENT, IgnivorusStatProfile.AncientTrait.MODIFIERS)),
             Map.entry(SENTINEL_I, sentinel(SENTINEL_I, Sentinel.I_HEALTH_MULTIPLIER, Sentinel.I_ROLL_WEIGHT)),
@@ -79,7 +86,12 @@ public final class DragonTraitRegistry {
             Map.entry(RAVAGER_V, ravager(RAVAGER_V, Ravager.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)),
             Map.entry(TENACIOUS_I, tenacious(TENACIOUS_I, Tenacious.I_DAMAGE_REDUCTION, Tenacious.I_ROLL_WEIGHT)),
             Map.entry(TENACIOUS_II, tenacious(TENACIOUS_II, Tenacious.II_DAMAGE_REDUCTION, Tenacious.II_ROLL_WEIGHT)),
-            Map.entry(TENACIOUS_III, tenacious(TENACIOUS_III, Tenacious.III_DAMAGE_REDUCTION, Tenacious.III_ROLL_WEIGHT)));
+            Map.entry(TENACIOUS_III, tenacious(TENACIOUS_III, Tenacious.III_DAMAGE_REDUCTION, Tenacious.III_ROLL_WEIGHT)),
+            Map.entry(FORTITUDE_I, fortitude(FORTITUDE_I, Fortitude.I_TOUGHNESS_BONUS, TierRoll.I_WEIGHT)),
+            Map.entry(FORTITUDE_II, fortitude(FORTITUDE_II, Fortitude.II_TOUGHNESS_BONUS, TierRoll.II_WEIGHT)),
+            Map.entry(FORTITUDE_III, fortitude(FORTITUDE_III, Fortitude.III_TOUGHNESS_BONUS, TierRoll.III_WEIGHT)),
+            Map.entry(FORTITUDE_IV, fortitude(FORTITUDE_IV, Fortitude.IV_TOUGHNESS_BONUS, TierRoll.IV_WEIGHT)),
+            Map.entry(FORTITUDE_V, fortitude(FORTITUDE_V, Fortitude.V_TOUGHNESS_BONUS, TierRoll.V_WEIGHT)));
     private static volatile Map<ResourceLocation, DragonTraitDefinition> definitions = DEFAULTS;
     private static volatile long revision;
 
@@ -150,6 +162,11 @@ public final class DragonTraitRegistry {
     private static DragonTraitDefinition tenacious(ResourceLocation id, double reduction, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, 0.0D, 0.0D, reduction),
                 new DragonTraitDefinition.Roll(TENACIOUS, weight));
+    }
+
+    private static DragonTraitDefinition fortitude(ResourceLocation id, double toughness, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, 0.0D, 0.0D, 0.0D, toughness),
+                new DragonTraitDefinition.Roll(FORTITUDE, weight));
     }
 
     public static ResourceLocation family(ResourceLocation id) {

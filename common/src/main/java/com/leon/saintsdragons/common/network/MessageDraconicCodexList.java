@@ -136,6 +136,7 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                 buffer.writeDouble(modifiers.armorBonus());
                 buffer.writeDouble(modifiers.regenerationPerSecond());
                 buffer.writeDouble(modifiers.criticalDamageReduction());
+                buffer.writeDouble(modifiers.armorToughnessBonus());
                 buffer.writeVarInt(modifiers.abilityDamage().size());
                 for (Map.Entry<String, Double> damage : modifiers.abilityDamage().entrySet()) {
                     buffer.writeUtf(damage.getKey(), 128);
@@ -183,6 +184,7 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                 double traitArmorBonus = buffer.readDouble();
                 double traitRegeneration = buffer.readDouble();
                 double traitCriticalReduction = buffer.readDouble();
+                double traitArmorToughness = buffer.readDouble();
                 int abilityCount = buffer.readVarInt();
                 if (abilityCount < 0 || abilityCount > 256) {
                     throw new IllegalArgumentException("Invalid dragon trait ability count");
@@ -192,7 +194,7 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                     abilities.put(buffer.readUtf(128), buffer.readDouble());
                 }
                 traits.add(new DragonTraitDefinition(traitId,
-                        new DragonStatModifiers(traitHealth, traitDamage, abilities, traitArmor, traitArmorBonus, traitRegeneration, traitCriticalReduction)));
+                        new DragonStatModifiers(traitHealth, traitDamage, abilities, traitArmor, traitArmorBonus, traitRegeneration, traitCriticalReduction, traitArmorToughness)));
             }
             entries.add(new Entry(id, name, currentHealth, maxHealth, armor, hunger, happiness,
                     variantId, variantResourceId, genderId, genderKnown, dragonType, isBaby,

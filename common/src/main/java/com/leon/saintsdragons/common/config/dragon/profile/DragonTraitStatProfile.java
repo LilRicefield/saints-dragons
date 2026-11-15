@@ -15,6 +15,17 @@ public final class DragonTraitStatProfile {
         }
     }
 
+    public static final class Fortitude {
+        public static final double I_TOUGHNESS_BONUS = 5.0D;
+        public static final double II_TOUGHNESS_BONUS = 10.0D;
+        public static final double III_TOUGHNESS_BONUS = 15.0D;
+        public static final double IV_TOUGHNESS_BONUS = 20.0D;
+        public static final double V_TOUGHNESS_BONUS = 25.0D;
+
+        private Fortitude() {
+        }
+    }
+
     public static final class Tenacious {
         public static final float HEALTH_THRESHOLD = 0.25F;
         public static final double I_DAMAGE_REDUCTION = 0.05D;

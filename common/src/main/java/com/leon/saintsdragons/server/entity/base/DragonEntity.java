@@ -96,6 +96,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.Animal;
@@ -135,6 +136,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return brainUtilities;
     }
 
+    private static final UUID TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID = UUID.fromString("76d0f211-71c8-4d47-9c62-8f874a28f9be");
     protected static final int DAMAGE_SLEEP_SUPPRESSION_TICKS = 20 * 30;
     private static final int MIN_PATH_DROP_HEIGHT = 3;
     private static final DragonVariantSet DEFAULT_VARIANTS = DragonVariantSet.of(
@@ -2302,6 +2304,26 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     protected void applyConfiguredHealthAndArmor(DragonAttributeConfig config, double babyMaxHealth, double babyArmor) {
         setAttributeBase(Attributes.MAX_HEALTH, configuredMaxHealth(config, babyMaxHealth));
         setAttributeBase(Attributes.ARMOR, configuredArmor(config, babyArmor));
+        applyTraitArmorToughness();
+    }
+
+    private void applyTraitArmorToughness() {
+        AttributeInstance toughness = getAttribute(Attributes.ARMOR_TOUGHNESS);
+        if (toughness == null) {
+            return;
+        }
+        double bonus = getStatModifiers().armorToughnessBonus();
+        AttributeModifier existing = toughness.getModifier(TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID);
+        if (existing != null && existing.getAmount() == bonus) {
+            return;
+        }
+        if (existing != null) {
+            toughness.removeModifier(TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID);
+        }
+        if (bonus > 0.0D) {
+            toughness.addTransientModifier(new AttributeModifier(TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID,
+                    "Dragon trait armor toughness", bonus, AttributeModifier.Operation.ADDITION));
+        }
     }
 
     protected void applyConfiguredFlyingHealthAndArmor(DragonAttributeConfig config, double babyMaxHealth, double babyArmor) {

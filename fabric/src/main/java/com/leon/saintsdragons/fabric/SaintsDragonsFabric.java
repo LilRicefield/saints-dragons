@@ -83,6 +83,7 @@ public final class SaintsDragonsFabric implements ModInitializer {
     private static void raiseVanillaAttributeCaps() {
         raiseAttributeCap(Attributes.MAX_HEALTH, "MAX_HEALTH");
         raiseAttributeCap(Attributes.ARMOR, "ARMOR");
+        raiseAttributeCap(Attributes.ARMOR_TOUGHNESS, "ARMOR_TOUGHNESS");
     }
     private static void raiseAttributeCap(Attribute attribute, String name) {
         if (!(attribute instanceof RangedAttribute ranged)) {

@@ -187,6 +187,10 @@ public class CodexPhysiologyPanel {
                             formatTraitNumber(Tenacious.HEALTH_THRESHOLD * 100.0D)));
                     lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.critical_reduction_rules"));
                 }
+                if (modifiers.armorToughnessBonus() > 0.0D) {
+                    lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.armor_toughness_bonus",
+                            formatTraitNumber(modifiers.armorToughnessBonus())));
+                }
                 graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;
             }

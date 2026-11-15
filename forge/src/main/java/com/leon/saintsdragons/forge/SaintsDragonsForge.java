@@ -42,6 +42,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -130,7 +131,12 @@ public final class SaintsDragonsForge {
     }
 
     private static void raiseVanillaArmorCap() {
-        if (!(Attributes.ARMOR instanceof RangedAttribute ranged)) {
+        raiseAttributeCap(Attributes.ARMOR, "ARMOR");
+        raiseAttributeCap(Attributes.ARMOR_TOUGHNESS, "ARMOR_TOUGHNESS");
+    }
+
+    private static void raiseAttributeCap(Attribute attribute, String name) {
+        if (!(attribute instanceof RangedAttribute ranged)) {
             return;
         }
         RangedAttributeAccessor accessor = (RangedAttributeAccessor) ranged;
@@ -138,7 +144,7 @@ public final class SaintsDragonsForge {
             return;
         }
         accessor.saintsdragons$setMaxValue(ATTRIBUTE_CAP);
-        SaintsDragonsCommon.LOGGER.info("Raised ARMOR attribute cap to {}", ATTRIBUTE_CAP);
+        SaintsDragonsCommon.LOGGER.info("Raised {} attribute cap to {}", name, ATTRIBUTE_CAP);
     }
 
     private void onEntityAttributeCreation(EntityAttributeCreationEvent event) {

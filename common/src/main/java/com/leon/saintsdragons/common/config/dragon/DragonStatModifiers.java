@@ -10,23 +10,29 @@ import java.util.TreeSet;
 
 public record DragonStatModifiers(double maxHealth, double attackDamage,
                                   Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
-                                  double regenerationPerSecond, double criticalDamageReduction) {
+                                  double regenerationPerSecond, double criticalDamageReduction, double armorToughnessBonus) {
     public static final DragonStatModifiers NONE = new DragonStatModifiers(1.0D, 1.0D, Map.of(), null);
 
     public DragonStatModifiers(double maxHealth, double attackDamage,
                                Map<String, Double> abilityDamage, @Nullable Double armor) {
-        this(maxHealth, attackDamage, abilityDamage, armor, 0.0D, 0.0D, 0.0D);
+        this(maxHealth, attackDamage, abilityDamage, armor, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
     public DragonStatModifiers(double maxHealth, double attackDamage,
                                Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus) {
-        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, 0.0D, 0.0D);
+        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, 0.0D, 0.0D, 0.0D);
     }
 
     public DragonStatModifiers(double maxHealth, double attackDamage,
                                Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
                                double regenerationPerSecond) {
-        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, regenerationPerSecond, 0.0D);
+        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, regenerationPerSecond, 0.0D, 0.0D);
+    }
+
+    public DragonStatModifiers(double maxHealth, double attackDamage,
+                               Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
+                               double regenerationPerSecond, double criticalDamageReduction) {
+        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, regenerationPerSecond, criticalDamageReduction, 0.0D);
     }
 
     public DragonStatModifiers {
@@ -39,7 +45,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 || !Double.isFinite(armorBonus) || armorBonus < 0.0D
                 || !Double.isFinite(regenerationPerSecond) || regenerationPerSecond < 0.0D
                 || !Double.isFinite(criticalDamageReduction) || criticalDamageReduction < 0.0D
-                || criticalDamageReduction >= 1.0D) {
+                || criticalDamageReduction >= 1.0D
+                || !Double.isFinite(armorToughnessBonus) || armorToughnessBonus < 0.0D) {
             throw new IllegalArgumentException("Invalid dragon stat modifiers");
         }
     }
@@ -58,7 +65,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
         return new DragonStatModifiers(maxHealth * other.maxHealth, attackDamage * other.attackDamage,
                 abilities, other.armor != null ? other.armor : armor, armorBonus + other.armorBonus,
                 regenerationPerSecond + other.regenerationPerSecond,
-                1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction));
+                1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction),
+                armorToughnessBonus + other.armorToughnessBonus);
     }
 
     public static DragonStatModifiers parse(JsonObject input) {
@@ -74,6 +82,7 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 input.has("armor") ? GsonHelper.getAsDouble(input, "armor") : null,
                 GsonHelper.getAsDouble(input, "armor_bonus", 0.0D),
                 GsonHelper.getAsDouble(input, "regeneration_per_second", 0.0D),
-                GsonHelper.getAsDouble(input, "critical_damage_reduction", 0.0D));
+                GsonHelper.getAsDouble(input, "critical_damage_reduction", 0.0D),
+                GsonHelper.getAsDouble(input, "armor_toughness_bonus", 0.0D));
     }
 }
