@@ -11,7 +11,11 @@ public record DragonTraitDefinition(ResourceLocation id, DragonStatModifiers mod
         this(id, modifiers, null);
     }
 
-    public record Roll(ResourceLocation family, int weight) {
+    public record Roll(ResourceLocation family, int weight, boolean stackable) {
+        public Roll(ResourceLocation family, int weight) {
+            this(family, weight, false);
+        }
+
         public Roll {
             Objects.requireNonNull(family, "family");
             if (weight <= 0) {

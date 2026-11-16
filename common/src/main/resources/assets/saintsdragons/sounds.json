@@ -1,4 +1,32 @@
 {
+  "tier_1_acquired": {
+    "subtitle": "subtitles.saintsdragons.tier_1_acquired",
+    "sounds": [{"name": "saintsdragons:tier_1_acquired"}]
+  },
+  "tier_2_acquired": {
+    "subtitle": "subtitles.saintsdragons.tier_2_acquired",
+    "sounds": [{"name": "saintsdragons:tier_2_acquired"}]
+  },
+  "tier_3_acquired": {
+    "subtitle": "subtitles.saintsdragons.tier_3_acquired",
+    "sounds": [{"name": "saintsdragons:tier_3_acquired"}]
+  },
+  "tier_4_acquired": {
+    "subtitle": "subtitles.saintsdragons.tier_4_acquired",
+    "sounds": [{"name": "saintsdragons:tier_4_acquired"}]
+  },
+  "tier_5_acquired": {
+    "subtitle": "subtitles.saintsdragons.tier_5_acquired",
+    "sounds": [{"name": "saintsdragons:tier_5_acquired"}]
+  },
+  "trait_acquired": {
+    "subtitle": "subtitles.saintsdragons.trait_acquired",
+    "sounds": [{"name": "saintsdragons:trait_acquired"}]
+  },
+  "scrolling": {
+    "subtitle": "subtitles.saintsdragons.scrolling",
+    "sounds": [{"name": "saintsdragons:scrolling"}]
+  },
   "sylvestria_warning": {
     "subtitle": "subtitles.saintsdragons.sylvestria_warning",
     "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_warning", "attenuation_distance": 32}]

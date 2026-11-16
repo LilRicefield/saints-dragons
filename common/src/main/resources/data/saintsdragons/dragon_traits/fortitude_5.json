@@ -2,6 +2,7 @@
   "armor_toughness_bonus": 25.0,
   "roll": {
     "family": "saintsdragons:fortitude",
-    "weight": 2
+    "weight": 2,
+    "stackable": false
   }
 }

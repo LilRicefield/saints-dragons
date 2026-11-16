@@ -2,6 +2,7 @@
   "regeneration_per_second": 0.004,
   "roll": {
     "family": "saintsdragons:renewal",
-    "weight": 18
+    "weight": 18,
+    "stackable": false
   }
 }

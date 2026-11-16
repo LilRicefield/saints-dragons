@@ -321,7 +321,8 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
         if (taming != InteractionResult.PASS) return taming;
         if (isTame() && !isOwnedBy(player) && isFood(player.getItemInHand(hand))) return InteractionResult.PASS;
         if (!isAlive() || isDying() || player.isSpectator() || !isTame() || !isOwnedBy(player)
-                || hand != InteractionHand.MAIN_HAND || player.getItemInHand(hand).is(ModItems.DRACONIC_CODEX.get())) {
+                || hand != InteractionHand.MAIN_HAND || player.getItemInHand(hand).is(ModItems.DRACONIC_CODEX.get())
+                || player.getItemInHand(hand).is(ModItems.DRAGONBLOOM.get())) {
             return super.mobInteract(player, hand);
         }
         boolean client = level().isClientSide;

@@ -17,6 +17,9 @@ import com.leon.saintsdragons.client.ui.dialogue.IvyDialogueResumeQueue;
 import com.leon.saintsdragons.client.ui.codex.CodexDragonEntry;
 import com.leon.saintsdragons.common.network.BloodTempestAfterimageProfile;
 import com.leon.saintsdragons.common.network.MessageDraconicCodexList;
+import com.leon.saintsdragons.common.network.MessageDragonTraitRerollOpen;
+import com.leon.saintsdragons.common.network.MessageDragonTraitRerollState;
+import com.leon.saintsdragons.client.ui.codex.CodexTab;
 import com.leon.saintsdragons.common.network.MessageDialogueOpen;
 import com.leon.saintsdragons.common.network.MessageGlobalAllyDelta;
 import com.leon.saintsdragons.common.network.MessageGlobalAllyList;
@@ -88,6 +91,19 @@ public final class ClientPacketHandlers {
                 ));
             }
             codexScreen.updateDragonList(entries);
+        }
+    }
+
+    public static void handleTraitRerollOpen(MessageDragonTraitRerollOpen message) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && minecraft.level != null) {
+            minecraft.setScreen(new DraconicCodexScreen(message.dragonId(), CodexTab.PHYSIOLOGY, true));
+        }
+    }
+
+    public static void handleTraitRerollState(MessageDragonTraitRerollState message) {
+        if (Minecraft.getInstance().screen instanceof DraconicCodexScreen screen) {
+            screen.receiveTraitReroll(message);
         }
     }
 

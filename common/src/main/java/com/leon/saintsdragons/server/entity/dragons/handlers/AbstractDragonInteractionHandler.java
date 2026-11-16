@@ -56,7 +56,7 @@ public abstract class AbstractDragonInteractionHandler<T extends RideableDragonB
     }
 
     protected boolean isInteractionItem(ItemStack heldItem) {
-        return heldItem.is(ModItems.DRACONIC_CODEX.get()) || heldItem.is(getBinderItem());
+        return heldItem.is(ModItems.DRACONIC_CODEX.get()) || heldItem.is(ModItems.DRAGONBLOOM.get()) || heldItem.is(getBinderItem());
     }
 
     protected void sendStatusMessage(Player player, String key) {

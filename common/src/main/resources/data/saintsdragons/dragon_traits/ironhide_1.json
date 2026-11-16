@@ -2,6 +2,7 @@
   "armor_bonus": 5.0,
   "roll": {
     "family": "saintsdragons:ironhide",
-    "weight": 650
+    "weight": 650,
+    "stackable": true
   }
 }

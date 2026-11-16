@@ -16,6 +16,8 @@ import com.leon.saintsdragons.client.ui.codex.CodexEcologyPanel;
 import com.leon.saintsdragons.client.ui.codex.CodexLayout;
 import com.leon.saintsdragons.client.ui.codex.CodexTab;
 import com.leon.saintsdragons.client.ui.codex.CodexTabPanel;
+import com.leon.saintsdragons.client.ui.codex.CodexTraitRerollPanel;
+import com.leon.saintsdragons.common.network.MessageDragonTraitRerollState;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -115,13 +117,22 @@ public class DraconicCodexScreen extends Screen {
     private int liveRefreshTicker = 0;
     private boolean dragonListLoaded = false;
     @Nullable
+    private final UUID rerollDragonId;
+    @Nullable
+    private CodexTraitRerollPanel rerollPanel;
+    @Nullable
     private Button refreshEntryButton;
     @Nullable
     private Button removeEntryButton;
     public DraconicCodexScreen(@Nullable UUID preselectedDragonId, CodexTab initialTab) {
+        this(preselectedDragonId, initialTab, false);
+    }
+
+    public DraconicCodexScreen(@Nullable UUID preselectedDragonId, CodexTab initialTab, boolean rerollMode) {
         super(Component.translatable("saintsdragons.gui.draconic_codex.title"));
         this.pendingSelectionId = preselectedDragonId;
         this.activeTab = initialTab;
+        this.rerollDragonId = rerollMode ? preselectedDragonId : null;
     }
 
     @Override
@@ -185,6 +196,9 @@ public class DraconicCodexScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if (rerollPanel != null) {
+            rerollPanel.tick();
+        }
 
         liveRefreshTicker++;
         if (liveRefreshTicker >= LIVE_REFRESH_INTERVAL_TICKS) {
@@ -217,13 +231,41 @@ public class DraconicCodexScreen extends Screen {
                 allyList, allyScrollOffset);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         dragonRenderer.drawDragonPortrait(guiGraphics, this.minecraft, getSelectedEntry(), leftPos, topPos, mouseX, mouseY);
-        detailPanel.drawTraitTooltip(guiGraphics, this.font, activeTab, getSelectedEntry(),
-                leftPos, topPos, mouseX, mouseY);
+        if (rerollPanel != null) {
+            rerollPanel.render(guiGraphics, this.font, width, height, mouseX, mouseY);
+        } else {
+            detailPanel.drawTraitTooltip(guiGraphics, this.font, activeTab, getSelectedEntry(),
+                    leftPos, topPos, mouseX, mouseY);
+            if (rerollDragonId != null && rerollDragonId.equals(selectedDragonId) && activeTab == CodexTab.PHYSIOLOGY) {
+                guiGraphics.drawString(font, Component.translatable("saintsdragons.gui.trait_reroll.select_slot"),
+                        leftPos + CodexLayout.TRAITS_OFFSET_X, topPos + CodexLayout.TRAITS_OFFSET_Y - 11,
+                        CodexLayout.TEXT_COLOR, false);
+            }
+        }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (rerollPanel != null) {
+            rerollPanel.mouseClicked(mouseX, mouseY, button);
+            if (rerollPanel.closeRequested()) {
+                rerollPanel = null;
+            }
+            return true;
+        }
         if (button == 0) {
+            CodexDragonEntry selected = getSelectedEntry();
+            if (selected != null && selected.entityId().equals(rerollDragonId) && activeTab == CodexTab.PHYSIOLOGY) {
+                int traitX = leftPos + CodexLayout.TRAITS_OFFSET_X;
+                for (int slot = 1; slot <= selected.traits().size(); slot++) {
+                    int traitY = topPos + CodexLayout.TRAITS_OFFSET_Y + slot * CodexLayout.TRAIT_ROW_SPACING;
+                    if (mouseX >= traitX && mouseX < traitX + CodexLayout.TRAIT_TEXT_WIDTH
+                            && mouseY >= traitY && mouseY < traitY + font.lineHeight) {
+                        rerollPanel = new CodexTraitRerollPanel(selected, slot);
+                        return true;
+                    }
+                }
+            }
             if (activeTab == CodexTab.ECOLOGY && handleEcologyLinkClick(mouseX, mouseY)) {
                 return true;
             }
@@ -284,6 +326,10 @@ public class DraconicCodexScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (rerollPanel != null) {
+            rerollPanel.mouseScrolled(mouseX, mouseY, delta);
+            return true;
+        }
         if (activeTab == CodexTab.ECOLOGY) {
             if (ecologyPanel.handleLinkScroll(mouseX, mouseY, delta)) {
                 return true;
@@ -313,6 +359,40 @@ public class DraconicCodexScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (rerollPanel != null) {
+            if (keyCode == 256) {
+                rerollPanel = null;
+            } else if (keyCode == 257 || keyCode == 335 || keyCode == 32) {
+                rerollPanel.startRoll();
+            }
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    public void receiveTraitReroll(MessageDragonTraitRerollState message) {
+        if (rerollPanel != null) {
+            rerollPanel.receive(message);
+        }
+    }
+
+    @Override
+    public boolean charTyped(char character, int modifiers) {
+        return rerollPanel != null || super.charTyped(character, modifiers);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return rerollPanel != null || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return rerollPanel != null || super.mouseReleased(mouseX, mouseY, button);
     }
 
     public void updateDragonList(List<CodexDragonEntry> entries) {

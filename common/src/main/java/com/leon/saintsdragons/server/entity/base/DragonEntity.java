@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitReroll;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.block.AbstractDragonEggBlockEntity;
 import com.leon.saintsdragons.common.registry.Dragons;
@@ -754,7 +755,15 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     public void playEatingFeedback() {
         if (level().isClientSide || isDeadOrDying()) return;
         stopTriggeredAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
+        triggerEatingAnimation();
+        playEatMovingSound();
+    }
+
+    protected void triggerEatingAnimation() {
         triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+    }
+
+    public void playEatMovingSound() {
         getSoundHandler().playVocal("eat");
     }
 
@@ -2200,12 +2209,28 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     public DragonTraitComponent.SetResult setTraitSlot(int slot, ResourceLocation traitId) {
         DragonTraitComponent.SetResult result = traitComponent.setSlot(slot, traitId);
         if (result == DragonTraitComponent.SetResult.SUCCESS) {
-            refreshTraitAttributes();
-            if (isTame() && getOwnerUUID() != null && level() instanceof ServerLevel serverLevel) {
-                DragonCodexSavedData.get(serverLevel).updateDragonStats(getOwnerUUID(), this);
-            }
+            onTraitsChanged();
         }
         return result;
+    }
+
+    public DragonTraitReroll.Options getTraitRerollOptions(int slot) {
+        return traitComponent.rerollOptions(slot);
+    }
+
+    public DragonTraitReroll.Result rerollTraitSlot(int slot, ResourceLocation expectedTrait) {
+        DragonTraitReroll.Result result = traitComponent.rerollSlot(slot, expectedTrait);
+        if (result.status() == DragonTraitReroll.Status.SUCCESS) {
+            onTraitsChanged();
+        }
+        return result;
+    }
+
+    private void onTraitsChanged() {
+        refreshTraitAttributes();
+        if (isTame() && getOwnerUUID() != null && level() instanceof ServerLevel serverLevel) {
+            DragonCodexSavedData.get(serverLevel).updateDragonStats(getOwnerUUID(), this);
+        }
     }
 
     public List<DragonTraitDefinition> getTraits() {
@@ -2223,9 +2248,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             DragonStatModifiers modifiers = new DragonStatModifiers(legacy.maxHealth(), legacy.attackDamage(),
                     legacy.abilityDamage(), variant != null ? variant.armor() : null);
             cachedTraits = DragonTraitRegistry.resolve(variant, rolled);
-            for (DragonTraitDefinition trait : cachedTraits) {
-                modifiers = modifiers.combine(trait.modifiers());
-            }
+            modifiers = modifiers.combine(DragonTraitRegistry.modifiers(cachedTraits));
             cachedRolledTraits = rolled;
             cachedTraitVariant = variant;
             cachedTraitRevision = revision;

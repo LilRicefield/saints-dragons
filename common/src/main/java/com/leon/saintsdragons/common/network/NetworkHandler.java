@@ -25,6 +25,13 @@ public final class NetworkHandler {
         }
         registered = true;
 
+        NETWORK.registerServerbound(MessageDragonTraitRerollRequest.class, id("dragon_trait_reroll_request"),
+                MessageDragonTraitRerollRequest::encode, MessageDragonTraitRerollRequest::decode, MessageDragonTraitRerollRequest::handle);
+        NETWORK.registerClientbound(MessageDragonTraitRerollOpen.class, id("dragon_trait_reroll_open"),
+                MessageDragonTraitRerollOpen::encode, MessageDragonTraitRerollOpen::decode, MessageDragonTraitRerollOpen::handle);
+        NETWORK.registerClientbound(MessageDragonTraitRerollState.class, id("dragon_trait_reroll_state"),
+                MessageDragonTraitRerollState::encode, MessageDragonTraitRerollState::decode, MessageDragonTraitRerollState::handle);
+
         NETWORK.registerServerbound(
                 MessageDragonRideInput.class,
                 id("dragon_ride_input"),

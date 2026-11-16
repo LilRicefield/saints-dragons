@@ -4,6 +4,7 @@
   },
   "roll": {
     "family": "saintsdragons:ravager",
-    "weight": 18
+    "weight": 18,
+    "stackable": true
   }
 }

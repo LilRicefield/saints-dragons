@@ -38,7 +38,8 @@ public final class DragonTraitReloadListener extends SimpleJsonResourceReloadLis
                     JsonObject settings = GsonHelper.getAsJsonObject(root, "roll");
                     roll = new DragonTraitDefinition.Roll(
                             new ResourceLocation(GsonHelper.getAsString(settings, "family")),
-                            GsonHelper.getAsInt(settings, "weight"));
+                            GsonHelper.getAsInt(settings, "weight"),
+                            GsonHelper.getAsBoolean(settings, "stackable", false));
                 }
                 parsed.put(entry.getKey(), new DragonTraitDefinition(entry.getKey(), DragonStatModifiers.parse(root), roll));
             } catch (Exception exception) {

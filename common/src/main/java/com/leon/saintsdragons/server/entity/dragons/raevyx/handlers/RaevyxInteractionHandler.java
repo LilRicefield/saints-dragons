@@ -7,7 +7,6 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
 import com.leon.saintsdragons.common.registry.ModItems;
-import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -74,7 +73,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
             }
 
             dragon.triggerAnim("interaction", "eat");
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_EAT.get(), 1.0f, dragon.isBaby() ? 1.6f : 1.0f, 56);
+            dragon.playEatMovingSound();
             dragon.setFeedingCooldown(61);
             boolean hearty = itemstack.is(ModItems.HEARTY_DRAGON_MEAL.get());
             if (legacyTaming && hearty) {
@@ -140,7 +139,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 hearty,
                 () -> {
                     dragon.triggerAnim("interaction", "eat");
-                    dragon.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_EAT.get(), 1.0f, dragon.isBaby() ? 1.6f : 1.0f, 56);
+                    dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown,
                 tameChance,
@@ -164,7 +163,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 22,
                 () -> {
                     dragon.triggerAnim("interaction", "eat");
-                    dragon.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_EAT.get(), 1.0f, 1.6f, 56);
+                    dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
         );
@@ -218,7 +217,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 61,
                 () -> {
                     dragon.triggerAnim("interaction", "eat");
-                    dragon.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_EAT.get(), 1.0f, dragon.isBaby() ? 1.6f : 1.0f, 56);
+                    dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
         );
@@ -235,7 +234,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 consumeHeldItem(player, itemstack);
             }
             dragon.triggerAnim("interaction", "eat");
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_EAT.get(), 1.0f, dragon.isBaby() ? 1.6f : 1.0f, 56);
+            dragon.playEatMovingSound();
             dragon.setFeedingCooldown(22);
 
             boolean heartyMeal = itemstack.is(ModItems.HEARTY_DRAGON_MEAL.get());

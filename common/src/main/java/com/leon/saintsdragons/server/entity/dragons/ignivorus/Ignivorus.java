@@ -3275,6 +3275,18 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         return true;
     }
 
+    @Override
+    protected void triggerEatingAnimation() {
+        triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+    }
+
+    @Override
+    public void playEatMovingSound() {
+        if (!level().isClientSide) {
+            getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_EAT.get(), 1.0F, isBaby() ? 1.6F : 1.0F, 75);
+        }
+    }
+
     public void triggerHitboxAnimation(String controller, String animation) {
         if (!level().isClientSide) collisionState.trigger(controller, animation);
         triggerAnim(controller, animation);

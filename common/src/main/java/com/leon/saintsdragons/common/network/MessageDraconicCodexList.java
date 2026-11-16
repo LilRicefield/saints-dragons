@@ -5,7 +5,6 @@ import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
-import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -14,8 +13,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.UUID;
 
 public record MessageDraconicCodexList(List<Entry> entries) {
@@ -125,23 +122,7 @@ public record MessageDraconicCodexList(List<Entry> entries) {
             buffer.writeUtf(entry.biomeId(), 128);
             buffer.writeVarInt(entry.traits().size());
             for (DragonTraitDefinition trait : entry.traits()) {
-                buffer.writeResourceLocation(trait.id());
-                DragonStatModifiers modifiers = trait.modifiers();
-                buffer.writeDouble(modifiers.maxHealth());
-                buffer.writeDouble(modifiers.attackDamage());
-                buffer.writeBoolean(modifiers.armor() != null);
-                if (modifiers.armor() != null) {
-                    buffer.writeDouble(modifiers.armor());
-                }
-                buffer.writeDouble(modifiers.armorBonus());
-                buffer.writeDouble(modifiers.regenerationPerSecond());
-                buffer.writeDouble(modifiers.criticalDamageReduction());
-                buffer.writeDouble(modifiers.armorToughnessBonus());
-                buffer.writeVarInt(modifiers.abilityDamage().size());
-                for (Map.Entry<String, Double> damage : modifiers.abilityDamage().entrySet()) {
-                    buffer.writeUtf(damage.getKey(), 128);
-                    buffer.writeDouble(damage.getValue());
-                }
+                DragonTraitNetworkCodec.write(buffer, trait);
             }
         }
     }
@@ -177,24 +158,7 @@ public record MessageDraconicCodexList(List<Entry> entries) {
             }
             List<DragonTraitDefinition> traits = new ArrayList<>(traitCount);
             for (int slot = 0; slot < traitCount; slot++) {
-                ResourceLocation traitId = buffer.readResourceLocation();
-                double traitHealth = buffer.readDouble();
-                double traitDamage = buffer.readDouble();
-                Double traitArmor = buffer.readBoolean() ? buffer.readDouble() : null;
-                double traitArmorBonus = buffer.readDouble();
-                double traitRegeneration = buffer.readDouble();
-                double traitCriticalReduction = buffer.readDouble();
-                double traitArmorToughness = buffer.readDouble();
-                int abilityCount = buffer.readVarInt();
-                if (abilityCount < 0 || abilityCount > 256) {
-                    throw new IllegalArgumentException("Invalid dragon trait ability count");
-                }
-                Map<String, Double> abilities = new LinkedHashMap<>();
-                for (int ability = 0; ability < abilityCount; ability++) {
-                    abilities.put(buffer.readUtf(128), buffer.readDouble());
-                }
-                traits.add(new DragonTraitDefinition(traitId,
-                        new DragonStatModifiers(traitHealth, traitDamage, abilities, traitArmor, traitArmorBonus, traitRegeneration, traitCriticalReduction, traitArmorToughness)));
+                traits.add(DragonTraitNetworkCodec.read(buffer));
             }
             entries.add(new Entry(id, name, currentHealth, maxHealth, armor, hunger, happiness,
                     variantId, variantResourceId, genderId, genderKnown, dragonType, isBaby,

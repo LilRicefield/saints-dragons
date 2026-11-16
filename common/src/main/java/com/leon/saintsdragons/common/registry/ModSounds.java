@@ -60,6 +60,13 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> BLEEDING_BOLT = registerSound("bleeding_bolt");
     public static final Supplier<SoundEvent> MOSSBACK_MUSIC = registerSound("mossback_music");
     public static final Supplier<SoundEvent> DRACONIC_CODEX_FLIP = registerSound("draconic_codex_flip");
+    public static final Supplier<SoundEvent> TRAIT_ACQUIRED = registerSound("trait_acquired");
+    public static final Supplier<SoundEvent> TIER_1_ACQUIRED = registerSound("tier_1_acquired");
+    public static final Supplier<SoundEvent> TIER_2_ACQUIRED = registerSound("tier_2_acquired");
+    public static final Supplier<SoundEvent> TIER_3_ACQUIRED = registerSound("tier_3_acquired");
+    public static final Supplier<SoundEvent> TIER_4_ACQUIRED = registerSound("tier_4_acquired");
+    public static final Supplier<SoundEvent> TIER_5_ACQUIRED = registerSound("tier_5_acquired");
+    public static final Supplier<SoundEvent> SCROLLING = registerSound("scrolling");
     public static final Supplier<SoundEvent> DRAGON_DIVE_LOOP = registerSound("dragon_dive_loop");
     public static final Supplier<SoundEvent> DRAGONLORD_ARMOR_DOUBLE_JUMP = registerSound("dragonlord_armor_double_jump");
     public static final Supplier<SoundEvent> DRAGONLORD_ARMOR_FLAP = registerSound("dragonlord_armor_flap");

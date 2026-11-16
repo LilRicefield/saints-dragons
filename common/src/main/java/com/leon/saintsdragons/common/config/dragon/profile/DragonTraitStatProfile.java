@@ -15,6 +15,17 @@ public final class DragonTraitStatProfile {
         }
     }
 
+    public static final class Reroll {
+        public static final int I_WEIGHT = 40;
+        public static final int II_WEIGHT = 30;
+        public static final int III_WEIGHT = 20;
+        public static final int IV_WEIGHT = 8;
+        public static final int V_WEIGHT = 2;
+
+        private Reroll() {
+        }
+    }
+
     public static final class Fortitude {
         public static final double I_TOUGHNESS_BONUS = 5.0D;
         public static final double II_TOUGHNESS_BONUS = 10.0D;

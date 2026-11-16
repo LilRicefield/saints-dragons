@@ -69,6 +69,20 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 armorToughnessBonus + other.armorToughnessBonus);
     }
 
+    public DragonStatModifiers stack(DragonStatModifiers other) {
+        Map<String, Double> abilities = new LinkedHashMap<>();
+        TreeSet<String> keys = new TreeSet<>(abilityDamage.keySet());
+        keys.addAll(other.abilityDamage.keySet());
+        for (String key : keys) {
+            abilities.put(key, damage(key) + other.damage(key) - 1.0D);
+        }
+        return new DragonStatModifiers(maxHealth + other.maxHealth - 1.0D,
+                attackDamage + other.attackDamage - 1.0D, abilities, other.armor != null ? other.armor : armor,
+                armorBonus + other.armorBonus, regenerationPerSecond + other.regenerationPerSecond,
+                1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction),
+                armorToughnessBonus + other.armorToughnessBonus);
+    }
+
     public static DragonStatModifiers parse(JsonObject input) {
         JsonObject multipliers = input.has("multipliers")
                 ? GsonHelper.getAsJsonObject(input, "multipliers") : new JsonObject();

@@ -135,18 +135,59 @@ public final class DragonTraitRegistry {
         return List.copyOf(tiers);
     }
 
+    public static boolean isStackable(ResourceLocation family) {
+        family = normalizeId(family);
+        boolean found = false;
+        for (DragonTraitDefinition trait : definitions.values()) {
+            if (trait.roll() != null && trait.roll().family().equals(family)) {
+                if (!trait.roll().stackable()) {
+                    return false;
+                }
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    public static DragonStatModifiers modifiers(List<DragonTraitDefinition> traits) {
+        Map<ResourceLocation, DragonStatModifiers> grouped = new LinkedHashMap<>();
+        for (DragonTraitDefinition trait : traits) {
+            grouped.merge(family(trait.id()), trait.modifiers(), DragonStatModifiers::stack);
+        }
+        DragonStatModifiers result = DragonStatModifiers.NONE;
+        for (DragonStatModifiers modifiers : grouped.values()) {
+            result = result.combine(modifiers);
+        }
+        return result;
+    }
+
+    public static int tier(ResourceLocation id) {
+        id = normalizeId(id);
+        DragonTraitDefinition trait = get(id);
+        if (trait == null || trait.roll() == null) {
+            return 0;
+        }
+        ResourceLocation family = trait.roll().family();
+        for (int tier : rollableTiers(family)) {
+            if (id.equals(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier))) {
+                return tier;
+            }
+        }
+        return 0;
+    }
+
     public static long revision() {
         return revision;
     }
 
     private static DragonTraitDefinition sentinel(ResourceLocation id, double health, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(health, 1.0D, Map.of(), null),
-                new DragonTraitDefinition.Roll(SENTINEL, weight));
+                new DragonTraitDefinition.Roll(SENTINEL, weight, true));
     }
 
     private static DragonTraitDefinition ironhide(ResourceLocation id, double armorBonus, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, armorBonus),
-                new DragonTraitDefinition.Roll(IRONHIDE, weight));
+                new DragonTraitDefinition.Roll(IRONHIDE, weight, true));
     }
 
     private static DragonTraitDefinition renewal(ResourceLocation id, double regeneration, int weight) {
@@ -156,7 +197,7 @@ public final class DragonTraitRegistry {
 
     private static DragonTraitDefinition ravager(ResourceLocation id, double damageMultiplier, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, damageMultiplier, Map.of(), null),
-                new DragonTraitDefinition.Roll(RAVAGER, weight));
+                new DragonTraitDefinition.Roll(RAVAGER, weight, true));
     }
 
     private static DragonTraitDefinition tenacious(ResourceLocation id, double reduction, int weight) {
@@ -188,7 +229,11 @@ public final class DragonTraitRegistry {
         List<ResourceLocation> selected = new ArrayList<>();
         List<List<DragonTraitDefinition>> available = new ArrayList<>(families.values());
         while (selected.size() < slots && !available.isEmpty()) {
-            List<DragonTraitDefinition> candidates = available.remove(random.nextInt(available.size()));
+            int familyIndex = random.nextInt(available.size());
+            List<DragonTraitDefinition> candidates = available.get(familyIndex);
+            if (!isStackable(candidates.get(0).roll().family())) {
+                available.remove(familyIndex);
+            }
             long total = candidates.stream().mapToLong(trait -> trait.roll().weight()).sum();
             long draw = (long) (random.nextDouble() * total);
             for (DragonTraitDefinition candidate : candidates) {
@@ -211,14 +256,26 @@ public final class DragonTraitRegistry {
         ids.addAll(rolled);
         List<DragonTraitDefinition> resolved = new ArrayList<>();
         Set<ResourceLocation> families = new HashSet<>();
+        Set<ResourceLocation> lockedFamilies = new HashSet<>();
+        int guaranteedCount = variant != null ? variant.traits().size() : 0;
         Map<ResourceLocation, DragonTraitDefinition> current = definitions;
-        for (ResourceLocation id : ids) {
-            DragonTraitDefinition trait = current.get(normalizeId(id));
-            if (trait != null && families.add(trait.roll() != null ? trait.roll().family() : trait.id())) {
-                resolved.add(trait);
-                if (resolved.size() >= MAX_TRAITS) {
-                    break;
+        for (int i = 0; i < ids.size(); i++) {
+            DragonTraitDefinition trait = current.get(normalizeId(ids.get(i)));
+            if (trait == null) {
+                continue;
+            }
+            ResourceLocation family = trait.roll() != null ? trait.roll().family() : trait.id();
+            if (i < guaranteedCount) {
+                if (!families.add(family)) {
+                    continue;
                 }
+                lockedFamilies.add(family);
+            } else if (lockedFamilies.contains(family) || !families.add(family) && !isStackable(family)) {
+                continue;
+            }
+            resolved.add(trait);
+            if (resolved.size() >= MAX_TRAITS) {
+                break;
             }
         }
         return List.copyOf(resolved);
@@ -239,7 +296,7 @@ public final class DragonTraitRegistry {
             ResourceLocation normalized = normalizeId(id);
             DragonTraitDefinition.Roll roll = definition.roll();
             if (roll != null) {
-                roll = new DragonTraitDefinition.Roll(normalizeId(roll.family()), roll.weight());
+                roll = new DragonTraitDefinition.Roll(normalizeId(roll.family()), roll.weight(), roll.stackable());
             }
             merged.put(normalized, new DragonTraitDefinition(normalized, definition.modifiers(), roll));
         });

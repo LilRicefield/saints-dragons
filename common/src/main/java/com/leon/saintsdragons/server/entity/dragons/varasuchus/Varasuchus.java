@@ -628,6 +628,13 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
+    public void playEatMovingSound() {
+        if (!level().isClientSide) {
+            getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_EAT.get(), 1.0F, isBaby() ? 1.6F : 1.0F, 59);
+        }
+    }
+
+    @Override
     protected DragonAbilityType<?, ?> getHurtAbilityType() {
         return ModAbilities.VARASUCHUS_HURT;
     }

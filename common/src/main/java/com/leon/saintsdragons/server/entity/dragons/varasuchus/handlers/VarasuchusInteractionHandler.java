@@ -6,7 +6,6 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
 import com.leon.saintsdragons.common.registry.ModItems;
-import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -264,10 +263,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
     }
 
     private void playEatSound() {
-        if (!dragon.level().isClientSide) {
-            float pitch = dragon.isBaby() ? 1.6f : 1.0f;
-            dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_EAT.get(), 1.0f, pitch, 59);
-        }
+        dragon.playEatMovingSound();
     }
 
     private InteractionResult handleMounting(Player player) {

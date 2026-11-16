@@ -765,7 +765,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
 
-            if (heldItem.is(ModItems.DRACONIC_CODEX.get())) {
+            if (heldItem.is(ModItems.DRACONIC_CODEX.get()) || heldItem.is(ModItems.DRAGONBLOOM.get())) {
                 return InteractionResult.PASS;
             }
 

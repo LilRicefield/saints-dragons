@@ -737,6 +737,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         getSoundHandler().playVocal("flex");
     }
 
+    @Override
+    public void playEatMovingSound() {
+        if (!level().isClientSide) {
+            getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_EAT.get(), 1.0F, isBaby() ? 1.6F : 1.0F, 56);
+        }
+    }
+
     public Vec3 computeBeamStartFallback(float partialTicks) {
         double x = Mth.lerp(partialTicks, this.xo, this.getX());
         double y = Mth.lerp(partialTicks, this.yo, this.getY());

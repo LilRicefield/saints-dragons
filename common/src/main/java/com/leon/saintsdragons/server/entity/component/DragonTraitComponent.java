@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.component;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
+import com.leon.saintsdragons.server.entity.trait.DragonTraitReroll;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import net.minecraft.nbt.CompoundTag;
@@ -60,8 +61,12 @@ public final class DragonTraitComponent {
             }
             List<ResourceLocation> updated = new ArrayList<>();
             for (ResourceLocation id : rolledTraits) {
-                if (updated.size() < slots && families.add(DragonTraitRegistry.family(id))) {
+                ResourceLocation family = DragonTraitRegistry.family(id);
+                if (updated.size() < slots && !families.contains(family)) {
                     updated.add(id);
+                    if (!DragonTraitRegistry.isStackable(family)) {
+                        families.add(family);
+                    }
                 }
             }
             updated.addAll(DragonTraitRegistry.roll(dragon.getRandom(), families, slots - updated.size()));
@@ -99,10 +104,12 @@ public final class DragonTraitComponent {
         }
         List<ResourceLocation> updated = new ArrayList<>(rolledTraits);
         int previous = -1;
-        for (int i = 0; i < updated.size(); i++) {
-            if (DragonTraitRegistry.family(updated.get(i)).equals(family)) {
-                previous = i;
-                break;
+        if (!DragonTraitRegistry.isStackable(family)) {
+            for (int i = 0; i < updated.size(); i++) {
+                if (DragonTraitRegistry.family(updated.get(i)).equals(family)) {
+                    previous = i;
+                    break;
+                }
             }
         }
         if (index == updated.size()) {
@@ -122,6 +129,61 @@ public final class DragonTraitComponent {
         return SetResult.SUCCESS;
     }
 
+    public DragonTraitReroll.Options rerollOptions(int slot) {
+        if (dragon.level().isClientSide || slot < 1 || slot > DragonTraitRegistry.MAX_TRAITS) {
+            return new DragonTraitReroll.Options(DragonTraitReroll.Status.INVALID_SLOT, null, List.of(), -1);
+        }
+        initialize();
+        DragonVariantDefinition variant = SaintsDragonVariantRegistry.get(
+                dragon.getDragonSpeciesId(), dragon.getCodexTextureVariantId());
+        List<DragonTraitDefinition> guaranteed = DragonTraitRegistry.resolve(variant);
+        if (slot <= guaranteed.size()) {
+            return new DragonTraitReroll.Options(DragonTraitReroll.Status.LOCKED_SLOT, guaranteed.get(slot - 1).id(), List.of(), -1);
+        }
+        int index = slot - guaranteed.size() - 1;
+        if (index >= rolledTraits.size()) {
+            return new DragonTraitReroll.Options(DragonTraitReroll.Status.INVALID_SLOT, null, List.of(), -1);
+        }
+        ResourceLocation currentTrait = rolledTraits.get(index);
+        if (DragonTraitRegistry.tier(currentTrait) == 0) {
+            return new DragonTraitReroll.Options(DragonTraitReroll.Status.INVALID_TRAIT, currentTrait, List.of(), index);
+        }
+        Set<ResourceLocation> excludedFamilies = new HashSet<>();
+        for (DragonTraitDefinition trait : guaranteed) {
+            excludedFamilies.add(DragonTraitRegistry.family(trait.id()));
+        }
+        for (ResourceLocation id : rolledTraits) {
+            ResourceLocation family = DragonTraitRegistry.family(id);
+            if (!DragonTraitRegistry.isStackable(family)) {
+                excludedFamilies.add(family);
+            }
+        }
+        List<ResourceLocation> families = DragonTraitReroll.eligibleFamilies(currentTrait, excludedFamilies);
+        return new DragonTraitReroll.Options(families.isEmpty() ? DragonTraitReroll.Status.NO_CANDIDATES
+                : DragonTraitReroll.Status.SUCCESS, currentTrait, families, index);
+    }
+
+    public DragonTraitReroll.Result rerollSlot(int slot, ResourceLocation expectedTrait) {
+        DragonTraitReroll.Options options = rerollOptions(slot);
+        if (options.status() != DragonTraitReroll.Status.SUCCESS) {
+            return DragonTraitReroll.Result.failure(options.status());
+        }
+        ResourceLocation currentTrait = options.currentTrait();
+        if (!currentTrait.equals(DragonTraitRegistry.normalizeId(expectedTrait))) {
+            return DragonTraitReroll.Result.failure(DragonTraitReroll.Status.STALE_TRAIT);
+        }
+        Set<ResourceLocation> excludedFamilies = new HashSet<>(DragonTraitRegistry.rollableFamilies());
+        excludedFamilies.removeAll(options.families());
+        DragonTraitDefinition replacement = DragonTraitReroll.roll(dragon.getRandom(), currentTrait, excludedFamilies);
+        if (replacement == null) {
+            return DragonTraitReroll.Result.failure(DragonTraitReroll.Status.NO_CANDIDATES);
+        }
+        List<ResourceLocation> updated = new ArrayList<>(rolledTraits);
+        updated.set(options.rolledIndex(), replacement.id());
+        rolledTraits = List.copyOf(updated);
+        return new DragonTraitReroll.Result(DragonTraitReroll.Status.SUCCESS, currentTrait, replacement.id());
+    }
+
     public void save(CompoundTag tag) {
         initialize();
         writeTraitIds(tag, rolledTraits());
@@ -136,15 +198,11 @@ public final class DragonTraitComponent {
 
     public static List<ResourceLocation> readTraitIds(CompoundTag tag) {
         List<ResourceLocation> ids = new ArrayList<>();
-        Set<ResourceLocation> families = new HashSet<>();
         ListTag values = tag.getList(SAVE_KEY, Tag.TAG_STRING);
         for (int i = 0; i < values.size() && ids.size() < DragonTraitRegistry.MAX_TRAITS; i++) {
             ResourceLocation id = ResourceLocation.tryParse(values.getString(i));
             if (id != null) {
-                id = DragonTraitRegistry.normalizeId(id);
-                if (families.add(DragonTraitRegistry.family(id))) {
-                    ids.add(id);
-                }
+                ids.add(DragonTraitRegistry.normalizeId(id));
             }
         }
         return List.copyOf(ids);

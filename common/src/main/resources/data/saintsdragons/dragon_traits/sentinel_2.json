@@ -4,6 +4,7 @@
   },
   "roll": {
     "family": "saintsdragons:sentinel",
-    "weight": 250
+    "weight": 250,
+    "stackable": true
   }
 }
