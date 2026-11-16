@@ -46,7 +46,7 @@ public final class CodexTraitRerollPanel {
         }
     }
     private static final int BASE_WIDTH = 176;
-    private static final int FIELDS_OFFSET_X = 25;
+    private static final int FIELDS_OFFSET_X = 0;
     private static final int TRAIT_NAME_FIELD_X = 67;
     private static final int TRAIT_NAME_FIELD_WIDTH = 56;
     private static final int TIER_FIELD_X = 127;
@@ -610,13 +610,7 @@ public final class CodexTraitRerollPanel {
     }
 
     private void drawBackground(GuiGraphics graphics) {
-        graphics.blit(TEXTURE, x, y, 0, 0, 60, HEIGHT, 256, 256);
-        graphics.blit(TEXTURE, x + 60, y, 1 + FIELDS_OFFSET_X, HEIGHT, 60, 0, 1, HEIGHT, 256, 256);
-        graphics.blit(TEXTURE, x + 61 + FIELDS_OFFSET_X, y, 61, 0, BASE_WIDTH - 61, HEIGHT, 256, 256);
-        graphics.fill(x + 60 + FIELDS_OFFSET_X, y + 10, x + 120 + FIELDS_OFFSET_X, y + 24, 0xFFFFF1E1);
-        graphics.blit(TEXTURE, x + (WIDTH - 60) / 2, y + 10, 60, 10, 60, 14, 256, 256);
-        graphics.fill(x + 67 + FIELDS_OFFSET_X, y + 130, x + 111 + FIELDS_OFFSET_X, y + 157, 0xFFFFF1E1);
-        graphics.blit(TEXTURE, x + (WIDTH - 44) / 2, y + 130, 67, 130, 44, 27, 256, 256);
+        graphics.blit(TEXTURE, x, y, 0, 0, WIDTH, HEIGHT, 256, 256);
     }
 
     private boolean contains(double mouseX, double mouseY, int dx, int dy, int width, int height) {
