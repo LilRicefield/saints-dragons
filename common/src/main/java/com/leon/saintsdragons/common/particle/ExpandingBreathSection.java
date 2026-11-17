@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.common.particle;
 
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FireBreathAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.InfernalBreathAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockCollisions;
@@ -16,15 +16,15 @@ import java.util.List;
 
 /** Server collision geometry. Each square section travels independently of its emitter. */
 public final class ExpandingBreathSection {
-    public static final double DEFAULT_RANGE = FireBreathAbility.RANGE;
-    public static final double DEFAULT_SPEED = FireBreathAbility.STREAM_SPEED;
-    public static final int MAX_TICKS = FireBreathAbility.STREAM_MAX_TICKS;
+    public static final double DEFAULT_RANGE = InfernalBreathAbility.RANGE;
+    public static final double DEFAULT_SPEED = InfernalBreathAbility.STREAM_SPEED;
+    public static final int MAX_TICKS = InfernalBreathAbility.STREAM_MAX_TICKS;
     public static final int GRID_SIZE = 5;
     public static final int LANE_COUNT = GRID_SIZE * GRID_SIZE;
-    private static final double START_HALF_WIDTH = FireBreathAbility.START_HALF_WIDTH;
-    private static final double MAX_HALF_WIDTH = FireBreathAbility.MAX_HALF_WIDTH;
-    private static final double GROWTH_PER_BLOCK = FireBreathAbility.GROWTH_PER_BLOCK;
-    private static final double THICKNESS = FireBreathAbility.COLLISION_THICKNESS;
+    private static final double START_HALF_WIDTH = InfernalBreathAbility.START_HALF_WIDTH;
+    private static final double MAX_HALF_WIDTH = InfernalBreathAbility.MAX_HALF_WIDTH;
+    private static final double GROWTH_PER_BLOCK = InfernalBreathAbility.GROWTH_PER_BLOCK;
+    private static final double THICKNESS = InfernalBreathAbility.COLLISION_THICKNESS;
 
     private final Vec3 origin;
     private final Vec3 forward;

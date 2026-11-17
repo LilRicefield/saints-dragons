@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.RoarAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.MagmaUpheavalAbility;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
@@ -22,19 +22,19 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.RECOVERY;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
+public class IgnivorusMagmaUpheavalAbility extends DragonAbility<Ignivorus> {
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, RoarAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(ACTIVE, RoarAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(RECOVERY, RoarAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(STARTUP, MagmaUpheavalAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, MagmaUpheavalAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, MagmaUpheavalAbility.RECOVERY_TICKS)
     };
 
     private boolean soundQueued;
     private int wavesSpawned;
     private boolean cosmeticMode;
 
-    public IgnivorusRoarAbility(DragonAbilityType<Ignivorus, IgnivorusRoarAbility> type, Ignivorus user) {
-        super(type, user, TRACK, RoarAbility.COOLDOWN_TICKS);
+    public IgnivorusMagmaUpheavalAbility(DragonAbilityType<Ignivorus, IgnivorusMagmaUpheavalAbility> type, Ignivorus user) {
+        super(type, user, TRACK, MagmaUpheavalAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -45,7 +45,7 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
         if (section.sectionType == STARTUP) {
             Ignivorus dragon = getUser();
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.ACTION_CONTROLLER, "roar");
-            dragon.lockAbilities(RoarAbility.STARTUP_TICKS + RoarAbility.ACTIVE_TICKS + RoarAbility.RECOVERY_TICKS);
+            dragon.lockAbilities(MagmaUpheavalAbility.STARTUP_TICKS + MagmaUpheavalAbility.ACTIVE_TICKS + MagmaUpheavalAbility.RECOVERY_TICKS);
             dragon.triggerScreenShake(1.8F);
 
             soundQueued = true;
@@ -69,10 +69,10 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
 
         Ignivorus dragon = getUser();
 
-        if (section.sectionType == STARTUP && soundQueued && getTicksInSection() >= RoarAbility.SOUND_DELAY_TICKS) {
+        if (section.sectionType == STARTUP && soundQueued && getTicksInSection() >= MagmaUpheavalAbility.SOUND_DELAY_TICKS) {
             if (!dragon.level().isClientSide) {
                 float pitch = 0.94f + dragon.getRandom().nextFloat() * 0.12f;
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_ROAR.get(), 1.8f, pitch, RoarAbility.SOUND_TICKS);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_ROAR.get(), 1.8f, pitch, MagmaUpheavalAbility.SOUND_TICKS);
             }
             soundQueued = false;
         }
@@ -86,8 +86,8 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
         }
 
         int totalTicks = getTicksInUse();
-        while (wavesSpawned < RoarAbility.WAVES &&
-                totalTicks >= RoarAbility.FIRST_WAVE_TICK + (wavesSpawned * RoarAbility.WAVE_INTERVAL_TICKS)) {
+        while (wavesSpawned < MagmaUpheavalAbility.WAVES &&
+                totalTicks >= MagmaUpheavalAbility.FIRST_WAVE_TICK + (wavesSpawned * MagmaUpheavalAbility.WAVE_INTERVAL_TICKS)) {
             spawnWave(dragon, wavesSpawned);
             wavesSpawned++;
         }
@@ -101,15 +101,15 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
         Vec3 horizontalForward = horizontalForward(dragon);
         float pillarYaw = (float) Math.toDegrees(Math.atan2(horizontalForward.z, horizontalForward.x)) - 90.0F;
 
-        for (int lane = -RoarAbility.LANES_PER_SIDE; lane <= RoarAbility.LANES_PER_SIDE; lane++) {
+        for (int lane = -MagmaUpheavalAbility.LANES_PER_SIDE; lane <= MagmaUpheavalAbility.LANES_PER_SIDE; lane++) {
             Vec3 base = pillarBase(dragon, horizontalForward, waveIndex, lane);
             if (!server.hasChunkAt(BlockPos.containing(base))) continue;
             Vec3 spawnPos = pillarPosition(server, base);
             IgnivorusMagmaPillarEntity pillar = new IgnivorusMagmaPillarEntity(server, spawnPos, dragon, waveIndex, pillarYaw,
-                    resolveMagmaPillarDamage() + dragon.scaleAbilityDamage("magma_pillar", waveIndex * RoarAbility.DAMAGE_PER_WAVE),
-                    RoarAbility.BASE_KNOCKBACK + waveIndex * RoarAbility.KNOCKBACK_PER_WAVE,
-                    RoarAbility.PILLAR_WARMUP_TICKS,
-                    RoarAbility.PILLAR_LIFETIME_TICKS);
+                    resolveMagmaPillarDamage() + dragon.scaleAbilityDamage("magma_upheaval", waveIndex * MagmaUpheavalAbility.DAMAGE_PER_WAVE),
+                    MagmaUpheavalAbility.BASE_KNOCKBACK + waveIndex * MagmaUpheavalAbility.KNOCKBACK_PER_WAVE,
+                    MagmaUpheavalAbility.PILLAR_WARMUP_TICKS,
+                    MagmaUpheavalAbility.PILLAR_LIFETIME_TICKS);
             server.addFreshEntity(pillar);
             server.playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
                     ModSounds.IGNIVORUS_MAGMA_PILLAR.get(), SoundSource.HOSTILE,
@@ -122,9 +122,9 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
                 || !(dragon.level() instanceof ServerLevel server)) return false;
         Vec3 forward = horizontalForward(dragon);
         AABB targetBounds = target.getBoundingBox();
-        for (int wave = 0; wave < RoarAbility.WAVES; wave++) {
+        for (int wave = 0; wave < MagmaUpheavalAbility.WAVES; wave++) {
             float scale = IgnivorusMagmaPillarEntity.visualScaleForStage(wave);
-            for (int lane = -RoarAbility.LANES_PER_SIDE; lane <= RoarAbility.LANES_PER_SIDE; lane++) {
+            for (int lane = -MagmaUpheavalAbility.LANES_PER_SIDE; lane <= MagmaUpheavalAbility.LANES_PER_SIDE; lane++) {
                 Vec3 base = pillarBase(dragon, forward, wave, lane);
                 AABB footprint = IgnivorusMagmaPillarEntity.impactBounds(base, scale);
                 if (targetBounds.maxX <= footprint.minX || targetBounds.minX >= footprint.maxX
@@ -147,8 +147,8 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
 
     private static Vec3 pillarBase(Ignivorus dragon, Vec3 forward, int wave, int lane) {
         Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
-        return dragon.position().add(forward.scale(RoarAbility.BASE_FORWARD_OFFSET + wave * RoarAbility.FORWARD_STEP))
-                .add(right.scale(lane * RoarAbility.LANE_SPACING));
+        return dragon.position().add(forward.scale(MagmaUpheavalAbility.BASE_FORWARD_OFFSET + wave * MagmaUpheavalAbility.FORWARD_STEP))
+                .add(right.scale(lane * MagmaUpheavalAbility.LANE_SPACING));
     }
 
     private static Vec3 pillarPosition(ServerLevel level, Vec3 base) {
@@ -179,6 +179,6 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
     }
 
     private float resolveMagmaPillarDamage() {
-        return getUser().getConfiguredAbilityDamage("magma_pillar", RoarAbility.BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("magma_upheaval", MagmaUpheavalAbility.BASE_DAMAGE);
     }
 }

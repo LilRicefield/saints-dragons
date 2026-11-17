@@ -17,8 +17,8 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonCombatAim;
 import com.leon.saintsdragons.server.entity.ability.DragonAimHelper;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireBreathAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireballAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusInfernalBreathAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusPyroclastAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -117,12 +117,12 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         }
         if (!dragon.getCombatFlightState().isEndingSortie() && trySkyfall(context, target, hasLineOfSight)) return;
         phaseTicks++;
-        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIRE_BREATH)) {
+        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_INFERNAL_BREATH)) {
             if (phase != AirPhase.BREATH_PASS) startBreathPass(context, target);
             tickBreathPass(context, target);
             return;
         }
-        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIREBALL)) {
+        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)) {
             tickFireballPass(context, target, hasLineOfSight);
             return;
         }
@@ -130,7 +130,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             enterEgress(context, target, "ranged-complete");
             return;
         }
-        if (dragon.getActiveAbility() != null && !dragon.isAbilityActive(ModAbilities.IGNIVORUS_BITE)) {
+        if (dragon.getActiveAbility() != null && !dragon.isAbilityActive(ModAbilities.IGNIVORUS_FLAMING_BITE)) {
             context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
             lastDecision = "hold:active-ability";
             return;
@@ -339,7 +339,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         long now = dragon.level().getGameTime();
         if (now >= nextAttackDecision) {
             boolean breathReady = dragon.isAiAirBreathReady() && shot == DragonCombatAim.Shot.ALIGNED
-                    && IgnivorusFireBreathAbility.canStartAiBreath(dragon, target);
+                    && IgnivorusInfernalBreathAbility.canStartAiBreath(dragon, target);
             boolean favorRanged = dragon.shouldFavorRangedCombat(target);
             boolean airborneTarget = dragon.getCombatFlightState().targetNeedsFlight();
             boolean fireballReady = canUseAirFireball(dragon, target)
@@ -354,7 +354,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
             double fireballChance = baseChance * fireballWeight
                     / (baseChance * fireballWeight + (1.0D - baseChance) * breathWeight);
             if (fireballReady && (!breathReady || !airborneTarget && dragon.getRandom().nextFloat() < fireballChance)
-                    && tryUseAirRangedAbility(dragon, ModAbilities.IGNIVORUS_FIREBALL, AirCombatBehaviour.AIR_FIREBALL_COOLDOWN, 60, 80)) {
+                    && tryUseAirRangedAbility(dragon, ModAbilities.IGNIVORUS_PYROCLAST, AirCombatBehaviour.AIR_FIREBALL_COOLDOWN, 60, 80)) {
                 phase = AirPhase.FIREBALL_PASS;
                 rangedRecoveryUntil = 0;
                 phaseTicks = 0;
@@ -364,7 +364,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                         : favorRanged ? "fireball:ground-target-opening" : "fireball:phase2-opening";
                 return true;
             }
-            if (breathReady && tryUseAirRangedAbility(dragon, ModAbilities.IGNIVORUS_FIRE_BREATH, 0, 30, 0)) {
+            if (breathReady && tryUseAirRangedAbility(dragon, ModAbilities.IGNIVORUS_INFERNAL_BREATH, 0, 30, 0)) {
                 startBreathPass(context, target);
                 return true;
             }
@@ -392,7 +392,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         Vec3 destination = dragon.getCombatAim().steerFlightPass(predictedFeet(dragon, target, 3), attackSide * 6.0D);
         double speed = dragon.getCombatAim().flightPassSpeed(target.position(),
                 dragon.getCombatFlightState().targetVelocity(), AirCombatBehaviour.BREATH_PASS_SPEED,
-                IgnivorusStatProfile.FireBreathAbility.AI_AIR_FIRING_DISTANCE);
+                IgnivorusStatProfile.InfernalBreathAbility.AI_AIR_FIRING_DISTANCE);
         issueRoute(context, attackPosition(dragon, target, destination, 12),
                 speed, DragonFlightRequest.Arrival.PASS_THROUGH);
         lastDecision = "breath:steering-pass";
@@ -401,7 +401,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
     private void tickFireballPass(DragonBrainContext<Ignivorus> context, LivingEntity target, boolean visible) {
         Ignivorus dragon = context.dragon();
         DragonAbility<?> active = dragon.getActiveAbility();
-        if (!(active instanceof IgnivorusFireballAbility fireball)) return;
+        if (!(active instanceof IgnivorusPyroclastAbility fireball)) return;
         if (phase != AirPhase.FIREBALL_PASS) {
             phase = AirPhase.FIREBALL_PASS;
             phaseTicks = 0;
@@ -457,7 +457,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
                 : phaseTicks >= 170 ? "pass-complete" : null;
         if (stop != null) {
             DragonAbility<?> active = dragon.getActiveAbility();
-            if (active instanceof IgnivorusFireBreathAbility breath) breath.finishAiPass(stop);
+            if (active instanceof IgnivorusInfernalBreathAbility breath) breath.finishAiPass(stop);
             enterEgress(context, target, stop);
         } else {
             commandBreathPass(context, target);
@@ -468,8 +468,8 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         Ignivorus dragon = context.dragon();
         Vec3 toTarget = targetCenter(target).subtract(dragon.getBoundingBox().getCenter()).normalize();
         if (visible && bodyGap(dragon, target) <= AirCombatBehaviour.BITE_GAP && dragon.getLookAngle().dot(toTarget) > 0.1D
-                && canUse(dragon, ModAbilities.IGNIVORUS_BITE, false)) {
-            dragon.combatManager.tryUseAiAbility(ModAbilities.IGNIVORUS_BITE, false, 30, 30, 0, 24);
+                && canUse(dragon, ModAbilities.IGNIVORUS_FLAMING_BITE, false)) {
+            dragon.combatManager.tryUseAiAbility(ModAbilities.IGNIVORUS_FLAMING_BITE, false, 30, 30, 0, 24);
         }
         if (routeFailed(dragon) || reachedRoute(dragon) || phaseTicks >= 32) {
             enterEgress(context, target, "bite-pass-complete");
@@ -554,14 +554,14 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
     protected boolean trySurfaceRangedAttack(DragonBrainContext<Ignivorus> context, LivingEntity target) {
         Ignivorus dragon = context.dragon();
         DragonAbility<?> active = dragon.getActiveAbility();
-        if (active instanceof IgnivorusFireBreathAbility breath) {
+        if (active instanceof IgnivorusInfernalBreathAbility breath) {
             if (++surfaceBreathTicks >= 170 || dragon.getAIMovement().hasFailed()) {
                 breath.finishAiPass("surface-pass-complete");
             }
             return true;
         }
         surfaceBreathTicks = 0;
-        if (active instanceof IgnivorusFireballAbility fireball) {
+        if (active instanceof IgnivorusPyroclastAbility fireball) {
             fireball.updateAiAim();
             return true;
         }
@@ -571,7 +571,7 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
 
     @Override
     protected boolean trySurfaceBite(DragonBrainContext<Ignivorus> context, LivingEntity target) {
-        return context.dragon().combatManager.tryUseAiAbility(ModAbilities.IGNIVORUS_BITE,
+        return context.dragon().combatManager.tryUseAiAbility(ModAbilities.IGNIVORUS_FLAMING_BITE,
                 false, 30, 30, 0, 24);
     }
 

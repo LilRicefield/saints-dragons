@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FireBreathAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.InfernalBreathAbility;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
@@ -25,15 +25,15 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 
-public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
+public class IgnivorusInfernalBreathAbility extends DragonAbility<Ignivorus> {
     private static final DragonAbilitySection[] RIDER_TRACK = new DragonAbilitySection[]{
-        new AbilitySectionDuration(STARTUP, FireBreathAbility.STARTUP_TICKS),
-        new AbilitySectionDuration(ACTIVE, FireBreathAbility.RIDER_ACTIVE_TICKS)
+        new AbilitySectionDuration(STARTUP, InfernalBreathAbility.STARTUP_TICKS),
+        new AbilitySectionDuration(ACTIVE, InfernalBreathAbility.RIDER_ACTIVE_TICKS)
     };
 
     private static final DragonAbilitySection[] AI_TRACK = new DragonAbilitySection[]{
-        new AbilitySectionDuration(STARTUP, FireBreathAbility.STARTUP_TICKS),
-        new AbilitySectionDuration(ACTIVE, FireBreathAbility.AI_ACTIVE_TICKS)
+        new AbilitySectionDuration(STARTUP, InfernalBreathAbility.STARTUP_TICKS),
+        new AbilitySectionDuration(ACTIVE, InfernalBreathAbility.AI_ACTIVE_TICKS)
     };
 
     private boolean breathStartPlayed = false;
@@ -49,9 +49,9 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
     private Vec3 learnedAimOffset = Vec3.ZERO;
     private final DragonCombatAim.ShotGrace shotGrace = new DragonCombatAim.ShotGrace();
 
-    public IgnivorusFireBreathAbility(DragonAbilityType<Ignivorus, IgnivorusFireBreathAbility> type,
+    public IgnivorusInfernalBreathAbility(DragonAbilityType<Ignivorus, IgnivorusInfernalBreathAbility> type,
                                       Ignivorus user) {
-        super(type, user, user.getControllingPassenger() != null ? RIDER_TRACK : AI_TRACK, FireBreathAbility.COOLDOWN_TICKS);
+        super(type, user, user.getControllingPassenger() != null ? RIDER_TRACK : AI_TRACK, InfernalBreathAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -65,8 +65,8 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             aiControlled = dragon.getControllingPassenger() == null;
             aiAirCast = aiControlled && dragon.isAerial();
             aiAirTarget = aiAirCast && dragon.getCombatFlightState().targetNeedsFlight();
-            aiActiveTicks = aiControlled ? FireBreathAbility.AI_BURST_MIN_TICKS + dragon.getRandom().nextInt(
-                    FireBreathAbility.AI_BURST_MAX_TICKS - FireBreathAbility.AI_BURST_MIN_TICKS + 1) : FireBreathAbility.RIDER_ACTIVE_TICKS;
+            aiActiveTicks = aiControlled ? InfernalBreathAbility.AI_BURST_MIN_TICKS + dragon.getRandom().nextInt(
+                    InfernalBreathAbility.AI_BURST_MAX_TICKS - InfernalBreathAbility.AI_BURST_MIN_TICKS + 1) : InfernalBreathAbility.RIDER_ACTIVE_TICKS;
             shotGrace.reset();
             learningTrial = 0;
             learningFiringTicks = 0;
@@ -88,7 +88,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             if (aiControlled && !dragon.level().isClientSide) {
                 LivingEntity target = dragon.getTarget();
                 learningTrial = dragon.getCombatLearning().beginAttack(DragonCombatLearning.Attack.BREATH,
-                        target, FireBreathAbility.STARTUP_TICKS);
+                        target, InfernalBreathAbility.STARTUP_TICKS);
                 var expectation = dragon.getCombatLearning().expectation(target,
                         DragonCombatLearning.Attack.BREATH, dragon.isAerial());
                 double side = switch (expectation.response()) {
@@ -98,7 +98,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
                 };
                 if (side != 0 && expectation.confidence() > 0 && target != null) {
                     Vec3 forward = target.position().subtract(dragon.position()).multiply(1, 0, 1).normalize();
-                    learnedAimOffset = new Vec3(-forward.z, 0, forward.x).scale(side * FireBreathAbility.AI_LEARNED_AIM_OFFSET * expectation.confidence());
+                    learnedAimOffset = new Vec3(-forward.z, 0, forward.x).scale(side * InfernalBreathAbility.AI_LEARNED_AIM_OFFSET * expectation.confidence());
                 }
             }
             breathLoopActive = false;
@@ -107,11 +107,11 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             dragon.clearFireBreathPath();
             if (!dragon.level().isClientSide) {
                 float pitch = 0.92f + dragon.getRandom().nextFloat() * 0.15f;
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_FIRE_BREATH_START.get(), 2.0f, pitch, FireBreathAbility.START_SOUND_MAX_LIFETIME_TICKS);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_FIRE_BREATH_START.get(), 2.0f, pitch, InfernalBreathAbility.START_SOUND_MAX_LIFETIME_TICKS);
                 if (isDovahkiinModeEnabled()) {
                     dragon.getSoundHandler().playMovingEntitySound(
                             ModSounds.IGNIVORUS_YOL.get(), 2.0f, pitch,
-                            FireBreathAbility.START_SOUND_MAX_LIFETIME_TICKS);
+                            InfernalBreathAbility.START_SOUND_MAX_LIFETIME_TICKS);
                 }
             }
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.ACTION_CONTROLLER, "fire_breath_start");
@@ -126,7 +126,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             if (!dragon.level().isClientSide && isDovahkiinModeEnabled()) {
                 dragon.getSoundHandler().playMovingEntitySound(
                         ModSounds.IGNIVORUS_TOOR_SHUL.get(), 2.0f, 1.0f,
-                        FireBreathAbility.START_SOUND_MAX_LIFETIME_TICKS);
+                        InfernalBreathAbility.START_SOUND_MAX_LIFETIME_TICKS);
             }
         }
     }
@@ -162,19 +162,19 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
         if (learningTrial != 0) {
             if (learningFiringTicks > 0) {
                 dragon.getCombatLearning().deferAttackResult(learningTrial, learningOutcome,
-                        FireBreathAbility.STREAM_MAX_TICKS + 1);
+                        InfernalBreathAbility.STREAM_MAX_TICKS + 1);
             } else dragon.getCombatLearning().finishAttack(learningTrial, learningOutcome);
             learningTrial = 0;
         }
         learnedAimOffset = Vec3.ZERO;
         dragon.getCombatAim().clear();
         if (isUsing() && aiControlled && !dragon.level().isClientSide) {
-            int minCooldown = aiAirCast ? IgnivorusStatProfile.FireBreathAbility.AI_AIR_TARGET_COOLDOWN_MIN_TICKS
-                    : IgnivorusStatProfile.FireBreathAbility.AI_POST_BREATH_COOLDOWN_MIN_TICKS;
-            int maxCooldown = aiAirCast ? IgnivorusStatProfile.FireBreathAbility.AI_AIR_TARGET_COOLDOWN_MAX_TICKS
-                    : IgnivorusStatProfile.FireBreathAbility.AI_POST_BREATH_COOLDOWN_MAX_TICKS;
+            int minCooldown = aiAirCast ? IgnivorusStatProfile.InfernalBreathAbility.AI_AIR_TARGET_COOLDOWN_MIN_TICKS
+                    : IgnivorusStatProfile.InfernalBreathAbility.AI_POST_BREATH_COOLDOWN_MIN_TICKS;
+            int maxCooldown = aiAirCast ? IgnivorusStatProfile.InfernalBreathAbility.AI_AIR_TARGET_COOLDOWN_MAX_TICKS
+                    : IgnivorusStatProfile.InfernalBreathAbility.AI_POST_BREATH_COOLDOWN_MAX_TICKS;
             int cooldown = learningFiringTicks == 0
-                    ? IgnivorusStatProfile.FireBreathAbility.AI_ABORTED_START_COOLDOWN_TICKS
+                    ? IgnivorusStatProfile.InfernalBreathAbility.AI_ABORTED_START_COOLDOWN_TICKS
                     : minCooldown + dragon.getRandom().nextInt(maxCooldown - minCooldown + 1);
             dragon.getAiCombatPacing().recordUse(getAbilityType(), 10, cooldown, false, 0, 0);
         }
@@ -186,7 +186,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.ACTION_CONTROLLER, "fire_breath_stop");
             if (!dragon.level().isClientSide) {
                 float pitch = 0.92f + dragon.getRandom().nextFloat() * 0.15f;
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_FIRE_BREATH_END.get(), 2.0f, pitch, FireBreathAbility.STOP_SOUND_TICKS);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_FIRE_BREATH_END.get(), 2.0f, pitch, InfernalBreathAbility.STOP_SOUND_TICKS);
             }
         }
         breathStartPlayed = false;
@@ -224,7 +224,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
         if (!dragon.level().isClientSide) {
             float drain = (float) DragonAttributeConfigLoader.getInstance()
                     .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID)
-                    .extraDouble("fire_breath_drain_per_tick", FireBreathAbility.DEFAULT_FIRE_BREATH_DRAIN_PER_TICK);
+                    .extraDouble("infernal_breath_drain_per_tick", InfernalBreathAbility.DEFAULT_FIRE_BREATH_DRAIN_PER_TICK);
             if (dragon.isFireBreathDepleted() || dragon.getFireBreathEnergy() <= 0) {
                 if (aiControlled) stopAiBreath("energy-depleted");
                 interrupt();
@@ -233,7 +233,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             dragon.drainFireBreathEnergy(drain);
         }
         int currentProgress = dragon.getFireBreathProgress();
-        if (currentProgress < FireBreathAbility.PROGRESS_TICKS) {
+        if (currentProgress < InfernalBreathAbility.PROGRESS_TICKS) {
             dragon.setFireBreathProgress(currentProgress + 1);
         }
 
@@ -248,8 +248,8 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             dragon.clearFireBreathPath();
             return;
         }
-        dragon.syncFireBreathPath(origin, origin.add(aim.normalize().scale(FireBreathAbility.RANGE)));
-        dragon.emitFireBreathSection(origin, aim, getTicksInSection() >= FireBreathAbility.BLOCK_BREAK_START_TICKS, learningTrial);
+        dragon.syncFireBreathPath(origin, origin.add(aim.normalize().scale(InfernalBreathAbility.RANGE)));
+        dragon.emitFireBreathSection(origin, aim, getTicksInSection() >= InfernalBreathAbility.BLOCK_BREAK_START_TICKS, learningTrial);
         if (!dragon.level().isClientSide) learningFiringTicks++;
         if (!openingBurstEmitted && dragon.level() instanceof ServerLevel level) {
             openingBurstEmitted = true;
@@ -264,9 +264,9 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
 
     public static boolean canStartAiBreath(Ignivorus dragon, LivingEntity target) {
         return isValidTarget(target) && dragon.isTargetValid(target)
-                && dragon.canUseFireBreath() && dragon.getFireBreathEnergy() >= FireBreathAbility.AI_MIN_START_ENERGY
-                && bodyGap(dragon, target) >= FireBreathAbility.AI_START_GAP + dragon.getAiBreathSpacingBonus(target)
-                && dragon.hasAiFireBreathShot(target, FireBreathAbility.RANGE * FireBreathAbility.AI_START_RANGE_FRACTION);
+                && dragon.canUseFireBreath() && dragon.getFireBreathEnergy() >= InfernalBreathAbility.AI_MIN_START_ENERGY
+                && bodyGap(dragon, target) >= InfernalBreathAbility.AI_START_GAP + dragon.getAiBreathSpacingBonus(target)
+                && dragon.hasAiFireBreathShot(target, InfernalBreathAbility.RANGE * InfernalBreathAbility.AI_START_RANGE_FRACTION);
     }
 
     private boolean canContinueAiBreath(boolean active) {
@@ -274,17 +274,17 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
         LivingEntity target = dragon.getTarget();
         if (dragon.getControllingPassenger() != null || !isValidTarget(target)
                 || !dragon.isTargetValid(target)) return stopAiBreath("target-lost");
-        if (bodyGap(dragon, target) <= FireBreathAbility.AI_STOP_GAP) return stopAiBreath("close-melee");
+        if (bodyGap(dragon, target) <= InfernalBreathAbility.AI_STOP_GAP) return stopAiBreath("close-melee");
         double dx = target.getX() - dragon.getX();
         double dz = target.getZ() - dragon.getZ();
         double horizontalGap = Math.sqrt(dx * dx + dz * dz)
                 - (dragon.getBbWidth() + target.getBbWidth()) * 0.5D;
-        if (!dragon.isAerial() && horizontalGap <= FireBreathAbility.AI_UNDERNEATH_GAP) return stopAiBreath("target-underneath");
+        if (!dragon.isAerial() && horizontalGap <= InfernalBreathAbility.AI_UNDERNEATH_GAP) return stopAiBreath("target-underneath");
         if (active && getTicksInSection() >= aiActiveTicks) return stopAiBreath("burst-complete");
         if (active && dragon.getCombatAim().flightPassOverextended(target)) return stopAiBreath("pass-overextended");
-        DragonCombatAim.Shot shot = dragon.getAiFireBreathShot(target, FireBreathAbility.RANGE);
+        DragonCombatAim.Shot shot = dragon.getAiFireBreathShot(target, InfernalBreathAbility.RANGE);
         if (shot != DragonCombatAim.Shot.ALIGNED) dragon.setAiFireBreathDecision("tracking:" + shot.reason());
-        return shotGrace.allows(shot, dragon.tickCount, FireBreathAbility.AI_SHOT_ALIGNMENT_GRACE_TICKS, FireBreathAbility.AI_LOST_SHOT_GRACE_TICKS)
+        return shotGrace.allows(shot, dragon.tickCount, InfernalBreathAbility.AI_SHOT_ALIGNMENT_GRACE_TICKS, InfernalBreathAbility.AI_LOST_SHOT_GRACE_TICKS)
                 || stopAiBreath(shot.reason());
     }
 
@@ -293,7 +293,7 @@ public class IgnivorusFireBreathAbility extends DragonAbility<Ignivorus> {
             case "blocked", "blocked-pass" -> DragonCombatLearning.Outcome.BLOCKED;
             case "close-melee", "target-underneath", "burst-complete", "passed-target", "pass-complete", "pass-overextended",
                     "energy-depleted", "aligning", "out_of_arc", "out_of_range"
-                    -> learningFiringTicks >= FireBreathAbility.AI_COMPLETION_MIN_TICKS ? DragonCombatLearning.Outcome.COMPLETED
+                    -> learningFiringTicks >= InfernalBreathAbility.AI_COMPLETION_MIN_TICKS ? DragonCombatLearning.Outcome.COMPLETED
                     : DragonCombatLearning.Outcome.RESPONSE_ONLY;
             default -> DragonCombatLearning.Outcome.CANCELLED;
         };

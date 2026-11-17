@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.server.entity.component;
 
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FireBreathAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.InfernalBreathAbility;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.common.particle.FireBreathParticleData;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 public final class IgnivorusBreathStream {
-    static final int DAMAGE_INTERVAL = FireBreathAbility.DAMAGE_INTERVAL_TICKS;
+    static final int DAMAGE_INTERVAL = InfernalBreathAbility.DAMAGE_INTERVAL_TICKS;
     private static final double VFX_VIEWER_RANGE = 512.0D;
     private final Ignivorus dragon;
     private final SweptBreathStream<FireSection> stream = new SweptBreathStream<>(DAMAGE_INTERVAL, ExpandingBreathSection.MAX_TICKS);
@@ -75,7 +75,7 @@ public final class IgnivorusBreathStream {
         }
         long now = level.getGameTime();
         recentImpacts.values().removeIf(expiry -> expiry <= now);
-        float damage = Math.max(0, dragon.getConfiguredAbilityDamage("fire_breath", FireBreathAbility.BASE_DAMAGE)) * DAMAGE_INTERVAL / 20.0F;
+        float damage = Math.max(0, dragon.getConfiguredAbilityDamage("infernal_breath", InfernalBreathAbility.BASE_DAMAGE)) * DAMAGE_INTERVAL / 20.0F;
         List<Vec3> impacts = new ArrayList<>();
         Map<BlockPos, BlockState> blockHits = new LinkedHashMap<>();
         Set<BlockPos> cookingHits = new HashSet<>();
@@ -87,7 +87,7 @@ public final class IgnivorusBreathStream {
             // Preserve vanilla hurt immunity, shields, armor and damage-event cancellation.
             if (damage > 0 && target.hurt(level.damageSources().mobAttack(dragon), damage)) {
                 dragon.getCombatLearning().recordHit(payload.learningTrial, target);
-                target.setSecondsOnFire(FireBreathAbility.FIRE_SECONDS);
+                target.setSecondsOnFire(InfernalBreathAbility.FIRE_SECONDS);
                 return true;
             }
             dragon.getCombatLearning().recordContact(payload.learningTrial, target);
@@ -110,7 +110,7 @@ public final class IgnivorusBreathStream {
             DragonDestructionManager.applyFlameCookingHit(level, dragon, pos);
         }
         for (Vec3 impact : impacts) {
-            DragonDestructionManager.applyFlameIgnition(level, impact, FireBreathAbility.IGNITION_RADIUS);
+            DragonDestructionManager.applyFlameIgnition(level, impact, InfernalBreathAbility.IGNITION_RADIUS);
         }
     }
 

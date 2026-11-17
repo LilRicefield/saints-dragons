@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.BiteAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FlamingBiteAbility;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
@@ -22,18 +22,18 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.RECOVERY;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
+public class IgnivorusFlamingBiteAbility extends DragonAbility<Ignivorus> {
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, BiteAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(ACTIVE, BiteAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(RECOVERY, BiteAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(STARTUP, FlamingBiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, FlamingBiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, FlamingBiteAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
-    public IgnivorusBiteAbility(DragonAbilityType<Ignivorus, IgnivorusBiteAbility> type,
+    public IgnivorusFlamingBiteAbility(DragonAbilityType<Ignivorus, IgnivorusFlamingBiteAbility> type,
                                 Ignivorus user) {
-        super(type, user, TRACK, BiteAbility.COOLDOWN_TICKS);
+        super(type, user, TRACK, FlamingBiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -46,7 +46,7 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
             Ignivorus dragon = getUser();
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.ACTION_CONTROLLER, "bite");
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BITE.get(), 1.0f, 1.0f, BiteAbility.SOUND_TICKS);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BITE.get(), 1.0f, 1.0f, FlamingBiteAbility.SOUND_TICKS);
             }
             appliedHit = false;
         }
@@ -83,25 +83,25 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
         float damage = resolveBiteDamage();
         float hungerMult = dragon.getHungerMeleeDamageMultiplier();
         DamageSource physicalSource = dragon.level().damageSources().mobAttack(dragon);
-        float armorPenDamage = (damage + dragon.scaleAbilityDamage("bite", BiteAbility.ARMOR_PENETRATION)) * hungerMult;
+        float armorPenDamage = (damage + dragon.scaleAbilityDamage("flaming_bite", FlamingBiteAbility.ARMOR_PENETRATION)) * hungerMult;
 
         target.hurt(physicalSource, armorPenDamage);
-        target.setSecondsOnFire(BiteAbility.FIRE_SECONDS);
+        target.setSecondsOnFire(FlamingBiteAbility.FIRE_SECONDS);
 
-        Vec3 push = dragon.getLookAngle().scale(dragon.isFlying() ? BiteAbility.AIR_PUSH : BiteAbility.GROUND_PUSH);
-        target.push(push.x, dragon.isFlying() ? BiteAbility.AIR_LIFT : BiteAbility.GROUND_LIFT, push.z);
+        Vec3 push = dragon.getLookAngle().scale(dragon.isFlying() ? FlamingBiteAbility.AIR_PUSH : FlamingBiteAbility.GROUND_PUSH);
+        target.push(push.x, dragon.isFlying() ? FlamingBiteAbility.AIR_LIFT : FlamingBiteAbility.GROUND_LIFT, push.z);
     }
 
     private float resolveBiteDamage() {
-        return getUser().getConfiguredAbilityDamage("bite", BiteAbility.BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("flaming_bite", FlamingBiteAbility.BASE_DAMAGE);
     }
 
     private List<LivingEntity> selectTargets() {
         Ignivorus dragon = getUser();
 
-        double range = BiteAbility.RANGE;
+        double range = FlamingBiteAbility.RANGE;
         if (dragon.isFlying()) {
-            range += BiteAbility.AIR_RANGE_BONUS;
+            range += FlamingBiteAbility.AIR_RANGE_BONUS;
         }
 
         if (dragon.getControllingPassenger() == null) {
@@ -119,7 +119,7 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
                 range,
                 horizontalInflate(dragon),
                 verticalInflate(dragon),
-                BiteAbility.HITBOX_FORWARD_OFFSET,
+                FlamingBiteAbility.HITBOX_FORWARD_OFFSET,
                 entity -> !dragon.isAlly(entity)
         );
     }
@@ -128,18 +128,18 @@ public class IgnivorusBiteAbility extends DragonAbility<Ignivorus> {
         if (dragon.level().isClientSide) {
             return;
         }
-        DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(BiteAbility.HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, horizontalInflate(dragon), verticalInflate(dragon)), BiteAbility.DEBUG_COLOR, BiteAbility.DEBUG_TICKS);
+        DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(FlamingBiteAbility.HITBOX_FORWARD_OFFSET);
+        DragonAbilityDebug.sendBox(dragon, attack.sweep(range, horizontalInflate(dragon), verticalInflate(dragon)), FlamingBiteAbility.DEBUG_COLOR, FlamingBiteAbility.DEBUG_TICKS);
     }
 
     private static double horizontalInflate(Ignivorus dragon) {
-        return BiteAbility.HITBOX_HORIZONTAL_INFLATE
-                + (dragon.isFlying() ? BiteAbility.AIR_HITBOX_INFLATE_BONUS : 0.0D);
+        return FlamingBiteAbility.HITBOX_HORIZONTAL_INFLATE
+                + (dragon.isFlying() ? FlamingBiteAbility.AIR_HITBOX_INFLATE_BONUS : 0.0D);
     }
 
     private static double verticalInflate(Ignivorus dragon) {
-        return BiteAbility.HITBOX_VERTICAL_INFLATE
-                + (dragon.isFlying() ? BiteAbility.AIR_HITBOX_INFLATE_BONUS : 0.0D);
+        return FlamingBiteAbility.HITBOX_VERTICAL_INFLATE
+                + (dragon.isFlying() ? FlamingBiteAbility.AIR_HITBOX_INFLATE_BONUS : 0.0D);
     }
 
     @Override

@@ -306,31 +306,31 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         ignivorusBuffer.maxHealth = ignivorusCurrent.maxHealth();
         ignivorusBuffer.armor = ignivorusCurrent.armor();
         ignivorusBuffer.flyingSpeed = ignivorusCurrent.flyingSpeed();
-        ignivorusBuffer.biteDamage = ignivorusCurrent.abilityDamage("bite",
-                ignivorusDefaults.abilityDamage("bite", 50.0D));
+        ignivorusBuffer.biteDamage = ignivorusCurrent.abilityDamage("flaming_bite",
+                ignivorusDefaults.abilityDamage("flaming_bite", 50.0D));
         ignivorusBuffer.bodySlamDamage = ignivorusCurrent.abilityDamage("body_slam",
                 ignivorusDefaults.abilityDamage("body_slam", 40.0D));
         ignivorusBuffer.leapSlamDamage = ignivorusCurrent.abilityDamage("leap_slam",
                 ignivorusDefaults.abilityDamage("leap_slam", 50.0D));
-        ignivorusBuffer.fireBreathDamage = ignivorusCurrent.abilityDamage("fire_breath",
-                ignivorusDefaults.abilityDamage("fire_breath", 80.0D));
-        ignivorusBuffer.fireballDamage = ignivorusCurrent.abilityDamage("fireball",
-                ignivorusDefaults.abilityDamage("fireball", 70.0D));
-        ignivorusBuffer.magmaPillarDamage = ignivorusCurrent.abilityDamage("magma_pillar",
-                ignivorusDefaults.abilityDamage("magma_pillar", 18.0D));
+        ignivorusBuffer.fireBreathDamage = ignivorusCurrent.abilityDamage("infernal_breath",
+                ignivorusDefaults.abilityDamage("infernal_breath", 80.0D));
+        ignivorusBuffer.fireballDamage = ignivorusCurrent.abilityDamage("pyroclast",
+                ignivorusDefaults.abilityDamage("pyroclast", 70.0D));
+        ignivorusBuffer.magmaPillarDamage = ignivorusCurrent.abilityDamage("magma_upheaval",
+                ignivorusDefaults.abilityDamage("magma_upheaval", 18.0D));
         ignivorusBuffer.wingSwipeDamage = ignivorusCurrent.abilityDamage("wing_swipe",
                 ignivorusDefaults.abilityDamage("wing_swipe", 15.0D));
         ignivorusBuffer.stompDamage = ignivorusCurrent.abilityDamage("stomp",
                 ignivorusDefaults.abilityDamage("stomp", 18.0D));
-        ignivorusBuffer.bulldozeDamage = ignivorusCurrent.abilityDamage("bulldoze",
-                ignivorusDefaults.abilityDamage("bulldoze", 10.0D));
+        ignivorusBuffer.bulldozeDamage = ignivorusCurrent.abilityDamage("cataclysmic_charge",
+                ignivorusDefaults.abilityDamage("cataclysmic_charge", 10.0D));
         ignivorusBuffer.ultimateDamage = ignivorusCurrent.abilityDamage("ultimate",
                 ignivorusDefaults.abilityDamage("ultimate", 200.0D));
         ignivorusBuffer.ultimatePenalty = ignivorusCurrent.extraDouble("ultimate_penalty_health",
                 ignivorusDefaults.extraDouble("ultimate_penalty_health", 50.0D));
         ignivorusBuffer.ultimateTriggerHealthFraction = ignivorusCurrent.extraDouble(
-                "ultimate_trigger_health_fraction",
-                ignivorusDefaults.extraDouble("ultimate_trigger_health_fraction", 0.6D)
+                "titans_ascension_trigger_health_fraction",
+                ignivorusDefaults.extraDouble("titans_ascension_trigger_health_fraction", 0.6D)
         );
         ignivorusBuffer.tamingChanceBase = ignivorusCurrent.extraDouble("taming_chance_base", 14.2857D);
         ignivorusBuffer.tamingChanceBeef = ignivorusCurrent.extraDouble("taming_chance_beef", 20.0D);
@@ -339,10 +339,10 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         ignivorusBuffer.tamingChanceHearty = ignivorusCurrent.extraDouble("taming_chance_hearty", 25.0);
         ignivorusBuffer.tamingStunHealth = ignivorusCurrent.extraDouble("taming_stun_health",
                 ignivorusDefaults.extraDouble("taming_stun_health", 100.0D));
-        ignivorusBuffer.fireBreathDrainPerTick = ignivorusCurrent.extraDouble("fire_breath_drain_per_tick",
-                ignivorusDefaults.extraDouble("fire_breath_drain_per_tick", 0.004166666666666667D));
-        ignivorusBuffer.fireBreathRegenPerTick = ignivorusCurrent.extraDouble("fire_breath_regen_per_tick",
-                ignivorusDefaults.extraDouble("fire_breath_regen_per_tick", 0.0025D));
+        ignivorusBuffer.fireBreathDrainPerTick = ignivorusCurrent.extraDouble("infernal_breath_drain_per_tick",
+                ignivorusDefaults.extraDouble("infernal_breath_drain_per_tick", 0.004166666666666667D));
+        ignivorusBuffer.fireBreathRegenPerTick = ignivorusCurrent.extraDouble("infernal_breath_regen_per_tick",
+                ignivorusDefaults.extraDouble("infernal_breath_regen_per_tick", 0.0025D));
         ignivorusBuffer.legacyTaming = ignivorusCurrent.extraBoolean("legacy_taming", false);
         ignivorusBuffer.dovahkiinIgnivorus = ignivorusCurrent.extraBoolean("dovahkiin_ignivorus", IgnivorusStatProfile.Config.DOVAHKIIN_IGNIVORUS);
         ignivorusBuffer.eggHatchChanceNormal = ignivorusCurrent.extraDouble("egg_hatch_time_ticks_normal", 36000.0D);
@@ -1817,8 +1817,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(2.0D)
                 .setSaveConsumer(value -> buffer.flyingSpeed = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.bite_damage"), buffer.biteDamage)
-                .setDefaultValue(defaults.abilityDamage("bite", 50.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.flaming_bite_damage"), buffer.biteDamage)
+                .setDefaultValue(defaults.abilityDamage("flaming_bite", 50.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.biteDamage = value)
@@ -1835,20 +1835,20 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.leapSlamDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.fire_breath_damage"), buffer.fireBreathDamage)
-                .setDefaultValue(defaults.abilityDamage("fire_breath", 80.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.infernal_breath_damage"), buffer.fireBreathDamage)
+                .setDefaultValue(defaults.abilityDamage("infernal_breath", 80.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.fireBreathDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.fireball_damage"), buffer.fireballDamage)
-                .setDefaultValue(defaults.abilityDamage("fireball", 70.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.pyroclast_damage"), buffer.fireballDamage)
+                .setDefaultValue(defaults.abilityDamage("pyroclast", 70.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.fireballDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.magma_pillar_damage"), buffer.magmaPillarDamage)
-                .setDefaultValue(defaults.abilityDamage("magma_pillar", 18.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.magma_upheaval_damage"), buffer.magmaPillarDamage)
+                .setDefaultValue(defaults.abilityDamage("magma_upheaval", 18.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.magmaPillarDamage = value)
@@ -1865,8 +1865,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.stompDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.bulldoze_damage"), buffer.bulldozeDamage)
-                .setDefaultValue(defaults.abilityDamage("bulldoze", 10.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.cataclysmic_charge_damage"), buffer.bulldozeDamage)
+                .setDefaultValue(defaults.abilityDamage("cataclysmic_charge", 10.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.bulldozeDamage = value)
@@ -1884,9 +1884,9 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setSaveConsumer(value -> buffer.ultimatePenalty = value)
                 .build());
         entries.add(buildPercentChanceEntry(entryBuilder,
-                Component.translatable("config.saintsdragons.attributes.ignivorus.ultimate_trigger_health_fraction"),
+                Component.translatable("config.saintsdragons.attributes.ignivorus.titans_ascension_trigger_health_fraction"),
                 buffer.ultimateTriggerHealthFraction,
-                defaults.extraDouble("ultimate_trigger_health_fraction", 0.6D),
+                defaults.extraDouble("titans_ascension_trigger_health_fraction", 0.6D),
                 value -> buffer.ultimateTriggerHealthFraction = value));
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.taming_base"), buffer.tamingChanceBase)
                 .setDefaultValue(defaults.extraDouble("taming_chance_base", 14.2857D))
@@ -1924,14 +1924,14 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(1000.0D)
                 .setSaveConsumer(value -> buffer.tamingStunHealth = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.fire_breath_drain_per_tick"), buffer.fireBreathDrainPerTick)
-                .setDefaultValue(defaults.extraDouble("fire_breath_drain_per_tick", 0.004166666666666667D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.infernal_breath_drain_per_tick"), buffer.fireBreathDrainPerTick)
+                .setDefaultValue(defaults.extraDouble("infernal_breath_drain_per_tick", 0.004166666666666667D))
                 .setMin(0.0D)
                 .setMax(1.0D)
                 .setSaveConsumer(value -> buffer.fireBreathDrainPerTick = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.fire_breath_regen_per_tick"), buffer.fireBreathRegenPerTick)
-                .setDefaultValue(defaults.extraDouble("fire_breath_regen_per_tick", 0.0025D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.infernal_breath_regen_per_tick"), buffer.fireBreathRegenPerTick)
+                .setDefaultValue(defaults.extraDouble("infernal_breath_regen_per_tick", 0.0025D))
                 .setMin(0.0D)
                 .setMax(1.0D)
                 .setSaveConsumer(value -> buffer.fireBreathRegenPerTick = value)
@@ -2600,15 +2600,15 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
 
         DragonAttributeConfig ignivorusCurrent = loader.getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
         Map<String, DragonAbilityOverride> ignivorusAbilities = new HashMap<>(ignivorusCurrent.abilities());
-        setAbilityDamage(ignivorusAbilities, "bite", ignivorusBuffer.biteDamage);
+        setAbilityDamage(ignivorusAbilities, "flaming_bite", ignivorusBuffer.biteDamage);
         setAbilityDamage(ignivorusAbilities, "body_slam", ignivorusBuffer.bodySlamDamage);
         setAbilityDamage(ignivorusAbilities, "leap_slam", ignivorusBuffer.leapSlamDamage);
-        setAbilityDamage(ignivorusAbilities, "fire_breath", ignivorusBuffer.fireBreathDamage);
-        setAbilityDamage(ignivorusAbilities, "fireball", ignivorusBuffer.fireballDamage);
-        setAbilityDamage(ignivorusAbilities, "magma_pillar", ignivorusBuffer.magmaPillarDamage);
+        setAbilityDamage(ignivorusAbilities, "infernal_breath", ignivorusBuffer.fireBreathDamage);
+        setAbilityDamage(ignivorusAbilities, "pyroclast", ignivorusBuffer.fireballDamage);
+        setAbilityDamage(ignivorusAbilities, "magma_upheaval", ignivorusBuffer.magmaPillarDamage);
         setAbilityDamage(ignivorusAbilities, "wing_swipe", ignivorusBuffer.wingSwipeDamage);
         setAbilityDamage(ignivorusAbilities, "stomp", ignivorusBuffer.stompDamage);
-        setAbilityDamage(ignivorusAbilities, "bulldoze", ignivorusBuffer.bulldozeDamage);
+        setAbilityDamage(ignivorusAbilities, "cataclysmic_charge", ignivorusBuffer.bulldozeDamage);
         setAbilityDamage(ignivorusAbilities, "ultimate", ignivorusBuffer.ultimateDamage);
         DragonAttributeConfig updatedIgnivorus = new DragonAttributeConfig(
                 ignivorusBuffer.maxHealth,
@@ -3009,15 +3009,15 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     private static Map<String, Double> buildIgnivorusExtras(IgnivorusAttributeBuffer buffer) {
         Map<String, Double> extras = new HashMap<>();
         extras.put("ultimate_penalty_health", buffer.ultimatePenalty);
-        extras.put("ultimate_trigger_health_fraction", buffer.ultimateTriggerHealthFraction);
+        extras.put("titans_ascension_trigger_health_fraction", buffer.ultimateTriggerHealthFraction);
         extras.put("taming_chance_base", buffer.tamingChanceBase);
         extras.put("taming_chance_beef", buffer.tamingChanceBeef);
         extras.put("taming_chance_mutton", buffer.tamingChanceMutton);
         extras.put("taming_chance_porkchop", buffer.tamingChancePorkchop);
         extras.put("taming_chance_hearty", buffer.tamingChanceHearty);
         extras.put("taming_stun_health", buffer.tamingStunHealth);
-        extras.put("fire_breath_drain_per_tick", buffer.fireBreathDrainPerTick);
-        extras.put("fire_breath_regen_per_tick", buffer.fireBreathRegenPerTick);
+        extras.put("infernal_breath_drain_per_tick", buffer.fireBreathDrainPerTick);
+        extras.put("infernal_breath_regen_per_tick", buffer.fireBreathRegenPerTick);
         extras.put("egg_hatch_time_ticks_normal", buffer.eggHatchChanceNormal);
         return extras;
     }

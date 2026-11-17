@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxAbilityNames;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
@@ -290,7 +291,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             ensureLegacyTamingFlag(entry.getKey(), source);
 
             if (Files.exists(path)) {
-                migrateRaevyxAbilityNames(path, entry.getKey());
+                migrateAbilityNames(path, entry.getKey());
                 removeHints(path, entry.getKey());
                 // Backfill important changes when migrating older configs
                 backfillIgnivorusFireBreathDamage(path, entry.getKey(), entry.getValue());
@@ -348,17 +349,17 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         }
     }
 
-    private void migrateRaevyxAbilityNames(Path path, ResourceLocation id) {
-        if (!id.equals(RAEVYX_ID)) {
+    private void migrateAbilityNames(Path path, ResourceLocation id) {
+        if (!id.equals(RAEVYX_ID) && !id.equals(IGNIVORUS_ID)) {
             return;
         }
         try (Reader reader = Files.newBufferedReader(path)) {
             JsonObject json = GsonHelper.convertToJsonObject(JsonParser.parseReader(reader), id.toString());
-            if (RaevyxAbilityNames.migrateConfig(json)) {
+            if (migrateAbilityNames(id, json)) {
                 writeConfigFile(path, json);
             }
         } catch (Exception exception) {
-            SaintsDragonsCommon.LOGGER.warn("Failed to migrate Raevyx ability names at {}", path, exception);
+            SaintsDragonsCommon.LOGGER.warn("Failed to migrate {} ability names at {}", id, path, exception);
         }
     }
 
@@ -546,18 +547,18 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             JsonElement element = JsonParser.parseReader(reader);
             JsonObject json = GsonHelper.convertToJsonObject(element, id.toString());
             JsonObject abilities = json.has("abilities") ? GsonHelper.getAsJsonObject(json, "abilities") : new JsonObject();
-            JsonObject fireBreath = abilities.has("fire_breath")
-                    ? GsonHelper.getAsJsonObject(abilities, "fire_breath")
+            JsonObject fireBreath = abilities.has("infernal_breath")
+                    ? GsonHelper.getAsJsonObject(abilities, "infernal_breath")
                     : new JsonObject();
 
             boolean hasDamage = fireBreath.has("damage");
             double current = hasDamage ? GsonHelper.getAsDouble(fireBreath, "damage") : Double.NaN;
-            double newDefault = mergedConfig.abilityDamage("fire_breath", 80.0D);
+            double newDefault = mergedConfig.abilityDamage("infernal_breath", 80.0D);
 
             // Only update if missing OR stuck on the legacy default (4.0)
             if (!hasDamage || current <= 4.0001D) {
                 fireBreath.addProperty("damage", newDefault);
-                abilities.add("fire_breath", fireBreath);
+                abilities.add("infernal_breath", fireBreath);
                 json.add("abilities", abilities);
                 writeConfigFile(path, json);
                 SaintsDragonsCommon.LOGGER.info("Updated Ignivorus fire_breath damage in {} to {}", path, newDefault);
@@ -593,19 +594,19 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             }
 
             if (isIgnivorus) {
-                if (extra.has("fire_breath_drain_per_tick")
-                        && Math.abs(extra.get("fire_breath_drain_per_tick").getAsDouble() - 0.00625D) < 1.0E-10D) {
-                    extra.addProperty("fire_breath_drain_per_tick", 1.0D / 240.0D);
+                if (extra.has("infernal_breath_drain_per_tick")
+                        && Math.abs(extra.get("infernal_breath_drain_per_tick").getAsDouble() - 0.00625D) < 1.0E-10D) {
+                    extra.addProperty("infernal_breath_drain_per_tick", 1.0D / 240.0D);
                     updated = true;
                 }
-                if (!extra.has("fire_breath_drain_per_tick")) {
-                    extra.addProperty("fire_breath_drain_per_tick",
-                            mergedConfig.extraDouble("fire_breath_drain_per_tick", 0.004166666666666667D));
+                if (!extra.has("infernal_breath_drain_per_tick")) {
+                    extra.addProperty("infernal_breath_drain_per_tick",
+                            mergedConfig.extraDouble("infernal_breath_drain_per_tick", 0.004166666666666667D));
                     updated = true;
                 }
-                if (!extra.has("fire_breath_regen_per_tick")) {
-                    extra.addProperty("fire_breath_regen_per_tick",
-                            mergedConfig.extraDouble("fire_breath_regen_per_tick", 0.0025D));
+                if (!extra.has("infernal_breath_regen_per_tick")) {
+                    extra.addProperty("infernal_breath_regen_per_tick",
+                            mergedConfig.extraDouble("infernal_breath_regen_per_tick", 0.0025D));
                     updated = true;
                 }
                 if (extra.remove("fire_breath_flame_spawn_multiplier") != null) {
@@ -620,9 +621,9 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
                 if (extra.remove("fire_breath_ignite_block_chance") != null) {
                     updated = true;
                 }
-                if (!extra.has("ultimate_trigger_health_fraction")) {
-                    extra.addProperty("ultimate_trigger_health_fraction",
-                            mergedConfig.extraDouble("ultimate_trigger_health_fraction", 0.6D));
+                if (!extra.has("titans_ascension_trigger_health_fraction")) {
+                    extra.addProperty("titans_ascension_trigger_health_fraction",
+                            mergedConfig.extraDouble("titans_ascension_trigger_health_fraction", 0.6D));
                     updated = true;
                 }
                 if (extra.remove("phase2_toggle_on_chance") != null) {
@@ -817,7 +818,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     }
 
     private static boolean removeRetiredExtraFields(ResourceLocation id, JsonObject json) {
-        boolean changed = id.equals(RAEVYX_ID) && RaevyxAbilityNames.migrateConfig(json);
+        boolean changed = migrateAbilityNames(id, json);
         if (!json.has("extra")) return changed;
         JsonObject extra = GsonHelper.getAsJsonObject(json, "extra");
         changed |= extra.remove("wild_flying_speed_multiplier") != null;
@@ -826,6 +827,13 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             changed |= extra.remove(key) != null;
         }
         return changed;
+    }
+
+    private static boolean migrateAbilityNames(ResourceLocation id, JsonObject json) {
+        if (id.equals(RAEVYX_ID)) {
+            return RaevyxAbilityNames.migrateConfig(json);
+        }
+        return id.equals(IGNIVORUS_ID) && IgnivorusAbilityNames.migrateConfig(json);
     }
 
     private void migrateVolitansExtras(Path path, ResourceLocation id, DragonAttributeConfig defaults) {

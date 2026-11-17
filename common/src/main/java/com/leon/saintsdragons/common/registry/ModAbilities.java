@@ -21,11 +21,11 @@ import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.Cinderv
 import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneFireBodyAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneSlashGrabAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneFireballVolleyAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusBiteAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFlamingBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusBodySlamAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireBreathAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireballAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusRoarAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusInfernalBreathAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusPyroclastAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusMagmaUpheavalAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusStompAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusUltimateAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusWingSwipeAbility;
@@ -93,10 +93,10 @@ public final class ModAbilities {
     public static final DragonAbilityType<Raevyx, HurtAbility<Raevyx>> RAEVYX_HURT = register("raevyx_hurt", HurtAbility::new);
     public static final DragonAbilityType<Raevyx, DieAbility<Raevyx>> RAEVYX_DIE = register("raevyx_die", DieAbility::new);
 
-    public static final DragonAbilityType<Ignivorus, IgnivorusFireBreathAbility> IGNIVORUS_FIRE_BREATH = register("ignivorus_fire_breath", IgnivorusFireBreathAbility::new);
-    public static final DragonAbilityType<Ignivorus, IgnivorusBiteAbility> IGNIVORUS_BITE = register("ignivorus_bite", IgnivorusBiteAbility::new);
-    public static final DragonAbilityType<Ignivorus, IgnivorusRoarAbility> IGNIVORUS_ROAR = register("ignivorus_roar", IgnivorusRoarAbility::new);
-    public static final DragonAbilityType<Ignivorus, IgnivorusFireballAbility> IGNIVORUS_FIREBALL = register("ignivorus_fireball", IgnivorusFireballAbility::new);
+    public static final DragonAbilityType<Ignivorus, IgnivorusInfernalBreathAbility> IGNIVORUS_INFERNAL_BREATH = register("ignivorus_infernal_breath", "ignivorus_fire_breath", IgnivorusInfernalBreathAbility::new);
+    public static final DragonAbilityType<Ignivorus, IgnivorusFlamingBiteAbility> IGNIVORUS_FLAMING_BITE = register("ignivorus_flaming_bite", "ignivorus_bite", IgnivorusFlamingBiteAbility::new, true);
+    public static final DragonAbilityType<Ignivorus, IgnivorusMagmaUpheavalAbility> IGNIVORUS_MAGMA_UPHEAVAL = register("ignivorus_magma_upheaval", "ignivorus_roar", IgnivorusMagmaUpheavalAbility::new);
+    public static final DragonAbilityType<Ignivorus, IgnivorusPyroclastAbility> IGNIVORUS_PYROCLAST = register("ignivorus_pyroclast", "ignivorus_fireball", IgnivorusPyroclastAbility::new);
     public static final DragonAbilityType<Ignivorus, IgnivorusBodySlamAbility> IGNIVORUS_BODY_SLAM = register("ignivorus_body_slam", IgnivorusBodySlamAbility::new);
     public static final DragonAbilityType<Ignivorus, IgnivorusWingSwipeAbility> IGNIVORUS_WING_SWIPE = register("ignivorus_wing_swipe", IgnivorusWingSwipeAbility::new);
     public static final DragonAbilityType<Ignivorus, IgnivorusStompAbility> IGNIVORUS_STOMP = register("ignivorus_stomp", IgnivorusStompAbility::new);

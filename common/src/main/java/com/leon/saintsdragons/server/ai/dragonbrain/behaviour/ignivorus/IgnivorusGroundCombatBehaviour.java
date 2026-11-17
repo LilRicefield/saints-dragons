@@ -13,9 +13,9 @@ import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearnin
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireballAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFireBreathAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusRoarAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusPyroclastAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusInfernalBreathAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusMagmaUpheavalAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,11 +49,11 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         double gap = GroundCombatBehaviour.MELEE_ENGAGE_RANGE;
         if (dragon.shouldFavorRangedCombat(target) && dragon.getSensing().hasLineOfSight(target)) {
             boolean breathReady = dragon.isAiAirBreathReady()
-                    && IgnivorusFireBreathAbility.canStartAiBreath(dragon, target);
+                    && IgnivorusInfernalBreathAbility.canStartAiBreath(dragon, target);
             boolean fireballReady = dragon.isPhase2Active()
-                    && (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIREBALL)
+                    && (dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
                         || fireballDecisionCooldown <= 0 && fireballPostCooldown <= 0
-                        && dragon.combatManager.canStartAiAbility(ModAbilities.IGNIVORUS_FIREBALL, true))
+                        && dragon.combatManager.canStartAiAbility(ModAbilities.IGNIVORUS_PYROCLAST, true))
                     && dragon.hasAiFireballShot(target, GroundCombatBehaviour.FIREBALL_SHOT_RANGE);
             if (breathReady || fireballReady) gap = GroundCombatBehaviour.RANGED_STOP_GAP + (breathReady ? dragon.getAiBreathSpacingBonus(target) : 0);
         }
@@ -138,14 +138,14 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         }
 
 
-        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIRE_BREATH)
+        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_INFERNAL_BREATH)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_WING_SWIPE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_STOMP)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIREBALL)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_BODY_SLAM)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_BITE)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_ROAR)) {
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_FLAMING_BITE)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL)) {
             return true;
         }
 
@@ -248,13 +248,13 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     }
 
     private boolean isCurrentlyAttacking() {
-        return dragon.isAbilityActive(ModAbilities.IGNIVORUS_BITE)
+        return dragon.isAbilityActive(ModAbilities.IGNIVORUS_FLAMING_BITE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_BODY_SLAM)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_WING_SWIPE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_STOMP)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIREBALL)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIRE_BREATH)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_ROAR)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_INFERNAL_BREATH)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)
             || dragon.isLeaping()
             || dragon.isLeapImpactRecovering();
@@ -266,8 +266,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return;
         }
 
-        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIRE_BREATH)) {
-            dragon.forceEndAbility(ModAbilities.IGNIVORUS_FIRE_BREATH);
+        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_INFERNAL_BREATH)) {
+            dragon.forceEndAbility(ModAbilities.IGNIVORUS_INFERNAL_BREATH);
         }
     }
 
@@ -279,7 +279,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         if (attackCooldown > 0 || isCurrentlyAttacking()) {
             return;
         }
-        if (tryUseAbility(ModAbilities.IGNIVORUS_BITE, false, 30, 30, 0, 24)) {
+        if (tryUseAbility(ModAbilities.IGNIVORUS_FLAMING_BITE, false, 30, 30, 0, 24)) {
             attackCooldown = 30;
             rememberAction(CombatAction.BITE);
         }
@@ -287,7 +287,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
 
     private boolean handleFireballActive(LivingEntity target) {
         DragonAbility<?> active = dragon.getActiveAbility();
-        if (!(active instanceof IgnivorusFireballAbility fireball)) {
+        if (!(active instanceof IgnivorusPyroclastAbility fireball)) {
             if (fireballMode != FireballMode.NONE) {
                 fireballMode = FireballMode.NONE;
                 fireballDesiredLevel = 0;
@@ -365,7 +365,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                     - extraNearbyEnemies * 8.0D;
             if (favorRanged) biteScore = Math.max(GroundCombatBehaviour.MIN_ABILITY_SCORE, biteScore - 16.0D);
             best = consider(best, CombatAction.BITE, biteScore,
-                    canUseAiAbility(ModAbilities.IGNIVORUS_BITE, false));
+                    canUseAiAbility(ModAbilities.IGNIVORUS_FLAMING_BITE, false));
         }
 
         if (!dragon.isPhase2Active()) {
@@ -413,7 +413,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                             && snapshot.gap() <= GroundCombatBehaviour.FIREBALL_MAX_GAP
                             && fireballDecisionCooldown <= 0
                             && fireballPostCooldown <= 0
-                            && canUseAiAbility(ModAbilities.IGNIVORUS_FIREBALL, true));
+                            && canUseAiAbility(ModAbilities.IGNIVORUS_PYROCLAST, true));
 
             double leapScore = 50.0D
                     + Mth.clamp((snapshot.gap() - GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP) * 1.3D, 0.0D, 30.0D)
@@ -436,8 +436,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                 snapshot.hasLineOfSight()
                         && snapshot.gap() >= GroundCombatBehaviour.BREATH_MIN_GAP
                         && snapshot.gap() <= (favorRanged ? GroundCombatBehaviour.FAVORED_BREATH_MAX_GAP : GroundCombatBehaviour.BREATH_MAX_GAP)
-                        && canUseAiAbility(ModAbilities.IGNIVORUS_FIRE_BREATH, true)
-                        && IgnivorusFireBreathAbility.canStartAiBreath(dragon, dragon.getTarget())
+                        && canUseAiAbility(ModAbilities.IGNIVORUS_INFERNAL_BREATH, true)
+                        && IgnivorusInfernalBreathAbility.canStartAiBreath(dragon, dragon.getTarget())
                         && dragon.getRandom().nextFloat() < (favorRanged ? 0.90F : 0.65F));
 
         double roarScore = 52.0D
@@ -449,8 +449,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                 dragon.isGroundedForAction()
                         && snapshot.targetGrounded()
                         && snapshot.hasLineOfSight()
-                        && IgnivorusRoarAbility.canReachTarget(dragon, dragon.getTarget())
-                        && canUseAiAbility(ModAbilities.IGNIVORUS_ROAR, true));
+                        && IgnivorusMagmaUpheavalAbility.canReachTarget(dragon, dragon.getTarget())
+                        && canUseAiAbility(ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL, true));
 
         return best.action();
     }
@@ -487,7 +487,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         boolean started = switch (action) {
             case BITE -> {
                 int cooldown = dragon.shouldFavorRangedCombat(target) ? 45 : 30;
-                yield startStandardAbility(ModAbilities.IGNIVORUS_BITE,
+                yield startStandardAbility(ModAbilities.IGNIVORUS_FLAMING_BITE,
                         false, cooldown, cooldown, 0, 24, "bite");
             }
             case BODY_SLAM -> startStandardAbility(
@@ -502,7 +502,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             case FIRE_BREATH -> startFireBreath();
             case FIREBALL -> startFireball(snapshot);
             case ROAR -> startStandardAbility(
-                    ModAbilities.IGNIVORUS_ROAR,
+                    ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL,
                     true, 60, 320, 240, 180, "magma-pillars");
             case LEAP -> startLeap(target, snapshot.gap());
             case NONE -> false;
@@ -536,7 +536,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
 
     private boolean startFireBreath() {
         if (!tryUseAbility(
-                ModAbilities.IGNIVORUS_FIRE_BREATH,
+                ModAbilities.IGNIVORUS_INFERNAL_BREATH,
                 true,
                 12,
                 0,
@@ -550,7 +550,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     }
 
     private boolean startFireball(CombatSnapshot snapshot) {
-        if (!tryUseAbility(ModAbilities.IGNIVORUS_FIREBALL, true, 24, 120, 120, 50)) {
+        if (!tryUseAbility(ModAbilities.IGNIVORUS_PYROCLAST, true, 24, 120, 120, 50)) {
             return false;
         }
 
@@ -659,7 +659,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             return false;
         }
         if (dragon.isWaitingForWildPhase2Entry() || dragon.isSkyfallIdlePause()) return true;
-        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_FIREBALL)) {
+        if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)) {
             return fireballMode == FireballMode.STATIONARY;
         }
         return isCurrentlyAttacking();

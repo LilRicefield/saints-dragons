@@ -119,20 +119,20 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_MAX_HEALTH;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_ARMOR;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_FLYING_SPEED;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_BITE_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_FLAMING_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_BODY_SLAM_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_LEAP_SLAM_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_FIRE_BREATH_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_FIREBALL_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_MAGMA_PILLAR_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_INFERNAL_BREATH_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_PYROCLAST_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_WING_SWIPE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_STOMP_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_BULLDOZE_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_ULTIMATE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_ULTIMATE_PENALTY_HEALTH;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_ULTIMATE_TRIGGER_HEALTH_FRACTION;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_FIRE_BREATH_DRAIN_PER_TICK;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_FIRE_BREATH_REGEN_PER_TICK;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_INFERNAL_BREATH_DRAIN_PER_TICK;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_INFERNAL_BREATH_REGEN_PER_TICK;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_TAMING_CHANCE_BASE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_TAMING_CHANCE_BEEF;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_TAMING_CHANCE_MUTTON;
@@ -336,20 +336,20 @@ public final class ForgeDragonAttributesConfig {
         IGNIVORUS_MAX_HEALTH = builder.defineInRange("max_health", IgnivorusStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         IGNIVORUS_ARMOR = builder.defineInRange("armor", IgnivorusStatProfile.Config.ARMOR, 0.0, 100000.0);
         IGNIVORUS_FLYING_SPEED = builder.defineInRange("flying_speed", IgnivorusStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
-        IGNIVORUS_BITE_DAMAGE = builder.defineInRange("bite_damage", IgnivorusStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_FLAMING_BITE_DAMAGE = builder.defineInRange("flaming_bite_damage", IgnivorusStatProfile.Config.FLAMING_BITE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_BODY_SLAM_DAMAGE = builder.defineInRange("body_slam_damage", IgnivorusStatProfile.Config.BODY_SLAM_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_LEAP_SLAM_DAMAGE = builder.defineInRange("leap_slam_damage", IgnivorusStatProfile.Config.LEAP_SLAM_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_FIRE_BREATH_DAMAGE = builder.defineInRange("fire_breath_damage", IgnivorusStatProfile.Config.FIRE_BREATH_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_FIREBALL_DAMAGE = builder.defineInRange("fireball_damage", IgnivorusStatProfile.Config.FIREBALL_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_MAGMA_PILLAR_DAMAGE = builder.defineInRange("magma_pillar_damage", IgnivorusStatProfile.Config.MAGMA_PILLAR_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_INFERNAL_BREATH_DAMAGE = builder.defineInRange("infernal_breath_damage", IgnivorusStatProfile.Config.INFERNAL_BREATH_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_PYROCLAST_DAMAGE = builder.defineInRange("pyroclast_damage", IgnivorusStatProfile.Config.PYROCLAST_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE = builder.defineInRange("magma_upheaval_damage", IgnivorusStatProfile.Config.MAGMA_UPHEAVAL_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_WING_SWIPE_DAMAGE = builder.defineInRange("wing_swipe_damage", IgnivorusStatProfile.Config.WING_SWIPE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_STOMP_DAMAGE = builder.defineInRange("stomp_damage", IgnivorusStatProfile.Config.STOMP_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_BULLDOZE_DAMAGE = builder.defineInRange("bulldoze_damage", IgnivorusStatProfile.Config.BULLDOZE_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE = builder.defineInRange("cataclysmic_charge_damage", IgnivorusStatProfile.Config.CATACLYSMIC_CHARGE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_ULTIMATE_DAMAGE = builder.defineInRange("ultimate_damage", IgnivorusStatProfile.Config.ULTIMATE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_ULTIMATE_PENALTY_HEALTH = builder.defineInRange("ultimate_penalty_health", IgnivorusStatProfile.Config.ULTIMATE_PENALTY_HEALTH, 1.0, 10000.0);
-        IGNIVORUS_ULTIMATE_TRIGGER_HEALTH_FRACTION = builder.defineInRange("ultimate_trigger_health_fraction", IgnivorusStatProfile.Config.ULTIMATE_TRIGGER_HEALTH_FRACTION, 0.0, 1.0);
-        IGNIVORUS_FIRE_BREATH_DRAIN_PER_TICK = builder.defineInRange("fire_breath_drain_per_tick", IgnivorusStatProfile.Config.FIRE_BREATH_DRAIN_PER_TICK, 0.0, 1.0);
-        IGNIVORUS_FIRE_BREATH_REGEN_PER_TICK = builder.defineInRange("fire_breath_regen_per_tick", IgnivorusStatProfile.Config.FIRE_BREATH_REGEN_PER_TICK, 0.0, 1.0);
+        IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION = builder.defineInRange("titans_ascension_trigger_health_fraction", IgnivorusStatProfile.Config.TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION, 0.0, 1.0);
+        IGNIVORUS_INFERNAL_BREATH_DRAIN_PER_TICK = builder.defineInRange("infernal_breath_drain_per_tick", IgnivorusStatProfile.Config.INFERNAL_BREATH_DRAIN_PER_TICK, 0.0, 1.0);
+        IGNIVORUS_INFERNAL_BREATH_REGEN_PER_TICK = builder.defineInRange("infernal_breath_regen_per_tick", IgnivorusStatProfile.Config.INFERNAL_BREATH_REGEN_PER_TICK, 0.0, 1.0);
         IGNIVORUS_TAMING_CHANCE_BASE = builder.defineInRange("taming_chance_base", IgnivorusStatProfile.Config.TAMING_CHANCE_BASE, 0.0, 100.0);
         IGNIVORUS_TAMING_CHANCE_BEEF = builder.defineInRange("taming_chance_beef", IgnivorusStatProfile.Config.TAMING_CHANCE_BEEF, 0.0, 100.0);
         IGNIVORUS_TAMING_CHANCE_MUTTON = builder.defineInRange("taming_chance_mutton", IgnivorusStatProfile.Config.TAMING_CHANCE_MUTTON, 0.0, 100.0);
@@ -480,7 +480,7 @@ public final class ForgeDragonAttributesConfig {
         if (!Files.isRegularFile(path)) {
             return;
         }
-        Map<String, String> aliases = Map.of(
+        Map<String, Map<String, String>> migrations = Map.of("raevyx", Map.of(
                 "bite_damage", "voltfang_damage",
                 "lightning_beam_damage", "thunderlance_damage",
                 "horn_gore_damage", "impaler_damage",
@@ -490,31 +490,42 @@ public final class ForgeDragonAttributesConfig {
                 "summon_storm_cooldown_ticks", "tempest_ascendant_cooldown_ticks",
                 "summon_storm_supercharge_ticks", "tempest_ascendant_supercharge_ticks",
                 "summon_storm_supercharge_damage_multiplier", "tempest_ascendant_supercharge_damage_multiplier",
-                "summon_storm_duration_ticks", "tempest_ascendant_duration_ticks");
+                "summon_storm_duration_ticks", "tempest_ascendant_duration_ticks"),
+                "ignivorus", Map.of(
+                        "bite_damage", "flaming_bite_damage",
+                        "fire_breath_damage", "infernal_breath_damage",
+                        "fireball_damage", "pyroclast_damage",
+                        "magma_pillar_damage", "magma_upheaval_damage",
+                        "bulldoze_damage", "cataclysmic_charge_damage",
+                        "fire_breath_drain_per_tick", "infernal_breath_drain_per_tick",
+                        "fire_breath_regen_per_tick", "infernal_breath_regen_per_tick",
+                        "ultimate_trigger_health_fraction", "titans_ascension_trigger_health_fraction"));
         try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
             config.load();
             boolean changed = false;
-            for (Map.Entry<String, String> alias : aliases.entrySet()) {
-                List<String> previousPath = List.of("raevyx", alias.getKey());
-                if (!config.contains(previousPath)) {
-                    continue;
-                }
-                String comment = config.getComment(previousPath);
-                Object previous = config.remove(previousPath);
-                List<String> currentPath = List.of("raevyx", alias.getValue());
-                if (!config.contains(currentPath)) {
-                    config.set(currentPath, previous);
-                    if (comment != null) {
-                        config.setComment(currentPath, comment);
+            for (Map.Entry<String, Map<String, String>> migration : migrations.entrySet()) {
+                for (Map.Entry<String, String> alias : migration.getValue().entrySet()) {
+                    List<String> previousPath = List.of(migration.getKey(), alias.getKey());
+                    if (!config.contains(previousPath)) {
+                        continue;
                     }
+                    String comment = config.getComment(previousPath);
+                    Object previous = config.remove(previousPath);
+                    List<String> currentPath = List.of(migration.getKey(), alias.getValue());
+                    if (!config.contains(currentPath)) {
+                        config.set(currentPath, previous);
+                        if (comment != null) {
+                            config.setComment(currentPath, comment);
+                        }
+                    }
+                    changed = true;
                 }
-                changed = true;
             }
             if (changed) {
                 config.save();
             }
         } catch (Exception exception) {
-            SaintsDragonsCommon.LOGGER.warn("Failed to migrate Raevyx ability settings at {}", path, exception);
+            SaintsDragonsCommon.LOGGER.warn("Failed to migrate dragon ability settings at {}", path, exception);
         }
     }
 }

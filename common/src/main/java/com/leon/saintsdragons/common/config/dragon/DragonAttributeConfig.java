@@ -36,7 +36,8 @@ public record DragonAttributeConfig(double maxHealth, double armor, double flyin
         if (tamingStunHealth != null) {
             double maximumThreshold = Math.max(0.0D, maxHealth - 1.0D);
 
-            Double phase2TriggerFraction = normalizedExtras.get("ultimate_trigger_health_fraction");
+            Double phase2TriggerFraction = normalizedExtras.getOrDefault("titans_ascension_trigger_health_fraction",
+                    normalizedExtras.get("ultimate_trigger_health_fraction"));
             if (phase2TriggerFraction != null) {
                 double normalizedFraction = Math.max(0.0D, Math.min(phase2TriggerFraction, 1.0D));
                 if (normalizedFraction > 0.0D) {
