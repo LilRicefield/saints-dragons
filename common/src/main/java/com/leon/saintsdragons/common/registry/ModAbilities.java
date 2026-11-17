@@ -17,9 +17,9 @@ import com.leon.saintsdragons.server.entity.ability.abilities.atroxiia.AtroxiiaS
 import com.leon.saintsdragons.server.entity.ability.abilities.atroxiia.AtroxiiaSwipeAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.atroxiia.AtroxiiaUnderwaterBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneBiteAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneDoubleBiteAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneFireBodyAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneSlashGrabAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneTwinFangAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneKindleAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneRakingTalonsAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.cindervane.CindervaneFireballVolleyAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusFlamingBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusBodySlamAbility;
@@ -105,9 +105,9 @@ public final class ModAbilities {
     public static final DragonAbilityType<Ignivorus, DieAbility<Ignivorus>> IGNIVORUS_DIE = register("ignivorus_die", DieAbility::new);
 
     public static final DragonAbilityType<Cindervane, CindervaneBiteAbility> CINDERVANE_BITE = register("cindervane_bite", CindervaneBiteAbility::new);
-    public static final DragonAbilityType<Cindervane, CindervaneSlashGrabAbility> CINDERVANE_SLASH_GRAB = register("cindervane_slash_grab", CindervaneSlashGrabAbility::new);
-    public static final DragonAbilityType<Cindervane, CindervaneFireBodyAbility> CINDERVANE_FIRE_BODY = register("cindervane_fire_body", CindervaneFireBodyAbility::new);
-    public static final DragonAbilityType<Cindervane, CindervaneDoubleBiteAbility> CINDERVANE_DOUBLE_BITE = register("cindervane_double_bite", CindervaneDoubleBiteAbility::new);
+    public static final DragonAbilityType<Cindervane, CindervaneRakingTalonsAbility> CINDERVANE_RAKING_TALONS = register("cindervane_raking_talons", "cindervane_slash_grab", CindervaneRakingTalonsAbility::new);
+    public static final DragonAbilityType<Cindervane, CindervaneKindleAbility> CINDERVANE_KINDLE = register("cindervane_kindle", "cindervane_fire_body", CindervaneKindleAbility::new);
+    public static final DragonAbilityType<Cindervane, CindervaneTwinFangAbility> CINDERVANE_TWIN_FANG = register("cindervane_twin_fang", "cindervane_double_bite", CindervaneTwinFangAbility::new, true);
     public static final DragonAbilityType<Cindervane, CindervaneFireballVolleyAbility> CINDERVANE_MAGMA_VOLLEY = register("cindervane_magma_volley", CindervaneFireballVolleyAbility::new);
     public static final DragonAbilityType<Cindervane, HurtAbility<Cindervane>> CINDERVANE_HURT = register("cindervane_hurt", HurtAbility::new);
     public static final DragonAbilityType<Cindervane, DieAbility<Cindervane>> CINDERVANE_DIE = register("cindervane_die", DieAbility::new);

@@ -15,9 +15,9 @@ import java.util.Map;
 public final class CindervaneStatProfile {
     public static final class ElementalDamage {
         public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
-                "fire_body", DragonElement.FIRE,
-                "fire_body_explosion", DragonElement.FIRE,
-                "magma_volley", DragonElement.FIRE));
+                "kindle", DragonElement.FIRE,
+                "martyrfall", DragonElement.FIRE,
+                "magma_volley", DragonElement.FIRE), CindervaneAbilityNames.LEGACY_ABILITIES);
 
         private ElementalDamage() {
         }
@@ -107,18 +107,18 @@ public final class CindervaneStatProfile {
         public static final double ARMOR = 4.0D;
         public static final double FLYING_SPEED = 0.60D;
         public static final double BITE_DAMAGE = 12.0D;
-        public static final double DOUBLE_BITE_DAMAGE = 15.0D;
-        public static final double SLASH_GRAB_HIT1_DAMAGE = 5.0D;
-        public static final double SLASH_GRAB_HIT2_DAMAGE = 7.0D;
+        public static final double TWIN_FANG_DAMAGE = 15.0D;
+        public static final double RAKING_TALONS_HIT1_DAMAGE = 5.0D;
+        public static final double RAKING_TALONS_HIT2_DAMAGE = 7.0D;
         public static final double MAGMA_VOLLEY_DAMAGE = 20.0D;
         public static final double MAGMA_VOLLEY_COOLDOWN_SECONDS = 20.0D;
-        public static final double FIRE_BODY_DAMAGE = 3.0D;
+        public static final double KINDLE_DAMAGE = 3.0D;
         public static final double TAMING_CHANCE_BASE = 25.0D;
         public static final double TAMING_CHANCE_CHICKEN = 33.3333D;
         public static final double TAMING_CHANCE_HEARTY = 50.0D;
         public static final double EGG_HATCH_TIME_TICKS_NORMAL = 12000.0D;
-        public static final double FIRE_BODY_EXPLOSION_DAMAGE = 200.0D;
-        public static final double FIRE_BODY_SELF_DAMAGE_ON_CRASH = 40.0D;
+        public static final double MARTYRFALL_DAMAGE = 200.0D;
+        public static final double MARTYRFALL_SELF_DAMAGE_ON_CRASH = 40.0D;
         public static final boolean AGGRESSIVE_WILD = false;
 
         private Config() {
@@ -200,8 +200,8 @@ public final class CindervaneStatProfile {
         }
     }
 
-    public static final class DoubleBiteAbility {
-        public static final float BASE_DAMAGE_PER_BITE = (float) Config.DOUBLE_BITE_DAMAGE;
+    public static final class TwinFangAbility {
+        public static final float BASE_DAMAGE_PER_BITE = (float) Config.TWIN_FANG_DAMAGE;
 
         public static final int ANIMATION_TICKS = 16;
         public static final int SOUND_TICKS = 20;
@@ -211,7 +211,7 @@ public final class CindervaneStatProfile {
         public static final int FIRST_HIT_TICK = 4;
         public static final int SECOND_HIT_TICK = 11;
 
-        private DoubleBiteAbility() {
+        private TwinFangAbility() {
         }
     }
 
@@ -266,9 +266,9 @@ public final class CindervaneStatProfile {
         }
     }
 
-    public static final class FireBodyAbility {
+    public static final class KindleAbility {
         public static final double AURA_RADIUS = 3.5D;
-        public static final float BASE_DAMAGE = (float) Config.FIRE_BODY_DAMAGE;
+        public static final float BASE_DAMAGE = (float) Config.KINDLE_DAMAGE;
         public static final double COOKING_RADIUS = 3.5D;
         public static final int ALLY_DAMAGE_RESIST_TICKS = 40;
 
@@ -288,14 +288,19 @@ public final class CindervaneStatProfile {
         public static final int IGNITION_SAMPLES_PER_TICK = 6;
         public static final float IGNITION_CHANCE = 0.12F;
 
+        private KindleAbility() {
+        }
+    }
+
+    public static final class MartyrfallAbility {
         public static final float EXPLOSION_RADIUS = 15.0F;
         public static final double IMPRINT_RADIUS = 9.0D;
-        public static final float EXPLOSION_DAMAGE = (float) Config.FIRE_BODY_EXPLOSION_DAMAGE;
+        public static final float EXPLOSION_DAMAGE = (float) Config.MARTYRFALL_DAMAGE;
         public static final float SELF_DAMAGE_ON_CRASH = 40.0F;
         public static final double CRASH_MIN_DROP = 7.0D;
         public static final double IMPRINT_DEPTH_FACTOR = 0.6D;
 
-        private FireBodyAbility() {
+        private MartyrfallAbility() {
         }
     }
 
@@ -366,9 +371,9 @@ public final class CindervaneStatProfile {
         }
     }
 
-    public static final class SlashGrabAbility {
-        public static final float DEFAULT_DAMAGE_HIT_1 = (float) Config.SLASH_GRAB_HIT1_DAMAGE;
-        public static final float DEFAULT_DAMAGE_HIT_2 = (float) Config.SLASH_GRAB_HIT2_DAMAGE;
+    public static final class RakingTalonsAbility {
+        public static final float DEFAULT_DAMAGE_HIT_1 = (float) Config.RAKING_TALONS_HIT1_DAMAGE;
+        public static final float DEFAULT_DAMAGE_HIT_2 = (float) Config.RAKING_TALONS_HIT2_DAMAGE;
         public static final double GRAB_SEARCH_RADIUS = 3.00D;
 
         public static final int DEFAULT_HIT_1_TICK = 16;
@@ -387,7 +392,7 @@ public final class CindervaneStatProfile {
 
         public static final int SOUND_TICKS = 40;
 
-        private SlashGrabAbility() {
+        private RakingTalonsAbility() {
         }
     }
 
@@ -416,18 +421,18 @@ public final class CindervaneStatProfile {
         double armor = Config.ARMOR;
         double flyingSpeed = Config.FLYING_SPEED;
         double biteDamage = Config.BITE_DAMAGE;
-        double doubleBiteDamage = Config.DOUBLE_BITE_DAMAGE;
-        double slashGrabHit1Damage = Config.SLASH_GRAB_HIT1_DAMAGE;
-        double slashGrabHit2Damage = Config.SLASH_GRAB_HIT2_DAMAGE;
+        double doubleBiteDamage = Config.TWIN_FANG_DAMAGE;
+        double slashGrabHit1Damage = Config.RAKING_TALONS_HIT1_DAMAGE;
+        double slashGrabHit2Damage = Config.RAKING_TALONS_HIT2_DAMAGE;
         double magmaVolleyDamage = Config.MAGMA_VOLLEY_DAMAGE;
         double magmaVolleyCooldownSeconds = Config.MAGMA_VOLLEY_COOLDOWN_SECONDS;
-        double fireBodyDamage = Config.FIRE_BODY_DAMAGE;
+        double fireBodyDamage = Config.KINDLE_DAMAGE;
         double tamingChanceBase = Config.TAMING_CHANCE_BASE;
         double tamingChanceChicken = Config.TAMING_CHANCE_CHICKEN;
         double tamingChanceHearty = Config.TAMING_CHANCE_HEARTY;
         double eggHatchTimeTicksNormal = Config.EGG_HATCH_TIME_TICKS_NORMAL;
-        double fireBodyExplosionDamage = Config.FIRE_BODY_EXPLOSION_DAMAGE;
-        double fireBodySelfDamageOnCrash = Config.FIRE_BODY_SELF_DAMAGE_ON_CRASH;
+        double fireBodyExplosionDamage = Config.MARTYRFALL_DAMAGE;
+        double fireBodySelfDamageOnCrash = Config.MARTYRFALL_SELF_DAMAGE_ON_CRASH;
         boolean aggressiveWild = Config.AGGRESSIVE_WILD;
 
         if (forge) {
@@ -439,18 +444,18 @@ public final class CindervaneStatProfile {
                 armor = (double) configClass.getField("CINDERVANE_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_ARMOR").get(null));
                 flyingSpeed = (double) configClass.getField("CINDERVANE_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FLYING_SPEED").get(null));
                 biteDamage = (double) configClass.getField("CINDERVANE_BITE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_BITE_DAMAGE").get(null));
-                doubleBiteDamage = (double) configClass.getField("CINDERVANE_DOUBLE_BITE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_DOUBLE_BITE_DAMAGE").get(null));
-                slashGrabHit1Damage = (double) configClass.getField("CINDERVANE_SLASH_GRAB_HIT1_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_SLASH_GRAB_HIT1_DAMAGE").get(null));
-                slashGrabHit2Damage = (double) configClass.getField("CINDERVANE_SLASH_GRAB_HIT2_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_SLASH_GRAB_HIT2_DAMAGE").get(null));
+                doubleBiteDamage = (double) configClass.getField("CINDERVANE_TWIN_FANG_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_TWIN_FANG_DAMAGE").get(null));
+                slashGrabHit1Damage = (double) configClass.getField("CINDERVANE_RAKING_TALONS_HIT1_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_RAKING_TALONS_HIT1_DAMAGE").get(null));
+                slashGrabHit2Damage = (double) configClass.getField("CINDERVANE_RAKING_TALONS_HIT2_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_RAKING_TALONS_HIT2_DAMAGE").get(null));
                 magmaVolleyDamage = (double) configClass.getField("CINDERVANE_MAGMA_VOLLEY_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_MAGMA_VOLLEY_DAMAGE").get(null));
                 magmaVolleyCooldownSeconds = (double) configClass.getField("CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS").get(null));
-                fireBodyDamage = (double) configClass.getField("CINDERVANE_FIRE_BODY_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FIRE_BODY_DAMAGE").get(null));
+                fireBodyDamage = (double) configClass.getField("CINDERVANE_KINDLE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_KINDLE_DAMAGE").get(null));
                 tamingChanceBase = (double) configClass.getField("CINDERVANE_TAMING_CHANCE_BASE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_TAMING_CHANCE_BASE").get(null));
                 tamingChanceChicken = (double) configClass.getField("CINDERVANE_TAMING_CHANCE_CHICKEN").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_TAMING_CHANCE_CHICKEN").get(null));
                 tamingChanceHearty = (double) configClass.getField("CINDERVANE_TAMING_CHANCE_HEARTY").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_TAMING_CHANCE_HEARTY").get(null));
                 eggHatchTimeTicksNormal = (double) configClass.getField("CINDERVANE_EGG_HATCH_CHANCE_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_EGG_HATCH_CHANCE_NORMAL").get(null));
-                fireBodyExplosionDamage = (double) configClass.getField("CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE").get(null));
-                fireBodySelfDamageOnCrash = (double) configClass.getField("CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH").get(null));
+                fireBodyExplosionDamage = (double) configClass.getField("CINDERVANE_MARTYRFALL_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_MARTYRFALL_DAMAGE").get(null));
+                fireBodySelfDamageOnCrash = (double) configClass.getField("CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH").get(null));
                 aggressiveWild = (boolean) configClass.getField("CINDERVANE_AGGRESSIVE_WILD").get(null).getClass().getMethod("get").invoke(configClass.getField("CINDERVANE_AGGRESSIVE_WILD").get(null));
             } catch (Exception ignored) {
             }
@@ -462,11 +467,11 @@ public final class CindervaneStatProfile {
                 flyingSpeed,
                 Map.of(
                         "bite", DragonAbilityOverride.ofDamage(biteDamage),
-                        "double_bite", DragonAbilityOverride.ofDamage(doubleBiteDamage),
-                        "slash_grab_hit1", DragonAbilityOverride.ofDamage(slashGrabHit1Damage),
-                        "slash_grab_hit2", DragonAbilityOverride.ofDamage(slashGrabHit2Damage),
+                        "twin_fang", DragonAbilityOverride.ofDamage(doubleBiteDamage),
+                        "raking_talons_hit1", DragonAbilityOverride.ofDamage(slashGrabHit1Damage),
+                        "raking_talons_hit2", DragonAbilityOverride.ofDamage(slashGrabHit2Damage),
                         "magma_volley", DragonAbilityOverride.ofDamage(magmaVolleyDamage),
-                        "fire_body", DragonAbilityOverride.ofDamage(fireBodyDamage)
+                        "kindle", DragonAbilityOverride.ofDamage(fireBodyDamage)
                 ),
                 Map.of(
                         "ground_walk_speed", walkSpeed,
@@ -476,8 +481,8 @@ public final class CindervaneStatProfile {
                         "taming_chance_hearty", tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal,
                         "magma_volley_cooldown_seconds", magmaVolleyCooldownSeconds,
-                        "fire_body_explosion_damage", fireBodyExplosionDamage,
-                        "fire_body_self_damage_on_crash", fireBodySelfDamageOnCrash
+                        "martyrfall_damage", fireBodyExplosionDamage,
+                        "martyrfall_self_damage_on_crash", fireBodySelfDamageOnCrash
                 ),
                 Map.of("aggressive_wild", aggressiveWild)
         );

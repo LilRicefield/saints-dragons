@@ -56,18 +56,18 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue CINDERVANE_ARMOR;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_FLYING_SPEED;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_BITE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_DOUBLE_BITE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_SLASH_GRAB_HIT1_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_SLASH_GRAB_HIT2_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_TWIN_FANG_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_RAKING_TALONS_HIT1_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_RAKING_TALONS_HIT2_DAMAGE;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_MAGMA_VOLLEY_DAMAGE;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_FIRE_BODY_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_KINDLE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_TAMING_CHANCE_BASE;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_TAMING_CHANCE_CHICKEN;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_TAMING_CHANCE_HEARTY;
     public static ForgeConfigSpec.DoubleValue CINDERVANE_EGG_HATCH_CHANCE_NORMAL;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_MARTYRFALL_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH;
     public static ForgeConfigSpec.BooleanValue CINDERVANE_AGGRESSIVE_WILD;
 
     // Raevyx
@@ -261,18 +261,18 @@ public final class ForgeDragonAttributesConfig {
         CINDERVANE_ARMOR = builder.defineInRange("armor", CindervaneStatProfile.Config.ARMOR, 0.0, 100000.0);
         CINDERVANE_FLYING_SPEED = builder.defineInRange("flying_speed", CindervaneStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
         CINDERVANE_BITE_DAMAGE = builder.defineInRange("bite_damage", CindervaneStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
-        CINDERVANE_DOUBLE_BITE_DAMAGE = builder.defineInRange("double_bite_damage", CindervaneStatProfile.Config.DOUBLE_BITE_DAMAGE, 0.0, 100000.0);
-        CINDERVANE_SLASH_GRAB_HIT1_DAMAGE = builder.defineInRange("slash_grab_hit1_damage", CindervaneStatProfile.Config.SLASH_GRAB_HIT1_DAMAGE, 0.0, 100000.0);
-        CINDERVANE_SLASH_GRAB_HIT2_DAMAGE = builder.defineInRange("slash_grab_hit2_damage", CindervaneStatProfile.Config.SLASH_GRAB_HIT2_DAMAGE, 0.0, 100000.0);
+        CINDERVANE_TWIN_FANG_DAMAGE = builder.defineInRange("twin_fang_damage", CindervaneStatProfile.Config.TWIN_FANG_DAMAGE, 0.0, 100000.0);
+        CINDERVANE_RAKING_TALONS_HIT1_DAMAGE = builder.defineInRange("raking_talons_hit1_damage", CindervaneStatProfile.Config.RAKING_TALONS_HIT1_DAMAGE, 0.0, 100000.0);
+        CINDERVANE_RAKING_TALONS_HIT2_DAMAGE = builder.defineInRange("raking_talons_hit2_damage", CindervaneStatProfile.Config.RAKING_TALONS_HIT2_DAMAGE, 0.0, 100000.0);
         CINDERVANE_MAGMA_VOLLEY_DAMAGE = builder.defineInRange("magma_volley_damage", CindervaneStatProfile.Config.MAGMA_VOLLEY_DAMAGE, 0.0, 100000.0);
         CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS = builder.defineInRange("magma_volley_cooldown_seconds", CindervaneStatProfile.Config.MAGMA_VOLLEY_COOLDOWN_SECONDS, 0.0, 6000.0);
-        CINDERVANE_FIRE_BODY_DAMAGE = builder.defineInRange("fire_body_damage", CindervaneStatProfile.Config.FIRE_BODY_DAMAGE, 0.0, 100000.0);
+        CINDERVANE_KINDLE_DAMAGE = builder.defineInRange("kindle_damage", CindervaneStatProfile.Config.KINDLE_DAMAGE, 0.0, 100000.0);
         CINDERVANE_TAMING_CHANCE_BASE = builder.defineInRange("taming_chance_base", CindervaneStatProfile.Config.TAMING_CHANCE_BASE, 0.0, 100.0);
         CINDERVANE_TAMING_CHANCE_CHICKEN = builder.defineInRange("taming_chance_chicken", CindervaneStatProfile.Config.TAMING_CHANCE_CHICKEN, 0.0, 100.0);
         CINDERVANE_TAMING_CHANCE_HEARTY = builder.defineInRange("taming_chance_hearty", CindervaneStatProfile.Config.TAMING_CHANCE_HEARTY, 0.0, 100.0);
         CINDERVANE_EGG_HATCH_CHANCE_NORMAL = builder.defineInRange("egg_hatch_time_ticks_normal", CindervaneStatProfile.Config.EGG_HATCH_TIME_TICKS_NORMAL, 20.0, 72000.0);
-        CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE = builder.defineInRange("fire_body_explosion_damage", CindervaneStatProfile.Config.FIRE_BODY_EXPLOSION_DAMAGE, 0.0, 100000.0);
-        CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH = builder.defineInRange("fire_body_self_damage_on_crash", CindervaneStatProfile.Config.FIRE_BODY_SELF_DAMAGE_ON_CRASH, 0.0, 100000.0);
+        CINDERVANE_MARTYRFALL_DAMAGE = builder.defineInRange("martyrfall_damage", CindervaneStatProfile.Config.MARTYRFALL_DAMAGE, 0.0, 100000.0);
+        CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH = builder.defineInRange("martyrfall_self_damage_on_crash", CindervaneStatProfile.Config.MARTYRFALL_SELF_DAMAGE_ON_CRASH, 0.0, 100000.0);
         CINDERVANE_AGGRESSIVE_WILD = builder.define("aggressive_wild", CindervaneStatProfile.Config.AGGRESSIVE_WILD);
         builder.pop();
 
@@ -502,7 +502,14 @@ public final class ForgeDragonAttributesConfig {
                         Map.entry("ultimate_trigger_health_fraction", "titans_ascension_trigger_health_fraction"),
                         Map.entry("leap_slam_damage", "leaping_body_slam_damage"),
                         Map.entry("ultimate_damage", "skyfall_damage"),
-                        Map.entry("ultimate_penalty_health", "skyfall_penalty_health")));
+                        Map.entry("ultimate_penalty_health", "skyfall_penalty_health")),
+                "cindervane", Map.of(
+                        "double_bite_damage", "twin_fang_damage",
+                        "slash_grab_hit1_damage", "raking_talons_hit1_damage",
+                        "slash_grab_hit2_damage", "raking_talons_hit2_damage",
+                        "fire_body_damage", "kindle_damage",
+                        "fire_body_explosion_damage", "martyrfall_damage",
+                        "fire_body_self_damage_on_crash", "martyrfall_self_damage_on_crash"));
         try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
             config.load();
             boolean changed = false;

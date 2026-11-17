@@ -214,7 +214,7 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
         best = consider(dragon, best, CombatAction.DOUBLE_BITE, doubleBiteScore,
                 gap <= DOUBLE_BITE_RANGE
                         && meleeFacing
-                        && canUse(dragon, ModAbilities.CINDERVANE_DOUBLE_BITE, false));
+                        && canUse(dragon, ModAbilities.CINDERVANE_TWIN_FANG, false));
 
         double biteScore = 58.0D + (BITE_RANGE - gap) * 3.0D;
         best = consider(dragon, best, CombatAction.BITE, biteScore,
@@ -245,7 +245,7 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
         return switch (action) {
             case BITE -> startAbility(dragon, ModAbilities.CINDERVANE_BITE,
                     false, 20, 24, 0, 16);
-            case DOUBLE_BITE -> startAbility(dragon, ModAbilities.CINDERVANE_DOUBLE_BITE,
+            case DOUBLE_BITE -> startAbility(dragon, ModAbilities.CINDERVANE_TWIN_FANG,
                     false, 28, 80, 0, 70);
             case NONE -> false;
         };
@@ -253,13 +253,13 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
 
     private boolean tryActivateFireBody(Cindervane dragon, double gap) {
         if (gap > FIRE_BODY_RANGE
-                || dragon.isAbilityActive(ModAbilities.CINDERVANE_FIRE_BODY)
+                || dragon.isAbilityActive(ModAbilities.CINDERVANE_KINDLE)
                 || dragon.isFireBodySuppressed()
                 || dragon.combatManager.getActiveAbility() != null
                 || dragon.getAiCombatPacing().getCadenceCooldownTicks() > 0) {
             return false;
         }
-        if (!startAbility(dragon, ModAbilities.CINDERVANE_FIRE_BODY, true, 10, 240, 100, 200)) {
+        if (!startAbility(dragon, ModAbilities.CINDERVANE_KINDLE, true, 10, 240, 100, 200)) {
             return false;
         }
         fireBodyTicks = 0;
@@ -267,7 +267,7 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
     }
 
     private void updateFireBody(Cindervane dragon, double gap, boolean hasLineOfSight) {
-        if (!dragon.isAbilityActive(ModAbilities.CINDERVANE_FIRE_BODY)) {
+        if (!dragon.isAbilityActive(ModAbilities.CINDERVANE_KINDLE)) {
             fireBodyTicks = 0;
             return;
         }
@@ -283,8 +283,8 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
     }
 
     private void deactivateFireBody(Cindervane dragon) {
-        if (dragon.isAbilityActive(ModAbilities.CINDERVANE_FIRE_BODY)) {
-            dragon.forceEndAbility(ModAbilities.CINDERVANE_FIRE_BODY);
+        if (dragon.isAbilityActive(ModAbilities.CINDERVANE_KINDLE)) {
+            dragon.forceEndAbility(ModAbilities.CINDERVANE_KINDLE);
         }
         fireBodyTicks = 0;
     }

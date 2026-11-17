@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.common.config.dragon;
 
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.CindervaneAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxAbilityNames;
@@ -350,7 +351,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     }
 
     private void migrateAbilityNames(Path path, ResourceLocation id) {
-        if (!id.equals(RAEVYX_ID) && !id.equals(IGNIVORUS_ID)) {
+        if (!id.equals(RAEVYX_ID) && !id.equals(IGNIVORUS_ID) && !id.equals(CINDERVANE_ID)) {
             return;
         }
         try (Reader reader = Files.newBufferedReader(path)) {
@@ -793,14 +794,14 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             JsonObject json = GsonHelper.convertToJsonObject(element, id.toString());
             JsonObject extra = json.has("extra") ? GsonHelper.getAsJsonObject(json, "extra") : new JsonObject();
             boolean updated = false;
-            if (!extra.has("fire_body_explosion_damage")) {
-                extra.addProperty("fire_body_explosion_damage",
-                        mergedConfig.extraDouble("fire_body_explosion_damage", 200.0D));
+            if (!extra.has("martyrfall_damage")) {
+                extra.addProperty("martyrfall_damage",
+                        mergedConfig.extraDouble("martyrfall_damage", 200.0D));
                 updated = true;
             }
-            if (!extra.has("fire_body_self_damage_on_crash")) {
-                extra.addProperty("fire_body_self_damage_on_crash",
-                        mergedConfig.extraDouble("fire_body_self_damage_on_crash", 40.0D));
+            if (!extra.has("martyrfall_self_damage_on_crash")) {
+                extra.addProperty("martyrfall_self_damage_on_crash",
+                        mergedConfig.extraDouble("martyrfall_self_damage_on_crash", 40.0D));
                 updated = true;
             }
             if (!extra.has("magma_volley_cooldown_seconds")) {
@@ -833,7 +834,10 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         if (id.equals(RAEVYX_ID)) {
             return RaevyxAbilityNames.migrateConfig(json);
         }
-        return id.equals(IGNIVORUS_ID) && IgnivorusAbilityNames.migrateConfig(json);
+        if (id.equals(IGNIVORUS_ID)) {
+            return IgnivorusAbilityNames.migrateConfig(json);
+        }
+        return id.equals(CINDERVANE_ID) && CindervaneAbilityNames.migrateConfig(json);
     }
 
     private void migrateVolitansExtras(Path path, ResourceLocation id, DragonAttributeConfig defaults) {

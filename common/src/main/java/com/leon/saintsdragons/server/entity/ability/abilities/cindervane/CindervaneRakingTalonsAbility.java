@@ -25,26 +25,26 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.RECOVERY;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
-    private static final float DEFAULT_DAMAGE_HIT_1 = CindervaneStatProfile.SlashGrabAbility.DEFAULT_DAMAGE_HIT_1;
-    private static final float DEFAULT_DAMAGE_HIT_2 = CindervaneStatProfile.SlashGrabAbility.DEFAULT_DAMAGE_HIT_2;
+public class CindervaneRakingTalonsAbility extends DragonAbility<Cindervane> {
+    private static final float DEFAULT_DAMAGE_HIT_1 = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_DAMAGE_HIT_1;
+    private static final float DEFAULT_DAMAGE_HIT_2 = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_DAMAGE_HIT_2;
 
-    private static final int DEFAULT_HIT_1_TICK = CindervaneStatProfile.SlashGrabAbility.DEFAULT_HIT_1_TICK;
-    private static final int DEFAULT_DISMOUNT_TICK = CindervaneStatProfile.SlashGrabAbility.DEFAULT_DISMOUNT_TICK;
-    private static final int DEFAULT_MOUNT_TICK = CindervaneStatProfile.SlashGrabAbility.DEFAULT_MOUNT_TICK;
-    private static final int DEFAULT_ANIMATION_TICKS = CindervaneStatProfile.SlashGrabAbility.DEFAULT_ANIMATION_TICKS;
-    private static final double RELEASE_DROP_Y = CindervaneStatProfile.SlashGrabAbility.RELEASE_DROP_Y;
+    private static final int DEFAULT_HIT_1_TICK = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_HIT_1_TICK;
+    private static final int DEFAULT_DISMOUNT_TICK = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_DISMOUNT_TICK;
+    private static final int DEFAULT_MOUNT_TICK = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_MOUNT_TICK;
+    private static final int DEFAULT_ANIMATION_TICKS = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_ANIMATION_TICKS;
+    private static final double RELEASE_DROP_Y = CindervaneStatProfile.RakingTalonsAbility.RELEASE_DROP_Y;
 
-    private static final double GRAB_SIDE_OFFSET = CindervaneStatProfile.SlashGrabAbility.GRAB_SIDE_OFFSET;
-    private static final double GRAB_FORWARD_OFFSET = CindervaneStatProfile.SlashGrabAbility.GRAB_FORWARD_OFFSET;
-    private static final double GRAB_VERTICAL_OFFSET = CindervaneStatProfile.SlashGrabAbility.GRAB_VERTICAL_OFFSET;
-    private static final double GRAB_SEARCH_RADIUS = CindervaneStatProfile.SlashGrabAbility.GRAB_SEARCH_RADIUS;
-    private static final double DEFAULT_MAX_TARGET_WIDTH = CindervaneStatProfile.SlashGrabAbility.DEFAULT_MAX_TARGET_WIDTH;
-    private static final double DEFAULT_MAX_TARGET_HEIGHT = CindervaneStatProfile.SlashGrabAbility.DEFAULT_MAX_TARGET_HEIGHT;
+    private static final double GRAB_SIDE_OFFSET = CindervaneStatProfile.RakingTalonsAbility.GRAB_SIDE_OFFSET;
+    private static final double GRAB_FORWARD_OFFSET = CindervaneStatProfile.RakingTalonsAbility.GRAB_FORWARD_OFFSET;
+    private static final double GRAB_VERTICAL_OFFSET = CindervaneStatProfile.RakingTalonsAbility.GRAB_VERTICAL_OFFSET;
+    private static final double GRAB_SEARCH_RADIUS = CindervaneStatProfile.RakingTalonsAbility.GRAB_SEARCH_RADIUS;
+    private static final double DEFAULT_MAX_TARGET_WIDTH = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_MAX_TARGET_WIDTH;
+    private static final double DEFAULT_MAX_TARGET_HEIGHT = CindervaneStatProfile.RakingTalonsAbility.DEFAULT_MAX_TARGET_HEIGHT;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(STARTUP, DEFAULT_ANIMATION_TICKS),
-            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.SlashGrabAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.RakingTalonsAbility.RECOVERY_TICKS)
     };
 
     private int grabbedTargetId = -1;
@@ -54,8 +54,8 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
     private boolean releasedTarget;
     private boolean mountAttempted;
 
-    public CindervaneSlashGrabAbility(DragonAbilityType<Cindervane, CindervaneSlashGrabAbility> type, Cindervane user) {
-        super(type, user, TRACK, CindervaneStatProfile.SlashGrabAbility.COOLDOWN_TICKS);
+    public CindervaneRakingTalonsAbility(DragonAbilityType<Cindervane, CindervaneRakingTalonsAbility> type, Cindervane user) {
+        super(type, user, TRACK, CindervaneStatProfile.RakingTalonsAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -78,7 +78,7 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
             Cindervane dragon = getUser();
             dragon.triggerAnim(CindervaneAnimationHandler.MOVEMENT_CONTROLLER, "slash_left");
             if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_SLASH.get(), 1.0f, 1.0f, CindervaneStatProfile.SlashGrabAbility.SOUND_TICKS);
+                dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_SLASH.get(), 1.0f, 1.0f, CindervaneStatProfile.RakingTalonsAbility.SOUND_TICKS);
             }
             grabbedTargetId = -1;
             strikeTargetId = -1;
@@ -98,9 +98,9 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
 
-        int hit1Tick = Mth.clamp((int) Math.round(config.extraDouble("slash_grab_hit_tick", DEFAULT_HIT_1_TICK)), 1, 80);
-        int dismountTick = Mth.clamp((int) Math.round(config.extraDouble("slash_grab_dismount_tick", DEFAULT_DISMOUNT_TICK)), hit1Tick + 1, 100);
-        int mountTick = Mth.clamp((int) Math.round(config.extraDouble("slash_grab_mount_tick", DEFAULT_MOUNT_TICK)), 1, dismountTick - 1);
+        int hit1Tick = Mth.clamp((int) Math.round(config.extraDouble("raking_talons_hit_tick", DEFAULT_HIT_1_TICK)), 1, 80);
+        int dismountTick = Mth.clamp((int) Math.round(config.extraDouble("raking_talons_dismount_tick", DEFAULT_DISMOUNT_TICK)), hit1Tick + 1, 100);
+        int mountTick = Mth.clamp((int) Math.round(config.extraDouble("raking_talons_mount_tick", DEFAULT_MOUNT_TICK)), 1, dismountTick - 1);
         int tick = getTicksInUse();
 
         if (getStrikeTarget() == null) {
@@ -123,16 +123,16 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
         if (!hit1Applied && tick >= hit1Tick) {
             LivingEntity target = resolveDamageTarget();
             if (target != null) {
-                applyDamage(target, "slash_grab_hit1", DEFAULT_DAMAGE_HIT_1);
+                applyDamage(target, "raking_talons_hit1", DEFAULT_DAMAGE_HIT_1);
             }
-            applySecondaryHitDamage("slash_grab_hit1", DEFAULT_DAMAGE_HIT_1, target);
+            applySecondaryHitDamage("raking_talons_hit1", DEFAULT_DAMAGE_HIT_1, target);
             hit1Applied = true;
         }
 
         if (!hit2Applied && tick >= dismountTick) {
             LivingEntity target = resolveDamageTarget();
             if (target != null) {
-                applyDamage(target, "slash_grab_hit2", DEFAULT_DAMAGE_HIT_2);
+                applyDamage(target, "raking_talons_hit2", DEFAULT_DAMAGE_HIT_2);
                 if (target == getGrabbedTarget()) {
                     releaseAndFling(target);
                 } else {
@@ -141,7 +141,7 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
             } else {
                 clearGrabState();
             }
-            applySecondaryHitDamage("slash_grab_hit2", DEFAULT_DAMAGE_HIT_2, target);
+            applySecondaryHitDamage("raking_talons_hit2", DEFAULT_DAMAGE_HIT_2, target);
             hit2Applied = true;
             releasedTarget = true;
         }
@@ -165,8 +165,8 @@ public class CindervaneSlashGrabAbility extends DragonAbility<Cindervane> {
         Cindervane dragon = getUser();
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
-        double maxTargetWidth = Math.max(0.1D, config.extraDouble("slash_grab_max_target_width", DEFAULT_MAX_TARGET_WIDTH));
-        double maxTargetHeight = Math.max(0.1D, config.extraDouble("slash_grab_max_target_height", DEFAULT_MAX_TARGET_HEIGHT));
+        double maxTargetWidth = Math.max(0.1D, config.extraDouble("raking_talons_max_target_width", DEFAULT_MAX_TARGET_WIDTH));
+        double maxTargetHeight = Math.max(0.1D, config.extraDouble("raking_talons_max_target_height", DEFAULT_MAX_TARGET_HEIGHT));
         Vec3 look = dragon.getLookAngle().normalize();
         Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
         Vec3 grabPoint = dragon.position()

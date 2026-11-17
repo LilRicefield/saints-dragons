@@ -261,17 +261,17 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE::get,
                 ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.double_bite_damage"),
-                ForgeDragonAttributesConfig.CINDERVANE_DOUBLE_BITE_DAMAGE::get,
-                ForgeDragonAttributesConfig.CINDERVANE_DOUBLE_BITE_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.twin_fang_damage"),
+                ForgeDragonAttributesConfig.CINDERVANE_TWIN_FANG_DAMAGE::get,
+                ForgeDragonAttributesConfig.CINDERVANE_TWIN_FANG_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.slash_grab_hit1_damage"),
-                ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT1_DAMAGE::get,
-                ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT1_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.raking_talons_hit1_damage"),
+                ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT1_DAMAGE::get,
+                ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT1_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.slash_grab_hit2_damage"),
-                ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT2_DAMAGE::get,
-                ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT2_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.raking_talons_hit2_damage"),
+                ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT2_DAMAGE::get,
+                ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT2_DAMAGE::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.volley_damage"),
                 ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_DAMAGE::get,
@@ -281,9 +281,9 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS::get,
                 ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.fire_body_damage"),
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_DAMAGE::get,
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.kindle_damage"),
+                ForgeDragonAttributesConfig.CINDERVANE_KINDLE_DAMAGE::get,
+                ForgeDragonAttributesConfig.CINDERVANE_KINDLE_DAMAGE::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.taming_base"),
                 ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_BASE::get,
@@ -301,13 +301,13 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.CINDERVANE_EGG_HATCH_CHANCE_NORMAL::get,
                 ForgeDragonAttributesConfig.CINDERVANE_EGG_HATCH_CHANCE_NORMAL::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.fire_body_explosion_damage"),
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE::get,
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.martyrfall_damage"),
+                ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_DAMAGE::get,
+                ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.fire_body_self_damage_on_crash"),
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH::get,
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.cindervane.martyrfall_self_damage_on_crash"),
+                ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH::get,
+                ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH::set,
                 null));
         entries.add(new BooleanEntry(Component.translatable("config.saintsdragons.attributes.cindervane.aggressive_wild"),
                 () -> ForgeDragonAttributesConfig.CINDERVANE_AGGRESSIVE_WILD.get(),
@@ -1041,18 +1041,18 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.CINDERVANE_ARMOR.set(ForgeDragonAttributesConfig.CINDERVANE_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_FLYING_SPEED.set(ForgeDragonAttributesConfig.CINDERVANE_FLYING_SPEED.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_BITE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_DOUBLE_BITE_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_DOUBLE_BITE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT1_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT1_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT2_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_SLASH_GRAB_HIT2_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_TWIN_FANG_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_TWIN_FANG_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT1_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT1_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT2_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_RAKING_TALONS_HIT2_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS.set(ForgeDragonAttributesConfig.CINDERVANE_MAGMA_VOLLEY_COOLDOWN_SECONDS.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_KINDLE_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_KINDLE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_BASE.set(ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_BASE.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_CHICKEN.set(ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_CHICKEN.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_HEARTY.set(ForgeDragonAttributesConfig.CINDERVANE_TAMING_CHANCE_HEARTY.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_EGG_HATCH_CHANCE_NORMAL.set(ForgeDragonAttributesConfig.CINDERVANE_EGG_HATCH_CHANCE_NORMAL.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_EXPLOSION_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH.set(ForgeDragonAttributesConfig.CINDERVANE_FIRE_BODY_SELF_DAMAGE_ON_CRASH.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_DAMAGE.set(ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH.set(ForgeDragonAttributesConfig.CINDERVANE_MARTYRFALL_SELF_DAMAGE_ON_CRASH.getDefault());
                 ForgeDragonAttributesConfig.CINDERVANE_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.CINDERVANE_AGGRESSIVE_WILD.getDefault());
             }
             case STEGONAUT -> {

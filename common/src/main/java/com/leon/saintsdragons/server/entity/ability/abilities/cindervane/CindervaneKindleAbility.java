@@ -28,23 +28,23 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.ACTIVE;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
+public class CindervaneKindleAbility extends DragonAbility<Cindervane> {
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, CindervaneStatProfile.FireBodyAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(ACTIVE, CindervaneStatProfile.FireBodyAbility.ACTIVE_TICKS)
+            new AbilitySectionDuration(STARTUP, CindervaneStatProfile.KindleAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, CindervaneStatProfile.KindleAbility.ACTIVE_TICKS)
     };
 
-    private static final double AURA_RADIUS = CindervaneStatProfile.FireBodyAbility.AURA_RADIUS;
-    private static final double AURA_VERTICAL = CindervaneStatProfile.FireBodyAbility.AURA_VERTICAL;
-    private static final float BASE_DAMAGE = CindervaneStatProfile.FireBodyAbility.BASE_DAMAGE;
-    private static final int FIRE_SECONDS = CindervaneStatProfile.FireBodyAbility.FIRE_SECONDS;
-    private static final double COOKING_RADIUS = CindervaneStatProfile.FireBodyAbility.COOKING_RADIUS;
-    private static final int ALLY_FIRE_RESIST_TICKS = CindervaneStatProfile.FireBodyAbility.ALLY_FIRE_RESIST_TICKS;
-    private static final int ALLY_DAMAGE_RESIST_TICKS = CindervaneStatProfile.FireBodyAbility.ALLY_DAMAGE_RESIST_TICKS;
+    private static final double AURA_RADIUS = CindervaneStatProfile.KindleAbility.AURA_RADIUS;
+    private static final double AURA_VERTICAL = CindervaneStatProfile.KindleAbility.AURA_VERTICAL;
+    private static final float BASE_DAMAGE = CindervaneStatProfile.KindleAbility.BASE_DAMAGE;
+    private static final int FIRE_SECONDS = CindervaneStatProfile.KindleAbility.FIRE_SECONDS;
+    private static final double COOKING_RADIUS = CindervaneStatProfile.KindleAbility.COOKING_RADIUS;
+    private static final int ALLY_FIRE_RESIST_TICKS = CindervaneStatProfile.KindleAbility.ALLY_FIRE_RESIST_TICKS;
+    private static final int ALLY_DAMAGE_RESIST_TICKS = CindervaneStatProfile.KindleAbility.ALLY_DAMAGE_RESIST_TICKS;
 
-    public CindervaneFireBodyAbility(DragonAbilityType<Cindervane, CindervaneFireBodyAbility> type,
+    public CindervaneKindleAbility(DragonAbilityType<Cindervane, CindervaneKindleAbility> type,
                                      Cindervane user) {
-        super(type, user, TRACK, CindervaneStatProfile.FireBodyAbility.COOLDOWN_TICKS);
+        super(type, user, TRACK, CindervaneStatProfile.KindleAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -123,19 +123,19 @@ public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
             if (!hitThisTick.add(target)) {
                 continue;
             }
-            float damage = getUser().getConfiguredAbilityDamage("fire_body", BASE_DAMAGE);
+            float damage = getUser().getConfiguredAbilityDamage("kindle", BASE_DAMAGE);
             target.hurt(level.damageSources().dragonBreath(), damage);
             target.setSecondsOnFire(FIRE_SECONDS);
 
             Vec3 pushDir = target.position().subtract(center);
             if (pushDir.lengthSqr() > 1.0E-4) {
-                pushDir = pushDir.normalize().scale(CindervaneStatProfile.FireBodyAbility.PUSH_STRENGTH);
-                target.push(pushDir.x, CindervaneStatProfile.FireBodyAbility.LIFT_FORCE, pushDir.z);
+                pushDir = pushDir.normalize().scale(CindervaneStatProfile.KindleAbility.PUSH_STRENGTH);
+                target.push(pushDir.x, CindervaneStatProfile.KindleAbility.LIFT_FORCE, pushDir.z);
             }
         }
 
         var rng = dragon.getRandom();
-        for (int i = 0; i < CindervaneStatProfile.FireBodyAbility.IGNITION_SAMPLES_PER_TICK; i++) {
+        for (int i = 0; i < CindervaneStatProfile.KindleAbility.IGNITION_SAMPLES_PER_TICK; i++) {
             double angle = rng.nextDouble() * (Math.PI * 2.0);
             double radius = 0.5D + rng.nextDouble() * (AURA_RADIUS - 0.5D);
             double height = rng.nextDouble() * AURA_VERTICAL;
@@ -148,7 +148,7 @@ public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
         if (!DragonGriefingRules.canSetBlocksOnFire(level)) {
             return;
         }
-        if (dragon.getRandom().nextFloat() > CindervaneStatProfile.FireBodyAbility.IGNITION_CHANCE) {
+        if (dragon.getRandom().nextFloat() > CindervaneStatProfile.KindleAbility.IGNITION_CHANCE) {
             return;
         }
         BlockPos pos = BlockPos.containing(sample.x, sample.y - 0.5D, sample.z);
@@ -167,11 +167,11 @@ public class CindervaneFireBodyAbility extends DragonAbility<Cindervane> {
     }
 
     private void protectAllies(ServerLevel level, Cindervane dragon, AABB area) {
-        AABB expanded = area.inflate(CindervaneStatProfile.FireBodyAbility.ALLY_HORIZONTAL_INFLATE, CindervaneStatProfile.FireBodyAbility.ALLY_VERTICAL_INFLATE, CindervaneStatProfile.FireBodyAbility.ALLY_HORIZONTAL_INFLATE);
+        AABB expanded = area.inflate(CindervaneStatProfile.KindleAbility.ALLY_HORIZONTAL_INFLATE, CindervaneStatProfile.KindleAbility.ALLY_VERTICAL_INFLATE, CindervaneStatProfile.KindleAbility.ALLY_HORIZONTAL_INFLATE);
         for (LivingEntity ally : level.getEntitiesOfClass(LivingEntity.class, expanded,
                 entity -> entity != dragon && entity.isAlive() && dragon.isAlly(entity))) {
             ally.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, ALLY_FIRE_RESIST_TICKS, 0, true, false, false));
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ALLY_DAMAGE_RESIST_TICKS, CindervaneStatProfile.FireBodyAbility.ALLY_DAMAGE_RESIST_AMPLIFIER, true, false, false));
+            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ALLY_DAMAGE_RESIST_TICKS, CindervaneStatProfile.KindleAbility.ALLY_DAMAGE_RESIST_AMPLIFIER, true, false, false));
             ally.setRemainingFireTicks(0);
         }
     }

@@ -290,7 +290,7 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
         best = consider(dragon, best, CombatAction.DOUBLE_BITE, doubleBiteScore,
                 snapshot.facing()
                         && snapshot.gap() <= DOUBLE_BITE_RANGE
-                        && canUse(dragon, ModAbilities.CINDERVANE_DOUBLE_BITE, false));
+                        && canUse(dragon, ModAbilities.CINDERVANE_TWIN_FANG, false));
 
         double slashScore = 84.0D
                 + snapshot.targetHealthRatio() * 12.0D
@@ -300,7 +300,7 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
                 snapshot.facing()
                         && snapshot.gap() >= SLASH_GRAB_MIN_RANGE
                         && snapshot.gap() <= SLASH_GRAB_MAX_RANGE
-                        && canUse(dragon, ModAbilities.CINDERVANE_SLASH_GRAB, true));
+                        && canUse(dragon, ModAbilities.CINDERVANE_RAKING_TALONS, true));
 
         double bombScore = 68.0D
                 + Math.min(18.0D, (snapshot.gap() - BOMBARDMENT_MIN_RANGE) * 0.8D)
@@ -342,9 +342,9 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
         return switch (action) {
             case BITE -> startAbility(dragon, ModAbilities.CINDERVANE_BITE,
                     false, 20, 24, 0, 16);
-            case DOUBLE_BITE -> startAbility(dragon, ModAbilities.CINDERVANE_DOUBLE_BITE,
+            case DOUBLE_BITE -> startAbility(dragon, ModAbilities.CINDERVANE_TWIN_FANG,
                     false, 28, 80, 0, 70);
-            case SLASH_GRAB -> startAbility(dragon, ModAbilities.CINDERVANE_SLASH_GRAB,
+            case SLASH_GRAB -> startAbility(dragon, ModAbilities.CINDERVANE_RAKING_TALONS,
                     true, 40, 140, 90, 120);
             case MAGMA_VOLLEY -> startAbility(dragon, ModAbilities.CINDERVANE_MAGMA_VOLLEY,
                     true, 55, 400, 140, 180);
@@ -353,7 +353,7 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
     }
 
     private boolean tryActivateFireBody(Cindervane dragon, double gap, int nearbyEnemies) {
-        if (dragon.isAbilityActive(ModAbilities.CINDERVANE_FIRE_BODY)
+        if (dragon.isAbilityActive(ModAbilities.CINDERVANE_KINDLE)
                 || dragon.isFireBodySuppressed()
                 || dragon.combatManager.getActiveAbility() != null
                 || dragon.getAiCombatPacing().getCadenceCooldownTicks() > 0) {
@@ -364,7 +364,7 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
         if (!pointBlank && !surrounded) {
             return false;
         }
-        if (!startAbility(dragon, ModAbilities.CINDERVANE_FIRE_BODY, true, 10, 240, 100, 200)) {
+        if (!startAbility(dragon, ModAbilities.CINDERVANE_KINDLE, true, 10, 240, 100, 200)) {
             return false;
         }
         fireBodyTicks = 0;
@@ -372,7 +372,7 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
     }
 
     private void updateFireBody(Cindervane dragon, double gap, boolean hasLineOfSight) {
-        if (!dragon.isAbilityActive(ModAbilities.CINDERVANE_FIRE_BODY)) {
+        if (!dragon.isAbilityActive(ModAbilities.CINDERVANE_KINDLE)) {
             fireBodyTicks = 0;
             return;
         }
@@ -388,8 +388,8 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
     }
 
     private void deactivateFireBody(Cindervane dragon) {
-        if (dragon.isAbilityActive(ModAbilities.CINDERVANE_FIRE_BODY)) {
-            dragon.forceEndAbility(ModAbilities.CINDERVANE_FIRE_BODY);
+        if (dragon.isAbilityActive(ModAbilities.CINDERVANE_KINDLE)) {
+            dragon.forceEndAbility(ModAbilities.CINDERVANE_KINDLE);
         }
         fireBodyTicks = 0;
     }

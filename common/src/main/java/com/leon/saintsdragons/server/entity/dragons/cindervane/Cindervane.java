@@ -206,13 +206,13 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
                     8.0D,
                     5.0D
             );
-    private static final double FIRE_BODY_CRASH_MIN_DROP = CindervaneStatProfile.FireBodyAbility.CRASH_MIN_DROP;
-    private static final float FIRE_BODY_EXPLOSION_RADIUS = CindervaneStatProfile.FireBodyAbility.EXPLOSION_RADIUS;
-    private static final double FIRE_BODY_IMPRINT_RADIUS = CindervaneStatProfile.FireBodyAbility.IMPRINT_RADIUS;
+    private static final double FIRE_BODY_CRASH_MIN_DROP = CindervaneStatProfile.MartyrfallAbility.CRASH_MIN_DROP;
+    private static final float FIRE_BODY_EXPLOSION_RADIUS = CindervaneStatProfile.MartyrfallAbility.EXPLOSION_RADIUS;
+    private static final double FIRE_BODY_IMPRINT_RADIUS = CindervaneStatProfile.MartyrfallAbility.IMPRINT_RADIUS;
     private static final int RIDER_LANDING_BLEND_DURATION = CindervaneStatProfile.Entity.RIDER_LANDING_BLEND_DURATION;
-    private static final double FIRE_BODY_IMPRINT_DEPTH_FACTOR = CindervaneStatProfile.FireBodyAbility.IMPRINT_DEPTH_FACTOR;
-    private static final float FIRE_BODY_EXPLOSION_DAMAGE = CindervaneStatProfile.FireBodyAbility.EXPLOSION_DAMAGE;
-    private static final float FIRE_BODY_SELF_DAMAGE_ON_CRASH = CindervaneStatProfile.FireBodyAbility.SELF_DAMAGE_ON_CRASH;
+    private static final double FIRE_BODY_IMPRINT_DEPTH_FACTOR = CindervaneStatProfile.MartyrfallAbility.IMPRINT_DEPTH_FACTOR;
+    private static final float FIRE_BODY_EXPLOSION_DAMAGE = CindervaneStatProfile.MartyrfallAbility.EXPLOSION_DAMAGE;
+    private static final float FIRE_BODY_SELF_DAMAGE_ON_CRASH = CindervaneStatProfile.MartyrfallAbility.SELF_DAMAGE_ON_CRASH;
     public static final double BREED_PARTNER_RANGE = CindervaneStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = CindervaneStatProfile.Entity.BREED_DISTANCE_SQR;
     private static final int MAX_PACK_SIZE = CindervaneStatProfile.Entity.MAX_PACK_SIZE;
@@ -831,7 +831,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     protected void onRiderToggleMelee(Player player) {
         if (isAerial() && player instanceof ServerPlayer serverPlayer && !level().isClientSide) {
             serverPlayer.displayClientMessage(
-                    Component.translatable("saintsdragons.message.cindervane_slashing_ground_only"),
+                    Component.translatable("saintsdragons.message.cindervane_raking_talons_ground_only"),
                     true
             );
             syncMeleeMode(serverPlayer);
@@ -845,12 +845,12 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     @Override
     public RiderAbilityBinding getTertiaryRiderAbility() {
-        return new RiderAbilityBinding(ModAbilities.CINDERVANE_FIRE_BODY.getName(), RiderAbilityBinding.Activation.HOLD);
+        return new RiderAbilityBinding(ModAbilities.CINDERVANE_KINDLE.getName(), RiderAbilityBinding.Activation.HOLD);
     }
 
     @Override
     public RiderAbilityBinding getPrimaryRiderAbility() {
-        return new RiderAbilityBinding(ModAbilities.CINDERVANE_DOUBLE_BITE.getName(), RiderAbilityBinding.Activation.PRESS);
+        return new RiderAbilityBinding(ModAbilities.CINDERVANE_TWIN_FANG.getName(), RiderAbilityBinding.Activation.PRESS);
     }
 
     @Override
@@ -862,7 +862,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     public RiderAbilityBinding getAttackRiderAbility() {
         String abilityId = getMeleeMode() == 0
                 ? ModAbilities.CINDERVANE_BITE.getName()
-                : ModAbilities.CINDERVANE_SLASH_GRAB.getName();
+                : ModAbilities.CINDERVANE_RAKING_TALONS.getName();
         return new RiderAbilityBinding(abilityId, RiderAbilityBinding.Activation.PRESS);
     }
 
@@ -1351,8 +1351,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         AABB area = new AABB(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius);
         double configuredDamage = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID)
-                .extraDouble("fire_body_explosion_damage", FIRE_BODY_EXPLOSION_DAMAGE);
-        float blastDamage = scaleAbilityDamage("fire_body_explosion", Math.max(0.0D, configuredDamage));
+                .extraDouble("martyrfall_damage", FIRE_BODY_EXPLOSION_DAMAGE);
+        float blastDamage = scaleAbilityDamage("martyrfall", Math.max(0.0D, configuredDamage));
 
         Set<Integer> immuneIds = new HashSet<>();
         for (Entity entity : immune) {
@@ -1380,7 +1380,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     private void applyFireBodyCrashSelfDamage(ServerLevel server) {
         double configuredSelfDamage = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.CINDERVANE_ID)
-                .extraDouble("fire_body_self_damage_on_crash", FIRE_BODY_SELF_DAMAGE_ON_CRASH);
+                .extraDouble("martyrfall_self_damage_on_crash", FIRE_BODY_SELF_DAMAGE_ON_CRASH);
         float selfDamage = (float) Math.max(0.0D, configuredSelfDamage);
         if (selfDamage <= 0.0F) {
             return;
@@ -1443,7 +1443,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         }
 
         fireBodySuppressionTicks = Math.max(fireBodySuppressionTicks, durationTicks);
-        combatManager.forceEndAbility(ModAbilities.CINDERVANE_FIRE_BODY);
+        combatManager.forceEndAbility(ModAbilities.CINDERVANE_KINDLE);
         fireBodyCrashArmed = false;
         fireBodyCrashMaxHeight = 0.0D;
         setBreathingFire(false);
@@ -1482,7 +1482,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     public DragonAbilityType<?, ?> getPrimaryAttackAbility() {
         return getMeleeMode() == 0
                 ? ModAbilities.CINDERVANE_BITE
-                : ModAbilities.CINDERVANE_SLASH_GRAB;
+                : ModAbilities.CINDERVANE_RAKING_TALONS;
     }
 
     private void enforcePrimaryMeleeForFlight(@Nullable Player rider) {
@@ -1492,7 +1492,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         setMeleeMode(0);
         if (rider instanceof ServerPlayer serverPlayer) {
             serverPlayer.displayClientMessage(
-                    Component.translatable("saintsdragons.message.cindervane_slashing_ground_only"),
+                    Component.translatable("saintsdragons.message.cindervane_raking_talons_ground_only"),
                     true
             );
         }
@@ -1567,9 +1567,9 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     protected boolean isRidingAbilityAllowed(DragonAbilityType<?, ?> abilityType) {
         return abilityType == ModAbilities.CINDERVANE_BITE
-                || abilityType == ModAbilities.CINDERVANE_SLASH_GRAB
-                || abilityType == ModAbilities.CINDERVANE_FIRE_BODY
-                || abilityType == ModAbilities.CINDERVANE_DOUBLE_BITE
+                || abilityType == ModAbilities.CINDERVANE_RAKING_TALONS
+                || abilityType == ModAbilities.CINDERVANE_KINDLE
+                || abilityType == ModAbilities.CINDERVANE_TWIN_FANG
                 || abilityType == ModAbilities.CINDERVANE_MAGMA_VOLLEY;
     }
 

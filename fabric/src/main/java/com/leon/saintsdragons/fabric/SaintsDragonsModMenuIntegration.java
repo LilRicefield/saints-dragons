@@ -183,24 +183,24 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         cindervaneBuffer.flyingSpeed = cindervaneCurrent.flyingSpeed();
         cindervaneBuffer.biteDamage = cindervaneCurrent.abilityDamage("bite",
                 cindervaneDefaults.abilityDamage("bite", 12.0D));
-        cindervaneBuffer.doubleBiteDamage = cindervaneCurrent.abilityDamage("double_bite",
-                cindervaneDefaults.abilityDamage("double_bite", 15.0D));
-        cindervaneBuffer.slashGrabHit1Damage = cindervaneCurrent.abilityDamage("slash_grab_hit1",
-                cindervaneDefaults.abilityDamage("slash_grab_hit1", 5.0D));
-        cindervaneBuffer.slashGrabHit2Damage = cindervaneCurrent.abilityDamage("slash_grab_hit2",
-                cindervaneDefaults.abilityDamage("slash_grab_hit2", 7.0D));
+        cindervaneBuffer.doubleBiteDamage = cindervaneCurrent.abilityDamage("twin_fang",
+                cindervaneDefaults.abilityDamage("twin_fang", 15.0D));
+        cindervaneBuffer.slashGrabHit1Damage = cindervaneCurrent.abilityDamage("raking_talons_hit1",
+                cindervaneDefaults.abilityDamage("raking_talons_hit1", 5.0D));
+        cindervaneBuffer.slashGrabHit2Damage = cindervaneCurrent.abilityDamage("raking_talons_hit2",
+                cindervaneDefaults.abilityDamage("raking_talons_hit2", 7.0D));
         cindervaneBuffer.volleyDamage = cindervaneCurrent.abilityDamage("magma_volley",
                 cindervaneDefaults.abilityDamage("magma_volley", 20.0D));
         cindervaneBuffer.magmaVolleyCooldownSeconds = cindervaneCurrent.extraDouble("magma_volley_cooldown_seconds",
                 cindervaneDefaults.extraDouble("magma_volley_cooldown_seconds", 20.0D));
-        cindervaneBuffer.fireBodyDamage = cindervaneCurrent.abilityDamage("fire_body",
-                cindervaneDefaults.abilityDamage("fire_body", 3.0D));
+        cindervaneBuffer.fireBodyDamage = cindervaneCurrent.abilityDamage("kindle",
+                cindervaneDefaults.abilityDamage("kindle", 3.0D));
         cindervaneBuffer.tamingChanceBase = cindervaneCurrent.extraDouble("taming_chance_base", 25.0);
         cindervaneBuffer.tamingChanceChicken = cindervaneCurrent.extraDouble("taming_chance_chicken", 33.3333D);
         cindervaneBuffer.tamingChanceHearty = cindervaneCurrent.extraDouble("taming_chance_hearty", 50.0);
         cindervaneBuffer.eggHatchChanceNormal = cindervaneCurrent.extraDouble("egg_hatch_time_ticks_normal", 12000.0D);
-        cindervaneBuffer.fireBodyExplosionDamage = cindervaneCurrent.extraDouble("fire_body_explosion_damage", 200.0D);
-        cindervaneBuffer.fireBodySelfDamageOnCrash = cindervaneCurrent.extraDouble("fire_body_self_damage_on_crash", 40.0D);
+        cindervaneBuffer.fireBodyExplosionDamage = cindervaneCurrent.extraDouble("martyrfall_damage", 200.0D);
+        cindervaneBuffer.fireBodySelfDamageOnCrash = cindervaneCurrent.extraDouble("martyrfall_self_damage_on_crash", 40.0D);
         cindervaneBuffer.aggressiveWild = cindervaneCurrent.extraBoolean("aggressive_wild", false);
 
         DragonAttributeConfig raevyxCurrent = loader.getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
@@ -1286,20 +1286,20 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.biteDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.double_bite_damage"), buffer.doubleBiteDamage)
-                .setDefaultValue(defaults.abilityDamage("double_bite", 15.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.twin_fang_damage"), buffer.doubleBiteDamage)
+                .setDefaultValue(defaults.abilityDamage("twin_fang", 15.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.doubleBiteDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.slash_grab_hit1_damage"), buffer.slashGrabHit1Damage)
-                .setDefaultValue(defaults.abilityDamage("slash_grab_hit1", 5.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.raking_talons_hit1_damage"), buffer.slashGrabHit1Damage)
+                .setDefaultValue(defaults.abilityDamage("raking_talons_hit1", 5.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.slashGrabHit1Damage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.slash_grab_hit2_damage"), buffer.slashGrabHit2Damage)
-                .setDefaultValue(defaults.abilityDamage("slash_grab_hit2", 7.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.raking_talons_hit2_damage"), buffer.slashGrabHit2Damage)
+                .setDefaultValue(defaults.abilityDamage("raking_talons_hit2", 7.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.slashGrabHit2Damage = value)
@@ -1316,8 +1316,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(6000.0D)
                 .setSaveConsumer(value -> buffer.magmaVolleyCooldownSeconds = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.fire_body_damage"), buffer.fireBodyDamage)
-                .setDefaultValue(defaults.abilityDamage("fire_body", 3.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.kindle_damage"), buffer.fireBodyDamage)
+                .setDefaultValue(defaults.abilityDamage("kindle", 3.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.fireBodyDamage = value)
@@ -1346,14 +1346,14 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(72000.0D)
                 .setSaveConsumer(value -> buffer.eggHatchChanceNormal = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.fire_body_explosion_damage"), buffer.fireBodyExplosionDamage)
-                .setDefaultValue(defaults.extraDouble("fire_body_explosion_damage", 200.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.martyrfall_damage"), buffer.fireBodyExplosionDamage)
+                .setDefaultValue(defaults.extraDouble("martyrfall_damage", 200.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.fireBodyExplosionDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.fire_body_self_damage_on_crash"), buffer.fireBodySelfDamageOnCrash)
-                .setDefaultValue(defaults.extraDouble("fire_body_self_damage_on_crash", 40.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.cindervane.martyrfall_self_damage_on_crash"), buffer.fireBodySelfDamageOnCrash)
+                .setDefaultValue(defaults.extraDouble("martyrfall_self_damage_on_crash", 40.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.fireBodySelfDamageOnCrash = value)
@@ -2496,11 +2496,11 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         DragonAttributeConfig current = loader.getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         Map<String, DragonAbilityOverride> abilities = new HashMap<>(current.abilities());
         setAbilityDamage(abilities, "bite", cindervaneBuffer.biteDamage);
-        setAbilityDamage(abilities, "double_bite", cindervaneBuffer.doubleBiteDamage);
-        setAbilityDamage(abilities, "slash_grab_hit1", cindervaneBuffer.slashGrabHit1Damage);
-        setAbilityDamage(abilities, "slash_grab_hit2", cindervaneBuffer.slashGrabHit2Damage);
+        setAbilityDamage(abilities, "twin_fang", cindervaneBuffer.doubleBiteDamage);
+        setAbilityDamage(abilities, "raking_talons_hit1", cindervaneBuffer.slashGrabHit1Damage);
+        setAbilityDamage(abilities, "raking_talons_hit2", cindervaneBuffer.slashGrabHit2Damage);
         setAbilityDamage(abilities, "magma_volley", cindervaneBuffer.volleyDamage);
-        setAbilityDamage(abilities, "fire_body", cindervaneBuffer.fireBodyDamage);
+        setAbilityDamage(abilities, "kindle", cindervaneBuffer.fireBodyDamage);
         DragonAttributeConfig updated = new DragonAttributeConfig(
                 cindervaneBuffer.maxHealth,
                 cindervaneBuffer.armor,
@@ -2512,8 +2512,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                         "taming_chance_hearty", cindervaneBuffer.tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", cindervaneBuffer.eggHatchChanceNormal,
                         "magma_volley_cooldown_seconds", cindervaneBuffer.magmaVolleyCooldownSeconds,
-                        "fire_body_explosion_damage", cindervaneBuffer.fireBodyExplosionDamage,
-                        "fire_body_self_damage_on_crash", cindervaneBuffer.fireBodySelfDamageOnCrash
+                        "martyrfall_damage", cindervaneBuffer.fireBodyExplosionDamage,
+                        "martyrfall_self_damage_on_crash", cindervaneBuffer.fireBodySelfDamageOnCrash
                 ), cindervaneBuffer.walkSpeed, cindervaneBuffer.runSpeed)),
                 mergeConfigValues(current.extraBooleans(), Map.of(
                         "aggressive_wild", cindervaneBuffer.aggressiveWild

@@ -18,26 +18,26 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.RECOVERY;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class CindervaneDoubleBiteAbility extends DragonAbility<Cindervane> {
-    private static final float BASE_DAMAGE_PER_BITE = CindervaneStatProfile.DoubleBiteAbility.BASE_DAMAGE_PER_BITE;
-    private static final int[] DAMAGE_OUTPUT_TICKS = {CindervaneStatProfile.DoubleBiteAbility.FIRST_HIT_TICK,
-            CindervaneStatProfile.DoubleBiteAbility.SECOND_HIT_TICK};
-    private static final int ANIMATION_TICKS = CindervaneStatProfile.DoubleBiteAbility.ANIMATION_TICKS;
-    private static final int SOUND_TICKS = CindervaneStatProfile.DoubleBiteAbility.SOUND_TICKS;
+public class CindervaneTwinFangAbility extends DragonAbility<Cindervane> {
+    private static final float BASE_DAMAGE_PER_BITE = CindervaneStatProfile.TwinFangAbility.BASE_DAMAGE_PER_BITE;
+    private static final int[] DAMAGE_OUTPUT_TICKS = {CindervaneStatProfile.TwinFangAbility.FIRST_HIT_TICK,
+            CindervaneStatProfile.TwinFangAbility.SECOND_HIT_TICK};
+    private static final int ANIMATION_TICKS = CindervaneStatProfile.TwinFangAbility.ANIMATION_TICKS;
+    private static final int SOUND_TICKS = CindervaneStatProfile.TwinFangAbility.SOUND_TICKS;
 
     private static final DragonAbilitySection[] TRACK = {
             new AbilitySectionDuration(STARTUP, ANIMATION_TICKS),
-            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.DoubleBiteAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(RECOVERY, CindervaneStatProfile.TwinFangAbility.RECOVERY_TICKS)
     };
 
     private final boolean[] appliedHits = new boolean[DAMAGE_OUTPUT_TICKS.length];
     private final Set<Integer> firstBiteTargets = new HashSet<>();
 
-    public CindervaneDoubleBiteAbility(
-            DragonAbilityType<Cindervane, CindervaneDoubleBiteAbility> type,
+    public CindervaneTwinFangAbility(
+            DragonAbilityType<Cindervane, CindervaneTwinFangAbility> type,
             Cindervane user
     ) {
-        super(type, user, TRACK, CindervaneStatProfile.DoubleBiteAbility.COOLDOWN_TICKS);
+        super(type, user, TRACK, CindervaneStatProfile.TwinFangAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -91,7 +91,7 @@ public class CindervaneDoubleBiteAbility extends DragonAbility<Cindervane> {
                 target.invulnerableTime = 0;
             }
             boolean hurt = CindervaneBiteAbility.applyHit(
-                    dragon, target, "double_bite", BASE_DAMAGE_PER_BITE
+                    dragon, target, "twin_fang", BASE_DAMAGE_PER_BITE
             );
             if (biteIndex == 0 && hurt) {
                 firstBiteTargets.add(target.getId());
