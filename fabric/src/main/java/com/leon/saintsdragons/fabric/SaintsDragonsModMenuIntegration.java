@@ -310,8 +310,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 ignivorusDefaults.abilityDamage("flaming_bite", 50.0D));
         ignivorusBuffer.bodySlamDamage = ignivorusCurrent.abilityDamage("body_slam",
                 ignivorusDefaults.abilityDamage("body_slam", 40.0D));
-        ignivorusBuffer.leapSlamDamage = ignivorusCurrent.abilityDamage("leap_slam",
-                ignivorusDefaults.abilityDamage("leap_slam", 50.0D));
+        ignivorusBuffer.leapSlamDamage = ignivorusCurrent.abilityDamage("leaping_body_slam",
+                ignivorusDefaults.abilityDamage("leaping_body_slam", 50.0D));
         ignivorusBuffer.fireBreathDamage = ignivorusCurrent.abilityDamage("infernal_breath",
                 ignivorusDefaults.abilityDamage("infernal_breath", 80.0D));
         ignivorusBuffer.fireballDamage = ignivorusCurrent.abilityDamage("pyroclast",
@@ -324,10 +324,10 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 ignivorusDefaults.abilityDamage("stomp", 18.0D));
         ignivorusBuffer.bulldozeDamage = ignivorusCurrent.abilityDamage("cataclysmic_charge",
                 ignivorusDefaults.abilityDamage("cataclysmic_charge", 10.0D));
-        ignivorusBuffer.ultimateDamage = ignivorusCurrent.abilityDamage("ultimate",
-                ignivorusDefaults.abilityDamage("ultimate", 200.0D));
-        ignivorusBuffer.ultimatePenalty = ignivorusCurrent.extraDouble("ultimate_penalty_health",
-                ignivorusDefaults.extraDouble("ultimate_penalty_health", 50.0D));
+        ignivorusBuffer.ultimateDamage = ignivorusCurrent.abilityDamage("skyfall",
+                ignivorusDefaults.abilityDamage("skyfall", 200.0D));
+        ignivorusBuffer.ultimatePenalty = ignivorusCurrent.extraDouble("skyfall_penalty_health",
+                ignivorusDefaults.extraDouble("skyfall_penalty_health", 50.0D));
         ignivorusBuffer.ultimateTriggerHealthFraction = ignivorusCurrent.extraDouble(
                 "titans_ascension_trigger_health_fraction",
                 ignivorusDefaults.extraDouble("titans_ascension_trigger_health_fraction", 0.6D)
@@ -1829,8 +1829,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.bodySlamDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.leap_slam_damage"), buffer.leapSlamDamage)
-                .setDefaultValue(defaults.abilityDamage("leap_slam", 50.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.leaping_body_slam_damage"), buffer.leapSlamDamage)
+                .setDefaultValue(defaults.abilityDamage("leaping_body_slam", 50.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.leapSlamDamage = value)
@@ -1871,14 +1871,14 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.bulldozeDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.ultimate_damage"), buffer.ultimateDamage)
-                .setDefaultValue(defaults.abilityDamage("ultimate", 200.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.skyfall_damage"), buffer.ultimateDamage)
+                .setDefaultValue(defaults.abilityDamage("skyfall", 200.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.ultimateDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.ultimate_penalty"), buffer.ultimatePenalty)
-                .setDefaultValue(defaults.extraDouble("ultimate_penalty_health", 50.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.ignivorus.skyfall_penalty"), buffer.ultimatePenalty)
+                .setDefaultValue(defaults.extraDouble("skyfall_penalty_health", 50.0D))
                 .setMin(1.0D)
                 .setMax(10000.0D)
                 .setSaveConsumer(value -> buffer.ultimatePenalty = value)
@@ -2602,14 +2602,14 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         Map<String, DragonAbilityOverride> ignivorusAbilities = new HashMap<>(ignivorusCurrent.abilities());
         setAbilityDamage(ignivorusAbilities, "flaming_bite", ignivorusBuffer.biteDamage);
         setAbilityDamage(ignivorusAbilities, "body_slam", ignivorusBuffer.bodySlamDamage);
-        setAbilityDamage(ignivorusAbilities, "leap_slam", ignivorusBuffer.leapSlamDamage);
+        setAbilityDamage(ignivorusAbilities, "leaping_body_slam", ignivorusBuffer.leapSlamDamage);
         setAbilityDamage(ignivorusAbilities, "infernal_breath", ignivorusBuffer.fireBreathDamage);
         setAbilityDamage(ignivorusAbilities, "pyroclast", ignivorusBuffer.fireballDamage);
         setAbilityDamage(ignivorusAbilities, "magma_upheaval", ignivorusBuffer.magmaPillarDamage);
         setAbilityDamage(ignivorusAbilities, "wing_swipe", ignivorusBuffer.wingSwipeDamage);
         setAbilityDamage(ignivorusAbilities, "stomp", ignivorusBuffer.stompDamage);
         setAbilityDamage(ignivorusAbilities, "cataclysmic_charge", ignivorusBuffer.bulldozeDamage);
-        setAbilityDamage(ignivorusAbilities, "ultimate", ignivorusBuffer.ultimateDamage);
+        setAbilityDamage(ignivorusAbilities, "skyfall", ignivorusBuffer.ultimateDamage);
         DragonAttributeConfig updatedIgnivorus = new DragonAttributeConfig(
                 ignivorusBuffer.maxHealth,
                 ignivorusBuffer.armor,
@@ -3008,7 +3008,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
 
     private static Map<String, Double> buildIgnivorusExtras(IgnivorusAttributeBuffer buffer) {
         Map<String, Double> extras = new HashMap<>();
-        extras.put("ultimate_penalty_health", buffer.ultimatePenalty);
+        extras.put("skyfall_penalty_health", buffer.ultimatePenalty);
         extras.put("titans_ascension_trigger_health_fraction", buffer.ultimateTriggerHealthFraction);
         extras.put("taming_chance_base", buffer.tamingChanceBase);
         extras.put("taming_chance_beef", buffer.tamingChanceBeef);

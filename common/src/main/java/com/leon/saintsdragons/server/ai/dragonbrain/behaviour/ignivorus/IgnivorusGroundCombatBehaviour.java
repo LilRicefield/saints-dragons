@@ -139,7 +139,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
 
 
         if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_INFERNAL_BREATH)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_WING_SWIPE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_STOMP)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
@@ -206,8 +206,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         boolean biteOnlyPrey = DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target);
 
         if (!biteOnlyPrey && shouldTriggerLowHealthUltimate()) {
-            tryUseAbility(ModAbilities.IGNIVORUS_ULTIMATE, true, 20, 140, 180, 100);
-            if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)) {
+            tryUseAbility(ModAbilities.IGNIVORUS_SKYFALL, true, 20, 140, 180, 100);
+            if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL)) {
                 attackCooldown = 0;
                 return;
             }
@@ -255,7 +255,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_INFERNAL_BREATH)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL)
-            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL)
             || dragon.isLeaping()
             || dragon.isLeapImpactRecovering();
     }

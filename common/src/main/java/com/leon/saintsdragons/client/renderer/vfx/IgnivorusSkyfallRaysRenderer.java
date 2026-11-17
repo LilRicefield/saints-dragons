@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusUltimateAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -24,7 +24,7 @@ public final class IgnivorusSkyfallRaysRenderer {
                               MultiBufferSource buffers, float partialTick) {
         if (origin == null || !dragon.isAlive() || dragon.isInvisible()) return;
         float elapsed = dragon.getSkyfallElapsedTicks(partialTick);
-        float remaining = IgnivorusUltimateAbility.SKYFALL_EXPLOSION_TICK - elapsed;
+        float remaining = IgnivorusSkyfallAbility.SKYFALL_EXPLOSION_TICK - elapsed;
         if (elapsed < 0.0F || remaining <= 0.0F || remaining >= CHARGE_TICKS) return;
 
         float progress = 1.0F - remaining / CHARGE_TICKS;

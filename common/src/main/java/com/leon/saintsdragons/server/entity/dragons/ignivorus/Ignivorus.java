@@ -270,23 +270,23 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final int BULLDOZE_ENTER_TICKS = IgnivorusStatProfile.CataclysmicChargeAbility.ENTER_TICKS;
     private static final float MAX_FIRE_YAW_DEG = IgnivorusStatProfile.InfernalBreathAbility.MAX_AIM_YAW_DEGREES;
     private static final float MAX_FIRE_PITCH_DEG = IgnivorusStatProfile.InfernalBreathAbility.MAX_AIM_PITCH_DEGREES;
-    private static final double LEAP_ARC_FORWARD_DISTANCE = IgnivorusStatProfile.LeapSlamAbility.ARC_FORWARD_DISTANCE;
-    private static final double LEAP_ARC_HEIGHT = IgnivorusStatProfile.LeapSlamAbility.ARC_HEIGHT;
-    private static final int LEAP_ARC_ASCENT_TICKS = IgnivorusStatProfile.LeapSlamAbility.ARC_ASCENT_TICKS;
-    private static final int LEAP_ARC_DESCENT_TICKS = IgnivorusStatProfile.LeapSlamAbility.ARC_DESCENT_TICKS;
+    private static final double LEAP_ARC_FORWARD_DISTANCE = IgnivorusStatProfile.LeapingBodySlamAbility.ARC_FORWARD_DISTANCE;
+    private static final double LEAP_ARC_HEIGHT = IgnivorusStatProfile.LeapingBodySlamAbility.ARC_HEIGHT;
+    private static final int LEAP_ARC_ASCENT_TICKS = IgnivorusStatProfile.LeapingBodySlamAbility.ARC_ASCENT_TICKS;
+    private static final int LEAP_ARC_DESCENT_TICKS = IgnivorusStatProfile.LeapingBodySlamAbility.ARC_DESCENT_TICKS;
     private static final int LEAP_ARC_DURATION_TICKS = LEAP_ARC_ASCENT_TICKS + LEAP_ARC_DESCENT_TICKS;
-    private static final float LEAP_SLAM_DAMAGE = IgnivorusStatProfile.LeapSlamAbility.BASE_DAMAGE;
+    private static final float LEAP_SLAM_DAMAGE = IgnivorusStatProfile.LeapingBodySlamAbility.BASE_DAMAGE;
     private static final float DEFAULT_BULLDOZE_DAMAGE = IgnivorusStatProfile.CataclysmicChargeAbility.BASE_DAMAGE;
-    private static final double LEAP_SLAM_RADIUS = IgnivorusStatProfile.LeapSlamAbility.AOE_RADIUS;
-    private static final double LEAP_KNOCKBACK = IgnivorusStatProfile.LeapSlamAbility.KNOCKBACK;
-    private static final double LEAP_LIFT = IgnivorusStatProfile.LeapSlamAbility.LIFT;
-    private static final double LEAP_IMPACT_TRIGGER_HEIGHT = IgnivorusStatProfile.LeapSlamAbility.IMPACT_TRIGGER_HEIGHT;
-    private static final int LEAP_GROUNDED_FAILSAFE_TICKS = IgnivorusStatProfile.LeapSlamAbility.GROUNDED_FAILSAFE_TICKS;
-    private static final int LEAP_COOLDOWN_TICKS = IgnivorusStatProfile.LeapSlamAbility.COOLDOWN_TICKS;
-    private static final int LEAP_WINDUP_TICKS = IgnivorusStatProfile.LeapSlamAbility.WINDUP_TICKS;
+    private static final double LEAP_SLAM_RADIUS = IgnivorusStatProfile.LeapingBodySlamAbility.AOE_RADIUS;
+    private static final double LEAP_KNOCKBACK = IgnivorusStatProfile.LeapingBodySlamAbility.KNOCKBACK;
+    private static final double LEAP_LIFT = IgnivorusStatProfile.LeapingBodySlamAbility.LIFT;
+    private static final double LEAP_IMPACT_TRIGGER_HEIGHT = IgnivorusStatProfile.LeapingBodySlamAbility.IMPACT_TRIGGER_HEIGHT;
+    private static final int LEAP_GROUNDED_FAILSAFE_TICKS = IgnivorusStatProfile.LeapingBodySlamAbility.GROUNDED_FAILSAFE_TICKS;
+    private static final int LEAP_COOLDOWN_TICKS = IgnivorusStatProfile.LeapingBodySlamAbility.COOLDOWN_TICKS;
+    private static final int LEAP_WINDUP_TICKS = IgnivorusStatProfile.LeapingBodySlamAbility.WINDUP_TICKS;
     private static final int LEAP_STATE_NONE = IgnivorusStatProfile.Entity.LEAP_STATE_NONE;
     private static final int LEAP_STATE_TAKEOFF = IgnivorusStatProfile.Entity.LEAP_STATE_TAKEOFF;
-    private static final int LEAP_IMPACT_RECOVERY_DURATION = IgnivorusStatProfile.LeapSlamAbility.RECOVERY_TICKS;
+    private static final int LEAP_IMPACT_RECOVERY_DURATION = IgnivorusStatProfile.LeapingBodySlamAbility.RECOVERY_TICKS;
     private static final int FLEX_CONTROL_LOCK_TICKS = 170;
     private static final int FLEX_COOLDOWN_TICKS = IgnivorusStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final float SHAKE_DECAY_PER_TICK = 0.025F;
@@ -788,7 +788,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             }
             return false;
         }
-        if (isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)
+        if (isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL)
                 && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
@@ -1128,7 +1128,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
         boolean wildTransitionUltimate = !isTame()
                 && !phase2Active
-                && isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE);
+                && isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL);
         boolean shouldExtendRange = !isTame() && (phase2Active || wildTransitionUltimate
                 || wildPhase2PendingLanding || wildPhase2IdleTicks > 0);
         boolean hasModifier = followRange.getModifier(PHASE2_FOLLOW_RANGE_MODIFIER_UUID) != null;
@@ -1280,10 +1280,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         spawnLeapImpactDirtParticles(server);
         AABB damageArea = new AABB(
             landPos.x - LEAP_SLAM_RADIUS,
-            landPos.y - IgnivorusStatProfile.LeapSlamAbility.HITBOX_BELOW,
+            landPos.y - IgnivorusStatProfile.LeapingBodySlamAbility.HITBOX_BELOW,
             landPos.z - LEAP_SLAM_RADIUS,
             landPos.x + LEAP_SLAM_RADIUS,
-            landPos.y + getBbHeight() + IgnivorusStatProfile.LeapSlamAbility.HITBOX_ABOVE,
+            landPos.y + getBbHeight() + IgnivorusStatProfile.LeapingBodySlamAbility.HITBOX_ABOVE,
             landPos.z + LEAP_SLAM_RADIUS
         );
         List<LivingEntity> targets = server.getEntitiesOfClass(LivingEntity.class, damageArea,
@@ -1309,7 +1309,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private float resolveLeapSlamDamage() {
-        return getConfiguredAbilityDamage("leap_slam", LEAP_SLAM_DAMAGE);
+        return getConfiguredAbilityDamage("leaping_body_slam", LEAP_SLAM_DAMAGE);
     }
 
     private float resolveBulldozeDamage() {
@@ -1500,7 +1500,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 && !abilityName.equals(ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL.getName())
                 && !abilityName.equals(ModAbilities.IGNIVORUS_INFERNAL_BREATH.getName())
                 && !abilityName.equals(ModAbilities.IGNIVORUS_PYROCLAST.getName())
-                && !abilityName.equals(ModAbilities.IGNIVORUS_ULTIMATE.getName());
+                && !abilityName.equals(ModAbilities.IGNIVORUS_SKYFALL.getName());
     }
 
     @Override
@@ -1729,7 +1729,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private boolean isBabyAbilityBlocked(String abilityName) {
-        return ModAbilities.IGNIVORUS_ULTIMATE.getName().equals(abilityName)
+        return ModAbilities.IGNIVORUS_SKYFALL.getName().equals(abilityName)
                 || ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL.getName().equals(abilityName)
                 || ModAbilities.IGNIVORUS_PYROCLAST.getName().equals(abilityName)
                 || ModAbilities.IGNIVORUS_BODY_SLAM.getName().equals(abilityName)
@@ -1773,7 +1773,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         if (isBaby()) {
             return null;
         }
-        return new RiderAbilityBinding(ModAbilities.IGNIVORUS_ULTIMATE.getName(), RiderAbilityBinding.Activation.PRESS);
+        return new RiderAbilityBinding(ModAbilities.IGNIVORUS_SKYFALL.getName(), RiderAbilityBinding.Activation.PRESS);
     }
 
     @Override
@@ -2273,8 +2273,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         boolean skyfallReady = target != null && isTargetValid(target) && isGroundedForAction()
                 && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
                 && shouldTriggerWildUltimateAtCurrentHealth()
-                && combatManager.canStart(ModAbilities.IGNIVORUS_ULTIMATE)
-                && getAiCombatPacing().canUse(ModAbilities.IGNIVORUS_ULTIMATE, true);
+                && combatManager.canStart(ModAbilities.IGNIVORUS_SKYFALL)
+                && getAiCombatPacing().canUse(ModAbilities.IGNIVORUS_SKYFALL, true);
         return getActiveAbility() != null || getAiAirCombatBlockReason() != null || isTamingStunned()
                 || isSkyfallIdlePause()
                 || !isAerial() && (wildPhase2PendingLanding || skyfallReady);
@@ -2295,7 +2295,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     public String getAiPhaseDecision() {
-        if (isAbilityActive(ModAbilities.IGNIVORUS_ULTIMATE)) return "skyfall";
+        if (isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL)) return "skyfall";
         if (isSkyfallIdlePause()) return "phase2-idle-pause";
         if (wildPhase2PendingLanding) return "phase2-after-landing";
         return isPhase2Active() ? "phase2" : "phase1";

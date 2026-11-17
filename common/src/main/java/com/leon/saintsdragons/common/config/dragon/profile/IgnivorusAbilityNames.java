@@ -11,11 +11,14 @@ public final class IgnivorusAbilityNames {
             "fire_breath", "infernal_breath",
             "magma_pillar", "magma_upheaval",
             "fireball", "pyroclast",
+            "leap_slam", "leaping_body_slam",
+            "ultimate", "skyfall",
             "bulldoze", "cataclysmic_charge");
 
     private static final Map<String, String> LEGACY_EXTRAS = Map.of(
             "fire_breath_drain_per_tick", "infernal_breath_drain_per_tick",
             "fire_breath_regen_per_tick", "infernal_breath_regen_per_tick",
+            "ultimate_penalty_health", "skyfall_penalty_health",
             "ultimate_trigger_health_fraction", "titans_ascension_trigger_health_fraction");
 
     private IgnivorusAbilityNames() {

@@ -27,7 +27,7 @@ import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.Ignivoru
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusPyroclastAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusMagmaUpheavalAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusStompAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusUltimateAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusWingSwipeAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.nulljaw.NulljawBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.nulljaw.NulljawForwardTeleportAbility;
@@ -100,7 +100,7 @@ public final class ModAbilities {
     public static final DragonAbilityType<Ignivorus, IgnivorusBodySlamAbility> IGNIVORUS_BODY_SLAM = register("ignivorus_body_slam", IgnivorusBodySlamAbility::new);
     public static final DragonAbilityType<Ignivorus, IgnivorusWingSwipeAbility> IGNIVORUS_WING_SWIPE = register("ignivorus_wing_swipe", IgnivorusWingSwipeAbility::new);
     public static final DragonAbilityType<Ignivorus, IgnivorusStompAbility> IGNIVORUS_STOMP = register("ignivorus_stomp", IgnivorusStompAbility::new);
-    public static final DragonAbilityType<Ignivorus, IgnivorusUltimateAbility> IGNIVORUS_ULTIMATE = register("ignivorus_ultimate", IgnivorusUltimateAbility::new);
+    public static final DragonAbilityType<Ignivorus, IgnivorusSkyfallAbility> IGNIVORUS_SKYFALL = register("ignivorus_skyfall", "ignivorus_ultimate", IgnivorusSkyfallAbility::new);
     public static final DragonAbilityType<Ignivorus, HurtAbility<Ignivorus>> IGNIVORUS_HURT = register("ignivorus_hurt", HurtAbility::new);
     public static final DragonAbilityType<Ignivorus, DieAbility<Ignivorus>> IGNIVORUS_DIE = register("ignivorus_die", DieAbility::new);
 

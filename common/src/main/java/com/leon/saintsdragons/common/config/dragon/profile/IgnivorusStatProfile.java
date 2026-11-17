@@ -27,7 +27,7 @@ public final class IgnivorusStatProfile {
                 "infernal_breath", DragonElement.FIRE,
                 "magma_upheaval", DragonElement.FIRE,
                 "pyroclast", DragonElement.FIRE,
-                "ultimate", DragonElement.FIRE), IgnivorusAbilityNames.LEGACY_ABILITIES);
+                "skyfall", DragonElement.FIRE), IgnivorusAbilityNames.LEGACY_ABILITIES);
 
         private ElementalDamage() {
         }
@@ -35,7 +35,7 @@ public final class IgnivorusStatProfile {
 
     public static final class AncientTrait {
         public static final DragonStatModifiers MODIFIERS = new DragonStatModifiers(
-                5.0D, 2.0D, Map.of("ultimate", 10.0D), 6.0D);
+                5.0D, 2.0D, Map.of("skyfall", 10.0D), 6.0D);
 
         private AncientTrait() {
         }
@@ -77,15 +77,15 @@ public final class IgnivorusStatProfile {
         public static final double FLYING_SPEED = 0.35D;
         public static final double FLAMING_BITE_DAMAGE = 50.0D;
         public static final double BODY_SLAM_DAMAGE = 40.0D;
-        public static final double LEAP_SLAM_DAMAGE = 50.0D;
+        public static final double LEAPING_BODY_SLAM_DAMAGE = 50.0D;
         public static final double INFERNAL_BREATH_DAMAGE = 80.0D;
         public static final double PYROCLAST_DAMAGE = 70.0D;
         public static final double MAGMA_UPHEAVAL_DAMAGE = 18.0D;
         public static final double WING_SWIPE_DAMAGE = 15.0D;
         public static final double STOMP_DAMAGE = 18.0D;
         public static final double CATACLYSMIC_CHARGE_DAMAGE = 10.0D;
-        public static final double ULTIMATE_DAMAGE = 200.0D;
-        public static final double ULTIMATE_PENALTY_HEALTH = 50.0D;
+        public static final double SKYFALL_DAMAGE = 200.0D;
+        public static final double SKYFALL_PENALTY_HEALTH = 50.0D;
         public static final double TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION = 0.6D;
         public static final double TAMING_CHANCE_BASE = 14.2857D;
         public static final double TAMING_CHANCE_BEEF = 20.0D;
@@ -514,11 +514,11 @@ public final class IgnivorusStatProfile {
         }
     }
 
-    public static final class UltimateAbility {
+    public static final class SkyfallAbility {
         public static final int COOLDOWN_TICKS_RIDER = 0;
         public static final int COOLDOWN_TICKS_AI = 6000;
-        public static final float EXPLOSION_DAMAGE = (float) Config.ULTIMATE_DAMAGE;
-        public static final float PENALTY_HEALTH = (float) Config.ULTIMATE_PENALTY_HEALTH;
+        public static final float EXPLOSION_DAMAGE = (float) Config.SKYFALL_DAMAGE;
+        public static final float PENALTY_HEALTH = (float) Config.SKYFALL_PENALTY_HEALTH;
         public static final int SKYFALL_TICKS = 14 * 20;
         public static final int SKYFALL_AIR_SOUND_TICKS = 15 * 20;
         public static final int SKYFALL_EXPLOSION_TICK = (int) Math.round(6.23D * 20.0D);
@@ -534,7 +534,7 @@ public final class IgnivorusStatProfile {
         public static final double FIRE_PUFF_VIEW_DISTANCE_SQR = 128.0D * 128.0D;
         public static final int PHASE2_SKYFALL_OFFSET = 16;
 
-        private UltimateAbility() {
+        private SkyfallAbility() {
         }
     }
 
@@ -636,12 +636,12 @@ public final class IgnivorusStatProfile {
         }
     }
 
-    public static final class LeapSlamAbility {
+    public static final class LeapingBodySlamAbility {
         public static final double ARC_FORWARD_DISTANCE = 42.0D;
         public static final double ARC_HEIGHT = 15.0D;
         public static final int ARC_ASCENT_TICKS = 20;
         public static final int ARC_DESCENT_TICKS = 10;
-        public static final float BASE_DAMAGE = (float) Config.LEAP_SLAM_DAMAGE;
+        public static final float BASE_DAMAGE = (float) Config.LEAPING_BODY_SLAM_DAMAGE;
         public static final double AOE_RADIUS = 20.0D;
         public static final double KNOCKBACK = 5.5D;
         public static final double LIFT = 0.8D;
@@ -653,7 +653,7 @@ public final class IgnivorusStatProfile {
         public static final double HITBOX_BELOW = 1.0D;
         public static final double HITBOX_ABOVE = 1.0D;
 
-        private LeapSlamAbility() {
+        private LeapingBodySlamAbility() {
         }
     }
 
@@ -665,15 +665,15 @@ public final class IgnivorusStatProfile {
         double flyingSpeed = Config.FLYING_SPEED;
         double biteDamage = Config.FLAMING_BITE_DAMAGE;
         double bodySlamDamage = Config.BODY_SLAM_DAMAGE;
-        double leapSlamDamage = Config.LEAP_SLAM_DAMAGE;
+        double leapSlamDamage = Config.LEAPING_BODY_SLAM_DAMAGE;
         double fireBreathDamage = Config.INFERNAL_BREATH_DAMAGE;
         double fireballDamage = Config.PYROCLAST_DAMAGE;
         double magmaPillarDamage = Config.MAGMA_UPHEAVAL_DAMAGE;
         double wingSwipeDamage = Config.WING_SWIPE_DAMAGE;
         double stompDamage = Config.STOMP_DAMAGE;
         double bulldozeDamage = Config.CATACLYSMIC_CHARGE_DAMAGE;
-        double ultimateDamage = Config.ULTIMATE_DAMAGE;
-        double ultimatePenaltyHealth = Config.ULTIMATE_PENALTY_HEALTH;
+        double ultimateDamage = Config.SKYFALL_DAMAGE;
+        double ultimatePenaltyHealth = Config.SKYFALL_PENALTY_HEALTH;
         double ultimateTriggerHealthFraction = Config.TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION;
         double tamingChanceBase = Config.TAMING_CHANCE_BASE;
         double tamingChanceBeef = Config.TAMING_CHANCE_BEEF;
@@ -698,15 +698,15 @@ public final class IgnivorusStatProfile {
                 flyingSpeed = (double) configClass.getField("IGNIVORUS_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_FLYING_SPEED").get(null));
                 biteDamage = (double) configClass.getField("IGNIVORUS_FLAMING_BITE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_FLAMING_BITE_DAMAGE").get(null));
                 bodySlamDamage = (double) configClass.getField("IGNIVORUS_BODY_SLAM_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_BODY_SLAM_DAMAGE").get(null));
-                leapSlamDamage = (double) configClass.getField("IGNIVORUS_LEAP_SLAM_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_LEAP_SLAM_DAMAGE").get(null));
+                leapSlamDamage = (double) configClass.getField("IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE").get(null));
                 fireBreathDamage = (double) configClass.getField("IGNIVORUS_INFERNAL_BREATH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_INFERNAL_BREATH_DAMAGE").get(null));
                 fireballDamage = (double) configClass.getField("IGNIVORUS_PYROCLAST_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_PYROCLAST_DAMAGE").get(null));
                 magmaPillarDamage = (double) configClass.getField("IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE").get(null));
                 wingSwipeDamage = (double) configClass.getField("IGNIVORUS_WING_SWIPE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_WING_SWIPE_DAMAGE").get(null));
                 stompDamage = (double) configClass.getField("IGNIVORUS_STOMP_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_STOMP_DAMAGE").get(null));
                 bulldozeDamage = (double) configClass.getField("IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE").get(null));
-                ultimateDamage = (double) configClass.getField("IGNIVORUS_ULTIMATE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_ULTIMATE_DAMAGE").get(null));
-                ultimatePenaltyHealth = (double) configClass.getField("IGNIVORUS_ULTIMATE_PENALTY_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_ULTIMATE_PENALTY_HEALTH").get(null));
+                ultimateDamage = (double) configClass.getField("IGNIVORUS_SKYFALL_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_SKYFALL_DAMAGE").get(null));
+                ultimatePenaltyHealth = (double) configClass.getField("IGNIVORUS_SKYFALL_PENALTY_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_SKYFALL_PENALTY_HEALTH").get(null));
                 ultimateTriggerHealthFraction = (double) configClass.getField("IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION").get(null));
                 tamingChanceBase = (double) configClass.getField("IGNIVORUS_TAMING_CHANCE_BASE").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_TAMING_CHANCE_BASE").get(null));
                 tamingChanceBeef = (double) configClass.getField("IGNIVORUS_TAMING_CHANCE_BEEF").get(null).getClass().getMethod("get").invoke(configClass.getField("IGNIVORUS_TAMING_CHANCE_BEEF").get(null));
@@ -725,7 +725,7 @@ public final class IgnivorusStatProfile {
         }
 
         Map<String, Double> extras = new HashMap<>();
-        extras.put("ultimate_penalty_health", ultimatePenaltyHealth);
+        extras.put("skyfall_penalty_health", ultimatePenaltyHealth);
         extras.put("titans_ascension_trigger_health_fraction", ultimateTriggerHealthFraction);
         extras.put("infernal_breath_drain_per_tick", fireBreathDrainPerTick);
         extras.put("infernal_breath_regen_per_tick", fireBreathRegenPerTick);
@@ -746,14 +746,14 @@ public final class IgnivorusStatProfile {
                 Map.of(
                         "flaming_bite", DragonAbilityOverride.ofDamage(biteDamage),
                         "body_slam", DragonAbilityOverride.ofDamage(bodySlamDamage),
-                        "leap_slam", DragonAbilityOverride.ofDamage(leapSlamDamage),
+                        "leaping_body_slam", DragonAbilityOverride.ofDamage(leapSlamDamage),
                         "infernal_breath", DragonAbilityOverride.ofDamage(fireBreathDamage),
                         "pyroclast", DragonAbilityOverride.ofDamage(fireballDamage),
                         "magma_upheaval", DragonAbilityOverride.ofDamage(magmaPillarDamage),
                         "wing_swipe", DragonAbilityOverride.ofDamage(wingSwipeDamage),
                         "stomp", DragonAbilityOverride.ofDamage(stompDamage),
                         "cataclysmic_charge", DragonAbilityOverride.ofDamage(bulldozeDamage),
-                        "ultimate", DragonAbilityOverride.ofDamage(ultimateDamage)
+                        "skyfall", DragonAbilityOverride.ofDamage(ultimateDamage)
                 ),
                 extras,
                 Map.of(

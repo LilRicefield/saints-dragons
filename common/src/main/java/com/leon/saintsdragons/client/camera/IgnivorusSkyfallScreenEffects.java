@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.client.camera;
 
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusUltimateAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,7 +17,7 @@ public final class IgnivorusSkyfallScreenEffects {
             if (!(entity instanceof Ignivorus dragon) || !dragon.isAlive()) continue;
             float elapsed = dragon.getSkyfallElapsedTicks(partialTick);
             if (elapsed < 0.0F) continue;
-            float time = elapsed - IgnivorusUltimateAbility.SKYFALL_EXPLOSION_TICK;
+            float time = elapsed - IgnivorusSkyfallAbility.SKYFALL_EXPLOSION_TICK;
             float strength = mc.player.getVehicle() == dragon ? 1.0F
                     : 1.0F - smooth((float) (mc.gameRenderer.getMainCamera().getPosition().distanceTo(dragon.position()) / 80.0D));
             if (time < 0.0F) {

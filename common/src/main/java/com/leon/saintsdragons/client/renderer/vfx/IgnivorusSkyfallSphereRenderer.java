@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusUltimateAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,7 +32,7 @@ public abstract class IgnivorusSkyfallSphereRenderer extends RenderType {
     public static void render(Ignivorus dragon, PoseStack poses, MultiBufferSource buffers, float partialTick) {
         if (!dragon.isAlive() || dragon.isInvisible()) return;
         float elapsed = dragon.getSkyfallElapsedTicks(partialTick);
-        float remaining = IgnivorusUltimateAbility.SKYFALL_EXPLOSION_TICK - elapsed;
+        float remaining = IgnivorusSkyfallAbility.SKYFALL_EXPLOSION_TICK - elapsed;
         if (elapsed < 0.0F || remaining <= 0.0F || remaining >= 6.0F) return;
         float progress = 1.0F - remaining / 6.0F;
         float radius = Mth.lerp(1.0F - (1.0F - progress) * (1.0F - progress), 2.0F, 38.0F);

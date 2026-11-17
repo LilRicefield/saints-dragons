@@ -607,9 +607,9 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.IGNIVORUS_BODY_SLAM_DAMAGE::get,
                 ForgeDragonAttributesConfig.IGNIVORUS_BODY_SLAM_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.leap_slam_damage"),
-                ForgeDragonAttributesConfig.IGNIVORUS_LEAP_SLAM_DAMAGE::get,
-                ForgeDragonAttributesConfig.IGNIVORUS_LEAP_SLAM_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.leaping_body_slam_damage"),
+                ForgeDragonAttributesConfig.IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE::get,
+                ForgeDragonAttributesConfig.IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.infernal_breath_damage"),
                 ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_DAMAGE::get,
@@ -635,13 +635,13 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE::get,
                 ForgeDragonAttributesConfig.IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.ultimate_damage"),
-                ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_DAMAGE::get,
-                ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.skyfall_damage"),
+                ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_DAMAGE::get,
+                ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.ultimate_penalty"),
-                ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_PENALTY_HEALTH::get,
-                ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_PENALTY_HEALTH::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.skyfall_penalty"),
+                ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_PENALTY_HEALTH::get,
+                ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_PENALTY_HEALTH::set,
                 null));
         entries.add(new PercentDoubleEntry(Component.translatable("config.saintsdragons.attributes.ignivorus.titans_ascension_trigger_health_fraction"),
                 ForgeDragonAttributesConfig.IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION::get,
@@ -1130,15 +1130,15 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.IGNIVORUS_FLYING_SPEED.set(ForgeDragonAttributesConfig.IGNIVORUS_FLYING_SPEED.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_FLAMING_BITE_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_FLAMING_BITE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_BODY_SLAM_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_BODY_SLAM_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.IGNIVORUS_LEAP_SLAM_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_LEAP_SLAM_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_PYROCLAST_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_PYROCLAST_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_WING_SWIPE_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_WING_SWIPE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_STOMP_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_STOMP_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_PENALTY_HEALTH.set(ForgeDragonAttributesConfig.IGNIVORUS_ULTIMATE_PENALTY_HEALTH.getDefault());
+                ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_DAMAGE.set(ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_PENALTY_HEALTH.set(ForgeDragonAttributesConfig.IGNIVORUS_SKYFALL_PENALTY_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION.set(ForgeDragonAttributesConfig.IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_DRAIN_PER_TICK.set(ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_DRAIN_PER_TICK.getDefault());
                 ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_REGEN_PER_TICK.set(ForgeDragonAttributesConfig.IGNIVORUS_INFERNAL_BREATH_REGEN_PER_TICK.getDefault());

@@ -9,7 +9,7 @@
     "body_slam": {
       "damage": 40.0
     },
-    "leap_slam": {
+    "leaping_body_slam": {
       "damage": 50.0
     },
     "infernal_breath": {
@@ -30,12 +30,12 @@
     "cataclysmic_charge": {
       "damage": 10.0
     },
-    "ultimate": {
+    "skyfall": {
       "damage": 200.0
     }
   },
   "extra": {
-    "ultimate_penalty_health": 50.0,
+    "skyfall_penalty_health": 50.0,
     "titans_ascension_trigger_health_fraction": 0.6,
     "infernal_breath_drain_per_tick": 0.004166666666666667,
     "infernal_breath_regen_per_tick": 0.0025,

@@ -95,7 +95,7 @@ public class IgnivorusInteractionHandler extends AbstractDragonInteractionHandle
                 }
                 dragon.setOrderedToSit(true);
                 dragon.setCommand(1);
-                dragon.combatManager.clearAbilityCooldown(ModAbilities.IGNIVORUS_ULTIMATE);
+                dragon.combatManager.clearAbilityCooldown(ModAbilities.IGNIVORUS_SKYFALL);
                 dragon.level().broadcastEntityEvent(dragon, (byte) 7);
                 if (!legacyTaming) {
                     dragon.resetTamingFailures();
@@ -196,7 +196,7 @@ public class IgnivorusInteractionHandler extends AbstractDragonInteractionHandle
                     dragon.tame(player);
                     dragon.setOrderedToSit(true);
                     dragon.setCommand(1);
-                    dragon.combatManager.clearAbilityCooldown(ModAbilities.IGNIVORUS_ULTIMATE);
+                    dragon.combatManager.clearAbilityCooldown(ModAbilities.IGNIVORUS_SKYFALL);
                     triggerTamingAdvancement(player);
                 }
         );

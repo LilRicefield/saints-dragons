@@ -185,9 +185,9 @@ public final class IgnivorusAirCombatBehaviour extends AirCombatMovementBehaviou
         Ignivorus dragon = context.dragon();
         if (!visible || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
                 || !dragon.shouldTriggerWildUltimateAtCurrentHealth()
-                || !canUse(dragon, ModAbilities.IGNIVORUS_ULTIMATE, true)
-                || !dragon.combatManager.tryUseAbility(ModAbilities.IGNIVORUS_ULTIMATE)) return false;
-        dragon.getAiCombatPacing().recordUse(ModAbilities.IGNIVORUS_ULTIMATE, 20, 140, true, 180, 100);
+                || !canUse(dragon, ModAbilities.IGNIVORUS_SKYFALL, true)
+                || !dragon.combatManager.tryUseAbility(ModAbilities.IGNIVORUS_SKYFALL)) return false;
+        dragon.getAiCombatPacing().recordUse(ModAbilities.IGNIVORUS_SKYFALL, 20, 140, true, 180, 100);
         context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
         lastDecision = "skyfall:low-health";
         return true;

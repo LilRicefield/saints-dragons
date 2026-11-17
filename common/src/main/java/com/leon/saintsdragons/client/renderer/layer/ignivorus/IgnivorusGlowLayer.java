@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.client.renderer.layer.ignivorus;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusUltimateAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -109,7 +109,7 @@ public class IgnivorusGlowLayer extends GeoRenderLayer<Ignivorus> {
 
     private static float skyfallGlow(float elapsed) {
         if (elapsed < 0.0F) return 0.0F;
-        float afterExplosion = elapsed - IgnivorusUltimateAbility.SKYFALL_EXPLOSION_TICK;
+        float afterExplosion = elapsed - IgnivorusSkyfallAbility.SKYFALL_EXPLOSION_TICK;
         if (afterExplosion < 0.0F) {
             float buildup = Mth.clamp(1.0F + afterExplosion / 60.0F, 0.0F, 1.0F);
             return buildup * buildup * (3.0F - 2.0F * buildup);

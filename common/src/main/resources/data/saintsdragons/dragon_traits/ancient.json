@@ -3,7 +3,7 @@
     "max_health": 5.0,
     "attack_damage": 2.0,
     "ability_damage": {
-      "ultimate": 10.0
+      "skyfall": 10.0
     }
   },
   "armor": 6.0

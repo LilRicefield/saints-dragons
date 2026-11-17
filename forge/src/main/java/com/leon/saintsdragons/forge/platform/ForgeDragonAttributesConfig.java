@@ -121,15 +121,15 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_FLYING_SPEED;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_FLAMING_BITE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_BODY_SLAM_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_LEAP_SLAM_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_INFERNAL_BREATH_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_PYROCLAST_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_WING_SWIPE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_STOMP_DAMAGE;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_ULTIMATE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue IGNIVORUS_ULTIMATE_PENALTY_HEALTH;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_SKYFALL_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue IGNIVORUS_SKYFALL_PENALTY_HEALTH;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_INFERNAL_BREATH_DRAIN_PER_TICK;
     public static ForgeConfigSpec.DoubleValue IGNIVORUS_INFERNAL_BREATH_REGEN_PER_TICK;
@@ -338,15 +338,15 @@ public final class ForgeDragonAttributesConfig {
         IGNIVORUS_FLYING_SPEED = builder.defineInRange("flying_speed", IgnivorusStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
         IGNIVORUS_FLAMING_BITE_DAMAGE = builder.defineInRange("flaming_bite_damage", IgnivorusStatProfile.Config.FLAMING_BITE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_BODY_SLAM_DAMAGE = builder.defineInRange("body_slam_damage", IgnivorusStatProfile.Config.BODY_SLAM_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_LEAP_SLAM_DAMAGE = builder.defineInRange("leap_slam_damage", IgnivorusStatProfile.Config.LEAP_SLAM_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_LEAPING_BODY_SLAM_DAMAGE = builder.defineInRange("leaping_body_slam_damage", IgnivorusStatProfile.Config.LEAPING_BODY_SLAM_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_INFERNAL_BREATH_DAMAGE = builder.defineInRange("infernal_breath_damage", IgnivorusStatProfile.Config.INFERNAL_BREATH_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_PYROCLAST_DAMAGE = builder.defineInRange("pyroclast_damage", IgnivorusStatProfile.Config.PYROCLAST_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_MAGMA_UPHEAVAL_DAMAGE = builder.defineInRange("magma_upheaval_damage", IgnivorusStatProfile.Config.MAGMA_UPHEAVAL_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_WING_SWIPE_DAMAGE = builder.defineInRange("wing_swipe_damage", IgnivorusStatProfile.Config.WING_SWIPE_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_STOMP_DAMAGE = builder.defineInRange("stomp_damage", IgnivorusStatProfile.Config.STOMP_DAMAGE, 0.0, 100000.0);
         IGNIVORUS_CATACLYSMIC_CHARGE_DAMAGE = builder.defineInRange("cataclysmic_charge_damage", IgnivorusStatProfile.Config.CATACLYSMIC_CHARGE_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_ULTIMATE_DAMAGE = builder.defineInRange("ultimate_damage", IgnivorusStatProfile.Config.ULTIMATE_DAMAGE, 0.0, 100000.0);
-        IGNIVORUS_ULTIMATE_PENALTY_HEALTH = builder.defineInRange("ultimate_penalty_health", IgnivorusStatProfile.Config.ULTIMATE_PENALTY_HEALTH, 1.0, 10000.0);
+        IGNIVORUS_SKYFALL_DAMAGE = builder.defineInRange("skyfall_damage", IgnivorusStatProfile.Config.SKYFALL_DAMAGE, 0.0, 100000.0);
+        IGNIVORUS_SKYFALL_PENALTY_HEALTH = builder.defineInRange("skyfall_penalty_health", IgnivorusStatProfile.Config.SKYFALL_PENALTY_HEALTH, 1.0, 10000.0);
         IGNIVORUS_TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION = builder.defineInRange("titans_ascension_trigger_health_fraction", IgnivorusStatProfile.Config.TITANS_ASCENSION_TRIGGER_HEALTH_FRACTION, 0.0, 1.0);
         IGNIVORUS_INFERNAL_BREATH_DRAIN_PER_TICK = builder.defineInRange("infernal_breath_drain_per_tick", IgnivorusStatProfile.Config.INFERNAL_BREATH_DRAIN_PER_TICK, 0.0, 1.0);
         IGNIVORUS_INFERNAL_BREATH_REGEN_PER_TICK = builder.defineInRange("infernal_breath_regen_per_tick", IgnivorusStatProfile.Config.INFERNAL_BREATH_REGEN_PER_TICK, 0.0, 1.0);
@@ -491,15 +491,18 @@ public final class ForgeDragonAttributesConfig {
                 "summon_storm_supercharge_ticks", "tempest_ascendant_supercharge_ticks",
                 "summon_storm_supercharge_damage_multiplier", "tempest_ascendant_supercharge_damage_multiplier",
                 "summon_storm_duration_ticks", "tempest_ascendant_duration_ticks"),
-                "ignivorus", Map.of(
-                        "bite_damage", "flaming_bite_damage",
-                        "fire_breath_damage", "infernal_breath_damage",
-                        "fireball_damage", "pyroclast_damage",
-                        "magma_pillar_damage", "magma_upheaval_damage",
-                        "bulldoze_damage", "cataclysmic_charge_damage",
-                        "fire_breath_drain_per_tick", "infernal_breath_drain_per_tick",
-                        "fire_breath_regen_per_tick", "infernal_breath_regen_per_tick",
-                        "ultimate_trigger_health_fraction", "titans_ascension_trigger_health_fraction"));
+                "ignivorus", Map.ofEntries(
+                        Map.entry("bite_damage", "flaming_bite_damage"),
+                        Map.entry("fire_breath_damage", "infernal_breath_damage"),
+                        Map.entry("fireball_damage", "pyroclast_damage"),
+                        Map.entry("magma_pillar_damage", "magma_upheaval_damage"),
+                        Map.entry("bulldoze_damage", "cataclysmic_charge_damage"),
+                        Map.entry("fire_breath_drain_per_tick", "infernal_breath_drain_per_tick"),
+                        Map.entry("fire_breath_regen_per_tick", "infernal_breath_regen_per_tick"),
+                        Map.entry("ultimate_trigger_health_fraction", "titans_ascension_trigger_health_fraction"),
+                        Map.entry("leap_slam_damage", "leaping_body_slam_damage"),
+                        Map.entry("ultimate_damage", "skyfall_damage"),
+                        Map.entry("ultimate_penalty_health", "skyfall_penalty_health")));
         try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
             config.load();
             boolean changed = false;
