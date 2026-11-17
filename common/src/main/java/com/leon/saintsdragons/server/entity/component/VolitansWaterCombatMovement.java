@@ -77,7 +77,7 @@ public final class VolitansWaterCombatMovement {
             decision = "shore-pursuit";
             return center;
         }
-        boolean breath = dragon.isAbilityActive(ModAbilities.VOLITANS_BREATH);
+        boolean breath = dragon.isAbilityActive(ModAbilities.VOLITANS_TORRENT_MIASMA);
         if (wasMelee || (wasBreath && !breath)) {
             destination = null;
             nextDecision = 0;

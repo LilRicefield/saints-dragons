@@ -24,6 +24,7 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManage
 
 import com.leon.saintsdragons.common.block.VolitansEggBlock;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModBlocks;
@@ -38,8 +39,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.VolitansBrain;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
-import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansBurrowAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansPoisonBallAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansEarthbreachAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansVenomGlobulesAbility;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.base.DragonVariant;
@@ -225,7 +226,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final EntityDataAccessor<Float> DATA_RIDER_NUDGE_STEER_OFFSET =
             SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.FLOAT);
 
-    private static final double RIDER_BURROW_SPEED = VolitansStatProfile.BurrowAbility.RIDER_SPEED;
+    private static final double RIDER_BURROW_SPEED = VolitansStatProfile.EarthbreachAbility.RIDER_SPEED;
     private static final double RIDER_SWIM_SPEED = VolitansStatProfile.Entity.RIDER_SWIM_SPEED;
     public static final int TAKEOFF_ANIMATION_TICKS = VolitansStatProfile.Entity.TAKEOFF_ANIMATION_TICKS;
     public static final DragonAirCombatSettings AI_AIR_COMBAT_SETTINGS =
@@ -288,8 +289,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     public static final double LANDING_BLEND_ALTITUDE = VolitansStatProfile.Entity.LANDING_BLEND_ALTITUDE;
     public static final double BREED_PARTNER_RANGE = VolitansStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = VolitansStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final float BURROW_MOVE_SHAKE_INTENSITY = VolitansStatProfile.BurrowAbility.MOVE_SHAKE_INTENSITY;
-    private static final int BURROW_EXIT_TAKEOFF_BLOCK_BUFFER_TICKS = VolitansStatProfile.BurrowAbility.EXIT_TAKEOFF_BLOCK_BUFFER_TICKS;
+    private static final float BURROW_MOVE_SHAKE_INTENSITY = VolitansStatProfile.EarthbreachAbility.MOVE_SHAKE_INTENSITY;
+    private static final int BURROW_EXIT_TAKEOFF_BLOCK_BUFFER_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_TAKEOFF_BLOCK_BUFFER_TICKS;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.volitans.grumble1", ModSounds.VOLITANS_GRUMBLE_1, 1.0f, 0.98f, 0.08f, false, false, false)
             .add("grumble2", AnimationHelper.VOCAL_CONTROLLER, "animation.volitans.grumble2", ModSounds.VOLITANS_GRUMBLE_2, 1.0f, 0.98f, 0.08f, false, false, false)
@@ -299,11 +300,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final DragonBreathPose breathPose = new DragonBreathPose(VolitansStatProfile.BreathPose.PROFILE);
     private static final DragonCombatAim.Profile BREATH_AIM = new DragonCombatAim.Profile(
-            VolitansStatProfile.BreathAbility.MAX_AIM_YAW_DEGREES,
-            VolitansStatProfile.BreathAbility.MAX_AIM_PITCH_DEGREES,
-                    VolitansStatProfile.BreathAbility.AIM_TURN_DEGREES, VolitansStatProfile.BreathAbility.AIM_LEAD_TICKS,
-            VolitansStatProfile.BreathAbility.AI_AIR_AIM_TURN_DEGREES,
-            VolitansStatProfile.BreathAbility.AI_AIR_BODY_TURN_DEGREES);
+            VolitansStatProfile.TorrentMiasmaAbility.MAX_AIM_YAW_DEGREES,
+            VolitansStatProfile.TorrentMiasmaAbility.MAX_AIM_PITCH_DEGREES,
+                    VolitansStatProfile.TorrentMiasmaAbility.AIM_TURN_DEGREES, VolitansStatProfile.TorrentMiasmaAbility.AIM_LEAD_TICKS,
+            VolitansStatProfile.TorrentMiasmaAbility.AI_AIR_AIM_TURN_DEGREES,
+            VolitansStatProfile.TorrentMiasmaAbility.AI_AIR_BODY_TURN_DEGREES);
     private final VolitansBreathStream breathStream = new VolitansBreathStream(this);
     private final DragonCombatLearning combatLearning = new DragonCombatLearning(this,
             DragonCombatLearning.Profile.standard(DragonCombatLearning.Attack.BREATH));
@@ -536,19 +537,19 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     public boolean isRiderMeleeToggleHandledByAbility(@Nullable String abilityId) {
-        return ModAbilities.VOLITANS_BREATH.getName().equals(abilityId);
+        return ModAbilities.VOLITANS_TORRENT_MIASMA.getName().equals(abilityId);
     }
 
     @Override
     public RiderDualAbilityBinding getPrimaryRiderDualAbility() {
         return RiderDualAbilityBinding.milliseconds(ModAbilities.VOLITANS_ROAR.getName(),
-                new RiderAbilityBinding(ModAbilities.VOLITANS_POISON_BALL.getName(), RiderAbilityBinding.Activation.HOLD), 180L);
+                new RiderAbilityBinding(ModAbilities.VOLITANS_VENOM_GLOBULES.getName(), RiderAbilityBinding.Activation.HOLD), 180L);
     }
 
     @Override
     public RiderDualAbilityBinding getTertiaryRiderDualAbility() {
         return RiderDualAbilityBinding.ticks(ModAbilities.VOLITANS_CLAW.getName(),
-                new RiderAbilityBinding(ModAbilities.VOLITANS_BREATH.getName(), RiderAbilityBinding.Activation.HOLD), 5);
+                new RiderAbilityBinding(ModAbilities.VOLITANS_TORRENT_MIASMA.getName(), RiderAbilityBinding.Activation.HOLD), 5);
     }
 
     @Override
@@ -818,10 +819,10 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     protected void onRiderAbilityUse(Player player, String abilityName) {
         if (isBurrowing()) {
-            if (ModAbilities.VOLITANS_BURROW.getName().equals(abilityName)) {
+            if (ModAbilities.VOLITANS_EARTHBREACH.getName().equals(abilityName)) {
                 var active = combatManager.getActiveAbility();
-                if (active instanceof VolitansBurrowAbility burrowAbility
-                        && active.getAbilityType() == ModAbilities.VOLITANS_BURROW) {
+                if (active instanceof VolitansEarthbreachAbility burrowAbility
+                        && active.getAbilityType() == ModAbilities.VOLITANS_EARTHBREACH) {
                     burrowAbility.requestExit(true);
                 } else {
                     setBurrowing(false);
@@ -830,10 +831,10 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             return;
         }
         if (abilityName != null && !abilityName.isEmpty()) {
-            if (ModAbilities.VOLITANS_BURROW.getName().equals(abilityName)) {
+            if (ModAbilities.VOLITANS_EARTHBREACH.getName().equals(abilityName)) {
                 var active = combatManager.getActiveAbility();
-                if (active instanceof VolitansBurrowAbility burrowAbility
-                        && active.getAbilityType() == ModAbilities.VOLITANS_BURROW) {
+                if (active instanceof VolitansEarthbreachAbility burrowAbility
+                        && active.getAbilityType() == ModAbilities.VOLITANS_EARTHBREACH) {
                     burrowAbility.requestExit(true);
                     return;
                 }
@@ -865,10 +866,10 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         if (isBurrowing()) {
             return true;
         }
-        if (ModAbilities.VOLITANS_POISON_BALL.getName().equals(abilityName)) {
+        if (ModAbilities.VOLITANS_VENOM_GLOBULES.getName().equals(abilityName)) {
             var active = combatManager.getActiveAbility();
-            if (active != null && active.getAbilityType() == ModAbilities.VOLITANS_POISON_BALL) {
-                ((VolitansPoisonBallAbility) active).requestRelease();
+            if (active != null && active.getAbilityType() == ModAbilities.VOLITANS_VENOM_GLOBULES) {
+                ((VolitansVenomGlobulesAbility) active).requestRelease();
                 return true;
             }
         }
@@ -902,7 +903,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         }
 
         if (action == DragonRiderAction.TOGGLE_MELEE) {
-            if (combatManager.isAbilityActive(ModAbilities.VOLITANS_BREATH)) {
+            if (combatManager.isAbilityActive(ModAbilities.VOLITANS_TORRENT_MIASMA)) {
                 toggleBreathMode();
                 player.displayClientMessage(
                         Component.translatable(
@@ -1170,7 +1171,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         LivingEntity target = getTarget();
         return target != null && isTargetValid(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
                 && !isInWaterOrBubble() && !isAiSpecialCombatActive() && !isAiSpecialCombatReserved()
-                && combatManager.getAiStartBlockReason(ModAbilities.VOLITANS_POISON_BALL, false) == null;
+                && combatManager.getAiStartBlockReason(ModAbilities.VOLITANS_VENOM_GLOBULES, false) == null;
     }
 
     private boolean isAiAirRangedReady() {
@@ -1410,8 +1411,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     public RiderAbilityBinding getSecondaryRiderAbility() {
         String abilityId = (isFlying() || !isGroundedForAction())
-                ? ModAbilities.VOLITANS_ULTIMATE.getName()
-                : ModAbilities.VOLITANS_BURROW.getName();
+                ? ModAbilities.VOLITANS_VENOMFALL.getName()
+                : ModAbilities.VOLITANS_EARTHBREACH.getName();
         return new RiderAbilityBinding(abilityId, RiderAbilityBinding.Activation.PRESS);
     }
 
@@ -1945,13 +1946,13 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     protected boolean isRidingAbilityAllowed(DragonAbilityType<?, ?> abilityType) {
         return abilityType == ModAbilities.VOLITANS_ROAR
-                || abilityType == ModAbilities.VOLITANS_BURROW
+                || abilityType == ModAbilities.VOLITANS_EARTHBREACH
                 || abilityType == ModAbilities.VOLITANS_BITE
                 || abilityType == ModAbilities.VOLITANS_CLAW
-                || abilityType == ModAbilities.VOLITANS_BREATH
-                || abilityType == ModAbilities.VOLITANS_POISON_BALL
+                || abilityType == ModAbilities.VOLITANS_TORRENT_MIASMA
+                || abilityType == ModAbilities.VOLITANS_VENOM_GLOBULES
                 || abilityType == ModAbilities.VOLITANS_HORN_GORE
-                || abilityType == ModAbilities.VOLITANS_ULTIMATE;
+                || abilityType == ModAbilities.VOLITANS_VENOMFALL;
     }
 
     public int getBreathMode() {
@@ -2253,38 +2254,38 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 || isAbilityActive(ModAbilities.VOLITANS_CLAW)
                 || isAbilityActive(ModAbilities.VOLITANS_HORN_GORE)
                 || isAbilityActive(ModAbilities.VOLITANS_ROAR)
-                || isAbilityActive(ModAbilities.VOLITANS_POISON_BALL)
-                || isAbilityActive(ModAbilities.VOLITANS_BREATH)
-                || isAbilityActive(ModAbilities.VOLITANS_BURROW);
+                || isAbilityActive(ModAbilities.VOLITANS_VENOM_GLOBULES)
+                || isAbilityActive(ModAbilities.VOLITANS_TORRENT_MIASMA)
+                || isAbilityActive(ModAbilities.VOLITANS_EARTHBREACH);
     }
 
     public boolean isAiRootedByAbility() {
         if (isAbilityActive(ModAbilities.VOLITANS_ROAR) && !isFlying() && !isInWaterOrBubble()) {
             return true;
         }
-        if (isAbilityActive(ModAbilities.VOLITANS_POISON_BALL) && !isFlying() && !isInWaterOrBubble()) {
+        if (isAbilityActive(ModAbilities.VOLITANS_VENOM_GLOBULES) && !isFlying() && !isInWaterOrBubble()) {
             return true;
         }
-        return isAbilityActive(ModAbilities.VOLITANS_BURROW) && !isBurrowing();
+        return isAbilityActive(ModAbilities.VOLITANS_EARTHBREACH) && !isBurrowing();
     }
 
     public boolean shouldAiHoldPositionForAbility() {
         return isAiRootedByAbility()
-                || (isAbilityActive(ModAbilities.VOLITANS_BREATH) && !isAerial() && !isInWaterOrBubble());
+                || (isAbilityActive(ModAbilities.VOLITANS_TORRENT_MIASMA) && !isAerial() && !isInWaterOrBubble());
     }
 
     public void requestPoisonBallRelease() {
         var active = combatManager.getActiveAbility();
-        if (active instanceof VolitansPoisonBallAbility poisonBallAbility
-                && active.getAbilityType() == ModAbilities.VOLITANS_POISON_BALL) {
+        if (active instanceof VolitansVenomGlobulesAbility poisonBallAbility
+                && active.getAbilityType() == ModAbilities.VOLITANS_VENOM_GLOBULES) {
             poisonBallAbility.requestRelease();
         }
     }
 
     public void requestBurrowExit(boolean withBurst) {
         var active = combatManager.getActiveAbility();
-        if (active instanceof VolitansBurrowAbility burrowAbility
-                && active.getAbilityType() == ModAbilities.VOLITANS_BURROW) {
+        if (active instanceof VolitansEarthbreachAbility burrowAbility
+                && active.getAbilityType() == ModAbilities.VOLITANS_EARTHBREACH) {
             burrowAbility.requestExit(withBurst);
         }
     }
@@ -2810,7 +2811,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private boolean shouldSuppressTakeoffInput() {
         var activeAbility = combatManager.getActiveAbility();
         boolean activeAbilityBlocksTakeoff = activeAbility != null
-                && activeAbility.getAbilityType() != ModAbilities.VOLITANS_POISON_BALL;
+                && activeAbility.getAbilityType() != ModAbilities.VOLITANS_VENOM_GLOBULES;
         return isBurrowing()
                 || takeoffInputBlockTicks > 0
                 || isRiderForwardDashing()
@@ -2909,6 +2910,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         }
 
         return getAltitudeAboveCollisionTerrain(16, true) <= LANDING_BLEND_ALTITUDE;
+    }
+
+    @Override
+    public DragonElementalDamage.Profile getElementalDamageProfile() {
+        return VolitansStatProfile.ElementalDamage.PROFILE;
     }
 
     public void applyConfiguredAttributes() {

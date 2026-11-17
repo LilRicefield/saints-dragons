@@ -50,13 +50,13 @@ import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.Varasuc
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusSlashBarrageAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusTailAttackAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansBiteAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansBreathAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansBurrowAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansTorrentMiasmaAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansEarthbreachAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansClawAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansHornGoreAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansPoisonBallAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansVenomGlobulesAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansRoarAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansUltimateAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansVenomfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
@@ -127,10 +127,10 @@ public final class ModAbilities {
     public static final DragonAbilityType<Volitans, VolitansClawAbility> VOLITANS_CLAW = register("volitans_claw", VolitansClawAbility::new);
     public static final DragonAbilityType<Volitans, VolitansHornGoreAbility> VOLITANS_HORN_GORE = register("volitans_horn_gore", VolitansHornGoreAbility::new);
     public static final DragonAbilityType<Volitans, VolitansRoarAbility> VOLITANS_ROAR = register("volitans_roar", VolitansRoarAbility::new);
-    public static final DragonAbilityType<Volitans, VolitansBurrowAbility> VOLITANS_BURROW = register("volitans_burrow", VolitansBurrowAbility::new);
-    public static final DragonAbilityType<Volitans, VolitansPoisonBallAbility> VOLITANS_POISON_BALL = register("volitans_poison_ball", VolitansPoisonBallAbility::new);
-    public static final DragonAbilityType<Volitans, VolitansBreathAbility> VOLITANS_BREATH = register("volitans_breath", VolitansBreathAbility::new);
-    public static final DragonAbilityType<Volitans, VolitansUltimateAbility> VOLITANS_ULTIMATE = register("volitans_ultimate", VolitansUltimateAbility::new);
+    public static final DragonAbilityType<Volitans, VolitansEarthbreachAbility> VOLITANS_EARTHBREACH = register("volitans_earthbreach", "volitans_burrow", VolitansEarthbreachAbility::new);
+    public static final DragonAbilityType<Volitans, VolitansVenomGlobulesAbility> VOLITANS_VENOM_GLOBULES = register("volitans_venom_globules", "volitans_poison_ball", VolitansVenomGlobulesAbility::new);
+    public static final DragonAbilityType<Volitans, VolitansTorrentMiasmaAbility> VOLITANS_TORRENT_MIASMA = register("volitans_torrent_miasma", "volitans_breath", VolitansTorrentMiasmaAbility::new);
+    public static final DragonAbilityType<Volitans, VolitansVenomfallAbility> VOLITANS_VENOMFALL = register("volitans_venomfall", "volitans_ultimate", VolitansVenomfallAbility::new);
     public static final DragonAbilityType<Volitans, HurtAbility<Volitans>> VOLITANS_HURT = register("volitans_hurt", HurtAbility::new);
     public static final DragonAbilityType<Volitans, DieAbility<Volitans>> VOLITANS_DIE = register("volitans_die", DieAbility::new);
 

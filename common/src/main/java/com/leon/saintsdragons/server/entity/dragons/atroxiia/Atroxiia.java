@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModAbilities;
@@ -314,6 +315,11 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
                 .add(Attributes.KNOCKBACK_RESISTANCE, AtroxiiaStatProfile.Entity.ATTRIBUTE_KNOCKBACK_RESISTANCE)
                 .add(Attributes.ARMOR, config.armor())
                 .add(Attributes.ATTACK_DAMAGE, AtroxiiaStatProfile.Entity.ATTRIBUTE_ATTACK_DAMAGE);
+    }
+
+    @Override
+    public DragonElementalDamage.Profile getElementalDamageProfile() {
+        return AtroxiiaStatProfile.ElementalDamage.PROFILE;
     }
 
     public void applyConfiguredAttributes() {

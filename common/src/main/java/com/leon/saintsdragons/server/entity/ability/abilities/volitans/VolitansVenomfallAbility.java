@@ -30,26 +30,26 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 
-public class VolitansUltimateAbility extends DragonAbility<Volitans> {
-    private static final int SLAMMING_ANIM_TICKS = VolitansStatProfile.UltimateAbility.SLAMMING_ANIM_TICKS;
+public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
+    private static final int SLAMMING_ANIM_TICKS = VolitansStatProfile.VenomfallAbility.SLAMMING_ANIM_TICKS;
     private static final int SLAM_MAX_TICKS = 12000; // Failsafe timeout - usually ends on ground impact
-    private static final int RECOVERY_TICKS = VolitansStatProfile.UltimateAbility.RECOVERY_TICKS;
-    private static final int COOLDOWN_TICKS = VolitansStatProfile.UltimateAbility.COOLDOWN_TICKS;
-    private static final int POST_IMPACT_TAKEOFF_BLOCK_TICKS = VolitansStatProfile.UltimateAbility.POST_IMPACT_TAKEOFF_BLOCK_TICKS;
+    private static final int RECOVERY_TICKS = VolitansStatProfile.VenomfallAbility.RECOVERY_TICKS;
+    private static final int COOLDOWN_TICKS = VolitansStatProfile.VenomfallAbility.COOLDOWN_TICKS;
+    private static final int POST_IMPACT_TAKEOFF_BLOCK_TICKS = VolitansStatProfile.VenomfallAbility.POST_IMPACT_TAKEOFF_BLOCK_TICKS;
 
-    private static final double SLAM_INITIAL_SPEED = VolitansStatProfile.UltimateAbility.SLAM_INITIAL_SPEED;
-    private static final double SLAM_EXTRA_PULL_PER_TICK = VolitansStatProfile.UltimateAbility.SLAM_EXTRA_PULL_PER_TICK;
-    private static final double HORIZONTAL_DAMPING = VolitansStatProfile.UltimateAbility.HORIZONTAL_DAMPING;
+    private static final double SLAM_INITIAL_SPEED = VolitansStatProfile.VenomfallAbility.SLAM_INITIAL_SPEED;
+    private static final double SLAM_EXTRA_PULL_PER_TICK = VolitansStatProfile.VenomfallAbility.SLAM_EXTRA_PULL_PER_TICK;
+    private static final double HORIZONTAL_DAMPING = VolitansStatProfile.VenomfallAbility.HORIZONTAL_DAMPING;
 
-    private static final float BASE_DAMAGE = VolitansStatProfile.UltimateAbility.BASE_DAMAGE;
-    private static final double IMPACT_RADIUS = VolitansStatProfile.UltimateAbility.IMPACT_RADIUS;
-    private static final float IMPACT_SCREEN_SHAKE = VolitansStatProfile.UltimateAbility.IMPACT_SCREEN_SHAKE;
-    private static final int IMPACT_SHAKE_TICKS = VolitansStatProfile.UltimateAbility.IMPACT_SHAKE_TICKS;
-    private static final int POISON_DURATION_TICKS = VolitansStatProfile.UltimateAbility.POISON_DURATION_TICKS; // 30 seconds
-    private static final int POISON_AMPLIFIER = VolitansStatProfile.UltimateAbility.POISON_AMPLIFIER;
-    private static final int STUN_TICKS = VolitansStatProfile.UltimateAbility.STUN_TICKS;
-    private static final int SLAMMING_SOUND_TICKS = VolitansStatProfile.UltimateAbility.SLAMMING_SOUND_TICKS;
-    private static final int IMPACT_SPINE_WAVES = VolitansStatProfile.UltimateAbility.IMPACT_SPINE_WAVES;
+    private static final float BASE_DAMAGE = VolitansStatProfile.VenomfallAbility.BASE_DAMAGE;
+    private static final double IMPACT_RADIUS = VolitansStatProfile.VenomfallAbility.IMPACT_RADIUS;
+    private static final float IMPACT_SCREEN_SHAKE = VolitansStatProfile.VenomfallAbility.IMPACT_SCREEN_SHAKE;
+    private static final int IMPACT_SHAKE_TICKS = VolitansStatProfile.VenomfallAbility.IMPACT_SHAKE_TICKS;
+    private static final int POISON_DURATION_TICKS = VolitansStatProfile.VenomfallAbility.POISON_DURATION_TICKS; // 30 seconds
+    private static final int POISON_AMPLIFIER = VolitansStatProfile.VenomfallAbility.POISON_AMPLIFIER;
+    private static final int STUN_TICKS = VolitansStatProfile.VenomfallAbility.STUN_TICKS;
+    private static final int SLAMMING_SOUND_TICKS = VolitansStatProfile.VenomfallAbility.SLAMMING_SOUND_TICKS;
+    private static final int IMPACT_SPINE_WAVES = VolitansStatProfile.VenomfallAbility.IMPACT_SPINE_WAVES;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[]{
             new AbilitySectionDuration(STARTUP, SLAMMING_ANIM_TICKS),
@@ -61,7 +61,7 @@ public class VolitansUltimateAbility extends DragonAbility<Volitans> {
     private double forcedSlamSpeed;
     private boolean wasAirborne;
 
-    public VolitansUltimateAbility(DragonAbilityType<Volitans, VolitansUltimateAbility> type, Volitans user) {
+    public VolitansVenomfallAbility(DragonAbilityType<Volitans, VolitansVenomfallAbility> type, Volitans user) {
         super(type, user, TRACK, COOLDOWN_TICKS);
     }
 
@@ -214,7 +214,7 @@ public class VolitansUltimateAbility extends DragonAbility<Volitans> {
         );
 
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        float damage = dragon.scaleAbilityDamage("ultimate", BASE_DAMAGE);
+        float damage = dragon.scaleAbilityDamage("venomfall", BASE_DAMAGE);
         boolean poisonActive = !dragon.isVenomNeutralized();
 
         List<LivingEntity> targets = dragon.level().getEntitiesOfClass(LivingEntity.class, hitBox,
@@ -235,8 +235,8 @@ public class VolitansUltimateAbility extends DragonAbility<Volitans> {
             if (push.lengthSqr() < 1.0E-4) {
                 push = new Vec3(0.0D, 0.0D, 1.0D);
             }
-            push = push.normalize().scale(VolitansStatProfile.UltimateAbility.PUSH_STRENGTH);
-            target.push(push.x, VolitansStatProfile.UltimateAbility.LIFT_FORCE, push.z);
+            push = push.normalize().scale(VolitansStatProfile.VenomfallAbility.PUSH_STRENGTH);
+            target.push(push.x, VolitansStatProfile.VenomfallAbility.LIFT_FORCE, push.z);
             target.hasImpulse = true;
         }
     }

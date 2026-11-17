@@ -26,7 +26,7 @@ public final class VolitansBreathStream {
     private static final ExpandingBreathSection.Profile WATER = profile(false);
     private static final ExpandingBreathSection.Profile POISON = profile(true);
     private final Volitans dragon;
-    private final SweptBreathStream<Payload> stream = new SweptBreathStream<>(VolitansStatProfile.BreathAbility.DAMAGE_INTERVAL_TICKS, LIFETIME);
+    private final SweptBreathStream<Payload> stream = new SweptBreathStream<>(VolitansStatProfile.TorrentMiasmaAbility.DAMAGE_INTERVAL_TICKS, LIFETIME);
     private int lastEmissionTick = Integer.MIN_VALUE;
 
     public VolitansBreathStream(Volitans dragon) {
@@ -34,8 +34,8 @@ public final class VolitansBreathStream {
     }
 
     static ExpandingBreathSection.Profile profile(boolean poison) {
-        return new ExpandingBreathSection.Profile(VolitansStatProfile.BreathAbility.START_HALF_WIDTH,
-                VolitansStatProfile.BreathAbility.START_HALF_WIDTH + RANGE * SPREAD * 0.5,
+        return new ExpandingBreathSection.Profile(VolitansStatProfile.TorrentMiasmaAbility.START_HALF_WIDTH,
+                VolitansStatProfile.TorrentMiasmaAbility.START_HALF_WIDTH + RANGE * SPREAD * 0.5,
                 SPREAD * 0.5, LIFETIME - 1, DRAG, poison ? null : FluidTags.LAVA);
     }
 
@@ -45,10 +45,10 @@ public final class VolitansBreathStream {
         lastEmissionTick = dragon.tickCount;
         boolean poison = dragon.isPoisonBreathMode();
         Payload payload = new Payload(dragon.getBreathCombat().learningTrial(), poison,
-                dragon.getConfiguredAbilityDamage(poison ? "poison_breath" : "water_breath", poison ? VolitansStatProfile.BreathAbility.POISON_DAMAGE : VolitansStatProfile.BreathAbility.WATER_DAMAGE),
-                poison ? 0.0F : VolitansStatProfile.BreathAbility.WATER_PUSH,
-                Math.max(0, (int) Math.round(dragon.getConfiguredExtra("poison_breath_poison_duration_ticks", VolitansStatProfile.BreathAbility.POISON_TICKS))),
-                dragon.getConfiguredPoisonAmplifier("poison_breath_poison_level", VolitansStatProfile.BreathAbility.POISON_LEVEL));
+                dragon.getConfiguredAbilityDamage(poison ? "miasma" : "torrent", poison ? VolitansStatProfile.TorrentMiasmaAbility.POISON_DAMAGE : VolitansStatProfile.TorrentMiasmaAbility.WATER_DAMAGE),
+                poison ? 0.0F : VolitansStatProfile.TorrentMiasmaAbility.WATER_PUSH,
+                Math.max(0, (int) Math.round(dragon.getConfiguredExtra("miasma_poison_duration_ticks", VolitansStatProfile.TorrentMiasmaAbility.POISON_TICKS))),
+                dragon.getConfiguredPoisonAmplifier("miasma_poison_level", VolitansStatProfile.TorrentMiasmaAbility.POISON_LEVEL));
         stream.emit(new ExpandingBreathSection(origin, direction.normalize().scale(SPEED), RANGE,
                 poison ? POISON : WATER), payload);
 
@@ -90,7 +90,7 @@ public final class VolitansBreathStream {
                 Vec3 push = target.position().subtract(sweep.start());
                 if (push.lengthSqr() < 1.0E-6) push = sweep.end().subtract(sweep.start());
                 push = push.normalize().scale(payload.push());
-                target.push(push.x, VolitansStatProfile.BreathAbility.WATER_LIFT, push.z);
+                target.push(push.x, VolitansStatProfile.TorrentMiasmaAbility.WATER_LIFT, push.z);
                 target.hasImpulse = true;
             }
             return true;

@@ -2,12 +2,24 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
 import java.util.Map;
 
 public final class AtroxiiaStatProfile {
     private AtroxiiaStatProfile() {
+    }
+
+    public static final class ElementalDamage {
+        public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
+                "precise_strike", DragonElement.ICE,
+                "gungnir_stab", DragonElement.ICE,
+                "helheim_quake", DragonElement.ICE));
+
+        private ElementalDamage() {
+        }
     }
 
     public static final class Vision {

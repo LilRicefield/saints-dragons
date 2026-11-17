@@ -78,7 +78,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
 
     @Override
     public boolean continuesCommittedActionWithoutSight() {
-        return getStatus() == Status.RUNNING && dragon != null && dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW);
+        return getStatus() == Status.RUNNING && dragon != null && dragon.isAbilityActive(ModAbilities.VOLITANS_EARTHBREACH);
     }
 
     @Override
@@ -151,10 +151,10 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
         previousGap = Double.NaN;
         commitment = CombatCommitment.CHASE;
         lastDecision = "stopped";
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_POISON_BALL)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_VENOM_GLOBULES)) {
             dragon.requestPoisonBallRelease();
         }
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_EARTHBREACH)) {
             requestBurrowExit(false, "combat-stopped");
         }
         currentContext = null;
@@ -308,18 +308,18 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     }
 
     private boolean handleActiveAbility(LivingEntity target, double gap, boolean hasLineOfSight) {
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_POISON_BALL)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_VENOM_GLOBULES)) {
             holdForCommittedAbility();
             if (--poisonBallHoldTicks <= 0 || !hasLineOfSight || gap < 5.0D || gap > 28.0D) {
                 dragon.requestPoisonBallRelease();
             }
             return true;
         }
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_BREATH)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_TORRENT_MIASMA)) {
             holdForCommittedAbility();
             return true;
         }
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_EARTHBREACH)) {
             wasBurrowAbilityHoldingLastTick = true;
             if (!dragon.isTargetValid(target) || dragon.distanceToSqr(target) > getMaxAggroDistanceSqr()) {
                 requestBurrowExit(false, "invalid-or-distant-target");
@@ -389,14 +389,14 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     }
 
     private boolean tryPoisonBall(double gap) {
-        if (!canUseAiAbility(ModAbilities.VOLITANS_POISON_BALL, true)
+        if (!canUseAiAbility(ModAbilities.VOLITANS_VENOM_GLOBULES, true)
                 || dragon.isGroundCombatAbilityActive()) {
             return false;
         }
         if (gap < POISON_BALL_MIN_RANGE || gap > POISON_BALL_MAX_RANGE) {
             return false;
         }
-        if (!startAiAbility(ModAbilities.VOLITANS_POISON_BALL, true, 16, 110, 90, 36)) {
+        if (!startAiAbility(ModAbilities.VOLITANS_VENOM_GLOBULES, true, 16, 110, 90, 36)) {
             return false;
         }
         poisonBallHoldTicks = 18 + dragon.getRandom().nextInt(8);
@@ -420,7 +420,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
                 || DragonTargetingHelper.isMovementAnchorInWater(target)
                 || !DragonTargetingHelper.movementAnchor(target).onGround()
                 || Math.abs(target.getY() - dragon.getY()) > 6
-                || !canUseAiAbility(ModAbilities.VOLITANS_BURROW, true)) return false;
+                || !canUseAiAbility(ModAbilities.VOLITANS_EARTHBREACH, true)) return false;
         if (context.gameTime() < nextBurrowDecision) return false;
         nextBurrowDecision = context.gameTime() + 20;
         long unreachableSince = context.memories()
@@ -435,7 +435,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
         double chance = routeStalled ? 1.0D : underPressure || retreating ? 0.7D : distant ? 0.3D : 0;
         if (dragon.getRandom().nextDouble() >= chance) return false;
         burrowDecision = routeStalled ? "route-stalled" : underPressure ? "under-pressure" : retreating ? "intercept-retreat" : "close-distance";
-        if (!startAiAbility(ModAbilities.VOLITANS_BURROW, true, 14, 0, 80, 28)) {
+        if (!startAiAbility(ModAbilities.VOLITANS_EARTHBREACH, true, 14, 0, 80, 28)) {
             return false;
         }
         burrowCooldown = 160 + dragon.getRandom().nextInt(61);
@@ -573,13 +573,13 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
     }
 
     private void releaseHeldAbilityWithoutTarget() {
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_POISON_BALL)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_VENOM_GLOBULES)) {
             dragon.requestPoisonBallRelease();
         }
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_BREATH)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_TORRENT_MIASMA)) {
             dragon.forceEndActiveAbility();
         }
-        if (dragon.isAbilityActive(ModAbilities.VOLITANS_BURROW)) {
+        if (dragon.isAbilityActive(ModAbilities.VOLITANS_EARTHBREACH)) {
             requestBurrowExit(false, "invalid-target");
         }
     }

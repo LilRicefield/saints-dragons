@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
@@ -15,6 +17,19 @@ import java.util.List;
 import java.util.Map;
 
 public final class VolitansStatProfile {
+    public static final class ElementalDamage {
+        public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
+                "torrent", DragonElement.WATER,
+                "miasma", DragonElement.POISON,
+                "venom_globules", DragonElement.POISON,
+                "roar_ground", DragonElement.POISON,
+                "roar_air_water", DragonElement.POISON,
+                "venomfall", DragonElement.POISON), VolitansAbilityNames.LEGACY_ABILITIES);
+
+        private ElementalDamage() {
+        }
+    }
+
     public static final class FlightAnimation {
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;
@@ -104,10 +119,10 @@ public final class VolitansStatProfile {
         public static final double HORN_GORE_DAMAGE = 15.0D;
         public static final double ROAR_GROUND_DAMAGE = 10.0D;
         public static final double ROAR_AIR_WATER_DAMAGE = 7.0D;
-        public static final double BURROW_DAMAGE = 30.0D;
-        public static final double POISON_BALL_DAMAGE = 12.0D;
-        public static final double WATER_BREATH_DAMAGE = 1.8D;
-        public static final double POISON_BREATH_DAMAGE = 1.4D;
+        public static final double EARTHBREACH_DAMAGE = 30.0D;
+        public static final double VENOM_GLOBULES_DAMAGE = 12.0D;
+        public static final double TORRENT_DAMAGE = 1.8D;
+        public static final double MIASMA_DAMAGE = 1.4D;
         public static final double TAMING_CHANCE_BASE = 20.0D;
         public static final double TAMING_CHANCE_HEARTY = 30.0D;
         public static final double TAMING_STUN_HEALTH = 60.0D;
@@ -115,10 +130,10 @@ public final class VolitansStatProfile {
         public static final double BREATH_ACTIVE_TICKS_MAX = 240.0D;
         public static final double BREATH_DRAIN_PER_TICK = 1.0D / (20.0D * 12.0D);
         public static final double BREATH_REGEN_PER_TICK = 0.0025D;
-        public static final double POISON_BREATH_POISON_DURATION_TICKS = 80.0D;
-        public static final double POISON_BREATH_POISON_LEVEL = 1.0D;
-        public static final double POISON_BALL_POISON_DURATION_TICKS = 120.0D;
-        public static final double POISON_BALL_POISON_LEVEL = 1.0D;
+        public static final double MIASMA_POISON_DURATION_TICKS = 80.0D;
+        public static final double MIASMA_POISON_LEVEL = 1.0D;
+        public static final double VENOM_GLOBULES_POISON_DURATION_TICKS = 120.0D;
+        public static final double VENOM_GLOBULES_POISON_LEVEL = 1.0D;
         public static final double ROAR_GROUND_POISON_DURATION_TICKS = 1200.0D;
         public static final double ROAR_GROUND_POISON_LEVEL = 3.0D;
         public static final double ROAR_AIR_WATER_POISON_DURATION_TICKS = 200.0D;
@@ -197,7 +212,7 @@ public final class VolitansStatProfile {
         }
     }
 
-    public static final class BreathAbility {
+    public static final class TorrentMiasmaAbility {
         public static final int COOLDOWN_TICKS = 20;
         public static final float MAX_AIM_YAW_DEGREES = 70.0F;
         public static final float MAX_AIM_PITCH_DEGREES = 90.0F;
@@ -217,17 +232,17 @@ public final class VolitansStatProfile {
         public static final double STREAM_RANGE = STREAM_SPEED * (1.0D - Math.pow(STREAM_DRAG, STREAM_LIFETIME_TICKS - 1)) / (1.0D - STREAM_DRAG);
         public static final int DAMAGE_INTERVAL_TICKS = 2;
         public static final double START_HALF_WIDTH = 0.8D;
-        public static final float WATER_DAMAGE = (float) Config.WATER_BREATH_DAMAGE;
-        public static final float POISON_DAMAGE = (float) Config.POISON_BREATH_DAMAGE;
+        public static final float WATER_DAMAGE = (float) Config.TORRENT_DAMAGE;
+        public static final float POISON_DAMAGE = (float) Config.MIASMA_DAMAGE;
         public static final float WATER_PUSH = 0.14F;
         public static final double WATER_LIFT = 0.04D;
-        public static final int POISON_TICKS = (int) Config.POISON_BREATH_POISON_DURATION_TICKS;
-        public static final int POISON_LEVEL = (int) Config.POISON_BREATH_POISON_LEVEL;
+        public static final int POISON_TICKS = (int) Config.MIASMA_POISON_DURATION_TICKS;
+        public static final int POISON_LEVEL = (int) Config.MIASMA_POISON_LEVEL;
 
         public static final float AIM_TURN_DEGREES = 8.0F;
         public static final double AIM_LEAD_TICKS = 1.0D;
 
-        private BreathAbility() {
+        private TorrentMiasmaAbility() {
         }
     }
 
@@ -251,10 +266,10 @@ public final class VolitansStatProfile {
         }
     }
 
-    public static final class BurrowAbility {
+    public static final class EarthbreachAbility {
         public static final double BURROW_MOVEMENT_PARTICLE_SPEED_SQR = 0.015D;
         public static final int COOLDOWN_TICKS = 50;
-        public static final float EXIT_DAMAGE = (float) Config.BURROW_DAMAGE;
+        public static final float EXIT_DAMAGE = (float) Config.EARTHBREACH_DAMAGE;
         public static final double EXIT_RADIUS = 12.0D;
         public static final double EXIT_DUST_COLUMN_SPEED = 0.32D;
         public static final double EXIT_LATE_DUST_RADIUS = 4.2D;
@@ -290,7 +305,7 @@ public final class VolitansStatProfile {
         public static final float MOVE_SHAKE_INTENSITY = 0.12F;
         public static final int EXIT_TAKEOFF_BLOCK_BUFFER_TICKS = 8;
 
-        private BurrowAbility() {
+        private EarthbreachAbility() {
         }
     }
 
@@ -449,11 +464,11 @@ public final class VolitansStatProfile {
         }
     }
 
-    public static final class PoisonBallAbility {
+    public static final class VenomGlobulesAbility {
         public static final int COOLDOWN_TICKS = 20;
         public static final double PROJECTILE_SPEED = 3.5D;
         public static final double IMPACT_RADIUS = 5.0D;
-        public static final float IMPACT_DAMAGE = (float) Config.POISON_BALL_DAMAGE;
+        public static final float IMPACT_DAMAGE = (float) Config.VENOM_GLOBULES_DAMAGE;
         public static final int POISON_DURATION_TICKS = 120;
 
         public static final int READY_TICKS = 13;
@@ -466,7 +481,7 @@ public final class VolitansStatProfile {
         public static final int POISON_AMPLIFIER = 0;
         public static final double TARGET_LEAD_FACTOR = 0.6D;
 
-        private PoisonBallAbility() {
+        private VenomGlobulesAbility() {
         }
     }
 
@@ -528,7 +543,7 @@ public final class VolitansStatProfile {
         }
     }
 
-    public static final class UltimateAbility {
+    public static final class VenomfallAbility {
         public static final int COOLDOWN_TICKS = 40;
         public static final double SLAM_INITIAL_SPEED = -2.5D;
         public static final float BASE_DAMAGE = 24.0F;
@@ -550,7 +565,7 @@ public final class VolitansStatProfile {
         public static final double PUSH_STRENGTH = 1.0D;
         public static final double LIFT_FORCE = 0.45D;
 
-        private UltimateAbility() {
+        private VenomfallAbility() {
         }
     }
 
@@ -632,7 +647,7 @@ public final class VolitansStatProfile {
     }
 
     public static final class BreathCombat {
-        public static final double FIRING_RANGE = BreathAbility.STREAM_RANGE * 0.9D;
+        public static final double FIRING_RANGE = TorrentMiasmaAbility.STREAM_RANGE * 0.9D;
         public static final double START_GAP = 7.0D;
         public static final double STOP_GAP = 4.5D;
         public static final float MIN_START_ENERGY = 0.25F;
@@ -686,10 +701,10 @@ public final class VolitansStatProfile {
         double hornGoreDamage = Config.HORN_GORE_DAMAGE;
         double roarGroundDamage = Config.ROAR_GROUND_DAMAGE;
         double roarAirWaterDamage = Config.ROAR_AIR_WATER_DAMAGE;
-        double burrowDamage = Config.BURROW_DAMAGE;
-        double poisonBallDamage = Config.POISON_BALL_DAMAGE;
-        double waterBreathDamage = Config.WATER_BREATH_DAMAGE;
-        double poisonBreathDamage = Config.POISON_BREATH_DAMAGE;
+        double burrowDamage = Config.EARTHBREACH_DAMAGE;
+        double poisonBallDamage = Config.VENOM_GLOBULES_DAMAGE;
+        double waterBreathDamage = Config.TORRENT_DAMAGE;
+        double poisonBreathDamage = Config.MIASMA_DAMAGE;
         double tamingChanceBase = Config.TAMING_CHANCE_BASE;
         double tamingChanceHearty = Config.TAMING_CHANCE_HEARTY;
         double tamingStunHealth = Config.TAMING_STUN_HEALTH;
@@ -697,10 +712,10 @@ public final class VolitansStatProfile {
         double breathActiveTicksMax = Config.BREATH_ACTIVE_TICKS_MAX;
         double breathDrainPerTick = Config.BREATH_DRAIN_PER_TICK;
         double breathRegenPerTick = Config.BREATH_REGEN_PER_TICK;
-        double poisonBreathPoisonDurationTicks = Config.POISON_BREATH_POISON_DURATION_TICKS;
-        double poisonBreathPoisonLevel = Config.POISON_BREATH_POISON_LEVEL;
-        double poisonBallPoisonDurationTicks = Config.POISON_BALL_POISON_DURATION_TICKS;
-        double poisonBallPoisonLevel = Config.POISON_BALL_POISON_LEVEL;
+        double poisonBreathPoisonDurationTicks = Config.MIASMA_POISON_DURATION_TICKS;
+        double poisonBreathPoisonLevel = Config.MIASMA_POISON_LEVEL;
+        double poisonBallPoisonDurationTicks = Config.VENOM_GLOBULES_POISON_DURATION_TICKS;
+        double poisonBallPoisonLevel = Config.VENOM_GLOBULES_POISON_LEVEL;
         double roarGroundPoisonDurationTicks = Config.ROAR_GROUND_POISON_DURATION_TICKS;
         double roarGroundPoisonLevel = Config.ROAR_GROUND_POISON_LEVEL;
         double roarAirWaterPoisonDurationTicks = Config.ROAR_AIR_WATER_POISON_DURATION_TICKS;
@@ -722,10 +737,10 @@ public final class VolitansStatProfile {
                 hornGoreDamage = (double) configClass.getField("VOLITANS_HORN_GORE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_HORN_GORE_DAMAGE").get(null));
                 roarGroundDamage = (double) configClass.getField("VOLITANS_ROAR_GROUND_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_ROAR_GROUND_DAMAGE").get(null));
                 roarAirWaterDamage = (double) configClass.getField("VOLITANS_ROAR_AIR_WATER_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_ROAR_AIR_WATER_DAMAGE").get(null));
-                burrowDamage = (double) configClass.getField("VOLITANS_BURROW_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BURROW_DAMAGE").get(null));
-                poisonBallDamage = (double) configClass.getField("VOLITANS_POISON_BALL_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_POISON_BALL_DAMAGE").get(null));
-                waterBreathDamage = (double) configClass.getField("VOLITANS_WATER_BREATH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_WATER_BREATH_DAMAGE").get(null));
-                poisonBreathDamage = (double) configClass.getField("VOLITANS_POISON_BREATH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_POISON_BREATH_DAMAGE").get(null));
+                burrowDamage = (double) configClass.getField("VOLITANS_EARTHBREACH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_EARTHBREACH_DAMAGE").get(null));
+                poisonBallDamage = (double) configClass.getField("VOLITANS_VENOM_GLOBULES_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_VENOM_GLOBULES_DAMAGE").get(null));
+                waterBreathDamage = (double) configClass.getField("VOLITANS_TORRENT_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_TORRENT_DAMAGE").get(null));
+                poisonBreathDamage = (double) configClass.getField("VOLITANS_MIASMA_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_MIASMA_DAMAGE").get(null));
                 tamingChanceBase = (double) configClass.getField("VOLITANS_TAMING_CHANCE_BASE").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_TAMING_CHANCE_BASE").get(null));
                 tamingChanceHearty = (double) configClass.getField("VOLITANS_TAMING_CHANCE_HEARTY").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_TAMING_CHANCE_HEARTY").get(null));
                 tamingStunHealth = (double) configClass.getField("VOLITANS_TAMING_STUN_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_TAMING_STUN_HEALTH").get(null));
@@ -733,10 +748,10 @@ public final class VolitansStatProfile {
                 breathActiveTicksMax = (double) configClass.getField("VOLITANS_BREATH_ACTIVE_TICKS_MAX").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BREATH_ACTIVE_TICKS_MAX").get(null));
                 breathDrainPerTick = (double) configClass.getField("VOLITANS_BREATH_DRAIN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BREATH_DRAIN_PER_TICK").get(null));
                 breathRegenPerTick = (double) configClass.getField("VOLITANS_BREATH_REGEN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_BREATH_REGEN_PER_TICK").get(null));
-                poisonBreathPoisonDurationTicks = (double) configClass.getField("VOLITANS_POISON_BREATH_POISON_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_POISON_BREATH_POISON_DURATION_TICKS").get(null));
-                poisonBreathPoisonLevel = (double) configClass.getField("VOLITANS_POISON_BREATH_POISON_LEVEL").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_POISON_BREATH_POISON_LEVEL").get(null));
-                poisonBallPoisonDurationTicks = (double) configClass.getField("VOLITANS_POISON_BALL_POISON_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_POISON_BALL_POISON_DURATION_TICKS").get(null));
-                poisonBallPoisonLevel = (double) configClass.getField("VOLITANS_POISON_BALL_POISON_LEVEL").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_POISON_BALL_POISON_LEVEL").get(null));
+                poisonBreathPoisonDurationTicks = (double) configClass.getField("VOLITANS_MIASMA_POISON_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_MIASMA_POISON_DURATION_TICKS").get(null));
+                poisonBreathPoisonLevel = (double) configClass.getField("VOLITANS_MIASMA_POISON_LEVEL").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_MIASMA_POISON_LEVEL").get(null));
+                poisonBallPoisonDurationTicks = (double) configClass.getField("VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS").get(null));
+                poisonBallPoisonLevel = (double) configClass.getField("VOLITANS_VENOM_GLOBULES_POISON_LEVEL").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_VENOM_GLOBULES_POISON_LEVEL").get(null));
                 roarGroundPoisonDurationTicks = (double) configClass.getField("VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS").get(null));
                 roarGroundPoisonLevel = (double) configClass.getField("VOLITANS_ROAR_GROUND_POISON_LEVEL").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_ROAR_GROUND_POISON_LEVEL").get(null));
                 roarAirWaterPoisonDurationTicks = (double) configClass.getField("VOLITANS_ROAR_AIR_WATER_POISON_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("VOLITANS_ROAR_AIR_WATER_POISON_DURATION_TICKS").get(null));
@@ -753,10 +768,10 @@ public final class VolitansStatProfile {
         abilities.put("horn_gore", DragonAbilityOverride.ofDamage(hornGoreDamage));
         abilities.put("roar_ground", DragonAbilityOverride.ofDamage(roarGroundDamage));
         abilities.put("roar_air_water", DragonAbilityOverride.ofDamage(roarAirWaterDamage));
-        abilities.put("burrow", DragonAbilityOverride.ofDamage(burrowDamage));
-        abilities.put("poison_ball", DragonAbilityOverride.ofDamage(poisonBallDamage));
-        abilities.put("water_breath", DragonAbilityOverride.ofDamage(waterBreathDamage));
-        abilities.put("poison_breath", DragonAbilityOverride.ofDamage(poisonBreathDamage));
+        abilities.put("earthbreach", DragonAbilityOverride.ofDamage(burrowDamage));
+        abilities.put("venom_globules", DragonAbilityOverride.ofDamage(poisonBallDamage));
+        abilities.put("torrent", DragonAbilityOverride.ofDamage(waterBreathDamage));
+        abilities.put("miasma", DragonAbilityOverride.ofDamage(poisonBreathDamage));
 
         Map<String, Double> extras = new HashMap<>();
         extras.put("taming_chance_base", tamingChanceBase);
@@ -767,10 +782,10 @@ public final class VolitansStatProfile {
         extras.put("breath_active_ticks_max", breathActiveTicksMax);
         extras.put("breath_drain_per_tick", breathDrainPerTick);
         extras.put("breath_regen_per_tick", breathRegenPerTick);
-        extras.put("poison_breath_poison_duration_ticks", poisonBreathPoisonDurationTicks);
-        extras.put("poison_breath_poison_level", poisonBreathPoisonLevel);
-        extras.put("poison_ball_poison_duration_ticks", poisonBallPoisonDurationTicks);
-        extras.put("poison_ball_poison_level", poisonBallPoisonLevel);
+        extras.put("miasma_poison_duration_ticks", poisonBreathPoisonDurationTicks);
+        extras.put("miasma_poison_level", poisonBreathPoisonLevel);
+        extras.put("venom_globules_poison_duration_ticks", poisonBallPoisonDurationTicks);
+        extras.put("venom_globules_poison_level", poisonBallPoisonLevel);
         extras.put("roar_ground_poison_duration_ticks", roarGroundPoisonDurationTicks);
         extras.put("roar_ground_poison_level", roarGroundPoisonLevel);
         extras.put("roar_air_water_poison_duration_ticks", roarAirWaterPoisonDurationTicks);

@@ -171,10 +171,10 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue VOLITANS_HORN_GORE_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VOLITANS_ROAR_GROUND_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VOLITANS_ROAR_AIR_WATER_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_BURROW_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_POISON_BALL_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_WATER_BREATH_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_POISON_BREATH_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_EARTHBREACH_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_VENOM_GLOBULES_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_TORRENT_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_MIASMA_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VOLITANS_TAMING_CHANCE_BASE;
     public static ForgeConfigSpec.DoubleValue VOLITANS_TAMING_CHANCE_HEARTY;
     public static ForgeConfigSpec.DoubleValue VOLITANS_TAMING_STUN_HEALTH;
@@ -183,10 +183,10 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue VOLITANS_BREATH_ACTIVE_TICKS_MAX;
     public static ForgeConfigSpec.DoubleValue VOLITANS_BREATH_DRAIN_PER_TICK;
     public static ForgeConfigSpec.DoubleValue VOLITANS_BREATH_REGEN_PER_TICK;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_POISON_BREATH_POISON_DURATION_TICKS;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_POISON_BREATH_POISON_LEVEL;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_POISON_BALL_POISON_DURATION_TICKS;
-    public static ForgeConfigSpec.DoubleValue VOLITANS_POISON_BALL_POISON_LEVEL;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_MIASMA_POISON_DURATION_TICKS;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_MIASMA_POISON_LEVEL;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS;
+    public static ForgeConfigSpec.DoubleValue VOLITANS_VENOM_GLOBULES_POISON_LEVEL;
     public static ForgeConfigSpec.DoubleValue VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS;
     public static ForgeConfigSpec.DoubleValue VOLITANS_ROAR_GROUND_POISON_LEVEL;
     public static ForgeConfigSpec.DoubleValue VOLITANS_ROAR_AIR_WATER_POISON_DURATION_TICKS;
@@ -394,10 +394,10 @@ public final class ForgeDragonAttributesConfig {
         VOLITANS_HORN_GORE_DAMAGE = builder.defineInRange("horn_gore_damage", VolitansStatProfile.Config.HORN_GORE_DAMAGE, 0.0, 100000.0);
         VOLITANS_ROAR_GROUND_DAMAGE = builder.defineInRange("roar_ground_damage", VolitansStatProfile.Config.ROAR_GROUND_DAMAGE, 0.0, 100000.0);
         VOLITANS_ROAR_AIR_WATER_DAMAGE = builder.defineInRange("roar_air_water_damage", VolitansStatProfile.Config.ROAR_AIR_WATER_DAMAGE, 0.0, 100000.0);
-        VOLITANS_BURROW_DAMAGE = builder.defineInRange("burrow_damage", VolitansStatProfile.Config.BURROW_DAMAGE, 0.0, 100000.0);
-        VOLITANS_POISON_BALL_DAMAGE = builder.defineInRange("poison_ball_damage", VolitansStatProfile.Config.POISON_BALL_DAMAGE, 0.0, 100000.0);
-        VOLITANS_WATER_BREATH_DAMAGE = builder.defineInRange("water_breath_damage", VolitansStatProfile.Config.WATER_BREATH_DAMAGE, 0.0, 100000.0);
-        VOLITANS_POISON_BREATH_DAMAGE = builder.defineInRange("poison_breath_damage", VolitansStatProfile.Config.POISON_BREATH_DAMAGE, 0.0, 100000.0);
+        VOLITANS_EARTHBREACH_DAMAGE = builder.defineInRange("earthbreach_damage", VolitansStatProfile.Config.EARTHBREACH_DAMAGE, 0.0, 100000.0);
+        VOLITANS_VENOM_GLOBULES_DAMAGE = builder.defineInRange("venom_globules_damage", VolitansStatProfile.Config.VENOM_GLOBULES_DAMAGE, 0.0, 100000.0);
+        VOLITANS_TORRENT_DAMAGE = builder.defineInRange("torrent_damage", VolitansStatProfile.Config.TORRENT_DAMAGE, 0.0, 100000.0);
+        VOLITANS_MIASMA_DAMAGE = builder.defineInRange("miasma_damage", VolitansStatProfile.Config.MIASMA_DAMAGE, 0.0, 100000.0);
         VOLITANS_TAMING_CHANCE_BASE = builder.defineInRange("taming_chance_base", VolitansStatProfile.Config.TAMING_CHANCE_BASE, 0.0, 100.0);
         VOLITANS_TAMING_CHANCE_HEARTY = builder.defineInRange("taming_chance_hearty", VolitansStatProfile.Config.TAMING_CHANCE_HEARTY, 0.0, 100.0);
         VOLITANS_TAMING_STUN_HEALTH = builder.defineInRange("taming_stun_health", VolitansStatProfile.Config.TAMING_STUN_HEALTH, 0.0, 100000.0);
@@ -405,10 +405,10 @@ public final class ForgeDragonAttributesConfig {
         VOLITANS_BREATH_ACTIVE_TICKS_MAX = builder.defineInRange("breath_active_ticks_max", VolitansStatProfile.Config.BREATH_ACTIVE_TICKS_MAX, 1.0, 24000.0);
         VOLITANS_BREATH_DRAIN_PER_TICK = builder.defineInRange("breath_drain_per_tick", VolitansStatProfile.Config.BREATH_DRAIN_PER_TICK, 0.0, 1.0);
         VOLITANS_BREATH_REGEN_PER_TICK = builder.defineInRange("breath_regen_per_tick", VolitansStatProfile.Config.BREATH_REGEN_PER_TICK, 0.0, 1.0);
-        VOLITANS_POISON_BREATH_POISON_DURATION_TICKS = builder.defineInRange("poison_breath_poison_duration_ticks", VolitansStatProfile.Config.POISON_BREATH_POISON_DURATION_TICKS, 0.0, 12000.0);
-        VOLITANS_POISON_BREATH_POISON_LEVEL = builder.defineInRange("poison_breath_poison_level", VolitansStatProfile.Config.POISON_BREATH_POISON_LEVEL, 0.0, 4.0);
-        VOLITANS_POISON_BALL_POISON_DURATION_TICKS = builder.defineInRange("poison_ball_poison_duration_ticks", VolitansStatProfile.Config.POISON_BALL_POISON_DURATION_TICKS, 0.0, 12000.0);
-        VOLITANS_POISON_BALL_POISON_LEVEL = builder.defineInRange("poison_ball_poison_level", VolitansStatProfile.Config.POISON_BALL_POISON_LEVEL, 0.0, 4.0);
+        VOLITANS_MIASMA_POISON_DURATION_TICKS = builder.defineInRange("miasma_poison_duration_ticks", VolitansStatProfile.Config.MIASMA_POISON_DURATION_TICKS, 0.0, 12000.0);
+        VOLITANS_MIASMA_POISON_LEVEL = builder.defineInRange("miasma_poison_level", VolitansStatProfile.Config.MIASMA_POISON_LEVEL, 0.0, 4.0);
+        VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS = builder.defineInRange("venom_globules_poison_duration_ticks", VolitansStatProfile.Config.VENOM_GLOBULES_POISON_DURATION_TICKS, 0.0, 12000.0);
+        VOLITANS_VENOM_GLOBULES_POISON_LEVEL = builder.defineInRange("venom_globules_poison_level", VolitansStatProfile.Config.VENOM_GLOBULES_POISON_LEVEL, 0.0, 4.0);
         VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS = builder.defineInRange("roar_ground_poison_duration_ticks", VolitansStatProfile.Config.ROAR_GROUND_POISON_DURATION_TICKS, 0.0, 12000.0);
         VOLITANS_ROAR_GROUND_POISON_LEVEL = builder.defineInRange("roar_ground_poison_level", VolitansStatProfile.Config.ROAR_GROUND_POISON_LEVEL, 0.0, 4.0);
         VOLITANS_ROAR_AIR_WATER_POISON_DURATION_TICKS = builder.defineInRange("roar_air_water_poison_duration_ticks", VolitansStatProfile.Config.ROAR_AIR_WATER_POISON_DURATION_TICKS, 0.0, 12000.0);
@@ -509,7 +509,16 @@ public final class ForgeDragonAttributesConfig {
                         "slash_grab_hit2_damage", "raking_talons_hit2_damage",
                         "fire_body_damage", "kindle_damage",
                         "fire_body_explosion_damage", "martyrfall_damage",
-                        "fire_body_self_damage_on_crash", "martyrfall_self_damage_on_crash"));
+                        "fire_body_self_damage_on_crash", "martyrfall_self_damage_on_crash"),
+                "volitans", Map.of(
+                        "water_breath_damage", "torrent_damage",
+                        "poison_breath_damage", "miasma_damage",
+                        "poison_ball_damage", "venom_globules_damage",
+                        "burrow_damage", "earthbreach_damage",
+                        "poison_breath_poison_duration_ticks", "miasma_poison_duration_ticks",
+                        "poison_breath_poison_level", "miasma_poison_level",
+                        "poison_ball_poison_duration_ticks", "venom_globules_poison_duration_ticks",
+                        "poison_ball_poison_level", "venom_globules_poison_level"));
         try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
             config.load();
             boolean changed = false;

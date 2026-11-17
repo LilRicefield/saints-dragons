@@ -12,6 +12,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.NulljawStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansAbilityNames;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
@@ -351,7 +352,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     }
 
     private void migrateAbilityNames(Path path, ResourceLocation id) {
-        if (!id.equals(RAEVYX_ID) && !id.equals(IGNIVORUS_ID) && !id.equals(CINDERVANE_ID)) {
+        if (!id.equals(RAEVYX_ID) && !id.equals(IGNIVORUS_ID) && !id.equals(CINDERVANE_ID) && !id.equals(VOLITANS_ID)) {
             return;
         }
         try (Reader reader = Files.newBufferedReader(path)) {
@@ -837,7 +838,10 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         if (id.equals(IGNIVORUS_ID)) {
             return IgnivorusAbilityNames.migrateConfig(json);
         }
-        return id.equals(CINDERVANE_ID) && CindervaneAbilityNames.migrateConfig(json);
+        if (id.equals(CINDERVANE_ID)) {
+            return CindervaneAbilityNames.migrateConfig(json);
+        }
+        return id.equals(VOLITANS_ID) && VolitansAbilityNames.migrateConfig(json);
     }
 
     private void migrateVolitansExtras(Path path, ResourceLocation id, DragonAttributeConfig defaults) {

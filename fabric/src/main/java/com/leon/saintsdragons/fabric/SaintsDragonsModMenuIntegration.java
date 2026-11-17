@@ -367,14 +367,14 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 volitansDefaults.abilityDamage("roar_ground", 10.0D));
         volitansBuffer.roarAirWaterDamage = volitansCurrent.abilityDamage("roar_air_water",
                 volitansDefaults.abilityDamage("roar_air_water", 7.0D));
-        volitansBuffer.burrowDamage = volitansCurrent.abilityDamage("burrow",
-                volitansDefaults.abilityDamage("burrow", 30.0D));
-        volitansBuffer.poisonBallDamage = volitansCurrent.abilityDamage("poison_ball",
-                volitansDefaults.abilityDamage("poison_ball", 12.0D));
-        volitansBuffer.waterBreathDamage = volitansCurrent.abilityDamage("water_breath",
-                volitansDefaults.abilityDamage("water_breath", 1.8D));
-        volitansBuffer.poisonBreathDamage = volitansCurrent.abilityDamage("poison_breath",
-                volitansDefaults.abilityDamage("poison_breath", 1.4D));
+        volitansBuffer.burrowDamage = volitansCurrent.abilityDamage("earthbreach",
+                volitansDefaults.abilityDamage("earthbreach", 30.0D));
+        volitansBuffer.poisonBallDamage = volitansCurrent.abilityDamage("venom_globules",
+                volitansDefaults.abilityDamage("venom_globules", 12.0D));
+        volitansBuffer.waterBreathDamage = volitansCurrent.abilityDamage("torrent",
+                volitansDefaults.abilityDamage("torrent", 1.8D));
+        volitansBuffer.poisonBreathDamage = volitansCurrent.abilityDamage("miasma",
+                volitansDefaults.abilityDamage("miasma", 1.4D));
         volitansBuffer.tamingChanceBase = volitansCurrent.extraDouble("taming_chance_base",
                 volitansDefaults.extraDouble("taming_chance_base", 20.0D));
         volitansBuffer.tamingChanceHearty = volitansCurrent.extraDouble("taming_chance_hearty",
@@ -389,14 +389,14 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 volitansDefaults.extraDouble("breath_drain_per_tick", 1.0D / (20.0D * 12.0D)));
         volitansBuffer.breathRegenPerTick = volitansCurrent.extraDouble("breath_regen_per_tick",
                 volitansDefaults.extraDouble("breath_regen_per_tick", 0.0025D));
-        volitansBuffer.poisonBreathPoisonDurationTicks = volitansCurrent.extraDouble("poison_breath_poison_duration_ticks",
-                volitansDefaults.extraDouble("poison_breath_poison_duration_ticks", 80.0D));
-        volitansBuffer.poisonBreathPoisonLevel = volitansCurrent.extraDouble("poison_breath_poison_level",
-                volitansDefaults.extraDouble("poison_breath_poison_level", 1.0D));
-        volitansBuffer.poisonBallPoisonDurationTicks = volitansCurrent.extraDouble("poison_ball_poison_duration_ticks",
-                volitansDefaults.extraDouble("poison_ball_poison_duration_ticks", 120.0D));
-        volitansBuffer.poisonBallPoisonLevel = volitansCurrent.extraDouble("poison_ball_poison_level",
-                volitansDefaults.extraDouble("poison_ball_poison_level", 1.0D));
+        volitansBuffer.poisonBreathPoisonDurationTicks = volitansCurrent.extraDouble("miasma_poison_duration_ticks",
+                volitansDefaults.extraDouble("miasma_poison_duration_ticks", 80.0D));
+        volitansBuffer.poisonBreathPoisonLevel = volitansCurrent.extraDouble("miasma_poison_level",
+                volitansDefaults.extraDouble("miasma_poison_level", 1.0D));
+        volitansBuffer.poisonBallPoisonDurationTicks = volitansCurrent.extraDouble("venom_globules_poison_duration_ticks",
+                volitansDefaults.extraDouble("venom_globules_poison_duration_ticks", 120.0D));
+        volitansBuffer.poisonBallPoisonLevel = volitansCurrent.extraDouble("venom_globules_poison_level",
+                volitansDefaults.extraDouble("venom_globules_poison_level", 1.0D));
         volitansBuffer.roarGroundPoisonDurationTicks = volitansCurrent.extraDouble("roar_ground_poison_duration_ticks",
                 volitansDefaults.extraDouble("roar_ground_poison_duration_ticks", 1200.0D));
         volitansBuffer.roarGroundPoisonLevel = volitansCurrent.extraDouble("roar_ground_poison_level",
@@ -2032,26 +2032,26 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.roarAirWaterDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.burrow_damage"), buffer.burrowDamage)
-                .setDefaultValue(defaults.abilityDamage("burrow", 30.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.earthbreach_damage"), buffer.burrowDamage)
+                .setDefaultValue(defaults.abilityDamage("earthbreach", 30.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.burrowDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.poison_ball_damage"), buffer.poisonBallDamage)
-                .setDefaultValue(defaults.abilityDamage("poison_ball", 12.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.venom_globules_damage"), buffer.poisonBallDamage)
+                .setDefaultValue(defaults.abilityDamage("venom_globules", 12.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.poisonBallDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.water_breath_damage"), buffer.waterBreathDamage)
-                .setDefaultValue(defaults.abilityDamage("water_breath", 1.8D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.torrent_damage"), buffer.waterBreathDamage)
+                .setDefaultValue(defaults.abilityDamage("torrent", 1.8D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.waterBreathDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.poison_breath_damage"), buffer.poisonBreathDamage)
-                .setDefaultValue(defaults.abilityDamage("poison_breath", 1.4D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.miasma_damage"), buffer.poisonBreathDamage)
+                .setDefaultValue(defaults.abilityDamage("miasma", 1.4D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.poisonBreathDamage = value)
@@ -2092,26 +2092,26 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(1.0D)
                 .setSaveConsumer(value -> buffer.breathRegenPerTick = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.poison_breath_poison_duration_ticks"), buffer.poisonBreathPoisonDurationTicks)
-                .setDefaultValue(defaults.extraDouble("poison_breath_poison_duration_ticks", 80.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.miasma_poison_duration_ticks"), buffer.poisonBreathPoisonDurationTicks)
+                .setDefaultValue(defaults.extraDouble("miasma_poison_duration_ticks", 80.0D))
                 .setMin(0.0D)
                 .setMax(12000.0D)
                 .setSaveConsumer(value -> buffer.poisonBreathPoisonDurationTicks = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.poison_breath_poison_level"), buffer.poisonBreathPoisonLevel)
-                .setDefaultValue(defaults.extraDouble("poison_breath_poison_level", 1.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.miasma_poison_level"), buffer.poisonBreathPoisonLevel)
+                .setDefaultValue(defaults.extraDouble("miasma_poison_level", 1.0D))
                 .setMin(0.0D)
                 .setMax(4.0D)
                 .setSaveConsumer(value -> buffer.poisonBreathPoisonLevel = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.poison_ball_poison_duration_ticks"), buffer.poisonBallPoisonDurationTicks)
-                .setDefaultValue(defaults.extraDouble("poison_ball_poison_duration_ticks", 120.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.venom_globules_poison_duration_ticks"), buffer.poisonBallPoisonDurationTicks)
+                .setDefaultValue(defaults.extraDouble("venom_globules_poison_duration_ticks", 120.0D))
                 .setMin(0.0D)
                 .setMax(12000.0D)
                 .setSaveConsumer(value -> buffer.poisonBallPoisonDurationTicks = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.poison_ball_poison_level"), buffer.poisonBallPoisonLevel)
-                .setDefaultValue(defaults.extraDouble("poison_ball_poison_level", 1.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.volitans.venom_globules_poison_level"), buffer.poisonBallPoisonLevel)
+                .setDefaultValue(defaults.extraDouble("venom_globules_poison_level", 1.0D))
                 .setMin(0.0D)
                 .setMax(4.0D)
                 .setSaveConsumer(value -> buffer.poisonBallPoisonLevel = value)
@@ -2631,10 +2631,10 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         setAbilityDamage(volitansAbilities, "horn_gore", volitansBuffer.hornGoreDamage);
         setAbilityDamage(volitansAbilities, "roar_ground", volitansBuffer.roarGroundDamage);
         setAbilityDamage(volitansAbilities, "roar_air_water", volitansBuffer.roarAirWaterDamage);
-        setAbilityDamage(volitansAbilities, "burrow", volitansBuffer.burrowDamage);
-        setAbilityDamage(volitansAbilities, "poison_ball", volitansBuffer.poisonBallDamage);
-        setAbilityDamage(volitansAbilities, "water_breath", volitansBuffer.waterBreathDamage);
-        setAbilityDamage(volitansAbilities, "poison_breath", volitansBuffer.poisonBreathDamage);
+        setAbilityDamage(volitansAbilities, "earthbreach", volitansBuffer.burrowDamage);
+        setAbilityDamage(volitansAbilities, "venom_globules", volitansBuffer.poisonBallDamage);
+        setAbilityDamage(volitansAbilities, "torrent", volitansBuffer.waterBreathDamage);
+        setAbilityDamage(volitansAbilities, "miasma", volitansBuffer.poisonBreathDamage);
         DragonAttributeConfig updatedVolitans = new DragonAttributeConfig(
                 volitansBuffer.maxHealth,
                 volitansBuffer.armor,
@@ -3032,10 +3032,10 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         extras.put("breath_active_ticks_max", buffer.breathActiveTicksMax);
         extras.put("breath_drain_per_tick", buffer.breathDrainPerTick);
         extras.put("breath_regen_per_tick", buffer.breathRegenPerTick);
-        extras.put("poison_breath_poison_duration_ticks", buffer.poisonBreathPoisonDurationTicks);
-        extras.put("poison_breath_poison_level", buffer.poisonBreathPoisonLevel);
-        extras.put("poison_ball_poison_duration_ticks", buffer.poisonBallPoisonDurationTicks);
-        extras.put("poison_ball_poison_level", buffer.poisonBallPoisonLevel);
+        extras.put("miasma_poison_duration_ticks", buffer.poisonBreathPoisonDurationTicks);
+        extras.put("miasma_poison_level", buffer.poisonBreathPoisonLevel);
+        extras.put("venom_globules_poison_duration_ticks", buffer.poisonBallPoisonDurationTicks);
+        extras.put("venom_globules_poison_level", buffer.poisonBallPoisonLevel);
         extras.put("roar_ground_poison_duration_ticks", buffer.roarGroundPoisonDurationTicks);
         extras.put("roar_ground_poison_level", buffer.roarGroundPoisonLevel);
         extras.put("roar_air_water_poison_duration_ticks", buffer.roarAirWaterPoisonDurationTicks);

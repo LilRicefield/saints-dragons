@@ -162,7 +162,7 @@ public class DragonCombatHandler {
     private String getReservationBlockReason(DragonAbilityType<?, ?> abilityType) {
         return dragon instanceof Volitans volitans
                 && (volitans.isAiSpecialCombatActive() || volitans.isAiSpecialCombatReserved())
-                && abilityType != ModAbilities.VOLITANS_ULTIMATE ? "special-combat-reserved" : null;
+                && abilityType != ModAbilities.VOLITANS_VENOMFALL ? "special-combat-reserved" : null;
     }
 
     public boolean isAbilityCooldownReady(DragonAbilityType<?, ?> abilityType) {

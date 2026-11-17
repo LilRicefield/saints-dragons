@@ -33,39 +33,39 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.RECOVERY;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class VolitansBurrowAbility extends DragonAbility<Volitans> {
-    private static final int STARTUP_TICKS = VolitansStatProfile.BurrowAbility.STARTUP_TICKS;
-    private static final int ACTIVE_TICKS_MAX = VolitansStatProfile.BurrowAbility.ACTIVE_TICKS_MAX;
-    private static final int EXIT_TICKS = VolitansStatProfile.BurrowAbility.EXIT_TICKS;
-    private static final int EXIT_BURST_DELAY_TICKS = VolitansStatProfile.BurrowAbility.EXIT_BURST_DELAY_TICKS;
-    private static final int EXIT_LATE_DUST_DELAY_TICKS = VolitansStatProfile.BurrowAbility.EXIT_LATE_DUST_DELAY_TICKS;
-    private static final int ENTER_BURROW_MOUND_DELAY_TICKS = VolitansStatProfile.BurrowAbility.ENTER_BURROW_MOUND_DELAY_TICKS;
-    private static final int EXIT_BURROW_MOUND_DELAY_TICKS = VolitansStatProfile.BurrowAbility.EXIT_BURROW_MOUND_DELAY_TICKS;
-    private static final int ENTER_BURROW_SOUND_TICKS = VolitansStatProfile.BurrowAbility.ENTER_BURROW_SOUND_TICKS;
-    private static final int EXIT_BURROW_SOUND_TICKS = VolitansStatProfile.BurrowAbility.EXIT_BURROW_SOUND_TICKS;
-    private static final int GROUND_CHUNK_INTERVAL_TICKS = VolitansStatProfile.BurrowAbility.GROUND_CHUNK_INTERVAL_TICKS;
-    private static final double GROUND_CHUNK_MIN_DISTANCE_SQR = VolitansStatProfile.BurrowAbility.GROUND_CHUNK_MIN_DISTANCE_SQR;
-    private static final double BURROW_MOVEMENT_PARTICLE_SPEED_SQR = VolitansStatProfile.BurrowAbility.BURROW_MOVEMENT_PARTICLE_SPEED_SQR;
-    private static final int COOLDOWN_TICKS = VolitansStatProfile.BurrowAbility.COOLDOWN_TICKS;
-    private static final float EXIT_DAMAGE = VolitansStatProfile.BurrowAbility.EXIT_DAMAGE;
-    private static final double EXIT_RADIUS = VolitansStatProfile.BurrowAbility.EXIT_RADIUS;
-    private static final double EXIT_UPWARD_KNOCK = VolitansStatProfile.BurrowAbility.EXIT_UPWARD_KNOCK;
-    private static final double EXIT_DUST_COLUMN_HEIGHT = VolitansStatProfile.BurrowAbility.EXIT_DUST_COLUMN_HEIGHT;
-    private static final int EXIT_DUST_COLUMN_STEPS = VolitansStatProfile.BurrowAbility.EXIT_DUST_COLUMN_STEPS;
-    private static final int EXIT_DUST_COLUMN_PARTICLES_PER_STEP = VolitansStatProfile.BurrowAbility.EXIT_DUST_COLUMN_PARTICLES_PER_STEP;
-    private static final double EXIT_DUST_COLUMN_SPEED = VolitansStatProfile.BurrowAbility.EXIT_DUST_COLUMN_SPEED;
-    private static final int EXIT_LATE_DUST_COUNT = VolitansStatProfile.BurrowAbility.EXIT_LATE_DUST_COUNT;
-    private static final double EXIT_LATE_DUST_RADIUS = VolitansStatProfile.BurrowAbility.EXIT_LATE_DUST_RADIUS;
-    private static final double EXIT_LATE_DUST_SPEED = VolitansStatProfile.BurrowAbility.EXIT_LATE_DUST_SPEED;
-    private static final int EXIT_BLOCK_PARTICLE_COUNT = VolitansStatProfile.BurrowAbility.EXIT_BLOCK_PARTICLE_COUNT;
-    private static final int EXIT_BLOCK_TRAIL_PARTICLE_COUNT = VolitansStatProfile.BurrowAbility.EXIT_BLOCK_TRAIL_PARTICLE_COUNT;
-    private static final int EXIT_FALLING_BLOCK_COUNT = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_COUNT;
-    private static final int EXIT_FALLING_BLOCK_LIFETIME = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_LIFETIME;
-    private static final double EXIT_FALLING_BLOCK_RADIUS = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_RADIUS;
-    private static final double EXIT_FALLING_BLOCK_SPEED_MIN = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_SPEED_MIN;
-    private static final double EXIT_FALLING_BLOCK_SPEED_MAX = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_SPEED_MAX;
-    private static final double EXIT_FALLING_BLOCK_UP_SPEED_MIN = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_UP_SPEED_MIN;
-    private static final double EXIT_FALLING_BLOCK_UP_SPEED_MAX = VolitansStatProfile.BurrowAbility.EXIT_FALLING_BLOCK_UP_SPEED_MAX;
+public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
+    private static final int STARTUP_TICKS = VolitansStatProfile.EarthbreachAbility.STARTUP_TICKS;
+    private static final int ACTIVE_TICKS_MAX = VolitansStatProfile.EarthbreachAbility.ACTIVE_TICKS_MAX;
+    private static final int EXIT_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_TICKS;
+    private static final int EXIT_BURST_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_BURST_DELAY_TICKS;
+    private static final int EXIT_LATE_DUST_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_LATE_DUST_DELAY_TICKS;
+    private static final int ENTER_BURROW_MOUND_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.ENTER_BURROW_MOUND_DELAY_TICKS;
+    private static final int EXIT_BURROW_MOUND_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_BURROW_MOUND_DELAY_TICKS;
+    private static final int ENTER_BURROW_SOUND_TICKS = VolitansStatProfile.EarthbreachAbility.ENTER_BURROW_SOUND_TICKS;
+    private static final int EXIT_BURROW_SOUND_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_BURROW_SOUND_TICKS;
+    private static final int GROUND_CHUNK_INTERVAL_TICKS = VolitansStatProfile.EarthbreachAbility.GROUND_CHUNK_INTERVAL_TICKS;
+    private static final double GROUND_CHUNK_MIN_DISTANCE_SQR = VolitansStatProfile.EarthbreachAbility.GROUND_CHUNK_MIN_DISTANCE_SQR;
+    private static final double BURROW_MOVEMENT_PARTICLE_SPEED_SQR = VolitansStatProfile.EarthbreachAbility.BURROW_MOVEMENT_PARTICLE_SPEED_SQR;
+    private static final int COOLDOWN_TICKS = VolitansStatProfile.EarthbreachAbility.COOLDOWN_TICKS;
+    private static final float EXIT_DAMAGE = VolitansStatProfile.EarthbreachAbility.EXIT_DAMAGE;
+    private static final double EXIT_RADIUS = VolitansStatProfile.EarthbreachAbility.EXIT_RADIUS;
+    private static final double EXIT_UPWARD_KNOCK = VolitansStatProfile.EarthbreachAbility.EXIT_UPWARD_KNOCK;
+    private static final double EXIT_DUST_COLUMN_HEIGHT = VolitansStatProfile.EarthbreachAbility.EXIT_DUST_COLUMN_HEIGHT;
+    private static final int EXIT_DUST_COLUMN_STEPS = VolitansStatProfile.EarthbreachAbility.EXIT_DUST_COLUMN_STEPS;
+    private static final int EXIT_DUST_COLUMN_PARTICLES_PER_STEP = VolitansStatProfile.EarthbreachAbility.EXIT_DUST_COLUMN_PARTICLES_PER_STEP;
+    private static final double EXIT_DUST_COLUMN_SPEED = VolitansStatProfile.EarthbreachAbility.EXIT_DUST_COLUMN_SPEED;
+    private static final int EXIT_LATE_DUST_COUNT = VolitansStatProfile.EarthbreachAbility.EXIT_LATE_DUST_COUNT;
+    private static final double EXIT_LATE_DUST_RADIUS = VolitansStatProfile.EarthbreachAbility.EXIT_LATE_DUST_RADIUS;
+    private static final double EXIT_LATE_DUST_SPEED = VolitansStatProfile.EarthbreachAbility.EXIT_LATE_DUST_SPEED;
+    private static final int EXIT_BLOCK_PARTICLE_COUNT = VolitansStatProfile.EarthbreachAbility.EXIT_BLOCK_PARTICLE_COUNT;
+    private static final int EXIT_BLOCK_TRAIL_PARTICLE_COUNT = VolitansStatProfile.EarthbreachAbility.EXIT_BLOCK_TRAIL_PARTICLE_COUNT;
+    private static final int EXIT_FALLING_BLOCK_COUNT = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_COUNT;
+    private static final int EXIT_FALLING_BLOCK_LIFETIME = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_LIFETIME;
+    private static final double EXIT_FALLING_BLOCK_RADIUS = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_RADIUS;
+    private static final double EXIT_FALLING_BLOCK_SPEED_MIN = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_SPEED_MIN;
+    private static final double EXIT_FALLING_BLOCK_SPEED_MAX = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_SPEED_MAX;
+    private static final double EXIT_FALLING_BLOCK_UP_SPEED_MIN = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_UP_SPEED_MIN;
+    private static final double EXIT_FALLING_BLOCK_UP_SPEED_MAX = VolitansStatProfile.EarthbreachAbility.EXIT_FALLING_BLOCK_UP_SPEED_MAX;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(STARTUP, STARTUP_TICKS),
@@ -81,7 +81,7 @@ public class VolitansBurrowAbility extends DragonAbility<Volitans> {
     private Vec3 lastGroundChunkPos;
     private Vec3 lastParticlePos;
 
-    public VolitansBurrowAbility(DragonAbilityType<Volitans, VolitansBurrowAbility> type, Volitans user) {
+    public VolitansEarthbreachAbility(DragonAbilityType<Volitans, VolitansEarthbreachAbility> type, Volitans user) {
         super(type, user, TRACK, COOLDOWN_TICKS);
     }
 
@@ -208,7 +208,7 @@ public class VolitansBurrowAbility extends DragonAbility<Volitans> {
         dragon.setGoingUp(false);
         dragon.setGoingDown(false);
         dragon.clearRiderControlLock();
-        dragon.blockTakeoffAfterBurrowExit(VolitansStatProfile.BurrowAbility.EXIT_TAKEOFF_BLOCK_BUFFER_TICKS);
+        dragon.blockTakeoffAfterBurrowExit(VolitansStatProfile.EarthbreachAbility.EXIT_TAKEOFF_BLOCK_BUFFER_TICKS);
         lateExitDustSpawned = false;
         enterMoundSpawned = false;
         exitMoundSpawned = false;
@@ -241,7 +241,7 @@ public class VolitansBurrowAbility extends DragonAbility<Volitans> {
                 origin.z + EXIT_RADIUS
         );
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        float damage = dragon.getConfiguredAbilityDamage("burrow", EXIT_DAMAGE);
+        float damage = dragon.getConfiguredAbilityDamage("earthbreach", EXIT_DAMAGE);
         List<LivingEntity> targets = dragon.level().getEntitiesOfClass(
                 LivingEntity.class,
                 hitBox,

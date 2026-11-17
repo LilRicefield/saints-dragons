@@ -932,21 +932,21 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_AIR_WATER_DAMAGE::get,
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_AIR_WATER_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.burrow_damage"),
-                ForgeDragonAttributesConfig.VOLITANS_BURROW_DAMAGE::get,
-                ForgeDragonAttributesConfig.VOLITANS_BURROW_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.earthbreach_damage"),
+                ForgeDragonAttributesConfig.VOLITANS_EARTHBREACH_DAMAGE::get,
+                ForgeDragonAttributesConfig.VOLITANS_EARTHBREACH_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.poison_ball_damage"),
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_DAMAGE::get,
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.venom_globules_damage"),
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_DAMAGE::get,
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.water_breath_damage"),
-                ForgeDragonAttributesConfig.VOLITANS_WATER_BREATH_DAMAGE::get,
-                ForgeDragonAttributesConfig.VOLITANS_WATER_BREATH_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.torrent_damage"),
+                ForgeDragonAttributesConfig.VOLITANS_TORRENT_DAMAGE::get,
+                ForgeDragonAttributesConfig.VOLITANS_TORRENT_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.poison_breath_damage"),
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_DAMAGE::get,
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.miasma_damage"),
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_DAMAGE::get,
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_DAMAGE::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.taming_chance_base"),
                 ForgeDragonAttributesConfig.VOLITANS_TAMING_CHANCE_BASE::get,
@@ -972,21 +972,21 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VOLITANS_BREATH_REGEN_PER_TICK::get,
                 ForgeDragonAttributesConfig.VOLITANS_BREATH_REGEN_PER_TICK::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.poison_breath_poison_duration_ticks"),
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_DURATION_TICKS::get,
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_DURATION_TICKS::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.miasma_poison_duration_ticks"),
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_DURATION_TICKS::get,
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_DURATION_TICKS::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.poison_breath_poison_level"),
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_LEVEL::get,
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_LEVEL::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.miasma_poison_level"),
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_LEVEL::get,
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_LEVEL::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.poison_ball_poison_duration_ticks"),
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_DURATION_TICKS::get,
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_DURATION_TICKS::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.venom_globules_poison_duration_ticks"),
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS::get,
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.poison_ball_poison_level"),
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_LEVEL::get,
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_LEVEL::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.venom_globules_poison_level"),
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_LEVEL::get,
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_LEVEL::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.volitans.roar_ground_poison_duration_ticks"),
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS::get,
@@ -1165,10 +1165,10 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VOLITANS_HORN_GORE_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_HORN_GORE_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_AIR_WATER_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_ROAR_AIR_WATER_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_BURROW_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_BURROW_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_WATER_BREATH_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_WATER_BREATH_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_EARTHBREACH_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_EARTHBREACH_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_TORRENT_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_TORRENT_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_DAMAGE.set(ForgeDragonAttributesConfig.VOLITANS_MIASMA_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_TAMING_CHANCE_BASE.set(ForgeDragonAttributesConfig.VOLITANS_TAMING_CHANCE_BASE.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_TAMING_CHANCE_HEARTY.set(ForgeDragonAttributesConfig.VOLITANS_TAMING_CHANCE_HEARTY.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_TAMING_STUN_HEALTH.set(ForgeDragonAttributesConfig.VOLITANS_TAMING_STUN_HEALTH.getDefault());
@@ -1177,10 +1177,10 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VOLITANS_BREATH_ACTIVE_TICKS_MAX.set(ForgeDragonAttributesConfig.VOLITANS_BREATH_ACTIVE_TICKS_MAX.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_BREATH_DRAIN_PER_TICK.set(ForgeDragonAttributesConfig.VOLITANS_BREATH_DRAIN_PER_TICK.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_BREATH_REGEN_PER_TICK.set(ForgeDragonAttributesConfig.VOLITANS_BREATH_REGEN_PER_TICK.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_DURATION_TICKS.set(ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_DURATION_TICKS.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_LEVEL.set(ForgeDragonAttributesConfig.VOLITANS_POISON_BREATH_POISON_LEVEL.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_DURATION_TICKS.set(ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_DURATION_TICKS.getDefault());
-                ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_LEVEL.set(ForgeDragonAttributesConfig.VOLITANS_POISON_BALL_POISON_LEVEL.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_DURATION_TICKS.set(ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_DURATION_TICKS.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_LEVEL.set(ForgeDragonAttributesConfig.VOLITANS_MIASMA_POISON_LEVEL.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS.set(ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_DURATION_TICKS.getDefault());
+                ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_LEVEL.set(ForgeDragonAttributesConfig.VOLITANS_VENOM_GLOBULES_POISON_LEVEL.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS.set(ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_POISON_DURATION_TICKS.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_POISON_LEVEL.set(ForgeDragonAttributesConfig.VOLITANS_ROAR_GROUND_POISON_LEVEL.getDefault());
                 ForgeDragonAttributesConfig.VOLITANS_ROAR_AIR_WATER_POISON_DURATION_TICKS.set(ForgeDragonAttributesConfig.VOLITANS_ROAR_AIR_WATER_POISON_DURATION_TICKS.getDefault());

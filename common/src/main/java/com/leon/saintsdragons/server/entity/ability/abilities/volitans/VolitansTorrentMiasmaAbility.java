@@ -14,14 +14,14 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.ACTIVE;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class VolitansBreathAbility extends DragonAbility<Volitans> {
+public class VolitansTorrentMiasmaAbility extends DragonAbility<Volitans> {
 
-    private static final int STARTUP_TICKS = VolitansStatProfile.BreathAbility.STARTUP_TICKS;
+    private static final int STARTUP_TICKS = VolitansStatProfile.TorrentMiasmaAbility.STARTUP_TICKS;
     private static final int ACTIVE_TICKS_CAP = 20 * 60; // hard failsafe cap, real duration is config-driven
-    private static final int COOLDOWN_TICKS = VolitansStatProfile.BreathAbility.COOLDOWN_TICKS;
-    private static final int BREATH_START_SOUND_TICKS = VolitansStatProfile.BreathAbility.BREATH_START_SOUND_TICKS; // 1.0s
-    private static final int BREATH_END_SOUND_TICKS = VolitansStatProfile.BreathAbility.BREATH_END_SOUND_TICKS;   // 2.5s
-    private static final float BREATH_VOLUME = VolitansStatProfile.BreathAbility.BREATH_VOLUME;
+    private static final int COOLDOWN_TICKS = VolitansStatProfile.TorrentMiasmaAbility.COOLDOWN_TICKS;
+    private static final int BREATH_START_SOUND_TICKS = VolitansStatProfile.TorrentMiasmaAbility.BREATH_START_SOUND_TICKS;
+    private static final int BREATH_END_SOUND_TICKS = VolitansStatProfile.TorrentMiasmaAbility.BREATH_END_SOUND_TICKS;
+    private static final float BREATH_VOLUME = VolitansStatProfile.TorrentMiasmaAbility.BREATH_VOLUME;
     private boolean aiControlled;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
@@ -29,7 +29,7 @@ public class VolitansBreathAbility extends DragonAbility<Volitans> {
             new AbilitySectionDuration(ACTIVE, ACTIVE_TICKS_CAP)
     };
 
-    public VolitansBreathAbility(DragonAbilityType<Volitans, VolitansBreathAbility> type, Volitans user) {
+    public VolitansTorrentMiasmaAbility(DragonAbilityType<Volitans, VolitansTorrentMiasmaAbility> type, Volitans user) {
         super(type, user, TRACK, COOLDOWN_TICKS);
     }
 
