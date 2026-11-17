@@ -228,7 +228,8 @@ public class DraconicCodexScreen extends Screen {
                 TAB_ALLY, TAB_ALLY_CLOSED);
         detailPanel.draw(guiGraphics, this.font, activeTab, getSelectedEntry(),
                 leftPos, topPos, mouseX, mouseY, ecologyPage, ecologyPanel, allyPanel,
-                allyList, allyScrollOffset);
+                allyList, allyScrollOffset,
+                rerollPanel == null && rerollDragonId != null && rerollDragonId.equals(selectedDragonId));
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         dragonRenderer.drawDragonPortrait(guiGraphics, this.minecraft, getSelectedEntry(), leftPos, topPos, mouseX, mouseY);
         if (rerollPanel != null) {
@@ -258,7 +259,7 @@ public class DraconicCodexScreen extends Screen {
             if (selected != null && selected.entityId().equals(rerollDragonId) && activeTab == CodexTab.PHYSIOLOGY) {
                 int traitX = leftPos + CodexLayout.TRAITS_OFFSET_X;
                 for (int slot = 1; slot <= selected.traits().size(); slot++) {
-                    int traitY = topPos + CodexLayout.TRAITS_OFFSET_Y + slot * CodexLayout.TRAIT_ROW_SPACING;
+                    int traitY = CodexLayout.getTraitRowY(topPos, slot - 1);
                     if (mouseX >= traitX && mouseX < traitX + CodexLayout.TRAIT_TEXT_WIDTH
                             && mouseY >= traitY && mouseY < traitY + font.lineHeight) {
                         rerollPanel = new CodexTraitRerollPanel(selected, slot);

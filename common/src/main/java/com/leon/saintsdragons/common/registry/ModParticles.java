@@ -383,6 +383,9 @@ public final class ModParticles {
     public static final Supplier<SimpleParticleType> GLOWING_EMITTER =
             REGISTER.register("glowing_emitter", () -> Services.PLATFORM.createSimpleParticle(false));
 
+    public static final Supplier<SimpleParticleType> DRAGONBLOOM_GLOW =
+            REGISTER.register("dragonbloom_glow", () -> Services.PLATFORM.createSimpleParticle(false));
+
     public static final Supplier<SimpleParticleType> BLOOD_TEMPEST_KATANA_FIRST_IMPACT =
             REGISTER.register("blood_tempest_katana_first_impact",
                     () -> Services.PLATFORM.createSimpleParticle(false));

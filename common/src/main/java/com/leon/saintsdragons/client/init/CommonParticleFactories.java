@@ -164,6 +164,7 @@ public final class CommonParticleFactories {
         register(registrar, ModParticles.SECOND_LIGHTNING_STRIKE.get(),
                 BloodTempestKatanaLightningStrikeParticle.Factory::new);
         register(registrar, ModParticles.GLOWING_EMITTER.get(), GlowingEmitterParticle.Factory::new);
+        register(registrar, ModParticles.DRAGONBLOOM_GLOW.get(), sprites -> new GlowingEmitterParticle.Factory(sprites, true));
         register(registrar, ModParticles.BLOOD_TEMPEST_KATANA_FIRST_IMPACT.get(),
                 BloodTempestKatanaImpactParticle.FirstImpactFactory::new);
         register(registrar, ModParticles.BLOOD_TEMPEST_KATANA_SECOND_IMPACT.get(),

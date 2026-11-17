@@ -16,6 +16,7 @@ public final class GlowingEmitterParticle extends TextureSheetParticle {
     private final double swayFrequency;
     private final double swayStrength;
     private final float startSize;
+    private boolean gentlyFalling;
 
     private GlowingEmitterParticle(ClientLevel level, double x, double y, double z,
                                    double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
@@ -62,7 +63,7 @@ public final class GlowingEmitterParticle extends TextureSheetParticle {
                 this.zd + this.swayAxisZ * wave
         );
         this.xd *= 0.92D;
-        this.yd *= 0.92D;
+        this.yd = gentlyFalling ? Math.max(-0.012D, this.yd - 0.00015D) : this.yd * 0.92D;
         this.zd *= 0.92D;
         this.alpha = 0.92F * Math.max(0.0F, 1.0F - progress);
         this.quadSize = this.startSize * (0.75F + 0.25F * (1.0F - progress));
@@ -84,16 +85,29 @@ public final class GlowingEmitterParticle extends TextureSheetParticle {
 
     public static final class Factory implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
+        private final boolean gentlyFalling;
 
         public Factory(SpriteSet sprites) {
+            this(sprites, false);
+        }
+
+        public Factory(SpriteSet sprites, boolean gentlyFalling) {
             this.sprites = sprites;
+            this.gentlyFalling = gentlyFalling;
         }
 
         @Override
         public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level,
                                        double x, double y, double z,
                                        double xSpeed, double ySpeed, double zSpeed) {
-            return new GlowingEmitterParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            GlowingEmitterParticle particle = new GlowingEmitterParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            if (gentlyFalling) {
+                particle.gentlyFalling = true;
+                particle.hasPhysics = true;
+                particle.lifetime = 60 + level.random.nextInt(41);
+                particle.setColor(1.0F, 0.72F, 0.2F);
+            }
+            return particle;
         }
     }
 }

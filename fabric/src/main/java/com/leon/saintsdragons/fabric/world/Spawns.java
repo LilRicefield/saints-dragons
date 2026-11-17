@@ -23,6 +23,8 @@ public final class Spawns {
             ResourceKey.create(Registries.PLACED_FEATURE, SaintsDragonsCommon.rl("deepslate_worldroot_ore"));
     private static final ResourceKey<PlacedFeature> DRAGONHEART_ORE =
             ResourceKey.create(Registries.PLACED_FEATURE, SaintsDragonsCommon.rl("dragonheart_ore"));
+    private static final ResourceKey<PlacedFeature> DRAGONBLOOM =
+            ResourceKey.create(Registries.PLACED_FEATURE, SaintsDragonsCommon.rl("dragonbloom"));
 
     private Spawns() {
     }
@@ -57,6 +59,8 @@ public final class Spawns {
 
         registerDeepslateWorldrootOre();
         registerDragonheartOre();
+        BiomeModifications.addFeature(context -> context.hasTag(ModTags.Biomes.HAS_DRAGONBLOOM),
+                GenerationStep.Decoration.VEGETAL_DECORATION, DRAGONBLOOM);
     }
 
     private static void registerMoopSpawn() {

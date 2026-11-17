@@ -117,6 +117,7 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_MOOP = tag("has_moop");
         public static final TagKey<Biome> HAS_MOSSBACK = tag("has_mossback");
         public static final TagKey<Biome> HAS_DRAGONHEART_ORE = tag("has_dragonheart_ore");
+        public static final TagKey<Biome> HAS_DRAGONBLOOM = tag("has_dragonbloom");
         public static final TagKey<Biome> HAS_IGNIVORUS_ROOST = tag("has_igni_roost");
         public static final TagKey<Biome> HAS_VARASUCHUS_ROOST = tag("has_varasuchus_roost");
 

@@ -152,6 +152,13 @@ public class ModItems {
     public static final Supplier<Item> DRAGONBLOOM =
             REGISTER.register("dragonbloom", () -> new DragonbloomItem(new Item.Properties().rarity(Rarity.RARE)));
 
+    public static final Supplier<Item> DRAGONBLOOM_UNBLOSSOMED =
+            REGISTER.register("dragonbloom_unblossomed", () -> new BlockItem(ModBlocks.DRAGONBLOOM_UNBLOSSOMED.get(),
+                    new Item.Properties().rarity(Rarity.RARE)));
+    public static final Supplier<Item> DRAGONBLOOM_BLOSSOMED =
+            REGISTER.register("dragonbloom_blossomed", () -> new BlockItem(ModBlocks.DRAGONBLOOM_BLOSSOMED.get(),
+                    new Item.Properties().rarity(Rarity.RARE)));
+
     public static final Supplier<Item> DRAGON_SEAL_STONE =
             REGISTER.register("dragon_seal_stone", () -> new Item(new Item.Properties()));
 

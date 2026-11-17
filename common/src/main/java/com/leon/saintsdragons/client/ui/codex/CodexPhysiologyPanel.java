@@ -54,7 +54,7 @@ public class CodexPhysiologyPanel {
     public void draw(GuiGraphics guiGraphics, Font font, CodexTab activeTab, CodexDragonEntry selected,
                      int leftPos, int topPos, int mouseX, int mouseY, int ecologyPage,
                      CodexEcologyPanel ecologyPanel, CodexAllyPanel allyPanel,
-                     List<String> allyList, int allyScrollOffset) {
+                     List<String> allyList, int allyScrollOffset, boolean rerollSelectionActive) {
         int left = CodexLayout.getDetailLeft(leftPos);
         int top = CodexLayout.getDetailTop(topPos);
         int right = CodexLayout.getDetailRight(leftPos);
@@ -96,7 +96,7 @@ public class CodexPhysiologyPanel {
             } else if (selected.supportsBrushing()) {
                 drawBrushingIndicator(guiGraphics, font, selected, leftPos, topPos);
             }
-            drawTraits(guiGraphics, font, selected, leftPos, topPos);
+            drawTraits(guiGraphics, font, selected, leftPos, topPos, mouseX, mouseY, rerollSelectionActive);
         } else if (activeTab == CodexTab.ECOLOGY) {
             ecologyPanel.draw(guiGraphics, font, selected, ecologyPage, contentX, contentY, mouseX, mouseY);
         } else {
@@ -104,7 +104,8 @@ public class CodexPhysiologyPanel {
         }
     }
 
-    private void drawTraits(GuiGraphics graphics, Font font, CodexDragonEntry selected, int leftPos, int topPos) {
+    private void drawTraits(GuiGraphics graphics, Font font, CodexDragonEntry selected, int leftPos, int topPos,
+                            int mouseX, int mouseY, boolean rerollSelectionActive) {
         int x = leftPos + CodexLayout.TRAITS_OFFSET_X;
         int y = topPos + CodexLayout.TRAITS_OFFSET_Y;
         graphics.drawString(font, Component.translatable("saintsdragons.gui.draconic_codex.physiology.traits"),
@@ -113,8 +114,21 @@ public class CodexPhysiologyPanel {
             String text = slot < selected.traits().size()
                     ? Component.translatable(selected.traits().get(slot).translationKey()).getString()
                     : Component.translatable("saintsdragons.gui.draconic_codex.physiology.trait_empty").getString();
-            graphics.drawString(font, font.plainSubstrByWidth(text, CodexLayout.TRAIT_TEXT_WIDTH),
-                    x, y + (slot + 1) * CodexLayout.TRAIT_ROW_SPACING, CodexLayout.TEXT_COLOR, false);
+            text = font.plainSubstrByWidth(text, CodexLayout.TRAIT_TEXT_WIDTH);
+            int rowY = CodexLayout.getTraitRowY(topPos, slot);
+            boolean hovered = rerollSelectionActive && slot < selected.traits().size()
+                    && mouseX >= x && mouseX < x + CodexLayout.TRAIT_TEXT_WIDTH
+                    && mouseY >= rowY && mouseY < rowY + font.lineHeight;
+            if (hovered) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        if (dx != 0 || dy != 0) {
+                            graphics.drawString(font, text, x + dx, rowY + dy, 0xFFFFFF, false);
+                        }
+                    }
+                }
+            }
+            graphics.drawString(font, text, x, rowY, CodexLayout.TEXT_COLOR, false);
         }
     }
 
@@ -127,7 +141,7 @@ public class CodexPhysiologyPanel {
         for (int slot = 0; slot < selected.traits().size(); slot++) {
             DragonTraitDefinition trait = selected.traits().get(slot);
             Component name = Component.translatable(trait.translationKey());
-            int y = topPos + CodexLayout.TRAITS_OFFSET_Y + (slot + 1) * CodexLayout.TRAIT_ROW_SPACING;
+            int y = CodexLayout.getTraitRowY(topPos, slot);
             int width = font.width(font.plainSubstrByWidth(name.getString(), CodexLayout.TRAIT_TEXT_WIDTH));
             if (mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + font.lineHeight) {
                 graphics.renderComponentTooltip(font, CodexTraitTooltip.build(trait), mouseX, mouseY);
@@ -142,7 +156,7 @@ public class CodexPhysiologyPanel {
         guiGraphics.blit(healthIcon, iconX, iconY, 0, 0,
                 CodexLayout.STAT_ICON_WIDTH, CodexLayout.STAT_ICON_HEIGHT,
                 CodexLayout.STAT_ICON_WIDTH, CodexLayout.STAT_ICON_HEIGHT);
-        String healthValue = formatStat(selected.currentHealth()) + "/" + formatStat(selected.maxHealth());
+        String healthValue = String.format("%.0f/%.0f", Math.ceil(selected.currentHealth()), Math.ceil(selected.maxHealth()));
         guiGraphics.drawString(font, healthValue, iconX + CodexLayout.STAT_ICON_WIDTH + 2,
                 iconY + CodexLayout.STAT_TEXT_OFFSET_Y, CodexLayout.TEXT_COLOR, false);
     }
