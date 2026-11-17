@@ -29,22 +29,22 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashSet;
 import java.util.Set;
 
-public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
-    public static final int STARTUP_TICKS = RaevyxStatProfile.BeamAbility.STARTUP_TICKS;
-    public static final float AI_BEAM_MERCY_HEALTH_FRACTION = RaevyxStatProfile.BeamAbility.AI_BEAM_MERCY_HEALTH_FRACTION;
-    private static final double AI_TARGET_HIT_RADIUS = RaevyxStatProfile.BeamAbility.AI_TARGET_HIT_RADIUS;
-    private static final double RIDER_BEAM_RADIUS = RaevyxStatProfile.BeamAbility.RIDER_BEAM_RADIUS;
-    private static final double AI_BEAM_RADIUS = RaevyxStatProfile.BeamAbility.AI_BEAM_RADIUS;
+public class RaevyxThunderlanceAbility extends DragonAbility<Raevyx> {
+    public static final int STARTUP_TICKS = RaevyxStatProfile.ThunderlanceAbility.STARTUP_TICKS;
+    public static final float AI_BEAM_MERCY_HEALTH_FRACTION = RaevyxStatProfile.ThunderlanceAbility.AI_BEAM_MERCY_HEALTH_FRACTION;
+    private static final double AI_TARGET_HIT_RADIUS = RaevyxStatProfile.ThunderlanceAbility.AI_TARGET_HIT_RADIUS;
+    private static final double RIDER_BEAM_RADIUS = RaevyxStatProfile.ThunderlanceAbility.RIDER_BEAM_RADIUS;
+    private static final double AI_BEAM_RADIUS = RaevyxStatProfile.ThunderlanceAbility.AI_BEAM_RADIUS;
     private static final DragonAbilitySection[] RIDER_TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(AbilitySectionType.STARTUP, STARTUP_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.BeamAbility.RIDER_ACTIVE_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.ThunderlanceAbility.RIDER_ACTIVE_TICKS)
     };
     private static final DragonAbilitySection[] AI_TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(AbilitySectionType.STARTUP, STARTUP_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.BeamAbility.AI_ACTIVE_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.ThunderlanceAbility.AI_ACTIVE_TICKS)
     };
-    private static final float DEFAULT_BEAM_DAMAGE = RaevyxStatProfile.BeamAbility.DEFAULT_BEAM_DAMAGE;
-    private static final float ENERGY_COST_PER_TICK = RaevyxStatProfile.BeamAbility.ENERGY_COST_PER_TICK;
+    private static final float DEFAULT_BEAM_DAMAGE = RaevyxStatProfile.ThunderlanceAbility.DEFAULT_BEAM_DAMAGE;
+    private static final float ENERGY_COST_PER_TICK = RaevyxStatProfile.ThunderlanceAbility.ENERGY_COST_PER_TICK;
     private boolean hasBeamFired = false;
     private boolean beamStartPlayed = false;
     private boolean beamLoopActive = false;
@@ -59,8 +59,8 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
     private DragonCombatLearning.Outcome learningOutcome = DragonCombatLearning.Outcome.CANCELLED;
     private int learningFiringTicks;
     private final Set<BlockPos> energizedRedstoneWires = new HashSet<>();
-    public RaevyxBeamAbility(DragonAbilityType<Raevyx, RaevyxBeamAbility> type, Raevyx user) {
-        super(type, user, user.getControllingPassenger() != null ? RIDER_TRACK : AI_TRACK, RaevyxStatProfile.BeamAbility.COOLDOWN_TICKS);
+    public RaevyxThunderlanceAbility(DragonAbilityType<Raevyx, RaevyxThunderlanceAbility> type, Raevyx user) {
+        super(type, user, user.getControllingPassenger() != null ? RIDER_TRACK : AI_TRACK, RaevyxStatProfile.ThunderlanceAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
             wyvern.triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beam_start");
             if (!wyvern.level().isClientSide) {
                 float pitch = 0.9f + wyvern.getRandom().nextFloat() * 0.2f;
-                wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LIGHTNING_BEAM_START.get(), 1.8f, pitch, RaevyxStatProfile.BeamAbility.LIGHTNING_BEAM_START_SOUND_TICKS);
+                wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LIGHTNING_BEAM_START.get(), 1.8f, pitch, RaevyxStatProfile.ThunderlanceAbility.LIGHTNING_BEAM_START_SOUND_TICKS);
             }
         } else if (section.sectionType == AbilitySectionType.ACTIVE) {
             Raevyx wyvern = getUser();
@@ -175,7 +175,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
         if (!active) return;
         float energyDrain = (float) DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .extraDouble("beam_drain_per_tick", ENERGY_COST_PER_TICK);
+                .extraDouble("thunderlance_drain_per_tick", ENERGY_COST_PER_TICK);
         energyDrain = Math.max(0.0f, energyDrain);
         if (energyDrain > 0.0f) {
             wyvern.consumeBeamEnergy(energyDrain);
@@ -266,7 +266,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
             wyvern.triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beam_stop");
             if (!wyvern.level().isClientSide) {
                 float pitch = 0.95f + wyvern.getRandom().nextFloat() * 0.15f;
-                wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LIGHTNING_BEAM_STOP.get(), 1.6f, pitch, RaevyxStatProfile.BeamAbility.LIGHTNING_BEAM_STOP_SOUND_TICKS);
+                wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LIGHTNING_BEAM_STOP.get(), 1.6f, pitch, RaevyxStatProfile.ThunderlanceAbility.LIGHTNING_BEAM_STOP_SOUND_TICKS);
             }
         }
         beamLoopActive = false;
@@ -298,7 +298,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
         if (!(wyvern.level() instanceof ServerLevel server)) return;
 
         boolean riderControlled = wyvern.getControllingPassenger() != null;
-        final float configuredBaseDamage = getUser().getConfiguredAbilityDamage("lightning_beam", DEFAULT_BEAM_DAMAGE);
+        final float configuredBaseDamage = getUser().getConfiguredAbilityDamage("thunderlance", DEFAULT_BEAM_DAMAGE);
         final double radiusBase = riderControlled ? RIDER_BEAM_RADIUS : AI_BEAM_RADIUS;
         final double RADIUS = radiusBase;
         final float DAMAGE = configuredBaseDamage * wyvern.getDamageMultiplier();
@@ -336,7 +336,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
                     continue;
                 }
                 var away = target.position().subtract(hitPos).normalize();
-                target.push(away.x * RaevyxStatProfile.BeamAbility.PUSH_STRENGTH, RaevyxStatProfile.BeamAbility.LIFT_FORCE, away.z * RaevyxStatProfile.BeamAbility.PUSH_STRENGTH);
+                target.push(away.x * RaevyxStatProfile.ThunderlanceAbility.PUSH_STRENGTH, RaevyxStatProfile.ThunderlanceAbility.LIFT_FORCE, away.z * RaevyxStatProfile.ThunderlanceAbility.PUSH_STRENGTH);
             }
         }
     }
@@ -378,7 +378,7 @@ public class RaevyxBeamAbility extends DragonAbility<Raevyx> {
             interrupt();
         }
         var away = target.position().subtract(hitPos).normalize();
-        target.push(away.x * RaevyxStatProfile.BeamAbility.PUSH_STRENGTH, RaevyxStatProfile.BeamAbility.LIFT_FORCE, away.z * RaevyxStatProfile.BeamAbility.PUSH_STRENGTH);
+        target.push(away.x * RaevyxStatProfile.ThunderlanceAbility.PUSH_STRENGTH, RaevyxStatProfile.ThunderlanceAbility.LIFT_FORCE, away.z * RaevyxStatProfile.ThunderlanceAbility.PUSH_STRENGTH);
     }
 
     private boolean isAllied(Raevyx wyvern, Entity other) {

@@ -75,7 +75,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final int GROUND_DODGE_TRANSITION_TICKS = 1;
     private static final int GROUND_REND_TRANSITION_TICKS = 1;
     private static final int DASH_DODGE_TRANSITION_TICKS = 2;
-    private static final int SUMMON_STORM_AIR_TRANSITION_TICKS = RaevyxStatProfile.SummonStormAbility.AIR_TRANSITION_TICKS;
+    private static final int SUMMON_STORM_AIR_TRANSITION_TICKS = RaevyxStatProfile.TempestAscendantAbility.AIR_TRANSITION_TICKS;
 
     public void triggerSitDownAnimation() {
         AnimationHelper.triggerRestAnimation(wyvern, AnimationHelper.SIT_DOWN);

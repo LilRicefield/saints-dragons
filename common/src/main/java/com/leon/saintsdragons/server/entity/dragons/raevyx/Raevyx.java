@@ -48,8 +48,8 @@ import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.ability.DragonAimHelper;
 import com.leon.saintsdragons.server.entity.ability.DragonCombatAim;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxDiveImpactAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxBeamAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderfallAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
@@ -118,10 +118,10 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     private static final float TAMING_HEALTH_RATIO = RaevyxStatProfile.Entity.TAMING_HEALTH_RATIO;
-    private static final float DEFAULT_DASH_DAMAGE = RaevyxStatProfile.DashAbility.BASE_DAMAGE;
-    private static final double GROUND_REND_BOLT_LINK_START_REACH = RaevyxStatProfile.GroundRendAbility.BOLT_LINK_START_REACH;
-    private static final double GROUND_REND_MAX_LINK_DISTANCE_SQR = RaevyxStatProfile.GroundRendAbility.MAX_LINK_DISTANCE_SQR;
-    private static final int GROUND_REND_BOLT_LIFETIME = RaevyxStatProfile.GroundRendAbility.BOLT_LIFETIME;
+    private static final float DEFAULT_DASH_DAMAGE = RaevyxStatProfile.FlashstepAbility.BASE_DAMAGE;
+    private static final double GROUND_REND_BOLT_LINK_START_REACH = RaevyxStatProfile.EarthSplitterAbility.BOLT_LINK_START_REACH;
+    private static final double GROUND_REND_MAX_LINK_DISTANCE_SQR = RaevyxStatProfile.EarthSplitterAbility.MAX_LINK_DISTANCE_SQR;
+    private static final int GROUND_REND_BOLT_LIFETIME = RaevyxStatProfile.EarthSplitterAbility.BOLT_LIFETIME;
     public static final int VARIANT_DEFAULT = 0;
     public static final int VARIANT_NIGHT_GOLD = 1;
     private static final DragonVariantSet VARIANTS = DragonVariantSet.of(
@@ -199,14 +199,14 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final EntityDataAccessor<Boolean> DATA_BEAM_DEPLETED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Float> DATA_ACCUMULATED_ROLL = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Boolean> DATA_CUSTOM_DIVE_LOOP_ENABLED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
-    public static final float MAX_BEAM_YAW_DEG = RaevyxStatProfile.BeamAbility.MAX_AIM_YAW_DEGREES;
-    public static final float MAX_BEAM_PITCH_DEG = RaevyxStatProfile.BeamAbility.MAX_AIM_PITCH_DEGREES;
+    public static final float MAX_BEAM_YAW_DEG = RaevyxStatProfile.ThunderlanceAbility.MAX_AIM_YAW_DEGREES;
+    public static final float MAX_BEAM_PITCH_DEG = RaevyxStatProfile.ThunderlanceAbility.MAX_AIM_PITCH_DEGREES;
     private static final DragonCombatAim.Profile BEAM_AIM =
             new DragonCombatAim.Profile(MAX_BEAM_YAW_DEG, MAX_BEAM_PITCH_DEG,
-                    RaevyxStatProfile.BeamAbility.AIM_TURN_DEGREES, RaevyxStatProfile.BeamAbility.AIM_LEAD_TICKS,
-                    RaevyxStatProfile.BeamAbility.AI_AIR_AIM_TURN_DEGREES,
-                    RaevyxStatProfile.BeamAbility.AI_AIR_BODY_TURN_DEGREES);
-    public static final double BEAM_RANGE = RaevyxStatProfile.BeamAbility.RANGE;
+                    RaevyxStatProfile.ThunderlanceAbility.AIM_TURN_DEGREES, RaevyxStatProfile.ThunderlanceAbility.AIM_LEAD_TICKS,
+                    RaevyxStatProfile.ThunderlanceAbility.AI_AIR_AIM_TURN_DEGREES,
+                    RaevyxStatProfile.ThunderlanceAbility.AI_AIR_BODY_TURN_DEGREES);
+    public static final double BEAM_RANGE = RaevyxStatProfile.ThunderlanceAbility.RANGE;
     public static final float RIDER_KEY_PITCH_DEG = RaevyxStatProfile.Entity.RIDER_KEY_PITCH_DEG;
     private static final int RIDER_LANDING_BLEND_DURATION = RaevyxStatProfile.Entity.RIDER_LANDING_BLEND_DURATION; // ticks to keep landing blend active after triggering
     private static final double BABY_MAX_HEALTH = RaevyxStatProfile.Entity.BABY_MAX_HEALTH;
@@ -288,7 +288,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private final RaevyxInteractionHandler lightningInteractionHandler;
     private final RaevyxAnimationHandler animationHandler;
     private final RaevyxRiderController riderController;
-    private final RaevyxDiveImpactAbility diveImpactAbility;
+    private final RaevyxThunderfallAbility diveImpactAbility;
     private final AnimationController<Raevyx> movementController;
     private final AnimationController<Raevyx> actionController;
     private final AnimationController<Raevyx> fastActionController;
@@ -377,8 +377,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     public RiderDualAbilityBinding getSecondaryRiderDualAbility() {
-        return RiderDualAbilityBinding.ticks(ModAbilities.RAEVYX_SUMMON_STORM.getName(),
-                new RiderAbilityBinding(ModAbilities.RAEVYX_GROUND_REND.getName(), RiderAbilityBinding.Activation.PRESS), 6);
+        return RiderDualAbilityBinding.ticks(ModAbilities.RAEVYX_TEMPEST_ASCENDANT.getName(),
+                new RiderAbilityBinding(ModAbilities.RAEVYX_EARTH_SPLITTER.getName(), RiderAbilityBinding.Activation.PRESS), 6);
     }
 
     @Override
@@ -542,7 +542,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         this.lightningInteractionHandler = new RaevyxInteractionHandler(this);
         this.animationHandler = new RaevyxAnimationHandler(this);
         this.riderController = new RaevyxRiderController(this);
-        this.diveImpactAbility = new RaevyxDiveImpactAbility(this);
+        this.diveImpactAbility = new RaevyxThunderfallAbility(this);
         this.movementController = new EntityAnimationController<>(this, "movement", 2, animationHandler::movementPredicate);
         this.actionController = new EntityAnimationController<>(this, RaevyxAnimationHandler.ACTION_CONTROLLER, 3, state -> {
             if (isTamingStunned()) {
@@ -663,12 +663,12 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     protected boolean isRidingAbilityAllowed(DragonAbilityType<?, ?> abilityType) {
-        return abilityType == ModAbilities.RAEVYX_BITE
-            || abilityType == ModAbilities.RAEVYX_HORN_GORE
-            || abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM
-            || abilityType == ModAbilities.RAEVYX_SUMMON_STORM
-            || abilityType == ModAbilities.RAEVYX_GROUND_REND
-            || abilityType == ModAbilities.RAEVYX_ROAR;
+        return abilityType == ModAbilities.RAEVYX_VOLTFANG
+            || abilityType == ModAbilities.RAEVYX_IMPALER
+            || abilityType == ModAbilities.RAEVYX_THUNDERLANCE
+            || abilityType == ModAbilities.RAEVYX_TEMPEST_ASCENDANT
+            || abilityType == ModAbilities.RAEVYX_EARTH_SPLITTER
+            || abilityType == ModAbilities.RAEVYX_STORMS_WRATH;
     }
 
     @Override
@@ -846,8 +846,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         return canUseBeam() && getAiBeamCooldownTicks() == 0 && (isAerial() || !aiBeamNeedsFollowup)
                 && getBeamEnergy() >= 0.6F && target != null && target.isAlive()
                 && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target)
-                && !RaevyxBeamAbility.isAtAiBeamMercyThreshold(target)
-                && combatManager.getAiStartBlockReason(ModAbilities.RAEVYX_LIGHTNING_BEAM, !isAerial()) == null;
+                && !RaevyxThunderlanceAbility.isAtAiBeamMercyThreshold(target)
+                && combatManager.getAiStartBlockReason(ModAbilities.RAEVYX_THUNDERLANCE, !isAerial()) == null;
     }
 
     public boolean usesAiAirBeamPacing() {
@@ -867,12 +867,12 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public void finishAiBeam(boolean airCombatPacing, boolean fired) {
-        int minCooldown = airCombatPacing ? RaevyxStatProfile.BeamAbility.AI_AIR_TARGET_COOLDOWN_MIN_TICKS
-                : RaevyxStatProfile.BeamAbility.AI_POST_BEAM_COOLDOWN_MIN_TICKS;
-        int maxCooldown = airCombatPacing ? RaevyxStatProfile.BeamAbility.AI_AIR_TARGET_COOLDOWN_MAX_TICKS
-                : RaevyxStatProfile.BeamAbility.AI_POST_BEAM_COOLDOWN_MAX_TICKS;
+        int minCooldown = airCombatPacing ? RaevyxStatProfile.ThunderlanceAbility.AI_AIR_TARGET_COOLDOWN_MIN_TICKS
+                : RaevyxStatProfile.ThunderlanceAbility.AI_POST_BEAM_COOLDOWN_MIN_TICKS;
+        int maxCooldown = airCombatPacing ? RaevyxStatProfile.ThunderlanceAbility.AI_AIR_TARGET_COOLDOWN_MAX_TICKS
+                : RaevyxStatProfile.ThunderlanceAbility.AI_POST_BEAM_COOLDOWN_MAX_TICKS;
         int cooldown = fired ? minCooldown + getRandom().nextInt(maxCooldown - minCooldown + 1)
-                : RaevyxStatProfile.BeamAbility.AI_ABORTED_START_COOLDOWN_TICKS;
+                : RaevyxStatProfile.ThunderlanceAbility.AI_ABORTED_START_COOLDOWN_TICKS;
         nextAiBeamGameTime = level().getGameTime() + cooldown;
         aiBeamNeedsFollowup = fired && !airCombatPacing;
         aiBeamPursuitTicks = 0;
@@ -1209,7 +1209,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (isBaby()) {
             return null;
         }
-        return new RiderAbilityBinding(ModAbilities.RAEVYX_LIGHTNING_BEAM.getName(), RiderAbilityBinding.Activation.HOLD);
+        return new RiderAbilityBinding(ModAbilities.RAEVYX_THUNDERLANCE.getName(), RiderAbilityBinding.Activation.HOLD);
     }
 
     @Override
@@ -1217,7 +1217,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (isBaby()) {
             return null;
         }
-        return new RiderAbilityBinding(ModAbilities.RAEVYX_ROAR.getName(), RiderAbilityBinding.Activation.PRESS);
+        return new RiderAbilityBinding(ModAbilities.RAEVYX_STORMS_WRATH.getName(), RiderAbilityBinding.Activation.PRESS);
     }
 
     @Override
@@ -1225,7 +1225,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (isBaby()) {
             return null;
         }
-        return new RiderAbilityBinding(ModAbilities.RAEVYX_SUMMON_STORM.getName(), RiderAbilityBinding.Activation.PRESS);
+        return new RiderAbilityBinding(ModAbilities.RAEVYX_TEMPEST_ASCENDANT.getName(), RiderAbilityBinding.Activation.PRESS);
     }
 
     @Override
@@ -1234,9 +1234,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return null;
         }
         if (getMeleeMode() == 0) {
-            return new RiderAbilityBinding(ModAbilities.RAEVYX_BITE.getName(), RiderAbilityBinding.Activation.PRESS);
+            return new RiderAbilityBinding(ModAbilities.RAEVYX_VOLTFANG.getName(), RiderAbilityBinding.Activation.PRESS);
         } else {
-            return new RiderAbilityBinding(ModAbilities.RAEVYX_HORN_GORE.getName(), RiderAbilityBinding.Activation.PRESS);
+            return new RiderAbilityBinding(ModAbilities.RAEVYX_IMPALER.getName(), RiderAbilityBinding.Activation.PRESS);
         }
     }
 
@@ -1520,7 +1520,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public boolean tryAIGroundDodge(@Nullable LivingEntity threat) {
-        if (isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) return false;
+        if (isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) return false;
         if (isFlying() || isInWaterOrBubble() || isDodging() || (isTamingStunned() && !isTame())) {
             return false;
         }
@@ -1617,9 +1617,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
         if (isDashing()) {
             Vec3 damageCenter = this.getBoundingBox().getCenter()
-                    .add(getLookAngle().normalize().scale(this.getBbWidth() * RaevyxStatProfile.DashAbility.HITBOX_FORWARD_WIDTH_FACTOR));
-            AABB dragonBox = this.getBoundingBox().inflate(RaevyxStatProfile.DashAbility.BODY_HITBOX_INFLATE);
-            AABB forwardBox = new AABB(damageCenter, damageCenter).inflate(RaevyxStatProfile.DashAbility.FORWARD_HITBOX_INFLATE);
+                    .add(getLookAngle().normalize().scale(this.getBbWidth() * RaevyxStatProfile.FlashstepAbility.HITBOX_FORWARD_WIDTH_FACTOR));
+            AABB dragonBox = this.getBoundingBox().inflate(RaevyxStatProfile.FlashstepAbility.BODY_HITBOX_INFLATE);
+            AABB forwardBox = new AABB(damageCenter, damageCenter).inflate(RaevyxStatProfile.FlashstepAbility.FORWARD_HITBOX_INFLATE);
             AABB combinedBox = dragonBox.minmax(forwardBox);
             List<LivingEntity> entities;
             if (this.isVehicle()) {
@@ -1649,7 +1649,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 }
 
                 target.hurt(this.damageSources().mobAttack(this), getConfiguredDashDamage());
-                double knockbackStrength = RaevyxStatProfile.DashAbility.KNOCKBACK_STRENGTH;
+                double knockbackStrength = RaevyxStatProfile.FlashstepAbility.KNOCKBACK_STRENGTH;
                 double dx = target.getX() - damageCenter.x;
                 double dz = target.getZ() - damageCenter.z;
                 double dist = Math.sqrt(dx * dx + dz * dz);
@@ -1660,7 +1660,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                         -dz / dist
                     );
                 }
-                dashHitCooldowns.put(entityId, RaevyxStatProfile.DashAbility.HIT_INTERVAL_TICKS);
+                dashHitCooldowns.put(entityId, RaevyxStatProfile.FlashstepAbility.HIT_INTERVAL_TICKS);
             }
         }
     }
@@ -1705,7 +1705,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     private float getConfiguredDashDamage() {
-        return getConfiguredAbilityDamage("dash", DEFAULT_DASH_DAMAGE);
+        return getConfiguredAbilityDamage("flashstep", DEFAULT_DASH_DAMAGE);
     }
 
     @Override
@@ -1882,7 +1882,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (!isBeaming() && getBeamEnergy() < 1.0f) {
             float regen = (float) DragonAttributeConfigLoader.getInstance()
                     .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                    .extraDouble("beam_regen_per_tick", RaevyxStatProfile.BeamAbility.FALLBACK_REGEN_PER_TICK);
+                    .extraDouble("thunderlance_regen_per_tick", RaevyxStatProfile.ThunderlanceAbility.FALLBACK_REGEN_PER_TICK);
             regen = Math.max(0.0f, regen);
             if (regen > 0.0f) {
                 regenerateBeamEnergy(regen);
@@ -2384,7 +2384,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         if (!level().isClientSide && aiBeamRetreatActive && dashDodgeNudge.isActive()
                 && !canRetreatWithAiBeam(aiBeamRetreatVelocity)) {
             clearAiBeamRetreat();
-            if (isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) getActiveAbility().interrupt();
+            if (isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) getActiveAbility().interrupt();
         }
         if (dashDodgeNudge.isActive()) {
             int recoveryTicks = this.entityData.get(DATA_GROUND_DODGE_RECOVERY_TICKS);
@@ -2706,7 +2706,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         }
         double configured = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .extraDouble("summon_storm_supercharge_damage_multiplier", RaevyxStatProfile.SummonStormAbility.DEFAULT_DAMAGE_MULTIPLIER);
+                .extraDouble("tempest_ascendant_supercharge_damage_multiplier", RaevyxStatProfile.TempestAscendantAbility.DEFAULT_DAMAGE_MULTIPLIER);
         return (float) Math.max(0.0D, configured);
     }
 
@@ -3171,18 +3171,18 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public DragonAbilityType<?, ?> getPrimaryAttackAbility() {
         return getMeleeMode() == 0 ?
-            ModAbilities.RAEVYX_BITE :
-            ModAbilities.RAEVYX_HORN_GORE;
+            ModAbilities.RAEVYX_VOLTFANG :
+            ModAbilities.RAEVYX_IMPALER;
     }
 
     @Override
     public DragonAbilityType<?, ?> getRoaringAbility() {
-        return ModAbilities.RAEVYX_ROAR;
+        return ModAbilities.RAEVYX_STORMS_WRATH;
     }
 
     @Override
     public DragonAbilityType<?, ?> getChannelingAbility() {
-        return ModAbilities.RAEVYX_SUMMON_STORM;
+        return ModAbilities.RAEVYX_TEMPEST_ASCENDANT;
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxBeamAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -29,7 +29,7 @@ public final class RaevyxBeamIntroRenderer {
     private static final float FLASH_MAX_HALF_SIZE = 4.0F;
     private static final float STEAM_HALF_SIZE = 2.0F;
     private static final float FORWARD_OFFSET = 1.5F;
-    private static final float STEAM_START = RaevyxBeamAbility.STARTUP_TICKS - STEAM.length * STEAM_FRAME_TICKS;
+    private static final float STEAM_START = RaevyxThunderlanceAbility.STARTUP_TICKS - STEAM.length * STEAM_FRAME_TICKS;
     private static final float FLASH_START = STEAM_START - FLASH_TICKS;
     private static final float SWIRL_START = FLASH_START - MORE_SWIRL.length * SWIRL_FRAME_TICKS;
     private static final AttachedPlaneFlipbookRenderer.Style SHARP_STYLE =
@@ -43,7 +43,7 @@ public final class RaevyxBeamIntroRenderer {
         float fireAge = entity.getClientBeamFireAge(partialTick);
         return (chargeAge >= SWIRL_START && chargeAge < FLASH_START)
                 || (chargeAge >= FLASH_START && chargeAge < FLASH_START + FLASH_TICKS)
-                || (chargeAge >= STEAM_START && chargeAge < RaevyxBeamAbility.STARTUP_TICKS)
+                || (chargeAge >= STEAM_START && chargeAge < RaevyxThunderlanceAbility.STARTUP_TICKS)
                 || (fireAge >= 0.0F && fireAge < Math.max(SHARP.length * FRAME_TICKS, GLASS_TICKS));
     }
 

@@ -3,16 +3,16 @@
   "armor": 8.0,
   "flying_speed": 0.5,
   "abilities": {
-    "bite": {
+    "voltfang": {
       "damage": 15.0
     },
-    "lightning_beam": {
+    "thunderlance": {
       "damage": 35.0
     },
-    "horn_gore": {
+    "impaler": {
       "damage": 15.0
     },
-    "dash": {
+    "flashstep": {
       "damage": 10.0
     }
   },
@@ -21,12 +21,12 @@
     "taming_chance_mutton": 20.0,
     "taming_chance_porkchop": 20.0,
     "taming_chance_hearty": 33.3333,
-    "beam_drain_per_tick": 0.014,
-    "beam_regen_per_tick": 0.0025,
-    "summon_storm_cooldown_ticks": 4800.0,
-    "summon_storm_supercharge_ticks": 1200.0,
-    "summon_storm_supercharge_damage_multiplier": 2.0,
-    "summon_storm_duration_ticks": 1200.0,
+    "thunderlance_drain_per_tick": 0.014,
+    "thunderlance_regen_per_tick": 0.0025,
+    "tempest_ascendant_cooldown_ticks": 4800.0,
+    "tempest_ascendant_supercharge_ticks": 1200.0,
+    "tempest_ascendant_supercharge_damage_multiplier": 2.0,
+    "tempest_ascendant_duration_ticks": 1200.0,
     "egg_hatch_time_ticks_normal": 18000.0,
     "egg_hatch_time_ticks_thunder": 9600.0,
     "taming_stun_health": 60.0,

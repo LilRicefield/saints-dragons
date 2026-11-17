@@ -32,27 +32,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
-    private static final int STARTUP_TICKS = RaevyxStatProfile.GroundRendAbility.STARTUP_TICKS;
-    private static final int ACTIVE_TICKS = RaevyxStatProfile.GroundRendAbility.ACTIVE_TICKS;
-    private static final int RECOVERY_TICKS = RaevyxStatProfile.GroundRendAbility.RECOVERY_TICKS;
-    private static final int COOLDOWN_TICKS = RaevyxStatProfile.GroundRendAbility.COOLDOWN_TICKS;
-    private static final int GROUND_REND_SOUND_TICKS = RaevyxStatProfile.GroundRendAbility.GROUND_REND_SOUND_TICKS;
-    private static final int SLOWDOWN_START_TICKS = RaevyxStatProfile.GroundRendAbility.SLOWDOWN_START_TICKS;
-    private static final int STOP_TICKS = RaevyxStatProfile.GroundRendAbility.STOP_TICKS;
-    public static final int GROUND_REND_TRAIL_END_TICKS = RaevyxStatProfile.GroundRendAbility.GROUND_REND_TRAIL_END_TICKS;
-    public static final int FALLING_BLOCK_TICKS = RaevyxStatProfile.GroundRendAbility.FALLING_BLOCK_TICKS;
-    private static final int END_DUST_TICKS = RaevyxStatProfile.GroundRendAbility.END_DUST_TICKS;
-    private static final double DUST_VIEW_DISTANCE = RaevyxStatProfile.GroundRendAbility.DUST_VIEW_DISTANCE;
-    private static final double AI_STEER_BACK_RANGE = RaevyxStatProfile.GroundRendAbility.AI_STEER_BACK_RANGE;
-    private static final float RIDER_SURGE_SPEED = RaevyxStatProfile.GroundRendAbility.RIDER_SURGE_SPEED;
-    private static final float RIDER_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.RIDER_RECOVERY_END_SPEED;
-    private static final double AI_FORWARD_SPEED = RaevyxStatProfile.GroundRendAbility.AI_FORWARD_SPEED;
-    private static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.AI_RECOVERY_END_SPEED;
-    private static final float HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.HIT_DAMAGE;
-    private static final float SUPERCHARGED_LIGHTNING_DAMAGE = RaevyxStatProfile.GroundRendAbility.SUPERCHARGED_LIGHTNING_DAMAGE;
-    private static final double HIT_KNOCKBACK = RaevyxStatProfile.GroundRendAbility.HIT_KNOCKBACK;
-    private static final int HIT_COOLDOWN_TICKS = RaevyxStatProfile.GroundRendAbility.HIT_COOLDOWN_TICKS;
+public class RaevyxEarthSplitterAbility extends DragonAbility<Raevyx> {
+    private static final int STARTUP_TICKS = RaevyxStatProfile.EarthSplitterAbility.STARTUP_TICKS;
+    private static final int ACTIVE_TICKS = RaevyxStatProfile.EarthSplitterAbility.ACTIVE_TICKS;
+    private static final int RECOVERY_TICKS = RaevyxStatProfile.EarthSplitterAbility.RECOVERY_TICKS;
+    private static final int COOLDOWN_TICKS = RaevyxStatProfile.EarthSplitterAbility.COOLDOWN_TICKS;
+    private static final int GROUND_REND_SOUND_TICKS = RaevyxStatProfile.EarthSplitterAbility.GROUND_REND_SOUND_TICKS;
+    private static final int SLOWDOWN_START_TICKS = RaevyxStatProfile.EarthSplitterAbility.SLOWDOWN_START_TICKS;
+    private static final int STOP_TICKS = RaevyxStatProfile.EarthSplitterAbility.STOP_TICKS;
+    public static final int GROUND_REND_TRAIL_END_TICKS = RaevyxStatProfile.EarthSplitterAbility.GROUND_REND_TRAIL_END_TICKS;
+    public static final int FALLING_BLOCK_TICKS = RaevyxStatProfile.EarthSplitterAbility.FALLING_BLOCK_TICKS;
+    private static final int END_DUST_TICKS = RaevyxStatProfile.EarthSplitterAbility.END_DUST_TICKS;
+    private static final double DUST_VIEW_DISTANCE = RaevyxStatProfile.EarthSplitterAbility.DUST_VIEW_DISTANCE;
+    private static final double AI_STEER_BACK_RANGE = RaevyxStatProfile.EarthSplitterAbility.AI_STEER_BACK_RANGE;
+    private static final float RIDER_SURGE_SPEED = RaevyxStatProfile.EarthSplitterAbility.RIDER_SURGE_SPEED;
+    private static final float RIDER_RECOVERY_END_SPEED = RaevyxStatProfile.EarthSplitterAbility.RIDER_RECOVERY_END_SPEED;
+    private static final double AI_FORWARD_SPEED = RaevyxStatProfile.EarthSplitterAbility.AI_FORWARD_SPEED;
+    private static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.EarthSplitterAbility.AI_RECOVERY_END_SPEED;
+    private static final float HIT_DAMAGE = RaevyxStatProfile.EarthSplitterAbility.HIT_DAMAGE;
+    private static final float SUPERCHARGED_LIGHTNING_DAMAGE = RaevyxStatProfile.EarthSplitterAbility.SUPERCHARGED_LIGHTNING_DAMAGE;
+    private static final double HIT_KNOCKBACK = RaevyxStatProfile.EarthSplitterAbility.HIT_KNOCKBACK;
+    private static final int HIT_COOLDOWN_TICKS = RaevyxStatProfile.EarthSplitterAbility.HIT_COOLDOWN_TICKS;
 
     private final Map<Integer, Integer> hitCooldowns = new HashMap<>();
     private Vec3 aiGroundRendDir = Vec3.ZERO;
@@ -66,7 +66,7 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
             new AbilitySectionDuration(AbilitySectionType.RECOVERY, RECOVERY_TICKS)
     };
 
-    public RaevyxGroundRendAbility(DragonAbilityType<Raevyx, RaevyxGroundRendAbility> type, Raevyx user) {
+    public RaevyxEarthSplitterAbility(DragonAbilityType<Raevyx, RaevyxEarthSplitterAbility> type, Raevyx user) {
         super(type, user, TRACK, COOLDOWN_TICKS);
     }
 
@@ -334,8 +334,8 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
         }
 
         Vec3 attackOrigin = DragonMeleeGeometry.forwardAttack(wyvern).origin();
-        AABB dragonBox = wyvern.getBoundingBox().inflate(RaevyxStatProfile.GroundRendAbility.BODY_HITBOX_INFLATE);
-        AABB mouthBox = new AABB(attackOrigin, attackOrigin).inflate(RaevyxStatProfile.GroundRendAbility.MOUTH_HITBOX_INFLATE);
+        AABB dragonBox = wyvern.getBoundingBox().inflate(RaevyxStatProfile.EarthSplitterAbility.BODY_HITBOX_INFLATE);
+        AABB mouthBox = new AABB(attackOrigin, attackOrigin).inflate(RaevyxStatProfile.EarthSplitterAbility.MOUTH_HITBOX_INFLATE);
         AABB combinedBox = dragonBox.minmax(mouthBox);
 
         List<LivingEntity> targets = wyvern.level().getEntitiesOfClass(
@@ -355,9 +355,9 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
 
             float armor = (float) target.getAttributeValue(Attributes.ARMOR);
             float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-            float desiredDamage = wyvern.scaleAbilityDamage("ground_rend", HIT_DAMAGE);
+            float desiredDamage = wyvern.scaleAbilityDamage("earth_splitter", HIT_DAMAGE);
             if (wyvern.isSupercharged()) {
-                desiredDamage += wyvern.scaleAbilityDamage("ground_rend", "lightning", SUPERCHARGED_LIGHTNING_DAMAGE);
+                desiredDamage += wyvern.scaleAbilityDamage("earth_splitter", "lightning", SUPERCHARGED_LIGHTNING_DAMAGE);
             }
             float rawDamage = rawDamageForDesiredPostArmor(desiredDamage, Math.max(0f, armor), toughness);
             target.hurt(wyvern.damageSources().mobAttack(wyvern), rawDamage);

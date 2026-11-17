@@ -26,6 +26,7 @@ import java.util.TreeMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 public final class DragonTraitRegistry {
     public static final int MAX_TRAITS = 3;
@@ -173,9 +174,13 @@ public final class DragonTraitRegistry {
     }
 
     public static DragonStatModifiers modifiers(List<DragonTraitDefinition> traits) {
+        return modifiers(traits, UnaryOperator.identity());
+    }
+
+    public static DragonStatModifiers modifiers(List<DragonTraitDefinition> traits, UnaryOperator<String> canonicalName) {
         Map<ResourceLocation, DragonStatModifiers> grouped = new LinkedHashMap<>();
         for (DragonTraitDefinition trait : traits) {
-            grouped.merge(family(trait.id()), trait.modifiers(), DragonStatModifiers::stack);
+            grouped.merge(family(trait.id()), trait.modifiers().remapAbilities(canonicalName), DragonStatModifiers::stack);
         }
         DragonStatModifiers result = DragonStatModifiers.NONE;
         for (DragonStatModifiers modifiers : grouped.values()) {

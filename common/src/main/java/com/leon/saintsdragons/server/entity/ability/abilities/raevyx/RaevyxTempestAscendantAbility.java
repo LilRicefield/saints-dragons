@@ -20,11 +20,11 @@ import net.minecraft.world.phys.Vec3;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 
-public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
-    private static final int DEFAULT_SUPERCHARGE_TICKS = RaevyxStatProfile.SummonStormAbility.DEFAULT_SUPERCHARGE_TICKS;
-    private static final int DEFAULT_COOLDOWN_TICKS = RaevyxStatProfile.SummonStormAbility.DEFAULT_COOLDOWN_TICKS;
-    private static final int MIN_SUPERCHARGE_TICKS = RaevyxStatProfile.SummonStormAbility.MIN_SUPERCHARGE_TICKS;
-    private static final int MIN_COOLDOWN_TICKS = RaevyxStatProfile.SummonStormAbility.MIN_COOLDOWN_TICKS;
+public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
+    private static final int DEFAULT_SUPERCHARGE_TICKS = RaevyxStatProfile.TempestAscendantAbility.DEFAULT_SUPERCHARGE_TICKS;
+    private static final int DEFAULT_COOLDOWN_TICKS = RaevyxStatProfile.TempestAscendantAbility.DEFAULT_COOLDOWN_TICKS;
+    private static final int MIN_SUPERCHARGE_TICKS = RaevyxStatProfile.TempestAscendantAbility.MIN_SUPERCHARGE_TICKS;
+    private static final int MIN_COOLDOWN_TICKS = RaevyxStatProfile.TempestAscendantAbility.MIN_COOLDOWN_TICKS;
     public record ShakeWindow(float startTick, float endTick, float intensity) {
         public boolean contains(float tick) {
             return tick >= startTick && tick < endTick;
@@ -50,7 +50,7 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionInfinite(AbilitySectionType.STARTUP),
             new AbilitySectionInstant(AbilitySectionType.ACTIVE),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.SummonStormAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.TempestAscendantAbility.RECOVERY_TICKS)
     };
 
     private boolean isGroundCast;
@@ -58,8 +58,8 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     private boolean superchargeStarted;
     private CastTiming timing = GROUND_TIMING;
 
-    public RaevyxSummonStormAbility(DragonAbilityType<Raevyx, RaevyxSummonStormAbility> type, Raevyx user) {
-        super(type, user, TRACK, RaevyxStatProfile.SummonStormAbility.COOLDOWN_TICKS);
+    public RaevyxTempestAscendantAbility(DragonAbilityType<Raevyx, RaevyxTempestAscendantAbility> type, Raevyx user) {
+        super(type, user, TRACK, RaevyxStatProfile.TempestAscendantAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -131,7 +131,7 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
             getUser().setStormVisuals(true, !isGroundCast);
             getUser().startTemporaryInvuln(timing.castTicks());
             int movementLockTicks = isGroundCast ? timing.castTicks()
-                    : RaevyxStatProfile.SummonStormAbility.AIR_MOVEMENT_LOCK_TICKS;
+                    : RaevyxStatProfile.TempestAscendantAbility.AIR_MOVEMENT_LOCK_TICKS;
             getUser().lockRiderControls(movementLockTicks);
             getUser().lockTakeoff(movementLockTicks);
             clearCastShake();
@@ -205,21 +205,21 @@ public class RaevyxSummonStormAbility extends DragonAbility<Raevyx> {
     private int getConfiguredSuperchargeTicks() {
         int ticks = (int) Math.round(DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .extraDouble("summon_storm_supercharge_ticks", DEFAULT_SUPERCHARGE_TICKS));
+                .extraDouble("tempest_ascendant_supercharge_ticks", DEFAULT_SUPERCHARGE_TICKS));
         return Math.max(MIN_SUPERCHARGE_TICKS, ticks);
     }
 
     private int getConfiguredCooldownTicks() {
         int ticks = (int) Math.round(DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .extraDouble("summon_storm_cooldown_ticks", DEFAULT_COOLDOWN_TICKS));
+                .extraDouble("tempest_ascendant_cooldown_ticks", DEFAULT_COOLDOWN_TICKS));
         return Math.max(MIN_COOLDOWN_TICKS, ticks);
     }
 
     private int getConfiguredStormDurationTicks() {
         int ticks = (int) Math.round(DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.RAEVYX_ID)
-                .extraDouble("summon_storm_duration_ticks", DEFAULT_SUPERCHARGE_TICKS));
+                .extraDouble("tempest_ascendant_duration_ticks", DEFAULT_SUPERCHARGE_TICKS));
         return Math.max(MIN_SUPERCHARGE_TICKS, ticks);
     }
 }

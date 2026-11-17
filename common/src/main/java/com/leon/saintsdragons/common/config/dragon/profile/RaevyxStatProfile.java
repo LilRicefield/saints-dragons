@@ -22,9 +22,9 @@ public final class RaevyxStatProfile {
     public static final class ElementalDamage {
         public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
                 "chain_lightning", DragonElement.LIGHTNING,
-                "lightning_beam", DragonElement.LIGHTNING,
-                "roar", DragonElement.LIGHTNING,
-                "ground_rend.lightning", DragonElement.LIGHTNING));
+                "thunderlance", DragonElement.LIGHTNING,
+                "storms_wrath", DragonElement.LIGHTNING,
+                "earth_splitter.lightning", DragonElement.LIGHTNING), RaevyxAbilityNames.LEGACY_ABILITIES);
 
         private ElementalDamage() {
         }
@@ -71,20 +71,20 @@ public final class RaevyxStatProfile {
         public static final double MAX_HEALTH = 180.0D;
         public static final double ARMOR = 8.0D;
         public static final double FLYING_SPEED = 0.5D;
-        public static final double BITE_DAMAGE = 15.0D;
-        public static final double LIGHTNING_BEAM_DAMAGE = 35.0D;
-        public static final double HORN_GORE_DAMAGE = 15.0D;
-        public static final double DASH_DAMAGE = 10.0D;
+        public static final double VOLTFANG_DAMAGE = 15.0D;
+        public static final double THUNDERLANCE_DAMAGE = 35.0D;
+        public static final double IMPALER_DAMAGE = 15.0D;
+        public static final double FLASHSTEP_DAMAGE = 10.0D;
         public static final double TAMING_CHANCE_BASE = 20.0D;
         public static final double TAMING_CHANCE_MUTTON = 20.0D;
         public static final double TAMING_CHANCE_PORKCHOP = 20.0D;
         public static final double TAMING_CHANCE_HEARTY = 33.3333D;
-        public static final double BEAM_DRAIN_PER_TICK = 0.014D;
-        public static final double BEAM_REGEN_PER_TICK = 0.0025D;
-        public static final double SUMMON_STORM_COOLDOWN_TICKS = 4800.0D;
-        public static final double SUMMON_STORM_SUPERCHARGE_TICKS = 1200.0D;
-        public static final double SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER = 2.0D;
-        public static final double SUMMON_STORM_DURATION_TICKS = 1200.0D;
+        public static final double THUNDERLANCE_DRAIN_PER_TICK = 0.014D;
+        public static final double THUNDERLANCE_REGEN_PER_TICK = 0.0025D;
+        public static final double TEMPEST_ASCENDANT_COOLDOWN_TICKS = 4800.0D;
+        public static final double TEMPEST_ASCENDANT_SUPERCHARGE_TICKS = 1200.0D;
+        public static final double TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER = 2.0D;
+        public static final double TEMPEST_ASCENDANT_DURATION_TICKS = 1200.0D;
         public static final boolean LEGACY_TAMING = false;
         public static final double EGG_HATCH_TIME_TICKS_NORMAL = 18000.0D;
         public static final double EGG_HATCH_TIME_TICKS_THUNDER = 9600.0D;
@@ -128,7 +128,7 @@ public final class RaevyxStatProfile {
         public static final int CHASE_CAPTURE_TICKS = 12;
         public static final int CHASE_MINIMUM_TICKS = 12;
 
-        public static final double RANGED_MAX_RANGE = RaevyxStatProfile.BeamAbility.RANGE * 0.85D;
+        public static final double RANGED_MAX_RANGE = RaevyxStatProfile.ThunderlanceAbility.RANGE * 0.85D;
         public static final double GROUND_ATTACK_MIN_HEIGHT = 22.0D;
         public static final double GROUND_ATTACK_EXTRA_HEIGHT = 12.0D;
         public static final double ORBIT_STEP_RADIANS = Math.toRadians(58.0D);
@@ -210,7 +210,7 @@ public final class RaevyxStatProfile {
         }
     }
 
-    public static final class BeamAbility {
+    public static final class ThunderlanceAbility {
         public static final int AI_POST_BEAM_COOLDOWN_MIN_TICKS = 300;
         public static final int AI_POST_BEAM_COOLDOWN_MAX_TICKS = 400;
         public static final int AI_AIR_TARGET_COOLDOWN_MIN_TICKS = 160;
@@ -225,7 +225,7 @@ public final class RaevyxStatProfile {
         public static final double AI_TARGET_HIT_RADIUS = 0.55D;
         public static final double RIDER_BEAM_RADIUS = 1.2D;
         public static final double AI_BEAM_RADIUS = 0.75D;
-        public static final float DEFAULT_BEAM_DAMAGE = (float) Config.LIGHTNING_BEAM_DAMAGE;
+        public static final float DEFAULT_BEAM_DAMAGE = (float) Config.THUNDERLANCE_DAMAGE;
 
         public static final int STARTUP_TICKS = 20;
         public static final float ENERGY_COST_PER_TICK = 0.014f;
@@ -246,12 +246,12 @@ public final class RaevyxStatProfile {
         public static final float AIM_TURN_DEGREES = 9.0F;
         public static final double AIM_LEAD_TICKS = 0.0D;
 
-        private BeamAbility() {
+        private ThunderlanceAbility() {
         }
     }
 
-    public static final class BiteAbility {
-        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
+    public static final class VoltfangAbility {
+        public static final float BASE_DAMAGE = (float) Config.VOLTFANG_DAMAGE;
         public static final double RANGE = 6.0;
 
         public static final double HITBOX_HALF_WIDTH = 3.75;
@@ -267,7 +267,7 @@ public final class RaevyxStatProfile {
 
         public static final int SOUND_TICKS = 50;
 
-        private BiteAbility() {
+        private VoltfangAbility() {
         }
     }
 
@@ -319,7 +319,7 @@ public final class RaevyxStatProfile {
         }
     }
 
-    public static final class DiveImpactAbility {
+    public static final class ThunderfallAbility {
         public static final double MIN_IMPACT_SPEED = 1.45D;
         public static final double FULL_POWER_SPEED = 3.25D;
         public static final float BASE_DAMAGE = 8.0F;
@@ -339,7 +339,7 @@ public final class RaevyxStatProfile {
         public static final double BASE_LIFT = 0.3D;
         public static final double LIFT_PER_POWER = 0.35D;
 
-        private DiveImpactAbility() {
+        private ThunderfallAbility() {
         }
     }
 
@@ -397,7 +397,7 @@ public final class RaevyxStatProfile {
         public static final float DASH_COST = 0.62F;
 
         public static final double BEAM_MIN_GAP = 12.0D;
-        public static final double BEAM_START_RANGE = RaevyxStatProfile.BeamAbility.RANGE * 0.85D;
+        public static final double BEAM_START_RANGE = RaevyxStatProfile.ThunderlanceAbility.RANGE * 0.85D;
         public static final int BEAM_DECISION_TICKS = 10;
         public static final int MODE_REEVALUATE_TICKS = 6;
         public static final float BEAM_COST = 0.25F;
@@ -408,7 +408,7 @@ public final class RaevyxStatProfile {
         }
     }
 
-    public static final class GroundRendAbility {
+    public static final class EarthSplitterAbility {
         public static final int COOLDOWN_TICKS = 32;
         public static final double AI_STEER_BACK_RANGE = 6.0D;
         public static final float RIDER_SURGE_SPEED = 2.0F;
@@ -428,8 +428,8 @@ public final class RaevyxStatProfile {
         public static final int FALLING_BLOCK_TICKS = STARTUP_TICKS;
         public static final int END_DUST_TICKS = STOP_TICKS;
         public static final double DUST_VIEW_DISTANCE = 128.0D;
-        public static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.AI_FORWARD_SPEED * (RaevyxStatProfile.GroundRendAbility.RIDER_RECOVERY_END_SPEED / RaevyxStatProfile.GroundRendAbility.RIDER_SURGE_SPEED);
-        public static final float SUPERCHARGED_HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.HIT_DAMAGE * 2.0F;
+        public static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.EarthSplitterAbility.AI_FORWARD_SPEED * (RaevyxStatProfile.EarthSplitterAbility.RIDER_RECOVERY_END_SPEED / RaevyxStatProfile.EarthSplitterAbility.RIDER_SURGE_SPEED);
+        public static final float SUPERCHARGED_HIT_DAMAGE = RaevyxStatProfile.EarthSplitterAbility.HIT_DAMAGE * 2.0F;
         public static final float SUPERCHARGED_LIGHTNING_DAMAGE = SUPERCHARGED_HIT_DAMAGE - HIT_DAMAGE;
 
         public static final double BODY_HITBOX_INFLATE = 0.9D;
@@ -439,12 +439,12 @@ public final class RaevyxStatProfile {
         public static final double MAX_LINK_DISTANCE_SQR = 16.0D;
         public static final int BOLT_LIFETIME = 5;
 
-        private GroundRendAbility() {
+        private EarthSplitterAbility() {
         }
     }
 
-    public static final class HornGoreAbility {
-        public static final float DEFAULT_GORE_DAMAGE = (float) Config.HORN_GORE_DAMAGE;
+    public static final class ImpalerAbility {
+        public static final float DEFAULT_GORE_DAMAGE = (float) Config.IMPALER_DAMAGE;
         public static final double GORE_RANGE = 4.0;
 
         public static final double HITBOX_FORWARD_OFFSET = 2.0;
@@ -467,7 +467,7 @@ public final class RaevyxStatProfile {
         public static final float BASE_LIFT = 0.35f;
         public static final float BOOSTED_LIFT = 0.7f;
 
-        private HornGoreAbility() {
+        private ImpalerAbility() {
         }
     }
 
@@ -496,7 +496,7 @@ public final class RaevyxStatProfile {
         }
     }
 
-    public static final class RoarAbility {
+    public static final class StormsWrathAbility {
         public static final float LIGHTNING_DAMAGE = 5.0F;
 
         public static final int STARTUP_TICKS = 6;
@@ -518,11 +518,11 @@ public final class RaevyxStatProfile {
         public static final int SLOWNESS_AMPLIFIER = 5;
         public static final int MAX_BLINDNESS_TICKS = 20;
 
-        private RoarAbility() {
+        private StormsWrathAbility() {
         }
     }
 
-    public static final class SummonStormAbility {
+    public static final class TempestAscendantAbility {
         public static final int DEFAULT_COOLDOWN_TICKS = 20 * 240;
         public static final int MIN_COOLDOWN_TICKS = 20;
         public static final int AIR_ANIMATION_TICKS = 123;
@@ -537,7 +537,7 @@ public final class RaevyxStatProfile {
 
         public static final double DEFAULT_DAMAGE_MULTIPLIER = 2.0D;
 
-        private SummonStormAbility() {
+        private TempestAscendantAbility() {
         }
     }
 
@@ -548,8 +548,8 @@ public final class RaevyxStatProfile {
         }
     }
 
-    public static final class DashAbility {
-        public static final float BASE_DAMAGE = (float) Config.DASH_DAMAGE;
+    public static final class FlashstepAbility {
+        public static final float BASE_DAMAGE = (float) Config.FLASHSTEP_DAMAGE;
 
         public static final double HITBOX_FORWARD_WIDTH_FACTOR = 0.75D;
         public static final double BODY_HITBOX_INFLATE = 1.5D;
@@ -557,7 +557,7 @@ public final class RaevyxStatProfile {
         public static final double KNOCKBACK_STRENGTH = 1.5D;
         public static final int HIT_INTERVAL_TICKS = 5;
 
-        private DashAbility() {
+        private FlashstepAbility() {
         }
     }
 
@@ -567,20 +567,20 @@ public final class RaevyxStatProfile {
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double flyingSpeed = Config.FLYING_SPEED;
-        double biteDamage = Config.BITE_DAMAGE;
-        double lightningBeamDamage = Config.LIGHTNING_BEAM_DAMAGE;
-        double hornGoreDamage = Config.HORN_GORE_DAMAGE;
-        double dashDamage = Config.DASH_DAMAGE;
+        double biteDamage = Config.VOLTFANG_DAMAGE;
+        double lightningBeamDamage = Config.THUNDERLANCE_DAMAGE;
+        double hornGoreDamage = Config.IMPALER_DAMAGE;
+        double dashDamage = Config.FLASHSTEP_DAMAGE;
         double tamingChanceBase = Config.TAMING_CHANCE_BASE;
         double tamingChanceMutton = Config.TAMING_CHANCE_MUTTON;
         double tamingChancePorkchop = Config.TAMING_CHANCE_PORKCHOP;
         double tamingChanceHearty = Config.TAMING_CHANCE_HEARTY;
-        double beamDrainPerTick = Config.BEAM_DRAIN_PER_TICK;
-        double beamRegenPerTick = Config.BEAM_REGEN_PER_TICK;
-        double summonStormCooldownTicks = Config.SUMMON_STORM_COOLDOWN_TICKS;
-        double summonStormSuperchargeTicks = Config.SUMMON_STORM_SUPERCHARGE_TICKS;
-        double summonStormSuperchargeDamageMultiplier = Config.SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER;
-        double summonStormDurationTicks = Config.SUMMON_STORM_DURATION_TICKS;
+        double beamDrainPerTick = Config.THUNDERLANCE_DRAIN_PER_TICK;
+        double beamRegenPerTick = Config.THUNDERLANCE_REGEN_PER_TICK;
+        double summonStormCooldownTicks = Config.TEMPEST_ASCENDANT_COOLDOWN_TICKS;
+        double summonStormSuperchargeTicks = Config.TEMPEST_ASCENDANT_SUPERCHARGE_TICKS;
+        double summonStormSuperchargeDamageMultiplier = Config.TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER;
+        double summonStormDurationTicks = Config.TEMPEST_ASCENDANT_DURATION_TICKS;
         boolean legacyTaming = Config.LEGACY_TAMING;
         double eggHatchTimeTicksNormal = Config.EGG_HATCH_TIME_TICKS_NORMAL;
         double eggHatchTimeTicksThunder = Config.EGG_HATCH_TIME_TICKS_THUNDER;
@@ -596,20 +596,20 @@ public final class RaevyxStatProfile {
                 maxHealth = (double) configClass.getField("RAEVYX_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("RAEVYX_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_ARMOR").get(null));
                 flyingSpeed = (double) configClass.getField("RAEVYX_FLYING_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_FLYING_SPEED").get(null));
-                biteDamage = (double) configClass.getField("RAEVYX_BITE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_BITE_DAMAGE").get(null));
-                lightningBeamDamage = (double) configClass.getField("RAEVYX_LIGHTNING_BEAM_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_LIGHTNING_BEAM_DAMAGE").get(null));
-                hornGoreDamage = (double) configClass.getField("RAEVYX_HORN_GORE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_HORN_GORE_DAMAGE").get(null));
-                dashDamage = (double) configClass.getField("RAEVYX_DASH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_DASH_DAMAGE").get(null));
+                biteDamage = (double) configClass.getField("RAEVYX_VOLTFANG_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_VOLTFANG_DAMAGE").get(null));
+                lightningBeamDamage = (double) configClass.getField("RAEVYX_THUNDERLANCE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_THUNDERLANCE_DAMAGE").get(null));
+                hornGoreDamage = (double) configClass.getField("RAEVYX_IMPALER_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_IMPALER_DAMAGE").get(null));
+                dashDamage = (double) configClass.getField("RAEVYX_FLASHSTEP_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_FLASHSTEP_DAMAGE").get(null));
                 tamingChanceBase = (double) configClass.getField("RAEVYX_TAMING_CHANCE_BASE").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TAMING_CHANCE_BASE").get(null));
                 tamingChanceMutton = (double) configClass.getField("RAEVYX_TAMING_CHANCE_MUTTON").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TAMING_CHANCE_MUTTON").get(null));
                 tamingChancePorkchop = (double) configClass.getField("RAEVYX_TAMING_CHANCE_PORKCHOP").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TAMING_CHANCE_PORKCHOP").get(null));
                 tamingChanceHearty = (double) configClass.getField("RAEVYX_TAMING_CHANCE_HEARTY").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TAMING_CHANCE_HEARTY").get(null));
-                beamDrainPerTick = (double) configClass.getField("RAEVYX_BEAM_DRAIN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_BEAM_DRAIN_PER_TICK").get(null));
-                beamRegenPerTick = (double) configClass.getField("RAEVYX_BEAM_REGEN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_BEAM_REGEN_PER_TICK").get(null));
-                summonStormCooldownTicks = (double) configClass.getField("RAEVYX_SUMMON_STORM_COOLDOWN_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_SUMMON_STORM_COOLDOWN_TICKS").get(null));
-                summonStormSuperchargeTicks = (double) configClass.getField("RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS").get(null));
-                summonStormSuperchargeDamageMultiplier = (double) configClass.getField("RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER").get(null));
-                summonStormDurationTicks = (double) configClass.getField("RAEVYX_SUMMON_STORM_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_SUMMON_STORM_DURATION_TICKS").get(null));
+                beamDrainPerTick = (double) configClass.getField("RAEVYX_THUNDERLANCE_DRAIN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_THUNDERLANCE_DRAIN_PER_TICK").get(null));
+                beamRegenPerTick = (double) configClass.getField("RAEVYX_THUNDERLANCE_REGEN_PER_TICK").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_THUNDERLANCE_REGEN_PER_TICK").get(null));
+                summonStormCooldownTicks = (double) configClass.getField("RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS").get(null));
+                summonStormSuperchargeTicks = (double) configClass.getField("RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS").get(null));
+                summonStormSuperchargeDamageMultiplier = (double) configClass.getField("RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER").get(null));
+                summonStormDurationTicks = (double) configClass.getField("RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS").get(null));
                 legacyTaming = (boolean) configClass.getField("RAEVYX_LEGACY_TAMING").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_LEGACY_TAMING").get(null));
                 eggHatchTimeTicksNormal = (double) configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_NORMAL").get(null));
                 eggHatchTimeTicksThunder = (double) configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_THUNDER").get(null).getClass().getMethod("get").invoke(configClass.getField("RAEVYX_EGG_HATCH_TIME_TICKS_THUNDER").get(null));
@@ -625,12 +625,12 @@ public final class RaevyxStatProfile {
         extras.put("taming_chance_mutton", tamingChanceMutton);
         extras.put("taming_chance_porkchop", tamingChancePorkchop);
         extras.put("taming_chance_hearty", tamingChanceHearty);
-        extras.put("beam_drain_per_tick", beamDrainPerTick);
-        extras.put("beam_regen_per_tick", beamRegenPerTick);
-        extras.put("summon_storm_cooldown_ticks", summonStormCooldownTicks);
-        extras.put("summon_storm_supercharge_ticks", summonStormSuperchargeTicks);
-        extras.put("summon_storm_supercharge_damage_multiplier", summonStormSuperchargeDamageMultiplier);
-        extras.put("summon_storm_duration_ticks", summonStormDurationTicks);
+        extras.put("thunderlance_drain_per_tick", beamDrainPerTick);
+        extras.put("thunderlance_regen_per_tick", beamRegenPerTick);
+        extras.put("tempest_ascendant_cooldown_ticks", summonStormCooldownTicks);
+        extras.put("tempest_ascendant_supercharge_ticks", summonStormSuperchargeTicks);
+        extras.put("tempest_ascendant_supercharge_damage_multiplier", summonStormSuperchargeDamageMultiplier);
+        extras.put("tempest_ascendant_duration_ticks", summonStormDurationTicks);
         extras.put("egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal);
         extras.put("egg_hatch_time_ticks_thunder", eggHatchTimeTicksThunder);
         extras.put("taming_stun_health", tamingStunHealth);
@@ -642,10 +642,10 @@ public final class RaevyxStatProfile {
                 armor,
                 flyingSpeed,
                 Map.of(
-                        "bite", DragonAbilityOverride.ofDamage(biteDamage),
-                        "lightning_beam", DragonAbilityOverride.ofDamage(lightningBeamDamage),
-                        "horn_gore", DragonAbilityOverride.ofDamage(hornGoreDamage),
-                        "dash", DragonAbilityOverride.ofDamage(dashDamage)
+                        "voltfang", DragonAbilityOverride.ofDamage(biteDamage),
+                        "thunderlance", DragonAbilityOverride.ofDamage(lightningBeamDamage),
+                        "impaler", DragonAbilityOverride.ofDamage(hornGoreDamage),
+                        "flashstep", DragonAbilityOverride.ofDamage(dashDamage)
                 ),
                 extras,
                 Map.of(

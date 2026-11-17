@@ -24,24 +24,24 @@ import java.util.Set;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 
-public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
-    private static final float DEFAULT_GORE_DAMAGE = RaevyxStatProfile.HornGoreAbility.DEFAULT_GORE_DAMAGE;
-    private static final double GORE_RANGE = RaevyxStatProfile.HornGoreAbility.GORE_RANGE;
-    private static final double HITBOX_FORWARD_OFFSET = RaevyxStatProfile.HornGoreAbility.HITBOX_FORWARD_OFFSET;
-    private static final int DEBUG_COLOR = RaevyxStatProfile.HornGoreAbility.DEBUG_COLOR;
-    private static final int DEBUG_TICKS = RaevyxStatProfile.HornGoreAbility.DEBUG_TICKS;
+public class RaevyxImpalerAbility extends DragonAbility<Raevyx> {
+    private static final float DEFAULT_GORE_DAMAGE = RaevyxStatProfile.ImpalerAbility.DEFAULT_GORE_DAMAGE;
+    private static final double GORE_RANGE = RaevyxStatProfile.ImpalerAbility.GORE_RANGE;
+    private static final double HITBOX_FORWARD_OFFSET = RaevyxStatProfile.ImpalerAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = RaevyxStatProfile.ImpalerAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = RaevyxStatProfile.ImpalerAbility.DEBUG_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.HornGoreAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.HornGoreAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.HornGoreAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.ImpalerAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.ImpalerAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.ImpalerAbility.RECOVERY_TICKS)
     };
 
     private final Set<Integer> hitIdsThisUse = new HashSet<>();
     private boolean sentDebugThisUse = false;
 
-    public RaevyxHornGoreAbility(DragonAbilityType<Raevyx, RaevyxHornGoreAbility> type, Raevyx user) {
-        super(type, user, TRACK, RaevyxStatProfile.HornGoreAbility.COOLDOWN_TICKS);
+    public RaevyxImpalerAbility(DragonAbilityType<Raevyx, RaevyxImpalerAbility> type, Raevyx user) {
+        super(type, user, TRACK, RaevyxStatProfile.ImpalerAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
             getUser().triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "horn_gore");
             if (!getUser().level().isClientSide) {
                 float pitch = 0.9f + getUser().getRandom().nextFloat() * 0.2f;
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_HORNGORE.get(), 1.3f, pitch, RaevyxStatProfile.HornGoreAbility.SOUND_TICKS);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_HORNGORE.get(), 1.3f, pitch, RaevyxStatProfile.ImpalerAbility.SOUND_TICKS);
             }
             hitIdsThisUse.clear();
             sentDebugThisUse = false;
@@ -97,8 +97,8 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
         return DragonMeleeGeometry.findBodySweepTargets(
                 wyvern,
                 range,
-                RaevyxStatProfile.HornGoreAbility.HITBOX_HORIZONTAL_INFLATE,
-                RaevyxStatProfile.HornGoreAbility.HITBOX_VERTICAL_INFLATE,
+                RaevyxStatProfile.ImpalerAbility.HITBOX_HORIZONTAL_INFLATE,
+                RaevyxStatProfile.ImpalerAbility.HITBOX_VERTICAL_INFLATE,
                 HITBOX_FORWARD_OFFSET,
                 entity -> !isAllied(wyvern, entity)
         );
@@ -109,7 +109,7 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
             return;
         }
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(wyvern).offset(HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(wyvern, attack.sweep(range, RaevyxStatProfile.HornGoreAbility.HITBOX_HORIZONTAL_INFLATE, RaevyxStatProfile.HornGoreAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
+        DragonAbilityDebug.sendBox(wyvern, attack.sweep(range, RaevyxStatProfile.ImpalerAbility.HITBOX_HORIZONTAL_INFLATE, RaevyxStatProfile.ImpalerAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
         sentDebugThisUse = true;
     }
 
@@ -118,7 +118,7 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
         DamageSource src = wyvern.level().damageSources().mobAttack(wyvern);
         float mult = wyvern.getDamageMultiplier() * wyvern.getHungerMeleeDamageMultiplier();
         boolean isSupercharged = wyvern.isSupercharged();
-        float armorPenetration = isSupercharged ? RaevyxStatProfile.HornGoreAbility.BOOSTED_ARMOR_PENETRATION : RaevyxStatProfile.HornGoreAbility.BASE_ARMOR_PENETRATION;
+        float armorPenetration = isSupercharged ? RaevyxStatProfile.ImpalerAbility.BOOSTED_ARMOR_PENETRATION : RaevyxStatProfile.ImpalerAbility.BASE_ARMOR_PENETRATION;
         float armor = (float) target.getAttributeValue(Attributes.ARMOR);
         float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float desiredPostArmor = damageAfterArmor(resolveGoreDamage() * mult, Math.max(0f, armor - armorPenetration), toughness);
@@ -126,10 +126,10 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
         target.hurt(src, rawToDeal);
         wyvern.noteAggroFrom(target);
         Vec3 look = wyvern.getLookAngle().normalize();
-        double strength = isSupercharged ? RaevyxStatProfile.HornGoreAbility.BOOSTED_KNOCKBACK : RaevyxStatProfile.HornGoreAbility.BASE_KNOCKBACK;
+        double strength = isSupercharged ? RaevyxStatProfile.ImpalerAbility.BOOSTED_KNOCKBACK : RaevyxStatProfile.ImpalerAbility.BASE_KNOCKBACK;
         target.knockback((float) strength, -look.x, -look.z);
         Vec3 dv = target.getDeltaMovement();
-        float verticalLift = isSupercharged ? RaevyxStatProfile.HornGoreAbility.BOOSTED_LIFT : RaevyxStatProfile.HornGoreAbility.BASE_LIFT;
+        float verticalLift = isSupercharged ? RaevyxStatProfile.ImpalerAbility.BOOSTED_LIFT : RaevyxStatProfile.ImpalerAbility.BASE_LIFT;
         target.setDeltaMovement(dv.x, Math.max(dv.y, verticalLift), dv.z);
 
     }
@@ -159,7 +159,7 @@ public class RaevyxHornGoreAbility extends DragonAbility<Raevyx> {
     }
 
     private float resolveGoreDamage() {
-        return getUser().getConfiguredAbilityDamage("horn_gore", DEFAULT_GORE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("impaler", DEFAULT_GORE_DAMAGE);
     }
 
     @Override

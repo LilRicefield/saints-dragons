@@ -211,32 +211,32 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         raevyxBuffer.maxHealth = raevyxCurrent.maxHealth();
         raevyxBuffer.armor = raevyxCurrent.armor();
         raevyxBuffer.flyingSpeed = raevyxCurrent.flyingSpeed();
-        raevyxBuffer.biteDamage = raevyxCurrent.abilityDamage("bite",
-                raevyxDefaults.abilityDamage("bite", 15.0D));
-        raevyxBuffer.beamDamage = raevyxCurrent.abilityDamage("lightning_beam",
-                raevyxDefaults.abilityDamage("lightning_beam", 35.0D));
-        raevyxBuffer.hornDamage = raevyxCurrent.abilityDamage("horn_gore",
-                raevyxDefaults.abilityDamage("horn_gore", 15.0D));
-        raevyxBuffer.dashDamage = raevyxCurrent.abilityDamage("dash",
-                raevyxDefaults.abilityDamage("dash", 10.0D));
+        raevyxBuffer.biteDamage = raevyxCurrent.abilityDamage("voltfang",
+                raevyxDefaults.abilityDamage("voltfang", 15.0D));
+        raevyxBuffer.beamDamage = raevyxCurrent.abilityDamage("thunderlance",
+                raevyxDefaults.abilityDamage("thunderlance", 35.0D));
+        raevyxBuffer.hornDamage = raevyxCurrent.abilityDamage("impaler",
+                raevyxDefaults.abilityDamage("impaler", 15.0D));
+        raevyxBuffer.dashDamage = raevyxCurrent.abilityDamage("flashstep",
+                raevyxDefaults.abilityDamage("flashstep", 10.0D));
         raevyxBuffer.tamingChanceBase = raevyxCurrent.extraDouble("taming_chance_base", 20.0);
         raevyxBuffer.tamingChanceMutton = raevyxCurrent.extraDouble("taming_chance_mutton", 20.0D);
         raevyxBuffer.tamingChancePorkchop = raevyxCurrent.extraDouble("taming_chance_porkchop", 20.0D);
         raevyxBuffer.tamingChanceHearty = raevyxCurrent.extraDouble("taming_chance_hearty", 33.3333D);
         raevyxBuffer.tamingStunHealth = raevyxCurrent.extraDouble("taming_stun_health",
                 raevyxDefaults.extraDouble("taming_stun_health", 60.0D));
-        raevyxBuffer.beamDrainPerTick = raevyxCurrent.extraDouble("beam_drain_per_tick",
-                raevyxDefaults.extraDouble("beam_drain_per_tick", 0.014D));
-        raevyxBuffer.beamRegenPerTick = raevyxCurrent.extraDouble("beam_regen_per_tick",
-                raevyxDefaults.extraDouble("beam_regen_per_tick", 0.0025D));
-        raevyxBuffer.summonStormCooldownTicks = raevyxCurrent.extraDouble("summon_storm_cooldown_ticks",
-                raevyxDefaults.extraDouble("summon_storm_cooldown_ticks", 4800.0D));
-        raevyxBuffer.summonStormSuperchargeTicks = raevyxCurrent.extraDouble("summon_storm_supercharge_ticks",
-                raevyxDefaults.extraDouble("summon_storm_supercharge_ticks", 1200.0D));
-        raevyxBuffer.summonStormSuperchargeDamageMultiplier = raevyxCurrent.extraDouble("summon_storm_supercharge_damage_multiplier",
-                raevyxDefaults.extraDouble("summon_storm_supercharge_damage_multiplier", 2.0D));
-        raevyxBuffer.summonStormDurationTicks = raevyxCurrent.extraDouble("summon_storm_duration_ticks",
-                raevyxDefaults.extraDouble("summon_storm_duration_ticks", 1200.0D));
+        raevyxBuffer.beamDrainPerTick = raevyxCurrent.extraDouble("thunderlance_drain_per_tick",
+                raevyxDefaults.extraDouble("thunderlance_drain_per_tick", 0.014D));
+        raevyxBuffer.beamRegenPerTick = raevyxCurrent.extraDouble("thunderlance_regen_per_tick",
+                raevyxDefaults.extraDouble("thunderlance_regen_per_tick", 0.0025D));
+        raevyxBuffer.summonStormCooldownTicks = raevyxCurrent.extraDouble("tempest_ascendant_cooldown_ticks",
+                raevyxDefaults.extraDouble("tempest_ascendant_cooldown_ticks", 4800.0D));
+        raevyxBuffer.summonStormSuperchargeTicks = raevyxCurrent.extraDouble("tempest_ascendant_supercharge_ticks",
+                raevyxDefaults.extraDouble("tempest_ascendant_supercharge_ticks", 1200.0D));
+        raevyxBuffer.summonStormSuperchargeDamageMultiplier = raevyxCurrent.extraDouble("tempest_ascendant_supercharge_damage_multiplier",
+                raevyxDefaults.extraDouble("tempest_ascendant_supercharge_damage_multiplier", 2.0D));
+        raevyxBuffer.summonStormDurationTicks = raevyxCurrent.extraDouble("tempest_ascendant_duration_ticks",
+                raevyxDefaults.extraDouble("tempest_ascendant_duration_ticks", 1200.0D));
         raevyxBuffer.legacyTaming = raevyxCurrent.extraBoolean("legacy_taming", false);
         raevyxBuffer.diveLoopEnabled = raevyxCurrent.extraBoolean("dive_loop_enabled",
                 raevyxDefaults.extraBoolean("dive_loop_enabled", true));
@@ -1527,26 +1527,26 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setTooltip(Component.translatable("config.saintsdragons.attributes.raevyx.dive_loop.tooltip"))
                 .setSaveConsumer(value -> buffer.diveLoopEnabled = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.bite_damage"), buffer.biteDamage)
-                .setDefaultValue(defaults.abilityDamage("bite", 15.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.voltfang_damage"), buffer.biteDamage)
+                .setDefaultValue(defaults.abilityDamage("voltfang", 15.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.biteDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.beam_damage"), buffer.beamDamage)
-                .setDefaultValue(defaults.abilityDamage("lightning_beam", 35.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.thunderlance_damage"), buffer.beamDamage)
+                .setDefaultValue(defaults.abilityDamage("thunderlance", 35.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.beamDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.horn_damage"), buffer.hornDamage)
-                .setDefaultValue(defaults.abilityDamage("horn_gore", 15.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.impaler_damage"), buffer.hornDamage)
+                .setDefaultValue(defaults.abilityDamage("impaler", 15.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.hornDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.dash_damage"), buffer.dashDamage)
-                .setDefaultValue(defaults.abilityDamage("dash", 10.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.flashstep_damage"), buffer.dashDamage)
+                .setDefaultValue(defaults.abilityDamage("flashstep", 10.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.dashDamage = value)
@@ -1581,38 +1581,38 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(1000.0D)
                 .setSaveConsumer(value -> buffer.tamingStunHealth = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.beam_drain_per_tick"), buffer.beamDrainPerTick)
-                .setDefaultValue(defaults.extraDouble("beam_drain_per_tick", 0.014D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.thunderlance_drain_per_tick"), buffer.beamDrainPerTick)
+                .setDefaultValue(defaults.extraDouble("thunderlance_drain_per_tick", 0.014D))
                 .setMin(0.0D)
                 .setMax(1.0D)
                 .setSaveConsumer(value -> buffer.beamDrainPerTick = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.beam_regen_per_tick"), buffer.beamRegenPerTick)
-                .setDefaultValue(defaults.extraDouble("beam_regen_per_tick", 0.0025D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.thunderlance_regen_per_tick"), buffer.beamRegenPerTick)
+                .setDefaultValue(defaults.extraDouble("thunderlance_regen_per_tick", 0.0025D))
                 .setMin(0.0D)
                 .setMax(1.0D)
                 .setSaveConsumer(value -> buffer.beamRegenPerTick = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_cooldown_ticks"), buffer.summonStormCooldownTicks)
-                .setDefaultValue(defaults.extraDouble("summon_storm_cooldown_ticks", 4800.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_cooldown_ticks"), buffer.summonStormCooldownTicks)
+                .setDefaultValue(defaults.extraDouble("tempest_ascendant_cooldown_ticks", 4800.0D))
                 .setMin(20.0D)
                 .setMax(120000.0D)
                 .setSaveConsumer(value -> buffer.summonStormCooldownTicks = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_supercharge_ticks"), buffer.summonStormSuperchargeTicks)
-                .setDefaultValue(defaults.extraDouble("summon_storm_supercharge_ticks", 1200.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_supercharge_ticks"), buffer.summonStormSuperchargeTicks)
+                .setDefaultValue(defaults.extraDouble("tempest_ascendant_supercharge_ticks", 1200.0D))
                 .setMin(20.0D)
                 .setMax(120000.0D)
                 .setSaveConsumer(value -> buffer.summonStormSuperchargeTicks = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_supercharge_damage_multiplier"), buffer.summonStormSuperchargeDamageMultiplier)
-                .setDefaultValue(defaults.extraDouble("summon_storm_supercharge_damage_multiplier", 2.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_supercharge_damage_multiplier"), buffer.summonStormSuperchargeDamageMultiplier)
+                .setDefaultValue(defaults.extraDouble("tempest_ascendant_supercharge_damage_multiplier", 2.0D))
                 .setMin(0.0D)
                 .setMax(100.0D)
                 .setSaveConsumer(value -> buffer.summonStormSuperchargeDamageMultiplier = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_duration_ticks"), buffer.summonStormDurationTicks)
-                .setDefaultValue(defaults.extraDouble("summon_storm_duration_ticks", 1200.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_duration_ticks"), buffer.summonStormDurationTicks)
+                .setDefaultValue(defaults.extraDouble("tempest_ascendant_duration_ticks", 1200.0D))
                 .setMin(20.0D)
                 .setMax(120000.0D)
                 .setSaveConsumer(value -> buffer.summonStormDurationTicks = value)
@@ -2550,10 +2550,10 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
 
         DragonAttributeConfig raevyxCurrent = loader.getConfig(DragonAttributeConfigLoader.RAEVYX_ID);
         Map<String, DragonAbilityOverride> raevyxAbilities = new HashMap<>(raevyxCurrent.abilities());
-        setAbilityDamage(raevyxAbilities, "bite", raevyxBuffer.biteDamage);
-        setAbilityDamage(raevyxAbilities, "lightning_beam", raevyxBuffer.beamDamage);
-        setAbilityDamage(raevyxAbilities, "horn_gore", raevyxBuffer.hornDamage);
-        setAbilityDamage(raevyxAbilities, "dash", raevyxBuffer.dashDamage);
+        setAbilityDamage(raevyxAbilities, "voltfang", raevyxBuffer.biteDamage);
+        setAbilityDamage(raevyxAbilities, "thunderlance", raevyxBuffer.beamDamage);
+        setAbilityDamage(raevyxAbilities, "impaler", raevyxBuffer.hornDamage);
+        setAbilityDamage(raevyxAbilities, "flashstep", raevyxBuffer.dashDamage);
         DragonAttributeConfig updatedRaevyx = new DragonAttributeConfig(
                 raevyxBuffer.maxHealth,
                 raevyxBuffer.armor,
@@ -2995,12 +2995,12 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         extras.put("taming_chance_porkchop", buffer.tamingChancePorkchop);
         extras.put("taming_chance_hearty", buffer.tamingChanceHearty);
         extras.put("taming_stun_health", buffer.tamingStunHealth);
-        extras.put("beam_drain_per_tick", buffer.beamDrainPerTick);
-        extras.put("beam_regen_per_tick", buffer.beamRegenPerTick);
-        extras.put("summon_storm_cooldown_ticks", buffer.summonStormCooldownTicks);
-        extras.put("summon_storm_supercharge_ticks", buffer.summonStormSuperchargeTicks);
-        extras.put("summon_storm_supercharge_damage_multiplier", buffer.summonStormSuperchargeDamageMultiplier);
-        extras.put("summon_storm_duration_ticks", buffer.summonStormDurationTicks);
+        extras.put("thunderlance_drain_per_tick", buffer.beamDrainPerTick);
+        extras.put("thunderlance_regen_per_tick", buffer.beamRegenPerTick);
+        extras.put("tempest_ascendant_cooldown_ticks", buffer.summonStormCooldownTicks);
+        extras.put("tempest_ascendant_supercharge_ticks", buffer.summonStormSuperchargeTicks);
+        extras.put("tempest_ascendant_supercharge_damage_multiplier", buffer.summonStormSuperchargeDamageMultiplier);
+        extras.put("tempest_ascendant_duration_ticks", buffer.summonStormDurationTicks);
         extras.put("egg_hatch_time_ticks_normal", buffer.eggHatchTimeTicksNormal);
         extras.put("egg_hatch_time_ticks_thunder", buffer.eggHatchTimeTicksThunder);
         return extras;

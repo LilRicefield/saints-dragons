@@ -414,45 +414,45 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 () -> ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED.get(),
                 ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.bite_damage"),
-                ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE::get,
-                ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.voltfang_damage"),
+                ForgeDragonAttributesConfig.RAEVYX_VOLTFANG_DAMAGE::get,
+                ForgeDragonAttributesConfig.RAEVYX_VOLTFANG_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.beam_damage"),
-                ForgeDragonAttributesConfig.RAEVYX_LIGHTNING_BEAM_DAMAGE::get,
-                ForgeDragonAttributesConfig.RAEVYX_LIGHTNING_BEAM_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.thunderlance_damage"),
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DAMAGE::get,
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.horn_damage"),
-                ForgeDragonAttributesConfig.RAEVYX_HORN_GORE_DAMAGE::get,
-                ForgeDragonAttributesConfig.RAEVYX_HORN_GORE_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.impaler_damage"),
+                ForgeDragonAttributesConfig.RAEVYX_IMPALER_DAMAGE::get,
+                ForgeDragonAttributesConfig.RAEVYX_IMPALER_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.dash_damage"),
-                ForgeDragonAttributesConfig.RAEVYX_DASH_DAMAGE::get,
-                ForgeDragonAttributesConfig.RAEVYX_DASH_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.flashstep_damage"),
+                ForgeDragonAttributesConfig.RAEVYX_FLASHSTEP_DAMAGE::get,
+                ForgeDragonAttributesConfig.RAEVYX_FLASHSTEP_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.beam_drain_per_tick"),
-                ForgeDragonAttributesConfig.RAEVYX_BEAM_DRAIN_PER_TICK::get,
-                ForgeDragonAttributesConfig.RAEVYX_BEAM_DRAIN_PER_TICK::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.thunderlance_drain_per_tick"),
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DRAIN_PER_TICK::get,
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DRAIN_PER_TICK::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.beam_regen_per_tick"),
-                ForgeDragonAttributesConfig.RAEVYX_BEAM_REGEN_PER_TICK::get,
-                ForgeDragonAttributesConfig.RAEVYX_BEAM_REGEN_PER_TICK::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.thunderlance_regen_per_tick"),
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_REGEN_PER_TICK::get,
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_REGEN_PER_TICK::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_cooldown_ticks"),
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_COOLDOWN_TICKS::get,
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_COOLDOWN_TICKS::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_cooldown_ticks"),
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS::get,
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_supercharge_ticks"),
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS::get,
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_supercharge_ticks"),
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS::get,
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_supercharge_damage_multiplier"),
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER::get,
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_supercharge_damage_multiplier"),
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER::get,
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.summon_storm_duration_ticks"),
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_DURATION_TICKS::get,
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_DURATION_TICKS::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.tempest_ascendant_duration_ticks"),
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS::get,
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.raevyx.taming_base"),
                 ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_BASE::get,
@@ -1081,16 +1081,16 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.RAEVYX_ARMOR.set(ForgeDragonAttributesConfig.RAEVYX_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_FLYING_SPEED.set(ForgeDragonAttributesConfig.RAEVYX_FLYING_SPEED.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED.set(ForgeDragonAttributesConfig.RAEVYX_DIVE_LOOP_ENABLED.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_BITE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_LIGHTNING_BEAM_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_LIGHTNING_BEAM_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_HORN_GORE_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_HORN_GORE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_DASH_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_DASH_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_BEAM_DRAIN_PER_TICK.set(ForgeDragonAttributesConfig.RAEVYX_BEAM_DRAIN_PER_TICK.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_BEAM_REGEN_PER_TICK.set(ForgeDragonAttributesConfig.RAEVYX_BEAM_REGEN_PER_TICK.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_COOLDOWN_TICKS.set(ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_COOLDOWN_TICKS.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS.set(ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER.set(ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER.getDefault());
-                ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_DURATION_TICKS.set(ForgeDragonAttributesConfig.RAEVYX_SUMMON_STORM_DURATION_TICKS.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_VOLTFANG_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_VOLTFANG_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_IMPALER_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_IMPALER_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_FLASHSTEP_DAMAGE.set(ForgeDragonAttributesConfig.RAEVYX_FLASHSTEP_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DRAIN_PER_TICK.set(ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_DRAIN_PER_TICK.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_REGEN_PER_TICK.set(ForgeDragonAttributesConfig.RAEVYX_THUNDERLANCE_REGEN_PER_TICK.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS.set(ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS.set(ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER.set(ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER.getDefault());
+                ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS.set(ForgeDragonAttributesConfig.RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_BASE.set(ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_BASE.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_MUTTON.set(ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_MUTTON.getDefault());
                 ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_PORKCHOP.set(ForgeDragonAttributesConfig.RAEVYX_TAMING_CHANCE_PORKCHOP.getDefault());

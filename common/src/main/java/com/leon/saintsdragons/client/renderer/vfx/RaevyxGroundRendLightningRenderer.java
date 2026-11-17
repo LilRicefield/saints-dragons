@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxGroundRendAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxEarthSplitterAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -27,14 +27,14 @@ public final class RaevyxGroundRendLightningRenderer {
     public static void render(Raevyx dragon, PoseStack poses, MultiBufferSource buffers, float partialTick) {
         if (ShaderPassCompatibility.isIrisShadowPass()) return;
         float age = dragon.getGroundRendVisualAge(partialTick);
-        if (age < RaevyxGroundRendAbility.FALLING_BLOCK_TICKS
-                || age >= RaevyxGroundRendAbility.GROUND_REND_TRAIL_END_TICKS
+        if (age < RaevyxEarthSplitterAbility.FALLING_BLOCK_TICKS
+                || age >= RaevyxEarthSplitterAbility.GROUND_REND_TRAIL_END_TICKS
                 || dragon.isFlying() || dragon.isInWaterOrBubble() || dragon.isBaby()) {
             STRIKES.remove(dragon);
             return;
         }
-        float time = age - RaevyxGroundRendAbility.FALLING_BLOCK_TICKS;
-        float remainingTicks = RaevyxGroundRendAbility.GROUND_REND_TRAIL_END_TICKS - age;
+        float time = age - RaevyxEarthSplitterAbility.FALLING_BLOCK_TICKS;
+        float remainingTicks = RaevyxEarthSplitterAbility.GROUND_REND_TRAIL_END_TICKS - age;
         int cycle = Mth.floor(time / STRIKE_TICKS);
         long castStart = dragon.level().getGameTime() - Mth.floor(age);
         Vec3 origin = dragon.getPosition(partialTick);

@@ -14,7 +14,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AirCombatMovementB
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.DragonCombatAim;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxBeamAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -224,7 +224,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             return;
         }
         phaseTicks++;
-        if (dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)
+        if (dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)
                 && phase != AirPhase.BEAM_PASS
                 && phase != AirPhase.CHASE
                 && !(waterCombat && phase == AirPhase.BREAK_AWAY)) {
@@ -254,7 +254,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         boolean dive = commandChaseIntent(context, target);
         boolean fleeing = isTargetFleeing(dragon, target);
 
-        if (dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) {
+        if (dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) {
             chaseCaptureTicks = 0;
             if (waterCombat) {
                 enterBeamPass(context, target, "surface:resume-beam-pass");
@@ -459,10 +459,10 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         if (!dragon.getCombatLearning().hasVisibleObservation(target) || isCurrentlyAttacking(dragon)
                 || dragon.areRiderControlsLocked() || !dragon.canUseBeam() || dragon.getBeamEnergy() < 0.6F
                 || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
-                || RaevyxBeamAbility.isAtAiBeamMercyThreshold(target) || dragon.tickCount < beamRetryTick
+                || RaevyxThunderlanceAbility.isAtAiBeamMercyThreshold(target) || dragon.tickCount < beamRetryTick
                 || dragon.getAiBeamCooldownTicks() > 60 || isTargetFleeing(dragon, target)
                 || dragon.getCombatFlightState().targetNeedsFlight() || maneuverDistance(dragon, target) > ORBIT_ABORT_RANGE
-                || dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.RAEVYX_LIGHTNING_BEAM, false) > 60) return false;
+                || dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.RAEVYX_THUNDERLANCE, false) > 60) return false;
         if (beamRecoveryUntil == 0) {
             beamRecoveryUntil = now + 60;
             dragon.getCombatFlightState().holdFlightFor(60);
@@ -481,7 +481,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                 || dragon.isTakeoff() || isCurrentlyAttacking(dragon) || !hasLineOfSight
                 || distance < ROAR_MIN_RANGE || distance <= MELEE_RANGE || distance > ROAR_MAX_RANGE
                 || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
-                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_ROAR, true)) return false;
+                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_STORMS_WRATH, true)) return false;
 
         // One choice per window, shared by pursuit and close passes, rather than a roll every tick.
         nextRoarDecisionTick = dragon.tickCount + ROAR_DECISION_INTERVAL_TICKS + dragon.getRandom().nextInt(21);
@@ -511,7 +511,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             enterChase(context, target, "chase:commit-route-failed");
             return;
         }
-        if (dragon.isAbilityActive(ModAbilities.RAEVYX_BITE)) {
+        if (dragon.isAbilityActive(ModAbilities.RAEVYX_VOLTFANG)) {
             enterMeleeStrike(context, "bite:active");
             return;
         }
@@ -569,7 +569,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             enterBreakaway(context, target, "breakaway:strike-route-failed");
             return;
         }
-        if (phaseTicks >= 10 || phaseTicks >= 5 && !dragon.isAbilityActive(ModAbilities.RAEVYX_BITE)) {
+        if (phaseTicks >= 10 || phaseTicks >= 5 && !dragon.isAbilityActive(ModAbilities.RAEVYX_VOLTFANG)) {
             adoptCurrentRouteAsBreakaway("breakaway:bite-egress");
             return;
         }
@@ -583,14 +583,14 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                 enterBreakaway(context, target, "surface:beam-lane-blocked");
             } else if (routeReached(dragon) || dragon.getCombatAim().flightPassOverextended(target)
                     || phaseTicks >= BEAM_SETUP_TIMEOUT_TICKS
-                    || phaseTicks >= 8 && !dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) {
+                    || phaseTicks >= 8 && !dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) {
                 enterBreakaway(context, target, "surface:beam-pass-complete");
             } else {
                 lastDecision = "surface:beam-pass";
             }
             return;
         }
-        boolean beamActive = dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM);
+        boolean beamActive = dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE);
         if (!beamActive && phaseTicks >= 8) {
             enterBreakaway(context, target, "breakaway:beam-complete");
             return;
@@ -619,7 +619,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
             commandManeuver(context, breakawayTarget, BREAKAWAY_SPEED);
             roarEgressIssued = true;
         }
-        if (phaseTicks >= 5 && !dragon.isAbilityActive(ModAbilities.RAEVYX_ROAR)) {
+        if (phaseTicks >= 5 && !dragon.isAbilityActive(ModAbilities.RAEVYX_STORMS_WRATH)) {
             adoptCurrentRouteAsBreakaway("breakaway:roar-complete");
             return;
         }
@@ -791,12 +791,12 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                 enterBreakaway(context, target, "surface:no-clear-beam-lane");
                 return;
             }
-            if (dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) waterPassEntered = true;
+            if (dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) waterPassEntered = true;
             commandManeuver(context, waterPassEntered ? breakawayTarget : beamSetupTarget,
                     waterPassEntered ? waterBeamPassSpeed : ORBIT_SPEED);
             return;
         }
-        if (dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) {
+        if (dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) {
             commandSteeringBeamPass(context, target);
             return;
         }
@@ -864,7 +864,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         }
         double speed = dragon.getCombatAim().flightPassSpeed(targetFeet,
                 dragon.getCombatFlightState().targetVelocity(), DIRECT_CHASE_SPEED,
-                RaevyxStatProfile.BeamAbility.AI_AIR_FIRING_DISTANCE);
+                RaevyxStatProfile.ThunderlanceAbility.AI_AIR_FIRING_DISTANCE);
         if (routeTarget == null) routeGraceTicks = 3;
         routeTarget = fitted;
         beamSegment = dragon.isBeaming() ? 1 : 0;
@@ -1124,16 +1124,16 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     }
 
     private String beamBlockReason(Raevyx dragon, LivingEntity target, boolean visible) {
-        if (dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)) return "active";
+        if (dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) return "active";
         if (dragon.isTakeoff()) return "takeoff";
         if (dragon.getAiBeamCooldownTicks() > 0) return "cooldown";
         if (dragon.getBeamEnergy() < 0.6F || !dragon.canUseBeam()) return "energy";
         if (!dragon.isAerial() && !dragon.isAiBeamReady()) return "followup-needed";
-        if (RaevyxBeamAbility.isAtAiBeamMercyThreshold(target)) return "target-low-health";
+        if (RaevyxThunderlanceAbility.isAtAiBeamMercyThreshold(target)) return "target-low-health";
         if (DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)) return "bite-prey";
         if (dragon.tickCount < beamRetryTick) return "setup-retry";
         if (attackCooldown > 0 || isCurrentlyAttacking(dragon)
-                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_LIGHTNING_BEAM, true)) return "ability-pacing";
+                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_THUNDERLANCE, true)) return "ability-pacing";
         if (!visible) return "no-sight";
         if (dragon.distanceTo(target) < RANGED_MIN_RANGE) return "too-close";
         if (dragon.distanceTo(target) > RANGED_MAX_RANGE) return "too-far";
@@ -1183,7 +1183,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         double rangeAlongRun = Math.sqrt(Math.max(0, RANGED_MAX_RANGE * RANGED_MAX_RANGE
                 - height * height - sideOffset * sideOffset)) - Math.sqrt(ROUTE_ARRIVAL_DISTANCE_SQR);
         if (rangeAlongRun < RaevyxStatProfile.WaterSurfaceCombat.ATTACK_RADIUS) return false;
-        int firingTicks = RaevyxBeamAbility.STARTUP_TICKS + RaevyxStatProfile.WaterSurfaceCombat.BEAM_FIRING_WINDOW_TICKS;
+        int firingTicks = RaevyxThunderlanceAbility.STARTUP_TICKS + RaevyxStatProfile.WaterSurfaceCombat.BEAM_FIRING_WINDOW_TICKS;
         double passSpeed = Math.min(dragon.getFlightSpeed() * BEAM_PASS_SPEED, rangeAlongRun / firingTicks);
         double runIn = Math.max(RaevyxStatProfile.WaterSurfaceCombat.ATTACK_RADIUS, passSpeed * firingTicks);
         var space = dragon.getAIMovement().flightSpace();
@@ -1261,30 +1261,30 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     }
 
     private boolean tryStartMeleeAttack(Raevyx dragon) {
-        return canUseAiAbility(dragon, ModAbilities.RAEVYX_BITE, false)
-                && startAiAbility(dragon, ModAbilities.RAEVYX_BITE, false, 20, 20, 0, 18);
+        return canUseAiAbility(dragon, ModAbilities.RAEVYX_VOLTFANG, false)
+                && startAiAbility(dragon, ModAbilities.RAEVYX_VOLTFANG, false, 20, 20, 0, 18);
     }
 
     private boolean tryStartRangedAttack(Raevyx dragon) {
-        return canUseAiAbility(dragon, ModAbilities.RAEVYX_LIGHTNING_BEAM, true)
-                && startAiAbility(dragon, ModAbilities.RAEVYX_LIGHTNING_BEAM, true, 12, 0, 40, 0);
+        return canUseAiAbility(dragon, ModAbilities.RAEVYX_THUNDERLANCE, true)
+                && startAiAbility(dragon, ModAbilities.RAEVYX_THUNDERLANCE, true, 12, 0, 40, 0);
     }
 
     private boolean tryStartRoar(Raevyx dragon) {
-        return canUseAiAbility(dragon, ModAbilities.RAEVYX_ROAR, true)
-                && startAiAbility(dragon, ModAbilities.RAEVYX_ROAR, true, 24, 70, 80, 32);
+        return canUseAiAbility(dragon, ModAbilities.RAEVYX_STORMS_WRATH, true)
+                && startAiAbility(dragon, ModAbilities.RAEVYX_STORMS_WRATH, true, 24, 70, 80, 32);
     }
 
     private boolean isCurrentlyAttacking(Raevyx dragon) {
-        return dragon.isAbilityActive(ModAbilities.RAEVYX_BITE)
-                || dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)
-                || dragon.isAbilityActive(ModAbilities.RAEVYX_ROAR);
+        return dragon.isAbilityActive(ModAbilities.RAEVYX_VOLTFANG)
+                || dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)
+                || dragon.isAbilityActive(ModAbilities.RAEVYX_STORMS_WRATH);
     }
 
     private boolean canUseAiAbility(Raevyx dragon,
                                     DragonAbilityType<?, ?> abilityType,
                                     boolean majorAbility) {
-        return abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM && dragon.isAerial()
+        return abilityType == ModAbilities.RAEVYX_THUNDERLANCE && dragon.isAerial()
                 ? dragon.combatManager.getAiStartBlockReason(abilityType, false) == null
                 : dragon.combatManager.canStartAiAbility(abilityType, majorAbility);
     }
@@ -1296,7 +1296,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                                    int abilityCooldownTicks,
                                    int majorCooldownTicks,
                                    int repeatLockoutTicks) {
-        boolean started = abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM && dragon.isAerial()
+        boolean started = abilityType == ModAbilities.RAEVYX_THUNDERLANCE && dragon.isAerial()
                 ? dragon.combatManager.tryUseAiMajorFollowup(abilityType, cadenceTicks, abilityCooldownTicks,
                         majorCooldownTicks, repeatLockoutTicks)
                 : dragon.combatManager.tryUseAiAbility(
@@ -1307,9 +1307,9 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
                 majorCooldownTicks,
                 repeatLockoutTicks
         );
-        if (started && abilityType == ModAbilities.RAEVYX_LIGHTNING_BEAM) beamRecoveryUntil = 0;
-        if (started && abilityType != ModAbilities.RAEVYX_LIGHTNING_BEAM
-                && abilityType != ModAbilities.RAEVYX_ROAR) dragon.recordAiBeamFollowup();
+        if (started && abilityType == ModAbilities.RAEVYX_THUNDERLANCE) beamRecoveryUntil = 0;
+        if (started && abilityType != ModAbilities.RAEVYX_THUNDERLANCE
+                && abilityType != ModAbilities.RAEVYX_STORMS_WRATH) dragon.recordAiBeamFollowup();
         return started;
     }
 
@@ -1342,7 +1342,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
     private boolean shouldMakeBeamSpace(Raevyx dragon, LivingEntity target) {
         return dragon.tickCount >= beamEscapeRetryTick && dragon.isAiAirBeamReady()
                 && dragon.tickCount >= beamRetryTick && !isCurrentlyAttacking(dragon)
-                && canUseAiAbility(dragon, ModAbilities.RAEVYX_LIGHTNING_BEAM, true)
+                && canUseAiAbility(dragon, ModAbilities.RAEVYX_THUNDERLANCE, true)
                 && dragon.distanceTo(target) < CHASE_CONTAIN_RANGE && isBeingPursued(dragon, target);
     }
 

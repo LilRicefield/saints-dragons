@@ -2182,7 +2182,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public float getConfiguredAbilityDamage(String key, float fallback) {
-        return scaleAbilityDamage(key, getConfiguredDragonAttributes().abilityDamage(key, fallback));
+        String canonical = getElementalDamageProfile().canonicalAbility(key);
+        return scaleAbilityDamage(canonical, getConfiguredDragonAttributes().abilityDamage(canonical, fallback));
     }
 
     public float scaleAbilityDamage(String key, double damage) {
@@ -2260,9 +2261,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         if (cachedTraitVariant != variant || cachedTraitRevision != revision || cachedRolledTraits != rolled) {
             DragonVariantDefinition.StatMultipliers legacy = getVariantMultipliers();
             DragonStatModifiers modifiers = new DragonStatModifiers(legacy.maxHealth(), legacy.attackDamage(),
-                    legacy.abilityDamage(), variant != null ? variant.armor() : null);
+                    legacy.abilityDamage(), variant != null ? variant.armor() : null)
+                    .remapAbilities(getElementalDamageProfile()::canonicalAbility);
             cachedTraits = DragonTraitRegistry.resolve(variant, rolled);
-            modifiers = modifiers.combine(DragonTraitRegistry.modifiers(cachedTraits));
+            modifiers = modifiers.combine(DragonTraitRegistry.modifiers(cachedTraits, getElementalDamageProfile()::canonicalAbility));
             cachedRolledTraits = rolled;
             cachedTraitVariant = variant;
             cachedTraitRevision = revision;
@@ -2272,7 +2274,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public double getDamageMultiplier(String ability) {
-        return getStatModifiers().damage(ability);
+        return getStatModifiers().damage(getElementalDamageProfile().canonicalAbility(ability));
     }
 
     public double getVariantDamageMultiplier(String ability) {

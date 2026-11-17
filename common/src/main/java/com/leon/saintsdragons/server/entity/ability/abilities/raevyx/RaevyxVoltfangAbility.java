@@ -19,25 +19,25 @@ import java.util.List;
 
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 
-public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
-    private static final float BASE_DAMAGE = RaevyxStatProfile.BiteAbility.BASE_DAMAGE;
-    private static final double RANGE = RaevyxStatProfile.BiteAbility.RANGE;
-    private static final double HITBOX_HALF_WIDTH = RaevyxStatProfile.BiteAbility.HITBOX_HALF_WIDTH;
-    private static final double HITBOX_HALF_HEIGHT = RaevyxStatProfile.BiteAbility.HITBOX_HALF_HEIGHT;
-    private static final double HITBOX_FORWARD_OFFSET = RaevyxStatProfile.BiteAbility.HITBOX_FORWARD_OFFSET;
-    private static final int DEBUG_COLOR = RaevyxStatProfile.BiteAbility.DEBUG_COLOR;
-    private static final int DEBUG_TICKS = RaevyxStatProfile.BiteAbility.DEBUG_TICKS;
+public class RaevyxVoltfangAbility extends DragonAbility<Raevyx> {
+    private static final float BASE_DAMAGE = RaevyxStatProfile.VoltfangAbility.BASE_DAMAGE;
+    private static final double RANGE = RaevyxStatProfile.VoltfangAbility.RANGE;
+    private static final double HITBOX_HALF_WIDTH = RaevyxStatProfile.VoltfangAbility.HITBOX_HALF_WIDTH;
+    private static final double HITBOX_HALF_HEIGHT = RaevyxStatProfile.VoltfangAbility.HITBOX_HALF_HEIGHT;
+    private static final double HITBOX_FORWARD_OFFSET = RaevyxStatProfile.VoltfangAbility.HITBOX_FORWARD_OFFSET;
+    private static final int DEBUG_COLOR = RaevyxStatProfile.VoltfangAbility.DEBUG_COLOR;
+    private static final int DEBUG_TICKS = RaevyxStatProfile.VoltfangAbility.DEBUG_TICKS;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.BiteAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.BiteAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.BiteAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.VoltfangAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.VoltfangAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.VoltfangAbility.RECOVERY_TICKS)
     };
 
     private boolean didHitThisActive = false;
 
-    public RaevyxBiteAbility(DragonAbilityType<Raevyx, RaevyxBiteAbility> type, Raevyx user) {
-        super(type, user, TRACK, RaevyxStatProfile.BiteAbility.COOLDOWN_TICKS);
+    public RaevyxVoltfangAbility(DragonAbilityType<Raevyx, RaevyxVoltfangAbility> type, Raevyx user) {
+        super(type, user, TRACK, RaevyxStatProfile.VoltfangAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -47,7 +47,7 @@ public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
             getUser().triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_bite");
             if (!getUser().level().isClientSide) {
                 float pitch = 0.95f + getUser().getRandom().nextFloat() * 0.10f;
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_BITE.get(), 1.0f, pitch, RaevyxStatProfile.BiteAbility.SOUND_TICKS);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_BITE.get(), 1.0f, pitch, RaevyxStatProfile.VoltfangAbility.SOUND_TICKS);
             }
             didHitThisActive = false;
         }
@@ -111,7 +111,7 @@ public class RaevyxBiteAbility extends DragonAbility<Raevyx> {
     }
 
     private float resolveBiteDamage() {
-        return getUser().getConfiguredAbilityDamage("bite", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("voltfang", BASE_DAMAGE);
     }
 
     private boolean isAllied(Raevyx wyvern, Entity other) {

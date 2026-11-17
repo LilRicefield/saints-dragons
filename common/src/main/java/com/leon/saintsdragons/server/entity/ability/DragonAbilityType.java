@@ -2,10 +2,17 @@ package com.leon.saintsdragons.server.entity.ability;
 
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.Locale;
+
 public record DragonAbilityType<M extends LivingEntity, T extends DragonAbility<M>>(
         String name,
-        IFactory<M, T> factory
+        IFactory<M, T> factory,
+        boolean biteAttack
 ) implements Comparable<DragonAbilityType<M, T>> {
+
+    public DragonAbilityType(String name, IFactory<M, T> factory) {
+        this(name, factory, name != null && name.toLowerCase(Locale.ROOT).contains("bite"));
+    }
 
     public DragonAbilityType {
         if (name == null || name.isEmpty()) {

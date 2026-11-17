@@ -23,13 +23,13 @@ import java.util.*;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 
-public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
-    private static final float LIGHTNING_DAMAGE = RaevyxStatProfile.RoarAbility.LIGHTNING_DAMAGE;
+public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
+    private static final float LIGHTNING_DAMAGE = RaevyxStatProfile.StormsWrathAbility.LIGHTNING_DAMAGE;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.RoarAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.RoarAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.RoarAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.StormsWrathAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, RaevyxStatProfile.StormsWrathAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, RaevyxStatProfile.StormsWrathAbility.RECOVERY_TICKS)
     };
 
     private int strikesLeft = 0;
@@ -37,8 +37,8 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
     private List<Integer> targetIds = Collections.emptyList();
     private int targetCursor = 0;
 
-    public RaevyxRoarAbility(DragonAbilityType<Raevyx, RaevyxRoarAbility> type, Raevyx user) {
-        super(type, user, TRACK, RaevyxStatProfile.RoarAbility.COOLDOWN_TICKS);
+    public RaevyxStormsWrathAbility(DragonAbilityType<Raevyx, RaevyxStormsWrathAbility> type, Raevyx user) {
+        super(type, user, TRACK, RaevyxStatProfile.StormsWrathAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -51,12 +51,12 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
             boolean isSupercharged = getUser().isSupercharged();
             
             if (count > 1) {
-                strikesLeft = Math.min(RaevyxStatProfile.RoarAbility.MAX_STRIKES, Math.max(RaevyxStatProfile.RoarAbility.MIN_MULTI_TARGET_STRIKES, count * RaevyxStatProfile.RoarAbility.STRIKES_PER_TARGET));
+                strikesLeft = Math.min(RaevyxStatProfile.StormsWrathAbility.MAX_STRIKES, Math.max(RaevyxStatProfile.StormsWrathAbility.MIN_MULTI_TARGET_STRIKES, count * RaevyxStatProfile.StormsWrathAbility.STRIKES_PER_TARGET));
             } else {
-                strikesLeft = RaevyxStatProfile.RoarAbility.SINGLE_TARGET_MIN_STRIKES + getUser().getRandom().nextInt(RaevyxStatProfile.RoarAbility.SINGLE_TARGET_RANDOM_STRIKES);
+                strikesLeft = RaevyxStatProfile.StormsWrathAbility.SINGLE_TARGET_MIN_STRIKES + getUser().getRandom().nextInt(RaevyxStatProfile.StormsWrathAbility.SINGLE_TARGET_RANDOM_STRIKES);
             }
             if (isSupercharged) {
-                strikesLeft *= RaevyxStatProfile.RoarAbility.SUPERCHARGED_STRIKE_MULTIPLIER;
+                strikesLeft *= RaevyxStatProfile.StormsWrathAbility.SUPERCHARGED_STRIKE_MULTIPLIER;
             }
             strikeCooldown = 0;
         }
@@ -77,7 +77,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
             } else {
                 spawnLightningStrike();
                 strikesLeft--;
-                strikeCooldown = RaevyxStatProfile.RoarAbility.STRIKE_INTERVAL_MIN_TICKS + getUser().getRandom().nextInt(RaevyxStatProfile.RoarAbility.STRIKE_INTERVAL_RANDOM_TICKS);
+                strikeCooldown = RaevyxStatProfile.StormsWrathAbility.STRIKE_INTERVAL_MIN_TICKS + getUser().getRandom().nextInt(RaevyxStatProfile.StormsWrathAbility.STRIKE_INTERVAL_RANDOM_TICKS);
             }
         }
     }
@@ -88,7 +88,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
 
         Set<Integer> ids = new LinkedHashSet<>();
         if (dragon.level() instanceof ServerLevel server) {
-            var box = dragon.getBoundingBox().inflate(RaevyxStatProfile.RoarAbility.TARGET_SEARCH_RADIUS);
+            var box = dragon.getBoundingBox().inflate(RaevyxStatProfile.StormsWrathAbility.TARGET_SEARCH_RADIUS);
             var chasers = server.getEntitiesOfClass(Mob.class, box, m -> {
                 var t = m.getTarget();
                 return m.isAlive() && (t == dragon || (rider != null && t == rider));
@@ -109,7 +109,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
         int added = 0;
         for (Integer id : ids) {
             this.targetIds.add(id);
-            if (++added >= RaevyxStatProfile.RoarAbility.MAX_TARGETS) break;
+            if (++added >= RaevyxStatProfile.StormsWrathAbility.MAX_TARGETS) break;
         }
         this.targetCursor = 0;
     }
@@ -147,7 +147,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
         }
 
         DamageSource source = ModDamageTypes.raevyxLightning(dragon);
-        target.hurt(source, dragon.scaleAbilityDamage("roar", LIGHTNING_DAMAGE) * dragon.getDamageMultiplier());
+        target.hurt(source, dragon.scaleAbilityDamage("storms_wrath", LIGHTNING_DAMAGE) * dragon.getDamageMultiplier());
     }
 
 
@@ -192,11 +192,11 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
     }
 
 private static void applyStun(LivingEntity target) {
-    final int durationTicks = RaevyxStatProfile.RoarAbility.DEBUFF_TICKS;
+    final int durationTicks = RaevyxStatProfile.StormsWrathAbility.DEBUFF_TICKS;
 
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, durationTicks, RaevyxStatProfile.RoarAbility.SLOWNESS_AMPLIFIER, false, true));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, durationTicks, RaevyxStatProfile.StormsWrathAbility.SLOWNESS_AMPLIFIER, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, durationTicks, 0, false, true));
-        target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(durationTicks, RaevyxStatProfile.RoarAbility.MAX_BLINDNESS_TICKS), 0, false, true));
+        target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(durationTicks, RaevyxStatProfile.StormsWrathAbility.MAX_BLINDNESS_TICKS), 0, false, true));
     }
 
     private LivingEntity nextValidTarget(ServerLevel server) {

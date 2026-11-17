@@ -12,7 +12,7 @@ import com.leon.saintsdragons.server.ai.DragonAirCombatHelper;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxBeamAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
 import com.leon.saintsdragons.server.entity.base.DragonLocomotionMode;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import net.minecraft.world.entity.LivingEntity;
@@ -173,8 +173,8 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
         double gap = gapToTarget(dragon, target);
         if (DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)) {
             if (gap <= BITE_ONLY_PREY_RANGE
-                    && canUseAiAbility(dragon, ModAbilities.RAEVYX_BITE, false)
-                    && startAiAbility(dragon, ModAbilities.RAEVYX_BITE, false, 20, 20, 0, 18)) {
+                    && canUseAiAbility(dragon, ModAbilities.RAEVYX_VOLTFANG, false)
+                    && startAiAbility(dragon, ModAbilities.RAEVYX_VOLTFANG, false, 20, 20, 0, 18)) {
                 attackCooldown = 20;
                 return true;
             }
@@ -189,14 +189,14 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
             }
         }
         if (gap <= BITE_RANGE
-                && canUseAiAbility(dragon, ModAbilities.RAEVYX_BITE, false)
-                && startAiAbility(dragon, ModAbilities.RAEVYX_BITE, false, 20, 20, 0, 18)) {
+                && canUseAiAbility(dragon, ModAbilities.RAEVYX_VOLTFANG, false)
+                && startAiAbility(dragon, ModAbilities.RAEVYX_VOLTFANG, false, 20, 20, 0, 18)) {
             attackCooldown = 20;
             return true;
         }
         if (gap <= GORE_RANGE
-                && canUseAiAbility(dragon, ModAbilities.RAEVYX_HORN_GORE, false)
-                && startAiAbility(dragon, ModAbilities.RAEVYX_HORN_GORE, false, 20, 22, 0, 22)) {
+                && canUseAiAbility(dragon, ModAbilities.RAEVYX_IMPALER, false)
+                && startAiAbility(dragon, ModAbilities.RAEVYX_IMPALER, false, 20, 22, 0, 22)) {
             attackCooldown = 20;
             return true;
         }
@@ -207,11 +207,11 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
                                     LivingEntity target,
                                     boolean hasLineOfSight,
                                     boolean beamReady) {
-        if (RaevyxBeamAbility.isAtAiBeamMercyThreshold(target)
-                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_LIGHTNING_BEAM, true)
+        if (RaevyxThunderlanceAbility.isAtAiBeamMercyThreshold(target)
+                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_THUNDERLANCE, true)
                 || !shouldTryBeam(dragon, gapToTarget(dragon, target), hasLineOfSight, beamReady)
                 || !dragon.hasAiBeamShot(target, BEAM_START_RANGE)
-                || !startAiAbility(dragon, ModAbilities.RAEVYX_LIGHTNING_BEAM, true, 12, 0, 40, 0)) {
+                || !startAiAbility(dragon, ModAbilities.RAEVYX_THUNDERLANCE, true, 12, 0, 40, 0)) {
             return false;
         }
         attackCooldown = 12;
@@ -226,8 +226,8 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
                 || !hasLineOfSight
                 || gap > 18.0D
                 || dragon.getRandom().nextFloat() >= 0.045F
-                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_ROAR, true)
-                || !startAiAbility(dragon, ModAbilities.RAEVYX_ROAR, true, 24, 70, 80, 32)) {
+                || !canUseAiAbility(dragon, ModAbilities.RAEVYX_STORMS_WRATH, true)
+                || !startAiAbility(dragon, ModAbilities.RAEVYX_STORMS_WRATH, true, 24, 70, 80, 32)) {
             return false;
         }
         attackCooldown = 24;
@@ -290,16 +290,16 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
     }
 
     private boolean startGroundRend(Raevyx dragon) {
-        return canUseAiAbility(dragon, ModAbilities.RAEVYX_GROUND_REND, true)
+        return canUseAiAbility(dragon, ModAbilities.RAEVYX_EARTH_SPLITTER, true)
                 && startAiAbility(
                 dragon,
-                ModAbilities.RAEVYX_GROUND_REND,
+                ModAbilities.RAEVYX_EARTH_SPLITTER,
                 true,
                 26,
                 GROUND_REND_COOLDOWN_TICKS,
                 100,
                 34
-        ) && dragon.isAbilityActive(ModAbilities.RAEVYX_GROUND_REND);
+        ) && dragon.isAbilityActive(ModAbilities.RAEVYX_EARTH_SPLITTER);
     }
 
     private void resetCombatPacing() {
@@ -464,11 +464,11 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
     }
 
     private boolean isCurrentlyAttacking(Raevyx dragon) {
-        return dragon.isAbilityActive(ModAbilities.RAEVYX_BITE)
-                || dragon.isAbilityActive(ModAbilities.RAEVYX_HORN_GORE)
-                || dragon.isAbilityActive(ModAbilities.RAEVYX_GROUND_REND)
-                || dragon.isAbilityActive(ModAbilities.RAEVYX_LIGHTNING_BEAM)
-                || dragon.isAbilityActive(ModAbilities.RAEVYX_ROAR);
+        return dragon.isAbilityActive(ModAbilities.RAEVYX_VOLTFANG)
+                || dragon.isAbilityActive(ModAbilities.RAEVYX_IMPALER)
+                || dragon.isAbilityActive(ModAbilities.RAEVYX_EARTH_SPLITTER)
+                || dragon.isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)
+                || dragon.isAbilityActive(ModAbilities.RAEVYX_STORMS_WRATH);
     }
 
     private double gapToTarget(Raevyx dragon, LivingEntity target) {
@@ -518,8 +518,8 @@ public class RaevyxGroundCombatBehaviour extends DragonBehaviour<Raevyx> {
                 majorCooldownTicks,
                 repeatLockoutTicks
         );
-        if (started && abilityType != ModAbilities.RAEVYX_LIGHTNING_BEAM
-                && abilityType != ModAbilities.RAEVYX_ROAR) dragon.recordAiBeamFollowup();
+        if (started && abilityType != ModAbilities.RAEVYX_THUNDERLANCE
+                && abilityType != ModAbilities.RAEVYX_STORMS_WRATH) dragon.recordAiBeamFollowup();
         return started;
     }
 

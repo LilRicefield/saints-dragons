@@ -31,12 +31,12 @@ import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.Ignivoru
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusWingSwipeAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.nulljaw.NulljawBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.nulljaw.NulljawForwardTeleportAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxBeamAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxBiteAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxGroundRendAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxHornGoreAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxRoarAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxSummonStormAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxVoltfangAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxEarthSplitterAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxImpalerAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxStormsWrathAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxTempestAscendantAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautChinSlamAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautGroundEatingAbility;
@@ -84,12 +84,12 @@ public final class ModAbilities {
     public static final DragonAbilityType<Atroxiia, HurtAbility<Atroxiia>> ATROXIIA_HURT = register("atroxiia_hurt", HurtAbility::new);
     public static final DragonAbilityType<Atroxiia, DieAbility<Atroxiia>> ATROXIIA_DIE = register("atroxiia_die", DieAbility::new);
 
-    public static final DragonAbilityType<Raevyx, RaevyxBiteAbility> RAEVYX_BITE = register("raevyx_bite", RaevyxBiteAbility::new);
-    public static final DragonAbilityType<Raevyx, RaevyxHornGoreAbility> RAEVYX_HORN_GORE = register("raevyx_horn_gore", RaevyxHornGoreAbility::new);
-    public static final DragonAbilityType<Raevyx, RaevyxBeamAbility> RAEVYX_LIGHTNING_BEAM = register("raevyx_lightning_beam", RaevyxBeamAbility::new);
-    public static final DragonAbilityType<Raevyx, RaevyxRoarAbility> RAEVYX_ROAR = register("raevyx_roar", RaevyxRoarAbility::new);
-    public static final DragonAbilityType<Raevyx, RaevyxSummonStormAbility> RAEVYX_SUMMON_STORM = register("raevyx_summon_storm", RaevyxSummonStormAbility::new);
-    public static final DragonAbilityType<Raevyx, RaevyxGroundRendAbility> RAEVYX_GROUND_REND = register("raevyx_ground_rend", RaevyxGroundRendAbility::new);
+    public static final DragonAbilityType<Raevyx, RaevyxVoltfangAbility> RAEVYX_VOLTFANG = register("raevyx_voltfang", "raevyx_bite", RaevyxVoltfangAbility::new, true);
+    public static final DragonAbilityType<Raevyx, RaevyxImpalerAbility> RAEVYX_IMPALER = register("raevyx_impaler", "raevyx_horn_gore", RaevyxImpalerAbility::new);
+    public static final DragonAbilityType<Raevyx, RaevyxThunderlanceAbility> RAEVYX_THUNDERLANCE = register("raevyx_thunderlance", "raevyx_lightning_beam", RaevyxThunderlanceAbility::new);
+    public static final DragonAbilityType<Raevyx, RaevyxStormsWrathAbility> RAEVYX_STORMS_WRATH = register("raevyx_storms_wrath", "raevyx_roar", RaevyxStormsWrathAbility::new);
+    public static final DragonAbilityType<Raevyx, RaevyxTempestAscendantAbility> RAEVYX_TEMPEST_ASCENDANT = register("raevyx_tempest_ascendant", "raevyx_summon_storm", RaevyxTempestAscendantAbility::new);
+    public static final DragonAbilityType<Raevyx, RaevyxEarthSplitterAbility> RAEVYX_EARTH_SPLITTER = register("raevyx_earth_splitter", "raevyx_ground_rend", RaevyxEarthSplitterAbility::new);
     public static final DragonAbilityType<Raevyx, HurtAbility<Raevyx>> RAEVYX_HURT = register("raevyx_hurt", HurtAbility::new);
     public static final DragonAbilityType<Raevyx, DieAbility<Raevyx>> RAEVYX_DIE = register("raevyx_die", DieAbility::new);
 
@@ -149,6 +149,18 @@ public final class ModAbilities {
     }
 
     public static void register() {
+    }
+
+    private static <M extends LivingEntity, T extends DragonAbility<M>> DragonAbilityType<M, T> register(
+            String name, String legacyName, DragonAbilityType.IFactory<M, T> factory) {
+        return register(name, legacyName, factory, false);
+    }
+
+    private static <M extends LivingEntity, T extends DragonAbility<M>> DragonAbilityType<M, T> register(
+            String name, String legacyName, DragonAbilityType.IFactory<M, T> factory, boolean biteAttack) {
+        DragonAbilityType<M, T> type = AbilityRegistry.register(new DragonAbilityType<>(name, factory, biteAttack));
+        AbilityRegistry.register(legacyName, type);
+        return type;
     }
 
     private static <M extends LivingEntity, T extends DragonAbility<M>> DragonAbilityType<M, T> register(

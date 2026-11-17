@@ -1,5 +1,9 @@
 package com.leon.saintsdragons.forge.platform;
 
+import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
@@ -11,6 +15,11 @@ import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import net.minecraftforge.common.ForgeConfigSpec;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Forge dragon attributes configuration.
@@ -66,16 +75,16 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue RAEVYX_ARMOR;
     public static ForgeConfigSpec.DoubleValue RAEVYX_FLYING_SPEED;
     public static ForgeConfigSpec.BooleanValue RAEVYX_DIVE_LOOP_ENABLED;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_BITE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_LIGHTNING_BEAM_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_HORN_GORE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_DASH_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_BEAM_DRAIN_PER_TICK;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_BEAM_REGEN_PER_TICK;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_SUMMON_STORM_COOLDOWN_TICKS;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER;
-    public static ForgeConfigSpec.DoubleValue RAEVYX_SUMMON_STORM_DURATION_TICKS;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_VOLTFANG_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_THUNDERLANCE_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_IMPALER_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_FLASHSTEP_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_THUNDERLANCE_DRAIN_PER_TICK;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_THUNDERLANCE_REGEN_PER_TICK;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER;
+    public static ForgeConfigSpec.DoubleValue RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS;
     public static ForgeConfigSpec.DoubleValue RAEVYX_TAMING_CHANCE_BASE;
     public static ForgeConfigSpec.DoubleValue RAEVYX_TAMING_CHANCE_MUTTON;
     public static ForgeConfigSpec.DoubleValue RAEVYX_TAMING_CHANCE_PORKCHOP;
@@ -274,16 +283,16 @@ public final class ForgeDragonAttributesConfig {
         RAEVYX_ARMOR = builder.defineInRange("armor", RaevyxStatProfile.Config.ARMOR, 0.0, 100000.0);
         RAEVYX_FLYING_SPEED = builder.defineInRange("flying_speed", RaevyxStatProfile.Config.FLYING_SPEED, 0.0, 2.0);
         RAEVYX_DIVE_LOOP_ENABLED = builder.define("dive_loop_enabled", RaevyxStatProfile.Config.DIVE_LOOP_ENABLED);
-        RAEVYX_BITE_DAMAGE = builder.defineInRange("bite_damage", RaevyxStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
-        RAEVYX_LIGHTNING_BEAM_DAMAGE = builder.defineInRange("lightning_beam_damage", RaevyxStatProfile.Config.LIGHTNING_BEAM_DAMAGE, 0.0, 100000.0);
-        RAEVYX_HORN_GORE_DAMAGE = builder.defineInRange("horn_gore_damage", RaevyxStatProfile.Config.HORN_GORE_DAMAGE, 0.0, 100000.0);
-        RAEVYX_DASH_DAMAGE = builder.defineInRange("dash_damage", RaevyxStatProfile.Config.DASH_DAMAGE, 0.0, 100000.0);
-        RAEVYX_BEAM_DRAIN_PER_TICK = builder.defineInRange("beam_drain_per_tick", RaevyxStatProfile.Config.BEAM_DRAIN_PER_TICK, 0.0, 1.0);
-        RAEVYX_BEAM_REGEN_PER_TICK = builder.defineInRange("beam_regen_per_tick", RaevyxStatProfile.Config.BEAM_REGEN_PER_TICK, 0.0, 1.0);
-        RAEVYX_SUMMON_STORM_COOLDOWN_TICKS = builder.defineInRange("summon_storm_cooldown_ticks", RaevyxStatProfile.Config.SUMMON_STORM_COOLDOWN_TICKS, 20.0, 120000.0);
-        RAEVYX_SUMMON_STORM_SUPERCHARGE_TICKS = builder.defineInRange("summon_storm_supercharge_ticks", RaevyxStatProfile.Config.SUMMON_STORM_SUPERCHARGE_TICKS, 20.0, 120000.0);
-        RAEVYX_SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER = builder.defineInRange("summon_storm_supercharge_damage_multiplier", RaevyxStatProfile.Config.SUMMON_STORM_SUPERCHARGE_DAMAGE_MULTIPLIER, 0.0, 100.0);
-        RAEVYX_SUMMON_STORM_DURATION_TICKS = builder.defineInRange("summon_storm_duration_ticks", RaevyxStatProfile.Config.SUMMON_STORM_DURATION_TICKS, 20.0, 120000.0);
+        RAEVYX_VOLTFANG_DAMAGE = builder.defineInRange("voltfang_damage", RaevyxStatProfile.Config.VOLTFANG_DAMAGE, 0.0, 100000.0);
+        RAEVYX_THUNDERLANCE_DAMAGE = builder.defineInRange("thunderlance_damage", RaevyxStatProfile.Config.THUNDERLANCE_DAMAGE, 0.0, 100000.0);
+        RAEVYX_IMPALER_DAMAGE = builder.defineInRange("impaler_damage", RaevyxStatProfile.Config.IMPALER_DAMAGE, 0.0, 100000.0);
+        RAEVYX_FLASHSTEP_DAMAGE = builder.defineInRange("flashstep_damage", RaevyxStatProfile.Config.FLASHSTEP_DAMAGE, 0.0, 100000.0);
+        RAEVYX_THUNDERLANCE_DRAIN_PER_TICK = builder.defineInRange("thunderlance_drain_per_tick", RaevyxStatProfile.Config.THUNDERLANCE_DRAIN_PER_TICK, 0.0, 1.0);
+        RAEVYX_THUNDERLANCE_REGEN_PER_TICK = builder.defineInRange("thunderlance_regen_per_tick", RaevyxStatProfile.Config.THUNDERLANCE_REGEN_PER_TICK, 0.0, 1.0);
+        RAEVYX_TEMPEST_ASCENDANT_COOLDOWN_TICKS = builder.defineInRange("tempest_ascendant_cooldown_ticks", RaevyxStatProfile.Config.TEMPEST_ASCENDANT_COOLDOWN_TICKS, 20.0, 120000.0);
+        RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_TICKS = builder.defineInRange("tempest_ascendant_supercharge_ticks", RaevyxStatProfile.Config.TEMPEST_ASCENDANT_SUPERCHARGE_TICKS, 20.0, 120000.0);
+        RAEVYX_TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER = builder.defineInRange("tempest_ascendant_supercharge_damage_multiplier", RaevyxStatProfile.Config.TEMPEST_ASCENDANT_SUPERCHARGE_DAMAGE_MULTIPLIER, 0.0, 100.0);
+        RAEVYX_TEMPEST_ASCENDANT_DURATION_TICKS = builder.defineInRange("tempest_ascendant_duration_ticks", RaevyxStatProfile.Config.TEMPEST_ASCENDANT_DURATION_TICKS, 20.0, 120000.0);
         RAEVYX_TAMING_CHANCE_BASE = builder.defineInRange("taming_chance_base", RaevyxStatProfile.Config.TAMING_CHANCE_BASE, 0.0, 100.0);
         RAEVYX_TAMING_CHANCE_MUTTON = builder.defineInRange("taming_chance_mutton", RaevyxStatProfile.Config.TAMING_CHANCE_MUTTON, 0.0, 100.0);
         RAEVYX_TAMING_CHANCE_PORKCHOP = builder.defineInRange("taming_chance_porkchop", RaevyxStatProfile.Config.TAMING_CHANCE_PORKCHOP, 0.0, 100.0);
@@ -464,5 +473,48 @@ public final class ForgeDragonAttributesConfig {
     }
 
     private ForgeDragonAttributesConfig() {
+    }
+
+    public static void migrateLegacyAbilityNames() {
+        Path path = Services.PLATFORM.getConfigDirectory().resolve(SaintsDragonsConfig.DRAGON_ATTRIBUTES_CONFIG_FILE);
+        if (!Files.isRegularFile(path)) {
+            return;
+        }
+        Map<String, String> aliases = Map.of(
+                "bite_damage", "voltfang_damage",
+                "lightning_beam_damage", "thunderlance_damage",
+                "horn_gore_damage", "impaler_damage",
+                "dash_damage", "flashstep_damage",
+                "beam_drain_per_tick", "thunderlance_drain_per_tick",
+                "beam_regen_per_tick", "thunderlance_regen_per_tick",
+                "summon_storm_cooldown_ticks", "tempest_ascendant_cooldown_ticks",
+                "summon_storm_supercharge_ticks", "tempest_ascendant_supercharge_ticks",
+                "summon_storm_supercharge_damage_multiplier", "tempest_ascendant_supercharge_damage_multiplier",
+                "summon_storm_duration_ticks", "tempest_ascendant_duration_ticks");
+        try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
+            config.load();
+            boolean changed = false;
+            for (Map.Entry<String, String> alias : aliases.entrySet()) {
+                List<String> previousPath = List.of("raevyx", alias.getKey());
+                if (!config.contains(previousPath)) {
+                    continue;
+                }
+                String comment = config.getComment(previousPath);
+                Object previous = config.remove(previousPath);
+                List<String> currentPath = List.of("raevyx", alias.getValue());
+                if (!config.contains(currentPath)) {
+                    config.set(currentPath, previous);
+                    if (comment != null) {
+                        config.setComment(currentPath, comment);
+                    }
+                }
+                changed = true;
+            }
+            if (changed) {
+                config.save();
+            }
+        } catch (Exception exception) {
+            SaintsDragonsCommon.LOGGER.warn("Failed to migrate Raevyx ability settings at {}", path, exception);
+        }
     }
 }

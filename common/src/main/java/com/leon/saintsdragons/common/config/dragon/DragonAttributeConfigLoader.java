@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.config.dragon;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
@@ -289,6 +290,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             ensureLegacyTamingFlag(entry.getKey(), source);
 
             if (Files.exists(path)) {
+                migrateRaevyxAbilityNames(path, entry.getKey());
                 removeHints(path, entry.getKey());
                 // Backfill important changes when migrating older configs
                 backfillIgnivorusFireBreathDamage(path, entry.getKey(), entry.getValue());
@@ -343,6 +345,20 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         } catch (Exception e) {
             SaintsDragonsCommon.LOGGER.error("Failed to read dragon attribute config {} from {}", id, path, e);
             return fallback;
+        }
+    }
+
+    private void migrateRaevyxAbilityNames(Path path, ResourceLocation id) {
+        if (!id.equals(RAEVYX_ID)) {
+            return;
+        }
+        try (Reader reader = Files.newBufferedReader(path)) {
+            JsonObject json = GsonHelper.convertToJsonObject(JsonParser.parseReader(reader), id.toString());
+            if (RaevyxAbilityNames.migrateConfig(json)) {
+                writeConfigFile(path, json);
+            }
+        } catch (Exception exception) {
+            SaintsDragonsCommon.LOGGER.warn("Failed to migrate Raevyx ability names at {}", path, exception);
         }
     }
 
@@ -564,14 +580,14 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             boolean updated = false;
 
             if (isRaevyx) {
-                if (!extra.has("beam_drain_per_tick")) {
-                    extra.addProperty("beam_drain_per_tick",
-                            mergedConfig.extraDouble("beam_drain_per_tick", 0.014D));
+                if (!extra.has("thunderlance_drain_per_tick")) {
+                    extra.addProperty("thunderlance_drain_per_tick",
+                            mergedConfig.extraDouble("thunderlance_drain_per_tick", 0.014D));
                     updated = true;
                 }
-                if (!extra.has("beam_regen_per_tick")) {
-                    extra.addProperty("beam_regen_per_tick",
-                            mergedConfig.extraDouble("beam_regen_per_tick", 0.0025D));
+                if (!extra.has("thunderlance_regen_per_tick")) {
+                    extra.addProperty("thunderlance_regen_per_tick",
+                            mergedConfig.extraDouble("thunderlance_regen_per_tick", 0.0025D));
                     updated = true;
                 }
             }
@@ -642,24 +658,24 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             JsonObject extra = json.has("extra") ? GsonHelper.getAsJsonObject(json, "extra") : new JsonObject();
             boolean updated = false;
 
-            if (!extra.has("summon_storm_cooldown_ticks")) {
-                extra.addProperty("summon_storm_cooldown_ticks",
-                        mergedConfig.extraDouble("summon_storm_cooldown_ticks", 4800.0D));
+            if (!extra.has("tempest_ascendant_cooldown_ticks")) {
+                extra.addProperty("tempest_ascendant_cooldown_ticks",
+                        mergedConfig.extraDouble("tempest_ascendant_cooldown_ticks", 4800.0D));
                 updated = true;
             }
-            if (!extra.has("summon_storm_supercharge_ticks")) {
-                extra.addProperty("summon_storm_supercharge_ticks",
-                        mergedConfig.extraDouble("summon_storm_supercharge_ticks", 1200.0D));
+            if (!extra.has("tempest_ascendant_supercharge_ticks")) {
+                extra.addProperty("tempest_ascendant_supercharge_ticks",
+                        mergedConfig.extraDouble("tempest_ascendant_supercharge_ticks", 1200.0D));
                 updated = true;
             }
-            if (!extra.has("summon_storm_supercharge_damage_multiplier")) {
-                extra.addProperty("summon_storm_supercharge_damage_multiplier",
-                        mergedConfig.extraDouble("summon_storm_supercharge_damage_multiplier", 2.0D));
+            if (!extra.has("tempest_ascendant_supercharge_damage_multiplier")) {
+                extra.addProperty("tempest_ascendant_supercharge_damage_multiplier",
+                        mergedConfig.extraDouble("tempest_ascendant_supercharge_damage_multiplier", 2.0D));
                 updated = true;
             }
-            if (!extra.has("summon_storm_duration_ticks")) {
-                extra.addProperty("summon_storm_duration_ticks",
-                        mergedConfig.extraDouble("summon_storm_duration_ticks", 1200.0D));
+            if (!extra.has("tempest_ascendant_duration_ticks")) {
+                extra.addProperty("tempest_ascendant_duration_ticks",
+                        mergedConfig.extraDouble("tempest_ascendant_duration_ticks", 1200.0D));
                 updated = true;
             }
 
@@ -801,9 +817,10 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     }
 
     private static boolean removeRetiredExtraFields(ResourceLocation id, JsonObject json) {
-        if (!json.has("extra")) return false;
+        boolean changed = id.equals(RAEVYX_ID) && RaevyxAbilityNames.migrateConfig(json);
+        if (!json.has("extra")) return changed;
         JsonObject extra = GsonHelper.getAsJsonObject(json, "extra");
-        boolean changed = extra.remove("wild_flying_speed_multiplier") != null;
+        changed |= extra.remove("wild_flying_speed_multiplier") != null;
         if (!id.equals(VOLITANS_ID)) return changed;
         for (String key : List.of("breath_projectile_speed", "breath_projectile_lifetime", "breath_projectile_spread")) {
             changed |= extra.remove(key) != null;

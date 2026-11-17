@@ -312,8 +312,7 @@ public class DragonCombatHandler {
     }
 
     private boolean isBiteAbility(DragonAbilityType<?, ?> abilityType) {
-        String name = AbilityRegistry.getName(abilityType);
-        return name != null && name.toLowerCase(Locale.ROOT).contains("bite");
+        return abilityType.biteAttack();
     }
 
     private boolean isInternalStateAbility(DragonAbilityType<?, ?> abilityType) {
