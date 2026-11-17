@@ -4,6 +4,8 @@ import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
@@ -17,6 +19,18 @@ import java.util.Map;
 
 public final class IgnivorusStatProfile {
     private IgnivorusStatProfile() {
+    }
+
+    public static final class ElementalDamage {
+        public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
+                "bite", DragonElement.FIRE,
+                "fire_breath", DragonElement.FIRE,
+                "magma_pillar", DragonElement.FIRE,
+                "fireball", DragonElement.FIRE,
+                "ultimate", DragonElement.FIRE));
+
+        private ElementalDamage() {
+        }
     }
 
     public static final class AncientTrait {

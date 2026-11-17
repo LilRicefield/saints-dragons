@@ -41,12 +41,12 @@ public final class RaevyxChainLightningAbility {
 
     public static void chainFromBite(Raevyx wyvern, LivingEntity start) {
         chainFromTarget(wyvern, start, BITE_CHAIN_DAMAGE, BITE_CHAIN_RADIUS, BITE_CHAIN_JUMPS,
-                BITE_CHAIN_FALLOFF, true);
+                BITE_CHAIN_FALLOFF, true, Set.of(start));
     }
 
     public static void chainFromKatana(ServerPlayer player, LivingEntity start) {
         chainFromTarget(player, start, BITE_CHAIN_DAMAGE, BITE_CHAIN_RADIUS, BITE_CHAIN_JUMPS,
-                BITE_CHAIN_FALLOFF, true);
+                BITE_CHAIN_FALLOFF, true, Set.of());
     }
 
     public static void chainFromImpact(Raevyx wyvern, Vec3 origin, Collection<LivingEntity> impactTargets, double power) {
@@ -57,11 +57,11 @@ public final class RaevyxChainLightningAbility {
 
         float damage = (float) (IMPACT_CHAIN_DAMAGE_MIN + (IMPACT_CHAIN_DAMAGE_MAX - IMPACT_CHAIN_DAMAGE_MIN) * power);
         chainFromTarget(wyvern, start, damage, IMPACT_CHAIN_RADIUS, IMPACT_CHAIN_JUMPS,
-                IMPACT_CHAIN_FALLOFF, true);
+                IMPACT_CHAIN_FALLOFF, true, Set.copyOf(impactTargets));
     }
 
     private static void chainFromTarget(LivingEntity caster, LivingEntity start, float baseDamage, double radius,
-                                        int maxJumps, float falloff, boolean dischargeIfBlocked) {
+                                        int maxJumps, float falloff, boolean dischargeIfBlocked, Set<LivingEntity> impactTargets) {
         if (!(caster.level() instanceof ServerLevel)) {
             return;
         }
@@ -77,12 +77,12 @@ public final class RaevyxChainLightningAbility {
             LivingEntity next = findNearestChainTarget(caster, centerOf(current), hit, radius);
             if (next == null) {
                 if (!jumped && dischargeIfBlocked) {
-                    dischargeInto(caster, current, damage);
+                    dischargeInto(caster, current, damage, impactTargets.contains(current));
                 }
                 return;
             }
 
-            hurtWithLightning(caster, next, damage);
+            hurtWithLightning(caster, next, damage, impactTargets.contains(next));
             noteDragonAggro(caster, next);
             spawnArc(caster, centerOf(current), centerOf(next));
 
@@ -141,10 +141,10 @@ public final class RaevyxChainLightningAbility {
                 && !DragonElementalImmunity.isElectricityImmune(target);
     }
 
-    private static void dischargeInto(LivingEntity caster, LivingEntity target, float damage) {
+    private static void dischargeInto(LivingEntity caster, LivingEntity target, float damage, boolean followup) {
         Vec3 center = centerOf(target);
         if (isValidDischargeTarget(caster, target)) {
-            hurtWithLightning(caster, target, damage);
+            hurtWithLightning(caster, target, damage, followup);
             noteDragonAggro(caster, target);
         }
         spawnArc(caster, center.add(0.0D, 0.35D, 0.0D), center);
@@ -167,12 +167,13 @@ public final class RaevyxChainLightningAbility {
                 && !DragonElementalImmunity.isElectricityImmune(target);
     }
 
-    private static void hurtWithLightning(LivingEntity caster, LivingEntity target, float damage) {
+    private static void hurtWithLightning(LivingEntity caster, LivingEntity target, float damage, boolean followup) {
         float scaledDamage = caster instanceof Raevyx wyvern
                 ? wyvern.scaleAbilityDamage("chain_lightning", damage) * wyvern.getDamageMultiplier()
                 : damage;
         DamageSource source = caster instanceof ServerPlayer player
                 ? caster.level().damageSources().playerAttack(player)
+                : followup ? ModDamageTypes.lightningFollowup(caster)
                 : target instanceof DragonEntity
                         ? caster.level().damageSources().mobAttack(caster)
                         : ModDamageTypes.raevyxLightning(caster);

@@ -106,7 +106,7 @@ public class IgnivorusRoarAbility extends DragonAbility<Ignivorus> {
             if (!server.hasChunkAt(BlockPos.containing(base))) continue;
             Vec3 spawnPos = pillarPosition(server, base);
             IgnivorusMagmaPillarEntity pillar = new IgnivorusMagmaPillarEntity(server, spawnPos, dragon, waveIndex, pillarYaw,
-                    resolveMagmaPillarDamage() + (float) (waveIndex * RoarAbility.DAMAGE_PER_WAVE * dragon.getDamageMultiplier("magma_pillar")),
+                    resolveMagmaPillarDamage() + dragon.scaleAbilityDamage("magma_pillar", waveIndex * RoarAbility.DAMAGE_PER_WAVE),
                     RoarAbility.BASE_KNOCKBACK + waveIndex * RoarAbility.KNOCKBACK_PER_WAVE,
                     RoarAbility.PILLAR_WARMUP_TICKS,
                     RoarAbility.PILLAR_LIFETIME_TICKS);

@@ -53,6 +53,11 @@ public final class CodexTraitTooltip {
             lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.ability_damage",
                     abilityName, formatTraitNumber(ability.getValue())));
         }
+        if (modifiers.elementalDamage() != 1.0D) {
+            lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.elemental_damage_bonus",
+                    formatTraitNumber((modifiers.elementalDamage() - 1.0D) * 100.0D)));
+            lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.elemental_damage_rules"));
+        }
         if (modifiers.armor() != null) {
             lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.armor",
                     formatTraitNumber(modifiers.armor())));

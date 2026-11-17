@@ -147,7 +147,7 @@ public class RaevyxRoarAbility extends DragonAbility<Raevyx> {
         }
 
         DamageSource source = ModDamageTypes.raevyxLightning(dragon);
-        target.hurt(source, dragon.scaleAbilityDamage("roar", LIGHTNING_DAMAGE));
+        target.hurt(source, dragon.scaleAbilityDamage("roar", LIGHTNING_DAMAGE) * dragon.getDamageMultiplier());
     }
 
 

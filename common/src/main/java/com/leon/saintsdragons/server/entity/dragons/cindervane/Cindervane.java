@@ -10,6 +10,7 @@ import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModBlocks;
@@ -441,6 +442,11 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         applyConfiguredAttributes();
         this.setHealth(this.getMaxHealth());
         return data;
+    }
+
+    @Override
+    public DragonElementalDamage.Profile getElementalDamageProfile() {
+        return CindervaneStatProfile.ElementalDamage.PROFILE;
     }
 
     public void applyConfiguredAttributes() {

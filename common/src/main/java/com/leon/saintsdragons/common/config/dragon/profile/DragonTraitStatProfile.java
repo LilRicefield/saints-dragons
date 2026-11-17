@@ -61,6 +61,17 @@ public final class DragonTraitStatProfile {
         }
     }
 
+    public static final class Resonance {
+        public static final double I_DAMAGE_MULTIPLIER = 1.06D;
+        public static final double II_DAMAGE_MULTIPLIER = 1.12D;
+        public static final double III_DAMAGE_MULTIPLIER = 1.18D;
+        public static final double IV_DAMAGE_MULTIPLIER = 1.24D;
+        public static final double V_DAMAGE_MULTIPLIER = 1.30D;
+
+        private Resonance() {
+        }
+    }
+
     public static final class Renewal {
         public static final double I_REGENERATION_PER_SECOND = 0.001D;
         public static final double II_REGENERATION_PER_SECOND = 0.002D;

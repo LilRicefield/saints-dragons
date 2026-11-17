@@ -10,7 +10,8 @@ import java.util.TreeSet;
 
 public record DragonStatModifiers(double maxHealth, double attackDamage,
                                   Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
-                                  double regenerationPerSecond, double criticalDamageReduction, double armorToughnessBonus) {
+                                  double regenerationPerSecond, double criticalDamageReduction, double armorToughnessBonus,
+                                  double elementalDamage) {
     public static final DragonStatModifiers NONE = new DragonStatModifiers(1.0D, 1.0D, Map.of(), null);
 
     public DragonStatModifiers(double maxHealth, double attackDamage,
@@ -35,6 +36,13 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
         this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, regenerationPerSecond, criticalDamageReduction, 0.0D);
     }
 
+    public DragonStatModifiers(double maxHealth, double attackDamage,
+                               Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
+                               double regenerationPerSecond, double criticalDamageReduction, double armorToughnessBonus) {
+        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, regenerationPerSecond,
+                criticalDamageReduction, armorToughnessBonus, 1.0D);
+    }
+
     public DragonStatModifiers {
         abilityDamage = Map.copyOf(abilityDamage);
         if (!Double.isFinite(maxHealth) || maxHealth <= 0.0D
@@ -46,7 +54,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 || !Double.isFinite(regenerationPerSecond) || regenerationPerSecond < 0.0D
                 || !Double.isFinite(criticalDamageReduction) || criticalDamageReduction < 0.0D
                 || criticalDamageReduction >= 1.0D
-                || !Double.isFinite(armorToughnessBonus) || armorToughnessBonus < 0.0D) {
+                || !Double.isFinite(armorToughnessBonus) || armorToughnessBonus < 0.0D
+                || !Double.isFinite(elementalDamage) || elementalDamage < 0.0D) {
             throw new IllegalArgumentException("Invalid dragon stat modifiers");
         }
     }
@@ -66,7 +75,7 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 abilities, other.armor != null ? other.armor : armor, armorBonus + other.armorBonus,
                 regenerationPerSecond + other.regenerationPerSecond,
                 1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction),
-                armorToughnessBonus + other.armorToughnessBonus);
+                armorToughnessBonus + other.armorToughnessBonus, elementalDamage * other.elementalDamage);
     }
 
     public DragonStatModifiers stack(DragonStatModifiers other) {
@@ -80,7 +89,7 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 attackDamage + other.attackDamage - 1.0D, abilities, other.armor != null ? other.armor : armor,
                 armorBonus + other.armorBonus, regenerationPerSecond + other.regenerationPerSecond,
                 1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction),
-                armorToughnessBonus + other.armorToughnessBonus);
+                armorToughnessBonus + other.armorToughnessBonus, elementalDamage + other.elementalDamage - 1.0D);
     }
 
     public static DragonStatModifiers parse(JsonObject input) {
@@ -97,6 +106,7 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 GsonHelper.getAsDouble(input, "armor_bonus", 0.0D),
                 GsonHelper.getAsDouble(input, "regeneration_per_second", 0.0D),
                 GsonHelper.getAsDouble(input, "critical_damage_reduction", 0.0D),
-                GsonHelper.getAsDouble(input, "armor_toughness_bonus", 0.0D));
+                GsonHelper.getAsDouble(input, "armor_toughness_bonus", 0.0D),
+                GsonHelper.getAsDouble(multipliers, "elemental_damage", 1.0D));
     }
 }

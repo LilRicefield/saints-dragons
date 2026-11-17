@@ -7,9 +7,11 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ravager;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Resonance;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Fortitude;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import net.minecraft.util.RandomSource;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
@@ -52,6 +54,12 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation RAVAGER_III = SaintsDragonsCommon.rl("ravager_3");
     public static final ResourceLocation RAVAGER_IV = SaintsDragonsCommon.rl("ravager_4");
     public static final ResourceLocation RAVAGER_V = SaintsDragonsCommon.rl("ravager_5");
+    public static final ResourceLocation RESONANCE = SaintsDragonsCommon.rl("resonance");
+    public static final ResourceLocation RESONANCE_I = SaintsDragonsCommon.rl("resonance_1");
+    public static final ResourceLocation RESONANCE_II = SaintsDragonsCommon.rl("resonance_2");
+    public static final ResourceLocation RESONANCE_III = SaintsDragonsCommon.rl("resonance_3");
+    public static final ResourceLocation RESONANCE_IV = SaintsDragonsCommon.rl("resonance_4");
+    public static final ResourceLocation RESONANCE_V = SaintsDragonsCommon.rl("resonance_5");
     public static final ResourceLocation TENACIOUS = SaintsDragonsCommon.rl("tenacious");
     public static final ResourceLocation TENACIOUS_I = SaintsDragonsCommon.rl("tenacious_1");
     public static final ResourceLocation TENACIOUS_II = SaintsDragonsCommon.rl("tenacious_2");
@@ -84,6 +92,11 @@ public final class DragonTraitRegistry {
             Map.entry(RAVAGER_III, ravager(RAVAGER_III, Ravager.III_DAMAGE_MULTIPLIER, TierRoll.III_WEIGHT)),
             Map.entry(RAVAGER_IV, ravager(RAVAGER_IV, Ravager.IV_DAMAGE_MULTIPLIER, TierRoll.IV_WEIGHT)),
             Map.entry(RAVAGER_V, ravager(RAVAGER_V, Ravager.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)),
+            Map.entry(RESONANCE_I, resonance(RESONANCE_I, Resonance.I_DAMAGE_MULTIPLIER, TierRoll.I_WEIGHT)),
+            Map.entry(RESONANCE_II, resonance(RESONANCE_II, Resonance.II_DAMAGE_MULTIPLIER, TierRoll.II_WEIGHT)),
+            Map.entry(RESONANCE_III, resonance(RESONANCE_III, Resonance.III_DAMAGE_MULTIPLIER, TierRoll.III_WEIGHT)),
+            Map.entry(RESONANCE_IV, resonance(RESONANCE_IV, Resonance.IV_DAMAGE_MULTIPLIER, TierRoll.IV_WEIGHT)),
+            Map.entry(RESONANCE_V, resonance(RESONANCE_V, Resonance.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)),
             Map.entry(TENACIOUS_I, tenacious(TENACIOUS_I, Tenacious.I_DAMAGE_REDUCTION, Tenacious.I_ROLL_WEIGHT)),
             Map.entry(TENACIOUS_II, tenacious(TENACIOUS_II, Tenacious.II_DAMAGE_REDUCTION, Tenacious.II_ROLL_WEIGHT)),
             Map.entry(TENACIOUS_III, tenacious(TENACIOUS_III, Tenacious.III_DAMAGE_REDUCTION, Tenacious.III_ROLL_WEIGHT)),
@@ -133,6 +146,16 @@ public final class DragonTraitRegistry {
             }
         }
         return List.copyOf(tiers);
+    }
+
+    public static List<Integer> rollableTiers(ResourceLocation family, DragonElementalDamage.Profile profile) {
+        return rollableTiers(family).stream().filter(tier -> canRoll(
+                get(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier)), profile)).toList();
+    }
+
+    private static boolean canRoll(@Nullable DragonTraitDefinition trait, DragonElementalDamage.Profile profile) {
+        return trait != null && trait.roll() != null
+                && (trait.modifiers().elementalDamage() == 1.0D || profile.hasElementalAttacks());
     }
 
     public static boolean isStackable(ResourceLocation family) {
@@ -200,6 +223,11 @@ public final class DragonTraitRegistry {
                 new DragonTraitDefinition.Roll(RAVAGER, weight, true));
     }
 
+    private static DragonTraitDefinition resonance(ResourceLocation id, double damageMultiplier, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null,
+                0.0D, 0.0D, 0.0D, 0.0D, damageMultiplier), new DragonTraitDefinition.Roll(RESONANCE, weight, true));
+    }
+
     private static DragonTraitDefinition tenacious(ResourceLocation id, double reduction, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null, 0.0D, 0.0D, reduction),
                 new DragonTraitDefinition.Roll(TENACIOUS, weight));
@@ -221,8 +249,13 @@ public final class DragonTraitRegistry {
     }
 
     public static List<ResourceLocation> roll(RandomSource random, Set<ResourceLocation> excludedFamilies, int slots) {
+        return roll(random, excludedFamilies, slots, DragonElementalDamage.Profile.NONE);
+    }
+
+    public static List<ResourceLocation> roll(RandomSource random, Set<ResourceLocation> excludedFamilies, int slots,
+                                               DragonElementalDamage.Profile profile) {
         Map<ResourceLocation, List<DragonTraitDefinition>> families = new TreeMap<>(Comparator.comparing(ResourceLocation::toString));
-        definitions.values().stream().filter(trait -> trait.roll() != null
+        definitions.values().stream().filter(trait -> canRoll(trait, profile)
                         && !excludedFamilies.contains(trait.roll().family()))
                 .sorted(Comparator.comparing(trait -> trait.id().toString()))
                 .forEach(trait -> families.computeIfAbsent(trait.roll().family(), ignored -> new ArrayList<>()).add(trait));

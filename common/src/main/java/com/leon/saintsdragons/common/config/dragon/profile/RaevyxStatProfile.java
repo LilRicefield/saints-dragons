@@ -2,6 +2,8 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
@@ -15,6 +17,17 @@ import java.util.Map;
 
 public final class RaevyxStatProfile {
     private RaevyxStatProfile() {
+    }
+
+    public static final class ElementalDamage {
+        public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
+                "chain_lightning", DragonElement.LIGHTNING,
+                "lightning_beam", DragonElement.LIGHTNING,
+                "roar", DragonElement.LIGHTNING,
+                "ground_rend.lightning", DragonElement.LIGHTNING));
+
+        private ElementalDamage() {
+        }
     }
 
     public static final class Vision {
@@ -417,6 +430,7 @@ public final class RaevyxStatProfile {
         public static final double DUST_VIEW_DISTANCE = 128.0D;
         public static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.AI_FORWARD_SPEED * (RaevyxStatProfile.GroundRendAbility.RIDER_RECOVERY_END_SPEED / RaevyxStatProfile.GroundRendAbility.RIDER_SURGE_SPEED);
         public static final float SUPERCHARGED_HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.HIT_DAMAGE * 2.0F;
+        public static final float SUPERCHARGED_LIGHTNING_DAMAGE = SUPERCHARGED_HIT_DAMAGE - HIT_DAMAGE;
 
         public static final double BODY_HITBOX_INFLATE = 0.9D;
         public static final double MOUTH_HITBOX_INFLATE = 1.35D;

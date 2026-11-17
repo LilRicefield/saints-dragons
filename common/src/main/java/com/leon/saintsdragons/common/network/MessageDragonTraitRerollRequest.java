@@ -56,7 +56,7 @@ public record MessageDragonTraitRerollRequest(UUID requestId, UUID dragonId, int
                         status = options.status();
                     }
                     choices = options.families().stream().map(family -> {
-                        List<Integer> tiers = DragonTraitRegistry.rollableTiers(family);
+                        List<Integer> tiers = DragonTraitRegistry.rollableTiers(family, dragon.getElementalDamageProfile());
                         return new MessageDragonTraitRerollState.Choice(family, tiers, tiers.stream()
                                 .map(tier -> DragonTraitRegistry.get(new ResourceLocation(family.getNamespace(),
                                         family.getPath() + "_" + tier))).toList());

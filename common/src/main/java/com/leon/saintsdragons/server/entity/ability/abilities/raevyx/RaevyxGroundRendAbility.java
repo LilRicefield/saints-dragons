@@ -50,7 +50,7 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
     private static final double AI_FORWARD_SPEED = RaevyxStatProfile.GroundRendAbility.AI_FORWARD_SPEED;
     private static final double AI_RECOVERY_END_SPEED = RaevyxStatProfile.GroundRendAbility.AI_RECOVERY_END_SPEED;
     private static final float HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.HIT_DAMAGE;
-    private static final float SUPERCHARGED_HIT_DAMAGE = RaevyxStatProfile.GroundRendAbility.SUPERCHARGED_HIT_DAMAGE;
+    private static final float SUPERCHARGED_LIGHTNING_DAMAGE = RaevyxStatProfile.GroundRendAbility.SUPERCHARGED_LIGHTNING_DAMAGE;
     private static final double HIT_KNOCKBACK = RaevyxStatProfile.GroundRendAbility.HIT_KNOCKBACK;
     private static final int HIT_COOLDOWN_TICKS = RaevyxStatProfile.GroundRendAbility.HIT_COOLDOWN_TICKS;
 
@@ -355,7 +355,10 @@ public class RaevyxGroundRendAbility extends DragonAbility<Raevyx> {
 
             float armor = (float) target.getAttributeValue(Attributes.ARMOR);
             float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-            float desiredDamage = wyvern.scaleAbilityDamage("ground_rend", wyvern.isSupercharged() ? SUPERCHARGED_HIT_DAMAGE : HIT_DAMAGE);
+            float desiredDamage = wyvern.scaleAbilityDamage("ground_rend", HIT_DAMAGE);
+            if (wyvern.isSupercharged()) {
+                desiredDamage += wyvern.scaleAbilityDamage("ground_rend", "lightning", SUPERCHARGED_LIGHTNING_DAMAGE);
+            }
             float rawDamage = rawDamageForDesiredPostArmor(desiredDamage, Math.max(0f, armor), toughness);
             target.hurt(wyvern.damageSources().mobAttack(wyvern), rawDamage);
             if (wyvern.isSupercharged()) {

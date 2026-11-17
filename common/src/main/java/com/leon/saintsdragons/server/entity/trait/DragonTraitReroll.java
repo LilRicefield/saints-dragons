@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.trait;
 
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Reroll;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -87,6 +88,11 @@ public final class DragonTraitReroll {
     }
 
     public static List<ResourceLocation> eligibleFamilies(ResourceLocation currentTrait, Set<ResourceLocation> excludedFamilies) {
+        return eligibleFamilies(currentTrait, excludedFamilies, DragonElementalDamage.Profile.NONE);
+    }
+
+    public static List<ResourceLocation> eligibleFamilies(ResourceLocation currentTrait, Set<ResourceLocation> excludedFamilies,
+                                                         DragonElementalDamage.Profile profile) {
         int tier = DragonTraitRegistry.tier(currentTrait);
         if (tier == 0) {
             return List.of();
@@ -94,20 +100,26 @@ public final class DragonTraitReroll {
         ResourceLocation currentFamily = DragonTraitRegistry.family(currentTrait);
         return DragonTraitRegistry.rollableFamilies().stream()
                 .filter(family -> !family.equals(currentFamily) && !excludedFamilies.contains(family))
-                .filter(family -> DragonTraitRegistry.rollableTiers(family).contains(tier))
+                .filter(family -> DragonTraitRegistry.rollableTiers(family, profile).contains(tier))
                 .toList();
     }
 
     @Nullable
     public static DragonTraitDefinition roll(RandomSource random, ResourceLocation currentTrait,
                                              Set<ResourceLocation> excludedFamilies) {
-        List<ResourceLocation> families = eligibleFamilies(currentTrait, excludedFamilies);
+        return roll(random, currentTrait, excludedFamilies, DragonElementalDamage.Profile.NONE);
+    }
+
+    @Nullable
+    public static DragonTraitDefinition roll(RandomSource random, ResourceLocation currentTrait,
+                                             Set<ResourceLocation> excludedFamilies, DragonElementalDamage.Profile profile) {
+        List<ResourceLocation> families = eligibleFamilies(currentTrait, excludedFamilies, profile);
         if (families.isEmpty()) {
             return null;
         }
         ResourceLocation family = families.get(random.nextInt(families.size()));
         int desiredTier = Math.max(DragonTraitRegistry.tier(currentTrait), rollTier(random));
-        int tier = DragonTraitRegistry.rollableTiers(family).stream()
+        int tier = DragonTraitRegistry.rollableTiers(family, profile).stream()
                 .filter(candidate -> candidate <= desiredTier).mapToInt(Integer::intValue).max().orElseThrow();
         return DragonTraitRegistry.get(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier));
     }

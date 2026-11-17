@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.entity.base;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
@@ -2184,7 +2186,19 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public float scaleAbilityDamage(String key, double damage) {
-        return (float) (damage * getDamageMultiplier(key));
+        return scaleAbilityDamage(key, damage, getElementalDamageProfile().element(key));
+    }
+
+    public float scaleAbilityDamage(String key, String component, double damage) {
+        return scaleAbilityDamage(key, damage, getElementalDamageProfile().element(key, component));
+    }
+
+    private float scaleAbilityDamage(String key, double damage, DragonElement element) {
+        return DragonElementalDamage.scale(damage, getDamageMultiplier(key), getStatModifiers().elementalDamage(), element);
+    }
+
+    public DragonElementalDamage.Profile getElementalDamageProfile() {
+        return DragonElementalDamage.Profile.NONE;
     }
 
     @Nullable

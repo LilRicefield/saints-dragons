@@ -69,7 +69,8 @@ public final class DragonTraitComponent {
                     }
                 }
             }
-            updated.addAll(DragonTraitRegistry.roll(dragon.getRandom(), families, slots - updated.size()));
+            updated.addAll(DragonTraitRegistry.roll(dragon.getRandom(), families, slots - updated.size(),
+                    dragon.getElementalDamageProfile()));
             if (!updated.equals(rolledTraits)) {
                 rolledTraits = List.copyOf(updated);
             }
@@ -158,7 +159,8 @@ public final class DragonTraitComponent {
                 excludedFamilies.add(family);
             }
         }
-        List<ResourceLocation> families = DragonTraitReroll.eligibleFamilies(currentTrait, excludedFamilies);
+        List<ResourceLocation> families = DragonTraitReroll.eligibleFamilies(currentTrait, excludedFamilies,
+                dragon.getElementalDamageProfile());
         return new DragonTraitReroll.Options(families.isEmpty() ? DragonTraitReroll.Status.NO_CANDIDATES
                 : DragonTraitReroll.Status.SUCCESS, currentTrait, families, index);
     }
@@ -174,7 +176,8 @@ public final class DragonTraitComponent {
         }
         Set<ResourceLocation> excludedFamilies = new HashSet<>(DragonTraitRegistry.rollableFamilies());
         excludedFamilies.removeAll(options.families());
-        DragonTraitDefinition replacement = DragonTraitReroll.roll(dragon.getRandom(), currentTrait, excludedFamilies);
+        DragonTraitDefinition replacement = DragonTraitReroll.roll(dragon.getRandom(), currentTrait, excludedFamilies,
+                dragon.getElementalDamageProfile());
         if (replacement == null) {
             return DragonTraitReroll.Result.failure(DragonTraitReroll.Status.NO_CANDIDATES);
         }

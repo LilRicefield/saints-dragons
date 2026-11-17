@@ -15,6 +15,7 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.particle.raevyx.*;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.registry.ModBlocks;
@@ -2495,6 +2496,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         applyConfiguredAttributes();
         this.setHealth(this.getMaxHealth());
         return spawnData;
+    }
+
+    @Override
+    public DragonElementalDamage.Profile getElementalDamageProfile() {
+        return RaevyxStatProfile.ElementalDamage.PROFILE;
     }
 
     public void applyConfiguredAttributes() {

@@ -133,7 +133,7 @@ public final class RaevyxDiveImpactAbility {
                 1.0D
         );
         float damage = dragon.scaleAbilityDamage("dive_impact", Math.min(MAX_DAMAGE,
-                BASE_DAMAGE + (float) ((impactSpeed - MIN_IMPACT_SPEED) * DAMAGE_PER_EXCESS_SPEED)));
+                BASE_DAMAGE + (float) ((impactSpeed - MIN_IMPACT_SPEED) * DAMAGE_PER_EXCESS_SPEED))) * dragon.getDamageMultiplier();
         double radius = Mth.lerp(power, MIN_RADIUS, MAX_RADIUS);
         double knockback = Mth.lerp(power, MIN_KNOCKBACK, MAX_KNOCKBACK);
         Vec3 origin = impactOrigin();

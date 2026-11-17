@@ -15,6 +15,7 @@ import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.network.MessageDragonMeleeMode;
@@ -2333,6 +2334,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     public boolean ignoresLeashPull() {
         return true;
+    }
+
+    @Override
+    public DragonElementalDamage.Profile getElementalDamageProfile() {
+        return IgnivorusStatProfile.ElementalDamage.PROFILE;
     }
 
     public void applyConfiguredAttributes() {

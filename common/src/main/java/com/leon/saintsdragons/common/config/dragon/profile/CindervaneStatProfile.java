@@ -2,6 +2,8 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
@@ -11,6 +13,16 @@ import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import java.util.Map;
 
 public final class CindervaneStatProfile {
+    public static final class ElementalDamage {
+        public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
+                "fire_body", DragonElement.FIRE,
+                "fire_body_explosion", DragonElement.FIRE,
+                "magma_volley", DragonElement.FIRE));
+
+        private ElementalDamage() {
+        }
+    }
+
     public static final class FlightAnimation {
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;

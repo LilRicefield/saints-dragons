@@ -1,0 +1,10 @@
+{
+  "multipliers": {
+    "elemental_damage": 1.30
+  },
+  "roll": {
+    "family": "saintsdragons:resonance",
+    "weight": 2,
+    "stackable": true
+  }
+}

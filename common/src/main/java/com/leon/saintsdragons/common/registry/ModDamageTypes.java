@@ -10,6 +10,8 @@ import net.minecraft.world.entity.LivingEntity;
 public final class ModDamageTypes {
     public static final ResourceKey<DamageType> RAEVYX_LIGHTNING = ResourceKey.create(
             Registries.DAMAGE_TYPE, SaintsDragonsCommon.rl("raevyx_lightning"));
+    public static final ResourceKey<DamageType> DRAGON_LIGHTNING_FOLLOWUP = ResourceKey.create(
+            Registries.DAMAGE_TYPE, SaintsDragonsCommon.rl("dragon_lightning_followup"));
 
     private ModDamageTypes() {
     }
@@ -17,5 +19,10 @@ public final class ModDamageTypes {
     public static DamageSource raevyxLightning(LivingEntity attacker) {
         return new DamageSource(attacker.level().registryAccess()
                 .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(RAEVYX_LIGHTNING), attacker);
+    }
+
+    public static DamageSource lightningFollowup(LivingEntity attacker) {
+        return new DamageSource(attacker.level().registryAccess()
+                .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DRAGON_LIGHTNING_FOLLOWUP), attacker);
     }
 }
