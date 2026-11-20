@@ -1,7 +1,9 @@
 package com.leon.saintsdragons.server.entity.dragons.volitans.handlers;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -75,10 +77,12 @@ public final class VolitansAnimationHandler {
             new AnimationHelper.FlightAnimations(TAKEOFF, null, LANDING, FLY_GLIDE, GLIDE_DOWN, FLY_IDLE, FLAP, SPRINT_FLAP);
     private static final AnimationHelper.FlightTransitions FLIGHT_TRANSITIONS =
             new AnimationHelper.FlightTransitions(2, 6, 6, 3, 6, 6, 6, 2);
-    private static final int ACTION_TRANSITION_TICKS = 4;
+    private static final int ACTION_TRANSITION_TICKS = VolitansStatProfile.Entity.ACTION_TRANSITION_TICKS;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
     private static final int AIR_ACTION_TRANSITION_TICKS = 1;
     private static final int DASH_DODGE_TRANSITION_TICKS = 1;
+    private static final int BURROW_TRANSITION_TICKS = VolitansStatProfile.EarthbreachAbility.ANIMATION_TRANSITION_TICKS;
+    private static final int SLAM_TRANSITION_TICKS = VolitansStatProfile.VenomfallAbility.ANIMATION_TRANSITION_TICKS;
 
     private final Volitans dragon;
 
@@ -96,8 +100,8 @@ public final class VolitansAnimationHandler {
 
     public void setupFlightController(AnimationController<Volitans> controller) {
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, null, null);
+        controller.receiveTriggeredAnimations();
         controller.triggerableAnim("slamming", SLAMMING);
-        controller.triggerableAnim("slammed", SLAMMED);
     }
 
     public void setupMovementController(AnimationController<Volitans> controller) {
@@ -112,6 +116,16 @@ public final class VolitansAnimationHandler {
         AnimationHelper.register(controller, "dodge_left", DODGE_LEFT);
         AnimationHelper.register(controller, "dodge_right", DODGE_RIGHT);
         AnimationHelper.register(controller, "roar", ROAR);
+        AnimationHelper.register(controller, "slammed", SLAMMED);
+        AnimationHelper.register(controller, "enter_burrow", ENTER_BURROW);
+        AnimationHelper.register(controller, "burrow_idle", BURROW_IDLE);
+        AnimationHelper.register(controller, "burrow_move", BURROW_MOVE);
+        AnimationHelper.register(controller, "burrow_exit", BURROW_EXIT);
+        if (controller instanceof EntityAnimationController<?> entityController) {
+            entityController.setRotationReturnTransition(ENTER_BURROW, BURROW_TRANSITION_TICKS);
+            entityController.setRotationReturnTransition(BURROW_EXIT, BURROW_TRANSITION_TICKS);
+            entityController.setRotationReturnTransition(SLAMMED, SLAM_TRANSITION_TICKS);
+        }
     }
 
     public void setupActionController(AnimationController<Volitans> controller) {
@@ -124,10 +138,6 @@ public final class VolitansAnimationHandler {
         controller.triggerableAnim("poison_ball_ready", POISON_BALL_READY);
         controller.triggerableAnim("poison_ball_hold", POISON_BALL_HOLD);
         controller.triggerableAnim("poison_ball_shoot", POISON_BALL_SHOOT);
-        controller.triggerableAnim("enter_burrow", ENTER_BURROW);
-        controller.triggerableAnim("burrow_idle", BURROW_IDLE);
-        controller.triggerableAnim("burrow_move", BURROW_MOVE);
-        controller.triggerableAnim("burrow_exit", BURROW_EXIT);
     }
 
     public void setupFastActionController(AnimationController<Volitans> controller) {
@@ -150,8 +160,19 @@ public final class VolitansAnimationHandler {
         if (dragon.isDying()) {
             return PlayState.STOP;
         }
+        if (SLAMMED.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(SLAM_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (LANDED.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
+        if (ENTER_BURROW.equals(state.getController().getTriggeredAnimation())
+                || BURROW_EXIT.equals(state.getController().getTriggeredAnimation())
+                || BURROW_IDLE.equals(state.getController().getTriggeredAnimation())
+                || BURROW_MOVE.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(BURROW_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
         if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
@@ -165,10 +186,6 @@ public final class VolitansAnimationHandler {
             state.setAndContinue(dragon.isInWaterOrBubble() ? UNDERWATER_STUNNED : STUNNED);
             return PlayState.CONTINUE;
         }
-        if (dragon.areRiderControlsLocked()) {
-            return PlayState.STOP;
-        }
-
         boolean aerialState = dragon.isFlying() || dragon.isTakeoff() || dragon.isLanding() || dragon.isHovering();
 
         RawAnimation sleepPose = dragon.isInWaterOrBubble() ? SLEEP_UNDERWATER : SLEEP;
@@ -180,13 +197,22 @@ public final class VolitansAnimationHandler {
             return restPose;
         }
 
+        if (dragon.areRiderControlsLocked()) {
+            if (!aerialState) {
+                controller.transitionLength(dragon.isBurrowing() ? BURROW_TRANSITION_TICKS : GROUND_TRANSITIONS.idle());
+                return state.setAndContinue(dragon.isBurrowing() ? BURROW_IDLE
+                        : dragon.isInWaterOrBubble() ? SWIM_IDLE : IDLE);
+            }
+            return PlayState.STOP;
+        }
+
         if (dragon.isBurrowing() && !aerialState) {
             int groundState = dragon.getEffectiveGroundState();
             if (groundState > 0 || state.isMoving()) {
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
+                controller.transitionLength(BURROW_TRANSITION_TICKS);
                 state.setAndContinue(BURROW_MOVE);
             } else {
-                controller.transitionLength(GROUND_TRANSITIONS.idle());
+                controller.transitionLength(BURROW_TRANSITION_TICKS);
                 state.setAndContinue(BURROW_IDLE);
             }
             return PlayState.CONTINUE;
@@ -223,6 +249,13 @@ public final class VolitansAnimationHandler {
         );
     }
     public PlayState flightPredicate(AnimationState<Volitans> state) {
+        if (SLAMMING.equals(state.getController().getTriggeredAnimation())) {
+            if (dragon.isUltimateSlamActive() && dragon.isFlying() && !dragon.isDying()) {
+                state.getController().transitionLength(SLAM_TRANSITION_TICKS);
+                return PlayState.CONTINUE;
+            }
+            state.getController().stop();
+        }
         return AnimationHelper.handleFlightLocomotion(state, FLIGHT_ANIMATIONS, FLIGHT_TRANSITIONS,
                 dragon.isTamingStunned(), false,
                 current -> dragon.isLanding() ? DragonFlightStateEvaluator.VisualState.GLIDE_DOWN
@@ -231,6 +264,15 @@ public final class VolitansAnimationHandler {
     public PlayState actionPredicate(AnimationState<Volitans> state) {
         state.getController().transitionLength(ACTION_TRANSITION_TICKS);
         return PlayState.STOP;
+    }
+
+    public boolean shouldDetachRiderCamera(AnimationController<Volitans> controller) {
+        if (dragon.isDying() || dragon.isIncapacitated()) return false;
+        RawAnimation animation = controller.getTriggeredAnimation();
+        if (animation == null && controller.getAnimationState() != AnimationController.State.STOPPED) {
+            animation = controller.getCurrentRawAnimation();
+        }
+        return ENTER_BURROW.equals(animation) || BURROW_EXIT.equals(animation);
     }
 
     public PlayState fastActionPredicate(AnimationState<Volitans> state) {

@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.server.entity.dragons.volitans.handlers.VolitansAnimationHandler;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansPoisonOrbEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionInfinite;
@@ -43,6 +44,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
     private boolean shootAnimTriggered = false;
     private int releaseTicks = 0;
     private boolean resolved = false;
+    private Vec3 committedAim;
 
     public VolitansVenomGlobulesAbility(DragonAbilityType<Volitans, VolitansVenomGlobulesAbility> type, Volitans user) {
         super(type, user, TRACK, COOLDOWN_TICKS);
@@ -59,6 +61,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
         shootAnimTriggered = false;
         releaseTicks = 0;
         resolved = false;
+        committedAim = null;
         getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_ready");
         getUser().setPoisonBallCharging(true);
         if (!getUser().level().isClientSide) {
@@ -98,6 +101,16 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
         }
 
         if (!shootAnimTriggered) {
+            Volitans dragon = getUser();
+            if (!dragon.level().isClientSide && dragon.getControllingPassenger() == null) {
+                LivingEntity target = dragon.getTarget();
+                if (!dragon.isTargetValid(target) || !dragon.getSensing().hasLineOfSight(target)
+                        || !dragon.hasAiAirPoisonBallShot(target, VolitansStatProfile.AirCombatBehaviour.POISON_MAX_RANGE)) {
+                    interrupt();
+                    return;
+                }
+                committedAim = getAimDirection(dragon);
+            }
             shootAnimTriggered = true;
             releaseTicks = 0;
             getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_shoot");
@@ -113,8 +126,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
 
         releaseTicks++;
         if (releaseTicks >= SHOOT_RELEASE_TICKS) {
-            firePoisonBall();
-            resolved = true;
+            resolved = firePoisonBall();
             end();
         }
     }
@@ -151,15 +163,17 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
         dragon.setGoingDown(false);
     }
 
-    private void firePoisonBall() {
+    private boolean firePoisonBall() {
         Volitans dragon = getUser();
         if (!(dragon.level() instanceof ServerLevel server)) {
-            return;
+            return false;
         }
-        if (dragon.isAerial() && !dragon.isVehicle()
-                && !dragon.hasAiAirPoisonBallShot(dragon.getTarget(), VolitansStatProfile.AirCombatBehaviour.POISON_MAX_RANGE)) return;
-
-        Vec3 direction = getAimDirection(dragon);
+        Vec3 direction = committedAim != null ? committedAim : getAimDirection(dragon);
+        if (committedAim != null && dragon.isTargetValid(dragon.getTarget())
+                && dragon.getSensing().hasLineOfSight(dragon.getTarget())
+                && dragon.hasAiAirPoisonBallShot(dragon.getTarget(), VolitansStatProfile.AirCombatBehaviour.POISON_MAX_RANGE)) {
+            direction = getAimDirection(dragon);
+        }
         Vec3 spawnPos = dragon.getBreathOrigin();
 
         int poisonDurationTicks = (int) Math.round(dragon.getConfiguredExtra("venom_globules_poison_duration_ticks", POISON_DURATION_TICKS));
@@ -172,7 +186,9 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
         projectile.setVisualScale(PROJECTILE_SCALE);
         projectile.setDeltaMovement(direction.scale(PROJECTILE_SPEED));
         projectile.hasImpulse = true;
-        if (server.addFreshEntity(projectile)) dragon.markPoisonBallFired();
+        if (!server.addFreshEntity(projectile)) return false;
+        dragon.markPoisonBallFired();
+        return true;
     }
 
     private Vec3 getAimDirection(Volitans dragon) {
@@ -185,6 +201,13 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
     }
 
     private void resetState() {
+        Volitans dragon = getUser();
+        if (!dragon.level().isClientSide) {
+            dragon.stopTriggeredAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_ready");
+            dragon.stopTriggeredAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_hold");
+            if (!resolved) dragon.stopTriggeredAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_shoot");
+        }
+        committedAim = null;
         getUser().setPoisonBallCharging(false);
         chargeTicks = 0;
         holdLoopActive = false;

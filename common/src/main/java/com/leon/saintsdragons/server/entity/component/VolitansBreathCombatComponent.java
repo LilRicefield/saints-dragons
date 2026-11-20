@@ -27,6 +27,7 @@ public final class VolitansBreathCombatComponent {
     private int burstTicks;
     private boolean extended;
     private boolean running;
+    private boolean conservingEnergy;
     private long nextDecision;
     private long recoveryUntil;
     private String decision = "idle";
@@ -51,18 +52,20 @@ public final class VolitansBreathCombatComponent {
     }
 
     private boolean ready(LivingEntity target, boolean aerialPacing) {
-        return canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+        return resourceState() != ResourceState.CONSERVE
+                && canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
                 && !dragon.isGroundMobilityActive() && !dragon.isBurrowing()
                 && !dragon.isTakeoff() && !dragon.isLanding()
-                && dragon.level().getGameTime() >= recoveryUntil
-                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= VolitansStatProfile.BreathCombat.MIN_START_ENERGY
+                && dragon.level().getGameTime() >= Math.max(recoveryUntil, nextDecision)
+                && dragon.canUseCurrentBreathMode()
                 && dragon.combatManager.getAiStartBlockReason(ModAbilities.VOLITANS_TORRENT_MIASMA, !aerialPacing) == null;
     }
 
     public boolean recoveringSoon(LivingEntity target, int ticks) {
-        return canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
-                && dragon.canUseCurrentBreathMode() && dragon.getWaterBreathEnergy() >= VolitansStatProfile.BreathCombat.MIN_START_ENERGY
-                && recoveryUntil - dragon.level().getGameTime() <= ticks
+        return resourceState() != ResourceState.CONSERVE
+                && canFight(target) && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+                && dragon.canUseCurrentBreathMode()
+                && Math.max(recoveryUntil, nextDecision) - dragon.level().getGameTime() <= ticks
                 && dragon.getAiCombatPacing().getRecoveryTicks(ModAbilities.VOLITANS_TORRENT_MIASMA, false) <= ticks;
     }
 
@@ -75,7 +78,13 @@ public final class VolitansBreathCombatComponent {
         DragonCombatAim.Shot shot = dragon.getAiBreathShot(target);
         long now = dragon.level().getGameTime();
         if (shot != DragonCombatAim.Shot.ALIGNED || now < nextDecision) return false;
-        nextDecision = now + VolitansStatProfile.BreathCombat.DECISION_INTERVAL_TICKS;
+        boolean mixed = resourceState() == ResourceState.MIXED;
+        nextDecision = now + (mixed ? VolitansStatProfile.BreathCombat.MIXED_DECISION_INTERVAL_TICKS
+                : VolitansStatProfile.BreathCombat.DECISION_INTERVAL_TICKS);
+        if (mixed && dragon.getRandom().nextFloat() >= VolitansStatProfile.BreathCombat.MIXED_BREATH_CHANCE) {
+            decision = "mixed:alternate-attack";
+            return false;
+        }
         int mode = chooseMode(target);
         int previousMode = dragon.getBreathMode();
         dragon.setBreathMode(mode);
@@ -107,7 +116,10 @@ public final class VolitansBreathCombatComponent {
         LivingEntity target = dragon.getTarget();
         learningTrial = target != null ? dragon.getCombatLearning().beginAttack(
                 DragonCombatLearning.Attack.BREATH, target, VolitansStatProfile.TorrentMiasmaAbility.STARTUP_TICKS) : 0;
-        burstTicks = VolitansStatProfile.BreathCombat.BURST_MIN_TICKS + dragon.getRandom().nextInt(VolitansStatProfile.BreathCombat.BURST_RANDOM_TICKS);
+        boolean mixed = resourceState() != ResourceState.PRESSURE;
+        burstTicks = mixed
+                ? VolitansStatProfile.BreathCombat.MIXED_BURST_MIN_TICKS + dragon.getRandom().nextInt(VolitansStatProfile.BreathCombat.MIXED_BURST_RANDOM_TICKS)
+                : VolitansStatProfile.BreathCombat.BURST_MIN_TICKS + dragon.getRandom().nextInt(VolitansStatProfile.BreathCombat.BURST_RANDOM_TICKS);
         extended = false;
         shotGrace.reset();
         passDestination = null;
@@ -125,6 +137,12 @@ public final class VolitansBreathCombatComponent {
 
     public boolean continueBreath(LivingEntity target, boolean active, int activeTicks) {
         if (!canFight(target) || dragon.isTakeoff() || dragon.isLanding()) return stop("combat-interrupted");
+        ResourceState resources = resourceState();
+        if (resources == ResourceState.CONSERVE) return stop("energy-reserve");
+        if (active && resources == ResourceState.MIXED) {
+            burstTicks = Math.min(burstTicks, VolitansStatProfile.BreathCombat.MIXED_BURST_MIN_TICKS
+                    + VolitansStatProfile.BreathCombat.MIXED_BURST_RANDOM_TICKS - 1);
+        }
         if (gap(target) < STOP_GAP) return stop("melee-range");
         if (active && dragon.getCombatAim().flightPassOverextended(target)) return stop("pass-overextended");
         // The neck can now aim vertically; let shot alignment decide whether a target
@@ -149,9 +167,10 @@ public final class VolitansBreathCombatComponent {
     public void end() {
         if (!running) return;
         running = false;
+        resourceState();
         DragonCombatLearning.Outcome outcome = switch (decision) {
             case "shot:blocked" -> DragonCombatLearning.Outcome.BLOCKED;
-            case "melee-range", "target-underneath", "burst-complete", "pass-overextended", "shot:aligning", "shot:out_of_arc", "shot:out_of_range" ->
+            case "melee-range", "target-underneath", "burst-complete", "energy-reserve", "pass-overextended", "shot:aligning", "shot:out_of_arc", "shot:out_of_range" ->
                     firingOpportunityTicks >= VolitansStatProfile.BreathCombat.MIN_COMPLETED_FIRING_TICKS ? DragonCombatLearning.Outcome.COMPLETED : DragonCombatLearning.Outcome.RESPONSE_ONLY;
             default -> DragonCombatLearning.Outcome.CANCELLED;
         };
@@ -214,8 +233,27 @@ public final class VolitansBreathCombatComponent {
     }
 
     public String debugSummary() {
-        return decision + ",last=" + modeName(lastMode) + ",recovery="
+        return decision + ",resource=" + resourceState().name().toLowerCase(Locale.ROOT)
+                + ",energy=" + String.format(Locale.ROOT, "%.2f", dragon.getWaterBreathEnergy())
+                + ",burst=" + burstTicks + ",last=" + modeName(lastMode) + ",recovery="
                 + Math.max(0, recoveryUntil - dragon.level().getGameTime());
+    }
+
+    private ResourceState resourceState() {
+        float energy = dragon.getWaterBreathEnergy();
+        if (energy < VolitansStatProfile.BreathCombat.MIN_START_ENERGY) {
+            conservingEnergy = true;
+        } else if (energy >= VolitansStatProfile.BreathCombat.RESUME_ENERGY) {
+            conservingEnergy = false;
+        }
+        if (conservingEnergy) return ResourceState.CONSERVE;
+        return energy >= VolitansStatProfile.BreathCombat.RESUME_ENERGY ? ResourceState.PRESSURE : ResourceState.MIXED;
+    }
+
+    private enum ResourceState {
+        PRESSURE,
+        MIXED,
+        CONSERVE
     }
 
     private boolean canFight(LivingEntity target) {

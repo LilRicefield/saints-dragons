@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.init;
 
 import com.leon.saintsdragons.client.animation.EntityAnimationPlayback;
 import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.camera.BloodTempestKatanaVisuals;
 import com.leon.saintsdragons.client.camera.DragonRideCameraTuning;
 import com.leon.saintsdragons.client.camera.DragonlordFlightVisuals;
@@ -35,6 +36,7 @@ public final class CommonClientLifecycleEvents {
     public static void onEndClientTick(Minecraft minecraft) {
         FeatherFlareStunRenderer.tick(minecraft);
         EntityAnimationPlayback.tick(minecraft);
+        VolitansActionCamera.update(minecraft);
         DragonSoundRuntime.tick(minecraft);
         SwarmBattleMusicController.tick(minecraft);
         SwarmWaveBarOverlay.tick();

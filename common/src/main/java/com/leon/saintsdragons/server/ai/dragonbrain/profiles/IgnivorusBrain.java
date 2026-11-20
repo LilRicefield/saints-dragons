@@ -91,7 +91,7 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
     protected boolean canFight(Ignivorus dragon, LivingEntity target) {
         if (!super.canFight(dragon, target)
                 || dragon.isAiSpecialCombatActive()
-                || dragon.areRiderControlsLocked()
+                || dragon.areRiderControlsLocked() && !dragon.getCataclysmicCharge().isActive()
                 || dragon.isLeaping()
                 || dragon.isLeapImpactRecovering()) {
             return false;

@@ -50,14 +50,18 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         if (dragon.shouldFavorRangedCombat(target) && dragon.getSensing().hasLineOfSight(target)) {
             boolean breathReady = dragon.isAiAirBreathReady()
                     && IgnivorusInfernalBreathAbility.canStartAiBreath(dragon, target);
-            boolean fireballReady = dragon.isPhase2Active()
-                    && (dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
+            boolean fireballReady = (dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)
                         || fireballDecisionCooldown <= 0 && fireballPostCooldown <= 0
                         && dragon.combatManager.canStartAiAbility(ModAbilities.IGNIVORUS_PYROCLAST, true))
                     && dragon.hasAiFireballShot(target, GroundCombatBehaviour.FIREBALL_SHOT_RANGE);
             if (breathReady || fireballReady) gap = GroundCombatBehaviour.RANGED_STOP_GAP + (breathReady ? dragon.getAiBreathSpacingBonus(target) : 0);
         }
         return gap + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D;
+    }
+
+    @Override
+    public boolean continuesCommittedActionWithoutSight() {
+        return getStatus() == Status.RUNNING && dragon != null && dragon.getCataclysmicCharge().isActive();
     }
 
     @Override
@@ -128,6 +132,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         if (dragon.isAiSpecialCombatActive()) {
             return false;
         }
+        if (dragon.getCataclysmicCharge().isActive()) return true;
+
         if (dragon.areRiderControlsLocked() || dragon.isLeaping() || dragon.isLeapImpactRecovering()
                 || dragon.isWaitingForWildPhase2Entry()) {
             return false;
@@ -162,6 +168,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
 
     @Override
     protected void stop(DragonBrainContext<Ignivorus> context) {
+        dragon.getCataclysmicCharge().requestExit("combat-stopped");
         dragon.setAggressive(false);
         cancelFireBreathIfActive();
         currentContext = null;
@@ -178,6 +185,11 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         if (context.dragon().isInWaterOrBubble()
                 && DragonWaterCombatProfile.avoidsSwimming(context.dragon())) return;
         this.currentContext = context;
+
+        if (dragon.getCataclysmicCharge().isActive()) {
+            stopMovement("ignivorus-combat:cataclysmic-charge");
+            return;
+        }
 
         if (dragon.areRiderControlsLocked() || dragon.isLeaping() || dragon.isLeapImpactRecovering()
                 || dragon.isWaitingForWildPhase2Entry()) {
@@ -248,7 +260,8 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     }
 
     private boolean isCurrentlyAttacking() {
-        return dragon.isAbilityActive(ModAbilities.IGNIVORUS_FLAMING_BITE)
+        return dragon.getCataclysmicCharge().isActive()
+            || dragon.isAbilityActive(ModAbilities.IGNIVORUS_FLAMING_BITE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_BODY_SLAM)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_WING_SWIPE)
             || dragon.isAbilityActive(ModAbilities.IGNIVORUS_STOMP)
@@ -401,20 +414,6 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                             && snapshot.gap() <= IgnivorusStatProfile.WingSwipeAbility.AOE_RADIUS
                             && canUseAiAbility(ModAbilities.IGNIVORUS_WING_SWIPE, false));
 
-            double fireballScore = 54.0D
-                    + (favorRanged ? 22.0D : 0.0D)
-                    + Mth.clamp((snapshot.gap() - 12.0D) * 0.9D, 0.0D, 24.0D)
-                    + (snapshot.targetSpeed() < 0.22D ? 10.0D : 0.0D)
-                    + extraClusteredEnemies * 8.0D
-                    - snapshot.closingSpeed() * 30.0D;
-            best = consider(best, CombatAction.FIREBALL, fireballScore,
-                    snapshot.hasLineOfSight()
-                            && snapshot.gap() >= GroundCombatBehaviour.FIREBALL_MIN_GAP
-                            && snapshot.gap() <= GroundCombatBehaviour.FIREBALL_MAX_GAP
-                            && fireballDecisionCooldown <= 0
-                            && fireballPostCooldown <= 0
-                            && canUseAiAbility(ModAbilities.IGNIVORUS_PYROCLAST, true));
-
             double leapScore = 50.0D
                     + Mth.clamp((snapshot.gap() - GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP) * 1.3D, 0.0D, 30.0D)
                     + (snapshot.targetGrounded() ? 8.0D : -40.0D);
@@ -425,6 +424,33 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                             && snapshot.gap() >= GroundCombatBehaviour.AI_PHASE2_LEAP_TRIGGER_GAP
                             && snapshot.gap() <= GroundCombatBehaviour.AI_PHASE2_LEAP_MAX_GAP);
         }
+
+        double fireballScore = 54.0D
+                + (favorRanged ? 22.0D : 0.0D)
+                + Mth.clamp((snapshot.gap() - 12.0D) * 0.9D, 0.0D, 24.0D)
+                + (snapshot.targetSpeed() < 0.22D ? 10.0D : 0.0D)
+                + extraClusteredEnemies * 8.0D
+                - snapshot.closingSpeed() * 30.0D;
+        best = consider(best, CombatAction.FIREBALL, fireballScore,
+                snapshot.hasLineOfSight()
+                        && snapshot.gap() >= GroundCombatBehaviour.FIREBALL_MIN_GAP
+                        && snapshot.gap() <= GroundCombatBehaviour.FIREBALL_MAX_GAP
+                        && fireballDecisionCooldown <= 0
+                        && fireballPostCooldown <= 0
+                        && canUseAiAbility(ModAbilities.IGNIVORUS_PYROCLAST, true));
+
+        Vec3 chargeDirection = DragonTargetingHelper.movementAnchor(dragon.getTarget()).position().subtract(dragon.position()).multiply(1, 0, 1);
+        double retreatSpeed = chargeDirection.lengthSqr() > 1.0E-6D
+                ? DragonTargetingHelper.movementAnchor(dragon.getTarget()).getDeltaMovement().dot(chargeDirection.normalize()) : 0;
+        double chargeScore = IgnivorusStatProfile.CataclysmicChargeAbility.AI_SCORE
+                + (retreatSpeed >= IgnivorusStatProfile.CataclysmicChargeAbility.AI_RETREAT_SPEED
+                        ? IgnivorusStatProfile.CataclysmicChargeAbility.AI_RETREAT_SCORE_BONUS : 0)
+                + extraClusteredEnemies * IgnivorusStatProfile.CataclysmicChargeAbility.AI_CLUSTER_SCORE_BONUS
+                + (snapshot.gap() >= GroundCombatBehaviour.FIREBALL_MEDIUM_CHARGE_GAP
+                        ? IgnivorusStatProfile.CataclysmicChargeAbility.AI_DISTANCE_SCORE_BONUS : 0)
+                - (favorRanged ? IgnivorusStatProfile.CataclysmicChargeAbility.AI_RANGED_SCORE_PENALTY : 0);
+        best = consider(best, CombatAction.CATACLYSMIC_CHARGE, chargeScore,
+                dragon.getCataclysmicCharge().canStart(dragon.getTarget()));
 
         double breathScore = 52.0D
                 + (favorRanged ? 28.0D : 0.0D)
@@ -467,7 +493,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         DragonCombatLearning.Attack learnedAttack = switch (action) {
             case FIRE_BREATH -> DragonCombatLearning.Attack.BREATH;
             case FIREBALL -> DragonCombatLearning.Attack.PROJECTILE;
-            case BITE, BODY_SLAM, STOMP, WING_SWIPE -> DragonCombatLearning.Attack.MELEE;
+            case BITE, BODY_SLAM, STOMP, WING_SWIPE, CATACLYSMIC_CHARGE -> DragonCombatLearning.Attack.MELEE;
             default -> null;
         };
         if (learnedAttack != null) score *= dragon.getCombatLearning()
@@ -501,6 +527,11 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                     false, 30, 30, 0, 24, "wing-swipe");
             case FIRE_BREATH -> startFireBreath();
             case FIREBALL -> startFireball(snapshot);
+            case CATACLYSMIC_CHARGE -> {
+                boolean charging = dragon.getCataclysmicCharge().start(target);
+                if (charging) stopMovement("ignivorus-combat:cataclysmic-charge");
+                yield charging;
+            }
             case ROAR -> startStandardAbility(
                     ModAbilities.IGNIVORUS_MAGMA_UPHEAVAL,
                     true, 60, 320, 240, 180, "magma-pillars");
@@ -658,7 +689,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         if (dragon == null) {
             return false;
         }
-        if (dragon.isWaitingForWildPhase2Entry() || dragon.isSkyfallIdlePause()) return true;
+        if (dragon.getCataclysmicCharge().isActive() || dragon.isWaitingForWildPhase2Entry() || dragon.isSkyfallIdlePause()) return true;
         if (dragon.isAbilityActive(ModAbilities.IGNIVORUS_PYROCLAST)) {
             return fireballMode == FireballMode.STATIONARY;
         }
@@ -680,6 +711,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
         LEAP,
         STOMP,
         WING_SWIPE,
+        CATACLYSMIC_CHARGE,
         FIREBALL
     }
 
@@ -710,6 +742,7 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
     @Override
     public Map<String, String> getDragonBrainDebugDetails() {
         return Map.of("breath_decision", dragon == null ? "idle" : dragon.getAiFireBreathDecision(),
+                "cataclysmic_charge", dragon == null ? "idle" : dragon.getCataclysmicCharge().debugSummary(),
                 "last_action", lastAction.name(),
                 "attack_cooldown", Integer.toString(attackCooldown));
     }

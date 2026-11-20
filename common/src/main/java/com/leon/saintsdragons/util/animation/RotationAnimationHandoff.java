@@ -103,6 +103,38 @@ final class RotationAnimationHandoff {
         if (weight >= 1.0F && !transitioning) reset();
     }
 
+    void normalizeStoppedRotations(Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots,
+                                   Map<String, BoneAnimationQueue> queues) {
+        if (sourceAnimation == null || stoppedAt == Integer.MIN_VALUE) return;
+        for (BoneAnimation track : sourceAnimation.boneAnimations()) {
+            CoreGeoBone bone = bones.get(track.boneName());
+            BoneSnapshot pose = snapshots.get(track.boneName());
+            if (bone == null || pose == null || (track.rotationKeyFrames().xKeyframes().isEmpty()
+                    && track.rotationKeyFrames().yKeyframes().isEmpty()
+                    && track.rotationKeyFrames().zKeyframes().isEmpty())) continue;
+            BoneAnimationQueue queue = queues.get(track.boneName());
+            if (queue != null) {
+                queue.rotationXQueue().clear();
+                queue.rotationYQueue().clear();
+                queue.rotationZQueue().clear();
+            }
+            if (bone.hasRotationChanged()) continue;
+            BoneSnapshot initial = bone.getInitialSnapshot();
+            if (Math.abs(pose.getRotX() - initial.getRotX()) <= Mth.PI
+                    && Math.abs(pose.getRotY() - initial.getRotY()) <= Mth.PI
+                    && Math.abs(pose.getRotZ() - initial.getRotZ()) <= Mth.PI) continue;
+            float x = normalizeRotation(pose.getRotX(), initial.getRotX());
+            float y = normalizeRotation(pose.getRotY(), initial.getRotY());
+            float z = normalizeRotation(pose.getRotZ(), initial.getRotZ());
+            pose.updateRotation(x, y, z);
+            bone.updateRotation(x, y, z);
+        }
+    }
+
+    private static float normalizeRotation(float angle, float initial) {
+        return initial + (float) Math.IEEEremainder(angle - initial, Math.PI * 2.0D);
+    }
+
     private void readTarget(BoneAnimationQueue queue, BoneSnapshot initial,
                             boolean transitioning, EasingType easingType) {
         targetPose[0] = initial.getRotX() + targetValue(queue == null ? null : queue.rotationXQueue().peek(), transitioning, easingType);

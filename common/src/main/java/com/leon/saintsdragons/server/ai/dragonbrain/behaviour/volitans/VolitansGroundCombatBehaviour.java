@@ -209,8 +209,9 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
             wasAbilityHoldingLastTick = true;
             commitment = dragon.isBurrowing()
                     ? CombatCommitment.BURROW
-                    : CombatCommitment.ABILITY;
-            lastDecision = dragon.isBurrowing() ? "burrow:pursuing" : "ability:committed";
+                    : dragon.isGroundMobilityActive() ? CombatCommitment.MOBILITY : CombatCommitment.ABILITY;
+            lastDecision = dragon.isBurrowing() ? "burrow:pursuing"
+                    : dragon.isGroundMobilityActive() ? "mobility:committed" : "ability:committed";
             return;
         }
         if (wasAbilityHoldingLastTick) {
@@ -238,6 +239,13 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
         if (tryBurrowApproach(context, gap)) {
             commitment = CombatCommitment.BURROW;
             lastDecision = "burrow:" + burrowDecision;
+            return;
+        }
+
+        if (tryGroundDash(target, gap, hasLineOfSight, targetMotion.openingDistance())) {
+            claimMovementForAbility();
+            commitment = CombatCommitment.MOBILITY;
+            lastDecision = "dash:closing-distance";
             return;
         }
 
@@ -367,9 +375,28 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
             return true;
         }
         if (dragon.isGroundMobilityActive()) {
+            claimMovementForAbility();
             return true;
         }
         return false;
+    }
+
+    private boolean tryGroundDash(LivingEntity target, double gap, boolean hasLineOfSight, boolean targetRetreating) {
+        if (!hasLineOfSight || !dragon.onGround()
+                || gap < VolitansStatProfile.GroundCombatBehaviour.DASH_MIN_RANGE
+                || gap > VolitansStatProfile.GroundCombatBehaviour.DASH_MAX_RANGE
+                || dragon.getAiCombatPacing().getCadenceCooldownTicks() > 0
+                || dragon.isGroundCombatAbilityActive() || dragon.isGroundMobilityActive()
+                || dragon.areRiderControlsLocked()
+                || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
+                || DragonTargetingHelper.isMovementAnchorInWater(target)
+                || Math.abs(DragonTargetingHelper.movementAnchor(target).getY() - dragon.getY())
+                        > VolitansStatProfile.GroundCombatBehaviour.DASH_MAX_HEIGHT_DIFFERENCE) {
+            return false;
+        }
+        float chance = targetRetreating ? VolitansStatProfile.GroundCombatBehaviour.RETREATING_DASH_CHANCE
+                : VolitansStatProfile.GroundCombatBehaviour.DASH_CHANCE;
+        return dragon.getRandom().nextFloat() < chance && dragon.tryAiGroundForwardDash(target);
     }
 
     private boolean tryRoarOpener(double gap) {
@@ -621,6 +648,7 @@ public class VolitansGroundCombatBehaviour extends DragonBehaviour<Volitans> {
 
     private enum CombatCommitment {
         CHASE,
+        MOBILITY,
         MELEE,
         PRESSURE,
         BURROW,

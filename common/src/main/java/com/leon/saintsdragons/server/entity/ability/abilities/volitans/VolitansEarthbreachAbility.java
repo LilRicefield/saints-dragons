@@ -37,6 +37,7 @@ public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
     private static final int STARTUP_TICKS = VolitansStatProfile.EarthbreachAbility.STARTUP_TICKS;
     private static final int ACTIVE_TICKS_MAX = VolitansStatProfile.EarthbreachAbility.ACTIVE_TICKS_MAX;
     private static final int EXIT_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_TICKS;
+    private static final int EXIT_INVULNERABILITY_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_INVULNERABILITY_TICKS;
     private static final int EXIT_BURST_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_BURST_DELAY_TICKS;
     private static final int EXIT_LATE_DUST_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.EXIT_LATE_DUST_DELAY_TICKS;
     private static final int ENTER_BURROW_MOUND_DELAY_TICKS = VolitansStatProfile.EarthbreachAbility.ENTER_BURROW_MOUND_DELAY_TICKS;
@@ -110,7 +111,7 @@ public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
         }
         Volitans dragon = getUser();
         if (section.sectionType == STARTUP) {
-            dragon.triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "enter_burrow");
+            dragon.triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "enter_burrow");
             playEnterBurrowSound(dragon);
             dragon.setBurrowing(false);
             exitRequested = false;
@@ -130,9 +131,9 @@ public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
         }
         if (section.sectionType == RECOVERY) {
             dragon.setBurrowing(false);
-            dragon.triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "burrow_exit");
+            dragon.triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "burrow_exit");
             playExitBurrowSound(dragon);
-            dragon.grantTemporaryInvulnerability(EXIT_TICKS);
+            dragon.grantTemporaryInvulnerability(EXIT_INVULNERABILITY_TICKS);
             dragon.lockRiderControls(EXIT_TICKS);
             dragon.blockTakeoffAfterBurrowExit(EXIT_TICKS);
             dragon.setGoingUp(false);

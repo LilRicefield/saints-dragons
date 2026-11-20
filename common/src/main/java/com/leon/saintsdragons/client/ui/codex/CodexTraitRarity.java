@@ -7,11 +7,11 @@ import net.minecraft.resources.ResourceLocation;
 
 public enum CodexTraitRarity {
     COMMON("common", 0xA3A9B0),
-    UNCOMMON("uncommon", 0x55C878),
-    RARE("rare", 0x4D9FFF),
-    EPIC("epic", 0xB46CFF),
-    LEGENDARY("legendary", 0xFFB83F),
-    MYTHIC("mythic", 0xE8D5FF);
+    UNCOMMON("uncommon", 0x17A812),
+    RARE("rare", 0x1A6CEB),
+    EPIC("epic", 0xCF3DED),
+    LEGENDARY("legendary", 0xF89F15),
+    MYTHIC("mythic", 0xDA0E0E);
 
     private final String key;
     private final int color;
@@ -36,6 +36,7 @@ public enum CodexTraitRarity {
             case 3 -> RARE;
             case 4 -> EPIC;
             case 5 -> LEGENDARY;
+            case 6 -> MYTHIC;
             default -> COMMON;
         };
     }

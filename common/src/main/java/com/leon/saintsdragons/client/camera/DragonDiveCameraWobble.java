@@ -19,7 +19,7 @@ public final class DragonDiveCameraWobble {
     }
 
     public static Output get(Entity vehicle, float partialTick) {
-        if (!(vehicle instanceof RideableFlyingDragon dragon)) {
+        if (!(vehicle instanceof RideableFlyingDragon dragon) || VolitansActionCamera.isDetached(vehicle)) {
             return Output.NONE;
         }
 

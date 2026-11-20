@@ -1,4 +1,5 @@
 {
+  "saintsdragons.command.variant.ivory_protected": "Ivory Ignivorus cannot be created or reassigned through entity data. Only roost rolls and authorized developer tools can grant it.",
   "config.saintsdragons.attributes.volitans.earthbreach_damage": "Earthbreach Damage",
   "config.saintsdragons.attributes.volitans.venom_globules_damage": "Venom Globules Damage",
   "config.saintsdragons.attributes.volitans.torrent_damage": "Torrent Damage",

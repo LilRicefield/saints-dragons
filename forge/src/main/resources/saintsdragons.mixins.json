@@ -13,7 +13,12 @@
     "PlayerMixin",
     "RangedAttributeAccessor",
     "RedStoneWireBlockMixin",
-    "StructureTemplateEntityMixin"
+    "StructureTemplateEntityMixin",
+    "CommandSourceStackMixin",
+    "SummonCommandMixin",
+    "EntityDataAccessorMixin",
+    "EntityStorageMixin",
+    "ChunkEntityLoadMixin"
   ],
   "client": [
     "client.AnimationKeyframeTimingMixin",

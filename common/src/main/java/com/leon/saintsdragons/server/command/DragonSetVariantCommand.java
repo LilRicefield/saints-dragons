@@ -58,7 +58,7 @@ public final class DragonSetVariantCommand {
             UUID dragonId = UuidArgument.getUuid(context, "dragon");
             DragonEntity dragon = findDragon(context.getSource(), dragonId);
             if (dragon != null) {
-                var available = DragonVariantAccess.selectableVariants(dragon, context.getSource().getEntity());
+                var available = DragonVariantAccess.selectableVariants(dragon, DragonVariantAccess.commandActor(context.getSource()));
                 return SharedSuggestionProvider.suggest(dragon.getTextureVariantCommandSuggestions().stream()
                         .filter(available::containsKey), builder);
             }
@@ -102,13 +102,14 @@ public final class DragonSetVariantCommand {
             throw ERROR_UNKNOWN_DRAGON.create(dragonId.toString());
         }
 
-        ResourceLocation variant = DragonVariantAccess.selectableVariants(dragon, source.getEntity()).get(variantStr);
+        Entity actor = DragonVariantAccess.commandActor(source);
+        ResourceLocation variant = DragonVariantAccess.selectableVariants(dragon, actor).get(variantStr);
         if (variant == null) {
             throw ERROR_INVALID_VARIANT.create();
         }
 
         ResourceLocation oldVariant = dragon.getCodexTextureVariantId();
-        applyVariant(dragon, variant, source.getEntity());
+        applyVariant(dragon, variant, actor);
 
         // Send success message
         String labelKey = dragon.getTextureVariantTranslationKey(variant);
@@ -134,6 +135,9 @@ public final class DragonSetVariantCommand {
     public static void applyVariant(DragonEntity dragon, ResourceLocation variant, @Nullable Entity actor) throws CommandSyntaxException {
         if (!DragonVariantAccess.canSelect(dragon, variant, actor)) {
             throw ERROR_INVALID_VARIANT.create();
+        }
+        if (DragonVariantAccess.isIvory(dragon, variant)) {
+            DragonVariantAccess.authorize(dragon);
         }
         dragon.setTextureVariantId(variant);
     }

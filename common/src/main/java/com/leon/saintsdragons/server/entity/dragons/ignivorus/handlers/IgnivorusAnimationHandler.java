@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.ignivorus.handlers;
 
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -34,6 +35,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.ignivorus.swim");
     private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("animation.ignivorus.stunned");
     private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("animation.ignivorus.sleep");
+    private static final RawAnimation BULLDOZER_ENTER = RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_enter");
+    private static final RawAnimation BULLDOZER_EXIT = RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_exit");
+    private static final int BULLDOZE_TRANSITION_TICKS = IgnivorusStatProfile.CataclysmicChargeAbility.ANIMATION_TRANSITION_TICKS;
     private static final RawAnimation BULLDOZER_IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.bulldozer_idle");
     private static final RawAnimation BULLDOZING = RawAnimation.begin().thenLoop("animation.ignivorus.bulldozing");
     private static final RawAnimation PHASE2_IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.phase2_idle");
@@ -127,10 +131,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
                 RawAnimation.begin().thenPlay("animation.ignivorus.body_slam"));
         controller.triggerableAnim("wing_swipe_left", WING_SWIPE_LEFT);
         controller.triggerableAnim("wing_swipe_right", WING_SWIPE_RIGHT);
-        controller.triggerableAnim("bulldozer_enter",
-                RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_enter"));
-        controller.triggerableAnim("bulldozer_exit",
-                RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_exit"));
+        controller.triggerableAnim("bulldozer_enter", BULLDOZER_ENTER);
+        controller.triggerableAnim("bulldozer_exit", BULLDOZER_EXIT);
         controller.triggerableAnim("stomp_left",
                 RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_stomp_left"));
         controller.triggerableAnim("stomp_right",
@@ -142,6 +144,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         controller.triggerableAnim("skyfall", SKYFALL);
         controller.triggerableAnim("skyfall_phase2", SKYFALL_PHASE2);
         if (controller instanceof EntityAnimationController<?> entityController) {
+            entityController.setRotationReturnTransition(BULLDOZER_ENTER, BULLDOZE_TRANSITION_TICKS);
+            entityController.setRotationReturnTransition(BULLDOZER_EXIT, BULLDOZE_TRANSITION_TICKS);
             entityController.setRotationReturnTransition(SKYFALL, SKYFALL_RETURN_TRANSITION_TICKS);
             entityController.setRotationReturnTransition(SKYFALL_PHASE2, SKYFALL_RETURN_TRANSITION_TICKS);
         }
@@ -185,11 +189,11 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
     public void setupFastActionController(AnimationController<Ignivorus> controller) {
         controller.triggerableAnim("fireball_level1_charge_ground",
-                RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level1_charge_ground"));
+                RawAnimation.begin().thenPlayAndHold("animation.ignivorus.fireball_level1_charge_ground"));
         controller.triggerableAnim("fireball_level1_shoot_ground",
                 RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level1_shoots_ground"));
         controller.triggerableAnim("fireball_level2_charge_ground",
-                RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level2_charge_ground"));
+                RawAnimation.begin().thenPlayAndHold("animation.ignivorus.fireball_level2_charge_ground"));
         controller.triggerableAnim("fireball_level2_shoot_ground",
                 RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level2_shoots_ground"));
         controller.triggerableAnim("fireball_level3_charge_ground",
@@ -197,9 +201,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         controller.triggerableAnim("fireball_level3_shoot_ground",
                 RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level3_shoots_ground"));
         controller.triggerableAnim("fireball_level1_charge",
-                RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level1_charge"));
+                RawAnimation.begin().thenPlayAndHold("animation.ignivorus.fireball_level1_charge"));
         controller.triggerableAnim("fireball_level2_charge",
-                RawAnimation.begin().thenPlay("animation.ignivorus.fireball_level2_charge"));
+                RawAnimation.begin().thenPlayAndHold("animation.ignivorus.fireball_level2_charge"));
         controller.triggerableAnim("fireball_level3_charge",
                 RawAnimation.begin().thenPlayAndHold("animation.ignivorus.fireball_level3_charge"));
         controller.triggerableAnim("fireball_level1_shoot",
@@ -212,6 +216,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
     public PlayState movementPredicate(AnimationState<Ignivorus> state) {
         RawAnimation triggered = state.getController().getTriggeredAnimation();
+        if (!dragon.isDying() && (BULLDOZER_ENTER.equals(triggered) || BULLDOZER_EXIT.equals(triggered))) {
+            state.getController().transitionLength(BULLDOZE_TRANSITION_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (!dragon.isDying() && (WING_SWIPE_LEFT.equals(triggered) || WING_SWIPE_RIGHT.equals(triggered))) {
             state.getController().transitionLength(WING_SWIPE_TRANSITION_TICKS);
             return PlayState.CONTINUE;
@@ -243,6 +251,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         }
 
         if (dragon.areRiderControlsLocked()) {
+            if (!aerialState && (dragon.isBulldozing() || BULLDOZER_EXIT.equals(controller.getCurrentRawAnimation()))) {
+                controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
+                return state.setAndContinue(dragon.isBulldozing() ? BULLDOZER_IDLE : IDLE);
+            }
             return PlayState.STOP;
         }
 
@@ -267,12 +279,13 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         if (!aerialState && dragon.getEntityData().get(Ignivorus.DATA_BULLDOZING)) {
             float riderForward = dragon.getEntityData().get(Ignivorus.DATA_RIDER_FORWARD);
             float riderStrafe = dragon.getEntityData().get(Ignivorus.DATA_RIDER_STRAFE);
-            boolean isMoving = Math.abs(riderForward) > 0.01f || Math.abs(riderStrafe) > 0.01f;
+            boolean isMoving = dragon.isVehicle() ? Math.abs(riderForward) > 0.01f || Math.abs(riderStrafe) > 0.01f
+                    : dragon.getDeltaMovement().horizontalDistanceSqr() > 0.0025D;
             if (isMoving) {
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
+                controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
                 AnimationHelper.setAndContinue(state, BULLDOZING);
             } else {
-                controller.transitionLength(GROUND_TRANSITIONS.idle());
+                controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
                 AnimationHelper.setAndContinue(state, BULLDOZER_IDLE);
             }
             return PlayState.CONTINUE;

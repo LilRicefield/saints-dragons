@@ -51,8 +51,8 @@ public final class CodexTraitRerollPanel {
     private static final int TRAIT_NAME_FIELD_WIDTH = 56;
     private static final int TIER_FIELD_X = 127;
     private static final int TIER_FIELD_WIDTH = 20;
-    private static final int FIELD_Y = 54;
-    private static final int FIELD_HEIGHT = 11;
+    private static final int FIELD_Y = 55;
+    private static final int FIELD_HEIGHT = 10;
     private static final int WIDTH = BASE_WIDTH + FIELDS_OFFSET_X;
     private static final int HEIGHT = 166;
     private static final int COLOR = CodexLayout.TEXT_COLOR;

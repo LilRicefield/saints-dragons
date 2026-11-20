@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric.mixin.fabric;
 
 import com.leon.saintsdragons.client.camera.DragonFovEffects;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.camera.IgnivorusSkyfallScreenEffects;
 import com.leon.saintsdragons.client.renderer.DragonRiderAttachments;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -28,6 +29,7 @@ public class EntityRendererMixin {
 
     @Inject(method = "render", at = @At("HEAD"), require = 0)
     private void saintsdragons$beginRiderRenderFrame(CallbackInfo ci) {
+        VolitansActionCamera.update(Minecraft.getInstance());
         DragonRiderAttachments.beginRenderFrame(Minecraft.getInstance().level);
     }
 

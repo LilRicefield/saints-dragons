@@ -3,10 +3,13 @@ package com.leon.saintsdragons.forge.client.event;
 import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
 import com.leon.saintsdragons.client.camera.DragonFovEffects;
 import com.leon.saintsdragons.client.camera.DragonRideCameraController;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
+import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
 import com.leon.saintsdragons.client.camera.DragonDiveCameraWobble;
 import com.leon.saintsdragons.client.init.CommonClientLifecycleEvents;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.forge.client.camera.CameraLeanData;
+import com.leon.saintsdragons.forge.client.accessor.CameraAccessor;
 import com.leon.saintsdragons.forge.client.camera.DragonCameraState;
 import com.leon.saintsdragons.forge.platform.ForgeClientConfig;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
@@ -167,7 +170,17 @@ public class ClientEventHandler {
 
         DragonRideCameraController.CameraOutput output =
                 DragonRideCameraController.update(vehicle, (float) event.getPartialTick());
-        event.getCamera().move(-event.getCamera().getMaxZoom(output.zoom()), 0, 0);
+        float distance = output.zoom();
+        Entity rider = Minecraft.getInstance().getCameraEntity();
+        if (VolitansActionCamera.isDetached(vehicle) && vehicle instanceof RideableDragonBase dragon && rider != null) {
+            var seat = DragonSeatAnchoredCamera.resolve(dragon, rider, (float) event.getPartialTick());
+            if (seat != null) {
+                var pivot = seat.eyePosition(dragon, rider, (float) event.getPartialTick());
+                ((CameraAccessor) event.getCamera()).saintsdragons$invokeSetPosition(pivot.x, pivot.y, pivot.z);
+                distance += VolitansActionCamera.perspectiveDistance(vehicle);
+            }
+        }
+        event.getCamera().move(-event.getCamera().getMaxZoom(distance), 0, 0);
         double lateralShift = isThirdPersonBankingCameraEnabled() ? output.lateralShift() : 0.0D;
         event.getCamera().move(0, output.verticalShift(), lateralShift);
         event.setPitch(Mth.clamp(event.getPitch() + output.pitchOffset(), -90.0f, 90.0f));

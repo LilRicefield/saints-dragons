@@ -5,13 +5,14 @@ import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -24,7 +25,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class VolitansSpineEntity extends AbstractArrow implements GeoEntity {
+public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntity {
     private static final int LIFETIME_TICKS = VolitansStatProfile.SpineEffect.LIFETIME_TICKS;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("volitans_spine");
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
@@ -34,22 +35,22 @@ public class VolitansSpineEntity extends AbstractArrow implements GeoEntity {
 
     public VolitansSpineEntity(EntityType<? extends VolitansSpineEntity> type, Level level) {
         super(type, level);
-        this.pickup = Pickup.DISALLOWED;
-        this.setBaseDamage(0.0D);
+        this.setNoGravity(true);
     }
 
     public VolitansSpineEntity(Level level, LivingEntity owner) {
         this(ModEntities.VOLITANS_SPINE.get(), level);
         this.setOwner(owner);
-        this.pickup = Pickup.DISALLOWED;
-        this.setBaseDamage(0.0D);
+    }
+
+    @Override
+    protected void defineSynchedData() {
     }
 
     public void setImpactEffects(float damage, int poisonDurationTicks, int poisonAmplifier) {
         this.impactDamage = Math.max(0.0F, damage);
         this.poisonDurationTicks = Math.max(0, poisonDurationTicks);
         this.poisonAmplifier = Math.max(0, poisonAmplifier);
-        this.setBaseDamage(this.impactDamage);
     }
 
     @Override
@@ -71,11 +72,8 @@ public class VolitansSpineEntity extends AbstractArrow implements GeoEntity {
                     validTarget = false;
                 }
                 if (validTarget) {
-                    if (owner != null) {
-                        target.hurt(this.damageSources().mobAttack(owner), impactDamage);
-                    } else {
-                        target.hurt(this.damageSources().magic(), impactDamage);
-                    }
+                    target.hurt(owner != null ? this.damageSources().mobProjectile(this, owner)
+                            : this.damageSources().thrown(this, null), impactDamage);
                     if (poisonActive) {
                         target.addEffect(new MobEffectInstance(MobEffects.POISON, poisonDurationTicks, poisonAmplifier));
                     }
@@ -92,7 +90,7 @@ public class VolitansSpineEntity extends AbstractArrow implements GeoEntity {
         if (!super.canHitEntity(target)) {
             return false;
         }
-        if (target == getOwner()) {
+        if (target == getOwner() || getOwner() != null && target.isPassengerOfSameVehicle(getOwner())) {
             return false;
         }
         if (target instanceof LivingEntity living && this.getOwner() instanceof LivingEntity owner) {
@@ -125,8 +123,26 @@ public class VolitansSpineEntity extends AbstractArrow implements GeoEntity {
     }
 
     @Override
-    protected ItemStack getPickupItem() {
-        return ItemStack.EMPTY;
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putFloat("ImpactDamage", impactDamage);
+        tag.putInt("PoisonDuration", poisonDurationTicks);
+        tag.putInt("PoisonAmplifier", poisonAmplifier);
+        tag.putInt("SpineAge", tickCount);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setImpactEffects(tag.getFloat("ImpactDamage"), tag.getInt("PoisonDuration"), tag.getInt("PoisonAmplifier"));
+        tickCount = Math.max(0, tag.getInt("SpineAge"));
+        setNoGravity(true);
     }
 
     @Override

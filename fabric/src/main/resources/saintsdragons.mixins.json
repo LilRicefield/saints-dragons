@@ -35,7 +35,12 @@
     "PathfinderMobMixin",
     "PlayerMixin",
     "RedStoneWireBlockMixin",
-    "StructureTemplateEntityMixin"
+    "StructureTemplateEntityMixin",
+    "CommandSourceStackMixin",
+    "SummonCommandMixin",
+    "EntityDataAccessorMixin",
+    "EntityStorageMixin",
+    "ChunkEntityLoadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

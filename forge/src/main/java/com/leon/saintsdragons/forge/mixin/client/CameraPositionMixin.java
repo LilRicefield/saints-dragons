@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.forge.mixin.client;
 
 import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.forge.client.camera.CameraLeanData;
 import com.leon.saintsdragons.forge.client.camera.DragonCameraState;
 import com.leon.saintsdragons.forge.platform.ForgeClientConfig;
@@ -44,7 +45,8 @@ public abstract class CameraPositionMixin {
         }
 
         Entity vehicle = entity.getVehicle();
-        if (!(vehicle instanceof RideableDragonBase dragon) || !DragonSeatAnchoredCamera.supports(dragon)) {
+        if (!(vehicle instanceof RideableDragonBase dragon) || !DragonSeatAnchoredCamera.supports(dragon)
+                || VolitansActionCamera.isDetached(dragon)) {
             DragonCameraState.clearRoll();
             CameraLeanData.reset();
             return;

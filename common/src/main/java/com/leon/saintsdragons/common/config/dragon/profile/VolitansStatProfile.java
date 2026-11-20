@@ -30,6 +30,20 @@ public final class VolitansStatProfile {
         }
     }
 
+    public static final class RestAnimation {
+        public static final double ADULT_GROUND_DURATION_SECONDS = 1.6667D;
+        public static final int ADULT_GROUND_DURATION_TICKS = (int) Math.ceil(ADULT_GROUND_DURATION_SECONDS * 20.0D);
+        public static final int BABY_SIT_DOWN_TICKS = 50;
+        public static final int BABY_SIT_UP_TICKS = 25;
+        public static final int BABY_FALL_ASLEEP_TICKS = 51;
+        public static final int BABY_WAKE_UP_TICKS = 43;
+        public static final int UNDERWATER_FALL_ASLEEP_TICKS = 51;
+        public static final int UNDERWATER_WAKE_UP_TICKS = 43;
+
+        private RestAnimation() {
+        }
+    }
+
     public static final class FlightAnimation {
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;
@@ -282,7 +296,10 @@ public final class VolitansStatProfile {
 
         public static final int STARTUP_TICKS = 14;
         public static final int ACTIVE_TICKS_MAX = 20 * 15;
-        public static final int EXIT_TICKS = 52;
+        public static final int ANIMATION_TRANSITION_TICKS = 1;
+        public static final double EXIT_ANIMATION_SECONDS = 2.9167D;
+        public static final int EXIT_TICKS = (int) Math.ceil(EXIT_ANIMATION_SECONDS * 20.0D) + ANIMATION_TRANSITION_TICKS;
+        public static final int EXIT_INVULNERABILITY_TICKS = 52;
         public static final int EXIT_BURST_DELAY_TICKS = 28;
         public static final int EXIT_LATE_DUST_DELAY_TICKS = 50;
         public static final int ENTER_BURROW_MOUND_DELAY_TICKS = 13;
@@ -331,6 +348,7 @@ public final class VolitansStatProfile {
     }
 
     public static final class Entity {
+        public static final int ACTION_TRANSITION_TICKS = 4;
         public static final double BABY_MAX_HEALTH = 60.0D;
         public static final double BABY_ARMOR = 0.0D;
         public static final double GROUND_WALK_SPEED = 0.11D;
@@ -341,7 +359,7 @@ public final class VolitansStatProfile {
         public static final int RIDER_DASH_SOUND_TICKS = 60;
         public static final int FLEX_COOLDOWN_TICKS = 65;
         public static final int FLEX_SOUND_TICKS = 97;
-        public static final int RIDER_BACK_DASH_LOCK_TICKS = 0;
+        public static final int RIDER_BACK_DASH_LOCK_TICKS = (int) Math.ceil(1.0417D * 20.0D);
         public static final int RIDER_BACK_DASH_DURATION_TICKS = 8;
         public static final double RIDER_BACK_DASH_DISTANCE_BLOCKS = 12.0D;
         public static final double RIDER_BACK_DASH_HORIZONTAL_DRAG = 0.90D;
@@ -349,9 +367,11 @@ public final class VolitansStatProfile {
         public static final int RIDER_BACK_DASH_RECOVERY_TICKS = 5;
         public static final double RIDER_BACK_DASH_RECOVERY_DRAG = 0.82D;
         public static final float REACTIVE_HIT_EVADE_CHANCE = 0.35F;
+        public static final int RIDER_FORWARD_DASH_LOCK_TICKS = (int) Math.ceil(1.3333D * 20.0D);
         public static final int RIDER_FORWARD_DASH_DURATION_TICKS = 25;
         public static final double RIDER_FORWARD_DASH_DISTANCE_BLOCKS = 26.0D;
         public static final double RIDER_FORWARD_DASH_HORIZONTAL_DRAG = 0.90D;
+        public static final int RIDER_SIDE_DODGE_LOCK_TICKS = (int) Math.ceil(1.25D * 20.0D);
         public static final int RIDER_SIDE_DODGE_DURATION_TICKS = 7;
         public static final double RIDER_SIDE_DODGE_VERTICAL_DRAG = 0.95D;
         public static final double RIDER_SIDE_DODGE_RECOVERY_DRAG = 0.82D;
@@ -368,8 +388,8 @@ public final class VolitansStatProfile {
         public static final int SCENT_ASSESSMENT_TICKS = 90;
         public static final int WATER_SURFACE_SLEEP_SCAN_BLOCKS = 16;
         public static final double MIN_UNDERWATER_SLEEP_SURFACE_CLEARANCE = 10D;
-        public static final int TAKEOFF_ANIMATION_TICKS = 31;
-        public static final int TAKEOFF_LAUNCH_DELAY_TICKS = 15;
+        public static final double TAKEOFF_ANIMATION_SECONDS = 1.1667D;
+        public static final int TAKEOFF_ANIMATION_TICKS = (int) Math.ceil(TAKEOFF_ANIMATION_SECONDS * 20.0D);
         public static final int SLEEP_EXIT_SUPPRESSION_TICKS = 20;
         public static final int SLEEP_WAKE_SUPPRESSION_TICKS = 20;
         public static final int LANDED_CONTROL_LOCK_TICKS = 20;
@@ -414,6 +434,12 @@ public final class VolitansStatProfile {
         public static final double BURROW_MIN_RANGE = 8.0D;
         public static final double BURROW_MAX_RANGE = 40.0D;
         public static final double BURROW_CHASE_SPEED = 0.6045D;
+        public static final double DASH_MIN_RANGE = 8.0D;
+        public static final double DASH_MAX_RANGE = 26.0D;
+        public static final float DASH_CHANCE = 0.14F;
+        public static final float RETREATING_DASH_CHANCE = 0.20F;
+        public static final double DASH_MAX_HEIGHT_DIFFERENCE = 3.0D;
+        public static final int DASH_COOLDOWN_TICKS = 50;
         public static final int INITIAL_CHASE_COMMIT_TICKS = 32;
         public static final int RETREAT_CHASE_COMMIT_TICKS = 36;
         public static final int POST_ABILITY_CHASE_COMMIT_TICKS = 18;
@@ -550,8 +576,10 @@ public final class VolitansStatProfile {
         public static final double IMPACT_RADIUS = 20.0D;
         public static final int POISON_DURATION_TICKS = 20 * 30;
 
+        public static final int ANIMATION_TRANSITION_TICKS = 1;
         public static final int SLAMMING_ANIM_TICKS = 25;
-        public static final int RECOVERY_TICKS = 20;
+        public static final double SLAMMED_ANIMATION_SECONDS = 1.2083D;
+        public static final int RECOVERY_TICKS = (int) Math.ceil(SLAMMED_ANIMATION_SECONDS * 20.0D);
         public static final int POST_IMPACT_TAKEOFF_BLOCK_TICKS = 8;
         public static final double SLAM_EXTRA_PULL_PER_TICK = 0.15D;
         public static final double HORIZONTAL_DAMPING = 0.78D;
@@ -640,7 +668,9 @@ public final class VolitansStatProfile {
         public static final float BACK_SPIKE_SPEED = 2.9F;
         public static final float BACK_SPIKE_INACCURACY = 0.10F;
         public static final int BACK_SPIKE_DELAY_TICKS = 8;
-        public static final double BACK_SPIKE_Y_OFFSET = -3.0D;
+        public static final double BACK_SPIKE_HEIGHT_FACTOR = 0.75D;
+        public static final double BACK_SPIKE_AIM_RANGE = 64.0D;
+        public static final double BACK_SPIKE_SPREAD = 0.24D;
 
         private DashAbility() {
         }
@@ -650,8 +680,11 @@ public final class VolitansStatProfile {
         public static final double FIRING_RANGE = TorrentMiasmaAbility.STREAM_RANGE * 0.9D;
         public static final double START_GAP = 7.0D;
         public static final double STOP_GAP = 4.5D;
-        public static final float MIN_START_ENERGY = 0.25F;
+        public static final float MIN_START_ENERGY = 0.30F;
+        public static final float RESUME_ENERGY = 0.60F;
         public static final int DECISION_INTERVAL_TICKS = 8;
+        public static final int MIXED_DECISION_INTERVAL_TICKS = 24;
+        public static final float MIXED_BREATH_CHANCE = 0.35F;
         public static final int START_CADENCE_TICKS = 16;
         public static final int MAJOR_COOLDOWN_TICKS = 20;
         public static final int POISON_REFRESH_TICKS = 40;
@@ -660,10 +693,12 @@ public final class VolitansStatProfile {
         public static final float INITIAL_POISON_CHANCE = 0.5F;
         public static final int BURST_MIN_TICKS = 40;
         public static final int BURST_RANDOM_TICKS = 41;
+        public static final int MIXED_BURST_MIN_TICKS = 20;
+        public static final int MIXED_BURST_RANDOM_TICKS = 21;
         public static final int ALIGNMENT_GRACE_TICKS = 20;
         public static final int OBSTRUCTION_GRACE_TICKS = 12;
         public static final double EXTENSION_MIN_GAP = 10.0D;
-        public static final float EXTENSION_MIN_ENERGY = 0.4F;
+        public static final float EXTENSION_MIN_ENERGY = RESUME_ENERGY;
         public static final double EXTENSION_MAX_TARGET_SPEED_SQR = 0.04D;
         public static final float EXTENSION_CHANCE = 0.4F;
         public static final int EXTENSION_TICKS = 20;

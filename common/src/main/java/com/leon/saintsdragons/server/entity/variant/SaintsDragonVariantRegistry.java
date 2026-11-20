@@ -199,6 +199,9 @@ public final class SaintsDragonVariantRegistry {
                 if (structure.isValid()) {
                     roll -= spawn.chance();
                     if (roll < 0.0D) {
+                        if (DragonVariantAccess.isIvory(entity, definition.id())) {
+                            DragonVariantAccess.authorize(entity);
+                        }
                         return definition.id();
                     }
                 }

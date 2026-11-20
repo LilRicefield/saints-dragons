@@ -54,6 +54,7 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
@@ -998,6 +999,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private ResourceLocation setCurrentTextureVariantId(ResourceLocation variantId) {
         ResourceLocation dragonId = getDragonVariantTypeId();
         ResourceLocation normalized = SaintsDragonVariantRegistry.normalize(dragonId, variantId);
+        normalized = DragonVariantAccess.protectAssignment(this, normalized);
         this.entityData.set(DATA_TEXTURE_VARIANT_ID, normalized.toString());
         this.entityData.set(DATA_TEXTURE_VARIANT, SaintsDragonVariantRegistry.variantIdToLegacy(dragonId, normalized));
         return normalized;
@@ -1048,6 +1050,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             return;
         }
         ResourceLocation normalized = SaintsDragonVariantRegistry.normalize(dragonId, variantId);
+        normalized = DragonVariantAccess.protectAssignment(this, normalized);
         this.entityData.set(DATA_PENDING_ADULT_TEXTURE_VARIANT_ID, normalized.toString());
         this.entityData.set(DATA_PENDING_ADULT_TEXTURE_VARIANT, SaintsDragonVariantRegistry.variantIdToLegacy(dragonId, normalized));
     }
@@ -1059,6 +1062,12 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         if (getPendingAdultTextureVariantId() == null) {
             setPendingAdultTextureVariantId(chooseAdultTextureVariantId());
         }
+    }
+
+    @Override
+    public void restoreFrom(Entity entity) {
+        DragonVariantAccess.copyAuthorization(this, entity);
+        super.restoreFrom(entity);
     }
 
     protected void applyPendingAdultTextureVariant() {

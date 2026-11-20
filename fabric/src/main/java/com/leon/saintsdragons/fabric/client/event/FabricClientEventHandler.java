@@ -5,6 +5,8 @@ import com.leon.saintsdragons.client.debug.DragonVisionDebugClient;
 import com.leon.saintsdragons.client.debug.DragonVisionDebugRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import com.leon.saintsdragons.client.camera.DragonRideCameraController;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
+import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
 import com.leon.saintsdragons.client.camera.DragonDiveCameraWobble;
 import com.leon.saintsdragons.client.init.CommonClientLifecycleEvents;
 import com.leon.saintsdragons.fabric.client.accessor.CameraAccessor;
@@ -156,7 +158,17 @@ public class FabricClientEventHandler {
 
         DragonRideCameraController.CameraOutput output = DragonRideCameraController.update(vehicle, partialTicks);
         CameraAccessor cameraAccessor = (CameraAccessor) camera;
-        double maxZoom = cameraAccessor.saintsdragons$invokeGetMaxZoom(output.zoom());
+        float distance = output.zoom();
+        Entity rider = Minecraft.getInstance().getCameraEntity();
+        if (VolitansActionCamera.isDetached(vehicle) && vehicle instanceof RideableDragonBase dragon && rider != null) {
+            var seat = DragonSeatAnchoredCamera.resolve(dragon, rider, partialTicks);
+            if (seat != null) {
+                var pivot = seat.eyePosition(dragon, rider, partialTicks);
+                cameraAccessor.saintsdragons$invokeSetPosition(pivot.x, pivot.y, pivot.z);
+                distance += VolitansActionCamera.perspectiveDistance(vehicle);
+            }
+        }
+        double maxZoom = cameraAccessor.saintsdragons$invokeGetMaxZoom(distance);
         cameraAccessor.saintsdragons$invokeMove(-maxZoom, 0, 0);
         double lateralShift = FabricClientConfigAccess.isThirdPersonBankingCameraEnabled()
                 ? output.lateralShift()

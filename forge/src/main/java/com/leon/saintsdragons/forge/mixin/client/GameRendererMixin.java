@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.forge.mixin.client;
 
 import com.leon.saintsdragons.client.camera.IgnivorusSkyfallScreenEffects;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.input.DragonPartInteractionTargeting;
 import com.leon.saintsdragons.client.renderer.DragonRiderAttachments;
 import com.leon.saintsdragons.client.ui.SpeedLineOverlay;
@@ -41,6 +42,7 @@ public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At("HEAD"), require = 0)
     private void saintsdragons$beginRiderRenderFrame(float partialTick, long nanoTime, boolean renderLevel,
                                                       CallbackInfo ci) {
+        VolitansActionCamera.update(this.minecraft);
         DragonRiderAttachments.beginRenderFrame(this.minecraft.level);
     }
 

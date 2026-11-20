@@ -1,6 +1,9 @@
 package com.leon.saintsdragons.client.renderer;
 
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -20,8 +23,25 @@ public final class DragonSeatAnchoredCamera {
 
     @Nullable
     public static DragonRiderAttachments.SeatPose resolve(RideableDragonBase dragon, Entity rider, float partialTick) {
-        return supports(dragon)
-                ? DragonRiderAttachments.resolve(dragon, getSeatIndex(dragon, rider), partialTick) : null;
+        if (!supports(dragon)) return null;
+        float detachedWeight = VolitansActionCamera.poseWeight(dragon);
+        DragonRiderAttachments.SeatPose stable = VolitansActionCamera.reattachPose(dragon);
+        if (stable == null && detachedWeight > 0.0F) {
+            stable = DragonRiderAttachments.SeatPose.stable(DragonRiderSeatOffsets.VOLITANS,
+                    Mth.rotLerp(partialTick, dragon.yRotO, dragon.getYRot()));
+        }
+        DragonRiderAttachments.SeatPose pose;
+        if (detachedWeight >= 1.0F) {
+            pose = stable;
+        } else {
+            DragonRiderAttachments.SeatPose animated = VolitansActionCamera.entryPose(dragon);
+            if (animated == null) {
+                animated = DragonRiderAttachments.resolve(dragon, getSeatIndex(dragon, rider), partialTick);
+            }
+            pose = stable == null ? animated : animated == null ? stable : animated.blendCameraPose(stable, detachedWeight);
+        }
+        VolitansActionCamera.rememberPose(dragon, pose);
+        return pose;
     }
 
     public static Vec3 computePivot(RideableDragonBase dragon, Entity rider,

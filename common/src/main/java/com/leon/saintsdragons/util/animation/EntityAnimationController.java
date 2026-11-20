@@ -140,6 +140,9 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
             }
         }
         processWithHandoff(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        if (rotationHandoff != null && lastPlayState == PlayState.STOP) {
+            rotationHandoff.normalizeStoppedRotations(bones, snapshots, getBoneAnimationQueues());
+        }
         if (rotationHandoff != null && currentAnimation != null && lastPlayState == PlayState.CONTINUE) {
             rotationHandoff.apply(bones, snapshots, getBoneAnimationQueues(),
                     animationState == State.TRANSITIONING, overrideEasingTypeFunction.apply(animatable), seekTime);

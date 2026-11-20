@@ -835,6 +835,7 @@ public final class DragonPathDebugTracker {
             summary.append(",ignivorus={phase=").append(ignivorus.getAiPhaseDecision())
                     .append(",breath=").append(ignivorus.getAiFireBreathDecision())
                     .append(",fireball=").append(ignivorus.getAiFireballDecision())
+                    .append(",charge={").append(ignivorus.getCataclysmicCharge().debugSummary()).append('}')
                     .append(",energy=").append(Mth.floor(ignivorus.getFireBreathEnergy() * 100.0F))
                     .append(",breathReady=").append(ignivorus.isAiAirBreathReady()).append('}');
         }

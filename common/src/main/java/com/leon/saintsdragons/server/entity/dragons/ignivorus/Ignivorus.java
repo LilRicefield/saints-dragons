@@ -58,6 +58,7 @@ import com.leon.saintsdragons.server.entity.dragons.ignivorus.handlers.Ignivorus
 import com.leon.saintsdragons.server.entity.dragons.util.DragonGriefingRules;
 import com.leon.saintsdragons.server.entity.component.DragonBreathComponent;
 import com.leon.saintsdragons.server.entity.component.IgnivorusBreathStream;
+import com.leon.saintsdragons.server.entity.component.IgnivorusCataclysmicChargeComponent;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
@@ -358,6 +359,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private DragonVariantDefinition appliedAttributeVariant;
     private int fireTime = 0;
     private Vec3 fireServerTarget = null;
+    private final IgnivorusCataclysmicChargeComponent cataclysmicCharge = new IgnivorusCataclysmicChargeComponent(this);
     private boolean bulldozing = false;
     private int bulldozeCooldownTicks = 0;
     private final Map<Integer, Integer> bulldozeHitCooldowns = new HashMap<>();
@@ -734,6 +736,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void stopCustomStateForDeath() {
+        cataclysmicCharge.abort("death");
         if (!level().isClientSide) {
             clearRiderControlLock();
             this.getNavigation().stop();
@@ -977,6 +980,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void tickBulldozeState() {
+        cataclysmicCharge.tick();
         updateBulldozeStepHeight();
         if (!level().isClientSide) {
             boolean currentlyVehicle = this.isVehicle();
@@ -1002,7 +1006,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 bulldozeHitCooldowns.clear();
             }
 
-            if (bulldozing && currentlyVehicle) {
+            if (bulldozing && (currentlyVehicle || cataclysmicCharge.isCharging())) {
                 Vec3 forward = getBulldozeTunnelDirection(getDeltaMovement());
                 if (forward.lengthSqr() < 1.0E-6D) {
                     forward = getLookAngle().normalize();
@@ -1023,7 +1027,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 AABB combinedBox = dragonBox.minmax(forwardBox);
 
                 List<LivingEntity> entities = this.level().getEntitiesOfClass(LivingEntity.class, combinedBox,
-                    entity -> entity != this && entity != this.getControllingPassenger() && !this.isAlly(entity)
+                    entity -> entity != this && entity != this.getControllingPassenger()
+                            && entity.isAlive() && entity.attackable() && !this.isAlly(entity)
                 );
                 for (LivingEntity target : entities) {
                     int entityId = target.getId();
@@ -1031,7 +1036,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                         continue;
                     }
 
-                    target.hurt(this.damageSources().mobAttack(this), resolveBulldozeDamage());
+                    if (target.hurt(this.damageSources().mobAttack(this), resolveBulldozeDamage())) {
+                        cataclysmicCharge.onHit(target);
+                    }
                     double knockbackStrength = IgnivorusStatProfile.CataclysmicChargeAbility.KNOCKBACK_STRENGTH;
                     double dx = this.getX() - target.getX();
                     double dz = this.getZ() - target.getZ();
@@ -1053,7 +1060,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void updateBulldozeStepHeight() {
-        setMaxUpStep(bulldozing && isVehicle() ? BULLDOZE_MAX_UP_STEP : DEFAULT_MAX_UP_STEP);
+        setMaxUpStep(bulldozing && (isVehicle() || cataclysmicCharge.isCharging()) ? BULLDOZE_MAX_UP_STEP : DEFAULT_MAX_UP_STEP);
     }
 
     private void tickPhase2State() {
@@ -1445,6 +1452,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             if (leapMovement.isActive()) {
                 leapMovement.applyDirectTravelMotion();
             }
+            return;
+        }
+
+        if (cataclysmicCharge.isActive()) {
+            setDeltaMovement(cataclysmicCharge.travelVelocity());
+            super.travel(Vec3.ZERO);
             return;
         }
 
@@ -1859,22 +1872,59 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return;
         }
         if (bulldozing) {
-            bulldozing = false;
-            this.entityData.set(DATA_BULLDOZING, false);
-            setAccelerating(false);
-            bulldozeCooldownTicks = IgnivorusStatProfile.CataclysmicChargeAbility.COOLDOWN_TICKS;
-            lockRiderControls(20);
-            animationHandler.triggerBulldozeExitAnimation();
-            getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BULLDOZER_EXIT.get(), 1.0f, 1.0f, 45);
+            endCataclysmicCharge(IgnivorusStatProfile.CataclysmicChargeAbility.COOLDOWN_TICKS);
         } else {
-
-            bulldozing = true;
-            this.entityData.set(DATA_BULLDOZING, true);
-            setAccelerating(true);
-            lockRiderControls(BULLDOZE_ENTER_TICKS);
-            animationHandler.triggerBulldozeEnterAnimation();
-            getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BULLDOZER_ENTER.get(), 1.0f, 1.0f, 80);
+            beginCataclysmicCharge();
         }
+    }
+
+    public IgnivorusCataclysmicChargeComponent getCataclysmicCharge() {
+        return cataclysmicCharge;
+    }
+
+    public int getBulldozeCooldownTicks() {
+        return bulldozeCooldownTicks;
+    }
+
+    public boolean beginCataclysmicCharge() {
+        if (bulldozing || bulldozeCooldownTicks > 0 || !isAlive() || isDying()) return false;
+        getAIMovement().stop();
+        getNavigation().stop();
+        bulldozing = true;
+        this.entityData.set(DATA_BULLDOZING, true);
+        setAccelerating(true);
+        bulldozeHitCooldowns.clear();
+        lockRiderControls(BULLDOZE_ENTER_TICKS);
+        animationHandler.triggerBulldozeEnterAnimation();
+        getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BULLDOZER_ENTER.get(), 1.0f, 1.0f, 80);
+        return true;
+    }
+
+    public void endCataclysmicCharge(int cooldownTicks) {
+        if (!bulldozing) return;
+        bulldozing = false;
+        this.entityData.set(DATA_BULLDOZING, false);
+        setAccelerating(false);
+        bulldozeHitCooldowns.clear();
+        bulldozeCooldownTicks = Math.max(bulldozeCooldownTicks, cooldownTicks);
+        Vec3 velocity = getDeltaMovement();
+        setDeltaMovement(0, velocity.y, 0);
+        clearRiderControlLock();
+        lockRiderControls(IgnivorusStatProfile.CataclysmicChargeAbility.EXIT_TICKS);
+        animationHandler.triggerBulldozeExitAnimation();
+        getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_BULLDOZER_EXIT.get(), 1.0f, 1.0f, 45);
+    }
+
+    public void cancelCataclysmicCharge(int cooldownTicks) {
+        bulldozing = false;
+        this.entityData.set(DATA_BULLDOZING, false);
+        setAccelerating(false);
+        bulldozeHitCooldowns.clear();
+        bulldozeCooldownTicks = Math.max(bulldozeCooldownTicks, cooldownTicks);
+        stopHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, "bulldozer_enter");
+        stopHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, "bulldozer_exit");
+        Vec3 velocity = getDeltaMovement();
+        setDeltaMovement(0, velocity.y, 0);
     }
 
     protected void onRiderLeapSlam() {
@@ -2219,6 +2269,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public String getAiAirCombatBlockReason() {
+        if (cataclysmicCharge.isActive() || isBulldozing()) return "cataclysmic-charge";
         if (isAiSpecialCombatActive()) return "special-combat";
         if (areRiderControlsLocked()) return "controls-locked";
         return isLeaping() || isLeapImpactRecovering() ? "leap" : null;
@@ -2885,6 +2936,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public void onDeathAbilityStarted() {
+        cataclysmicCharge.abort("death");
         setBreathingFire(false);
         clearFireBreathPath();
         super.onDeathAbilityStarted();
@@ -2974,10 +3026,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
         boolean isBeingRidden = this.isVehicle();
         Vec3 velocity = this.getDeltaMovement();
-        if (isBeingRidden && bulldozing) {
+        if (bulldozing && (isBeingRidden || cataclysmicCharge.isCharging())) {
             clearBulldozeTunnel(getBulldozeTunnelDirection(velocity));
             return;
         }
+        if (cataclysmicCharge.isActive()) return;
 
         double speed = velocity.horizontalDistanceSqr();
         boolean collisionStuck = this.horizontalCollision || this.isInWall();
@@ -3334,6 +3387,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         this.combatManager.saveToNBT(tag);
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
         tag.putBoolean("Bulldozing", bulldozing);
+        tag.putBoolean("AiCataclysmicCharge", cataclysmicCharge.isActive());
         tag.putInt("BulldozeCooldownTicks", Math.max(0, bulldozeCooldownTicks));
         tag.putBoolean("Phase2Active", phase2Active);
         tag.putInt("Phase2CooldownTicks", Math.max(0, phase2CooldownTicks));
@@ -3356,12 +3410,18 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         if (tag.contains("FeedingCooldownTicks")) {
             this.entityData.set(DATA_FEEDING_COOLDOWN, Math.max(0, tag.getInt("FeedingCooldownTicks")));
         }
+        cataclysmicCharge.reset();
         if (tag.contains("Bulldozing")) {
-            bulldozing = tag.getBoolean("Bulldozing");
+            bulldozing = tag.getBoolean("Bulldozing") && !tag.getBoolean("AiCataclysmicCharge");
             this.entityData.set(DATA_BULLDOZING, bulldozing);
         }
         if (tag.contains("BulldozeCooldownTicks")) {
             bulldozeCooldownTicks = Math.max(0, tag.getInt("BulldozeCooldownTicks"));
+        }
+        if (tag.getBoolean("AiCataclysmicCharge")) {
+            bulldozeCooldownTicks = Math.max(bulldozeCooldownTicks, IgnivorusStatProfile.CataclysmicChargeAbility.AI_COOLDOWN_TICKS);
+            clearRiderControlLock();
+            setDeltaMovement(Vec3.ZERO);
         }
         if (tag.contains("Phase2Active")) {
             phase2Active = tag.getBoolean("Phase2Active");

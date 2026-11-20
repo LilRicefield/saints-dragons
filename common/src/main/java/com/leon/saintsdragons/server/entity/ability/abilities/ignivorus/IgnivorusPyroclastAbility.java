@@ -46,7 +46,12 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
     private int aiReleaseTicks;
     private int aiLostSightTicks;
     private boolean aiReleasePending;
+    private int aiHoldTicks;
+    private int aiHoldDurationTicks;
     private int aiAlignmentTicks;
+    private @Nullable AiLaunch committedAiLaunch;
+    private @Nullable String activeChargeAnimation;
+    private @Nullable String activeShootAnimation;
     private int aiAimTick = Integer.MIN_VALUE;
     private String aiAimFailure = "no-visible-observation";
     private DragonCombatAim.Shot aiShot = DragonCombatAim.Shot.NO_TARGET;
@@ -61,10 +66,10 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
     @Override
     public boolean tryAbility() {
         Ignivorus dragon = getUser();
-        boolean airborne = dragon.isFlying() || dragon.isTakeoff() || dragon.isLanding() || dragon.isHovering();
         boolean hasRider = dragon.getControllingPassenger() != null;
-        boolean aiUse = !dragon.isVehicle() && dragon.getTarget() != null;
-        return hasRider || ((dragon.isPhase2Active() || airborne) && aiUse);
+        boolean aiUse = !dragon.isVehicle() && dragon.isTargetValid(dragon.getTarget())
+                && !dragon.isBaby() && !dragon.isInWaterOrBubble();
+        return hasRider || aiUse;
     }
 
     @Override
@@ -84,6 +89,12 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
                     PyroclastAbility.AI_AIR_RELEASE_MAX_TICKS - PyroclastAbility.AI_AIR_RELEASE_MIN_TICKS + 1) : 0;
             aiLostSightTicks = 0;
             aiReleasePending = false;
+            aiHoldTicks = 0;
+            aiHoldDurationTicks = aiControlled ? PyroclastAbility.AI_HOLD_MIN_TICKS + dragon.getRandom().nextInt(
+                    PyroclastAbility.AI_HOLD_MAX_TICKS - PyroclastAbility.AI_HOLD_MIN_TICKS + 1) : 0;
+            committedAiLaunch = null;
+            activeChargeAnimation = null;
+            activeShootAnimation = null;
             aiAlignmentTicks = 0;
             aiAimTick = Integer.MIN_VALUE;
             aiSolution = null;
@@ -113,15 +124,15 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
 
         if (aiControlled && !getUser().level().isClientSide) {
             Ignivorus dragon = getUser();
-            if (dragon.isVehicle() || aiTarget == null || aiTarget != dragon.getTarget()
-                    || !aiTarget.isAlive() || !dragon.isTargetValid(aiTarget)) {
+            if (dragon.isVehicle() || !releaseRequested && (aiTarget == null || aiTarget != dragon.getTarget()
+                    || !aiTarget.isAlive() || !dragon.isTargetValid(aiTarget))) {
                 cancelAiCast("target-changed");
                 return;
             }
             updateAiAim();
         }
 
-        if (aiAirCast && !getUser().level().isClientSide) {
+        if (aiAirCast && !releaseRequested && !getUser().level().isClientSide) {
             Ignivorus dragon = getUser();
             var target = dragon.getTarget();
             if (dragon.getControllingPassenger() != null || !dragon.isAerial()
@@ -140,22 +151,25 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
         }
 
         if (aiReleasePending && !getUser().level().isClientSide) {
-            aiAlignmentTicks++;
-            if (aiShot == DragonCombatAim.Shot.ALIGNED && getUser().getCombatAim().ready(PyroclastAbility.AI_ALIGNED_TICKS)
-                    && aiSolution != null) {
-                if (clearTrajectory(getUser(), getFireballOrigin(getUser()), aiSolution.direction(),
-                        aiSolution.travelTicks(), PyroclastAbility.BASE_SCALE * getChargeMultiplier(releaseChargeTicks))) {
+            if (aiHoldTicks < aiHoldDurationTicks) {
+                aiHoldTicks++;
+                getUser().setAiFireballDecision("holding:stage-" + getChargeLevel(releaseChargeTicks) + ":" + aiHoldTicks);
+            } else {
+                aiAlignmentTicks++;
+                boolean aligned = aiShot == DragonCombatAim.Shot.ALIGNED
+                        && getUser().getCombatAim().ready(PyroclastAbility.AI_ALIGNED_TICKS) && aiSolution != null;
+                boolean clear = aligned && clearTrajectory(getUser(), getFireballOrigin(getUser()), aiSolution.direction(),
+                        aiSolution.travelTicks(), PyroclastAbility.BASE_SCALE * getChargeMultiplier(releaseChargeTicks));
+                if (clear) {
+                    committedAiLaunch = new AiLaunch(aiSolution.direction(), aiSolution.expectedDistance());
                     beginRelease();
                 } else {
-                    cancelAiCast("trajectory-blocked");
-                    return;
-                }
-            } else {
-                String reason = aiSolution == null ? aiAimFailure : aiShot.reason();
-                getUser().setAiFireballDecision("aligning:" + reason + ":" + aiAlignmentTicks);
-                if (aiAlignmentTicks >= PyroclastAbility.AI_ALIGNMENT_TICKS) {
-                    cancelAiCast("alignment-timeout:" + reason);
-                    return;
+                    String reason = aligned ? "trajectory-blocked" : aiSolution == null ? aiAimFailure : aiShot.reason();
+                    getUser().setAiFireballDecision("aligning:" + reason + ":" + aiAlignmentTicks);
+                    if (aiAlignmentTicks >= PyroclastAbility.AI_ALIGNMENT_TICKS) {
+                        cancelAiCast(aligned ? "trajectory-blocked" : "alignment-timeout:" + reason);
+                        return;
+                    }
                 }
             }
         }
@@ -167,8 +181,7 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
                 getUser().level().broadcastEntityEvent(getUser(), Ignivorus.FIREBALL_PRE_SHOT_STAR_EVENT);
             }
             if (releaseTicks >= PyroclastAbility.FIRE_RELEASE_TICKS) {
-                fireFireball(releaseChargeTicks);
-                hasFired = true;
+                hasFired = fireFireball(releaseChargeTicks);
                 end();
             }
             return;
@@ -198,7 +211,8 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
     public void end() {
         if (aiControlled && ("windup".equals(getUser().getAiFireballDecision())
                 || getUser().getAiFireballDecision().startsWith("release:")
-                || getUser().getAiFireballDecision().startsWith("aligning:"))) {
+                || getUser().getAiFireballDecision().startsWith("aligning:")
+                || getUser().getAiFireballDecision().startsWith("holding:"))) {
             getUser().setAiFireballDecision("cancelled");
         }
         if (learningTrial != 0) {
@@ -250,10 +264,10 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
         };
     }
 
-    private void fireFireball(int chargeAtRelease) {
+    private boolean fireFireball(int chargeAtRelease) {
         Ignivorus dragon = getUser();
         if (!(dragon.level() instanceof ServerLevel server)) {
-            return;
+            return false;
         }
 
         Vec3 spawnPos = getFireballOrigin(dragon);
@@ -262,8 +276,16 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
         float damage = resolveImpactDamage() * multiplier;
         double radius = PyroclastAbility.BASE_IMPACT_RADIUS * multiplier;
         float scale = PyroclastAbility.BASE_SCALE * multiplier;
-        AiLaunch launch = aiControlled ? predictAiLaunch(dragon, spawnPos, scale) : null;
-        if (aiControlled && launch == null) return;
+        AiLaunch launch = aiControlled ? committedAiLaunch : null;
+        if (aiControlled && launch == null) return false;
+        if (aiControlled && aiTarget != null && aiTarget == dragon.getTarget() && dragon.isTargetValid(aiTarget)) {
+            AiSolution latest = predictAiSolution(dragon, spawnPos, scale);
+            if (latest != null && dragon.getCombatAim().assessDirection(latest.direction(),
+                    PyroclastAbility.AI_SHOT_TOLERANCE_DEGREES) == DragonCombatAim.Shot.ALIGNED
+                    && clearTrajectory(dragon, spawnPos, latest.direction(), latest.travelTicks(), scale)) {
+                launch = new AiLaunch(latest.direction(), latest.expectedDistance());
+            }
+        }
         Vec3 direction = aiControlled ? launch.direction() : getAimDirection(dragon);
 
         IgnivorusFireballEntity fireball = new IgnivorusFireballEntity(server, spawnPos, dragon,
@@ -286,12 +308,27 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
                 case 2 -> Ignivorus.FIREBALL_LEVEL_TWO_MOUTH_EVENT;
                 default -> Ignivorus.FIREBALL_MOUTH_EVENT;
             });
+            return true;
         } else if (aiControlled) {
             dragon.setAiFireballDecision("spawn-rejected");
         }
+        return false;
     }
 
     private void resetChargeState() {
+        if (!getUser().level().isClientSide) {
+            if (activeChargeAnimation != null) {
+                getUser().stopHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeChargeAnimation);
+            }
+            if (!hasFired && activeShootAnimation != null) {
+                getUser().stopHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeShootAnimation);
+            }
+        }
+        activeChargeAnimation = null;
+        activeShootAnimation = null;
+        committedAiLaunch = null;
+        aiHoldTicks = 0;
+        aiHoldDurationTicks = 0;
         chargeTicks = 0;
         lastChargeAnimLevel = 0;
         hasFired = false;
@@ -386,27 +423,6 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
         return null;
     }
 
-    private @Nullable AiLaunch predictAiLaunch(Ignivorus dragon, Vec3 origin, float scale) {
-        AiSolution solution = predictAiSolution(dragon, origin, scale);
-        if (solution == null) return rejectAiLaunch(dragon, aiAimFailure);
-        DragonCombatAim.Shot shot = dragon.getCombatAim().assessDirection(solution.direction(), PyroclastAbility.AI_SHOT_TOLERANCE_DEGREES);
-        if (shot != DragonCombatAim.Shot.ALIGNED) return rejectAiLaunch(dragon, "release-" + shot.reason());
-        if (!clearTrajectory(dragon, origin, solution.direction(), solution.travelTicks(), scale)) {
-            return rejectAiLaunch(dragon, "trajectory-blocked");
-        }
-        return new AiLaunch(solution.direction(), solution.expectedDistance());
-    }
-
-    private @Nullable AiLaunch rejectAiLaunch(Ignivorus dragon, String reason) {
-        dragon.setAiFireballDecision(reason);
-        if (learningTrial != 0) {
-            dragon.getCombatLearning().finishAttack(learningTrial, "trajectory-blocked".equals(reason)
-                    ? DragonCombatLearning.Outcome.BLOCKED : DragonCombatLearning.Outcome.RESPONSE_ONLY);
-            learningTrial = 0;
-        }
-        return null;
-    }
-
     private Vec3 simulateDisplacement(Vec3 direction, double ticks, float scale) {
         Vec3 motion = direction.scale(PyroclastAbility.FIREBALL_SPEED);
         Vec3 displacement = Vec3.ZERO;
@@ -452,23 +468,24 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
 
     private void triggerChargeAnimation(int level) {
         Ignivorus dragon = getUser();
+        activeChargeAnimation = fireballAnimation("fireball_level" + level + "_charge");
         switch (level) {
             case 1 -> {
-                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, fireballAnimation("fireball_level1_charge"));
+                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeChargeAnimation);
                 if (!dragon.level().isClientSide) {
                     dragon.level().broadcastEntityEvent(dragon, Ignivorus.FIREBALL_CHARGE_EVENT);
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LEVEL1_CHARGE.get(), 1.0f, 1.0f, PyroclastAbility.LEVEL_1_CHARGE_SOUND_TICKS);
                 }
             }
             case 2 -> {
-                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, fireballAnimation("fireball_level2_charge"));
+                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeChargeAnimation);
                 if (!dragon.level().isClientSide) {
                     dragon.level().broadcastEntityEvent(dragon, Ignivorus.FIREBALL_LEVEL_TWO_CHARGE_EVENT);
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LEVEL2_CHARGE.get(), 1.0f, 1.0f, PyroclastAbility.LEVEL_2_CHARGE_SOUND_TICKS);
                 }
             }
             case 3 -> {
-                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, fireballAnimation("fireball_level3_charge"));
+                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeChargeAnimation);
                 if (!dragon.level().isClientSide) {
                     dragon.level().broadcastEntityEvent(dragon, Ignivorus.FIREBALL_LEVEL_THREE_CHARGE_EVENT);
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LEVEL3_CHARGE.get(), 1.0f, 1.0f, PyroclastAbility.LEVEL_3_CHARGE_SOUND_TICKS);
@@ -481,21 +498,22 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
 
     private void triggerShootAnimation(int level) {
         Ignivorus dragon = getUser();
+        activeShootAnimation = fireballAnimation("fireball_level" + level + "_shoot");
         switch (level) {
             case 2 -> {
-                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, fireballAnimation("fireball_level2_shoot"));
+                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeShootAnimation);
                 if (!dragon.level().isClientSide) {
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LEVEL2_SHOOTS.get(), 1.0f, 1.0f, PyroclastAbility.LEVEL_2_SHOOT_SOUND_TICKS);
                 }
             }
             case 3 -> {
-                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, fireballAnimation("fireball_level3_shoot"));
+                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeShootAnimation);
                 if (!dragon.level().isClientSide) {
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LEVEL3_SHOOTS.get(), 1.0f, 1.0f, PyroclastAbility.LEVEL_3_SHOOT_SOUND_TICKS);
                 }
             }
             default -> {
-                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, fireballAnimation("fireball_level1_shoot"));
+                dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, activeShootAnimation);
                 if (!dragon.level().isClientSide) {
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LEVEL1_SHOOTS.get(), 1.0f, 1.0f, PyroclastAbility.LEVEL_1_SHOOT_SOUND_TICKS);
                 }

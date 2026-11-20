@@ -131,7 +131,12 @@ public final class IgnivorusCollisionState {
                     || Math.abs(dragon.getEntityData().get(Ignivorus.DATA_RIDER_STRAFE)) > 0.01F;
             movement = !moving ? 0 : dragon.getEntityData().get(Ignivorus.DATA_ACCELERATING) ? 2 : 1;
         }
-        if (dragon.isBulldozing()) return movement == 0 ? "bulldozer_idle" : "bulldozing";
+        if (dragon.isBulldozing()) {
+            if (!dragon.isVehicle() && dragon.getCataclysmicCharge().isActive()) {
+                return dragon.getCataclysmicCharge().isCharging() ? "bulldozing" : "bulldozer_idle";
+            }
+            return movement == 0 ? "bulldozer_idle" : "bulldozing";
+        }
         return (dragon.isPhase2Active() ? "phase2_" : "") + (movement == 2 ? "run" : movement == 1 ? "walk" : "idle");
     }
 

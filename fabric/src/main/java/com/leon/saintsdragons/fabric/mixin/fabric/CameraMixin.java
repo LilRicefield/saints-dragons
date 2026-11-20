@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric.mixin.fabric;
 
 import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
+import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.fabric.client.accessor.CameraAccessor;
 import com.leon.saintsdragons.fabric.client.camera.CameraLeanData;
 import com.leon.saintsdragons.fabric.client.camera.DragonCameraState;
@@ -101,7 +102,8 @@ public abstract class CameraMixin implements CameraAccessor {
         }
 
         Entity vehicle = focusedEntity.getVehicle();
-        if (!(vehicle instanceof RideableDragonBase dragon) || !DragonSeatAnchoredCamera.supports(dragon)) {
+        if (!(vehicle instanceof RideableDragonBase dragon) || !DragonSeatAnchoredCamera.supports(dragon)
+                || VolitansActionCamera.isDetached(dragon)) {
             DragonCameraState.clearRoll();
             CameraLeanData.reset();
             return;

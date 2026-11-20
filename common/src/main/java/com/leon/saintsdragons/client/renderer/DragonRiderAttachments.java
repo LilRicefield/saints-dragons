@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
@@ -167,6 +168,19 @@ public final class DragonRiderAttachments {
 
         private SeatPose(Matrix4f riderTransform) {
             this.riderTransform = riderTransform;
+        }
+
+        public static SeatPose stable(Vec3 localOffset, float yawDegrees) {
+            return new SeatPose(new Matrix4f().rotateY(-yawDegrees * Mth.DEG_TO_RAD)
+                    .translate((float) localOffset.x, (float) localOffset.y, (float) localOffset.z));
+        }
+
+        public SeatPose blendCameraPose(SeatPose other, float weight) {
+            Vector3f position = riderTransform.getTranslation(new Vector3f())
+                    .lerp(other.riderTransform.getTranslation(new Vector3f()), weight);
+            Quaternionf rotation = riderTransform.getUnnormalizedRotation(new Quaternionf())
+                    .slerp(other.riderTransform.getUnnormalizedRotation(new Quaternionf()), weight);
+            return new SeatPose(new Matrix4f().translation(position).rotate(rotation));
         }
 
         public Vec3 eyePosition(RideableDragonBase dragon, Entity rider, float partialTick) {

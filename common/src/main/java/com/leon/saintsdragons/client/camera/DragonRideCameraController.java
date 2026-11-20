@@ -37,6 +37,8 @@ public final class DragonRideCameraController {
         double targetLateralShift = airOrWaterMode ? computeTargetLateralShift(vehicle, partialTick, profile) : 0.0;
         double targetVerticalShift = airOrWaterMode ? profile.airOrWaterVerticalShift() : profile.groundedVerticalShift();
         float targetPitchOffset = airOrWaterMode ? profile.airOrWaterPitchOffset() : profile.groundedPitchOffset();
+        float detachedWeight = VolitansActionCamera.detachedWeight(vehicle);
+        targetZoom += VolitansActionCamera.EXTRA_DISTANCE * detachedWeight;
 
         double frameScale = state.consumeFrameScale();
         state.zoom = (float) approach(state.zoom, targetZoom, frameAdjustedSmoothing(profile.zoomSmoothing(), frameScale));
@@ -44,7 +46,13 @@ public final class DragonRideCameraController {
         state.verticalShift = approach(state.verticalShift, targetVerticalShift, frameAdjustedSmoothing(profile.verticalShiftSmoothing(), frameScale));
         state.pitchOffset = (float) approach(state.pitchOffset, targetPitchOffset, frameAdjustedSmoothing(profile.pitchSmoothing(), frameScale));
 
-        return new CameraOutput(state.zoom, state.lateralShift, state.verticalShift, state.pitchOffset);
+        if (VolitansActionCamera.startedInFirstPerson(vehicle)) {
+            return new CameraOutput((state.zoom + VolitansActionCamera.THIRD_PERSON_DISTANCE) * detachedWeight,
+                    0.0D, 0.0D, 0.0F);
+        }
+        float offsetWeight = 1.0F - detachedWeight;
+        return new CameraOutput(state.zoom, state.lateralShift * offsetWeight,
+                state.verticalShift * offsetWeight, state.pitchOffset * offsetWeight);
     }
 
     public static void reset() {

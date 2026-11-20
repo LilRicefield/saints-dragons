@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.item.util.BinderComponentUtil;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -152,6 +153,7 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
         if (!dragon.isRemoved()) {
             return ItemStack.EMPTY;
         }
+        DragonVariantAccess.markBound(dragon);
         onDragonCaptured(dragon, player, copied);
         awardPocketDragonAdvancement(player);
         player.displayClientMessage(Component.translatable(getCapturedMessageKey(), dragon.getName().getString()), true);
@@ -192,6 +194,10 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
         if (tag.contains(getDragonDataKey())) {
             try {
                 CompoundTag dragonData = tag.getCompound(getDragonDataKey());
+                if (!DragonVariantAccess.prepareBinderRestore(newDragon, dragonData, originalUUID, player)) {
+                    player.displayClientMessage(Component.translatable("saintsdragons.command.variant.ivory_protected"), true);
+                    return false;
+                }
                 newDragon.load(dragonData);
                 newDragon.setBoundInBinder(false);
             } catch (Exception e) {
@@ -235,6 +241,7 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
             player.displayClientMessage(Component.translatable(getReleaseFailedMessageKey(), dragonName), true);
             return false;
         }
+        DragonVariantAccess.markReleased(newDragon);
 
         UUID resolvedOwnerUUID = ownerUUID != null ? ownerUUID : player.getUUID();
         DragonCodexSavedData codexData = DragonCodexSavedData.get(serverLevel);

@@ -35,11 +35,12 @@ public class CodexPhysiologyPanel {
     private final ResourceLocation brushingAvailableIcon1;
     private final ResourceLocation brushingAvailableIcon2;
     private final ResourceLocation brushingUnavailableIcon;
+    private final ResourceLocation traitsFrame;
 
     public CodexPhysiologyPanel(ResourceLocation healthIcon, ResourceLocation armorIcon, ResourceLocation genderIcon,
                                 ResourceLocation hungerIcon, ResourceLocation happinessIcon, ResourceLocation variantIcon,
                                 ResourceLocation brushingAvailableIcon1, ResourceLocation brushingAvailableIcon2,
-                                ResourceLocation brushingUnavailableIcon) {
+                                ResourceLocation brushingUnavailableIcon, ResourceLocation traitsFrame) {
         this.healthIcon = healthIcon;
         this.armorIcon = armorIcon;
         this.genderIcon = genderIcon;
@@ -49,6 +50,7 @@ public class CodexPhysiologyPanel {
         this.brushingAvailableIcon1 = brushingAvailableIcon1;
         this.brushingAvailableIcon2 = brushingAvailableIcon2;
         this.brushingUnavailableIcon = brushingUnavailableIcon;
+        this.traitsFrame = traitsFrame;
     }
 
     public void draw(GuiGraphics guiGraphics, Font font, CodexTab activeTab, CodexDragonEntry selected,
@@ -96,6 +98,7 @@ public class CodexPhysiologyPanel {
             } else if (selected.supportsBrushing()) {
                 drawBrushingIndicator(guiGraphics, font, selected, leftPos, topPos);
             }
+            drawTraitsFrame(guiGraphics, leftPos, topPos);
             drawTraits(guiGraphics, font, selected, leftPos, topPos, mouseX, mouseY, rerollSelectionActive);
         } else if (activeTab == CodexTab.ECOLOGY) {
             ecologyPanel.draw(guiGraphics, font, selected, ecologyPage, contentX, contentY, mouseX, mouseY);
@@ -110,26 +113,47 @@ public class CodexPhysiologyPanel {
         int y = topPos + CodexLayout.TRAITS_OFFSET_Y;
         graphics.drawString(font, Component.translatable("saintsdragons.gui.draconic_codex.physiology.traits"),
                 x, y, CodexLayout.TEXT_COLOR, false);
+        int rowLeft = CodexLayout.getTraitRowX(leftPos, CodexLayout.TRAIT_TEXT_WIDTH);
         for (int slot = 0; slot < DragonTraitRegistry.MAX_TRAITS; slot++) {
             String text = slot < selected.traits().size()
                     ? Component.translatable(selected.traits().get(slot).translationKey()).getString()
                     : Component.translatable("saintsdragons.gui.draconic_codex.physiology.trait_empty").getString();
             text = font.plainSubstrByWidth(text, CodexLayout.TRAIT_TEXT_WIDTH);
+            int rowX = CodexLayout.getTraitRowX(leftPos, font.width(text));
+            int color = slot < selected.traits().size()
+                    ? CodexTraitRarity.from(selected.traits().get(slot)).color() : CodexLayout.TEXT_COLOR;
             int rowY = CodexLayout.getTraitRowY(topPos, slot);
             boolean hovered = rerollSelectionActive && slot < selected.traits().size()
-                    && mouseX >= x && mouseX < x + CodexLayout.TRAIT_TEXT_WIDTH
+                    && mouseX >= rowLeft && mouseX < rowLeft + CodexLayout.TRAIT_TEXT_WIDTH
                     && mouseY >= rowY && mouseY < rowY + font.lineHeight;
             if (hovered) {
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         if (dx != 0 || dy != 0) {
-                            graphics.drawString(font, text, x + dx, rowY + dy, 0xFFFFFF, false);
+                            graphics.drawString(font, text, rowX + dx, rowY + dy, 0xFFFFFF, false);
                         }
                     }
                 }
             }
-            graphics.drawString(font, text, x, rowY, CodexLayout.TEXT_COLOR, false);
+            int tierStart = text.lastIndexOf(' ') + 1;
+            String tierText = text.substring(tierStart);
+            if (slot < selected.traits().size() && selected.traits().get(slot).roll() != null
+                    && tierText.matches("I|II|III|IV|V|VI")) {
+                String nameText = text.substring(0, tierStart);
+                graphics.drawString(font, nameText, rowX, rowY, CodexLayout.TEXT_COLOR, false);
+                graphics.drawString(font, tierText, rowX + font.width(nameText), rowY, color, false);
+            } else {
+                graphics.drawString(font, text, rowX, rowY, CodexLayout.TEXT_COLOR, false);
+            }
         }
+    }
+
+    private void drawTraitsFrame(GuiGraphics graphics, int leftPos, int topPos) {
+        int frameX = leftPos + CodexLayout.TRAIT_FRAME_OFFSET_X;
+        int frameY = topPos + CodexLayout.TRAIT_FRAME_OFFSET_Y;
+        graphics.blit(traitsFrame, frameX, frameY, 0, 0,
+                CodexLayout.TRAIT_FRAME_WIDTH, CodexLayout.TRAIT_FRAME_HEIGHT,
+                CodexLayout.TRAIT_FRAME_WIDTH, CodexLayout.TRAIT_FRAME_HEIGHT);
     }
 
     public void drawTraitTooltip(GuiGraphics graphics, Font font, CodexTab activeTab, CodexDragonEntry selected,
@@ -137,12 +161,12 @@ public class CodexPhysiologyPanel {
         if (activeTab != CodexTab.PHYSIOLOGY || selected == null) {
             return;
         }
-        int x = leftPos + CodexLayout.TRAITS_OFFSET_X;
         for (int slot = 0; slot < selected.traits().size(); slot++) {
             DragonTraitDefinition trait = selected.traits().get(slot);
             Component name = Component.translatable(trait.translationKey());
             int y = CodexLayout.getTraitRowY(topPos, slot);
             int width = font.width(font.plainSubstrByWidth(name.getString(), CodexLayout.TRAIT_TEXT_WIDTH));
+            int x = CodexLayout.getTraitRowX(leftPos, width);
             if (mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + font.lineHeight) {
                 graphics.renderComponentTooltip(font, CodexTraitTooltip.build(trait), mouseX, mouseY);
                 return;

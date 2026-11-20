@@ -97,8 +97,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -239,7 +239,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                     8.0D,
                     5.0D
             );
-    public static final int TAKEOFF_LAUNCH_DELAY_TICKS = VolitansStatProfile.Entity.TAKEOFF_LAUNCH_DELAY_TICKS;
     private static final int SLEEP_EXIT_SUPPRESSION_TICKS = VolitansStatProfile.Entity.SLEEP_EXIT_SUPPRESSION_TICKS;
     private static final int SLEEP_WAKE_SUPPRESSION_TICKS = VolitansStatProfile.Entity.SLEEP_WAKE_SUPPRESSION_TICKS;
     private static final int LANDED_CONTROL_LOCK_TICKS = VolitansStatProfile.Entity.LANDED_CONTROL_LOCK_TICKS;
@@ -266,14 +265,15 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final float RIDER_BACK_DASH_SPIKE_SPEED = VolitansStatProfile.DashAbility.BACK_SPIKE_SPEED;
     private static final float RIDER_BACK_DASH_SPIKE_INACCURACY = VolitansStatProfile.DashAbility.BACK_SPIKE_INACCURACY;
     private static final int RIDER_BACK_DASH_SPIKE_DELAY_TICKS = VolitansStatProfile.DashAbility.BACK_SPIKE_DELAY_TICKS;
-    private static final double RIDER_BACK_DASH_SPIKE_Y_OFFSET = VolitansStatProfile.DashAbility.BACK_SPIKE_Y_OFFSET;
     private static final float REACTIVE_HIT_EVADE_CHANCE = VolitansStatProfile.Entity.REACTIVE_HIT_EVADE_CHANCE;
+    private static final int RIDER_FORWARD_DASH_LOCK_TICKS = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_LOCK_TICKS;
     private static final int RIDER_FORWARD_DASH_DURATION_TICKS = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DURATION_TICKS;
     private static final double RIDER_FORWARD_DASH_DISTANCE_BLOCKS = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_DISTANCE_BLOCKS;
     private static final double RIDER_FORWARD_DASH_HORIZONTAL_DRAG = VolitansStatProfile.Entity.RIDER_FORWARD_DASH_HORIZONTAL_DRAG;
     private static final int RIDER_FORWARD_DASH_DAMAGE_TICK = VolitansStatProfile.DashAbility.FORWARD_HIT_TICK;
     private static final float RIDER_FORWARD_DASH_DAMAGE = VolitansStatProfile.DashAbility.FORWARD_DAMAGE;
     private static final double RIDER_FORWARD_DASH_DAMAGE_RADIUS = VolitansStatProfile.DashAbility.FORWARD_DAMAGE_RADIUS;
+    private static final int RIDER_SIDE_DODGE_LOCK_TICKS = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_LOCK_TICKS;
     private static final int RIDER_SIDE_DODGE_DURATION_TICKS = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_DURATION_TICKS;
     private static final double RIDER_SIDE_DODGE_VERTICAL_DRAG = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_VERTICAL_DRAG;
     private static final double RIDER_SIDE_DODGE_DISTANCE_BLOCKS = VolitansStatProfile.Entity.RIDER_SIDE_DODGE_DISTANCE_BLOCKS;
@@ -409,7 +409,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         this.asyncSwimController = new AsyncSwimController(this, this.swimSteering);
         this.movementController = new EntityAnimationController<>(this, "movement",
                 VolitansAnimationHandler.MOVEMENT_TRIGGER_TRANSITION_TICKS, animationHandler::movementPredicate);
-        this.actionController = new EntityAnimationController<>(this, VolitansAnimationHandler.ACTION_CONTROLLER, 4, animationHandler::actionPredicate);
+        this.actionController = new EntityAnimationController<>(this, VolitansAnimationHandler.ACTION_CONTROLLER,
+                VolitansStatProfile.Entity.ACTION_TRANSITION_TICKS, animationHandler::actionPredicate);
         this.fastActionController = new EntityAnimationController<>(this, VolitansAnimationHandler.FAST_ACTION_CONTROLLER, 1, animationHandler::fastActionPredicate);
         this.flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(), animationHandler::flightPredicate);
         this.airActionController = new EntityAnimationController<>(this, VolitansAnimationHandler.AIR_ACTION_CONTROLLER, 1, animationHandler::airActionPredicate);
@@ -434,43 +435,16 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         return new DragonRiderFlight.Config(
                 true,
                 0,
-                0.12D,
+                0.55D,
                 TAKEOFF_ANIMATION_TICKS,
-                0.12D,
+                0.45D,
                 TAKEOFF_ANIMATION_TICKS
         );
     }
 
     @Override
-    public void startTakeoffSequence(double minUpwardVelocity, int animationTicks) {
-        if (!canStartTakeoffSequence()) {
-            return;
-        }
-        this.setRunning(false);
-        this.setAccelerating(false);
-        this.setDeltaMovement(Vec3.ZERO);
-        if (!level().isClientSide) {
-            triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
-            if (isVehicle() && !isFlying() && TAKEOFF_LAUNCH_DELAY_TICKS > 0) {
-                lockRiderControls(TAKEOFF_LAUNCH_DELAY_TICKS);
-            }
-        }
-        super.startTakeoffSequence(minUpwardVelocity, animationTicks);
-    }
-
-    @Override
-    public void startRiderWaterBreachTakeoffSequence(double minUpwardVelocity, int animationTicks) {
-        startTakeoffSequence(minUpwardVelocity, animationTicks);
-    }
-
-    @Override
     protected void onTakeoffStarted() {
         this.timeFlying = 0;
-    }
-
-    @Override
-    protected int getTakeoffLiftDelayTicks() {
-        return TAKEOFF_LAUNCH_DELAY_TICKS;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -714,6 +688,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     protected void onTakeoffStateStarted() {
+        triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
         if (!isBaby()) {
             getSoundHandler().playMovingEntitySound(ModSounds.VOLITANS_TAKEOFF.get(), 2.0f, 1.0f, 50);
         }
@@ -797,6 +772,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     protected boolean isRiderFallRecoveryBlocked() {
         return shouldSuppressTakeoffInput() || isUltimateSlamActive() || isBurrowing();
+    }
+
+    @Override
+    protected int getRiderFallRecoveryTakeoffAnimationTicks() {
+        return TAKEOFF_ANIMATION_TICKS;
     }
 
     @Override
@@ -938,9 +918,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         Vec3 launch = new Vec3(backward.x * perTickSpeed, 0.0D, backward.z * perTickSpeed);
 
         beginRiderBackDash(launch);
-        if (RIDER_BACK_DASH_LOCK_TICKS > 0) {
-            lockRiderControls(RIDER_BACK_DASH_LOCK_TICKS);
-        }
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
         triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_backwards");
         playBackwardDashSound();
@@ -948,11 +925,15 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     protected void onRiderDash(Player player) {
+        tryForwardDash();
+    }
+
+    private boolean tryForwardDash() {
         if (isBurrowing() || isFlying() || isInWaterOrBubble() || riderBackDashCooldownTicks > 0
                 || isRiderForwardDashing() || isRiderBackDashing() || riderBackDashRecoveryTicks > 0
                 || isRiderSideDodging() || riderSideDodgeRecoveryTicks > 0
                 || !isAlive() || isDying() || isOrderedToSit() || isInSitTransition()) {
-            return;
+            return false;
         }
 
         float yawRad = (float) Math.toRadians(this.getYRot());
@@ -964,13 +945,14 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 RIDER_FORWARD_DASH_DURATION_TICKS
         );
         if (perTickSpeed <= 0.0D) {
-            return;
+            return false;
         }
         Vec3 dashVec = new Vec3(forwardX * perTickSpeed, 0.0D, forwardZ * perTickSpeed);
         beginRiderForwardDash(dashVec);
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
         triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_forward");
         playForwardDashSound();
+        return true;
     }
 
     @Override
@@ -1376,6 +1358,10 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         animationHandler.setupAirActionController(airActionController);
         animationHandler.setupInteractionController(interactionController);
         animationHandler.setupMovementController(movementController);
+    }
+
+    public boolean shouldDetachRiderCamera() {
+        return animationHandler.shouldDetachRiderCamera(movementController);
     }
 
     @Override
@@ -2170,9 +2156,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     public void beginAiTakeoff() {
-        setGoingUp(true);
-        setGoingDown(false);
-        startTakeoffSequence(0.12D, TAKEOFF_ANIMATION_TICKS);
+        beginAiTakeoff(TAKEOFF_ANIMATION_TICKS);
     }
 
     public void beginAiFlight() {
@@ -2243,7 +2227,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     public boolean isGroundMobilityActive() {
-        return isRiderBackDashing()
+        return isRiderForwardDashing()
+                || isRiderBackDashing()
                 || riderBackDashRecoveryTicks > 0
                 || isRiderSideDodging()
                 || riderSideDodgeRecoveryTicks > 0;
@@ -2288,6 +2273,31 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 && active.getAbilityType() == ModAbilities.VOLITANS_EARTHBREACH) {
             burrowAbility.requestExit(withBurst);
         }
+    }
+
+    public boolean tryAiGroundForwardDash(LivingEntity target) {
+        if (level().isClientSide || isVehicle() || isBaby() || !onGround()
+                || isAerial() || isInWaterOrBubble() || isBurrowing() || isIncapacitated()
+                || isGroundCombatAbilityActive() || isGroundMobilityActive()
+                || aiGroundMobilityCooldownTicks > 0 || riderBackDashCooldownTicks > 0
+                || areRiderControlsLocked() || !isTargetValid(target)
+                || !getSensing().hasLineOfSight(target)) {
+            return false;
+        }
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        if (dx * dx + dz * dz <= 1.0E-4D) {
+            return false;
+        }
+        float targetYaw = (float) (Math.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        setYRot(targetYaw);
+        yBodyRot = targetYaw;
+        yHeadRot = targetYaw;
+        if (!tryForwardDash()) {
+            return false;
+        }
+        aiGroundMobilityCooldownTicks = VolitansStatProfile.GroundCombatBehaviour.DASH_COOLDOWN_TICKS;
+        return true;
     }
 
     private boolean tryReactiveGroundDodge(@Nullable LivingEntity threat) {
@@ -2414,7 +2424,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     private void beginRiderBackDash(Vec3 vec) {
-        blockTakeoffInput(RIDER_BACK_DASH_DURATION_TICKS + RIDER_BACK_DASH_RECOVERY_TICKS);
+        lockRiderControls(RIDER_BACK_DASH_LOCK_TICKS);
+        blockTakeoffInput(Math.max(RIDER_BACK_DASH_LOCK_TICKS,
+                RIDER_BACK_DASH_DURATION_TICKS + RIDER_BACK_DASH_RECOVERY_TICKS));
         this.riderGroundNudge.cancelActive();
         this.riderForwardDashDamageApplied = false;
         this.riderBackDashRecoveryTicks = 0;
@@ -2464,7 +2476,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     private void beginRiderSideDodge(Vec3 vec) {
-        blockTakeoffInput(RIDER_SIDE_DODGE_DURATION_TICKS + RIDER_SIDE_DODGE_RECOVERY_TICKS);
+        lockRiderControls(RIDER_SIDE_DODGE_LOCK_TICKS);
+        blockTakeoffInput(Math.max(RIDER_SIDE_DODGE_LOCK_TICKS,
+                RIDER_SIDE_DODGE_DURATION_TICKS + RIDER_SIDE_DODGE_RECOVERY_TICKS));
         this.riderGroundNudge.cancelActive();
         this.riderForwardDashDamageApplied = false;
         this.riderBackDashRecoveryTicks = 0;
@@ -2497,7 +2511,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     private void beginRiderForwardDash(Vec3 vec) {
-        blockTakeoffInput(RIDER_FORWARD_DASH_DURATION_TICKS);
+        lockRiderControls(RIDER_FORWARD_DASH_LOCK_TICKS);
+        blockTakeoffInput(Math.max(RIDER_FORWARD_DASH_LOCK_TICKS, RIDER_FORWARD_DASH_DURATION_TICKS));
         this.riderGroundNudge.startDash(
                 vec,
                 RIDER_FORWARD_DASH_DURATION_TICKS,
@@ -2565,7 +2580,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     private void tickRiderForwardDashDamage() {
         if (riderForwardDashDamageApplied || riderGroundNudge.getElapsedTicks() < RIDER_FORWARD_DASH_DAMAGE_TICK
-                || level().isClientSide || !this.isVehicle()) {
+                || level().isClientSide) {
             return;
         }
         riderForwardDashDamageApplied = true;
@@ -2618,8 +2633,12 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             return;
         }
 
-        Vec3 muzzle = getBreathOrigin();
-        Vec3 dir = getDragonHorizontalForwardVector();
+        Vec3 origin = position().add(0.0D, getBbHeight() * VolitansStatProfile.DashAbility.BACK_SPIKE_HEIGHT_FACTOR, 0.0D);
+        Vec3 aimPoint = getBackwardDashSpikeAimPoint(origin);
+        Vec3 dir = DragonAimHelper.directionTo(origin, aimPoint);
+        if (dir == null) {
+            dir = DragonAimHelper.riderTargetOrLookDirection(this, origin, getTarget(), 0.0D);
+        }
         Vec3 right = dir.cross(new Vec3(0.0D, 1.0D, 0.0D));
         if (right.lengthSqr() < 1.0E-6D) {
             float yawRad = getYRot() * Mth.DEG_TO_RAD;
@@ -2629,10 +2648,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         }
 
         for (int i = 0; i < RIDER_BACK_DASH_SPIKE_COUNT; i++) {
-            double spread = (i - 1) * 0.24D;
+            double spread = (i - (RIDER_BACK_DASH_SPIKE_COUNT - 1) * 0.5D) * VolitansStatProfile.DashAbility.BACK_SPIKE_SPREAD;
             Vec3 shootDir = dir.add(right.scale(spread)).normalize();
-            Vec3 origin = muzzle.add(shootDir.scale(Math.max(1.2D, getBbWidth() * 0.7D)))
-                    .add(0.0D, RIDER_BACK_DASH_SPIKE_Y_OFFSET, 0.0D);
             VolitansSpineEntity spine = new VolitansSpineEntity(level(), this);
             spine.setPos(origin.x, origin.y, origin.z);
             spine.setImpactEffects(
@@ -2640,16 +2657,29 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                     RIDER_BACK_DASH_SPIKE_POISON_DURATION_TICKS,
                     RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER
             );
-            spine.setNoGravity(true);
             spine.shoot(shootDir.x, shootDir.y, shootDir.z, RIDER_BACK_DASH_SPIKE_SPEED, RIDER_BACK_DASH_SPIKE_INACCURACY);
-            spine.pickup = AbstractArrow.Pickup.DISALLOWED;
             level().addFreshEntity(spine);
         }
     }
 
-    private Vec3 getDragonHorizontalForwardVector() {
-        float yawRad = getYRot() * Mth.DEG_TO_RAD;
-        return new Vec3(-Mth.sin(yawRad), 0.0D, Mth.cos(yawRad)).normalize();
+    private Vec3 getBackwardDashSpikeAimPoint(Vec3 origin) {
+        if (getControllingPassenger() instanceof Player rider) {
+            Vec3 eye = rider.getEyePosition();
+            Vec3 end = eye.add(rider.getLookAngle().scale(VolitansStatProfile.DashAbility.BACK_SPIKE_AIM_RANGE));
+            Vec3 blockHit = level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, rider)).getLocation();
+            var entityHit = ProjectileUtil.getEntityHitResult(rider, eye, blockHit,
+                    new AABB(eye, blockHit).inflate(1.0D),
+                    entity -> !entity.isSpectator() && entity.isPickable()
+                            && entity.getRootVehicle() != getRootVehicle() && !isAlly(entity),
+                    eye.distanceToSqr(blockHit));
+            return entityHit != null ? entityHit.getLocation() : blockHit;
+        }
+        if (isTargetValid(getTarget())) {
+            return DragonAimHelper.targetAimPoint(getTarget(), 1.0D);
+        }
+        return origin.add(DragonAimHelper.lookDirectionOrDefault(this)
+                .scale(VolitansStatProfile.DashAbility.BACK_SPIKE_AIM_RANGE));
     }
 
     @Override
@@ -2966,19 +2996,29 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     private int getSitDownAnimationTicks() {
-        return 50;
+        return isBaby() ? VolitansStatProfile.RestAnimation.BABY_SIT_DOWN_TICKS
+                : VolitansStatProfile.RestAnimation.ADULT_GROUND_DURATION_TICKS;
     }
 
     private int getSitUpAnimationTicks() {
-        return 25;
+        return isBaby() ? VolitansStatProfile.RestAnimation.BABY_SIT_UP_TICKS
+                : VolitansStatProfile.RestAnimation.ADULT_GROUND_DURATION_TICKS;
     }
 
     private int getFallAsleepAnimationTicks() {
-        return 51;
+        if (isBaby()) {
+            return VolitansStatProfile.RestAnimation.BABY_FALL_ASLEEP_TICKS;
+        }
+        return isInWaterOrBubble() ? VolitansStatProfile.RestAnimation.UNDERWATER_FALL_ASLEEP_TICKS
+                : VolitansStatProfile.RestAnimation.ADULT_GROUND_DURATION_TICKS;
     }
 
     private int getWakeUpAnimationTicks() {
-        return 43;
+        if (isBaby()) {
+            return VolitansStatProfile.RestAnimation.BABY_WAKE_UP_TICKS;
+        }
+        return isInWaterOrBubble() ? VolitansStatProfile.RestAnimation.UNDERWATER_WAKE_UP_TICKS
+                : VolitansStatProfile.RestAnimation.ADULT_GROUND_DURATION_TICKS;
     }
 
     @Override

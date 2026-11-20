@@ -22,9 +22,13 @@ public final class CodexLayout {
     public static final int BRUSHING_ICON_SIZE = 16;
     public static final int TRAITS_OFFSET_X = BRUSHING_ICON_OFFSET_X;
     public static final int TRAITS_OFFSET_Y = BRUSHING_ICON_OFFSET_Y + BRUSHING_ICON_SIZE + 12;
-    public static final int TRAIT_FIRST_ROW_OFFSET_Y = 15;
+    public static final int TRAIT_FRAME_OFFSET_X = BRUSHING_ICON_OFFSET_X - 2;
+    public static final int TRAIT_FRAME_OFFSET_Y = TRAITS_OFFSET_Y + 12;
+    public static final int TRAIT_FRAME_WIDTH = 130;
+    public static final int TRAIT_FRAME_HEIGHT = 72;
+    public static final int TRAIT_FIRST_ROW_OFFSET_Y = 25;
     public static final int TRAIT_ROW_SPACING = 15;
-    public static final int TRAIT_TEXT_WIDTH = 129;
+    public static final int TRAIT_TEXT_WIDTH = TRAIT_FRAME_WIDTH - 8;
     public static final int STAT_ICON_GAP_Y = 5;
     public static final int STAT_TEXT_OFFSET_Y = 1;
     public static final int NAME_BOX_X = 110;
@@ -37,6 +41,10 @@ public final class CodexLayout {
     public static final int MAX_VISIBLE_ALLIES = 8;
 
     private CodexLayout() {
+    }
+
+    public static int getTraitRowX(int leftPos, int textWidth) {
+        return leftPos + TRAIT_FRAME_OFFSET_X + (TRAIT_FRAME_WIDTH - textWidth) / 2;
     }
 
     public static int getTraitRowY(int topPos, int slot) {

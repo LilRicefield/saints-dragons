@@ -23,7 +23,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -166,7 +165,8 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
             dragon.setGoingDown(false);
             dragon.setDeltaMovement(0.0D, 0.0D, 0.0D);
             if (!dragon.level().isClientSide) {
-                dragon.triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, "slammed");
+                dragon.stopTriggeredAnimation(AnimationHelper.FLIGHT_CONTROLLER, "slamming");
+                dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, "slammed");
                 dragon.playSound(ModSounds.VOLITANS_SLAMMED.get(), 1.9f, 1.0f);
             }
 
@@ -302,7 +302,6 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
         Vec3 spawnPos = center.add(horizontal.scale(radius));
         spine.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
         spine.shoot(direction.x, direction.y, direction.z, speed, 0.0F);
-        spine.pickup = AbstractArrow.Pickup.DISALLOWED;
         dragon.level().addFreshEntity(spine);
     }
 }

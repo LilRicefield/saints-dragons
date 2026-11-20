@@ -83,6 +83,8 @@ public class DraconicCodexScreen extends Screen {
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/icons/remove_entries_icon.png");
     private static final ResourceLocation REFRESH_ICON =
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/icons/refresh_icon.png");
+    private static final ResourceLocation TRAITS_FRAME =
+            SaintsDragonsCommon.rl("textures/gui/trait_frame.png");
     private static final int REFRESH_ICON_OFFSET_X = 72;
     private static final int REFRESH_ICON_OFFSET_Y = 46;
     private static final int REFRESH_ICON_WIDTH = 8;
@@ -101,7 +103,7 @@ public class DraconicCodexScreen extends Screen {
     private final CodexAllyPanel allyPanel = new CodexAllyPanel(CODEX_EDIT_BOX, ADD_ICON, REMOVE_ICON);
     private final CodexPhysiologyPanel detailPanel = new CodexPhysiologyPanel(
             HEALTH_ICON, ARMOR_ICON, GENDER_ICON, HUNGER_ICON, HAPPINESS_ICON, VARIANT_ICON,
-            BRUSHING_AVAILABLE_1, BRUSHING_AVAILABLE_2, BRUSHING_UNAVAILABLE
+            BRUSHING_AVAILABLE_1, BRUSHING_AVAILABLE_2, BRUSHING_UNAVAILABLE, TRAITS_FRAME
     );
 
     private int leftPos;
@@ -257,7 +259,7 @@ public class DraconicCodexScreen extends Screen {
         if (button == 0) {
             CodexDragonEntry selected = getSelectedEntry();
             if (selected != null && selected.entityId().equals(rerollDragonId) && activeTab == CodexTab.PHYSIOLOGY) {
-                int traitX = leftPos + CodexLayout.TRAITS_OFFSET_X;
+                int traitX = CodexLayout.getTraitRowX(leftPos, CodexLayout.TRAIT_TEXT_WIDTH);
                 for (int slot = 1; slot <= selected.traits().size(); slot++) {
                     int traitY = CodexLayout.getTraitRowY(topPos, slot - 1);
                     if (mouseX >= traitX && mouseX < traitX + CodexLayout.TRAIT_TEXT_WIDTH
