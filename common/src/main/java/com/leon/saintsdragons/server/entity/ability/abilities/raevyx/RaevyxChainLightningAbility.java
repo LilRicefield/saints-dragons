@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
 import com.leon.saintsdragons.common.item.tools.SwordAbilityTargeting;
-import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningStormData;
 import com.leon.saintsdragons.common.registry.ModDamageTypes;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -148,9 +147,6 @@ public final class RaevyxChainLightningAbility {
             noteDragonAggro(caster, target);
         }
         spawnArc(caster, center.add(0.0D, 0.35D, 0.0D), center);
-        if (!(caster instanceof ServerPlayer)) {
-            spawnContainedBurst(caster, center);
-        }
     }
 
     private static boolean isValidDischargeTarget(LivingEntity caster, LivingEntity target) {
@@ -218,28 +214,22 @@ public final class RaevyxChainLightningAbility {
             return;
         }
 
-        LightningVisualEntity.VisualStyle style = caster instanceof ServerPlayer
+        boolean katanaCast = caster instanceof ServerPlayer;
+        LightningVisualEntity.VisualStyle style = katanaCast
                 ? LightningVisualEntity.VisualStyle.BLOOD_TEMPEST
-                : LightningVisualEntity.VisualStyle.RAEVYX;
+                : LightningVisualEntity.VisualStyle.raevyxBeamBolt(isNightGold(caster));
         server.addFreshEntity(new LightningVisualEntity(server, from, to,
                 1.0F, CHAIN_VISUAL_LIFETIME, server.random.nextLong(), style));
 
-        Vec3 midpoint = from.lerp(to, 0.5D);
-        server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                midpoint.x, midpoint.y, midpoint.z,
-                2, 0.06D, 0.06D, 0.06D, 0.0D);
+        if (katanaCast) {
+            Vec3 midpoint = from.lerp(to, 0.5D);
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    midpoint.x, midpoint.y, midpoint.z,
+                    2, 0.06D, 0.06D, 0.06D, 0.0D);
+        }
     }
 
-    private static void spawnContainedBurst(LivingEntity caster, Vec3 center) {
-        if (!(caster.level() instanceof ServerLevel server)) {
-            return;
-        }
-
-        server.sendParticles(new RaevyxLightningStormData(1.25F),
-                center.x, center.y, center.z,
-                2, 0.08D, 0.08D, 0.08D, 0.0D);
-        server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                center.x, center.y, center.z,
-                10, 0.25D, 0.25D, 0.25D, 0.02D);
+    private static boolean isNightGold(LivingEntity caster) {
+        return caster instanceof Raevyx raevyx && raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
     }
 }

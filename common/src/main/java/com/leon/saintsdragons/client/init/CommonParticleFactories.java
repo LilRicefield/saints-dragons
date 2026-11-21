@@ -37,7 +37,6 @@ import com.leon.saintsdragons.client.particle.IgnivorusExplosionLayerParticle;
 import com.leon.saintsdragons.client.particle.IgnivorusMagmaPillarsImpactParticles;
 import com.leon.saintsdragons.client.particle.MossbackPoisonFumeParticle;
 import com.leon.saintsdragons.client.particle.RaevyxLightningChainParticle;
-import com.leon.saintsdragons.client.particle.RaevyxLightningParticle;
 import com.leon.saintsdragons.client.particle.SecondImpactRingParticle;
 import com.leon.saintsdragons.client.particle.SonicRingParticle;
 import com.leon.saintsdragons.client.particle.VolitansBreathParticle;
@@ -149,8 +148,6 @@ public final class CommonParticleFactories {
         register(registrar, ModParticles.IGNIVORUS_SKYFALL_ABSORB.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.ABSORB));
         register(registrar, ModParticles.IGNIVORUS_SKYFALL_CIRCLE.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.CIRCLE));
         register(registrar, ModParticles.IGNIVORUS_TOON_EXPLOSION.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.TOON));
-        register(registrar, ModParticles.LIGHTNING_STORM.get(), RaevyxLightningParticle.Factory::new);
-        register(registrar, ModParticles.LIGHTNING_STORM_NIGHT_GOLD.get(), RaevyxLightningParticle.Factory::new);
         register(registrar, ModParticles.LIGHTNING_CHAIN.get(), RaevyxLightningChainParticle.Factory::new);
         register(registrar, ModParticles.RAEVYX_SONIC_RING.get(), SonicRingParticle.Factory::new);
         register(registrar, ModParticles.BLOOD_TEMPEST_SWORD_RING.get(), BloodTempestKatanaRingParticle.Factory::new);

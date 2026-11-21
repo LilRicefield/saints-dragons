@@ -191,7 +191,13 @@ public class LightningVisualEntity extends Entity {
         RAEVYX,
         BLOOD_TEMPEST,
         BLOOD_TEMPEST_SLASH,
-        BLOOD_TEMPEST_STORM;
+        BLOOD_TEMPEST_STORM,
+        RAEVYX_BEAM_BOLT,
+        RAEVYX_BEAM_BOLT_NIGHT_GOLD;
+
+        public static VisualStyle raevyxBeamBolt(boolean nightGold) {
+            return nightGold ? RAEVYX_BEAM_BOLT_NIGHT_GOLD : RAEVYX_BEAM_BOLT;
+        }
 
         private static VisualStyle byId(int id) {
             VisualStyle[] values = values();

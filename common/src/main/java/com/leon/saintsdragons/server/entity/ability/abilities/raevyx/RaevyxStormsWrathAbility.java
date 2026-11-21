@@ -2,12 +2,12 @@ package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
-import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningStormData;
 import com.leon.saintsdragons.common.registry.ModDamageTypes;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
+import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,6 +25,7 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
     private static final float LIGHTNING_DAMAGE = RaevyxStatProfile.StormsWrathAbility.LIGHTNING_DAMAGE;
+    private static final int ARC_VISUAL_TICKS = 5;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionDuration(AbilitySectionType.STARTUP, RaevyxStatProfile.StormsWrathAbility.STARTUP_TICKS),
@@ -154,7 +155,8 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
     private void spawnElectrocuteArcs(ServerLevel server, LivingEntity target) {
         Raevyx dragon = getUser();
         Random rnd = new Random(dragon.getRandom().nextLong());
-        boolean female = dragon.isFemale();
+        LightningVisualEntity.VisualStyle style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(
+                dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD);
         Vec3 center = target.position().add(0, target.getBbHeight() * 0.5, 0);
         double radius = Math.max(target.getBoundingBox().getXsize(), target.getBoundingBox().getZsize()) * 0.6;
         int count = 6 + dragon.getRandom().nextInt(5);
@@ -163,22 +165,8 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
             Vec3 b = randomUnit(rnd).scale(radius * (0.4 + rnd.nextDouble() * 0.6));
             Vec3 from = center.add(a);
             Vec3 to = center.add(b);
-            spawnRoarArc(server, from, to);
-        }
-    }
-
-    private void spawnRoarArc(ServerLevel server, Vec3 from, Vec3 to) {
-        Vec3 delta = to.subtract(from);
-        int steps = Math.max(2, (int) (delta.length() * 4));
-        Vec3 step = delta.scale(1.0 / steps);
-        Vec3 pos = from;
-        Vec3 dir = step.normalize();
-        float size = 0.8f;
-        for (int i = 0; i <= steps; i++) {
-            server.sendParticles(new RaevyxLightningStormData(size),
-                    pos.x, pos.y, pos.z,
-                    1, dir.x, dir.y, dir.z, 0.0);
-            pos = pos.add(step);
+            server.addFreshEntity(new LightningVisualEntity(server, from, to,
+                    0.8F, ARC_VISUAL_TICKS, server.random.nextLong(), style));
         }
     }
 

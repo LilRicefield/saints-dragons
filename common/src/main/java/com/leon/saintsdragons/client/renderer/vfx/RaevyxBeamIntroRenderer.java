@@ -1,17 +1,22 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public final class RaevyxBeamIntroRenderer {
-    private static final ResourceLocation WIDE_STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/wider_star.png");
+    private static final ResourceLocation CHARGE_STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final ResourceLocation[] MORE_SWIRL = frames("raevyx/beam/more_swirl/more_swirl", 25);
     private static final ResourceLocation[] STEAM = frames("shared/explosions/steamy_explosion/steamy_explosion", 16);
     private static final ResourceLocation[] SHARP = frames("shared/explosions/sharp_explosion/sharp_explosion", 8);
@@ -26,7 +31,7 @@ public final class RaevyxBeamIntroRenderer {
     private static final float SWIRL_ANCHOR_U = 0.565F;
     private static final float STEAM_FRAME_TICKS = 0.25F;
     private static final float FLASH_TICKS = 2.0F;
-    private static final float FLASH_MAX_HALF_SIZE = 4.0F;
+    private static final float FLASH_MAX_HALF_SIZE = 6.5F;
     private static final float STEAM_HALF_SIZE = 2.0F;
     private static final float FORWARD_OFFSET = 1.5F;
     private static final float STEAM_START = RaevyxThunderlanceAbility.STARTUP_TICKS - STEAM.length * STEAM_FRAME_TICKS;
@@ -34,6 +39,7 @@ public final class RaevyxBeamIntroRenderer {
     private static final float SWIRL_START = FLASH_START - MORE_SWIRL.length * SWIRL_FRAME_TICKS;
     private static final AttachedPlaneFlipbookRenderer.Style SHARP_STYLE =
             new AttachedPlaneFlipbookRenderer.Style(5.0F, 1.0F, FRAME_TICKS, 1.0F, 0.0F);
+    private static final Map<Raevyx, Integer> LAST_CHARGE_BURST = new WeakHashMap<>();
 
     private RaevyxBeamIntroRenderer() {
     }
@@ -48,34 +54,39 @@ public final class RaevyxBeamIntroRenderer {
     }
 
     public static void render(Raevyx entity, PoseStack poseStack, MultiBufferSource buffers,
-                              float partialTick, Vec3 mouth, Vec3 direction) {
+                              float partialTick, Vec3 mouthWorld, Vec3 entityWorld, Vec3 direction) {
         if (!isActive(entity, partialTick)) {
             return;
         }
         Vec3 forward = direction.lengthSqr() > 1.0E-6 ? direction.normalize() : entity.getViewVector(partialTick);
-        Vec3 origin = mouth.add(forward.scale(FORWARD_OFFSET));
+        Vec3 originWorld = mouthWorld.add(forward.scale(FORWARD_OFFSET));
+        Vec3 origin = originWorld.subtract(entityWorld);
         float x = (float) origin.x;
         float y = (float) origin.y;
         float z = (float) origin.z;
         boolean gold = entity.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
         float green = gold ? 0.75F : 0.0F;
         float blue = gold ? 0.15F : 0.0F;
-        float swirlAge = entity.getClientBeamChargeAge(partialTick) - SWIRL_START;
+        float chargeAge = entity.getClientBeamChargeAge(partialTick);
+        if (chargeAge >= FLASH_START && chargeAge < RaevyxThunderlanceAbility.STARTUP_TICKS) {
+            emitChargeBurst(entity, originWorld, forward);
+        }
+        float swirlAge = chargeAge - SWIRL_START;
         if (swirlAge >= 0.0F && swirlAge < MORE_SWIRL.length * SWIRL_FRAME_TICKS) {
             BillboardFlashRenderer.renderAnchoredQuad(poseStack, buffers,
                     MORE_SWIRL[Mth.floor(swirlAge / SWIRL_FRAME_TICKS)],
                     x, y, z, SWIRL_HALF_SIZE, 0.0F, 1.0F, green, blue, 1.0F,
                     SWIRL_ANCHOR_U, 0.5F);
         }
-        float introAge = entity.getClientBeamChargeAge(partialTick) - FLASH_START;
+        float introAge = chargeAge - FLASH_START;
         if (introAge >= 0.0F && introAge < FLASH_TICKS) {
             float life = introAge / FLASH_TICKS;
             float sizeEnvelope = life < 0.3F ? smoothStep(life / 0.3F)
                     : 1.0F - smoothStep((life - 0.3F) / 0.7F);
-            BillboardFlashRenderer.renderQuad(poseStack, buffers, WIDE_STAR, x, y, z,
+            BillboardFlashRenderer.renderQuad(poseStack, buffers, CHARGE_STAR, x, y, z,
                     FLASH_MAX_HALF_SIZE * sizeEnvelope, 0.0F, 1.0F, green, blue, 1.0F);
         }
-        float steamAge = entity.getClientBeamChargeAge(partialTick) - STEAM_START;
+        float steamAge = chargeAge - STEAM_START;
         if (steamAge >= 0.0F && steamAge < STEAM.length * STEAM_FRAME_TICKS) {
             BillboardFlashRenderer.renderQuad(poseStack, buffers, STEAM[Mth.floor(steamAge / STEAM_FRAME_TICKS)],
                     x, y, z, STEAM_HALF_SIZE, 0.0F, 1.0F, green, blue, 1.0F);
@@ -104,6 +115,16 @@ public final class RaevyxBeamIntroRenderer {
                 poseStack.popPose();
             }
         }
+    }
+
+    private static void emitChargeBurst(Raevyx entity, Vec3 originWorld, Vec3 forward) {
+        int chargeStartTick = entity.tickCount - (int) entity.getClientBeamChargeAge(0.0F);
+        if (LAST_CHARGE_BURST.getOrDefault(entity, -1) == chargeStartTick
+                || Minecraft.getInstance().isPaused() || ShaderPassCompatibility.isIrisShadowPass()) {
+            return;
+        }
+        LAST_CHARGE_BURST.put(entity, chargeStartTick);
+        RaevyxBeamLightningRenderer.emitMouthBurst(entity, originWorld, forward);
     }
 
     private static ResourceLocation[] frames(String prefix, int count) {

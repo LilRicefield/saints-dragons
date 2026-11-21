@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.raevyx;
 
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -22,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -68,20 +70,26 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
             return;
         }
 
-        if (entity.getVisualStyle() == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST_SLASH) {
+        LightningVisualEntity.VisualStyle style = entity.getVisualStyle();
+        if (style == LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT
+                || style == LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT_NIGHT_GOLD) {
+            renderBeamBolt(entity, partialTick, poseStack, bufferSource, start, end,
+                    style == LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT_NIGHT_GOLD);
+            return;
+        }
+        if (style == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST_SLASH) {
             renderAnimatedTrail(entity, partialTick, poseStack, bufferSource, start, end,
                     SLASH_TEXTURES, SLASH_TICKS_PER_FRAME, SLASH_HALF_WIDTH);
             return;
         }
 
-        if (entity.getVisualStyle() == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST_STORM) {
+        if (style == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST_STORM) {
             renderAnimatedGroundPlane(entity, partialTick, poseStack, bufferSource, start, end,
                     STORM_TEXTURES, STORM_TICKS_PER_FRAME, STORM_HALF_WIDTH);
             return;
         }
 
-        boolean bloodTempest = entity.getVisualStyle()
-                == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST;
+        boolean bloodTempest = style == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST;
         float alpha = bloodTempest ? 1.0F : entity.getRenderAlpha(partialTick);
         if (alpha <= 0.01F) {
             return;
@@ -117,6 +125,26 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
             renderLayer(matrix, consumer, start, end, entity.getVisualScale() * 0.46F, alpha, seed + 63L,
                     0.0F, 1.0F,
                     0.07F, 0.004F, 0.96F, 0.98F, 1.0F, 0.36F);
+        }
+    }
+
+    private static void renderBeamBolt(LightningVisualEntity entity, float partialTick, PoseStack poses,
+                                    MultiBufferSource buffers, Vec3 start, Vec3 end, boolean gold) {
+        Vec3 delta = end.subtract(start);
+        double length = delta.length();
+        Vec3 direction = delta.scale(1.0D / length);
+        poses.pushPose();
+        try {
+            poses.translate(start.x, start.y, start.z);
+            poses.mulPose(new Quaternionf().rotationTo(0.0F, 0.0F, 1.0F,
+                    (float) direction.x, (float) direction.y, (float) direction.z));
+            float scale = entity.getVisualScale();
+            poses.scale(scale, scale, 1.0F);
+            RaevyxBeamLightningRenderer.renderLightning(poses, buffers, (float) length,
+                    entity.getRenderAlpha(partialTick), entity.tickCount + partialTick,
+                    Integer.toUnsignedLong(entity.getRenderSeed()), gold);
+        } finally {
+            poses.popPose();
         }
     }
 

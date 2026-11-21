@@ -1,10 +1,10 @@
 package com.leon.saintsdragons.server.entity.effect.raevyx;
 
-import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningStormData;
-import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningChainData;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
+import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -27,6 +27,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 public class RaevyxLightningChainEntity extends Entity {
+    private static final int BOLT_VISUAL_TICKS = 5;
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(RaevyxLightningChainEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(RaevyxLightningChainEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> LIFESPAN = SynchedEntityData.defineId(RaevyxLightningChainEntity.class, EntityDataSerializers.INT);
@@ -156,62 +157,36 @@ public class RaevyxLightningChainEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        
-        setLifespan(this.getLifespan() + 1);
-        int adjustedLifespan = this.getLifespan() - this.getDelay();
+        if (!(this.level() instanceof ServerLevel server)) return;
 
-        if (this.level().isClientSide) {
-            // Client-side particle effects
-            if (adjustedLifespan == 1) {
-                spawnLightningParticles();
+        setLifespan(getLifespan() + 1);
+        int adjustedLifespan = getLifespan() - getDelay();
+        if (adjustedLifespan == 1) {
+            spawnBoltVisual(server);
+        }
+        if (adjustedLifespan == 5) {
+            dealDamage();
+            if (getIsChain() && chainCount < maxChains) {
+                attemptChainLightning();
             }
-        } else {
-            // Server-side damage and chain logic
-            if (adjustedLifespan == 5) {
-                dealDamage();
-                if (getIsChain() && chainCount < maxChains) {
-                    attemptChainLightning();
-                }
-            }
-            
-            if (adjustedLifespan > 20) {
-                this.discard();
-            }
+        }
+        if (adjustedLifespan > 20) {
+            discard();
         }
     }
 
-    private void spawnLightningParticles() {
-        if (startPos != null && endPos != null) {
-            if (getIsChain()) {
-                this.level().addAlwaysVisibleParticle(
-                    new RaevyxLightningChainData(getSize(), startPos, endPos),
-                    startPos.x, startPos.y, startPos.z,
-                    0, 0, 0
-                );
-            } else {
-                // Static lightning storm for single strikes
-                Vec3 delta = endPos.subtract(startPos);
-                int segments = Math.max(3, (int)(delta.length() * 4));
-                Vec3 step = delta.scale(1.0 / segments);
-                
-                for (int i = 0; i <= segments; i++) {
-                    Vec3 pos = startPos.add(step.scale(i));
-                    Vec3 dir = step.normalize();
-                    
-                    this.level().addAlwaysVisibleParticle(
-                        new RaevyxLightningStormData(getSize()),
-                        pos.x, pos.y, pos.z,
-                        dir.x, dir.y, dir.z
-                    );
-                }
-            }
-        } else {
-            this.level().addAlwaysVisibleParticle(
-                new RaevyxLightningStormData(getSize()),
-                this.getX(), this.getY(), this.getZ(),
-                0, 0, 0
-            );
+    private void spawnBoltVisual(ServerLevel server) {
+        Vec3 from = startPos;
+        Vec3 to = endPos;
+        if (from == null || to == null) {
+            to = position();
+            from = to.add(0.0D, getSize() * 2.0D, 0.0D);
         }
+        boolean nightGold = getCaster() instanceof Raevyx raevyx
+                && raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        server.addFreshEntity(new LightningVisualEntity(server, from, to,
+                getSize(), BOLT_VISUAL_TICKS, server.random.nextLong(),
+                LightningVisualEntity.VisualStyle.raevyxBeamBolt(nightGold)));
     }
 
     private void dealDamage() {
@@ -229,27 +204,9 @@ public class RaevyxLightningChainEntity extends Entity {
                         this.damageSources().magic();
                     
                     entity.hurt(damageSource, getDamage());
-                    spawnImpactEffects(entity.position().add(0, entity.getBbHeight() / 2, 0));
                 }
             }
         }
-    }
-
-    private void spawnImpactEffects(Vec3 impactPos) {
-        if (!(this.level() instanceof ServerLevel server)) return;
-        float size = getSize() * 0.8f;
-        server.sendParticles(new RaevyxLightningStormData(size),
-                impactPos.x, impactPos.y, impactPos.z,
-                1, 0, 0, 0, 0.0);
-    }
-
-    private void spawnChainImpactEffects(Vec3 chainPos) {
-        if (!(this.level() instanceof ServerLevel server)) return;
-        float size = getSize() * 0.6f;
-
-        server.sendParticles(new RaevyxLightningStormData(size),
-                chainPos.x, chainPos.y, chainPos.z,
-                1, 0, 0, 0, 0.0);
     }
 
     private void attemptChainLightning() {
@@ -278,7 +235,6 @@ public class RaevyxLightningChainEntity extends Entity {
         if (nearestTarget != null) {
             Vec3 chainStart = this.position();
             Vec3 chainEnd = nearestTarget.position().add(0, nearestTarget.getBbHeight() / 2, 0);
-            spawnChainImpactEffects(chainStart);
             RaevyxLightningChainEntity chainEntity = new RaevyxLightningChainEntity(
                 serverLevel, chainStart, chainEnd, 
                 getDamage() * 0.8f, getSize() * 0.9f, 

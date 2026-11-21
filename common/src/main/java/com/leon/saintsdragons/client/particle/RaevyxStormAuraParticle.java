@@ -13,7 +13,7 @@ public final class RaevyxStormAuraParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
     private final int kind;
     private final int frameCount;
-    private final float size;
+    private float size;
     private Vec3 alignment = new Vec3(0, 1, 0);
 
     private RaevyxStormAuraParticle(ClientLevel level, double x, double y, double z,
@@ -34,6 +34,10 @@ public final class RaevyxStormAuraParticle extends TextureSheetParticle {
         } else {
             pickSprite(sprites);
         }
+    }
+
+    public void scaleVisualSize(float multiplier) {
+        size *= multiplier;
     }
 
     @Override

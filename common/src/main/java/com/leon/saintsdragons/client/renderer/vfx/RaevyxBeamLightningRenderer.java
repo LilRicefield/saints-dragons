@@ -1,10 +1,17 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.client.particle.RaevyxStormAuraParticle;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -78,7 +85,7 @@ public final class RaevyxBeamLightningRenderer {
             SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final BeamStarFlashRenderer.Style STAR_STYLE =
             new BeamStarFlashRenderer.Style(
-                    16,
+                    72,
                     4.0F, 8.0F,
                     1.0F, 4.0F,
                     1.25F, 0.8F, 0.25F,
@@ -87,6 +94,23 @@ public final class RaevyxBeamLightningRenderer {
                     0.95F, 1.0F,
                     0.3F, 0.6F);
     private static final long STAR_SEED_SALT = 0x6A09E667F3BCC909L;
+    private static final ResourceLocation GLOW_TEXTURE =
+            SaintsDragonsCommon.rl("textures/particle/shared/emitters/glowing_emitter.png");
+    private static final BeamStarFlashRenderer.Style GLOW_STYLE =
+            new BeamStarFlashRenderer.Style(
+                    96,
+                    5.0F, 10.0F,
+                    0.5F, 2.0F,
+                    0.13F, 0.60F, 0.45F,
+                    0.45F, 1.20F,
+                    0.0F, 0.0F,
+                    0.98F, 0.85F,
+                    0.45F, 0.85F);
+    private static final long GLOW_SEED_SALT = 0xBB67AE8584CAA73BL;
+    private static final int MOUTH_BURST_STARS = 16;
+    private static final int MOUTH_BURST_GLOWS = 32;
+    private static final int MAX_SPRAY_ORIGINS = 14;
+    private static final double SPRAY_SPACING = 2.5D;
     private static final ResourceLocation[] LIGHTNING_ZAP_TEXTURES = new ResourceLocation[16];
     private static final float LIGHTNING_ZAP_FRAME_TICKS = 0.5F;
     private static final BeamStarFlashRenderer.Style LIGHTNING_ZAP_STYLE =
@@ -158,19 +182,89 @@ public final class RaevyxBeamLightningRenderer {
                 beamLength, visibility, ageInTicks, entitySeed ^ LIGHTNING_ZAP_SEED_SALT,
                 LIGHTNING_ZAP_STYLE, beamStartWorld, beamEndWorld,
                 1.0F, green, blue, firstPersonView);
-        ProceduralBeamLightningRenderer.render(poseStack, bufferSource,
-                beamLength, visibility, ageInTicks, entitySeed, 1.0F, green, blue);
+        renderLightning(poseStack, bufferSource, beamLength, visibility, ageInTicks, entitySeed, gold);
     }
 
-    /** Called after the model pose is restored so stars face the camera independently of the beam. */
-    public static void renderStars(Raevyx raevyx, PoseStack entityPose, MultiBufferSource bufferSource,
-                                   Matrix4f beamToEntity, float beamLength, float visibility, float ageInTicks) {
+    public static void renderLightning(PoseStack poses, MultiBufferSource buffers, float length,
+                                       float visibility, float ageInTicks, long seed, boolean gold) {
+        ProceduralBeamLightningRenderer.render(poses, buffers, length, visibility, ageInTicks, seed,
+                1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+    }
+
+    public static void emitOutwardSpray(Raevyx dragon, Vec3 start, Vec3 end) {
+        Vec3 beam = end.subtract(start);
+        double length = beam.length();
+        if (length < 0.75D) return;
+
+        Vec3 forward = beam.scale(1.0D / length);
+        Vec3 reference = Math.abs(forward.y) > 0.99D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        Vec3 right = forward.cross(reference).normalize();
+        Vec3 up = right.cross(forward);
+        int origins = Math.min(MAX_SPRAY_ORIGINS, Mth.ceil(length / SPRAY_SPACING));
+        RandomSource random = dragon.getRandom();
+        ParticleEngine engine = Minecraft.getInstance().particleEngine;
+        SimpleParticleType star = ModParticles.RAEVYX_STORM_STAR.get();
+        SimpleParticleType glow = ModParticles.RAEVYX_STORM_EMITTER.get();
+        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        float green = gold ? 0.75F : 0.0F;
+        float blue = gold ? 0.15F : 0.0F;
+        for (int i = 0; i < origins; i++) {
+            Vec3 origin = start.lerp(end, (i + 0.2D + random.nextDouble() * 0.6D) / origins);
+            float angle = random.nextFloat() * Mth.TWO_PI;
+            Vec3 radial = right.scale(Mth.cos(angle)).add(up.scale(Mth.sin(angle)));
+            emitSprayParticle(engine, star, origin, forward, radial, random, green, blue);
+            emitSprayParticle(engine, glow, origin, forward, radial, random, green, blue);
+            emitSprayParticle(engine, glow, origin, forward, radial.scale(-1.0D), random, green, blue);
+        }
+    }
+
+    public static void emitMouthBurst(Raevyx dragon, Vec3 center, Vec3 forward) {
+        RandomSource random = dragon.getRandom();
+        ParticleEngine engine = Minecraft.getInstance().particleEngine;
+        SimpleParticleType star = ModParticles.RAEVYX_STORM_STAR.get();
+        SimpleParticleType glow = ModParticles.RAEVYX_STORM_EMITTER.get();
+        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        Vec3 carry = forward.scale(0.3D).add(dragon.getDeltaMovement().scale(0.65D));
+        for (int i = 0; i < MOUTH_BURST_STARS + MOUTH_BURST_GLOWS; i++) {
+            double angle = random.nextDouble() * Mth.TWO_PI;
+            double vertical = random.nextDouble() * 2.0D - 1.0D;
+            double horizontal = Math.sqrt(1.0D - vertical * vertical);
+            Vec3 outward = new Vec3(Math.cos(angle) * horizontal, vertical, Math.sin(angle) * horizontal);
+            Vec3 position = center.add(outward.scale(0.2D + random.nextDouble() * 0.6D));
+            Vec3 velocity = outward.scale(0.55D + random.nextDouble() * 0.8D).add(carry);
+            boolean isStar = i < MOUTH_BURST_STARS;
+            var particle = engine.createParticle(isStar ? star : glow,
+                    position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
+            if (particle instanceof RaevyxStormAuraParticle burstParticle) {
+                burstParticle.setColor(1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                burstParticle.setLifetime(isStar ? 22 + random.nextInt(5) : 28 + random.nextInt(7));
+                burstParticle.scaleVisualSize(isStar ? 1.25F : 2.5F);
+            }
+        }
+    }
+
+    private static void emitSprayParticle(ParticleEngine engine, SimpleParticleType type, Vec3 origin,
+                                          Vec3 forward, Vec3 radial, RandomSource random, float green, float blue) {
+        Vec3 position = origin.add(radial.scale(0.25D));
+        Vec3 velocity = radial.scale(0.32D + random.nextDouble() * 0.36D)
+                .add(forward.scale(0.18D + random.nextDouble() * 0.30D));
+        var particle = engine.createParticle(type, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
+        if (particle != null) particle.setColor(1.0F, green, blue);
+    }
+
+    /** Draw the beam's attached effects from the restored entity pose so the sprites face the camera. */
+    public static void renderAttachedEffects(Raevyx raevyx, PoseStack entityPose, MultiBufferSource bufferSource,
+                                             Matrix4f beamToEntity, float beamLength, float visibility, float ageInTicks) {
         long entitySeed = raevyx.getUUID().getMostSignificantBits()
                 ^ raevyx.getUUID().getLeastSignificantBits();
         boolean gold = raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        float green = gold ? 0.75F : 0.0F;
+        float blue = gold ? 0.15F : 0.0F;
+        BeamStarFlashRenderer.renderBillboards(entityPose, bufferSource, GLOW_TEXTURE,
+                beamLength, visibility, ageInTicks, entitySeed ^ GLOW_SEED_SALT, GLOW_STYLE,
+                beamToEntity, Raevyx.MODEL_SCALE, 1.0F, green, blue);
         BeamStarFlashRenderer.renderBillboards(entityPose, bufferSource, STAR_TEXTURE,
                 beamLength, visibility, ageInTicks, entitySeed ^ STAR_SEED_SALT, STAR_STYLE,
-                beamToEntity, Raevyx.MODEL_SCALE,
-                1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                beamToEntity, Raevyx.MODEL_SCALE, 1.0F, green, blue);
     }
 }

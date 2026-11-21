@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.layer.raevyx;
 
+import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamBackblastRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamIntroRenderer;
@@ -40,6 +41,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
     private static final ResourceLocation ORIGIN_STAR_TEXTURE = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final BillboardFlashRenderer.Style ORIGIN_STAR_STYLE =
             new BillboardFlashRenderer.Style(5.0F, 4.0F, 1.0F, 0.85F, 0.3F);
+    private static final int OPENING_BURST_WINDOW_TICKS = 6;
     private static final long MOUTH_SWIRL_SEED_SALT = 0x510E527FADE682D1L;
     private static final ResourceLocation[] MOUTH_SWIRL_TEXTURES = new ResourceLocation[16];
     private static final double MOUTH_SWIRL_FORWARD_OFFSET = 1.5D;
@@ -78,8 +80,10 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         Vec3 smoothedEnd;
         Vec3 liveMouth;
         Vec3 renderedTip;
-        Matrix4f starBeamPose;
-        float starBeamLength;
+        Matrix4f beamPose;
+        float beamLength;
+        int lastSprayTick = -1;
+        int lastOpeningBurstTick = -1;
     }
     private static final Map<Raevyx, BeamState> STATES = new WeakHashMap<>();
     private static final float APPEAR_TICKS = 5f;
@@ -94,7 +98,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
 
         BeamState state = STATES.computeIfAbsent(animatable, k -> new BeamState());
         // Never reuse geometry from an earlier frame when this render exits early.
-        state.starBeamPose = null;
+        state.beamPose = null;
         state.renderedTip = null;
         boolean beaming = animatable.isBeaming();
         float ageInTicks = animatable.tickCount + partialTick;
@@ -215,6 +219,11 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         Vec3 renderedEndWorld = mouthWorld.add(vec3.scale(renderedWorldLength));
         if (beaming) {
             state.renderedTip = renderedEndWorld;
+            if (state.lastSprayTick != animatable.tickCount && !minecraft.isPaused()
+                    && !ShaderPassCompatibility.isIrisShadowPass()) {
+                state.lastSprayTick = animatable.tickCount;
+                RaevyxBeamLightningRenderer.emitOutwardSpray(animatable, visualStartWorld, renderedEndWorld);
+            }
         }
 
         poseStack.pushPose();
@@ -223,9 +232,9 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         poseStack.mulPose(Axis.XP.rotationDegrees((-(Mth.PI / 2F) + xRot) * Mth.RAD_TO_DEG));
         poseStack.mulPose(Axis.ZP.rotationDegrees(45));
         poseStack.translate(0.0F, 0.0F, startOffsetLocal);
-        // Retain the exact beam placement for moving star centers, not their orientation.
-        state.starBeamPose = new Matrix4f(poseStack.last().pose());
-        state.starBeamLength = visualRenderLength;
+        // Retain the beam placement for the centers of the attached sprites.
+        state.beamPose = new Matrix4f(poseStack.last().pose());
+        state.beamLength = visualRenderLength;
         RaevyxBeamLightningRenderer.render(animatable, poseStack, bufferSource,
                 visualRenderLength, visScale, ageInTicks,
                 visualStartWorld, renderedEndWorld, localRiderFirstPerson);
@@ -240,12 +249,12 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
             return;
         }
         float visibility = entity.isBeaming() ? easeOutCubic(state.visibility) : state.visibility;
-        if (state.starBeamPose != null) {
+        if (state.beamPose != null) {
             // Cancel the outer pose only to recover entity-relative particle positions.
             // The billboard itself receives the clean pose and camera quaternion.
-            Matrix4f beamToEntity = new Matrix4f(entityPose.last().pose()).invert().mul(state.starBeamPose);
-            RaevyxBeamLightningRenderer.renderStars(entity, entityPose, buffers, beamToEntity,
-                    state.starBeamLength, visibility, time);
+            Matrix4f beamToEntity = new Matrix4f(entityPose.last().pose()).invert().mul(state.beamPose);
+            RaevyxBeamLightningRenderer.renderAttachedEffects(entity, entityPose, buffers, beamToEntity,
+                    state.beamLength, visibility, time);
         }
         double x = Mth.lerp(partialTick, entity.xo, entity.getX());
         double y = Mth.lerp(partialTick, entity.yo, entity.getY());
@@ -265,7 +274,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
                     entity.getUUID().getMostSignificantBits() ^ entity.getUUID().getLeastSignificantBits());
         }
         RaevyxBeamIntroRenderer.render(entity, entityPose, buffers, partialTick,
-                state.liveMouth.subtract(x, y, z), introDirection);
+                state.liveMouth, new Vec3(x, y, z), introDirection);
         Vec3 swirlWorld = state.liveMouth;
         if (state.lastMouth != null && state.lastEnd != null) {
             Vec3 beamDirection = state.lastEnd.subtract(state.lastMouth).normalize();
@@ -289,6 +298,16 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
                 (float) (flashWorld.x - x), (float) (flashWorld.y - y),
                 (float) (flashWorld.z - z), visibility, time, seed, ORIGIN_STAR_STYLE,
                 1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+        if (entity.isBeaming()) {
+            float fireAge = entity.getClientBeamFireAge(0.0F);
+            int fireStartTick = entity.tickCount - (int) fireAge;
+            if (fireAge >= 0.0F && fireAge < OPENING_BURST_WINDOW_TICKS
+                    && state.lastOpeningBurstTick != fireStartTick && !Minecraft.getInstance().isPaused()
+                    && !ShaderPassCompatibility.isIrisShadowPass()) {
+                state.lastOpeningBurstTick = fireStartTick;
+                RaevyxBeamLightningRenderer.emitMouthBurst(entity, flashWorld, introDirection.normalize());
+            }
+        }
     }
 
     private static float elapsedTicks(BeamState state, float renderTime) {

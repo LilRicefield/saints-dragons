@@ -7,7 +7,6 @@ import com.leon.saintsdragons.common.particle.FireBreathParticleData;
 import com.leon.saintsdragons.common.particle.FireBreathBurstData;
 import com.leon.saintsdragons.common.particle.VolitansBreathParticleData;
 import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningChainData;
-import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningStormData;
 import com.leon.saintsdragons.common.particle.SonicRingData;
 import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.platform.Services;
@@ -75,24 +74,6 @@ public final class ModParticles {
             REGISTER.register("volitans_breath_emitter", () -> Services.PLATFORM.createSimpleParticle(false));
     public static final Supplier<SimpleParticleType> VOLITANS_BREATH_STAR =
             REGISTER.register("volitans_breath_star", () -> Services.PLATFORM.createSimpleParticle(false));
-
-    public static final Supplier<ParticleType<RaevyxLightningStormData>> LIGHTNING_STORM =
-            REGISTER.register("lightning_storm",
-                    () -> new ParticleType<>(false, RaevyxLightningStormData.DESERIALIZER) {
-                        @Override
-                        public Codec<RaevyxLightningStormData> codec() {
-                            return RaevyxLightningStormData.CODEC(this);
-                        }
-                    });
-
-    public static final Supplier<ParticleType<RaevyxLightningStormData>> LIGHTNING_STORM_NIGHT_GOLD =
-            REGISTER.register("lightning_storm_night_gold",
-                    () -> new ParticleType<>(false, RaevyxLightningStormData.DESERIALIZER) {
-                        @Override
-                        public Codec<RaevyxLightningStormData> codec() {
-                            return RaevyxLightningStormData.CODEC(this);
-                        }
-                    });
 
     public static final Supplier<ParticleType<RaevyxLightningChainData>> LIGHTNING_CHAIN =
             REGISTER.register("lightning_chain",
