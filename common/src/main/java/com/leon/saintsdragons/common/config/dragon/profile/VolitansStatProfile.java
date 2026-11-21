@@ -37,8 +37,8 @@ public final class VolitansStatProfile {
         public static final int BABY_SIT_UP_TICKS = 25;
         public static final int BABY_FALL_ASLEEP_TICKS = 51;
         public static final int BABY_WAKE_UP_TICKS = 43;
-        public static final int UNDERWATER_FALL_ASLEEP_TICKS = 51;
-        public static final int UNDERWATER_WAKE_UP_TICKS = 43;
+        public static final int UNDERWATER_FALL_ASLEEP_TICKS = (int) Math.ceil(1.6667D * 20.0D);
+        public static final int UNDERWATER_WAKE_UP_TICKS = (int) Math.ceil(1.6667D * 20.0D);
 
         private RestAnimation() {
         }
