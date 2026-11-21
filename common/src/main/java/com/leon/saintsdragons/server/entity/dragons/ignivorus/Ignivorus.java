@@ -361,6 +361,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private Vec3 fireServerTarget = null;
     private final IgnivorusCataclysmicChargeComponent cataclysmicCharge = new IgnivorusCataclysmicChargeComponent(this);
     private boolean bulldozing = false;
+    private final CataclysmicChargeForwardInput bulldozerForward = new CataclysmicChargeForwardInput();
     private int bulldozeCooldownTicks = 0;
     private final Map<Integer, Integer> bulldozeHitCooldowns = new HashMap<>();
     private boolean bulldozeWasVehicle = false;
@@ -845,9 +846,13 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     public @NotNull Vec3 getRiddenInput(@NotNull Player player, @NotNull Vec3 deltaIn) {
         if (areRiderControlsLocked()) {
+            bulldozerForward.reset();
             return Vec3.ZERO;
         }
         Vec3 input = riderController.getRiddenInput(player, deltaIn);
+        if (bulldozerForward.isPendingTap(isBulldozing(), player.zza, tickCount)) {
+            input = new Vec3(input.x, input.y, 0.0D);
+        }
         if (!level().isClientSide && isFlying()) {
             float fwd = (float) Mth.clamp(input.z, -1.0, 1.0);
             float str = (float) Mth.clamp(input.x, -1.0, 1.0);
@@ -857,6 +862,13 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         return super.getRiddenInput(player, input);
     }
 
+    @Override
+    protected void applyRiderMovementInput(Player player, float forward, float strafe, boolean locked) {
+        // The double-tap action can acquire a lock after this packet's initial lock check.
+        boolean movementLocked = locked || isRiderInputLocked(player);
+        boolean tap = bulldozerForward.isPendingTap(isBulldozing() && !movementLocked, forward, tickCount);
+        super.applyRiderMovementInput(player, tap ? 0.0F : forward, strafe, movementLocked);
+    }
 
     private void handleAmbientSounds() {
         if (isBaby() || isDying() || isSleeping() || isSleepTransitioning() || areRiderControlsLocked()) {
@@ -953,6 +965,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     public void lockRiderControls(int ticks) {
         super.lockRiderControls(ticks);
+        bulldozerForward.reset();
         this.setAccelerating(false);
         this.setLastRiderForward(0.0F);
         this.setLastRiderStrafe(0.0F);
@@ -1006,7 +1019,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 bulldozeHitCooldowns.clear();
             }
 
-            if (bulldozing && (currentlyVehicle || cataclysmicCharge.isCharging())) {
+            if (bulldozing && (currentlyVehicle || cataclysmicCharge.isFollowingChargePath())) {
                 Vec3 forward = getBulldozeTunnelDirection(getDeltaMovement());
                 if (forward.lengthSqr() < 1.0E-6D) {
                     forward = getLookAngle().normalize();
@@ -1432,6 +1445,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public void removePassenger(@NotNull Entity passenger) {
+        if (passenger == getControllingPassenger()) {
+            bulldozerForward.reset();
+        }
         super.removePassenger(passenger);
     }
 
@@ -1455,8 +1471,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return;
         }
 
-        if (cataclysmicCharge.isActive()) {
-            setDeltaMovement(cataclysmicCharge.travelVelocity());
+        if (cataclysmicCharge.isActive() && !cataclysmicCharge.isCharging()) {
+            setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
             super.travel(Vec3.ZERO);
             return;
         }
@@ -2908,6 +2924,16 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         return this.entityData.get(DATA_BULLDOZING);
     }
 
+    public float getBulldozeGroundSpeed() {
+        return (float) (RIDER_BULLDOZE_SPEED * getHappinessSpeedMultiplier());
+    }
+
+    @Override
+    public float getGroundSpeed(boolean running) {
+        return cataclysmicCharge != null && cataclysmicCharge.isCharging()
+                ? getBulldozeGroundSpeed() : super.getGroundSpeed(running);
+    }
+
     private void enforcePrimaryMeleeForFlight(@Nullable Player rider) {
         if (level().isClientSide || getMeleeMode() == 0) {
             return;
@@ -3030,7 +3056,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
         boolean isBeingRidden = this.isVehicle();
         Vec3 velocity = this.getDeltaMovement();
-        if (bulldozing && (isBeingRidden || cataclysmicCharge.isCharging())) {
+        if (bulldozing && (isBeingRidden || cataclysmicCharge.isFollowingChargePath())) {
             clearBulldozeTunnel(getBulldozeTunnelDirection(velocity));
             return;
         }

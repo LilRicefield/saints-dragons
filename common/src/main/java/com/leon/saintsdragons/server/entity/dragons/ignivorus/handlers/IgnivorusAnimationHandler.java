@@ -35,8 +35,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.ignivorus.swim");
     private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("animation.ignivorus.stunned");
     private static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("animation.ignivorus.sleep");
-    private static final RawAnimation BULLDOZER_ENTER = RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_enter");
-    private static final RawAnimation BULLDOZER_EXIT = RawAnimation.begin().thenPlay("animation.ignivorus.bulldozer_exit");
+    private static final RawAnimation BULLDOZER_ENTER = RawAnimation.begin().thenPlayAndHold("animation.ignivorus.bulldozer_enter");
+    private static final RawAnimation BULLDOZER_EXIT = RawAnimation.begin().thenPlayAndHold("animation.ignivorus.bulldozer_exit");
     private static final int BULLDOZE_TRANSITION_TICKS = IgnivorusStatProfile.CataclysmicChargeAbility.ANIMATION_TRANSITION_TICKS;
     private static final RawAnimation BULLDOZER_IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.bulldozer_idle");
     private static final RawAnimation BULLDOZING = RawAnimation.begin().thenLoop("animation.ignivorus.bulldozing");
@@ -217,14 +217,21 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     public PlayState movementPredicate(AnimationState<Ignivorus> state) {
         RawAnimation triggered = state.getController().getTriggeredAnimation();
         if (!dragon.isDying() && (BULLDOZER_ENTER.equals(triggered) || BULLDOZER_EXIT.equals(triggered))) {
-            state.getController().transitionLength(BULLDOZE_TRANSITION_TICKS);
-            return PlayState.CONTINUE;
+            return playBulldozerTransition(state.getController(), dragon.areRiderControlsLocked());
         }
         if (!dragon.isDying() && (WING_SWIPE_LEFT.equals(triggered) || WING_SWIPE_RIGHT.equals(triggered))) {
             state.getController().transitionLength(WING_SWIPE_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
         return selectMovementAnimation(state);
+    }
+
+    static PlayState playBulldozerTransition(AnimationController<?> controller, boolean controlsLocked) {
+        controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
+        // PAUSED is GeckoLib's held last frame. STOP here releases the trigger and
+        // evaluates locomotion again in the same update, with the outgoing pose intact.
+        return controller.getAnimationState() == AnimationController.State.PAUSED && !controlsLocked
+                ? PlayState.STOP : PlayState.CONTINUE;
     }
 
     private PlayState selectMovementAnimation(AnimationState<Ignivorus> state) {
@@ -251,9 +258,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         }
 
         if (dragon.areRiderControlsLocked()) {
-            if (!aerialState && (dragon.isBulldozing() || BULLDOZER_EXIT.equals(controller.getCurrentRawAnimation()))) {
+            if (!aerialState && dragon.isBulldozing()) {
                 controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
-                return state.setAndContinue(dragon.isBulldozing() ? BULLDOZER_IDLE : IDLE);
+                return state.setAndContinue(BULLDOZER_IDLE);
             }
             return PlayState.STOP;
         }
@@ -280,14 +287,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             float riderForward = dragon.getEntityData().get(Ignivorus.DATA_RIDER_FORWARD);
             float riderStrafe = dragon.getEntityData().get(Ignivorus.DATA_RIDER_STRAFE);
             boolean isMoving = dragon.isVehicle() ? Math.abs(riderForward) > 0.01f || Math.abs(riderStrafe) > 0.01f
-                    : dragon.getDeltaMovement().horizontalDistanceSqr() > 0.0025D;
-            if (isMoving) {
-                controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
-                AnimationHelper.setAndContinue(state, BULLDOZING);
-            } else {
-                controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
-                AnimationHelper.setAndContinue(state, BULLDOZER_IDLE);
-            }
+                    : dragon.getGroundMoveState() != 0;
+            controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
+            AnimationHelper.setAndContinue(state, isMoving ? BULLDOZING : BULLDOZER_IDLE);
             return PlayState.CONTINUE;
         }
 

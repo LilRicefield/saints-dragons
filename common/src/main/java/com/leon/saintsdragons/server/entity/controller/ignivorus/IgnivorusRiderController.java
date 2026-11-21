@@ -129,7 +129,7 @@ public record IgnivorusRiderController(Ignivorus dragon) {
 
         if (dragon.isBulldozing()) {
             dragon.setRunning(true);
-            return (float) (Ignivorus.RIDER_BULLDOZE_SPEED * dragon.getHappinessSpeedMultiplier());
+            return dragon.getBulldozeGroundSpeed();
         }
 
         boolean running = dragon.isAccelerating();

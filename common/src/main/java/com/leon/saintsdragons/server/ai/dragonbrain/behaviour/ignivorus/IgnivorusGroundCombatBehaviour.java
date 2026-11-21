@@ -186,8 +186,9 @@ public class IgnivorusGroundCombatBehaviour extends DragonBehaviour<Ignivorus> {
                 && DragonWaterCombatProfile.avoidsSwimming(context.dragon())) return;
         this.currentContext = context;
 
-        if (dragon.getCataclysmicCharge().isActive()) {
-            stopMovement("ignivorus-combat:cataclysmic-charge");
+        var charge = dragon.getCataclysmicCharge();
+        if (charge.isActive()) {
+            charge.requestChargeMovement();
             return;
         }
 

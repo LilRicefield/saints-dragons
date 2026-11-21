@@ -4,6 +4,7 @@ import com.leon.saintsdragons.server.ai.pathfinding.DragonWalkNodeEvaluator;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
+import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -87,7 +88,9 @@ public class PathNavigateGround extends GroundPathNavigation {
 
     @Override
     protected boolean canUpdatePath() {
-        return super.canUpdatePath() || surfaceTravelAllowed && this.mob.isInWaterOrBubble();
+        return super.canUpdatePath() || surfaceTravelAllowed && this.mob.isInWaterOrBubble()
+                || this.mob instanceof DragonMovementCapable dragon
+                && this.mob.getDeltaMovement().y <= 0.0D && dragon.isGroundedForAi();
     }
 
     @Nullable

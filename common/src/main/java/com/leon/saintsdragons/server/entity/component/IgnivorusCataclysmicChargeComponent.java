@@ -3,9 +3,8 @@ package com.leon.saintsdragons.server.entity.component;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.CataclysmicChargeAbility;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
+import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -15,10 +14,8 @@ public final class IgnivorusCataclysmicChargeComponent {
     private Phase phase = Phase.NONE;
     private LivingEntity target;
     private Vec3 destination = Vec3.ZERO;
-    private Vec3 direction = Vec3.ZERO;
-    private Vec3 progressOrigin = Vec3.ZERO;
+    private long movementCommand = -1;
     private int phaseTicks;
-    private int stallTicks;
     private int primaryHitTick = -1;
     private long learningTrial;
     private String decision = "idle";
@@ -35,6 +32,11 @@ public final class IgnivorusCataclysmicChargeComponent {
         return phase == Phase.CHARGE;
     }
 
+    public boolean isFollowingChargePath() {
+        var movement = dragon.getAIMovement();
+        return isCharging() && movement.isMovementCommandCurrent(movementCommand) && movement.isFollowingGroundPath();
+    }
+
     public boolean canStart(LivingEntity opponent) {
         if (dragon.level().isClientSide || isActive() || dragon.isVehicle() || dragon.isPassenger()
                 || dragon.isBaby() || dragon.isPhase2Active() || dragon.isAerial() || !dragon.isGroundedForAction()
@@ -49,10 +51,8 @@ public final class IgnivorusCataclysmicChargeComponent {
                 || !dragon.getSensing().hasLineOfSight(opponent)) return false;
         Entity anchor = DragonTargetingHelper.movementAnchor(opponent);
         double gap = dragon.distanceTo(anchor) - (dragon.getBbWidth() + anchor.getBbWidth()) * 0.5D;
-        Vec3 heading = horizontal(anchor.position().subtract(dragon.position()));
         return anchor.onGround() && Math.abs(anchor.getY() - dragon.getY()) <= CataclysmicChargeAbility.AI_MAX_HEIGHT_DIFFERENCE
-                && gap >= CataclysmicChargeAbility.AI_MIN_GAP && gap <= CataclysmicChargeAbility.AI_MAX_GAP
-                && heading.lengthSqr() > 0 && safeDirection(heading);
+                && gap >= CataclysmicChargeAbility.AI_MIN_GAP && gap <= CataclysmicChargeAbility.AI_MAX_GAP;
     }
 
     public boolean start(LivingEntity opponent) {
@@ -61,9 +61,7 @@ public final class IgnivorusCataclysmicChargeComponent {
         phase = Phase.ENTER;
         phaseTicks = 0;
         primaryHitTick = -1;
-        stallTicks = 0;
-        direction = horizontal(DragonTargetingHelper.movementAnchor(opponent).position().subtract(dragon.position()));
-        face(direction);
+        face(DragonTargetingHelper.movementAnchor(opponent).position().subtract(dragon.position()));
         decision = "enter";
         learningTrial = dragon.getCombatLearning().beginAttack(DragonCombatLearning.Attack.MELEE, opponent,
                 CataclysmicChargeAbility.ENTER_TICKS + CataclysmicChargeAbility.AI_STANCE_TICKS);
@@ -94,7 +92,6 @@ public final class IgnivorusCataclysmicChargeComponent {
             requestExit("target-or-ground-lost");
             return;
         }
-        dragon.getNavigation().stop();
         if (phase == Phase.ENTER) {
             dragon.setGroundMoveStateFromAI(0);
             if (phaseTicks >= CataclysmicChargeAbility.ENTER_TICKS) {
@@ -122,16 +119,9 @@ public final class IgnivorusCataclysmicChargeComponent {
                 lead = lead.normalize().scale(CataclysmicChargeAbility.AI_MAX_PREDICTION_DISTANCE);
             }
             destination = anchor.position().add(lead);
-            direction = horizontal(destination.subtract(dragon.position()));
-            if (direction.lengthSqr() < 1.0E-6D || !safeDirection(direction)) {
-                requestExit("unsafe-charge-lane");
-                return;
-            }
             phase = Phase.CHARGE;
             dragon.getCombatLearning().releaseAttack(learningTrial);
             phaseTicks = 0;
-            progressOrigin = dragon.position();
-            face(direction);
             decision = "charging";
         }
         if (primaryHitTick >= 0 && phaseTicks - primaryHitTick >= CataclysmicChargeAbility.AI_FOLLOW_THROUGH_TICKS) {
@@ -142,31 +132,32 @@ public final class IgnivorusCataclysmicChargeComponent {
             requestExit("duration-limit");
             return;
         }
-        if (horizontal(destination.subtract(dragon.position())).dot(direction) <= 0 ||
-                destination.subtract(dragon.position()).horizontalDistanceSqr() <= 1.0D) {
+        if (movementCommand < 0) return;
+        var movement = dragon.getAIMovement();
+        if (!movement.isMovementCommandCurrent(movementCommand)) {
+            requestExit("movement-replaced");
+        } else if (movement.hasArrived()) {
             requestExit("pass-complete");
-            return;
-        }
-        Vec3 wanted = horizontal(destination.subtract(dragon.position()));
-        float yaw = Mth.approachDegrees(yaw(direction), yaw(wanted), (float) CataclysmicChargeAbility.AI_TURN_DEGREES);
-        direction = Vec3.directionFromRotation(0, yaw);
-        if (!safeDirection(direction)) {
-            requestExit("unsafe-terrain");
-            return;
-        }
-        face(direction);
-        dragon.setGroundMoveStateFromAI(2);
-        if (dragon.position().distanceToSqr(progressOrigin) >= CataclysmicChargeAbility.AI_PROGRESS_DISTANCE_SQR) {
-            progressOrigin = dragon.position();
-            stallTicks = 0;
-        } else if (++stallTicks >= CataclysmicChargeAbility.AI_STALL_TICKS) {
-            requestExit("movement-stalled");
+        } else if (movement.hasFailed() || !movement.isPathing()) {
+            requestExit("route-failed");
         }
     }
 
-    public Vec3 travelVelocity() {
-        Vec3 motion = isCharging() ? direction.scale(Ignivorus.RIDER_BULLDOZE_SPEED) : Vec3.ZERO;
-        return new Vec3(motion.x, dragon.getDeltaMovement().y, motion.z);
+    public void requestChargeMovement() {
+        if (!isCharging() || movementCommand >= 0) return;
+        var movement = dragon.getAIMovement();
+        if (movement.requestGroundMovement(DragonGroundRequest.complete(
+                destination, true, DragonGroundRequest.Arrival.atPosition(1.0D)))) {
+            movementCommand = movement.getMovementCommandGeneration();
+        } else {
+            requestExit("route-rejected");
+        }
+    }
+
+    private void stopChargeMovement() {
+        if (movementCommand < 0) return;
+        dragon.getAIMovement().stopIfMovementCommandCurrent(movementCommand);
+        movementCommand = -1;
     }
 
     public void onHit(LivingEntity victim) {
@@ -176,6 +167,7 @@ public final class IgnivorusCataclysmicChargeComponent {
 
     public void requestExit(String reason) {
         if (!isActive() || phase == Phase.EXIT) return;
+        stopChargeMovement();
         boolean completedPass = phase == Phase.CHARGE && (primaryHitTick >= 0
                 || "pass-complete".equals(reason) || "duration-limit".equals(reason));
         dragon.getCombatLearning().finishAttack(learningTrial,
@@ -190,6 +182,7 @@ public final class IgnivorusCataclysmicChargeComponent {
 
     public void abort(String reason) {
         if (!isActive()) return;
+        stopChargeMovement();
         dragon.getCombatLearning().finishAttack(learningTrial, DragonCombatLearning.Outcome.CANCELLED);
         learningTrial = 0;
         phase = Phase.NONE;
@@ -199,6 +192,7 @@ public final class IgnivorusCataclysmicChargeComponent {
     }
 
     public void reset() {
+        stopChargeMovement();
         dragon.getCombatLearning().finishAttack(learningTrial, DragonCombatLearning.Outcome.CANCELLED);
         learningTrial = 0;
         phase = Phase.NONE;
@@ -211,38 +205,11 @@ public final class IgnivorusCataclysmicChargeComponent {
                 + ",cooldown=" + dragon.getBulldozeCooldownTicks();
     }
 
-    private boolean safeDirection(Vec3 heading) {
-        Vec3 side = new Vec3(-heading.z, 0, heading.x);
-        double halfWidth = dragon.getBbWidth() * 0.35D;
-        for (double reach : new double[] {CataclysmicChargeAbility.AI_SAFE_LOOKAHEAD,
-                dragon.getBbWidth() * 0.5D + CataclysmicChargeAbility.AI_SAFE_LOOKAHEAD}) {
-            for (double offset : new double[] {-halfWidth, 0, halfWidth}) {
-                Vec3 sample = dragon.position().add(heading.scale(reach)).add(side.scale(offset));
-                BlockPos feet = BlockPos.containing(sample);
-                if (!dragon.level().hasChunkAt(feet) || !dragon.level().getFluidState(feet).isEmpty()
-                        || !dragon.level().getFluidState(feet.below()).isEmpty()
-                        || dragon.level().getBlockState(feet.below()).getCollisionShape(dragon.level(), feet.below()).isEmpty()) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
     private void face(Vec3 heading) {
-        float yaw = yaw(heading);
+        float yaw = (float) (Math.atan2(heading.z, heading.x) * (180.0D / Math.PI)) - 90.0F;
         dragon.setYRot(yaw);
         dragon.yBodyRot = yaw;
         dragon.yHeadRot = yaw;
-    }
-
-    private static float yaw(Vec3 heading) {
-        return (float) (Math.atan2(heading.z, heading.x) * (180.0D / Math.PI)) - 90.0F;
-    }
-
-    private static Vec3 horizontal(Vec3 vector) {
-        Vec3 flat = vector.multiply(1, 0, 1);
-        return flat.lengthSqr() < 1.0E-6D ? Vec3.ZERO : flat.normalize();
     }
 
     private enum Phase {

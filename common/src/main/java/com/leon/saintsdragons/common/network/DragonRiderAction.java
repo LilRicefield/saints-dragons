@@ -16,5 +16,7 @@ public enum DragonRiderAction {
     STOP_PITCH_MODE,
     FLEX,
     GROUND_JUMP,
-    OPEN_INVENTORY,
+    OPEN_INVENTORY;
+
+    public static final int DOUBLE_TAP_WINDOW_TICKS = 6;
 }

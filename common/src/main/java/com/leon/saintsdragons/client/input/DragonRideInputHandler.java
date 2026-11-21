@@ -119,7 +119,7 @@ public final class DragonRideInputHandler {
     private static boolean wasForwardKeyDown = false;
     private static long lastBackwardTapTime = 0;
     private static boolean wasBackwardKeyDown = false;
-    private static final long DOUBLE_TAP_WINDOW_MS = 300;
+    private static final long DOUBLE_TAP_WINDOW_MS = DragonRiderAction.DOUBLE_TAP_WINDOW_TICKS * 50L;
 
     private DragonRideInputHandler() {
     }
@@ -484,6 +484,8 @@ public final class DragonRideInputHandler {
             sendInput(false, false, DragonRiderAction.STOP_PITCH_MODE, null, 0f, 0f);
         }
         resetStateTracking();
+        // A W held through a control lock is still the same press when the lock ends.
+        wasForwardKeyDown = mc.options.keyUp.isDown();
         wasTertiaryAbilityDown = tertiaryDown;
         wasPrimaryAbilityDown = primaryDown;
         wasSecondaryAbilityDown = secondaryDown;
