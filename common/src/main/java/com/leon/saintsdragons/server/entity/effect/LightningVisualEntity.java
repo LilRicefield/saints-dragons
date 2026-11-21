@@ -12,7 +12,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -77,6 +79,11 @@ public class LightningVisualEntity extends Entity {
 
     public Vec3 getEndOffset() {
         return fromRotations(this.entityData.get(END_OFFSET));
+    }
+
+    public static BlockHitResult findWrathImpactSurface(Entity context, Vec3 impact) {
+        return context.level().clip(new ClipContext(impact.add(0.0D, 0.35D, 0.0D),
+                impact.add(0.0D, -1.25D, 0.0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, context));
     }
 
     public float getVisualScale() {
@@ -193,10 +200,35 @@ public class LightningVisualEntity extends Entity {
         BLOOD_TEMPEST_SLASH,
         BLOOD_TEMPEST_STORM,
         RAEVYX_BEAM_BOLT,
-        RAEVYX_BEAM_BOLT_NIGHT_GOLD;
+        RAEVYX_BEAM_BOLT_NIGHT_GOLD,
+        RAEVYX_WRATH_STRIKE,
+        RAEVYX_WRATH_STRIKE_NIGHT_GOLD,
+        RAEVYX_DISCHARGE,
+        RAEVYX_DISCHARGE_NIGHT_GOLD;
 
         public static VisualStyle raevyxBeamBolt(boolean nightGold) {
             return nightGold ? RAEVYX_BEAM_BOLT_NIGHT_GOLD : RAEVYX_BEAM_BOLT;
+        }
+
+        public boolean hasWrathImpact() {
+            return this == RAEVYX_WRATH_STRIKE || this == RAEVYX_WRATH_STRIKE_NIGHT_GOLD;
+        }
+
+        public static VisualStyle raevyxDischarge(boolean nightGold) {
+            return nightGold ? RAEVYX_DISCHARGE_NIGHT_GOLD : RAEVYX_DISCHARGE;
+        }
+
+        public boolean hasImpactBurst() {
+            return hasWrathImpact() || this == RAEVYX_DISCHARGE || this == RAEVYX_DISCHARGE_NIGHT_GOLD;
+        }
+
+        public boolean isRaevyxBeamBolt() {
+            return this == RAEVYX_BEAM_BOLT || this == RAEVYX_BEAM_BOLT_NIGHT_GOLD || hasImpactBurst();
+        }
+
+        public boolean isNightGold() {
+            return this == RAEVYX_BEAM_BOLT_NIGHT_GOLD || this == RAEVYX_WRATH_STRIKE_NIGHT_GOLD
+                    || this == RAEVYX_DISCHARGE_NIGHT_GOLD;
         }
 
         private static VisualStyle byId(int id) {

@@ -70,6 +70,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -2717,6 +2719,27 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         this.setInvulnerable(true);
     }
 
+    public void spawnSkyLightningVisual(Vec3 impact, boolean wrathStrike) {
+        if (!(level() instanceof ServerLevel server)) return;
+
+        boolean nightGold = getTextureVariant() == VARIANT_NIGHT_GOLD;
+        LightningVisualEntity.VisualStyle style;
+        if (wrathStrike) {
+            style = nightGold ? LightningVisualEntity.VisualStyle.RAEVYX_WRATH_STRIKE_NIGHT_GOLD
+                    : LightningVisualEntity.VisualStyle.RAEVYX_WRATH_STRIKE;
+        } else {
+            style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(nightGold);
+        }
+        Vec3 start = impact.add(0.0D, 40.0D, 0.0D);
+        server.addFreshEntity(new LightningVisualEntity(server, start, impact,
+                1.8F, 8, server.random.nextLong(), style));
+
+        server.playSound(null, impact.x, impact.y, impact.z, SoundEvents.LIGHTNING_BOLT_THUNDER,
+                SoundSource.WEATHER, 8.0F, 0.8F + server.random.nextFloat() * 0.2F);
+        server.playSound(null, impact.x, impact.y, impact.z, SoundEvents.LIGHTNING_BOLT_IMPACT,
+                SoundSource.WEATHER, 2.0F, 0.5F + server.random.nextFloat() * 0.2F);
+    }
+
     public void spawnGroundRendTrailParticles(Vec3 forwardDir, double speed) {
         if (!(this.level() instanceof ServerLevel server) || !this.onGround() || speed <= 0.0D) {
             clearGroundRendTrailAnchors();
@@ -2798,7 +2821,10 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
         float size = 0.56F + this.random.nextFloat() * 0.14F;
         Vec3 midpoint = start.lerp(end, 0.5D);
-        server.addFreshEntity(new LightningVisualEntity(server, start, end, size, GROUND_REND_BOLT_LIFETIME, this.random.nextLong()));
+        LightningVisualEntity.VisualStyle style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(
+                getTextureVariant() == VARIANT_NIGHT_GOLD);
+        server.addFreshEntity(new LightningVisualEntity(server, start, end, size,
+                GROUND_REND_BOLT_LIFETIME, this.random.nextLong(), style));
         server.sendParticles(
                 ParticleTypes.ELECTRIC_SPARK,
                 midpoint.x,

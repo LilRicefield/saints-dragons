@@ -236,11 +236,39 @@ public final class RaevyxBeamLightningRenderer {
             var particle = engine.createParticle(isStar ? star : glow,
                     position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
             if (particle instanceof RaevyxStormAuraParticle burstParticle) {
-                burstParticle.setColor(1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
-                burstParticle.setLifetime(isStar ? 22 + random.nextInt(5) : 28 + random.nextInt(7));
-                burstParticle.scaleVisualSize(isStar ? 1.25F : 2.5F);
+                configureBurstParticle(burstParticle, random, isStar, gold);
             }
         }
+    }
+
+    public static void emitImpactParticles(Vec3 impact, boolean gold, long seed, int starCount) {
+        RandomSource random = RandomSource.create(seed);
+        ParticleEngine engine = Minecraft.getInstance().particleEngine;
+        SimpleParticleType star = ModParticles.RAEVYX_STORM_STAR.get();
+        SimpleParticleType glow = ModParticles.RAEVYX_STORM_EMITTER.get();
+        int glowCount = starCount * 2;
+        for (int i = 0; i < starCount + glowCount; i++) {
+            double angle = random.nextDouble() * Mth.TWO_PI;
+            double speed = 0.28D + random.nextDouble() * 0.55D;
+            double vx = Math.cos(angle) * speed;
+            double vz = Math.sin(angle) * speed;
+            double vy = 0.11D + random.nextDouble() * 0.36D;
+            boolean isStar = i < starCount;
+            var particle = engine.createParticle(isStar ? star : glow,
+                    impact.x, impact.y + 0.15D, impact.z, vx, vy, vz);
+            if (particle instanceof RaevyxStormAuraParticle burstParticle) {
+                configureBurstParticle(burstParticle, random, isStar, gold);
+                burstParticle.scaleVisualSize(isStar ? 0.4F : 0.55F);
+                if (isStar) burstParticle.enableTwinkle();
+            }
+        }
+    }
+
+    private static void configureBurstParticle(RaevyxStormAuraParticle particle, RandomSource random,
+                                               boolean isStar, boolean gold) {
+        particle.setColor(1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+        particle.setLifetime(isStar ? 22 + random.nextInt(5) : 28 + random.nextInt(7));
+        particle.scaleVisualSize(isStar ? 1.25F : 2.5F);
     }
 
     private static void emitSprayParticle(ParticleEngine engine, SimpleParticleType type, Vec3 origin,

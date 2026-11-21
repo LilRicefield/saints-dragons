@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxTempestAscendantAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
+import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ import java.util.WeakHashMap;
 public final class RaevyxSummonStormRenderer {
     private static final float ZAP_FRAME_TICKS = 0.5F;
     private static final float RING_FRAME_TICKS = 1.0F;
+    private static final float STRIKE_FRAME_TICKS = 0.6F;
     private static final float RING_RADIUS = 8.0F;
     private static final int OUTWARD_BOLT_COUNT = 6;
     private static final float OUTWARD_BOLT_TICKS = 4.0F;
@@ -58,9 +60,10 @@ public final class RaevyxSummonStormRenderer {
                     partialTick, 10.0F, red, green, blue, 1.0F);
             float surroundProgress = Mth.clamp(burstAge / (BURST_SURROUND.length * BURST_FRAME_TICKS), 0, 1);
             float surroundFade = 1 - surroundProgress * surroundProgress * (3 - 2 * surroundProgress);
-            renderBurstBillboard(BURST_SURROUND, burstAge, center, poses, buffers,
-                    Mth.lerp(surroundProgress, 14.0F, 20.0F), red, green, blue, surroundFade);
-            renderBurstBillboard(BURST, burstAge, center, poses, buffers, 8.0F, red, green, blue, 1.0F);
+            renderBurstBillboard(BURST_SURROUND, burstAge, BURST_FRAME_TICKS, center, poses, buffers,
+                    Mth.lerp(surroundProgress, 14.0F, 20.0F), red, green, blue, surroundFade, 0.5F);
+            renderBurstBillboard(BURST, burstAge, BURST_FRAME_TICKS, center, poses, buffers,
+                    8.0F, red, green, blue, 1.0F, 0.5F);
             emitBurstParticles(dragon, center, age, burstAge, partialTick, red, green, blue);
             return;
         }
@@ -125,15 +128,39 @@ public final class RaevyxSummonStormRenderer {
         }
     }
 
-    private static void renderBurstBillboard(ResourceLocation[] frames, float age, Vec3 center,
+    public static void renderImpactBurst(LightningVisualEntity bolt, Vec3 endOffset, PoseStack poses,
+                                         MultiBufferSource buffers, float partialTick, boolean gold, boolean wrathImpact) {
+        float age = Math.max(0.0F, bolt.tickCount - 1 + partialTick);
+        int frame = Mth.floor(age / STRIKE_FRAME_TICKS);
+        if (frame >= BURST_GROUND.length) return;
+
+        float green = gold ? 0.75F : 0.0F;
+        float blue = gold ? 0.15F : 0.0F;
+        Vec3 billboardAnchor = endOffset;
+        if (wrathImpact) {
+            Vec3 impact = bolt.position().add(endOffset);
+            var hit = LightningVisualEntity.findWrathImpactSurface(bolt, impact);
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                billboardAnchor = hit.getLocation().subtract(bolt.position()).add(0.0D, 0.04D, 0.0D);
+                renderGroundPlane(poses, buffers, BURST_GROUND[frame], billboardAnchor,
+                        3.75F, 1.0F, green, blue, 1.0F);
+            }
+        }
+        float size = wrathImpact ? 1.85F : 1.35F;
+        float anchorV = wrathImpact ? 1.0F : 0.5F;
+        renderBurstBillboard(BURST_SURROUND, age, STRIKE_FRAME_TICKS, billboardAnchor,
+                poses, buffers, size, 1.0F, green, blue, 1.0F, anchorV);
+    }
+
+    private static void renderBurstBillboard(ResourceLocation[] frames, float age, float frameTicks, Vec3 center,
                                              PoseStack poses, MultiBufferSource buffers, float size,
-                                             float red, float green, float blue, float alpha) {
-        int frame = Mth.floor(age / BURST_FRAME_TICKS);
-        if (frame >= frames.length) return;
+                                             float red, float green, float blue, float alpha, float anchorV) {
+        int frame = Mth.floor(age / frameTicks);
+        if (frame < 0 || frame >= frames.length) return;
         ResourceLocation texture = frames[frame];
         MultiBufferSource burstBuffers = ignored -> buffers.getBuffer(BeamRenderTypes.translucent(texture));
-        BillboardFlashRenderer.renderQuad(poses, burstBuffers, texture,
-                (float) center.x, (float) center.y, (float) center.z, size, 0, red, green, blue, alpha);
+        BillboardFlashRenderer.renderAnchoredQuad(poses, burstBuffers, texture,
+                (float) center.x, (float) center.y, (float) center.z, size, 0, red, green, blue, alpha, 0.5F, anchorV);
     }
 
     private static void renderOutwardLightning(Raevyx dragon, PoseStack poses, MultiBufferSource buffers,
@@ -191,9 +218,15 @@ public final class RaevyxSummonStormRenderer {
         var hit = dragon.level().clip(new ClipContext(origin.add(0, 0.5D, 0), origin.add(0, -6, 0),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dragon));
         if (hit.getType() != HitResult.Type.BLOCK) return;
+        Vec3 offset = new Vec3(0.0D, hit.getLocation().y - origin.y + 0.04D, 0.0D);
+        renderGroundPlane(poses, buffers, texture, offset, radius, red, green, blue, alpha);
+    }
+
+    private static void renderGroundPlane(PoseStack poses, MultiBufferSource buffers, ResourceLocation texture,
+                                          Vec3 offset, float radius, float red, float green, float blue, float alpha) {
         poses.pushPose();
         try {
-            poses.translate(0, hit.getLocation().y - origin.y + 0.04D, 0);
+            poses.translate(offset.x, offset.y, offset.z);
             poses.mulPose(Axis.XP.rotationDegrees(-90));
             MultiBufferSource ringBuffers = ignored -> buffers.getBuffer(BeamRenderTypes.translucent(texture));
             AttachedPlaneFlipbookRenderer.renderOnce(poses, ringBuffers, new ResourceLocation[] {texture},

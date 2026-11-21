@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
@@ -362,31 +361,12 @@ public class RaevyxEarthSplitterAbility extends DragonAbility<Raevyx> {
             float rawDamage = rawDamageForDesiredPostArmor(desiredDamage, Math.max(0f, armor), toughness);
             target.hurt(wyvern.damageSources().mobAttack(wyvern), rawDamage);
             if (wyvern.isSupercharged()) {
-                spawnSuperchargedGroundRendLightning(wyvern, target);
+                wyvern.spawnSkyLightningVisual(target.position(), false);
             }
             wyvern.noteAggroFrom(target);
             target.knockback((float) HIT_KNOCKBACK, -forwardDir.x, -forwardDir.z);
             hitCooldowns.put(entityId, HIT_COOLDOWN_TICKS);
         }
-    }
-
-    private void spawnSuperchargedGroundRendLightning(Raevyx wyvern, LivingEntity target) {
-        if (!(wyvern.level() instanceof ServerLevel server)) {
-            return;
-        }
-
-        var bolt = EntityType.LIGHTNING_BOLT.create(server);
-        if (bolt == null) {
-            return;
-        }
-
-        bolt.moveTo(target.getX(), target.getY(), target.getZ());
-        bolt.setVisualOnly(true);
-        var owner = wyvern.getOwner();
-        if (owner instanceof ServerPlayer sp) {
-            bolt.setCause(sp);
-        }
-        server.addFreshEntity(bolt);
     }
 
     private void spawnGroundRendDustBurst(Raevyx wyvern, int count, double radiusScale, double speedScale) {

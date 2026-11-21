@@ -14,6 +14,7 @@ public final class RaevyxStormAuraParticle extends TextureSheetParticle {
     private final int kind;
     private final int frameCount;
     private float size;
+    private boolean twinkles;
     private Vec3 alignment = new Vec3(0, 1, 0);
 
     private RaevyxStormAuraParticle(ClientLevel level, double x, double y, double z,
@@ -40,6 +41,10 @@ public final class RaevyxStormAuraParticle extends TextureSheetParticle {
         size *= multiplier;
     }
 
+    public void enableTwinkle() {
+        twinkles = true;
+    }
+
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTick) {
         float time = age + partialTick;
@@ -51,6 +56,11 @@ public final class RaevyxStormAuraParticle extends TextureSheetParticle {
         float twinkle = kind == 4 ? 0.55F + 0.45F * Mth.sin(time * 2.5F) : 1;
         alpha = envelope * twinkle;
         quadSize = size * (kind < 2 ? 1 : envelope);
+        if (twinkles) {
+            float pulse = 0.55F + 0.45F * Mth.sin(time * 1.25F + roll);
+            alpha *= pulse;
+            quadSize *= 0.7F + 0.3F * pulse;
+        }
         if (kind < 2) renderVelocityParallel(buffer, camera, partialTick);
         else super.render(buffer, camera, partialTick);
     }

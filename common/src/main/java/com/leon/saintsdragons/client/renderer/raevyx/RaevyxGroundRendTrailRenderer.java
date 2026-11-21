@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.client.renderer.raevyx;
 
+import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxSummonStormRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -26,6 +28,10 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
 @Environment(EnvType.CLIENT)
 public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisualEntity> {
     private static final float WIDTH_MULTIPLIER = 1.40F;
@@ -47,6 +53,8 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
                     "textures/particle/shared/lightning/katana_lightning_storm/katana_lightning_storm" + frame + ".png");
         }
     }
+
+    private final Set<LightningVisualEntity> emittedImpactParticles = Collections.newSetFromMap(new WeakHashMap<>());
 
     public RaevyxGroundRendTrailRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -71,10 +79,17 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
         }
 
         LightningVisualEntity.VisualStyle style = entity.getVisualStyle();
-        if (style == LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT
-                || style == LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT_NIGHT_GOLD) {
-            renderBeamBolt(entity, partialTick, poseStack, bufferSource, start, end,
-                    style == LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT_NIGHT_GOLD);
+        if (style.isRaevyxBeamBolt()) {
+            renderBeamBolt(entity, partialTick, poseStack, bufferSource, start, end, style.isNightGold());
+            if (style.hasImpactBurst() && !ShaderPassCompatibility.isIrisShadowPass()) {
+                boolean wrathImpact = style.hasWrathImpact();
+                RaevyxSummonStormRenderer.renderImpactBurst(entity, end, poseStack, bufferSource, partialTick,
+                        style.isNightGold(), wrathImpact);
+                if (entity.tickCount < 4 && !Minecraft.getInstance().isPaused() && emittedImpactParticles.add(entity)) {
+                    RaevyxBeamLightningRenderer.emitImpactParticles(entity.position().add(end), style.isNightGold(),
+                            Integer.toUnsignedLong(entity.getRenderSeed()), wrathImpact ? 24 : 12);
+                }
+            }
             return;
         }
         if (style == LightningVisualEntity.VisualStyle.BLOOD_TEMPEST_SLASH) {

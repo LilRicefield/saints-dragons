@@ -2,21 +2,25 @@ package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
+import com.leon.saintsdragons.common.particle.GroundDecalParticleData;
 import com.leon.saintsdragons.common.registry.ModDamageTypes;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
@@ -123,22 +127,31 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
 
         double ox = (dragon.getRandom().nextDouble() - 0.5) * 2.0;
         double oz = (dragon.getRandom().nextDouble() - 0.5) * 2.0;
-        double x = target.getX() + ox;
-        double z = target.getZ() + oz;
-        double y = target.getY();
-        var bolt = EntityType.LIGHTNING_BOLT.create(server);
-        if (bolt != null) {
-            bolt.moveTo(x, y, z);
-            bolt.setVisualOnly(true);
-            var owner = dragon.getOwner();
-            if (owner instanceof ServerPlayer sp) {
-                bolt.setCause(sp);
-            }
-            server.addFreshEntity(bolt);
-        }
+        Vec3 impact = target.position().add(ox, 0.0D, oz);
+        dragon.spawnSkyLightningVisual(impact, true);
+        spawnGroundImpact(server, target, impact);
         damageTarget(target);
         spawnElectrocuteArcs(server, target);
         applyStun(target);
+    }
+
+    private static void spawnGroundImpact(ServerLevel server, LivingEntity target, Vec3 impact) {
+        var hit = LightningVisualEntity.findWrathImpactSurface(target, impact);
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            Vec3 surface = hit.getLocation();
+            GroundDecalParticleData crack = new GroundDecalParticleData(false, server.random.nextFloat() * 360.0F,
+                    4.0F, 22);
+            server.sendParticles(crack, surface.x, surface.y + GroundDecalParticleData.GROUND_OFFSET, surface.z,
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+
+        if (!target.onGround()) return;
+
+        BlockState ground = server.getBlockState(target.getOnPos());
+        if (ground.isAir() || ground.liquid() || ground.getRenderShape() == RenderShape.INVISIBLE) return;
+
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground),
+                impact.x, impact.y + 0.18D, impact.z, 60, 0.6D, 0.18D, 0.6D, 0.26D);
     }
 
     private void damageTarget(LivingEntity target) {

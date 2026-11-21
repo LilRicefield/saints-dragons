@@ -83,7 +83,7 @@ public final class RaevyxChainLightningAbility {
 
             hurtWithLightning(caster, next, damage, impactTargets.contains(next));
             noteDragonAggro(caster, next);
-            spawnArc(caster, centerOf(current), centerOf(next));
+            spawnArc(caster, centerOf(current), centerOf(next), false);
 
             hit.add(next);
             current = next;
@@ -146,7 +146,7 @@ public final class RaevyxChainLightningAbility {
             hurtWithLightning(caster, target, damage, followup);
             noteDragonAggro(caster, target);
         }
-        spawnArc(caster, center.add(0.0D, 0.35D, 0.0D), center);
+        spawnArc(caster, center.add(0.0D, 0.35D, 0.0D), center, true);
     }
 
     private static boolean isValidDischargeTarget(LivingEntity caster, LivingEntity target) {
@@ -209,15 +209,20 @@ public final class RaevyxChainLightningAbility {
         return dx * dx + dy * dy + dz * dz;
     }
 
-    private static void spawnArc(LivingEntity caster, Vec3 from, Vec3 to) {
+    private static void spawnArc(LivingEntity caster, Vec3 from, Vec3 to, boolean discharge) {
         if (!(caster.level() instanceof ServerLevel server)) {
             return;
         }
 
         boolean katanaCast = caster instanceof ServerPlayer;
-        LightningVisualEntity.VisualStyle style = katanaCast
-                ? LightningVisualEntity.VisualStyle.BLOOD_TEMPEST
-                : LightningVisualEntity.VisualStyle.raevyxBeamBolt(isNightGold(caster));
+        LightningVisualEntity.VisualStyle style;
+        if (katanaCast) {
+            style = LightningVisualEntity.VisualStyle.BLOOD_TEMPEST;
+        } else if (discharge) {
+            style = LightningVisualEntity.VisualStyle.raevyxDischarge(isNightGold(caster));
+        } else {
+            style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(isNightGold(caster));
+        }
         server.addFreshEntity(new LightningVisualEntity(server, from, to,
                 1.0F, CHAIN_VISUAL_LIFETIME, server.random.nextLong(), style));
 
