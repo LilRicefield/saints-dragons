@@ -9,7 +9,8 @@ public enum DragonEvidence {
     STARTLED,
     CALM,
     FED,
-    HURT;
+    HURT,
+    HURT_PACKMATE;
 
     private final String label = name().toLowerCase(Locale.ROOT);
 

@@ -23,6 +23,8 @@ import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionProfile;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonEncounterMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
@@ -125,7 +127,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.EnumSet;
 
-public abstract class DragonEntity extends TamableAnimal implements TickingGeoEntity, SoundHandledDragon, DragonMovementCapable, DancingEntity {
+public abstract class DragonEntity extends TamableAnimal implements TickingGeoEntity, SoundHandledDragon, DragonMovementCapable, DancingEntity, DragonImpressionKeeper {
     private DragonBrainUtilities brainUtilities;
     private final DragonTraitComponent traitComponent = new DragonTraitComponent(this);
     private List<ResourceLocation> cachedRolledTraits;
@@ -204,6 +206,32 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Nullable
     private final DragonBabyComponent babyComponent;
     private final DragonVision vision = new DragonVision(this);
+
+    private final DragonEncounterMemory encounters = new DragonEncounterMemory();
+    private DragonImpressions impressions;
+
+    public DragonEncounterMemory getEncounters() {
+        return encounters;
+    }
+
+    public boolean remembersAttacker(LivingEntity entity) {
+        return encounters.get(entity.getUUID(), level().getGameTime()) != null || getImpressions().remembersEnemy(entity.getUUID());
+    }
+
+    protected DragonImpressionProfile getImpressionProfile() {
+        return DragonImpressionProfile.ENCOUNTERS;
+    }
+
+    @Override
+    public DragonImpressions getImpressions() {
+        if (impressions == null) impressions = new DragonImpressions(this, getImpressionProfile());
+        return impressions;
+    }
+
+    @Override
+    public boolean isSafeImpressionPresence(LivingEntity entity) {
+        return isAlly(entity);
+    }
 
     public DragonVision getVision() {
         return vision;
@@ -1491,9 +1519,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 if (attacker instanceof Player player) {
                     awardDragonEncounterAdvancement(player);
                 }
-                DragonImpressions impressions = DragonImpressionKeeper.get(this);
-                if (impressions != null) impressions.recordHurt(attacker, amount);
                 this.setLastHurtByMob(attacker);
+                boolean projectile = source.is(DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() instanceof Projectile;
+                getImpressions().recordHurt(attacker, amount, projectile);
                 this.lastDamager = attacker;
                 this.lastDamagerTimestamp = this.tickCount;
             }
@@ -2937,8 +2965,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
 
         allyManager.saveToNBT(tag);
-        DragonImpressions impressions = DragonImpressionKeeper.get(this);
-        if (impressions != null) impressions.save(tag);
+        getImpressions().save(tag);
     }
 
     @Override
@@ -3000,8 +3027,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             this.pendingFamilyBabyCount = 0;
         }
         allyManager.loadFromNBT(tag);
-        DragonImpressions impressions = DragonImpressionKeeper.get(this);
-        if (impressions != null) impressions.load(tag);
+        encounters.clear();
+        getImpressions().load(tag);
         initializeTraits();
     }
 

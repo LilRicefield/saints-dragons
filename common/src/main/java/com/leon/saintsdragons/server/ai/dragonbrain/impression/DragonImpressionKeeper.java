@@ -12,17 +12,15 @@ public interface DragonImpressionKeeper {
         return false;
     }
 
-    static @Nullable DragonImpressions get(DragonEntity dragon) {
-        return dragon instanceof DragonImpressionKeeper keeper ? keeper.getImpressions() : null;
+    static DragonImpressions get(DragonEntity dragon) {
+        return dragon.getImpressions();
     }
 
     static @Nullable LivingEntity watched(DragonEntity dragon) {
-        DragonImpressions impressions = get(dragon);
-        return impressions == null ? null : impressions.watched();
+        return dragon.getImpressions().watched();
     }
 
     static @Nullable Vec3 watchedPosition(DragonEntity dragon) {
-        DragonImpressions impressions = get(dragon);
-        return impressions == null ? null : impressions.watchedPosition();
+        return dragon.getImpressions().watchedPosition();
     }
 }

@@ -8,8 +8,6 @@ import com.mojang.datafixers.util.Pair;
 import com.leon.saintsdragons.common.registry.ModSensorTypes;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
-import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
-import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
@@ -123,8 +121,7 @@ public interface DragonBrainOwner<T extends DragonEntity> {
             dragon.refreshMountedCombatTarget();
             DragonTargetLifecycle.adoptAssignedBrainTarget(dragon);
             dragon.getVision().tick();
-            DragonImpressions impressions = DragonImpressionKeeper.get(dragon);
-            if (impressions != null) impressions.tick();
+            dragon.getImpressions().tick();
             var perceivedTarget = DragonPerception.refreshTargetVisibility(brain, dragon, level.getGameTime());
             if (usesCombatDecisionSupport() && dragon instanceof RideableFlyingDragon flying) {
                 flying.enableCombatDecisionSupport().observe(perceivedTarget,

@@ -2541,10 +2541,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return false;
         }
         if (entity instanceof Player player && !this.isTame()) {
-            if (isWildAggressionEnabled()) {
-                return !player.isCreative() && !player.isSpectator();
-            }
-            return this.getLastHurtByMob() == player || this.getCombatTargetSource() == player;
+            return super.canTarget(player) && (isWildAggressionEnabled() || getLastHurtByMob() == player
+                    || getCombatTargetSource() == player || remembersAttacker(player));
         }
 
         return super.canTarget(entity);

@@ -23,7 +23,7 @@ public final class DragonTargetTrack {
     private final long firstEvidenceAt;
     private Vec3 lastKnownPosition;
     private Vec3 lastKnownDirection = Vec3.ZERO;
-    private DragonSensoryObservation.Kind strongestEvidence;
+    private DragonSensoryObservation.Kind lastEvidenceKind;
     private long lastEvidenceAt = Long.MIN_VALUE;
     private long lastVisibleAt = Long.MIN_VALUE;
     private long lostContactAt = Long.MIN_VALUE;
@@ -43,7 +43,7 @@ public final class DragonTargetTrack {
         this.sourceUuid = sourceUuid;
         this.firstEvidenceAt = observedAt;
         this.lastKnownPosition = position;
-        this.strongestEvidence = evidence;
+        this.lastEvidenceKind = evidence;
         this.confidence = clamp(confidence);
         this.threat = 1.0F;
         this.lastEvidenceAt = observedAt;
@@ -74,8 +74,8 @@ public final class DragonTargetTrack {
         return lastKnownDirection;
     }
 
-    public DragonSensoryObservation.Kind strongestEvidence() {
-        return strongestEvidence;
+    public DragonSensoryObservation.Kind lastEvidenceKind() {
+        return lastEvidenceKind;
     }
 
     public long lastEvidenceAt() {
@@ -134,9 +134,9 @@ public final class DragonTargetTrack {
         }
 
         lastKnownPosition = observation.position();
-        strongestEvidence = strongerEvidence(strongestEvidence, observation.kind());
+        lastEvidenceKind = observation.kind();
         lastEvidenceAt = observation.observedAt();
-        confidence = Math.max(confidence * 0.65F, observation.confidence());
+        confidence = observation.confidence();
         threat = hostile ? 1.0F : Math.max(threat, observation.confidence() * 0.75F);
         personallyWitnessed |= observation.kind() == DragonSensoryObservation.Kind.SIGHT;
         expiresAt = Math.max(expiresAt, observation.observedAt() + DEFAULT_LOST_CONTACT_TICKS);
@@ -152,6 +152,9 @@ public final class DragonTargetTrack {
     }
 
     public void markVisible(Vec3 position, long gameTime) {
+        if (lastVisibleAt != gameTime) {
+            lastKnownDirection = visible ? observedHeading(lastKnownPosition, lastVisibleAt, position, gameTime) : Vec3.ZERO;
+        }
         lastKnownPosition = position;
         lastVisibleAt = gameTime;
         lastEvidenceAt = gameTime;
@@ -161,7 +164,7 @@ public final class DragonTargetTrack {
         lostContactAt = Long.MIN_VALUE;
         searchExpiresAt = Long.MIN_VALUE;
         expiresAt = gameTime + DEFAULT_LOST_CONTACT_TICKS;
-        strongestEvidence = DragonSensoryObservation.Kind.SIGHT;
+        lastEvidenceKind = DragonSensoryObservation.Kind.SIGHT;
         personallyWitnessed = true;
         phase = Phase.VISIBLE_COMBAT;
     }
@@ -209,10 +212,12 @@ public final class DragonTargetTrack {
         return entity instanceof LivingEntity living && living.isAlive() ? living : null;
     }
 
-    public void updateDirection(Vec3 direction) {
-        if (direction.lengthSqr() > 1.0E-4D) {
-            lastKnownDirection = direction.normalize();
-        }
+    static Vec3 observedHeading(Vec3 previous, long previousAt, Vec3 current, long now) {
+        long gap = now - previousAt;
+        if (gap <= 0 || gap > 10) return Vec3.ZERO;
+        Vec3 delta = current.subtract(previous).multiply(1.0D, 0.0D, 1.0D);
+        double distanceSqr = delta.lengthSqr();
+        return distanceSqr >= 0.0025D && distanceSqr <= 4.0D * gap * gap ? delta.normalize() : Vec3.ZERO;
     }
 
     private void beginLostPursuit(long gameTime) {
@@ -221,18 +226,6 @@ public final class DragonTargetTrack {
         searchExpiresAt = gameTime + DEFAULT_SEARCH_TICKS;
         expiresAt = Math.max(expiresAt, searchExpiresAt);
         phase = Phase.LOST_PURSUIT;
-    }
-
-    private static DragonSensoryObservation.Kind strongerEvidence(
-            DragonSensoryObservation.Kind current,
-            DragonSensoryObservation.Kind candidate) {
-        if (candidate == DragonSensoryObservation.Kind.SIGHT) {
-            return candidate;
-        }
-        if (current == DragonSensoryObservation.Kind.SIGHT) {
-            return current;
-        }
-        return candidate;
     }
 
     private static float clamp(float value) {

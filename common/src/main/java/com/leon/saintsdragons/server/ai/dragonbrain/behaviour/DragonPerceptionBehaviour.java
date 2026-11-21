@@ -27,7 +27,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
     private String trackPosition = "none";
     private long trackAge;
     private float trackConfidence;
-    private String impressions = "none";
+    private DragonImpressions impressions;
 
     public DragonPerceptionBehaviour() {
         super(false);
@@ -46,8 +46,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
     @Override
     protected void tick(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        DragonImpressions known = DragonImpressionKeeper.get(dragon);
-        if (known != null && (context.gameTime() + dragon.getId()) % 20L == 0L) impressions = known.debugSummary();
+        impressions = dragon.getImpressions();
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         DragonTargetTrack track = context.memories().get(DragonMemories.TARGET_TRACK).orElse(null);
         if (track == null) {
@@ -70,7 +69,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
                 DragonInvestigation.remember(dragon, new DragonSensoryObservation(
                         track.lastKnownPosition(),
                         track.sourceUuid(),
-                        track.strongestEvidence(),
+                        track.lastEvidenceKind(),
                         track.confidence(),
                         track.lastEvidenceAt()
                 ));
@@ -113,7 +112,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
             remembered = new DragonSensoryObservation(
                     track.lastKnownPosition(),
                     track.sourceUuid(),
-                    track.strongestEvidence(),
+                    track.lastEvidenceKind(),
                     track.confidence(),
                     track.lastEvidenceAt()
             );
@@ -208,7 +207,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
         details.put("track_position", trackPosition);
         details.put("track_age", Long.toString(trackAge));
         details.put("track_confidence", Float.toString(trackConfidence));
-        details.put("impressions", impressions);
+        details.put("impressions", impressions == null ? "none" : impressions.debugSummary());
         return Map.copyOf(details);
     }
 }

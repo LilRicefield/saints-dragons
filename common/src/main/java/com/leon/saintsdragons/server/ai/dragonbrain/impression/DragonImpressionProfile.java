@@ -28,6 +28,11 @@ public record DragonImpressionProfile(
         float trustLine,
         List<Instinct> instincts
 ) {
+    public static final DragonImpressionProfile ENCOUNTERS = new DragonImpressionProfile(
+            10, 48.0D, 0.0D, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0,
+            0.5F, 0.45F, 0.0F, 0.0F, 100, 24000, 24000,
+            0.08F, 0.55F, 1.0F, List.of());
+
     public record Instinct(TagKey<EntityType<?>> types, float dread, double range) {
     }
 

@@ -23,6 +23,14 @@ public interface PackMember<T> {
         }
         return !self.isOrderedToSit() && self.getCommand() != 1;
     }
+    default boolean sharesPackWith(DragonEntity other) {
+        DragonEntity self = (DragonEntity) this;
+        if (other == self || other.getType() != self.getType() || !(other instanceof PackMember<?> member)) return false;
+        UUID leader = getPackLeaderUuid();
+        UUID otherLeader = member.getPackLeaderUuid();
+        return (leader == null ? self.getUUID() : leader).equals(otherLeader == null ? other.getUUID() : otherLeader);
+    }
+
     default boolean canLeadPack() {
         DragonEntity self = (DragonEntity) this;
         return canParticipateInPack() && !self.isFemale();

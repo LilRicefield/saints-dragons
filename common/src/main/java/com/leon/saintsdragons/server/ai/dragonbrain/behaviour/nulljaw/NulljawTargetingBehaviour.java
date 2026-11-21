@@ -26,6 +26,9 @@ public final class NulljawTargetingBehaviour extends DragonTargetingBehaviour<Nu
             return targetChoice(assigned, "assigned", 2);
         }
 
+        TargetChoice recalled = rememberedAttacker(dragon, 2);
+        if (recalled != null) return recalled;
+
         if (shulkerPollCooldown-- > 0) {
             return null;
         }
@@ -52,6 +55,11 @@ public final class NulljawTargetingBehaviour extends DragonTargetingBehaviour<Nu
             return false;
         }
         return true;
+    }
+
+    @Override
+    protected boolean canReactToRetaliation(Nulljaw dragon, @Nullable LivingEntity attacker, int timestamp) {
+        return attacker != null && dragon.isValidRetaliationTarget(attacker);
     }
 
     @Override

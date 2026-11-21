@@ -132,10 +132,13 @@ public final class DragonVision {
         double centrality = Math.max(0.15, forward.dot(seen.subtract(eye).normalize()));
         double proximity = Math.max(0, 1 - distance / profile.range());
         DragonTargetTrack track = DragonTargetMemory.get(dragon.getBrain());
-        boolean familiarThreat = track != null && track.sourceUuid().equals(entity.getUUID()) && track.isActive(now);
+        DragonEncounterMemory.Encounter encounter = dragon.getEncounters().get(entity.getUUID(), now);
+        boolean familiarThreat = encounter != null || dragon.getImpressions().recognizesPastAggressor(entity.getUUID())
+                || track != null && track.sourceUuid().equals(entity.getUUID()) && track.isActive(now);
         double gain = familiarThreat || retained ? 0.35 : (0.025 + 0.10 * proximity) * centrality;
         contact.awareness = Math.min(1, contact.awareness + (float)(gain * elapsed));
         if (contact.awareness >= DragonVisionProfile.RECOGNITION) contact.recognized = true;
+        if (contact.recognized && encounter != null) encounter.see(entity.position(), now);
     }
 
     private boolean clearRay(Vec3 point, long now) {
@@ -148,6 +151,16 @@ public final class DragonVision {
             rays.add(new Ray(eye, clear ? point : hit.getLocation(), clear, now));
         }
         return clear;
+    }
+
+    public boolean witnessesAttack(LivingEntity attacker, LivingEntity victim) {
+        if (!eligible(attacker) || victim.isInvisible() || dragon.isSleepLocked()) return false;
+        Vec3 origin = dragon.getEyePosition();
+        Vec3 facing = Vec3.directionFromRotation(dragon.getXRot(), dragon.getYHeadRot());
+        DragonVisionProfile vision = dragon.getVisionProfile();
+        return vision.contains(origin, facing, attacker.getEyePosition(), false)
+                && vision.contains(origin, facing, victim.getEyePosition(), false)
+                && dragon.hasLineOfSight(attacker) && dragon.hasLineOfSight(victim);
     }
 
     public boolean recognizes(LivingEntity entity) {

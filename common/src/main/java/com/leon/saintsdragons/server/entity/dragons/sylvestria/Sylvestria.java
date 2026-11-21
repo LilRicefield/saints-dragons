@@ -15,8 +15,7 @@ import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
-import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
-import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
+import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.SylvestriaBrain;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
@@ -79,7 +78,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class Sylvestria extends RideableFlyingDragon implements DragonImpressionKeeper {
+public class Sylvestria extends RideableFlyingDragon {
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.sylvestria.grumble1",
                     ModSounds.SYLVESTRIA_GRUMBLE_1, 1.0F, 1.0F, 0.0F, false, false, false)
@@ -108,7 +107,6 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final SylvestriaAnimationHandler animationHandler = new SylvestriaAnimationHandler(this);
-    private final DragonImpressions impressions = new DragonImpressions(this, SylvestriaStatProfile.Impressions.PROFILE);
     private final SylvestriaWildHandler wildHandler = new SylvestriaWildHandler(this);
     private final SylvestriaHarvestHandler harvestHandler = new SylvestriaHarvestHandler(this);
     private final AnimationController<Sylvestria> movementController;
@@ -593,8 +591,8 @@ public class Sylvestria extends RideableFlyingDragon implements DragonImpression
     }
 
     @Override
-    public DragonImpressions getImpressions() {
-        return impressions;
+    protected DragonImpressionProfile getImpressionProfile() {
+        return SylvestriaStatProfile.Impressions.PROFILE;
     }
 
     @Override

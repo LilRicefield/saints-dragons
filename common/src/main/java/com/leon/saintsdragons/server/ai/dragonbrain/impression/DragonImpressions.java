@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.impression;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVision;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.interfaces.PackMember;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -28,6 +29,7 @@ public final class DragonImpressions {
     private static final int CAPACITY = 24;
     private static final long FORGET_UNSEEN_TICKS = 20L * 30L;
     private static final long MAX_OBSERVATION_GAP = 40L;
+    private static final long PENDING_HURT_TICKS = 20L;
     private static final float FORGET_BELOW = 0.02F;
     private static final float HURT_FLOOR = 0.25F;
     private static final float NOTICE_FLOOR = 0.05F;
@@ -41,6 +43,7 @@ public final class DragonImpressions {
     private final Map<UUID, DragonImpression> known = new LinkedHashMap<>();
     private final Map<UUID, Long> lastSighted = new HashMap<>();
     private final Map<UUID, Long> sightedSince = new HashMap<>();
+    private @Nullable PendingHurt pendingHurt;
     private long nextObservationAt = Long.MIN_VALUE;
     private long lastObservationAt = Long.MIN_VALUE;
     private @Nullable LivingEntity watched;
@@ -56,6 +59,9 @@ public final class DragonImpressions {
         this.profile = profile;
     }
 
+    private record PendingHurt(UUID attacker, int hurtTick, long at, float severity, boolean projectile) {
+    }
+
     public record Fear(LivingEntity entity, DragonImpression impression, DragonEvidence cause) {
     }
 
@@ -66,11 +72,16 @@ public final class DragonImpressions {
     public void tick() {
         if (!(dragon.level() instanceof ServerLevel level)) return;
         long now = level.getGameTime();
-        if (now < nextObservationAt) return;
+        if (pendingHurt != null && now - pendingHurt.at() > PENDING_HURT_TICKS) pendingHurt = null;
+        if (now < nextObservationAt || profile == DragonImpressionProfile.ENCOUNTERS && known.isEmpty()) return;
         long elapsed = lastObservationAt == Long.MIN_VALUE ? profile.observationInterval()
                 : Math.min(MAX_OBSERVATION_GAP, now - lastObservationAt);
         lastObservationAt = now;
         nextObservationAt = now + profile.observationInterval();
+        if (profile == DragonImpressionProfile.ENCOUNTERS) {
+            tickEncounterImpressions(level, now);
+            return;
+        }
         for (DragonImpression impression : known.values()) impression.decay(now, profile);
         noticed = null;
         noticedScore = 0.0F;
@@ -105,6 +116,27 @@ public final class DragonImpressions {
         watchedPosition = wary != null ? wary.entity().getEyePosition() : heldPosition;
     }
 
+    private void tickEncounterImpressions(ServerLevel level, long now) {
+        watched = null;
+        watchedPosition = null;
+        float strongest = 0.0F;
+        double range = profile.noticeRange();
+        for (DragonImpression impression : known.values()) {
+            impression.decay(now, profile);
+            if (!(level.getEntity(impression.id()) instanceof LivingEntity living)
+                    || !dragon.getVision().recognizes(living) || dragon.distanceToSqr(living) > range * range) continue;
+            impression.track(living.position(), now);
+            impression.noteDemeanor(dragon.distanceTo(living), 0.0F);
+            float threat = impression.threat(profile);
+            if (threat >= profile.waryLine() && threat > strongest && !dragon.isAlly(living)) {
+                watched = living;
+                watchedPosition = living.getEyePosition();
+                strongest = threat;
+            }
+        }
+        prune(now);
+    }
+
     private boolean newlySighted(LivingEntity living, long now) {
         Long last = lastSighted.put(living.getUUID(), now);
         if (last == null || now - last > SIGHT_GAP_TICKS) sightedSince.put(living.getUUID(), now);
@@ -112,12 +144,11 @@ public final class DragonImpressions {
     }
 
     private boolean regards(LivingEntity living) {
-        return living instanceof Player || profile.instinct(living.getType()) != null
-                || known.containsKey(living.getUUID());
+        return known.containsKey(living.getUUID()) || living instanceof Player || profile.instinct(living.getType()) != null;
     }
 
     private boolean safePresence(LivingEntity living) {
-        return dragon instanceof DragonImpressionKeeper keeper && keeper.isSafeImpressionPresence(living);
+        return dragon.isSafeImpressionPresence(living);
     }
 
     private void observe(LivingEntity living, long elapsed, long now) {
@@ -199,14 +230,111 @@ public final class DragonImpressions {
         return impression == null ? 0.0F : impression.trust();
     }
 
-    public void recordHurt(LivingEntity attacker, float amount) {
+    public void noteCombatContact(LivingEntity opponent, long now) {
+        UUID id = opponent.getUUID();
+        if (pendingHurt != null && pendingHurt.attacker().equals(id)
+                && dragon.getLastHurtByMob() == opponent && dragon.getLastHurtByMobTimestamp() == pendingHurt.hurtTick()
+                && now - pendingHurt.at() <= PENDING_HURT_TICKS && dragon.canTarget(opponent)) {
+            dragon.getEncounters().recordHurt(id, pendingHurt.projectile(), pendingHurt.severity(),
+                    pendingHurt.hurtTick(), pendingHurt.at());
+            if (profile == DragonImpressionProfile.ENCOUNTERS) {
+                recordHurtImpression(opponent, pendingHurt.severity(), pendingHurt.projectile(), pendingHurt.at());
+            }
+            impression(opponent, now).rememberOpponent(now);
+            pendingHurt = null;
+        }
+        dragon.getEncounters().noteCombatContact(id, now);
+        DragonImpression impression = known.get(id);
+        if (impression != null) impression.noteCombatContact(now);
+    }
+
+    public void rememberEvent(LivingEntity actor, DragonEvidence kind, @Nullable UUID affected) {
+        if (!(dragon.level() instanceof ServerLevel) || actor.level() != dragon.level()) return;
+        long now = dragon.level().getGameTime();
+        impression(actor, now).recordEvent(kind, now, affected);
+    }
+
+    public @Nullable DragonImpression.Event recentEvent(UUID actor, DragonEvidence kind, long withinTicks) {
+        DragonImpression impression = known.get(actor);
+        return impression == null ? null : impression.recentEvent(kind, dragon.level().getGameTime(), withinTicks);
+    }
+
+    public @Nullable DragonImpression.Event latestEvent(DragonEvidence kind, long withinTicks) {
+        long now = dragon.level().getGameTime();
+        DragonImpression.Event latest = null;
+        for (DragonImpression impression : known.values()) {
+            DragonImpression.Event event = impression.recentEvent(kind, now, withinTicks);
+            if (event != null && (latest == null || event.at() > latest.at())) latest = event;
+        }
+        return latest;
+    }
+
+    public boolean remembersEnemy(UUID id) {
+        DragonImpression impression = known.get(id);
+        return impression != null && impression.isRememberedEnemy(dragon.level().getGameTime());
+    }
+
+    public boolean recognizesPastAggressor(UUID id) {
+        DragonImpression impression = known.get(id);
+        return impression != null && (impression.isRememberedEnemy(dragon.level().getGameTime())
+                || impression.grudge() >= profile.waryLine());
+    }
+
+    public @Nullable LivingEntity recognizedEnemy(ServerLevel level, Predicate<LivingEntity> eligible) {
+        LivingEntity best = null;
+        float strongest = -1.0F;
+        long now = level.getGameTime();
+        for (DragonImpression impression : known.values()) {
+            if (!impression.isRememberedEnemy(now) || impression.grudge() <= strongest) continue;
+            if (level.getEntity(impression.id()) instanceof LivingEntity living
+                    && dragon.getVision().recognizes(living) && eligible.test(living)) {
+                best = living;
+                strongest = impression.grudge();
+            }
+        }
+        return best;
+    }
+
+    public void recordHurt(LivingEntity attacker, float amount, boolean projectile) {
         if (attacker == dragon || !(dragon.level() instanceof ServerLevel level)) return;
         long now = level.getGameTime();
+        float severity = Mth.clamp(amount / Math.max(1.0F, dragon.getMaxHealth() * 0.25F), HURT_FLOOR, 1.0F);
+        pendingHurt = null;
+        if (attacker instanceof Player player && !player.isCreative() && !player.isSpectator()
+                && dragon instanceof PackMember<?> member && !dragon.isTame() && !dragon.isBaby()
+                && !dragon.isOrderedToSit() && dragon.getCommand() != 1) {
+            recordPackWitnesses(level, member, player, severity, now);
+        }
+        if (dragon.canTarget(attacker)) {
+            impression(attacker, now).rememberOpponent(now);
+            dragon.getEncounters().recordHurt(attacker.getUUID(), projectile, severity, dragon.tickCount, now);
+        } else {
+            if (!dragon.isAlly(attacker)) {
+                pendingHurt = new PendingHurt(attacker.getUUID(), dragon.tickCount, now, severity, projectile);
+            }
+            if (profile == DragonImpressionProfile.ENCOUNTERS) return;
+        }
+        recordHurtImpression(attacker, severity, projectile, now);
+    }
+
+    private void recordPackWitnesses(ServerLevel level, PackMember<?> member, Player attacker, float severity, long now) {
+        double radius = member.getPackSearchRadius();
+        for (DragonEntity witness : level.getEntitiesOfClass(DragonEntity.class, dragon.getBoundingBox().inflate(radius),
+                other -> other instanceof PackMember<?> packmate && packmate.canParticipateInPack() && packmate.sharesPackWith(dragon))) {
+            if (witness.distanceToSqr(dragon) > radius * radius || witness.isAlly(attacker)
+                    || !witness.getVision().witnessesAttack(attacker, dragon)) continue;
+            DragonImpressions memory = witness.getImpressions();
+            DragonImpression impression = memory.impression(attacker, now);
+            impression.decay(now, memory.profile);
+            impression.rememberPackmateHurt(severity, memory.profile.hurtGrudge(), now, dragon.getUUID());
+        }
+    }
+
+    private void recordHurtImpression(LivingEntity attacker, float severity, boolean projectile, long now) {
         DragonImpression impression = impression(attacker, now);
         impression.decay(now, profile);
-        float severity = Mth.clamp(amount / Math.max(1.0F, dragon.getMaxHealth() * 0.25F), HURT_FLOOR, 1.0F);
         impression.holdAlarm(profile.hurtAlarm(), DragonEvidence.HURT, now);
-        impression.raiseGrudge(profile.hurtGrudge() * severity, DragonEvidence.HURT, now);
+        impression.rememberHurt(severity, profile.hurtGrudge(), projectile, now, dragon.getUUID());
         impression.loseTrust(profile.hurtTrustLoss());
         impression.resetFeedings();
     }
@@ -216,6 +344,7 @@ public final class DragonImpressions {
         DragonImpression impression = impression(startler, now);
         impression.decay(now, profile);
         impression.holdAlarm(profile.fearLine(), DragonEvidence.STARTLED, now);
+        rememberEvent(startler, DragonEvidence.STARTLED, dragon.getUUID());
     }
 
     public void recordFeeding(LivingEntity feeder) {
@@ -223,6 +352,7 @@ public final class DragonImpressions {
         DragonImpression impression = impression(feeder, now);
         impression.decay(now, profile);
         impression.recordFeeding(now);
+        rememberEvent(feeder, DragonEvidence.FED, dragon.getUUID());
         impression.raiseTrust(profile.feedTrust(), 1.0F, DragonEvidence.FED, now);
     }
 
@@ -247,6 +377,7 @@ public final class DragonImpressions {
                 key -> new DragonImpression(key, BuiltInRegistries.ENTITY_TYPE.getKey(type), now));
         impression.decay(now, profile);
         impression.restoreFeedings(count, fedAt);
+        if (count > 0 && fedAt != Long.MIN_VALUE) impression.recordEvent(DragonEvidence.FED, fedAt, dragon.getUUID());
         impression.raiseTrust(profile.feedTrust() * count, 1.0F, DragonEvidence.FED, fedAt);
         impression.decay(now, profile);
     }
@@ -257,28 +388,32 @@ public final class DragonImpressions {
     }
 
     private void prune(long now) {
-        known.values().removeIf(impression -> !impression.isLasting() && impression.alarm() < FORGET_BELOW
+        known.values().removeIf(impression -> !impression.isLasting(now) && impression.alarm() < FORGET_BELOW
                 && (impression.seenAt() == Long.MIN_VALUE || now - impression.seenAt() > FORGET_UNSEEN_TICKS));
         while (known.size() > CAPACITY) {
             UUID weakest = known.values().stream()
-                    .filter(impression -> impression.seenAt() != lastObservationAt)
-                    .min(Comparator.comparingDouble(DragonImpression::salience))
-                    .map(DragonImpression::id)
-                    .orElse(known.keySet().iterator().next());
+                    .min(Comparator.comparing((DragonImpression entry) -> entry.isRememberedEnemy(now))
+                            .thenComparing(entry -> entry.isLasting(now))
+                            .thenComparing(entry -> entry.seenAt() != Long.MIN_VALUE && entry.seenAt() == lastObservationAt)
+                            .thenComparingDouble(DragonImpression::salience))
+                    .orElseThrow().id();
             known.remove(weakest);
         }
     }
 
     public void save(CompoundTag tag) {
         ListTag list = new ListTag();
+        long now = dragon.level().getGameTime();
         for (DragonImpression impression : known.values()) {
-            if (impression.isLasting()) list.add(impression.save());
+            if (impression.isLasting(now)) list.add(impression.save(now));
         }
-        tag.put(SAVE_KEY, list);
+        if (!list.isEmpty()) tag.put(SAVE_KEY, list);
+        else tag.remove(SAVE_KEY);
     }
 
     public void load(CompoundTag tag) {
         known.clear();
+        pendingHurt = null;
         watched = noticed = held = null;
         watchedPosition = heldPosition = null;
         lastSighted.clear();
@@ -287,11 +422,15 @@ public final class DragonImpressions {
         ListTag list = tag.getList(SAVE_KEY, Tag.TAG_COMPOUND);
         long now = dragon.level().getGameTime();
         for (int i = 0; i < list.size(); i++) {
-            DragonImpression impression = DragonImpression.load(list.getCompound(i));
+            DragonImpression impression = DragonImpression.load(list.getCompound(i), dragon.getUUID());
             if (impression != null) {
                 impression.decay(now, profile);
                 known.put(impression.id(), impression);
             }
+        }
+        prune(now);
+        for (DragonImpression impression : known.values()) {
+            impression.restoreEncounter(dragon.getEncounters(), now);
         }
     }
 
@@ -300,11 +439,14 @@ public final class DragonImpressions {
         long now = level.getGameTime();
         LivingEntity current = watched();
         String watching = current == null ? "" : "watching=" + current.getName().getString() + "; ";
+        DragonImpression.Event witness = latestEvent(DragonEvidence.HURT_PACKMATE, DragonImpression.EVENT_MEMORY_TICKS);
+        String pack = witness == null ? "" : "; witnessed=hurt_packmate attacker=" + witness.actor()
+                + " victim=" + witness.affected() + " age=" + (now - witness.at()) + "t";
         return watching + known.values().stream()
                 .sorted(Comparator.comparingDouble(impression -> -impression.salience()))
                 .limit(3)
                 .map(impression -> describe(level, impression, now))
-                .collect(Collectors.joining("; "));
+                .collect(Collectors.joining("; ")) + pack;
     }
 
     private String describe(ServerLevel level, DragonImpression impression, long now) {
@@ -316,8 +458,9 @@ public final class DragonImpressions {
         String sight = inSight ? String.format(Locale.ROOT, " d=%.1f p=%.2f", impression.lastDistance(), impression.lastPush())
                 : " unseen";
         String fed = impression.feedings() > 0 ? " f=" + impression.feedings() : "";
-        return String.format(Locale.ROOT, "%s %s (%s%s) a=%.2f g=%.2f t=%.2f%s%s", name,
+        return String.format(Locale.ROOT, "%s %s (%s%s) a=%.2f g=%.2f t=%.2f encounters=%d hostileMemory=%dt%s%s", name,
                 impression.stance(profile).label(), impression.cause(profile).label(), age,
-                impression.alarm(), impression.grudge(), impression.trust(), sight, fed);
+                impression.alarm(), impression.grudge(), impression.trust(), impression.hostileEncounters(),
+                impression.opponentMemoryRemaining(now), sight, fed);
     }
 }

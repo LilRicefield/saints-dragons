@@ -8,6 +8,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 /**
  * The small adapter between perception evidence and the dragon Brain's
  * retained target track. Keeping these operations here prevents individual
@@ -103,7 +105,6 @@ public final class DragonTargetMemory {
                 || !dragon.getVision().recognizes(target)) {
             return null;
         }
-        track.markVisible(target.getBoundingBox().getCenter(), gameTime);
         return target;
     }
 
@@ -136,9 +137,12 @@ public final class DragonTargetMemory {
         return track.isSearchable(gameTime);
     }
 
-    public static void disengage(Brain<?> brain) {
-        DragonTargetTrack track = get(brain);
-        if (track != null) {
+    public static void finishSearch(DragonEntity dragon, @Nullable UUID source, long observedAt) {
+        if (source == null) return;
+        DragonEncounterMemory.Encounter encounter = dragon.getEncounters().get(source, dragon.level().getGameTime());
+        if (encounter != null) encounter.searched(observedAt);
+        DragonTargetTrack track = get(dragon.getBrain());
+        if (track != null && source.equals(track.sourceUuid()) && track.lastEvidenceAt() <= observedAt) {
             track.markDisengaged();
         }
     }

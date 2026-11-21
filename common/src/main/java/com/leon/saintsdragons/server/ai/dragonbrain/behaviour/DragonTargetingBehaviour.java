@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.draconianswarm.AbstractDraconianSwarmEntity;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonEncounterMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonInvestigation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
@@ -32,17 +33,17 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private static final String DRACONIAN_SWARM_SOURCE = "draconian_swarm";
     private static final int DRACONIAN_SWARM_PRIORITY = 3;
     private static final int DRACONIAN_SWARM_POLL_INTERVAL_TICKS = 10;
-    private static final long ATTACKER_MEMORY_TICKS = 20L * 30L;
-    private static final int MAX_REMEMBERED_ATTACKERS = 8;
+    private static final int MEMORY_SCAN_INTERVAL = 5;
     private static final int OWNER_COMBAT_EVENT_TICKS = 100;
 
     private final DragonPursuitSafety pursuitSafety = new DragonPursuitSafety();
-    private final LinkedHashMap<UUID, RememberedAttacker> recentAttackers = new LinkedHashMap<>();
+    private long nextMemoryScan;
+    private int recentAttackerCount;
+    private @Nullable DragonSensoryObservation rememberedLead;
     private int lastOwnerHurtTimestamp = Integer.MIN_VALUE;
     private int lastOwnerAttackTimestamp = Integer.MIN_VALUE;
     private UUID lastDefenseOwner;
     private int lastSelfHurtTimestamp;
-    private int lastNotedHurtTimestamp = Integer.MIN_VALUE;
     private String source = "none";
     private int sourcePriority = Integer.MAX_VALUE;
     private UUID lastAssignedTarget;
@@ -76,7 +77,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         foodSearchAllowed = false;
         lastEvaluationAt = context.gameTime();
         pursuitSafety.beginTick(context.gameTime());
-        noteAttacker(dragon, context.gameTime());
+        rememberedLead = null;
         LivingEntity wakeTarget = context.memories().get(DragonMemories.WAKE_TARGET).orElse(null);
         if (wakeTarget != null && !isUsableTarget(dragon, wakeTarget)) {
             context.memories().erase(DragonMemories.WAKE_TARGET);
@@ -147,9 +148,11 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         if (current == null) {
             LivingEntity rememberedTarget = DragonTargetMemory.findVisibleReacquisition(
                     dragon, dragon.getBrain(), context.gameTime());
-            if (rememberedTarget != null) {
-                rememberedChoice = targetChoice(rememberedTarget, "memory_reacquisition", 0);
-                targetDecision = "reacquired-from-memory";
+            if (rememberedTarget != null && dragon.getEncounters().get(rememberedTarget.getUUID(), context.gameTime()) == null
+                    && !dragon.getImpressions().recognizesPastAggressor(rememberedTarget.getUUID())
+                    && isUsableTarget(dragon, rememberedTarget) && canRetainTarget(dragon, rememberedTarget, "memory_reacquisition")
+                    && pursuitSafety.canReacquire(dragon, rememberedTarget, context.gameTime())) {
+                rememberedChoice = targetChoice(rememberedTarget, "memory_reacquisition", Integer.MAX_VALUE - 1);
             }
         }
         if (current == null && wakeChoice == null && rememberedChoice == null
@@ -160,7 +163,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
 
         TargetChoice choice = findPriorityTarget(context);
         foodSearchAllowed = !suppressesTargetRetention(context);
-        if (rememberedChoice != null && (choice == null || rememberedChoice.priority() < choice.priority())) {
+        if (rememberedChoice != null && choice == null) {
             choice = rememberedChoice;
         }
         if (wakeChoice != null && (choice == null || wakeChoice.priority() < choice.priority())) {
@@ -179,9 +182,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         if (choice != null && choice.observation() != null) {
             pursuitSafety.allowFreshThreat(DragonTargetingHelper.combatTarget(choice.target()));
         }
-        if (choice != null
-                && !"memory_reacquisition".equals(choice.source())
-                && !pursuitSafety.canReacquire(dragon, DragonTargetingHelper.combatTarget(choice.target()), context.gameTime())) {
+        if (choice != null && !pursuitSafety.canReacquire(dragon, DragonTargetingHelper.combatTarget(choice.target()), context.gameTime())) {
             choice = null;
         }
         if (choice != null) {
@@ -221,6 +222,11 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             return;
         }
         clearTarget(context);
+        if (rememberedLead != null && !DragonTargetMemory.hasSearchable(dragon.getBrain(), context.gameTime())
+                && DragonInvestigation.remember(dragon, rememberedLead)) {
+            DragonTargetMemory.observe(dragon.getBrain(), rememberedLead, true, context.gameTime());
+            dragon.combatManager.recordAiDecision("investigation", "resumed:" + rememberedLead.kind());
+        }
     }
 
     protected boolean isTargetingEnabled(T dragon) {
@@ -301,55 +307,70 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     protected final TargetChoice pollRetaliation(T dragon, int priority) {
         LivingEntity attacker = dragon.getLastHurtByMob();
         int timestamp = dragon.getLastHurtByMobTimestamp();
-        if (timestamp != lastSelfHurtTimestamp
+        int age = dragon.tickCount - timestamp;
+        if (timestamp != lastSelfHurtTimestamp && age >= 0 && age <= 10 && isUsableTarget(dragon, attacker)
                 && canReactToRetaliation(dragon, attacker, timestamp)
-                && isUsableTarget(dragon, attacker)) {
+                && (dragon.getVision().canSee(attacker) || DragonPerception.feelsAttacker(dragon, attacker))) {
             lastSelfHurtTimestamp = timestamp;
             return targetChoice(attacker, "retaliation", priority);
         }
         return rememberedAttacker(dragon, priority);
     }
 
-    private void noteAttacker(T dragon, long gameTime) {
-        LivingEntity attacker = dragon.getLastHurtByMob();
-        int hurtAt = dragon.getLastHurtByMobTimestamp();
-        if (attacker != null && hurtAt != lastNotedHurtTimestamp) {
-            lastNotedHurtTimestamp = hurtAt;
-            recentAttackers.remove(attacker.getUUID());
-            recentAttackers.put(attacker.getUUID(),
-                    new RememberedAttacker(hurtAt, gameTime - Math.max(0, dragon.tickCount - hurtAt)));
-            while (recentAttackers.size() > MAX_REMEMBERED_ATTACKERS) {
-                recentAttackers.remove(recentAttackers.keySet().iterator().next());
+    @Nullable
+    protected final TargetChoice rememberedAttacker(T dragon, int priority) {
+        long now = dragon.level().getGameTime();
+        if (now < nextMemoryScan || !(dragon.level() instanceof ServerLevel level)) return null;
+        nextMemoryScan = now + MEMORY_SCAN_INTERVAL;
+        var encounters = dragon.getEncounters().recent(now);
+        recentAttackerCount = encounters.size();
+        LivingEntity current = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
+        if (isUsableTarget(dragon, current) && sourcePriority <= priority) return null;
+
+        LivingEntity best = null;
+        String cause = "none";
+        double bestScore = -1.0D;
+        double bestLead = -1.0D;
+        for (DragonEncounterMemory.Encounter encounter : encounters) {
+            if (!(level.getEntity(encounter.id()) instanceof LivingEntity attacker)
+                    || !dragon.canTarget(attacker) || !canReactToRetaliation(dragon, attacker, encounter.hurtTick())
+                    || !pursuitSafety.canReacquire(dragon, DragonTargetingHelper.combatTarget(attacker), now)) continue;
+            double priorityScore = encounter.priority(now);
+            if (dragon.getVision().recognizes(attacker) || DragonPerception.feelsAttacker(dragon, attacker)) {
+                if (!isUsableTarget(dragon, attacker) || !canRetainTarget(dragon, attacker, "retaliation")) continue;
+                double score = priorityScore + 0.25D / (1.0D + dragon.distanceTo(attacker));
+                if (score > bestScore) {
+                    best = attacker;
+                    bestScore = score;
+                    cause = encounter.projectile() ? "projectile" : "direct";
+                }
+            } else if (current == null) {
+                DragonSensoryObservation lead = encounter.searchLead(now);
+                if (lead == null || !canInvestigateAttacker(dragon, attacker, lead)) continue;
+                double range = Math.max(16.0D, dragon.getAttributeValue(Attributes.FOLLOW_RANGE));
+                if (dragon.distanceToSqr(lead.position()) > range * range) continue;
+                double score = priorityScore + lead.confidence() / (1.0D + (now - lead.observedAt()) / 20.0D);
+                if (score > bestLead) {
+                    rememberedLead = lead;
+                    bestLead = score;
+                }
             }
         }
-        recentAttackers.values().removeIf(entry -> gameTime - entry.struckAt() > ATTACKER_MEMORY_TICKS);
+        if (best == null) {
+            best = dragon.getImpressions().recognizedEnemy(level,
+                    target -> isUsableTarget(dragon, target) && dragon.canTarget(target)
+                            && canReactToRetaliation(dragon, target, -1)
+                            && canRetainTarget(dragon, target, "retaliation")
+                            && pursuitSafety.canReacquire(dragon, DragonTargetingHelper.combatTarget(target), now));
+            cause = "remembered-enemy";
+        }
+        if (best == null) return null;
+        dragon.combatManager.recordAiDecision("target", "remembered:" + cause + ":" + best.getId());
+        return targetChoice(best, "retaliation", priority);
     }
 
-    @Nullable
-    private TargetChoice rememberedAttacker(T dragon, int priority) {
-        if (recentAttackers.isEmpty() || !(dragon.level() instanceof ServerLevel level)
-                || isUsableTarget(dragon, dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null))) {
-            return null;
-        }
-        LivingEntity nearest = null;
-        double nearestDistance = Double.MAX_VALUE;
-        for (var entry : recentAttackers.entrySet()) {
-            if (!(level.getEntity(entry.getKey()) instanceof LivingEntity attacker)
-                    || !isUsableTarget(dragon, attacker)
-                    || !canReactToRetaliation(dragon, attacker, entry.getValue().hurtAt())
-                    || !dragon.getVision().recognizes(attacker)
-                    && DragonPerception.closeSense(dragon, attacker, level.getGameTime()) == null) {
-                continue;
-            }
-            double distance = dragon.distanceToSqr(attacker);
-            if (distance < nearestDistance) {
-                nearest = attacker;
-                nearestDistance = distance;
-            }
-        }
-        if (nearest == null) return null;
-        dragon.combatManager.recordAiDecision("target", "remembered-attacker:" + nearest.getId());
-        return targetChoice(nearest, "retaliation", priority);
+    protected boolean canInvestigateAttacker(T dragon, LivingEntity attacker, DragonSensoryObservation lead) {
+        return isUsableTarget(dragon, attacker);
     }
 
     protected boolean canReactToRetaliation(T dragon, @Nullable LivingEntity attacker, int timestamp) {
@@ -568,6 +589,10 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         LivingEntity entityTarget = dragon.getTarget();
         String oldSource = source;
         LivingEntity clearedTarget = oldTarget != null ? oldTarget : entityTarget;
+        if (entityTarget == null && "none".equals(oldSource) && dragon.isTargetValid(oldTarget)
+                && DragonTargetMemory.shouldPreserveCompatibilityTarget(context.memories(), oldTarget, context.gameTime())) {
+            return;
+        }
         if (clearedTarget != null) {
             targetDecision = "cleared:" + oldSource;
             dragon.combatManager.recordAiDecision("target", targetDecision);
@@ -589,10 +614,14 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
                                LivingEntity target,
                                String reason) {
         pursuitSafety.recordAbandonment(context.gameTime(), target, reason);
+        DragonTargetMemory.finishSearch(context.dragon(), target.getUUID(), context.gameTime());
         context.dragon().combatManager.recordAiDecision("target", "abandoned:" + reason);
         clearTarget(context, false);
         targetDecision = "abandoned:" + reason;
-        context.memories().erase(DragonMemories.INVESTIGATION_TARGET);
+        if (context.memories().get(DragonMemories.INVESTIGATION_TARGET)
+                .filter(lead -> target.getUUID().equals(lead.sourceUuid())).isPresent()) {
+            context.memories().erase(DragonMemories.INVESTIGATION_TARGET);
+        }
         context.memories().erase(DragonMemories.WALK_TARGET);
         context.memories().erase(DragonMemories.PATH);
         context.memories().erase(DragonMemories.CANT_REACH_WALK_TARGET_SINCE);
@@ -634,7 +663,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         details.put("target_decision", targetDecision);
         details.put("pursuit", pursuitSafety.stateDebugSummary());
         details.put("abandoned", pursuitSafety.abandonedDebugSummary());
-        details.put("remembered_attackers", Integer.toString(recentAttackers.size()));
+        details.put("remembered_attackers", Integer.toString(recentAttackerCount));
         details.putAll(additionalDebugDetails());
         return Map.copyOf(details);
     }
@@ -644,8 +673,5 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         protected TargetChoice(LivingEntity target, String source, int priority) {
             this(target, source, priority, null);
         }
-    }
-
-    private record RememberedAttacker(int hurtAt, long struckAt) {
     }
 }

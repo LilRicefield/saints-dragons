@@ -82,13 +82,15 @@ public final class DragonInvestigation {
         // Replaying a stored observation is not fresh evidence and must not extend its lifetime.
         if (observation.equals(existing)) return false;
         DragonPerceptionProfile profile = DragonPerceptionProfile.forDragon(dragon);
-        if (dragon.level().getGameTime() - observation.observedAt()
-                >= profile.investigationMemoryTicks(dragon, observation.position())) return false;
+        long now = dragon.level().getGameTime();
+        long age = now - observation.observedAt();
+        long remaining = profile.investigationMemoryTicks(dragon, observation.position()) - age;
+        if (age < 0L || remaining <= 0L) return false;
         if (shouldCoalesce(existing, observation)) {
             dragon.getBrain().setMemoryWithExpiry(
                     DragonMemories.INVESTIGATION_TARGET,
                     existing,
-                    profile.investigationMemoryTicks(dragon, observation.position())
+                    remaining
             );
             return true;
         }
@@ -99,7 +101,7 @@ public final class DragonInvestigation {
         dragon.getBrain().setMemoryWithExpiry(
                 DragonMemories.INVESTIGATION_TARGET,
                 observation,
-                profile.investigationMemoryTicks(dragon, observation.position())
+                remaining
         );
         if (observation.sourceUuid() != null) {
             LivingEntity target = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);

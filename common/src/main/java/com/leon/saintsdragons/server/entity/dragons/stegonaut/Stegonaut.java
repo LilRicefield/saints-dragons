@@ -964,10 +964,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             return false;
         }
         if (entity instanceof Player player && !this.isTame()) {
-            if (isAggressiveWild()) {
-                return !player.isCreative() && !player.isSpectator();
-            }
-            return this.getLastHurtByMob() == player || this.getTarget() == player;
+            return super.canTarget(player) && (isAggressiveWild() || getLastHurtByMob() == player
+                    || getTarget() == player || remembersAttacker(player));
         }
         return super.canTarget(entity);
     }

@@ -13,8 +13,6 @@ import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
-import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
-import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressions;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonTacticalCommitment;
@@ -174,7 +172,7 @@ public final class DragonPathDebugTracker {
         NetworkHandler.sendToPlayer(player, DragonBrainDebugTracker.capture(dragon));
         NetworkHandler.sendToPlayer(player, MessageDragonVisionDebug.capture(dragon, tracking.visionLayers));
 
-        LogState logState = LogState.capture(dragon, snapshot);
+        LogState logState = LogState.capture(dragon, snapshot, player);
         if (!forceLog && logState.equals(tracking.lastLogState)) {
             return;
         }
@@ -461,7 +459,7 @@ public final class DragonPathDebugTracker {
         return "disabled";
     }
 
-    private static String perceptionSummary(DragonEntity dragon) {
+    private static String perceptionSummary(DragonEntity dragon, ServerPlayer observer) {
         if (!dragon.getBrain().checkMemory(DragonMemories.TARGET_VISIBLE, MemoryStatus.REGISTERED)) {
             return "disabled";
         }
@@ -494,12 +492,10 @@ public final class DragonPathDebugTracker {
                 + ",heard=" + heard + ",targetHeard=" + heardTarget
                 + ",wakeTarget=" + wakeTarget + ",investigationState=" + investigationSummary(dragon)
                 + ",vision={" + dragon.getVision().debugSummary() + "}"
-                + impressionSummary(dragon);
-    }
-
-    private static String impressionSummary(DragonEntity dragon) {
-        DragonImpressions impressions = DragonImpressionKeeper.get(dragon);
-        return impressions == null ? "" : ",impressions={" + impressions.debugSummary() + "}";
+                + ",observerRecognized=" + dragon.getVision().recognizes(observer)
+                + ",observerRemembered=" + dragon.remembersAttacker(observer)
+                + ",recentAttackers=" + dragon.getEncounters().recent(dragon.level().getGameTime()).size()
+                + ",impressions={" + dragon.getImpressions().debugSummary() + "}";
     }
 
     private static String investigationSummary(DragonEntity dragon) {
@@ -525,6 +521,7 @@ public final class DragonPathDebugTracker {
                 + ",air=" + details.get("airborne_search")
                 + ",combatPursuit=" + details.get("combat_pursuit")
                 + ",movementFailures=" + details.get("movement_failures")
+                + ",heading=" + details.get("search_heading")
                 + ",groundSearchAttempts=" + details.get("ground_search_attempts")
                 + ",searchTicks=" + details.get("search_ticks")
                 + ",reaims=" + details.get("reaims");
@@ -600,7 +597,7 @@ public final class DragonPathDebugTracker {
                             String wild,
                             String activity,
                             List<String> behaviours) {
-        private static LogState capture(DragonEntity dragon, MessageDragonPathDebug snapshot) {
+        private static LogState capture(DragonEntity dragon, MessageDragonPathDebug snapshot, ServerPlayer observer) {
             LivingEntity combatTarget = dragon.getTarget();
             String activity = dragon.getBrain().getActiveNonCoreActivity()
                     .map(Object::toString)
@@ -640,7 +637,7 @@ public final class DragonPathDebugTracker {
                     roostSummary(dragon),
                     rescueSummary(dragon),
                     ownerFollowSummary(dragon),
-                    perceptionSummary(dragon),
+                    perceptionSummary(dragon, observer),
                     tacticalSummary(dragon),
                     pursuitSummary(dragon),
                     flightExecutionSummary(dragon),

@@ -897,7 +897,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                 : Long.compareUnsigned(first.getLeastSignificantBits(), second.getLeastSignificantBits());
     }
 
-    private boolean isValidRetaliationTarget(LivingEntity attacker) {
+    public boolean isValidRetaliationTarget(LivingEntity attacker) {
         if (this.isBaby()
                 || attacker == this
                 || attacker instanceof Nulljaw

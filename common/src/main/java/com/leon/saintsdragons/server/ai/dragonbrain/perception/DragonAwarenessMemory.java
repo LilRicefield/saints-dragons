@@ -77,6 +77,7 @@ public final class DragonAwarenessMemory {
         } else {
             track.update(observation.position(), uncertainty, gameTime);
         }
+        track.kind = observation.kind();
         return track.snapshot(sourceUuid);
     }
 
@@ -380,6 +381,7 @@ public final class DragonAwarenessMemory {
     }
 
     private static final class SoundTrack {
+        private DragonSensoryObservation.Kind kind;
         private Vec3 estimate;
         private Vec3 velocity = Vec3.ZERO;
         private double uncertainty;
@@ -410,7 +412,7 @@ public final class DragonAwarenessMemory {
         }
 
         private DragonSoundTrack snapshot(UUID sourceUuid) {
-            return new DragonSoundTrack(sourceUuid, estimate, velocity, steps, uncertainty, updatedAt);
+            return new DragonSoundTrack(sourceUuid, kind, estimate, velocity, steps, uncertainty, updatedAt);
         }
     }
 }

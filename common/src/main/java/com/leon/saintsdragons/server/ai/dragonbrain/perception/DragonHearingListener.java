@@ -143,6 +143,10 @@ public final class DragonHearingListener implements GameEventListener {
         DragonSoundTrack soundTrack = sourceUuid != null && isMovementNoise(stimulus.kind())
                 ? awareness.trackSound(observation, uncertainty)
                 : null;
+        if (soundTrack != null) {
+            DragonEncounterMemory.Encounter encounter = dragon.getEncounters().get(sourceUuid, level.getGameTime());
+            if (encounter != null) encounter.hear(observation, soundTrack);
+        }
         boolean storedTarget = !rememberedProjectileOrigin && target != null
                 && sourceUuid != null
                 && sourceUuid.equals(target.getUUID())

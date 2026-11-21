@@ -1120,7 +1120,7 @@ public final class SylvestriaWildHandler {
         if (context.memories().get(DragonMemories.LOOK_TARGET).orElse(null) instanceof EntityTracker tracker
                 && tracker.getEntity() == prey) context.memories().erase(DragonMemories.LOOK_TARGET);
         DragonInvestigation.remember(dragon, new DragonSensoryObservation(
-                track.lastKnownPosition(), track.sourceUuid(), track.strongestEvidence(),
+                track.lastKnownPosition(), track.sourceUuid(), track.lastEvidenceKind(),
                 track.confidence(), track.lastEvidenceAt()));
         DragonSensoryObservation lead = context.memories().get(DragonMemories.INVESTIGATION_TARGET).orElse(null);
         if (lead == null || !prey.getUUID().equals(lead.sourceUuid())) {

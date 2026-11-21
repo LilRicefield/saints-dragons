@@ -47,9 +47,14 @@ public final class DragonPerception {
             return null;
         }
 
-        boolean visible = dragon.getVision().canSee(target) || closeSense(dragon, target, gameTime) != null;
+        boolean visible = dragon.getVision().canSee(target) || feelsAttacker(dragon, target);
         brain.setMemoryWithExpiry(DragonMemories.TARGET_VISIBLE, visible, 3L);
         if (visible) {
+            dragon.getImpressions().noteCombatContact(target, gameTime);
+            LivingEntity opponent = dragon.getCombatTargetSource();
+            if (opponent != null && opponent != target && dragon.getVision().recognizes(opponent)) {
+                dragon.getImpressions().noteCombatContact(opponent, gameTime);
+            }
             DragonTargetMemory.observeVisible(brain, target, gameTime);
             brain.setMemoryWithExpiry(DragonMemories.RECENT_TARGET_SIGHT, true, SIGHT_INTERRUPTION_TICKS);
             brain.eraseMemory(DragonMemories.INVESTIGATION_TARGET);
@@ -95,13 +100,21 @@ public final class DragonPerception {
 
     public static @Nullable String closeSense(DragonEntity dragon, LivingEntity target, long gameTime) {
         AABB body = dragon.getBoundingBox();
-        if (dragon.getLastHurtByMob() == target && dragon.tickCount - dragon.getLastHurtByMobTimestamp() <= FELT_TICKS
-                && withinContactReach(dragon, target)) {
+        if (feelsAttacker(dragon, target)) {
             return "felt";
         }
         DragonSoundTrack track = DragonAwarenessMemory.get(dragon).soundTrack(target.getUUID(), gameTime);
         return track != null && gameTime - track.updatedAt() <= HEARD_CLOSE_TICKS
                 && body.inflate(HEARD_CLOSE_REACH).contains(track.estimate()) ? "heard" : null;
+    }
+
+    public static boolean feelsAttacker(DragonEntity dragon, LivingEntity target) {
+        if (dragon.getLastHurtByMob() != target || dragon.tickCount - dragon.getLastHurtByMobTimestamp() > FELT_TICKS) {
+            return false;
+        }
+        DragonEncounterMemory.Encounter encounter = dragon.getEncounters().get(target.getUUID(), dragon.level().getGameTime());
+        return encounter != null && encounter.hurtTick() >= 0 && !encounter.projectile() && withinContactReach(dragon, target)
+                && (dragon.tickCount - encounter.hurtTick() <= 1 || dragon.hasLineOfSight(target));
     }
 
     private static boolean withinContactReach(DragonEntity dragon, LivingEntity target) {

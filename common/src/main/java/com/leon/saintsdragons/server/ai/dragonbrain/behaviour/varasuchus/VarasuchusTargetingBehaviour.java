@@ -10,6 +10,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonTargetingBeh
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import net.minecraft.server.level.ServerLevel;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -126,6 +127,12 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
     protected boolean isUsableTarget(Varasuchus dragon, @Nullable LivingEntity target) {
         return super.isUsableTarget(dragon, target)
                 && (!dragon.hasRoostTerritory() || dragon.isWithinRoostTerritory(target.position()));
+    }
+
+    @Override
+    protected boolean canInvestigateAttacker(Varasuchus dragon, LivingEntity attacker, DragonSensoryObservation lead) {
+        return super.isUsableTarget(dragon, attacker)
+                && (!dragon.hasRoostTerritory() || dragon.isWithinRoostTerritory(lead.position()));
     }
 
     @Override
