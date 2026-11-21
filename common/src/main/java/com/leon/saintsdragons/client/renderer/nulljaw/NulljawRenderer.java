@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.nulljaw;
 
+import com.leon.saintsdragons.client.renderer.layer.NightEmissiveLayer;
 import com.leon.saintsdragons.client.model.nulljaw.NulljawModel;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
@@ -16,6 +17,7 @@ public final class NulljawRenderer extends DragonGeoEntityRenderer<Nulljaw> {
 
     public NulljawRenderer(EntityRendererProvider.Context context) {
         super(context, new NulljawModel());
+        addRenderLayer(new NightEmissiveLayer<>(this));
         this.shadowRadius = 1.3F;
     }
 

@@ -1,78 +1,40 @@
 package com.leon.saintsdragons.client.renderer.layer;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-public abstract class NightEmissiveLayer<T extends DragonEntity> extends GeoRenderLayer<T> {
+public class NightEmissiveLayer<T extends DragonEntity> extends VariantGlowLayer<T> {
     private static final long DUSK_START = 12000L;
     private static final long NIGHT_FULL = 13000L;
     private static final long NIGHT_FADE = 22500L;
     private static final long DAWN_END = 23500L;
 
-    protected NightEmissiveLayer(GeoRenderer<T> renderer) {
-        super(renderer);
+    public NightEmissiveLayer(GeoRenderer<T> renderer) {
+        super(renderer, "_emissive.png");
     }
 
     @Override
-    public void render(@NotNull PoseStack poseStack,
-                       T animatable,
-                       BakedGeoModel bakedModel,
-                       @NotNull RenderType renderType,
-                       @NotNull MultiBufferSource bufferSource,
-                       @NotNull VertexConsumer buffer,
-                       float partialTick,
-                       int packedLight,
-                       int packedOverlay) {
-        if (animatable.isBaby()) {
-            return;
-        }
-        if (animatable.hasCustomTextureVariant() && !allowCustomTextureVariantEmissive(animatable)) {
-            return;
-        }
+    protected float getGlowAlpha(T dragon, float partialTick) {
+        float alpha = dragon.isBaby() ? 0.0F : getNightAlpha(dragon);
+        return alpha <= 0.01F ? 0.0F : alpha;
+    }
 
-        float alpha = getNightAlpha(animatable);
-        if (alpha <= 0.01F) {
-            return;
+    @Override
+    @Nullable
+    protected ResourceLocation getFallbackTexture(T dragon) {
+        if (dragon.hasCustomTextureVariant() && !allowCustomTextureVariantEmissive(dragon)) {
+            return null;
         }
-
-        ResourceLocation texture = getEmissiveTexture(animatable);
-        if (texture == null) {
-            return;
-        }
-
-        RenderType glowType = RenderType.entityTranslucent(texture);
-        VertexConsumer glowBuffer = bufferSource.getBuffer(glowType);
-
-        getRenderer().reRender(
-                bakedModel,
-                poseStack,
-                bufferSource,
-                animatable,
-                glowType,
-                glowBuffer,
-                partialTick,
-                0xF000F0,
-                OverlayTexture.NO_OVERLAY,
-                1.0F,
-                1.0F,
-                1.0F,
-                alpha
-        );
+        return getEmissiveTexture(dragon);
     }
 
     @Nullable
-    protected abstract ResourceLocation getEmissiveTexture(T animatable);
+    protected ResourceLocation getEmissiveTexture(T animatable) {
+        return null;
+    }
 
     protected boolean allowCustomTextureVariantEmissive(T animatable) {
         return false;

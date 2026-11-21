@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer;
 
+import com.leon.saintsdragons.client.renderer.layer.VariantGlowLayer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -45,6 +46,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
 
     protected DragonGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
+        addRenderLayer(new VariantGlowLayer<>(this));
     }
 
     @Override
@@ -108,8 +110,10 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             });
         }
 
-        float scale = getRenderScale(entity);
-        poseStack.scale(scale, scale, scale);
+        if (!isReRender) {
+            float scale = getRenderScale(entity);
+            poseStack.scale(scale, scale, scale);
+        }
         this.shadowRadius = entity.isBaby() ? getBabyShadowRadius(entity) : getAdultShadowRadius(entity);
 
         super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender,

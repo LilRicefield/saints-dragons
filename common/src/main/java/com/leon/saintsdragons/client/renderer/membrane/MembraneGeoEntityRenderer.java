@@ -24,6 +24,7 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
     private MembraneDefinition boundDefinition;
     private MembraneMesh mesh;
     private Frame frame;
+    private boolean layerIncludesMembrane;
 
     protected MembraneGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
@@ -34,6 +35,16 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
 
     protected boolean drawsMembraneInLayers() {
         return true;
+    }
+
+    public void withLayerMembrane(Runnable draw) {
+        boolean previous = layerIncludesMembrane;
+        layerIncludesMembrane = true;
+        try {
+            draw.run();
+        } finally {
+            layerIncludesMembrane = previous;
+        }
     }
 
     @Override
@@ -56,7 +67,8 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
             }
         }
         Frame previous = frame;
-        Frame active = mesh == null || definition == null ? null : new Frame(mesh, !isReRender || drawsMembraneInLayers());
+        Frame active = mesh == null || definition == null ? null
+                : new Frame(mesh, !isReRender || layerIncludesMembrane || drawsMembraneInLayers());
         frame = active;
         try {
             super.actuallyRender(poseStack, entity, model, renderType, bufferSource, buffer, isReRender,

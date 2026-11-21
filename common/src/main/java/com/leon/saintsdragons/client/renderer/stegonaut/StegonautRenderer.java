@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.stegonaut;
 
+import com.leon.saintsdragons.client.renderer.layer.NightEmissiveLayer;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.model.stegonaut.StegonautModel;
 import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
@@ -15,6 +16,7 @@ public class StegonautRenderer extends DragonGeoEntityRenderer<Stegonaut> {
     
     public StegonautRenderer(EntityRendererProvider.Context context) {
         super(context, new StegonautModel());
+        addRenderLayer(new NightEmissiveLayer<>(this));
         this.addRenderLayer(new DragonEquipmentLayer<>(
                 this,
                 Stegonaut::hasSaddle,
