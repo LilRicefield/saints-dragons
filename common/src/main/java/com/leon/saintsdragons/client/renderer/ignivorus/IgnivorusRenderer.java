@@ -34,6 +34,7 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     private static final String PASSENGER_BONE = "passengerBone";
     private static final String HEAD_BONE = "headController";
     private static final String NECK_BONE = "neck3Controller";
+    private static final String BODY_BONE = "middlebody";
     private static final String HIP_BONE = "hip";
     private static final String LEFT_WING_BONE = "leftwing";
     private static final String RIGHT_WING_BONE = "rightwing";
@@ -47,6 +48,31 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     private static final String RIGHT_FRONT_LEG_BONE = "rightfrontleg";
     private static final String LEFT_BACK_LEG_BONE = "leftbackleg";
     private static final String RIGHT_BACK_LEG_BONE = "rightbackleg";
+    private static final String[] TRACKED_BONES = {
+            PASSENGER_BONE, FIRE_BONE, HEAD_BONE, NECK_BONE, HIP_BONE, BODY_BONE,
+            LEFT_WING_BONE, RIGHT_WING_BONE, LEFT_WING_JOINT_BONE, RIGHT_WING_JOINT_BONE,
+            TAIL1_BONE, TAIL2_BONE, TAIL3_BONE, TAIL4_BONE,
+            LEFT_FRONT_LEG_BONE, RIGHT_FRONT_LEG_BONE, LEFT_BACK_LEG_BONE, RIGHT_BACK_LEG_BONE,
+            DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
+            DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE,
+            DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE
+    };
+    private static final IgnivorusSkyfallRaysRenderer.Origin[] SKYFALL_RAY_ORIGINS = {
+            new IgnivorusSkyfallRaysRenderer.Origin(BODY_BONE, 8, 1.0F),
+            new IgnivorusSkyfallRaysRenderer.Origin(HEAD_BONE, 2, 0.48F),
+            new IgnivorusSkyfallRaysRenderer.Origin(NECK_BONE, 2, 0.46F),
+            new IgnivorusSkyfallRaysRenderer.Origin(HIP_BONE, 2, 0.55F),
+            new IgnivorusSkyfallRaysRenderer.Origin(LEFT_WING_JOINT_BONE, 3, 0.58F),
+            new IgnivorusSkyfallRaysRenderer.Origin(RIGHT_WING_JOINT_BONE, 3, 0.58F),
+            new IgnivorusSkyfallRaysRenderer.Origin(DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE, 1, 0.4F),
+            new IgnivorusSkyfallRaysRenderer.Origin(DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE, 1, 0.4F),
+            new IgnivorusSkyfallRaysRenderer.Origin(TAIL2_BONE, 2, 0.45F),
+            new IgnivorusSkyfallRaysRenderer.Origin(TAIL4_BONE, 1, 0.35F),
+            new IgnivorusSkyfallRaysRenderer.Origin(LEFT_FRONT_LEG_BONE, 1, 0.34F),
+            new IgnivorusSkyfallRaysRenderer.Origin(RIGHT_FRONT_LEG_BONE, 1, 0.34F),
+            new IgnivorusSkyfallRaysRenderer.Origin(LEFT_BACK_LEG_BONE, 1, 0.34F),
+            new IgnivorusSkyfallRaysRenderer.Origin(RIGHT_BACK_LEG_BONE, 1, 0.34F)
+    };
 
     public IgnivorusRenderer(EntityRendererProvider.Context context) {
         super(context, new IgnivorusModel());
@@ -71,15 +97,7 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
 
     @Override
     protected String[] trackedBoneNames() {
-        return new String[] {
-                PASSENGER_BONE, FIRE_BONE, HEAD_BONE, NECK_BONE, HIP_BONE, "middlebody",
-                LEFT_WING_BONE, RIGHT_WING_BONE, LEFT_WING_JOINT_BONE, RIGHT_WING_JOINT_BONE,
-                TAIL1_BONE, TAIL2_BONE, TAIL3_BONE, TAIL4_BONE,
-                LEFT_FRONT_LEG_BONE, RIGHT_FRONT_LEG_BONE, LEFT_BACK_LEG_BONE, RIGHT_BACK_LEG_BONE,
-                DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
-                DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE,
-                DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE
-        };
+        return TRACKED_BONES;
     }
 
     @Override
@@ -121,7 +139,9 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
                         mouth.subtract(entity.position()).add(entity.getPosition(partialTick)));
             }
             IgnivorusSkyfallSphereRenderer.render(entity, poseStack, bufferSource, partialTick);
-            IgnivorusSkyfallRaysRenderer.render(entity, getBoneWorldPosition("middlebody"),
+            IgnivorusSkyfallRaysRenderer.render(entity, SKYFALL_RAY_ORIGINS, this::getBoneWorldPosition,
+                    poseStack, bufferSource, partialTick);
+            IgnivorusSkyfallChargeRenderer.render(entity, TRACKED_BONES, this::getBoneWorldPosition,
                     poseStack, bufferSource, partialTick);
             IgnivorusFireballMouthRenderer.render(
                     entity, getBoneWorldPosition(FIRE_BONE), poseStack, bufferSource, partialTick);

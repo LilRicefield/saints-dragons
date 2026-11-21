@@ -265,7 +265,9 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
                 dragon,
                 resolveExplosionDamage()
         );
-        server.addFreshEntity(nova);
+        if (server.addFreshEntity(nova)) {
+            nova.detonate();
+        }
 
         if (!airSkyfallMode) {
         IgnivorusSkyfallRingEntity ring = new IgnivorusSkyfallRingEntity(
@@ -296,8 +298,6 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
             if (viewer.distanceToSqr(base) <= SkyfallAbility.FIRE_PUFF_VIEW_DISTANCE_SQR) {
                 server.sendParticles(viewer, ModParticles.IGNIVORUS_SKYFALL_CIRCLE.get(), true,
                         base.x, base.y, base.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
-                server.sendParticles(viewer, ModParticles.IGNIVORUS_TOON_EXPLOSION.get(), true,
-                        base.x, base.y, base.z, 0, 5.0D, 5.0D, 5.0D, 0.0D);
             }
         }
     }
@@ -381,6 +381,8 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
         for (var viewer : viewers) {
             server.sendParticles(viewer, ModParticles.IGNIVORUS_EXPLOSION_LAYER.get(), true,
                     base.x, base.y, base.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
+            server.sendParticles(viewer, ModParticles.IGNIVORUS_TOON_EXPLOSION.get(), true,
+                    base.x, base.y, base.z, 0, 5.0D, 5.0D, 5.0D, 0.0D);
             server.sendParticles(viewer, ModParticles.IGNIVORUS_FIRE_SPEC.get(), true,
                     base.x, base.y, base.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
             if (!airSkyfallMode) {
@@ -403,6 +405,11 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
                         : ModParticles.IGNIVORUS_EXPLOSION_SPEC.get(), true,
                         pos.x, pos.y, pos.z, 0, vel.x, vel.y, vel.z, 1.0D);
             }
+        }
+        // The burst shares the fire's render pass. Queue it last so the fire cannot blend over it.
+        for (var viewer : viewers) {
+            server.sendParticles(viewer, ModParticles.IGNIVORUS_SKYFALL_STAR_BURST.get(), true,
+                    base.x, base.y, base.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
         }
     }
 

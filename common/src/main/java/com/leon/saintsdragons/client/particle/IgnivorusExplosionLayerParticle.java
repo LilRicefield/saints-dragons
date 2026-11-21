@@ -18,8 +18,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle {
-    public enum Layer { EXPLOSION, GROUND, SPEC, CHARGE, AURA, SHARP, SWIRL, ABSORB, CIRCLE, TOON, MAGMA_PILLAR_TOON }
+    public enum Layer { EXPLOSION, STAR_BURST, GROUND, SPEC, CHARGE, AURA, SHARP, SWIRL, ABSORB, CIRCLE, TOON, MAGMA_PILLAR_TOON }
     private static final float TICKS_PER_FRAME = 2.0F;
+    private static final float STAR_BURST_HALF_SIZE = 48.0F;
     private static final int SPARK_COUNT = 64;
     private final SpriteSet sprites;
     private final boolean ground;
@@ -33,13 +34,17 @@ public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle 
         super(level, x, y, z);
         this.sprites = sprites;
         this.layer = layer;
-        this.renderType = (layer == Layer.CHARGE || layer == Layer.AURA || layer == Layer.GROUND || layer == Layer.SHARP || layer == Layer.SWIRL || layer == Layer.ABSORB || layer == Layer.CIRCLE || layer == Layer.TOON || layer == Layer.MAGMA_PILLAR_TOON)
-                && ShaderPassCompatibility.isShaderPackInUse()
-                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.translucent();
+        this.renderType = switch (layer) {
+            case EXPLOSION, SPEC, TOON, STAR_BURST -> DragonParticleRenderTypes.VANILLA_NO_DEPTH_WRITE;
+            case CHARGE, AURA, GROUND, SHARP, SWIRL, ABSORB, CIRCLE, MAGMA_PILLAR_TOON ->
+                    ShaderPassCompatibility.isShaderPackInUse()
+                            ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+                            : DragonParticleRenderTypes.translucent();
+        };
         this.ground = layer == Layer.GROUND;
         this.frameCount = switch (layer) {
             case EXPLOSION -> 7;
+            case STAR_BURST -> 17;
             case GROUND -> 6;
             case SPEC -> 12;
             case CHARGE -> 5;
@@ -52,7 +57,7 @@ public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle 
         };
         this.ticksPerFrame = switch (layer) {
             case CHARGE, SHARP, SWIRL, GROUND, TOON, MAGMA_PILLAR_TOON -> 0.5F;
-            case ABSORB, CIRCLE -> 0.5F;
+            case ABSORB, CIRCLE, STAR_BURST -> 0.5F;
             case AURA -> 16.0F / frameCount;
             default -> TICKS_PER_FRAME;
         };
@@ -61,13 +66,17 @@ public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle 
         alpha = 0.0F;
         setColor(1.0F, 0.65F, 0.18F);
         if (layer == Layer.SPEC) setColor(1.0F, 0.82F, 0.38F);
-        if (layer == Layer.AURA || layer == Layer.ABSORB) setColor(1.0F, 1.0F, 1.0F);
+        if (layer == Layer.AURA || layer == Layer.ABSORB || layer == Layer.STAR_BURST) setColor(1.0F, 1.0F, 1.0F);
         if (frameCount == 1) {
             pickSprite(sprites);
         } else {
             setSprite(sprites.get(layer == Layer.SHARP ? frameCount - 1 : 0, frameCount - 1));
         }
-        double radius = layer == Layer.AURA ? 70.0D : 56.0D;
+        double radius = switch (layer) {
+            case STAR_BURST -> STAR_BURST_HALF_SIZE * Math.sqrt(2.0D);
+            case AURA -> 70.0D;
+            default -> 56.0D;
+        };
         setBoundingBox(new AABB(x - radius, y - radius, z - radius,
                 x + radius, y + radius, z + radius));
     }
@@ -139,6 +148,13 @@ public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle 
             int frame = Math.min((int) (elapsed / ticksPerFrame), frameCount - 1);
             if (layer == Layer.SHARP) frame = frameCount - 1 - frame;
             setSprite(sprites.get(frame, frameCount - 1));
+        }
+        if (layer == Layer.STAR_BURST) {
+            if (elapsed >= frameCount * ticksPerFrame) return;
+            quadSize = STAR_BURST_HALF_SIZE;
+            alpha = 1.0F;
+            super.render(buffer, camera, partialTicks);
+            return;
         }
         float progress = Mth.clamp(elapsed / lifetime, 0.0F, 1.0F);
         if (layer == Layer.SPEC) SkyfallFireColors.apply(this, progress);

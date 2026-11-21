@@ -294,6 +294,9 @@ public final class ModParticles {
     public static final Supplier<SimpleParticleType> IGNIVORUS_EXPLOSION_LAYER =
             REGISTER.register("ignivorus_explosion_layer", () -> Services.PLATFORM.createSimpleParticle(true));
 
+    public static final Supplier<SimpleParticleType> IGNIVORUS_SKYFALL_STAR_BURST =
+            REGISTER.register("ignivorus_skyfall_star_burst", () -> Services.PLATFORM.createSimpleParticle(true));
+
     public static final Supplier<SimpleParticleType> IGNIVORUS_GROUND_IMPACT =
             REGISTER.register("ignivorus_ground_impact", () -> Services.PLATFORM.createSimpleParticle(true));
 

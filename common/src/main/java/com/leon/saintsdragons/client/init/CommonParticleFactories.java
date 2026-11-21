@@ -137,6 +137,7 @@ public final class CommonParticleFactories {
         register(registrar, ModParticles.IGNIVORUS_LINGERING_SPEC.get(), sprites -> new IgnivorusAftermathFlameParticle.Factory(sprites, IgnivorusAftermathFlameParticle.Style.SPEC));
         register(registrar, ModParticles.IGNIVORUS_NOVA_SMOKE.get(), sprites -> new IgnivorusAftermathFlameParticle.Factory(sprites, IgnivorusAftermathFlameParticle.Style.SMOKE));
         register(registrar, ModParticles.IGNIVORUS_EXPLOSION_LAYER.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.EXPLOSION));
+        register(registrar, ModParticles.IGNIVORUS_SKYFALL_STAR_BURST.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.STAR_BURST));
         register(registrar, ModParticles.IGNIVORUS_GROUND_IMPACT.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.GROUND));
         register(registrar, ModParticles.IGNIVORUS_MAGMA_PILLARS_IMPACT.get(), IgnivorusMagmaPillarsImpactParticles.Factory::new);
         register(registrar, ModParticles.IGNIVORUS_MAGMA_PILLAR_TOON_EXPLOSION.get(), sprites -> new IgnivorusExplosionLayerParticle.Factory(sprites, IgnivorusExplosionLayerParticle.Layer.MAGMA_PILLAR_TOON));

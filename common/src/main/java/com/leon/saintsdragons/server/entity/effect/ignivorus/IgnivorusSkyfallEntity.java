@@ -21,9 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public class IgnivorusSkyfallEntity extends Entity {
@@ -34,7 +32,7 @@ public class IgnivorusSkyfallEntity extends Entity {
     private UUID ownerUUID;
     private Entity owner;
     private int age;
-    private final Set<UUID> damagedEntities = new HashSet<>();
+    private boolean detonated;
 
     public IgnivorusSkyfallEntity(EntityType<? extends IgnivorusSkyfallEntity> type, Level level) {
         super(type, level);
@@ -91,15 +89,18 @@ public class IgnivorusSkyfallEntity extends Entity {
                 return;
             }
 
-            applyDamage();
+            detonate();
         }
     }
 
-    private void applyDamage() {
-        float ageFrac = this.age / (float) SkyfallEffect.DURATION;
-        double currentRadius = ageFrac * SkyfallEffect.MAX_RADIUS;
+    public void detonate() {
+        if (level().isClientSide || detonated) return;
+        detonated = true;
 
-        AABB searchBox = this.getBoundingBox().inflate(currentRadius);
+        Vec3 center = position();
+        double radius = SkyfallEffect.MAX_RADIUS;
+        double radiusSqr = radius * radius;
+        AABB searchBox = this.getBoundingBox().inflate(radius);
         List<LivingEntity> targets = level().getEntitiesOfClass(
                 LivingEntity.class,
                 searchBox,
@@ -117,22 +118,17 @@ public class IgnivorusSkyfallEntity extends Entity {
         for (LivingEntity target : targets) {
             if (target.getUUID().equals(ownerUUID)) continue;
             if (owner != null && owner.getPassengers().contains(target)) continue;
-            if (damagedEntities.contains(target.getUUID())) continue;
             if (target instanceof Ignivorus baby && baby.isBaby()) continue;
             if (owner instanceof Ignivorus ignivorus && ignivorus.isAlly(target)) continue;
             if (DragonElementalImmunity.isFireImmune(target)) continue;
 
-            double distanceSqr = target.position().distanceToSqr(position());
-            double radiusSqr = currentRadius * currentRadius;
-
-            if (distanceSqr <= radiusSqr) {
+            Vec3 outward = target.position().subtract(center);
+            if (outward.lengthSqr() <= radiusSqr) {
                 target.hurt(damageSource, getDamage());
                 target.setSecondsOnFire(SkyfallEffect.FIRE_SECONDS);
 
-                Vec3 knockback = target.position().subtract(position()).normalize().scale(SkyfallEffect.KNOCKBACK_STRENGTH);
+                Vec3 knockback = outward.normalize().scale(SkyfallEffect.KNOCKBACK_STRENGTH);
                 target.push(knockback.x, SkyfallEffect.LIFT_FORCE, knockback.z);
-
-                damagedEntities.add(target.getUUID());
             }
         }
     }
@@ -150,6 +146,8 @@ public class IgnivorusSkyfallEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         this.age = tag.getInt("Age");
+        // Older novas that already started ticking have delivered part of their damage.
+        this.detonated = tag.contains("Detonated") ? tag.getBoolean("Detonated") : this.age > 0;
         if (tag.hasUUID("Owner")) {
             this.ownerUUID = tag.getUUID("Owner");
         }
@@ -158,6 +156,7 @@ public class IgnivorusSkyfallEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
         tag.putInt("Age", this.age);
+        tag.putBoolean("Detonated", this.detonated);
         if (this.ownerUUID != null) {
             tag.putUUID("Owner", this.ownerUUID);
         }

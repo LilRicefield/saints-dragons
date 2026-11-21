@@ -139,7 +139,7 @@ public final class IgnivorusExplosionFireParticle extends TextureSheetParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return DragonParticleRenderTypes.VANILLA_NO_DEPTH_WRITE;
     }
 
     public static final class Factory implements ParticleProvider<SimpleParticleType> {
