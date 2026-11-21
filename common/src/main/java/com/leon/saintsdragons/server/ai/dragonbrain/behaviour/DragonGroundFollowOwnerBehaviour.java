@@ -43,21 +43,28 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
     }
 
     @Override
+    protected @Nullable String idleRejection(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        LivingEntity owner = dragon.getOwner();
+        String rejection = DragonOwnerFollowTarget.followRejection(dragon, owner);
+        if (rejection != null) return rejection;
+        var anchor = DragonOwnerFollowTarget.anchor(owner);
+        if (anchor != owner && !anchor.onGround() && !anchor.isInWaterOrBubble()) return null;
+        return outsideStartDistance(dragon, owner, anchor.position()) ? null : "owner-nearby";
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
+        return DragonOwnerFollowTarget.followRejection(dragon, owner) == null
+                && outsideStartDistance(dragon, owner, DragonOwnerFollowTarget.groundTarget(dragon, owner));
+    }
+
+    private boolean outsideStartDistance(T dragon, LivingEntity owner, Vec3 followTarget) {
         Config config = configFor(dragon);
-        if (!canFollow(dragon, owner)) {
-            return false;
-        }
-        Vec3 followTarget = DragonOwnerFollowTarget.groundTarget(dragon, owner);
         return DragonOwnerFollowTarget.groundFollowDistanceToSqr(dragon, owner, followTarget)
-                > DragonOwnerFollowTarget.groundStartDistanceSqr(
-                        dragon,
-                        owner,
-                        config.startDistance,
-                        config.stopDistance
-                );
+                > DragonOwnerFollowTarget.groundStartDistanceSqr(dragon, owner, config.startDistance, config.stopDistance);
     }
 
     @Override
@@ -65,7 +72,7 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
         T dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
         Config config = configFor(dragon);
-        if (!canFollow(dragon, owner)) {
+        if (DragonOwnerFollowTarget.followRejection(dragon, owner) != null) {
             return false;
         }
         Vec3 followTarget = DragonOwnerFollowTarget.groundTarget(dragon, owner);
@@ -141,16 +148,6 @@ public final class DragonGroundFollowOwnerBehaviour<T extends RideableDragonBase
         context.dragon().setAccelerating(false);
         waterHandoff.release();
         resetTracking();
-    }
-
-    private boolean canFollow(T dragon, LivingEntity owner) {
-        if (!dragon.isTame() || dragon.getCommand() != 0 || dragon.isOrderedToSit()
-                || dragon.isInLove() || dragon.isPassenger() || dragon.isSittingDownAnimation()
-                || dragon.isVehicle()) {
-            return false;
-        }
-        if (dragon.getTarget() != null && dragon.getTarget().isAlive()) return false;
-        return owner != null && owner.isAlive() && owner.level() == dragon.level();
     }
 
     private Config configFor(T dragon) {

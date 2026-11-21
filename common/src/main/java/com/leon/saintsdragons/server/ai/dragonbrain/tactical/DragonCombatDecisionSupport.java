@@ -147,9 +147,7 @@ public final class DragonCombatDecisionSupport {
         var movement = dragon.getAIMovement();
         Vec3 destination = movement.getDebugMovementTarget();
         long time = now();
-        if (!visible || dragon.isTakeoff() || dragon.isLanding()
-                || dragon.getActiveAbility() != null
-                || movement.brainMovement().hasRecentHold(movement.getMovementCommandGeneration(), time)) {
+        if (!visible || dragon.hasCommittedCombatMovement(time)) {
             route = null;
             movementStatus = !visible ? "remembered-pursuit" : "action-committed";
             return;

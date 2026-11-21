@@ -44,19 +44,25 @@ public final class NulljawFollowOwnerBehaviour extends DragonBehaviour<Nulljaw> 
     }
 
     @Override
-    protected boolean canStart(DragonBrainContext<Nulljaw> context) {
+    protected @Nullable String idleRejection(DragonBrainContext<Nulljaw> context) {
         Nulljaw dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
-        return canFollow(dragon, owner)
-                && DragonOwnerFollowTarget.anchorDistanceToSqr(dragon, owner)
-                > DragonOwnerFollowTarget.startDistanceSqr(owner, startDistanceSqr(dragon));
+        String rejection = DragonOwnerFollowTarget.followRejection(dragon, owner);
+        if (rejection != null) return rejection;
+        return DragonOwnerFollowTarget.anchorDistanceToSqr(dragon, owner)
+                > DragonOwnerFollowTarget.startDistanceSqr(owner, startDistanceSqr(dragon)) ? null : "owner-nearby";
+    }
+
+    @Override
+    protected boolean canStart(DragonBrainContext<Nulljaw> context) {
+        return idleRejection(context) == null;
     }
 
     @Override
     protected boolean canContinue(DragonBrainContext<Nulljaw> context) {
         Nulljaw dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
-        return canFollow(dragon, owner)
+        return DragonOwnerFollowTarget.followRejection(dragon, owner) == null
                 && DragonOwnerFollowTarget.anchorDistanceToSqr(dragon, owner) > stopDistanceSqr(dragon);
     }
 
@@ -119,20 +125,6 @@ public final class NulljawFollowOwnerBehaviour extends DragonBehaviour<Nulljaw> 
         context.dragon().getAIMovement().stop();
         lastTarget = null;
         refreshCooldown = 0;
-    }
-
-    private boolean canFollow(Nulljaw dragon, @Nullable LivingEntity owner) {
-        return dragon.isTame()
-                && dragon.getCommand() == 0
-                && !dragon.isOrderedToSit()
-                && !dragon.isInLove()
-                && !dragon.isVehicle()
-                && !dragon.isPassenger()
-                && !dragon.isSittingDownAnimation()
-                && (dragon.getTarget() == null || !dragon.getTarget().isAlive())
-                && owner != null
-                && owner.isAlive()
-                && owner.level() == dragon.level();
     }
 
     private double startDistanceSqr(Nulljaw dragon) {

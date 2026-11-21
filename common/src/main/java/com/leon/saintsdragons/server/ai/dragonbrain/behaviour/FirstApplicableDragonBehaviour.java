@@ -113,7 +113,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
                 .toList();
         scores = candidates.stream()
                 .map(candidate -> String.format(Locale.ROOT, "%s=%.2f[%s]", shortName(candidate.behaviour()),
-                        candidate.assessment().desire(), candidate.assessment().reason()))
+                        candidate.assessment().desire(), candidate.behaviour() == running ? "running" : candidate.assessment().reason()))
                 .collect(Collectors.joining(","));
         return candidates;
     }

@@ -16,6 +16,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.GameRules;
+import org.jetbrains.annotations.Nullable;
 
 public final class NulljawBreedBehaviour extends DragonBreedBehaviour<Nulljaw> {
     private static final double BREED_FLIGHT_SPEED = NulljawStatProfile.BreedBehaviour.BREED_FLIGHT_SPEED;
@@ -25,8 +26,10 @@ public final class NulljawBreedBehaviour extends DragonBreedBehaviour<Nulljaw> {
     }
 
     @Override
-    protected boolean breedingAllowed(Nulljaw dragon) {
-        return DragonBreedingRules.isEnabled() && dragon.isAlive() && dragon.isInLove();
+    protected @Nullable String breedingRejection(Nulljaw dragon) {
+        if (!DragonBreedingRules.isEnabled()) return "breeding_disabled";
+        if (!dragon.isAlive()) return "dead";
+        return dragon.isInLove() ? null : "not_in_love";
     }
 
     @Override

@@ -322,7 +322,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private final DragonCombatFlightState combatFlightState = new DragonCombatFlightState(this,
             DragonCombatFlightProfile.volitans(VolitansBreathMotion.RANGE),
             this::isAiAirRangedReady,
-            () -> getActiveAbility() != null || isGroundMobilityActive() || getAiAirCombatBlockReason() != null);
+            () -> isExecutingCombatAction() || getAiAirCombatBlockReason() != null);
     private final VolitansAnimationHandler animationHandler = new VolitansAnimationHandler(this);
     private final VolitansInteractionHandler interactionHandler = new VolitansInteractionHandler(this);
     private final VolitansTamingHandler tamingController = new VolitansTamingHandler(this);
@@ -2224,6 +2224,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         if (reserved) {
             this.aiSpecialCombatActive = false;
         }
+    }
+
+    @Override
+    public boolean isExecutingCombatAction() {
+        return super.isExecutingCombatAction() || isGroundMobilityActive() || isAiSpecialCombatActive();
     }
 
     public boolean isGroundMobilityActive() {

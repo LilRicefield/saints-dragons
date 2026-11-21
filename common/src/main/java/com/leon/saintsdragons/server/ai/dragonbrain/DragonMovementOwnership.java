@@ -113,6 +113,11 @@ public final class DragonMovementOwnership {
         return hold && generation == currentGeneration && tick - issuedAt <= 10;
     }
 
+    public boolean hasRecentCombatHold(long currentGeneration, long tick) {
+        return owner instanceof DragonBehaviour<?> behaviour && behaviour.activity() == Activity.FIGHT
+                && hasRecentHold(currentGeneration, tick);
+    }
+
     public String summary(long currentGeneration, long tick) {
         return "owner=" + (owner == null ? "external" : owner.getClass().getSimpleName())
                 + ",action_owner=" + (actionOwner == null ? "none" : actionOwner.getClass().getSimpleName())

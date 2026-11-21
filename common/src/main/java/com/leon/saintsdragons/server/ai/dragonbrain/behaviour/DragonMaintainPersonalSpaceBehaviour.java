@@ -41,12 +41,15 @@ public final class DragonMaintainPersonalSpaceBehaviour<T extends RideableDragon
     }
 
     @Override
-    protected boolean canStart(DragonBrainContext<T> context) {
+    protected @Nullable String idleRejection(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (!canMakeRoom(context)
-                || Math.floorMod(dragon.tickCount + dragon.getId(), SCAN_INTERVAL_TICKS) != 0) {
-            return false;
-        }
+        if (!canMakeRoom(context)) return "cannot-make-room";
+        return Math.floorMod(dragon.tickCount + dragon.getId(), SCAN_INTERVAL_TICKS) == 0 ? null : "between-scans";
+    }
+
+    @Override
+    protected boolean canStart(DragonBrainContext<T> context) {
+        if (idleRejection(context) != null) return false;
         target = findSeparationTarget(context);
         return target != null;
     }

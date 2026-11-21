@@ -102,28 +102,34 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
     }
 
     @Override
-    protected boolean canStart(DragonBrainContext<T> context) {
+    protected @Nullable String idleRejection(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
-        if (!canFollow(dragon, owner)) return false;
+        String rejection = followRejection(dragon, owner);
+        if (rejection != null) return rejection;
         Config config = configFor(dragon);
         // A nearby flying follower still needs to finish landing beside a grounded owner.
-        if (dragon.isAerial() && !isOwnerAirborne(owner)) return true;
+        if (dragon.isAerial() && !isOwnerAirborne(owner)) return null;
         if (!dragon.isBaby() && isOwnerAirborne(owner)
                 && Math.abs(DragonOwnerFollowTarget.anchorPosition(owner).y - dragon.getY()) > OWNER_AIRBORNE_CLEARANCE) {
-            return true;
+            return null;
         }
         double startDistanceSqr = dragon.isAerial()
                 ? DragonOwnerFollowTarget.startDistanceSqr(owner, config.startDistance * config.startDistance)
                 : DragonOwnerFollowTarget.groundStartDistanceSqr(dragon, owner, config.startDistance, config.stopDistance);
-        return DragonOwnerFollowTarget.anchorDistanceToSqr(dragon, owner) > startDistanceSqr;
+        return DragonOwnerFollowTarget.anchorDistanceToSqr(dragon, owner) > startDistanceSqr ? null : "owner-nearby";
+    }
+
+    @Override
+    protected boolean canStart(DragonBrainContext<T> context) {
+        return idleRejection(context) == null;
     }
 
     @Override
     protected boolean canContinue(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         LivingEntity owner = dragon.getOwner();
-        if (!canFollow(dragon, owner)) return false;
+        if (followRejection(dragon, owner) != null) return false;
         if (dragon.isAerial() || dragon.getAIMovement().hasTravelCrossing()) return true;
         if (!dragon.isBaby() && isOwnerAirborne(owner)) return true;
         double stopDistance = DragonOwnerFollowTarget.groundStopDistance(dragon, owner, configFor(dragon).stopDistance);
@@ -224,11 +230,10 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         resetTracking();
     }
 
-    private boolean canFollow(T dragon, @Nullable LivingEntity owner) {
-        return hasOwnerFollowPriority(dragon) && !dragon.isOrderedToSit() && !dragon.isInLove()
-                && !dragon.isVehicle() && !dragon.isPassenger() && !dragon.isDying() && !dragon.isSleepLocked()
-                && !dragon.isSittingDownAnimation()
-                && owner != null && owner.isAlive() && owner.level() == dragon.level();
+    private @Nullable String followRejection(T dragon, @Nullable LivingEntity owner) {
+        if (dragon.isDying()) return "dying";
+        if (dragon.isSleepLocked()) return "sleep";
+        return DragonOwnerFollowTarget.followRejection(dragon, owner);
     }
 
     static boolean hasOwnerFollowPriority(RideableDragonBase dragon) {

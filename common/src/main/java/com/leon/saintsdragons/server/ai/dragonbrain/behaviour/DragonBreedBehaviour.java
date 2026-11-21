@@ -81,10 +81,16 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
     }
 
     @Override
+    protected @Nullable String idleRejection(DragonBrainContext<T> context) {
+        return breedingRejection(context.dragon());
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (!breedingAllowed(dragon)) {
-            startState = selfRejection(dragon);
+        String rejection = idleRejection(context);
+        if (rejection != null) {
+            startState = rejection;
             partner = null;
             return false;
         }
@@ -205,11 +211,15 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
     }
 
     protected boolean breedingAllowed(T dragon) {
-        return DragonBreedingRules.isEnabled()
-                && dragon.isVariantBreedable()
-                && dragon.isTame()
-                && dragon.isInLove()
-                && (!dragon.isInWaterOrBubble() || canBreedInWater(dragon));
+        return breedingRejection(dragon) == null;
+    }
+
+    protected @Nullable String breedingRejection(T dragon) {
+        if (!DragonBreedingRules.isEnabled()) return "breeding_disabled";
+        if (!dragon.isVariantBreedable()) return "variant_not_breedable";
+        if (!dragon.isTame()) return "not_tamed";
+        if (!dragon.isInLove()) return "not_in_love";
+        return dragon.isInWaterOrBubble() && !canBreedInWater(dragon) ? "wrong_medium" : null;
     }
 
     protected boolean canBreedInWater(T dragon) {
@@ -309,22 +319,6 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
                 .isPresent()) {
             mate.getBrain().eraseMemory(DragonMemories.BREED_TARGET);
         }
-    }
-
-    private String selfRejection(T dragon) {
-        if (!DragonBreedingRules.isEnabled()) {
-            return "breeding_disabled";
-        }
-        if (!dragon.isTame()) {
-            return "not_tamed";
-        }
-        if (!dragon.isInLove()) {
-            return "not_in_love";
-        }
-        if (dragon.isInWaterOrBubble() && !canBreedInWater(dragon)) {
-            return "wrong_medium";
-        }
-        return "ineligible";
     }
 
     private String mateRejection(T dragon, T candidate) {

@@ -23,6 +23,17 @@ public final class DragonOwnerFollowTarget {
     private DragonOwnerFollowTarget() {
     }
 
+    public static @Nullable String followRejection(RideableDragonBase dragon, @Nullable LivingEntity owner) {
+        if (!dragon.isTame() || owner == null) return "no-owner";
+        if (!owner.isAlive() || owner.level() != dragon.level()) return "owner-unavailable";
+        if (dragon.getCommand() != 0) return "owner-command";
+        if (dragon.isOrderedToSit() || dragon.isSittingDownAnimation()) return "sitting";
+        if (dragon.isPassenger() || dragon.isVehicle()) return "mounted";
+        if (dragon.isInLove()) return "breeding";
+        LivingEntity target = dragon.getTarget();
+        return target != null && target.isAlive() ? "combat" : null;
+    }
+
     public static Entity anchor(LivingEntity owner) {
         return DragonTargetingHelper.movementAnchor(owner);
     }

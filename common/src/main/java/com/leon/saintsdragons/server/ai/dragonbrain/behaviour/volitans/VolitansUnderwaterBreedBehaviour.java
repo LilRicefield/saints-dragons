@@ -62,12 +62,13 @@ public final class VolitansUnderwaterBreedBehaviour extends DragonBreedBehaviour
     }
 
     @Override
-    protected boolean breedingAllowed(Volitans dragon) {
-        return super.breedingAllowed(dragon)
-                && dragon.isInWaterOrBubble()
-                && !dragon.isBurrowing()
-                && !dragon.isSleepLocked()
-                && !dragon.isVehicle();
+    protected @Nullable String breedingRejection(Volitans dragon) {
+        String rejection = super.breedingRejection(dragon);
+        if (rejection != null) return rejection;
+        if (!dragon.isInWaterOrBubble()) return "wrong_medium";
+        if (dragon.isBurrowing()) return "burrowing";
+        if (dragon.isSleepLocked()) return "sleep";
+        return dragon.isVehicle() ? "mounted" : null;
     }
 
     @Override

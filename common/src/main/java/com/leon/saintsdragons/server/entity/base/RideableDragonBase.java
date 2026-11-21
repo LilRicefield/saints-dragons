@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.base;
 
 import com.leon.saintsdragons.common.registry.AbilityRegistry;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
@@ -1042,10 +1043,6 @@ public abstract class RideableDragonBase extends DragonEntity {
         return Math.max(0.0D, bestAltitude);
     }
 
-    public boolean isNearLandingTerrain(double maxAltitude) {
-        double altitude = getAltitudeAboveCollisionTerrain(24, true);
-        return altitude != Double.POSITIVE_INFINITY && altitude >= -0.25D && altitude <= maxAltitude;
-    }
     @Override
     public boolean isFlying() {
         return isDragonFlying();
@@ -1053,6 +1050,16 @@ public abstract class RideableDragonBase extends DragonEntity {
 
     protected boolean isDragonFlying() {
         return false;
+    }
+
+    public boolean isExecutingCombatAction() {
+        return DragonBehaviourEligibility.hasCommittedAction(this);
+    }
+
+    public final boolean hasCommittedCombatMovement(long gameTime) {
+        var movement = getAIMovement();
+        return isExecutingCombatAction() || isTakeoff() || isLanding()
+                || movement.brainMovement().hasRecentCombatHold(movement.getMovementCommandGeneration(), gameTime);
     }
 
     public boolean isTakeoff() {

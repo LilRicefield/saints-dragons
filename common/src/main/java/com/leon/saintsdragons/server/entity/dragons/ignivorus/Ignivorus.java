@@ -2319,6 +2319,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target);
     }
 
+    @Override
+    public boolean isExecutingCombatAction() {
+        return super.isExecutingCombatAction() || getAiAirCombatBlockReason() != null || isSkyfallIdlePause();
+    }
+
     private boolean isAiCombatMovementCommitted() {
         LivingEntity target = getTarget();
         boolean skyfallReady = target != null && isTargetValid(target) && isGroundedForAction()
@@ -2326,8 +2331,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 && shouldTriggerWildUltimateAtCurrentHealth()
                 && combatManager.canStart(ModAbilities.IGNIVORUS_SKYFALL)
                 && getAiCombatPacing().canUse(ModAbilities.IGNIVORUS_SKYFALL, true);
-        return getActiveAbility() != null || getAiAirCombatBlockReason() != null || isTamingStunned()
-                || isSkyfallIdlePause()
+        return isExecutingCombatAction() || isTamingStunned()
                 || !isAerial() && (wildPhase2PendingLanding || skyfallReady);
     }
 

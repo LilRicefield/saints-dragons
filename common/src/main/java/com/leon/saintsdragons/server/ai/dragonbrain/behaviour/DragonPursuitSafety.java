@@ -55,11 +55,9 @@ final class DragonPursuitSafety {
             return null;
         }
 
-        if (dragon.getActiveAbility() != null
-                || dragon.isVehicle()
-                || dragon.isPassenger()
-                || dragon.isSleeping()
-                || dragon.isSleepTransitioning()) {
+        boolean suspended = dragon.isVehicle() || dragon.isPassenger() || dragon.isSleeping() || dragon.isSleepTransitioning();
+        if (!suspended && dragon.getActiveAbility() == null && updateLostTarget(context, target)) return "target-lost";
+        if (suspended || dragon.hasCommittedCombatMovement(gameTime)) {
             lastProgressAt = gameTime;
             pursuitState = "committed";
             return null;
@@ -92,19 +90,6 @@ final class DragonPursuitSafety {
             idlePursuitTicks = Math.max(0, idlePursuitTicks - 2);
         }
 
-        boolean visible = context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false);
-        boolean remembered = matchesTarget(
-                context.memories().get(DragonMemories.LAST_SEEN_TARGET).orElse(null),
-                target
-        ) || matchesTarget(
-                context.memories().get(DragonMemories.HEARD_TARGET).orElse(null),
-                target
-        ) || matchesTarget(
-                context.memories().get(DragonMemories.INVESTIGATION_TARGET).orElse(null),
-                target
-        ) || remembersTargetTrack(context, target);
-        lostTargetTicks = visible || remembered ? 0 : lostTargetTicks + 1;
-
         long noProgressTicks = Math.max(0L, gameTime - lastProgressAt);
         pursuitState = "tracking";
 
@@ -114,9 +99,6 @@ final class DragonPursuitSafety {
         if (idlePursuitTicks >= IDLE_PURSUIT_LIMIT_TICKS
                 && noProgressTicks >= IDLE_PURSUIT_LIMIT_TICKS) {
             return "movement-idle";
-        }
-        if (lostTargetTicks >= LOST_TARGET_LIMIT_TICKS) {
-            return "target-lost";
         }
         return null;
     }
@@ -238,6 +220,22 @@ final class DragonPursuitSafety {
             return true;
         }
         return false;
+    }
+
+    private boolean updateLostTarget(DragonBrainContext<? extends RideableDragonBase> context, LivingEntity target) {
+        boolean visible = context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false);
+        boolean remembered = matchesTarget(
+                context.memories().get(DragonMemories.LAST_SEEN_TARGET).orElse(null),
+                target
+        ) || matchesTarget(
+                context.memories().get(DragonMemories.HEARD_TARGET).orElse(null),
+                target
+        ) || matchesTarget(
+                context.memories().get(DragonMemories.INVESTIGATION_TARGET).orElse(null),
+                target
+        ) || remembersTargetTrack(context, target);
+        lostTargetTicks = visible || remembered ? 0 : lostTargetTicks + 1;
+        return lostTargetTicks >= LOST_TARGET_LIMIT_TICKS;
     }
 
     private boolean remembersTargetTrack(DragonBrainContext<? extends RideableDragonBase> context,

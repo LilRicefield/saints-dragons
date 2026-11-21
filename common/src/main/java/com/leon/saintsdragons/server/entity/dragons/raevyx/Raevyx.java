@@ -316,8 +316,12 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private long nextAiBeamGameTime;
     private final DragonCombatFlightState combatFlightState = new DragonCombatFlightState(
             this, DragonCombatFlightProfile.raevyx(BEAM_RANGE), this::isAiAirBeamReady,
-            () -> getActiveAbility() != null || isDashing() || isDodging() || isGroundRending()
-                    || areRiderControlsLocked() || isTamingStunned());
+            () -> isExecutingCombatAction() || isTamingStunned());
+
+    @Override
+    public boolean isExecutingCombatAction() {
+        return super.isExecutingCombatAction() || isDashing() || isDodging() || isGroundRending();
+    }
 
     private final DragonCombatLearning combatLearning = new DragonCombatLearning(this, DragonCombatLearning.Profile.standard());
 

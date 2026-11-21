@@ -32,9 +32,14 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     }
 
     @Override
+    protected @Nullable String idleRejection(DragonBrainContext<T> context) {
+        return followRejection(context.dragon());
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<T> context) {
         T baby = context.dragon();
-        if (!canFollow(baby)) {
+        if (followRejection(baby) != null) {
             return false;
         }
         parent = resolveParent(baby);
@@ -44,7 +49,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     @Override
     protected boolean canContinue(DragonBrainContext<T> context) {
         T baby = context.dragon();
-        if (!canFollow(baby) || parent == null || !parent.isAlive() || parent.isBaby()) {
+        if (followRejection(baby) != null || parent == null || !parent.isAlive() || parent.isBaby()) {
             return false;
         }
         UUID assigned = baby.getAssignedParentUuid();
@@ -105,11 +110,10 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
         wanderCooldown = 0;
     }
 
-    private boolean canFollow(T baby) {
-        return baby.isBaby()
-                && !baby.isTame()
-                && baby.getOwner() == null
-                && !baby.isVehicle() && !baby.isPassenger();
+    private @Nullable String followRejection(T baby) {
+        if (!baby.isBaby()) return "adult";
+        if (baby.isTame() || baby.getOwner() != null) return "owned";
+        return baby.isVehicle() || baby.isPassenger() ? "mounted" : null;
     }
 
     @Nullable
