@@ -1495,6 +1495,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
 
         rememberIncomingProjectile(source);
+        float healthBefore = getHealth() + getAbsorptionAmount();
         boolean result = super.hurt(source, amount);
         if (result) {
             if (!level().isClientSide && recoveryComponent != null) {
@@ -1521,7 +1522,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 }
                 this.setLastHurtByMob(attacker);
                 boolean projectile = source.is(DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() instanceof Projectile;
-                getImpressions().recordHurt(attacker, amount, projectile);
+                float damageTaken = Math.max(0.0F, healthBefore - (getHealth() + getAbsorptionAmount()));
+                getImpressions().recordHurt(attacker, amount, damageTaken, projectile);
                 this.lastDamager = attacker;
                 this.lastDamagerTimestamp = this.tickCount;
             }

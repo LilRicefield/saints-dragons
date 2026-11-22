@@ -21,13 +21,13 @@ public final class NulljawTargetingBehaviour extends DragonTargetingBehaviour<Nu
         if (ownerDefense != null) {
             return ownerDefense;
         }
+        TargetChoice retaliation = pollRetaliation(dragon, 2);
+        if (retaliation != null) return retaliation;
+
         LivingEntity assigned = dragon.getTarget();
         if (isUsableTarget(dragon, assigned)) {
             return targetChoice(assigned, "assigned", 2);
         }
-
-        TargetChoice recalled = rememberedAttacker(dragon, 2);
-        if (recalled != null) return recalled;
 
         if (shulkerPollCooldown-- > 0) {
             return null;

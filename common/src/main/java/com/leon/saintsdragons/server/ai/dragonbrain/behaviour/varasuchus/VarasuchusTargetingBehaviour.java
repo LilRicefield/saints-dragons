@@ -152,7 +152,7 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
         if (dragon.shouldSuspendRoostWandering()
                 && !Source.ROOST_DEFENSE.debugName.equals(source)
                 && (!Source.RETALIATION.debugName.equals(source)
-                || !isRecentAttacker(dragon, target, dragon.getLastHurtByMobTimestamp()))) {
+                || !isRecentAttacker(dragon, target))) {
             return false;
         }
         double range = Math.max(16.0D, dragon.getAttributeValue(Attributes.FOLLOW_RANGE));
@@ -274,14 +274,18 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
 
     @Override
     protected boolean canReactToRetaliation(Varasuchus dragon, @Nullable LivingEntity attacker, int timestamp) {
-        return !dragon.shouldSuspendRoostWandering() || isRecentAttacker(dragon, attacker, timestamp);
+        return !dragon.shouldSuspendRoostWandering() || isRecentAttacker(dragon, attacker);
     }
 
-    private boolean isRecentAttacker(Varasuchus dragon,
-                                     @Nullable LivingEntity target,
-                                     int attackTimestamp) {
-        if (target == null || dragon.getLastHurtByMob() != target || attackTimestamp <= 0) {
-            return false;
+    private boolean isRecentAttacker(Varasuchus dragon, @Nullable LivingEntity target) {
+        if (target == null) return false;
+        LivingEntity attacker = target == dragon.getTarget() ? dragon.getCombatTargetSource() : target;
+        if (attacker == null) return false;
+        int attackTimestamp = dragon.getLastHurtByMobTimestamp();
+        if (dragon.getLastHurtByMob() != attacker) {
+            var encounter = dragon.getEncounters().get(attacker.getUUID(), dragon.level().getGameTime());
+            if (encounter == null || encounter.hurtTick() < 0) return false;
+            attackTimestamp = encounter.hurtTick();
         }
         int age = dragon.tickCount - attackTimestamp;
         return age >= 0 && age < 20 * 30;

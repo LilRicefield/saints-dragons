@@ -19,10 +19,8 @@ public class ModBlocks {
             Services.PLATFORM.getRegistryHelper()
                     .create(Registries.BLOCK, () -> BuiltInRegistries.BLOCK, SaintsDragonsCommon.MOD_ID);
 
-    public static final Supplier<Block> DRAGONBLOOM_UNBLOSSOMED =
-            REGISTER.register("dragonbloom_unblossomed", () -> new DragonbloomBlock(BlockBehaviour.Properties.copy(Blocks.SPORE_BLOSSOM), false));
-    public static final Supplier<Block> DRAGONBLOOM_BLOSSOMED =
-            REGISTER.register("dragonbloom_blossomed", () -> new DragonbloomBlock(BlockBehaviour.Properties.copy(Blocks.SPORE_BLOSSOM), true));
+    public static final Supplier<Block> DRAGONBLOOM =
+            REGISTER.register("dragonbloom", () -> new DragonbloomBlock(BlockBehaviour.Properties.copy(Blocks.SPORE_BLOSSOM)));
 
     public static final Supplier<Block> RAEVYX_EGG =
             REGISTER.register("raevyx_egg",

@@ -4,8 +4,6 @@ import com.leon.saintsdragons.common.block.AbstractDragonEggBlockEntity;
 import com.leon.saintsdragons.common.block.AbstractTimedDragonEggBlock;
 import com.leon.saintsdragons.common.block.DraconicCrucibleBlock;
 import com.leon.saintsdragons.common.block.DraconicCrucibleBlockEntity;
-import com.leon.saintsdragons.common.block.DragonbloomBlock;
-import com.leon.saintsdragons.common.block.DragonbloomBlockEntity;
 import com.leon.saintsdragons.common.block.RaevyxEggBlock;
 import com.leon.saintsdragons.common.block.RaevyxEggBlockEntity;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -24,7 +22,6 @@ public class JadeDragonPlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(DragonEggBlockProvider.INSTANCE, RaevyxEggBlockEntity.class);
         registration.registerBlockDataProvider(DraconicCrucibleBlockProvider.INSTANCE,
                 DraconicCrucibleBlockEntity.class);
-        registration.registerBlockDataProvider(DragonbloomBlockProvider.INSTANCE, DragonbloomBlockEntity.class);
     }
 
     @Override
@@ -34,6 +31,5 @@ public class JadeDragonPlugin implements IWailaPlugin {
         registration.registerBlockComponent(DragonEggBlockProvider.INSTANCE, AbstractTimedDragonEggBlock.class);
         registration.registerBlockComponent(DragonEggBlockProvider.INSTANCE, RaevyxEggBlock.class);
         registration.registerBlockComponent(DraconicCrucibleBlockProvider.INSTANCE, DraconicCrucibleBlock.class);
-        registration.registerBlockComponent(DragonbloomBlockProvider.INSTANCE, DragonbloomBlock.class);
     }
 }

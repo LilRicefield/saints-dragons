@@ -1,7 +1,0 @@
-{
-  "parent": "saintsdragons:block/dragonbloom",
-  "textures": {
-    "0": "saintsdragons:block/dragonbloom_blossom",
-    "particle": "saintsdragons:block/dragonbloom_blossom"
-  }
-}

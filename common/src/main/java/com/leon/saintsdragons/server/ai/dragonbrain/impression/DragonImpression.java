@@ -201,7 +201,7 @@ public final class DragonImpression {
     void restoreEncounter(DragonEncounterMemory encounters, long now) {
         if (lastHurtAt != Long.MIN_VALUE && lastHurtAt <= lastCombatContactAt && lastCombatContactAt <= now
                 && now - lastCombatContactAt < DragonEncounterMemory.RETENTION_TICKS) {
-            encounters.recordHurt(id, projectileHurt, encounterSeverity, -1, lastCombatContactAt);
+            encounters.recordHurt(id, projectileHurt, encounterSeverity, 0.0F, -1, lastCombatContactAt);
         }
     }
 

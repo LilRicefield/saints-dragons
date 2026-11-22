@@ -59,7 +59,7 @@ public final class DragonImpressions {
         this.profile = profile;
     }
 
-    private record PendingHurt(UUID attacker, int hurtTick, long at, float severity, boolean projectile) {
+    private record PendingHurt(UUID attacker, int hurtTick, long at, float severity, float damageTaken, boolean projectile) {
     }
 
     public record Fear(LivingEntity entity, DragonImpression impression, DragonEvidence cause) {
@@ -236,7 +236,7 @@ public final class DragonImpressions {
                 && dragon.getLastHurtByMob() == opponent && dragon.getLastHurtByMobTimestamp() == pendingHurt.hurtTick()
                 && now - pendingHurt.at() <= PENDING_HURT_TICKS && dragon.canTarget(opponent)) {
             dragon.getEncounters().recordHurt(id, pendingHurt.projectile(), pendingHurt.severity(),
-                    pendingHurt.hurtTick(), pendingHurt.at());
+                    pendingHurt.damageTaken(), pendingHurt.hurtTick(), pendingHurt.at());
             if (profile == DragonImpressionProfile.ENCOUNTERS) {
                 recordHurtImpression(opponent, pendingHurt.severity(), pendingHurt.projectile(), pendingHurt.at());
             }
@@ -295,7 +295,7 @@ public final class DragonImpressions {
         return best;
     }
 
-    public void recordHurt(LivingEntity attacker, float amount, boolean projectile) {
+    public void recordHurt(LivingEntity attacker, float amount, float damageTaken, boolean projectile) {
         if (attacker == dragon || !(dragon.level() instanceof ServerLevel level)) return;
         long now = level.getGameTime();
         float severity = Mth.clamp(amount / Math.max(1.0F, dragon.getMaxHealth() * 0.25F), HURT_FLOOR, 1.0F);
@@ -307,10 +307,10 @@ public final class DragonImpressions {
         }
         if (dragon.canTarget(attacker)) {
             impression(attacker, now).rememberOpponent(now);
-            dragon.getEncounters().recordHurt(attacker.getUUID(), projectile, severity, dragon.tickCount, now);
+            dragon.getEncounters().recordHurt(attacker.getUUID(), projectile, severity, damageTaken, dragon.tickCount, now);
         } else {
             if (!dragon.isAlly(attacker)) {
-                pendingHurt = new PendingHurt(attacker.getUUID(), dragon.tickCount, now, severity, projectile);
+                pendingHurt = new PendingHurt(attacker.getUUID(), dragon.tickCount, now, severity, damageTaken, projectile);
             }
             if (profile == DragonImpressionProfile.ENCOUNTERS) return;
         }

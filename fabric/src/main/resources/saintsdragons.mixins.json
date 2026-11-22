@@ -5,6 +5,7 @@
   "refmap": "saintsdragons-fabric-fabric-refmap.json",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "BlockElementRotationMixin",
     "AnimationKeyframeTimingMixin",
     "FeatherFlareStunRenderMixin",
     "AirDismountInputMixin",
@@ -27,6 +28,7 @@
     "DragonPartInteractionMixin"
   ],
   "mixins": [
+    "BlockCollisionsMixin",
     "IvyWanderingTraderOffersMixin",
     "ChunkGeneratorStructureStateMixin",
     "FeatherFlareMobMixin",

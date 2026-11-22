@@ -3,7 +3,7 @@
   "pools": [
     {
       "rolls": 1,
-      "entries": [{"type": "minecraft:item", "name": "saintsdragons:dragonbloom"}],
+      "entries": [{"type": "minecraft:item", "name": "saintsdragons:raw_dragonbloom"}],
       "conditions": [{"condition": "minecraft:survives_explosion"}]
     }
   ]

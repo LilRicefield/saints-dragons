@@ -21,11 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
     private static final String PROJECTILE_THREAT_SOURCE = "projectile_threat";
@@ -43,7 +39,7 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     private int lastOwnerHurtTimestamp = Integer.MIN_VALUE;
     private int lastOwnerAttackTimestamp = Integer.MIN_VALUE;
     private UUID lastDefenseOwner;
-    private int lastSelfHurtTimestamp;
+    private int lastSelfHurtTimestamp = Integer.MIN_VALUE;
     private String source = "none";
     private int sourcePriority = Integer.MAX_VALUE;
     private UUID lastAssignedTarget;
@@ -305,27 +301,53 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
     /** Consume an eligible event only when the species reaches its retaliation branch. */
     @Nullable
     protected final TargetChoice pollRetaliation(T dragon, int priority) {
+        if (!(dragon.level() instanceof ServerLevel level)) return null;
+        long now = level.getGameTime();
         LivingEntity attacker = dragon.getLastHurtByMob();
         int timestamp = dragon.getLastHurtByMobTimestamp();
         int age = dragon.tickCount - timestamp;
-        if (timestamp != lastSelfHurtTimestamp && age >= 0 && age <= 10 && isUsableTarget(dragon, attacker)
+        boolean fresh = timestamp != lastSelfHurtTimestamp && age >= 0 && age <= 10 && isUsableTarget(dragon, attacker)
                 && canReactToRetaliation(dragon, attacker, timestamp)
-                && (dragon.getVision().canSee(attacker) || DragonPerception.feelsAttacker(dragon, attacker))) {
-            lastSelfHurtTimestamp = timestamp;
-            return targetChoice(attacker, "retaliation", priority);
-        }
-        return rememberedAttacker(dragon, priority);
-    }
-
-    @Nullable
-    protected final TargetChoice rememberedAttacker(T dragon, int priority) {
-        long now = dragon.level().getGameTime();
-        if (now < nextMemoryScan || !(dragon.level() instanceof ServerLevel level)) return null;
+                && (dragon.getVision().canSee(attacker) || DragonPerception.feelsAttacker(dragon, attacker));
+        LivingEntity current = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
+        boolean retaining = isUsableTarget(dragon, current) && canRetainTarget(dragon, current, source);
+        boolean lostTarget = !retaining && !"none".equals(source);
+        if (!fresh && !lostTarget && now < nextMemoryScan) return null;
+        if (fresh) lastSelfHurtTimestamp = timestamp;
         nextMemoryScan = now + MEMORY_SCAN_INTERVAL;
         var encounters = dragon.getEncounters().recent(now);
         recentAttackerCount = encounters.size();
-        LivingEntity current = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
-        if (isUsableTarget(dragon, current) && sourcePriority <= priority) return null;
+        if (retaining && (sourcePriority < priority || dragon.isExecutingCombatAction())) return null;
+
+        LivingEntity opponent = retaining && current == dragon.getTarget() ? dragon.getCombatTargetSource() : current;
+        LivingEntity freshAttacker = fresh ? attacker : null;
+        UUID strongest = dragon.getEncounters().strongestRecentAttacker(now,
+                retaining && opponent != null ? opponent.getUUID() : null,
+                encounter -> canFightRecentAttacker(dragon, level, encounter, freshAttacker, opponent, now));
+        if (strongest != null && level.getEntity(strongest) instanceof LivingEntity threat) {
+            return targetChoice(threat, "retaliation", priority);
+        }
+        if (fresh && canRetainTarget(dragon, attacker, "retaliation")) {
+            return targetChoice(attacker, "retaliation", priority);
+        }
+        if (retaining && sourcePriority == priority) return null;
+        return rememberedAttacker(dragon, priority, level, now, retaining ? current : null, encounters);
+    }
+
+    private boolean canFightRecentAttacker(T dragon, ServerLevel level, DragonEncounterMemory.Encounter encounter,
+                                           @Nullable LivingEntity freshAttacker, @Nullable LivingEntity opponent, long now) {
+        if (!(level.getEntity(encounter.id()) instanceof LivingEntity candidate) || !isUsableTarget(dragon, candidate)
+                || !canReactToRetaliation(dragon, candidate, encounter.hurtTick())
+                || !canRetainTarget(dragon, candidate, "retaliation")) return false;
+        boolean perceived = candidate == freshAttacker || candidate == opponent && dragon.getVision().canSee(candidate)
+                || dragon.getVision().recognizes(candidate) || DragonPerception.feelsAttacker(dragon, candidate);
+        LivingEntity target = DragonTargetingHelper.combatTarget(candidate);
+        return perceived && dragon.canTarget(target) && pursuitSafety.canReacquire(dragon, target, now);
+    }
+
+    @Nullable
+    private TargetChoice rememberedAttacker(T dragon, int priority, ServerLevel level, long now,
+                                            @Nullable LivingEntity current, Collection<DragonEncounterMemory.Encounter> encounters) {
 
         LivingEntity best = null;
         String cause = "none";
