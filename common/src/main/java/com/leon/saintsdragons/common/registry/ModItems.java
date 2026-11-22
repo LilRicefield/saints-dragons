@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.RecordItem;
@@ -154,6 +155,10 @@ public class ModItems {
 
     public static final Supplier<Item> RAW_DRAGONBLOOM =
             REGISTER.register("raw_dragonbloom", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final Supplier<Item> DRAGONBLOOM_SEED =
+            REGISTER.register("dragonbloom_seed",
+                    () -> new ItemNameBlockItem(ModBlocks.DRAGONBLOOM_UNBLOOMED.get(), new Item.Properties()));
 
     public static final Supplier<Item> DRAGON_SEAL_STONE =
             REGISTER.register("dragon_seal_stone", () -> new Item(new Item.Properties()));

@@ -21,6 +21,9 @@ public class ModBlocks {
 
     public static final Supplier<Block> DRAGONBLOOM =
             REGISTER.register("dragonbloom", () -> new DragonbloomBlock(BlockBehaviour.Properties.copy(Blocks.SPORE_BLOSSOM)));
+    public static final Supplier<Block> DRAGONBLOOM_UNBLOOMED =
+            REGISTER.register("dragonbloom_unbloomed",
+                    () -> new DragonbloomSproutBlock(BlockBehaviour.Properties.copy(Blocks.SPORE_BLOSSOM)));
 
     public static final Supplier<Block> RAEVYX_EGG =
             REGISTER.register("raevyx_egg",

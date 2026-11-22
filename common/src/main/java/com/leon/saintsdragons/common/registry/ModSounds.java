@@ -122,6 +122,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> STEGONAUT_HURT = registerSound("stegonaut_hurt");
     public static final Supplier<SoundEvent> STEGONAUT_DIE = registerSound("stegonaut_die");
     public static final Supplier<SoundEvent> STEGONAUT_EAT = registerSound("stegonaut_eat");
+    public static final Supplier<SoundEvent> STEGONAUT_CHEW_AND_SPIT = registerSound("stegonaut_chew_and_spit");
     public static final Supplier<SoundEvent> STEGONAUT_CHIN_SLAM = registerSound("stegonaut_chin_slam");
     public static final Supplier<SoundEvent> STEGONAUT_BITE = registerSound("stegonaut_bite");
     public static final Supplier<SoundEvent> STEGONAUT_GROUND_EATING_SHOOT = registerSound("stegonaut_ground_eating_shoot");

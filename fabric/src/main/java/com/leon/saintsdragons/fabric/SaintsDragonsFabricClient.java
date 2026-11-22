@@ -72,6 +72,7 @@ public final class SaintsDragonsFabricClient implements ClientModInitializer {
         CommonClientModEvents.registerMenuScreens();
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRACONIAN_NUCLEUS.get(), RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRAGONBLOOM.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRAGONBLOOM_UNBLOOMED.get(), RenderType.cutout());
         EntityModelLayerRegistry.registerModelLayer(
                 DraconianNucleusModel.LAYER_LOCATION,
                 DraconianNucleusModel::createBodyLayer);

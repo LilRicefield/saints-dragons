@@ -29,6 +29,7 @@ public class StegonautAnimationHandler {
     private static final RawAnimation GROUND_SLAM = RawAnimation.begin().thenPlay("animation.stegonaut.ground_slam");
     private static final RawAnimation GROUND_SLAM2 = RawAnimation.begin().thenPlay("animation.stegonaut.ground_slam2");
     private static final RawAnimation FLEX = RawAnimation.begin().thenPlay("animation.stegonaut.flex");
+    private static final RawAnimation CHEW_AND_SPIT = RawAnimation.begin().thenPlay("animation.stegonaut.chew_and_spit");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE_ANIM, WALK_ANIM, RUN_ANIM, SIT_ANIM, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP_ANIM, WAKE_UP, SWIM_ANIM, null, JUMP_ANIM);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
@@ -135,5 +136,13 @@ public class StegonautAnimationHandler {
     public PlayState actionPredicate(AnimationState<Stegonaut> state) {
         state.getController().transitionLength(ACTION_TRANSITION_TICKS);
         return PlayState.STOP;
+    }
+
+    public PlayState seedChewPredicate(AnimationState<Stegonaut> state) {
+        if (drake.getSeedChewTick() < 0) {
+            state.getController().forceAnimationReset();
+            return PlayState.STOP;
+        }
+        return state.setAndContinue(CHEW_AND_SPIT);
     }
 }

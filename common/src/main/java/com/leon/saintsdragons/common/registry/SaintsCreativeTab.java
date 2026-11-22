@@ -34,6 +34,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.DRACONIC_CODEX.get());
                                 output.accept(ModItems.DRAGONBLOOM.get());
                                 output.accept(ModItems.RAW_DRAGONBLOOM.get());
+                                output.accept(ModItems.DRAGONBLOOM_SEED.get());
                                 output.accept(ModItems.IVY_HOUSE_MAP.get());
                                 output.accept(ModItems.DRAGON_BRUSH.get());
                                 output.accept(ModItems.GOLDEN_DRAGON_BRUSH.get());

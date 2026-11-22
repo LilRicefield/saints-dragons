@@ -57,6 +57,7 @@ import java.util.function.Supplier;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModBlocks;
+import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
@@ -68,6 +69,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
@@ -92,6 +94,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
             SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_SEED_CHEW_END_TICK =
+            SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> DATA_SCREEN_SHAKE_AMOUNT =
             SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.FLOAT);
     public static final double BREED_PARTNER_RANGE = StegonautStatProfile.Entity.BREED_PARTNER_RANGE;
@@ -107,6 +111,9 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     private static final int FLEX_CONTROL_LOCK_TICKS = StegonautStatProfile.Entity.FLEX_CONTROL_LOCK_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = StegonautStatProfile.Entity.FLEX_COOLDOWN_TICKS;
     private static final int STEGONAUT_CHEST_SLOTS = 15;
+    private static final int SEED_CHEW_DURATION_TICKS = 80;
+    private static final int SEED_SPIT_TICK = 60;
+    private static final int SEED_CHEW_SOUND_TICKS = 90;
     private static final int MAX_PACK_SIZE = StegonautStatProfile.Entity.MAX_PACK_SIZE;
     private static final double PACK_SEARCH_RADIUS = StegonautStatProfile.Entity.PACK_SEARCH_RADIUS;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
@@ -119,6 +126,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             .build();
     private boolean suppressSitAnimation = false;
     private boolean boundToBinder = false;
+    private boolean seedSpitPending;
     @Nullable
     private UUID packLeaderUuid;
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
@@ -130,6 +138,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     private final AnimationController<Stegonaut> actionController;
     private final AnimationController<Stegonaut> vocalController;
     private final AnimationController<Stegonaut> interactionController;
+    private final AnimationController<Stegonaut> seedChewController;
     private final SimpleContainer stegonautChestInventory = new SimpleContainer(STEGONAUT_CHEST_SLOTS);
     private final StegonautBuffAbility buffAbility = new StegonautBuffAbility(this);
 
@@ -140,6 +149,16 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         this.actionController = new EntityAnimationController<>(this, StegonautAnimationHandler.ACTION_CONTROLLER, 5, animationController::actionPredicate);
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);
+        this.seedChewController = new AnimationController<Stegonaut>(this, "stegonautSeedChew", 0, animationController::seedChewPredicate) {
+            @Override
+            protected double adjustTick(double tick) {
+                double localTick = super.adjustTick(tick);
+                int chewTick = getSeedChewTick();
+                return getAnimationState() == State.RUNNING && chewTick >= 0
+                        ? chewTick + (tick - Math.floor(tick))
+                        : localTick;
+            }
+        };
         this.screenShakeComponent = new ScreenShakeComponent(this, DATA_SCREEN_SHAKE_AMOUNT, 0.18F);
         setupAnimationControllers();
         seedAmbientSoundTimer(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, 80);
@@ -158,6 +177,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         this.entityData.define(DATA_HAS_CHEST, false);
         this.entityData.define(DATA_SADDLED, false);
         this.entityData.define(DATA_FEEDING_COOLDOWN, 0);
+        this.entityData.define(DATA_SEED_CHEW_END_TICK, 0L);
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0.0F);
     }
     @Override
@@ -338,6 +358,24 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         this.entityData.set(DATA_FEEDING_COOLDOWN, Math.max(0, ticks));
     }
 
+    public boolean tryStartSeedChewing() {
+        if (level().isClientSide || isBaby() || !isAlive() || isDying() || entityData.get(DATA_SEED_CHEW_END_TICK) != 0L) {
+            return false;
+        }
+        seedSpitPending = true;
+        entityData.set(DATA_SEED_CHEW_END_TICK, level().getGameTime() + SEED_CHEW_DURATION_TICKS);
+        getSoundHandler().playMovingEntityClip(ModSounds.STEGONAUT_CHEW_AND_SPIT.get(), 1.0F, 1.0F, SEED_CHEW_SOUND_TICKS);
+        return true;
+    }
+
+    public int getSeedChewTick() {
+        long endTick = entityData.get(DATA_SEED_CHEW_END_TICK);
+        long remaining = endTick - level().getGameTime();
+        return endTick == 0L || remaining <= 0L || !isAlive() || isDying()
+                ? -1
+                : (int) Math.max(0L, SEED_CHEW_DURATION_TICKS - remaining);
+    }
+
     public Vec3 getGroundEatingProjectileOrigin() {
         return this.position().add(0, this.getBbHeight() * 0.8, 0);
     }
@@ -394,6 +432,10 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     @Override
     protected void dropAdditionalDeathLootAfterBase(@NotNull DamageSource source) {
         if (!level().isClientSide) {
+            if (seedSpitPending) {
+                seedSpitPending = false;
+                spawnAtLocation(ModItems.RAW_DRAGONBLOOM.get());
+            }
             dropEquipmentOnDeath();
             if (getGender() == DragonGender.FEMALE) {
                 DragonLootTables.dropEntityLoot(this, DragonLootTables.STEGONAUT_FEMALE_DEATH, source);
@@ -453,7 +495,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(movementController, vocalController, actionController, interactionController);
+        controllers.add(movementController, vocalController, actionController, interactionController, seedChewController);
     }
 
     private void setupAnimationControllers() {
@@ -759,6 +801,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
         if (!level().isClientSide) {
             tickFeedingCooldown();
+            tickSeedChewing();
             handleAmbientSounds();
         }
         screenShakeComponent.tick();
@@ -785,6 +828,28 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         int cooldownTicks = this.entityData.get(DATA_FEEDING_COOLDOWN);
         if (cooldownTicks > 0) {
             this.entityData.set(DATA_FEEDING_COOLDOWN, cooldownTicks - 1);
+        }
+    }
+
+    private void tickSeedChewing() {
+        long endTick = entityData.get(DATA_SEED_CHEW_END_TICK);
+        if (endTick == 0L || !isAlive() || isDying()) {
+            return;
+        }
+
+        long elapsed = level().getGameTime() - endTick + SEED_CHEW_DURATION_TICKS;
+        if (seedSpitPending && elapsed >= SEED_SPIT_TICK) {
+            seedSpitPending = false;
+            Vec3 direction = Vec3.directionFromRotation(0.0F, getYHeadRot());
+            Vec3 origin = getGroundEatingProjectileOrigin().add(direction.scale(getBbWidth() * 0.75D));
+            ItemEntity seeds = new ItemEntity(level(), origin.x, origin.y, origin.z,
+                    new ItemStack(ModItems.DRAGONBLOOM_SEED.get(), 2));
+            seeds.setDeltaMovement(direction.scale(0.28D).add(0.0D, 0.16D, 0.0D));
+            seeds.setDefaultPickUpDelay();
+            level().addFreshEntity(seeds);
+        }
+        if (elapsed >= SEED_CHEW_DURATION_TICKS) {
+            entityData.set(DATA_SEED_CHEW_END_TICK, 0L);
         }
     }
 
@@ -867,6 +932,11 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         tag.putBoolean("StegonautOrderedSit", this.isOrderedToSit());
         tag.putInt("GrumbleCooldown", grumbleCooldown);
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
+        long seedChewRemaining = entityData.get(DATA_SEED_CHEW_END_TICK) - level().getGameTime();
+        if (seedChewRemaining > 0L || seedSpitPending) {
+            tag.putLong("SeedChewRemaining", Math.max(1L, seedChewRemaining));
+            tag.putBoolean("SeedSpitPending", seedSpitPending);
+        }
         tag.putBoolean("BoundToBinder", boundToBinder);
         if (this.packLeaderUuid != null) {
             tag.putUUID("PackLeaderUuid", this.packLeaderUuid);
@@ -893,6 +963,11 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         grumbleCooldown = tag.getInt("GrumbleCooldown");
         if (tag.contains("FeedingCooldownTicks")) {
             this.entityData.set(DATA_FEEDING_COOLDOWN, Math.max(0, tag.getInt("FeedingCooldownTicks")));
+        }
+        long seedChewRemaining = Math.min(SEED_CHEW_DURATION_TICKS, tag.getLong("SeedChewRemaining"));
+        if (seedChewRemaining > 0L) {
+            entityData.set(DATA_SEED_CHEW_END_TICK, level().getGameTime() + seedChewRemaining);
+            seedSpitPending = tag.getBoolean("SeedSpitPending");
         }
         boundToBinder = tag.getBoolean("BoundToBinder");
         this.packLeaderUuid = tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null;

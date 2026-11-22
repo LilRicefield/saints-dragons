@@ -45,6 +45,7 @@ public class DraconicCrucibleBlockEntity extends RandomizableContainerBlockEntit
     private static final int THERMAL_CHARGE_MODEL_VERSION = 2;
     private static final int SHAPED_JOB_SLOT = -1;
     private static final int NO_JOB_SLOT = -2;
+    private static final int FURNACE_FOOD_SPEED_MULTIPLIER = 4;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
     private int burnTime;
@@ -329,9 +330,13 @@ public class DraconicCrucibleBlockEntity extends RandomizableContainerBlockEntit
                     .orElse(null);
             if (vanillaRecipe != null) {
                 ItemStack result = vanillaRecipe.assemble(singleInput, level.registryAccess());
+                int cookingTime = vanillaRecipe.getCookingTime();
+                if (result.isEdible()) {
+                    cookingTime = Math.max(1, cookingTime / FURNACE_FOOD_SPEED_MULTIPLIER);
+                }
                 return new CrucibleJob(
                         vanillaRecipe.getId(), inventorySlot, result,
-                        DraconicCrucibleFuelTier.LEVEL_1.heatLevel(), vanillaRecipe.getCookingTime(), null);
+                        DraconicCrucibleFuelTier.LEVEL_1.heatLevel(), cookingTime, null);
             }
         }
         return null;

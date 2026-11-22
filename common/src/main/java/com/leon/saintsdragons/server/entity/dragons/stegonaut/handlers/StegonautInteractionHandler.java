@@ -31,6 +31,10 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
 
     @Override
     protected InteractionResult handleUntamedInteraction(Player player, InteractionHand hand, ItemStack heldItem) {
+        if (heldItem.is(ModItems.RAW_DRAGONBLOOM.get())) {
+            return handleSeedChewing(player, heldItem);
+        }
+
         var baby = dragon.getBabyComponent();
 
         if (!dragon.isFood(heldItem)) {
@@ -108,6 +112,10 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
 
     @Override
     protected InteractionResult handleTamedInteraction(Player player, InteractionHand hand, ItemStack heldItem) {
+        if (heldItem.is(ModItems.RAW_DRAGONBLOOM.get())) {
+            return handleSeedChewing(player, heldItem);
+        }
+
         boolean isOwner = dragon.isOwnedBy(player);
         InteractionResult growthStuntResult = tryHandleGrowthStuntingFood(
                 player,
@@ -155,6 +163,14 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
         }
 
         return InteractionResult.PASS;
+    }
+
+    private InteractionResult handleSeedChewing(Player player, ItemStack heldItem) {
+        boolean client = dragon.level().isClientSide;
+        if (!client && dragon.tryStartSeedChewing()) {
+            consumeHeldItem(player, heldItem);
+        }
+        return InteractionResult.sidedSuccess(client);
     }
 
     private InteractionResult handleMounting(Player player) {

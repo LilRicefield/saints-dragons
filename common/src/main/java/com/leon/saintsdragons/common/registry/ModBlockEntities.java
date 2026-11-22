@@ -12,6 +12,7 @@ import com.leon.saintsdragons.common.block.SylvestriaEggBlockEntity;
 import com.leon.saintsdragons.common.block.DraconianNucleusBlockEntity;
 import com.leon.saintsdragons.common.block.DraconicCrucibleBlockEntity;
 import com.leon.saintsdragons.common.block.DragonFeedingBowlBlockEntity;
+import com.leon.saintsdragons.common.block.DragonbloomSproutBlockEntity;
 import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +25,10 @@ public final class ModBlockEntities {
     private static final RegistryHelper.RegistryWrapper<BlockEntityType<?>> REGISTER =
             Services.PLATFORM.getRegistryHelper()
                     .create(Registries.BLOCK_ENTITY_TYPE, () -> BuiltInRegistries.BLOCK_ENTITY_TYPE, SaintsDragonsCommon.MOD_ID);
+
+    public static final Supplier<BlockEntityType<DragonbloomSproutBlockEntity>> DRAGONBLOOM_SPROUT =
+            REGISTER.register("dragonbloom_unbloomed", () -> BlockEntityType.Builder.of(
+                    DragonbloomSproutBlockEntity::new, ModBlocks.DRAGONBLOOM_UNBLOOMED.get()).build(null));
 
     public static final Supplier<BlockEntityType<RaevyxEggBlockEntity>> RAEVYX_EGG =
             REGISTER.register("raevyx_egg", () -> BlockEntityType.Builder.of(

@@ -90,6 +90,7 @@ public final class SaintsDragonsForgeClient {
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRACONIAN_PELLUCIDA.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRACONIAN_NUCLEUS.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRAGONBLOOM.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRAGONBLOOM_UNBLOOMED.get(), RenderType.cutout());
         });
     }
 }

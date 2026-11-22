@@ -1236,6 +1236,17 @@
       }
     ]
   },
+  "stegonaut_chew_and_spit": {
+    "subtitle": "subtitles.saintsdragons.stegonaut_chew_and_spit",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/stegonaut/stegonaut_chew_and_spit",
+        "volume": 2.0,
+        "pitch": 1.0,
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "varasuchus_grumble1": {
     "subtitle": "subtitles.saintsdragons.varasuchus_grumble1",
     "sounds": [
@@ -1891,72 +1902,6 @@
         "volume": 2.0,
         "pitch": 1.0,
         "attenuation_distance": 64
-      }
-    ]
-  },
-  "ignivorus_ultimate_start": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_ultimate_start",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_ultimate_start",
-        "volume": 2.0,
-        "pitch": 1.0,
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "ignivorus_ultimate_start_air": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_ultimate_start_air",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_ultimate_start_air",
-        "volume": 2.0,
-        "pitch": 1.0,
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "ignivorus_ultimate": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_ultimate",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_ultimate",
-        "volume": 2.0,
-        "pitch": 1.0,
-        "attenuation_distance": 64
-      }
-    ]
-  },
-  "ignivorus_ultimate_air": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_ultimate_air",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_ultimate_air",
-        "volume": 2.0,
-        "pitch": 1.0,
-        "attenuation_distance": 64
-      }
-    ]
-  },
-  "ignivorus_ultimate_end": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_ultimate_end",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_ultimate_end",
-        "volume": 2.0,
-        "pitch": 1.0,
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "ignivorus_ultimate_end_air": {
-    "subtitle": "subtitles.saintsdragons.ignivorus_ultimate_end_air",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/ignivorus/ignivorus_ultimate_end_air",
-        "volume": 2.0,
-        "pitch": 1.0,
-        "attenuation_distance": 48
       }
     ]
   },
