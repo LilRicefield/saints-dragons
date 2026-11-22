@@ -15,6 +15,10 @@ public interface DragonSoundProfile {
         return 0.0D;
     }
 
+    default boolean canPlayMovingSound(DragonEntity dragon, SoundEvent sound) {
+        return true;
+    }
+
     default boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
         return false;
     }

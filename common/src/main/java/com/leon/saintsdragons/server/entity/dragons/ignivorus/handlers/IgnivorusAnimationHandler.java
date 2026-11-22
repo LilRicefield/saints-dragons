@@ -13,6 +13,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
     public static final String FAST_ACTION_CONTROLLER = "ignivorusFastAction";
     public static final String ACTION_CONTROLLER = "ignivorusAction";
+    public static final String SIT_CALLING = "sit_calling";
+    public static final String SIT_YAWNING = "sit_yawning";
 
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.idle");
@@ -28,6 +30,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation SPRINT_FLAP = RawAnimation.begin().thenLoop("animation.ignivorus.sprint_flap");
     private static final RawAnimation FLY_IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.fly_idle");
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.ignivorus.sit");
+    private static final RawAnimation SIT_CALLING_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_calling");
+    private static final RawAnimation SIT_YAWNING_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_yawning");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.ignivorus.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.ignivorus.up");
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.ignivorus.fall_asleep");
@@ -121,6 +125,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     public void setupMovementController(AnimationController<Ignivorus> controller) {
         controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
+        AnimationHelper.register(controller, SIT_CALLING, SIT_CALLING_ANIMATION);
+        AnimationHelper.register(controller, SIT_YAWNING, SIT_YAWNING_ANIMATION);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
         AnimationHelper.register(controller, AnimationHelper.PHASE2_LANDED, PHASE2_LANDED);
         controller.triggerableAnim("phase2_enter",
@@ -216,6 +222,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
     public PlayState movementPredicate(AnimationState<Ignivorus> state) {
         RawAnimation triggered = state.getController().getTriggeredAnimation();
+        if (SIT_CALLING_ANIMATION.equals(triggered) || SIT_YAWNING_ANIMATION.equals(triggered)) {
+            state.getController().transitionLength(0);
+            return dragon.canPlaySitIdleVocal() ? PlayState.CONTINUE : PlayState.STOP;
+        }
         if (!dragon.isDying() && (BULLDOZER_ENTER.equals(triggered) || BULLDOZER_EXIT.equals(triggered))) {
             return playBulldozerTransition(state.getController(), dragon.areRiderControlsLocked());
         }

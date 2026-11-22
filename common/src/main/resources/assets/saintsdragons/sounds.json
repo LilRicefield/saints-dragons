@@ -1839,6 +1839,28 @@
       }
     ]
   },
+  "ignivorus_sit_calling": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_sit_calling",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_sit_calling",
+        "volume": 1.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_sit_yawning": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_sit_yawning",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_sit_yawning",
+        "volume": 1.5,
+        "pitch": 1.0,
+        "attenuation_distance": 30
+      }
+    ]
+  },
   "ignivorus_takeoff": {
     "subtitle": "subtitles.saintsdragons.ignivorus_takeoff",
     "sounds": [
@@ -2860,9 +2882,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_idle1",
-        "volume": 2.5,
+        "volume": 2.424,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 12
       }
     ]
   },
@@ -2871,9 +2893,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_idle2",
-        "volume": 2.5,
+        "volume": 2.529,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 11
       }
     ]
   },
@@ -2882,9 +2904,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_idle3",
-        "volume": 1.5,
+        "volume": 1.481,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 18
       }
     ]
   },
@@ -2893,9 +2915,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_idle4",
-        "volume": 2.5,
+        "volume": 2.424,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 12
       }
     ]
   },
@@ -2904,9 +2926,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_idle5",
-        "volume": 2.5,
+        "volume": 2.529,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 11
       }
     ]
   },
@@ -2915,9 +2937,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_idle6",
-        "volume": 1.5,
+        "volume": 1.481,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 18
       }
     ]
   },

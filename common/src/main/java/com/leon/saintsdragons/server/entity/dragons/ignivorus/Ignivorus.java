@@ -75,6 +75,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -463,9 +464,29 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     );
     private float cinematicZoomProgress = 0.0F;
     private float prevCinematicZoomProgress = 0.0F;
-    private static final int MIN_AMBIENT_DELAY = 120;
-    private static final int MAX_AMBIENT_DELAY = 120;
+    private static final int AMBIENT_INTERVAL_TICKS = 200;
+    private static final int SIT_IDLE_INTERVAL_TICKS = 1200;
+    private static final int SIT_IDLE_AMBIENT_GAP_TICKS = 90;
+    private int sitIdleTicks;
+    @Nullable
+    private SitIdleVocal activeSitIdleVocal;
     private int teethChipDropCooldownTicks = 0;
+
+    private enum SitIdleVocal {
+        CALLING(IgnivorusAnimationHandler.SIT_CALLING, ModSounds.IGNIVORUS_SIT_CALLING, 142),
+        YAWNING(IgnivorusAnimationHandler.SIT_YAWNING, ModSounds.IGNIVORUS_SIT_YAWNING, 161);
+
+        private final String animation;
+        private final Supplier<SoundEvent> sound;
+        private final int clipTicks;
+
+        SitIdleVocal(String animation, Supplier<SoundEvent> sound, int clipTicks) {
+            this.animation = animation;
+            this.sound = sound;
+            this.clipTicks = clipTicks;
+        }
+    }
+
     public Ignivorus(EntityType<? extends Ignivorus> type, Level level) {
         super(type, level);
         this.screenShakeComponent = new ScreenShakeComponent(this, DATA_SCREEN_SHAKE_AMOUNT, SHAKE_DECAY_PER_TICK);
@@ -487,7 +508,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);
         setupAnimationControllers();
-        resetAmbientSoundTimer(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY);
+        resetAmbientSoundTimer(AMBIENT_INTERVAL_TICKS, AMBIENT_INTERVAL_TICKS);
         if (!level.isClientSide) {
             applyConfiguredAttributes();
             setHealth(getMaxHealth());
@@ -871,6 +892,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void handleAmbientSounds() {
+        if (tickSitIdleVocal()) {
+            return;
+        }
         if (isBaby() || isDying() || isSleeping() || isSleepTransitioning() || areRiderControlsLocked()) {
             return;
         }
@@ -885,7 +909,40 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return;
         }
 
-        tickAmbientVocalSounds(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, this::selectAmbientSound);
+        tickAmbientVocalSounds(AMBIENT_INTERVAL_TICKS, AMBIENT_INTERVAL_TICKS, this::selectAmbientSound);
+    }
+
+    public boolean canPlaySitIdleVocal() {
+        return !isBaby() && isAlive() && !isDying()
+                && (level().isClientSide || isOrderedToSit())
+                && entityData.get(DATA_SIT_PROGRESS) >= maxSitTicks() && !isInSitTransition()
+                && !isSleeping() && !isSleepTransitioning() && !isIncapacitated()
+                && !isVehicle() && !isAerial() && !isInWaterOrBubble() && !isInLava()
+                && !areRiderControlsLocked() && !isSkyfallIdlePause() && !isBreathingFire()
+                && !isBulldozing() && !isLeaping() && getTarget() == null && getActiveAbility() == null;
+    }
+
+    private boolean tickSitIdleVocal() {
+        if (!canPlaySitIdleVocal()) {
+            sitIdleTicks = 0;
+            if (activeSitIdleVocal != null) {
+                stopHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, activeSitIdleVocal.animation);
+                activeSitIdleVocal = null;
+            }
+            return false;
+        }
+
+        if (++sitIdleTicks >= SIT_IDLE_INTERVAL_TICKS) {
+            sitIdleTicks = 0;
+            activeSitIdleVocal = getRandom().nextBoolean() ? SitIdleVocal.CALLING : SitIdleVocal.YAWNING;
+            triggerHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, activeSitIdleVocal.animation);
+            getSoundHandler().playMovingEntityClip(activeSitIdleVocal.sound.get(), 1.1F, 1.0F, activeSitIdleVocal.clipTicks);
+        } else if (activeSitIdleVocal != null && sitIdleTicks >= activeSitIdleVocal.clipTicks) {
+            activeSitIdleVocal = null;
+        }
+
+        // Leave room for the preceding ambient clip to finish before the next seated vocal.
+        return activeSitIdleVocal != null || sitIdleTicks >= SIT_IDLE_INTERVAL_TICKS - SIT_IDLE_AMBIENT_GAP_TICKS;
     }
 
     private String selectAmbientSound() {

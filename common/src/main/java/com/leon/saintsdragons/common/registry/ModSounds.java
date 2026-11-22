@@ -229,6 +229,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_1 = registerSound("ignivorus_grumble1");
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_2 = registerSound("ignivorus_grumble2");
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_3 = registerSound("ignivorus_grumble3");
+    public static final Supplier<SoundEvent> IGNIVORUS_SIT_CALLING = registerSound("ignivorus_sit_calling");
+    public static final Supplier<SoundEvent> IGNIVORUS_SIT_YAWNING = registerSound("ignivorus_sit_yawning");
     public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_1 = registerSound("ignivorus_zero_grumble1");
     public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_2 = registerSound("ignivorus_zero_grumble2");
     public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_3 = registerSound("ignivorus_zero_grumble3");

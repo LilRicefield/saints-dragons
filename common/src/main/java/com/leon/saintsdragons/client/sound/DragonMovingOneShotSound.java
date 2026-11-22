@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.sound;
 
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import java.util.UUID;
 public class DragonMovingOneShotSound extends AbstractTickableSoundInstance {
     private final int entityId;
     private final UUID entityUuid;
+    private final SoundEvent sound;
     private final int maxLifeTicks;
     private int lifeTicks;
 
@@ -29,6 +31,7 @@ public class DragonMovingOneShotSound extends AbstractTickableSoundInstance {
         super(sound, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.entityId = entityId;
         this.entityUuid = entityUuid;
+        this.sound = sound;
         this.maxLifeTicks = Math.max(1, durationTicks);
         this.looping = false;
         this.delay = 0;
@@ -46,7 +49,7 @@ public class DragonMovingOneShotSound extends AbstractTickableSoundInstance {
             return false;
         }
         Entity entity = minecraft.level.getEntity(entityId);
-        return isExpectedEntity(entity) && entity.isAlive() && !entity.isSilent();
+        return isExpectedEntity(entity) && entity.isAlive() && !entity.isSilent() && profileAllows(entity);
     }
 
     @Override
@@ -72,7 +75,7 @@ public class DragonMovingOneShotSound extends AbstractTickableSoundInstance {
             return false;
         }
         Entity entity = minecraft.level.getEntity(entityId);
-        if (!isExpectedEntity(entity) || entity.isRemoved() || !entity.isAlive()) {
+        if (!isExpectedEntity(entity) || entity.isRemoved() || !entity.isAlive() || !profileAllows(entity)) {
             return false;
         }
         this.x = entity.getX();
@@ -83,6 +86,14 @@ public class DragonMovingOneShotSound extends AbstractTickableSoundInstance {
 
     private boolean isExpectedEntity(Entity entity) {
         return entity != null && entityUuid.equals(entity.getUUID());
+    }
+
+    private boolean profileAllows(Entity entity) {
+        if (entity instanceof DragonEntity dragon) {
+            var profile = dragon.getSoundProfile();
+            return profile == null || profile.canPlayMovingSound(dragon, sound);
+        }
+        return true;
     }
 
     public void updateMix(float volume, float pitch) {
