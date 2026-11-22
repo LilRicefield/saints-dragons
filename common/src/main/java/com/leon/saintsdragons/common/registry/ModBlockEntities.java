@@ -11,6 +11,7 @@ import com.leon.saintsdragons.common.block.AtroxiiaEggBlockEntity;
 import com.leon.saintsdragons.common.block.SylvestriaEggBlockEntity;
 import com.leon.saintsdragons.common.block.DraconianNucleusBlockEntity;
 import com.leon.saintsdragons.common.block.DraconicCrucibleBlockEntity;
+import com.leon.saintsdragons.common.block.DragonFeedingBowlBlockEntity;
 import com.leon.saintsdragons.common.block.DragonbloomBlockEntity;
 import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.platform.Services;
@@ -89,6 +90,10 @@ public final class ModBlockEntities {
                     DraconicCrucibleBlockEntity::new,
                     ModBlocks.DRACONIC_CRUCIBLE.get()
             ).build(null));
+
+    public static final Supplier<BlockEntityType<DragonFeedingBowlBlockEntity>> DRAGON_FEEDING_BOWL =
+            REGISTER.register("dragon_feeding_bowl", () -> BlockEntityType.Builder.of(
+                    DragonFeedingBowlBlockEntity::new, ModBlocks.DRAGON_FEEDING_BOWL.get()).build(null));
 
     public static void register() {
         REGISTER.register();

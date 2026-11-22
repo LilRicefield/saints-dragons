@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "0": "saintsdragons:block/dragon_feeding_bowl",
+    "particle": "#0"
+  },
+  "elements": [
+    {
+      "from": [-5, 9, -5],
+      "to": [21, 16, 21],
+      "faces": {
+        "north": {"uv": [9.5, 2.5, 16, 4.25], "texture": "#0"},
+        "east": {"uv": [9.5, 2.5, 16, 4.25], "texture": "#0"},
+        "south": {"uv": [9.5, 2.5, 16, 4.25], "texture": "#0"},
+        "west": {"uv": [9.5, 2.5, 16, 4.25], "texture": "#0"},
+        "up": {"uv": [9.5, 4.25, 16, 10.75], "texture": "#0"},
+        "down": {"uv": [9.5, 4.25, 16, 10.75], "texture": "#0"}
+      }
+    }
+  ]
+}

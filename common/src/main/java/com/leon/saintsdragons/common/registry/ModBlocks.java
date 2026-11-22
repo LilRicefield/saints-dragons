@@ -157,6 +157,14 @@ public class ModBlocks {
                             .lightLevel(state -> state.getValue(DraconicCrucibleBlock.LIT) ? 13 : 0)
                             .noOcclusion()));
 
+    public static final Supplier<Block> DRAGON_FEEDING_BOWL =
+            REGISTER.register("dragon_feeding_bowl",
+                    () -> new DragonFeedingBowlBlock(BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BROWN)
+                            .strength(1.0F)
+                            .sound(SoundType.WOOD)
+                            .noOcclusion()));
+
     public static final Supplier<Block> DRAGONHEART_ALLOY_BLOCK =
             REGISTER.register("dragonheart_alloy_block",
                     () -> new Block(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK)

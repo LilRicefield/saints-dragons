@@ -1525,6 +1525,7 @@
   "gui.saintsdragons.draconian_swarm": "Draconian Swarm",
   "gui.saintsdragons.draconian_swarm.wave": "Draconian Swarm - Wave %s",
   "block.saintsdragons.draconic_crucible": "Draconic Crucible",
+  "block.saintsdragons.dragon_feeding_bowl": "Dragon Feeding Bowl",
   "container.saintsdragons.draconic_crucible": "Draconic Crucible",
   "gui.saintsdragons.draconic_crucible.button": "Crucible control",
   "gui.saintsdragons.draconic_crucible.heat_level": "Minimum heat level: %s",

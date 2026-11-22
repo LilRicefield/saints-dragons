@@ -4,7 +4,9 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
+import com.leon.saintsdragons.common.item.dragonfood.HeartyDragonMealItem;
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
@@ -245,17 +247,17 @@ public class CindervaneInteractionHandler extends AbstractDragonInteractionHandl
             boolean wasHungry = dragon.isHungry();
             if (dragon.isBaby()) {
                 if (baby != null) {
-                    baby.applyBabyGrowth(player, hearty, "entity.saintsdragons.cindervane", 2400, 4800);
+                    baby.applyBabyGrowth(player, hearty, "entity.saintsdragons.cindervane", 2400, DragonBabyComponent.HEARTY_MEAL_GROWTH_TICKS);
                 }
             } else {
-                float healAmount = hearty ? 15.0F : 5.0F;
+                float healAmount = hearty ? HeartyDragonMealItem.getDragonHealAmount(dragon) : 5.0F;
                 float newHealth = Math.min(dragon.getHealth() + healAmount, dragon.getMaxHealth());
                 boolean fullyHealed = newHealth >= dragon.getMaxHealth();
 
                 dragon.heal(healAmount);
                 dragon.applyFeedingHunger(hearty);
                 if (hearty) {
-                    dragon.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+                    HeartyDragonMealItem.applyDragonRegeneration(dragon);
                 }
                 dragon.level().broadcastEntityEvent(dragon, (byte) 7);
                 String messageKey;

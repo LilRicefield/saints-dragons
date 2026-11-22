@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public final class DragonBabyComponent {
+    public static final int HEARTY_MEAL_GROWTH_TICKS = 4800;
+
     private final DragonEntity dragon;
 
     public DragonBabyComponent(DragonEntity dragon) {
@@ -99,9 +101,7 @@ public final class DragonBabyComponent {
         }
 
         int growthTicks = heartyMeal ? heartyGrowthTicks : normalGrowthTicks;
-        int newAge = Math.min(0, dragon.getAge() + growthTicks);
-        dragon.setAge(newAge);
-        dragon.level().broadcastEntityEvent(dragon, (byte) 7);
+        int newAge = advanceBabyGrowth(growthTicks);
 
         if (player instanceof ServerPlayer serverPlayer) {
             String messageKey = newAge == 0
@@ -111,6 +111,20 @@ public final class DragonBabyComponent {
         }
 
         dragon.applyFeedingHunger(heartyMeal);
+    }
+
+    public void applyHeartyMealGrowth() {
+        if (!dragon.isGrowthStunted()) {
+            advanceBabyGrowth(HEARTY_MEAL_GROWTH_TICKS);
+        }
+        dragon.applyFeedingHunger(true);
+    }
+
+    private int advanceBabyGrowth(int growthTicks) {
+        int newAge = Math.min(0, dragon.getAge() + growthTicks);
+        dragon.setAge(newAge);
+        dragon.level().broadcastEntityEvent(dragon, (byte) 7);
+        return newAge;
     }
 
     public boolean isGrowthStuntingFood(ItemStack stack) {

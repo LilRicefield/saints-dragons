@@ -6,7 +6,9 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
+import com.leon.saintsdragons.common.item.dragonfood.HeartyDragonMealItem;
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
@@ -263,10 +265,10 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
 
             if (dragon.isBaby()) {
                 if (baby != null) {
-                    baby.applyBabyGrowth(player, heartyMeal, "entity.saintsdragons.atroxiia", 2400, 4800);
+                    baby.applyBabyGrowth(player, heartyMeal, "entity.saintsdragons.atroxiia", 2400, DragonBabyComponent.HEARTY_MEAL_GROWTH_TICKS);
                 }
             } else {
-                float healAmount = heartyMeal ? 28.0F : 10.0F;
+                float healAmount = heartyMeal ? HeartyDragonMealItem.getDragonHealAmount(dragon) : 10.0F;
                 dragon.heal(healAmount);
                 dragon.applyFeedingHunger(heartyMeal);
                 dragon.level().broadcastEntityEvent(dragon, (byte) 6);

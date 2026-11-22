@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.component;
 
+import com.leon.saintsdragons.common.block.DragonFeedingBowlBlockEntity;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -8,12 +9,15 @@ import net.minecraft.util.Mth;
 
 public final class DragonHungerComponent {
     public static final int HUNGER_MAX = 100;
+    private static final int BOWL_FEEDING_THRESHOLD = 50;
+    private static final int BOWL_CHECK_INTERVAL = 80;
 
     private final DragonEntity dragon;
 
     private int hunger = HUNGER_MAX;
     private int hungerDecayTicks = 0;
     private int hungerHealingTicks = 0;
+    private boolean feedingFromBowl;
 
     public DragonHungerComponent(DragonEntity dragon) {
         this.dragon = dragon;
@@ -40,6 +44,9 @@ public final class DragonHungerComponent {
             return;
         }
         this.hunger = clamped;
+        if (!isHungry()) {
+            feedingFromBowl = false;
+        }
         if (!dragon.level().isClientSide && dragon.isTame() && dragon.getOwnerUUID() != null) {
             ServerLevel serverLevel = (ServerLevel) dragon.level();
             DragonCodexSavedData.get(serverLevel).updateDragonStats(dragon.getOwnerUUID(), dragon);
@@ -82,6 +89,12 @@ public final class DragonHungerComponent {
         }
 
         tickDecay();
+        if ((feedingFromBowl || hunger <= BOWL_FEEDING_THRESHOLD) && dragon.isTame()
+                && dragon.isAlive() && !dragon.isDying() && dragon.tickCount % BOWL_CHECK_INTERVAL == 0
+                && dragon.level() instanceof ServerLevel level
+                && DragonFeedingBowlBlockEntity.feedNearbyDragon(level, dragon)) {
+            feedingFromBowl = isHungry();
+        }
         tickHealing();
     }
 
@@ -137,11 +150,13 @@ public final class DragonHungerComponent {
         tag.putInt("Hunger", this.hunger);
         tag.putInt("HungerDecayTicks", this.hungerDecayTicks);
         tag.putInt("HungerHealingTicks", this.hungerHealingTicks);
+        tag.putBoolean("FeedingFromBowl", feedingFromBowl);
     }
 
     public void loadFromNBT(CompoundTag tag) {
         this.hunger = tag.contains("Hunger") ? Mth.clamp(tag.getInt("Hunger"), 0, HUNGER_MAX) : HUNGER_MAX;
         this.hungerDecayTicks = tag.contains("HungerDecayTicks") ? Math.max(0, tag.getInt("HungerDecayTicks")) : 0;
         this.hungerHealingTicks = Math.max(0, tag.getInt("HungerHealingTicks"));
+        this.feedingFromBowl = isHungry() && tag.getBoolean("FeedingFromBowl");
     }
 }

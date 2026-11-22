@@ -5,7 +5,9 @@ import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
+import com.leon.saintsdragons.common.item.dragonfood.HeartyDragonMealItem;
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -189,12 +191,12 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
             boolean wasHungry = dragon.isHungry();
             if (dragon.isBaby()) {
                 if (baby != null) {
-                    baby.applyBabyGrowth(player, heartyMeal, "entity.saintsdragons.varasuchus", 2400, 4800);
+                    baby.applyBabyGrowth(player, heartyMeal, "entity.saintsdragons.varasuchus", 2400, DragonBabyComponent.HEARTY_MEAL_GROWTH_TICKS);
                 }
             } else {
                 float healAmount;
                 if (heartyMeal) {
-                    healAmount = 35.0F;
+                    healAmount = HeartyDragonMealItem.getDragonHealAmount(dragon);
                 } else {
                     healAmount = untamed ? 5.0F : 10.0F;
                 }
@@ -204,7 +206,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 dragon.applyFeedingHunger(heartyMeal);
 
                 if (heartyMeal) {
-                    dragon.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+                    HeartyDragonMealItem.applyDragonRegeneration(dragon);
                 }
 
                 dragon.level().broadcastEntityEvent(dragon, (byte) 7);

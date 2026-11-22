@@ -12,6 +12,7 @@ import com.leon.saintsdragons.client.model.block.DraconianNucleusModel;
 import com.leon.saintsdragons.client.renderer.block.DraconianNucleusRenderer;
 import com.leon.saintsdragons.client.model.block.DraconicCrucibleEntity;
 import com.leon.saintsdragons.client.renderer.block.DraconicCrucibleRenderer;
+import com.leon.saintsdragons.client.renderer.block.DragonFeedingBowlRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -19,6 +20,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
@@ -55,6 +57,12 @@ public final class SaintsDragonsForgeClient {
         CommonClientModEvents.registerEntityRenderers(event::registerEntityRenderer);
         event.registerBlockEntityRenderer(ModBlockEntities.DRACONIAN_NUCLEUS.get(), DraconianNucleusRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DRACONIC_CRUCIBLE.get(), DraconicCrucibleRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DRAGON_FEEDING_BOWL.get(), DragonFeedingBowlRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(DragonFeedingBowlRenderer.FOOD_MODEL);
     }
 
     @SubscribeEvent

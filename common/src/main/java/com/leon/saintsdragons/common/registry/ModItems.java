@@ -242,6 +242,10 @@ public class ModItems {
             REGISTER.register("draconic_crucible",
                     () -> new BlockItem(ModBlocks.DRACONIC_CRUCIBLE.get(), new Item.Properties()));
 
+    public static final Supplier<Item> DRAGON_FEEDING_BOWL =
+            REGISTER.register("dragon_feeding_bowl",
+                    () -> new BlockItem(ModBlocks.DRAGON_FEEDING_BOWL.get(), new Item.Properties()));
+
     public static final Supplier<Item> DRAGONHEART_ORE =
             REGISTER.register("dragonheart_ore",
                     () -> new BlockItem(ModBlocks.DRAGONHEART_ORE.get(), new Item.Properties()));

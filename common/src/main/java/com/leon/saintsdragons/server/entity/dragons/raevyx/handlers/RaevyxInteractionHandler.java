@@ -6,7 +6,9 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
+import com.leon.saintsdragons.common.item.dragonfood.HeartyDragonMealItem;
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -239,17 +241,17 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
 
             boolean heartyMeal = itemstack.is(ModItems.HEARTY_DRAGON_MEAL.get());
             if (heartyMeal) {
-                dragon.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+                HeartyDragonMealItem.applyDragonRegeneration(dragon);
             }
             boolean wasHungry = dragon.isHungry();
 
             if (dragon.isBaby()) {
                 dragon.level().broadcastEntityEvent(dragon, (byte) 6);
                 if (baby != null) {
-                    baby.applyBabyGrowth(player, heartyMeal, "entity.saintsdragons.raevyx", 2400, 4800);
+                    baby.applyBabyGrowth(player, heartyMeal, "entity.saintsdragons.raevyx", 2400, DragonBabyComponent.HEARTY_MEAL_GROWTH_TICKS);
                 }
             } else {
-                float healAmount = heartyMeal ? 28.0f : 10.0f;
+                float healAmount = heartyMeal ? HeartyDragonMealItem.getDragonHealAmount(dragon) : 10.0f;
                 float oldHealth = dragon.getHealth();
                 float newHealth = Math.min(oldHealth + healAmount, dragon.getMaxHealth());
                 dragon.setHealth(newHealth);

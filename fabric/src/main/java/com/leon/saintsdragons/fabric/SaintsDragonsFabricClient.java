@@ -9,6 +9,7 @@ import com.leon.saintsdragons.client.model.block.DraconianNucleusModel;
 import com.leon.saintsdragons.client.renderer.block.DraconianNucleusRenderer;
 import com.leon.saintsdragons.client.model.block.DraconicCrucibleEntity;
 import com.leon.saintsdragons.client.renderer.block.DraconicCrucibleRenderer;
+import com.leon.saintsdragons.client.renderer.block.DragonFeedingBowlRenderer;
 import com.leon.saintsdragons.fabric.client.FabricDragonRideKeybinds;
 import com.leon.saintsdragons.fabric.client.FabricDragonUI;
 import com.leon.saintsdragons.fabric.client.event.FabricClientEventHandler;
@@ -17,6 +18,7 @@ import com.leon.saintsdragons.fabric.client.renderer.FabricDraconianArmorRendere
 import com.leon.saintsdragons.fabric.client.renderer.FabricDragonPartRenderer;
 import com.leon.saintsdragons.fabric.entity.part.FabricPartEntities;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
@@ -83,6 +85,10 @@ public final class SaintsDragonsFabricClient implements ClientModInitializer {
         BlockEntityRendererRegistry.register(
                 ModBlockEntities.DRACONIC_CRUCIBLE.get(),
                 DraconicCrucibleRenderer::new);
+        ModelLoadingPlugin.register(context -> context.addModels(DragonFeedingBowlRenderer.FOOD_MODEL));
+        BlockEntityRendererRegistry.register(
+                ModBlockEntities.DRAGON_FEEDING_BOWL.get(),
+                DragonFeedingBowlRenderer::new);
         EntityRendererRegistry.register(FabricPartEntities.DRAGON_PART, FabricDragonPartRenderer::new);
         FabricDraconianArmorRenderer.register();
         FabricParticleRegistry.registerParticleFactories();

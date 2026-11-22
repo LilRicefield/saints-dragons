@@ -1,0 +1,9 @@
+{
+  "parent": "saintsdragons:block/dragon_feeding_bowl",
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "scale": [0.45, 0.45, 0.45]
+    }
+  }
+}
