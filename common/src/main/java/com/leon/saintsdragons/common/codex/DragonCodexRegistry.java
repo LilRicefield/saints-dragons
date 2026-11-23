@@ -28,7 +28,8 @@ public final class DragonCodexRegistry {
                     new ResourceLocation("saintsdragons", "ignivorus_tooth"),
                     new ResourceLocation("saintsdragons", "ignivorus_heart"),
                     new ResourceLocation("saintsdragons", "ignivorus_egg"),
-                    new ResourceLocation("saintsdragons", "ignivorus_wing_hide")
+                    new ResourceLocation("saintsdragons", "ignivorus_wing_hide"),
+                    new ResourceLocation("saintsdragons", "raw_ignivorus_meat")
                 ),
                 new Care(true, true, true), () -> ModSounds.IGNIVORUS_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "atroxiia"), new Definition(
@@ -36,7 +37,8 @@ public final class DragonCodexRegistry {
                 "saintsdragons.gui.draconic_codex.ecology.atroxiia.page1",
                 ModTags.Items.ATROXIIA_FOODS, List.of(
                     new ResourceLocation("saintsdragons", "atroxiia_scale"),
-                    new ResourceLocation("saintsdragons", "atroxiia_egg")
+                    new ResourceLocation("saintsdragons", "atroxiia_egg"),
+                    new ResourceLocation("saintsdragons", "raw_atroxiia_flesh")
                 ),
                 new Care(true, true, true), () -> ModSounds.ATROXIIA_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "raevyx"), new Definition(
@@ -46,7 +48,8 @@ public final class DragonCodexRegistry {
                     new ResourceLocation("saintsdragons", "raevyx_scale"),
                     new ResourceLocation("saintsdragons", "raevyx_egg"),
                     new ResourceLocation("saintsdragons", "raevyx_wing_hide"),
-                    new ResourceLocation("saintsdragons", "raevyx_wingtalon")
+                    new ResourceLocation("saintsdragons", "raevyx_wingtalon"),
+                    new ResourceLocation("saintsdragons", "raw_raevyx_meat")
                 ),
                 new Care(true, true, true), () -> ModSounds.RAEVYX_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "varasuchus"), new Definition(
@@ -54,7 +57,8 @@ public final class DragonCodexRegistry {
                 "saintsdragons.gui.draconic_codex.ecology.varasuchus.page1",
                 ModTags.Items.VARASUCHUS_FOODS, List.of(
                     new ResourceLocation("saintsdragons", "varasuchus_scale"),
-                    new ResourceLocation("saintsdragons", "varasuchus_egg")
+                    new ResourceLocation("saintsdragons", "varasuchus_egg"),
+                    new ResourceLocation("saintsdragons", "raw_varasuchus_ribs")
                 ),
                 new Care(true, true, true), () -> ModSounds.VARASUCHUS_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "cindervane"), new Definition(
@@ -62,7 +66,8 @@ public final class DragonCodexRegistry {
                 "saintsdragons.gui.draconic_codex.ecology.cindervane.page1",
                 ModTags.Items.CINDERVANE_FOODS, List.of(
                     new ResourceLocation("saintsdragons", "cindervane_scale"),
-                    new ResourceLocation("saintsdragons", "cindervane_egg")
+                    new ResourceLocation("saintsdragons", "cindervane_egg"),
+                    new ResourceLocation("saintsdragons", "raw_cindervane_meat")
                 ),
                 new Care(true, true, true), () -> ModSounds.CINDERVANE_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "stegonaut"), new Definition(
@@ -70,7 +75,8 @@ public final class DragonCodexRegistry {
                 "saintsdragons.gui.draconic_codex.ecology.stegonaut.page1",
                 ModTags.Items.STEGONAUT_FOODS, List.of(
                     new ResourceLocation("saintsdragons", "stegonaut_scale"),
-                    new ResourceLocation("saintsdragons", "stegonaut_egg")
+                    new ResourceLocation("saintsdragons", "stegonaut_egg"),
+                    new ResourceLocation("saintsdragons", "raw_stegonaut_meat")
                 ),
                 new Care(true, true, true), () -> ModSounds.STEGONAUT_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "volitans"), new Definition(
@@ -80,6 +86,7 @@ public final class DragonCodexRegistry {
                     new ResourceLocation("saintsdragons", "volitans_scale"),
                     new ResourceLocation("saintsdragons", "volitans_spine"),
                     new ResourceLocation("saintsdragons", "volitans_egg"),
+                    new ResourceLocation("saintsdragons", "raw_volitans_meat"),
                     new ResourceLocation("minecraft", "salmon"),
                     new ResourceLocation("minecraft", "cod"),
                     new ResourceLocation("minecraft", "tropical_fish"),
@@ -98,7 +105,9 @@ public final class DragonCodexRegistry {
         register(new ResourceLocation("saintsdragons", "nulljaw"), new Definition(
                 new ResourceLocation("saintsdragons", "ecology/nulljaw.txt"),
                 "saintsdragons.gui.draconic_codex.ecology.nulljaw.page1",
-                null, List.of(),
+                null, List.of(
+                    new ResourceLocation("saintsdragons", "raw_nulljaw_meat")
+                ),
                 new Care(true, true, false), () -> ModSounds.NULLJAW_GRUMBLE_1.get()));
     }
 

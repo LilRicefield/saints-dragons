@@ -13,6 +13,7 @@ import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.keyframe.BoneAnimation;
 import software.bernie.geckolib.core.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.core.state.BoneSnapshot;
 
 import java.util.HashMap;
@@ -68,6 +69,19 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
 
     public void setReturnTransitionTicks(RawAnimation animation, int ticks) {
         returnTransitionTicks.put(animation, Math.max(0, ticks));
+    }
+
+    @Override
+    protected PlayState handleAnimationState(AnimationState<T> state) {
+        // Release takeoff before GeckoLib gives its trigger priority over the flight predicate.
+        RawAnimation triggered = getTriggeredAnimation();
+        if (triggered != null && (triggered == triggerableAnimations.get(AnimationHelper.TAKEOFF)
+                || triggered == triggerableAnimations.get(AnimationHelper.RIDER_TAKEOFF)
+                || triggered == triggerableAnimations.get(AnimationHelper.PHASE2_TAKEOFF))
+                && animatable.isFlightBlendActive()) {
+            stopTriggeredAnimation();
+        }
+        return super.handleAnimationState(state);
     }
 
     @Override
