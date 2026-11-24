@@ -11,6 +11,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
     public static final String FAST_ACTION_CONTROLLER = "varasuchusFastAction";
     public static final String ACTION_CONTROLLER = "varasuchusAction";
+    public static final int REST_BLEND_TICKS = 6;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.varasuchus.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.varasuchus.walk");
@@ -70,11 +71,17 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         if (drake.isDying()) {
             return PlayState.STOP;
         }
+        var controller = state.getController();
+        RawAnimation triggeredAnimation = controller.getTriggeredAnimation();
+        if (SIT_DOWN.equals(triggeredAnimation) || SIT_DOWN2.equals(triggeredAnimation)
+                || FALL_ASLEEP.equals(triggeredAnimation)) {
+            controller.transitionLength(REST_BLEND_TICKS);
+            return PlayState.CONTINUE;
+        }
         if (AnimationHelper.holdTriggeredAnimation(
                 state, JUMP_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2)) {
             return PlayState.CONTINUE;
         }
-        var controller = state.getController();
         controller.setAnimationSpeed(1.0F);
 
         if (drake.isWildRideAnimationActive()) {

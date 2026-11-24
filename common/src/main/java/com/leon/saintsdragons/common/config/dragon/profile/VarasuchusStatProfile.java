@@ -164,7 +164,7 @@ public final class VarasuchusStatProfile {
     public static final class Entity {
         public static final double RIDDEN_SWIM_SPRINT_MULTIPLIER = 1.6D;
         public static final double GROUND_WALK_SPEED = 0.11D;
-        public static final double GROUND_RUN_SPEED = 0.30D;
+        public static final double GROUND_RUN_SPEED = 0.28D;
         public static final double RIDER_JUMP_STRENGTH = 1.0D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.4D;
         public static final double BABY_MAX_HEALTH = 80.0D;

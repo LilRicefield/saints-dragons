@@ -113,6 +113,8 @@ dependencies {
     modCompileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
     modCompileOnly "mezz.jei:jei-${rootProject.minecraft_version}-forge-api:${rootProject.jei_version}"
     modLocalRuntime("mezz.jei:jei-${rootProject.minecraft_version}-forge:${rootProject.jei_version}") {
+        // The Forge jar already bundles JEI's modules with relocated Lucene references.
+        exclude group: "mezz.jei"
         exclude group: "org.jspecify", module: "jspecify"
         exclude group: "org.jetbrains", module: "annotations"
         exclude group: "net.mezzdev", module: "deduplicating-runner"

@@ -1844,9 +1844,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_sit_calling",
-        "volume": 1.5,
+        "volume": 1.4909091,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 50
       }
     ]
   },
@@ -1855,9 +1855,9 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/ignivorus/ignivorus_sit_yawning",
-        "volume": 1.5,
+        "volume": 1.4909091,
         "pitch": 1.0,
-        "attenuation_distance": 30
+        "attenuation_distance": 50
       }
     ]
   },

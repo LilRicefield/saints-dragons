@@ -352,7 +352,7 @@ public final class VolitansStatProfile {
         public static final double BABY_MAX_HEALTH = 60.0D;
         public static final double BABY_ARMOR = 0.0D;
         public static final double GROUND_WALK_SPEED = 0.11D;
-        public static final double GROUND_RUN_SPEED = 0.25D;
+        public static final double GROUND_RUN_SPEED = 0.28D;
         public static final double RIDER_SWIM_SPEED = 1.42D;
         public static final int EAT_SOUND_DURATION_TICKS = 34;
         public static final int RIDER_BACK_DASH_COOLDOWN_TICKS = 30;

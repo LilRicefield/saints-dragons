@@ -1719,7 +1719,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
 
         tickSitTransition(
-                getSitDownAnimationTicks(),
+                getSitDownAnimationTicks() + VarasuchusAnimationHandler.REST_BLEND_TICKS,
                 getSitUpAnimationTicks(),
                 animationHandler::triggerSitDownAnimation,
                 animationHandler::triggerSitUpAnimation
@@ -1794,7 +1794,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     private int getSitDownAnimationTicks() {
-        return 22;
+        return 25;
     }
 
     private int getSitUpAnimationTicks() {
@@ -1815,28 +1815,13 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
-    protected boolean useSleepSitDownTimer() {
-        return true;
-    }
-
-    @Override
-    protected boolean requireSeatedBeforeFallAsleep() {
-        return true;
-    }
-
-    @Override
-    protected boolean sleepForceSitDownOnEnter() {
-        return true;
-    }
-
-    @Override
-    protected int getSleepSitDownDuration() {
-        return getSitDownAnimationTicks();
+    protected boolean isAlreadySeatedForSleep() {
+        return isOrderedToSit() && getSitProgress() >= maxSitTicks() && !isInSitTransition();
     }
 
     @Override
     protected int getSleepFallAsleepDuration() {
-        return getFallAsleepAnimationTicks();
+        return getFallAsleepAnimationTicks() + VarasuchusAnimationHandler.REST_BLEND_TICKS;
     }
 
     @Override
@@ -1884,11 +1869,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     protected void onSleepFreezeTick() {
         super.onSleepFreezeTick();
-    }
-
-    @Override
-    protected void onSleepSitDownAnimation() {
-        animationHandler.triggerSitDownAnimation();
     }
 
     @Override
