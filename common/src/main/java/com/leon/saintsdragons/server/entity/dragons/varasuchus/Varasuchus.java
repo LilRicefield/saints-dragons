@@ -981,6 +981,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
+    protected void stopGroundJumpAnimation() {
+        animationHandler.stopJumpAnimation();
+    }
+
+    @Override
     protected double getRiderJumpStrength() {
         return RIDER_JUMP_STRENGTH;
     }

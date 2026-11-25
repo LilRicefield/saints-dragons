@@ -21,7 +21,7 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
     private static final int STARTUP_TICKS = VarasuchusStatProfile.TailguardAbility.STARTUP_TICKS;
-    private static final int MAX_USE_TICKS = VarasuchusStatProfile.TailguardAbility.MAX_USE_TICKS;
+    private static final int BLEND_TICKS = VarasuchusStatProfile.TailguardAbility.BLEND_TICKS;
     private static final int MAX_HOLD_TICKS = VarasuchusStatProfile.TailguardAbility.MAX_HOLD_TICKS;
     private static final int CANCEL_TICKS = VarasuchusStatProfile.TailguardAbility.CANCEL_TICKS;
     private static final int PARRY_TICKS = VarasuchusStatProfile.TailguardAbility.PARRY_TICKS;
@@ -38,7 +38,6 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
     };
 
     private boolean parried;
-    private boolean holdLoopStarted;
     private boolean releaseRequested;
     private LivingEntity parriedTarget;
     private Phase phase = Phase.STARTUP;
@@ -71,7 +70,6 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         Varasuchus dragon = getUser();
         if (section.sectionType == ACTIVE) {
             parried = false;
-            holdLoopStarted = false;
             releaseRequested = false;
             parriedTarget = null;
             phase = Phase.STARTUP;
@@ -89,8 +87,9 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             case STARTUP -> {
                 phaseTicks++;
                 dragon.lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
-                if (phaseTicks >= STARTUP_TICKS) {
-                    beginHold();
+                if (phaseTicks >= STARTUP_TICKS + BLEND_TICKS) {
+                    phase = Phase.HOLD;
+                    phaseTicks = 0;
                 }
             }
             case HOLD -> {
@@ -102,13 +101,13 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             }
             case CANCEL -> {
                 phaseTicks++;
-                if (phaseTicks >= CANCEL_TICKS) {
+                if (phaseTicks >= CANCEL_TICKS + BLEND_TICKS) {
                     end();
                 }
             }
             case PARRY -> {
                 phaseTicks++;
-                if (phaseTicks >= PARRY_TICKS) {
+                if (phaseTicks >= PARRY_TICKS + BLEND_TICKS) {
                     end();
                 }
             }
@@ -133,7 +132,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         phase = Phase.PARRY;
         phaseTicks = 0;
         Varasuchus dragon = getUser();
-        dragon.lockRiderControls(PARRY_TICKS);
+        dragon.lockRiderControls(PARRY_TICKS + BLEND_TICKS);
         dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_parry");
         dragon.getSoundHandler().playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_PARRY.get(), 1.4f, 1.0f);
         applyParryHit();
@@ -148,19 +147,8 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         phase = Phase.CANCEL;
         phaseTicks = 0;
         Varasuchus dragon = getUser();
-        dragon.lockRiderControls(CANCEL_TICKS);
+        dragon.lockRiderControls(CANCEL_TICKS + BLEND_TICKS);
         dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_cancel");
-    }
-
-    private void beginHold() {
-        phase = Phase.HOLD;
-        phaseTicks = 0;
-        if (!holdLoopStarted) {
-            holdLoopStarted = true;
-            Varasuchus dragon = getUser();
-            dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_hold");
-        }
-        getUser().lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
     }
 
     private void applyParryHit() {
@@ -213,13 +201,15 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
 
     @Override
     public void end() {
+        if (isUsing() && (phase == Phase.STARTUP || phase == Phase.HOLD)) {
+            getUser().stopTriggeredAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
+        }
         super.end();
         resetState();
     }
 
     private void resetState() {
         parried = false;
-        holdLoopStarted = false;
         releaseRequested = false;
         parriedTarget = null;
         phase = Phase.STARTUP;

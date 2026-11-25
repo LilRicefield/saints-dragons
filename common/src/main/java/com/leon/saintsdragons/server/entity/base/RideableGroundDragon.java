@@ -184,7 +184,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         }
 
         if (!isAlive() || !isVehicle() || isInWaterOrBubble()) {
-            resetGroundJumpLandingTracking();
+            finishGroundJumpLandingTracking(false);
             return;
         }
 
@@ -195,19 +195,21 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         }
 
         if (jumpTrackingAirborneTicks >= MIN_JUMP_AIRBORNE_TICKS) {
-            triggerGroundJumpLandedAnimation();
-            resetGroundJumpLandingTracking();
-        } else if (jumpTrackingAirborneTicks > 0) {
-            resetGroundJumpLandingTracking();
-        } else if (++jumpTrackingLaunchWaitTicks > MAX_JUMP_LAUNCH_WAIT_TICKS) {
-            resetGroundJumpLandingTracking();
+            finishGroundJumpLandingTracking(true);
+        } else if (jumpTrackingAirborneTicks > 0 || ++jumpTrackingLaunchWaitTicks > MAX_JUMP_LAUNCH_WAIT_TICKS) {
+            finishGroundJumpLandingTracking(false);
         }
     }
 
-    private void resetGroundJumpLandingTracking() {
+    private void finishGroundJumpLandingTracking(boolean landed) {
         trackingJumpLanding = false;
         jumpTrackingLaunchWaitTicks = 0;
         jumpTrackingAirborneTicks = 0;
+        if (landed) {
+            triggerGroundJumpLandedAnimation();
+        } else {
+            stopGroundJumpAnimation();
+        }
     }
 
     protected boolean usesGroundJumpLandingAnimation() {
@@ -218,6 +220,9 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
     }
 
     protected void triggerGroundJumpLandedAnimation() {
+    }
+
+    protected void stopGroundJumpAnimation() {
     }
 
     public boolean isRiddenGroundJumpAirborne() {

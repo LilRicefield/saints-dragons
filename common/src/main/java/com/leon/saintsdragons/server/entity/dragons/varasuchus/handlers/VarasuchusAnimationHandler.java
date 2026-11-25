@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -47,7 +48,6 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final RawAnimation PHASE1_UNDERWATER = RawAnimation.begin().thenPlay("animation.varasuchus.phase1_underwater");
     private static final RawAnimation PHASE2_UNDERWATER = RawAnimation.begin().thenPlay("animation.varasuchus.phase2_underwater");
     private static final RawAnimation TAILGUARD = RawAnimation.begin().thenPlay("animation.varasuchus.tailguard");
-    private static final RawAnimation TAILGUARD_HOLD = RawAnimation.begin().thenLoop("animation.varasuchus.tailguard_hold");
     private static final RawAnimation TAILGUARD_CANCEL = RawAnimation.begin().thenPlay("animation.varasuchus.tailguard_cancel");
     private static final RawAnimation TAILGUARD_PARRY = RawAnimation.begin().thenPlay("animation.varasuchus.tailguard_parry");
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
@@ -77,6 +77,12 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
                 || FALL_ASLEEP.equals(triggeredAnimation)) {
             controller.transitionLength(REST_BLEND_TICKS);
             return PlayState.CONTINUE;
+        }
+        boolean finishingTailguard = TAILGUARD_CANCEL.equals(triggeredAnimation) || TAILGUARD_PARRY.equals(triggeredAnimation);
+        if (TAILGUARD.equals(triggeredAnimation) || finishingTailguard) {
+            controller.transitionLength(VarasuchusStatProfile.TailguardAbility.BLEND_TICKS);
+            return finishingTailguard && controller.getAnimationState() == AnimationController.State.PAUSED
+                    && !drake.areRiderControlsLocked() ? PlayState.STOP : PlayState.CONTINUE;
         }
         if (AnimationHelper.holdTriggeredAnimation(
                 state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2, TAIL_SWIPE_LEFT)) {
@@ -181,7 +187,6 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         AnimationHelper.register(controller, "phase1_underwater", PHASE1_UNDERWATER);
         AnimationHelper.register(controller, "phase2_underwater", PHASE2_UNDERWATER);
         AnimationHelper.register(controller, "tailguard", TAILGUARD);
-        AnimationHelper.register(controller, "tailguard_hold", TAILGUARD_HOLD);
         AnimationHelper.register(controller, "tailguard_cancel", TAILGUARD_CANCEL);
         AnimationHelper.register(controller, "tailguard_parry", TAILGUARD_PARRY);
     }
@@ -207,6 +212,10 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     }
     public void triggerJumpLandedAnimation() {
         drake.triggerAnim(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "jump_landed2" : "jump_landed");
+    }
+    public void stopJumpAnimation() {
+        drake.stopTriggeredAnimation(MOVEMENT_CONTROLLER, "jump");
+        drake.stopTriggeredAnimation(MOVEMENT_CONTROLLER, "jump2");
     }
     public void setupFastActionController(AnimationController<Varasuchus> controller) {
         controller.triggerableAnim("tail_attack_right",

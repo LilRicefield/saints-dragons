@@ -285,11 +285,12 @@ public final class VarasuchusStatProfile {
         public static final double PARRY_RANGE_SQR = 8.0D * 8.0D;
         public static final double KNOCKBACK_STRENGTH = 1.5D;
 
-        public static final int STARTUP_TICKS = (int) Math.round(0.8438D * 20.0D);
+        public static final int BLEND_TICKS = 2;
+        public static final int STARTUP_TICKS = (int) Math.round(1.125D * 20.0D);
         public static final int MAX_USE_TICKS = 20 * 20;
-        public static final int MAX_HOLD_TICKS = Math.max(1, MAX_USE_TICKS - STARTUP_TICKS);
-        public static final int CANCEL_TICKS = (int) Math.round(0.4063D * 20.0D);
-        public static final int PARRY_TICKS = (int) Math.round(0.8333D * 20.0D);
+        public static final int MAX_HOLD_TICKS = Math.max(1, MAX_USE_TICKS - STARTUP_TICKS - BLEND_TICKS);
+        public static final int CANCEL_TICKS = 20;
+        public static final int PARRY_TICKS = (int) Math.round(0.75D * 20.0D);
         public static final double PARRY_SWEEP_HORIZONTAL = 6.5D;
         public static final double PARRY_SWEEP_VERTICAL = 3.0D;
 
