@@ -183,6 +183,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private static final EntityDataAccessor<Boolean> DATA_WILD_RIDE_ACTIVE = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_LEAPING = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_GROUND_DASH_TICKS = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_GROUND_DASH_RECOVERY_TICKS = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_GROUND_DASH_X = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_GROUND_DASH_Z = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_GROUND_DASH_DRAG = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.FLOAT);
@@ -297,6 +298,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
                 @Override
                 public void clear() {
                     entityData.set(DATA_GROUND_DASH_TICKS, 0);
+                    entityData.set(DATA_GROUND_DASH_RECOVERY_TICKS, 0);
                     entityData.set(DATA_GROUND_DASH_X, 0.0F);
                     entityData.set(DATA_GROUND_DASH_Z, 0.0F);
                     entityData.set(DATA_GROUND_DASH_DRAG, 1.0F);
@@ -304,6 +306,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
                 }
             }
     );
+    private int groundDashWindupTicks;
     private boolean leapDamageApplied = false;
     private boolean lastDashWasRight = false;
     private int wildRideTicks = 0;
@@ -431,7 +434,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
                 && !isInSitTransition()
                 && !isSleeping()
                 && !isSleepTransitioning()
-                && !isGroundDashing()
+                && !isGroundDashInProgress()
                 && !isWildRideActive()
                 && getActiveAbility() == null
                 && !isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT);
@@ -468,57 +471,78 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return level().isClientSide ? this.entityData.get(DATA_LEAPING) : groundDash.isActive();
     }
 
+    public boolean isGroundDashInProgress() {
+        return groundDashWindupTicks > 0 || isGroundDashing();
+    }
+
     private void startGroundDash() {
-        if (groundDash.getCooldownTicks() > 0) {
+        if (groundDashWindupTicks > 0 || groundDash.getCooldownTicks() > 0
+                || groundDash.isActive() || !canDashOnLand()) {
             return;
         }
 
-        if (groundDash.isActive()) {
-            return;
-        }
-        final boolean phaseTwo = isPhaseTwoActive();
-        if (this.isSwimming() || this.isInWaterOrBubble()) {
-            return;
-        }
-        final int LEAP_DURATION = phaseTwo
-                ? (int) Math.round(1.6667 * 20)
-                : (int) Math.round(2.3333 * 20);
-        final int LEAP_COOLDOWN = phaseTwo
-                ? 38
-                : 60;
-        final double LEAP_DISTANCE = 26.0D;
-        Vec3 forward = DragonMotionMath.horizontalForward(this.getYRot());
-        double perTickSpeed = DragonMotionMath.speedForIntegratedDistance(
-                LEAP_DISTANCE,
-                LEAP_HORIZONTAL_DRAG,
-                LEAP_DURATION
-        );
-        if (perTickSpeed <= 0.0D) {
-            return;
-        }
-        Vec3 leapVector = forward.scale(perTickSpeed);
-
-        if (!groundDash.startDash(
-                leapVector,
-                LEAP_DURATION,
-                LEAP_COOLDOWN,
-                LEAP_HORIZONTAL_DRAG
-        )) {
-            return;
-        }
-        leapDamageApplied = false;
-        if (phaseTwo) {
-            lastDashWasRight = !lastDashWasRight;
-            triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, lastDashWasRight ? "phase2_dash_right" : "phase2_dash_left");
-            if (!this.level().isClientSide) {
-                this.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_PHASE2_DASH.get(), 1.0f, 1.0f, LEAP_DURATION);
-            }
-        } else {
+        if (!isPhaseTwoActive()) {
+            groundDashWindupTicks = VarasuchusStatProfile.DashAbility.PHASE_ONE_WINDUP_TICKS;
             triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tail_swipe_left");
             if (!this.level().isClientSide) {
                 this.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_TAIL_SWIPE.get(), 1.0f, 1.0f, 100);
             }
+            return;
         }
+
+        int durationTicks = (int) Math.round(1.6667D * 20.0D);
+        if (!launchGroundDash(durationTicks, durationTicks, 38)) {
+            return;
+        }
+        lastDashWasRight = !lastDashWasRight;
+        triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER,
+                lastDashWasRight ? "phase2_dash_right" : "phase2_dash_left");
+        if (!this.level().isClientSide) {
+            this.getSoundHandler().playMovingEntitySound(
+                    ModSounds.VARASUCHUS_PHASE2_DASH.get(), 1.0f, 1.0f, durationTicks);
+        }
+    }
+
+    private boolean canDashOnLand() {
+        return isAlive() && getControllingPassenger() instanceof Player
+                && !areRiderControlsLocked() && !isMovementInputRestricted()
+                && !isSwimming() && !isInWaterOrBubble();
+    }
+
+    private void tickGroundDashWindup() {
+        if (groundDashWindupTicks == 0) {
+            return;
+        }
+        if (!canDashOnLand() || isPhaseTwoActive()) {
+            groundDashWindupTicks = 0;
+            return;
+        }
+        if (--groundDashWindupTicks == 0) {
+            int windup = VarasuchusStatProfile.DashAbility.PHASE_ONE_WINDUP_TICKS;
+            int movementTicks = VarasuchusStatProfile.DashAbility.PHASE_ONE_STOP_TICK - windup;
+            int animationTicks = (int) Math.round(2.3333D * 20.0D);
+            launchGroundDash(animationTicks - windup, movementTicks, 60 - windup);
+        }
+    }
+
+    private boolean launchGroundDash(int durationTicks, int movementTicks, int cooldownTicks) {
+        Vec3 forward = DragonMotionMath.horizontalForward(this.getYRot());
+        double perTickSpeed = DragonMotionMath.speedForIntegratedDistance(
+                26.0D,
+                LEAP_HORIZONTAL_DRAG,
+                movementTicks
+        );
+        if (!groundDash.startDash(
+                forward.scale(perTickSpeed),
+                durationTicks,
+                cooldownTicks,
+                LEAP_HORIZONTAL_DRAG
+        )) {
+            return false;
+        }
+        this.entityData.set(DATA_GROUND_DASH_RECOVERY_TICKS, durationTicks - movementTicks);
+        leapDamageApplied = false;
+        return true;
     }
 
     private void tickLeapState() {
@@ -533,7 +557,8 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
 
         boolean phaseTwo = isPhaseTwoActive();
-        int damageTick = phaseTwo ? VarasuchusStatProfile.DashAbility.PHASE_TWO_HIT_TICK : VarasuchusStatProfile.DashAbility.PHASE_ONE_HIT_TICK;
+        int damageTick = phaseTwo ? VarasuchusStatProfile.DashAbility.PHASE_TWO_HIT_TICK
+                : VarasuchusStatProfile.DashAbility.PHASE_ONE_HIT_TICK - VarasuchusStatProfile.DashAbility.PHASE_ONE_WINDUP_TICKS;
         if (groundDash.getElapsedTicks() >= damageTick && this.isVehicle()) {
             leapDamageApplied = true;
             Vec3 tailPos = this.getBoundingBox().getCenter();
@@ -589,6 +614,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         this.entityData.define(DATA_WILD_RIDE_ACTIVE, false);
         this.entityData.define(DATA_LEAPING, false);
         this.entityData.define(DATA_GROUND_DASH_TICKS, 0);
+        this.entityData.define(DATA_GROUND_DASH_RECOVERY_TICKS, 0);
         this.entityData.define(DATA_GROUND_DASH_X, 0.0F);
         this.entityData.define(DATA_GROUND_DASH_Z, 0.0F);
         this.entityData.define(DATA_GROUND_DASH_DRAG, 1.0F);
@@ -685,12 +711,18 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         updateSittingProgress();
         tickFeedingCooldown();
 
-        if (level().isClientSide && groundDash.getCooldownTicks() > 0) {
-            groundDash.tickCooldown();
+        if (level().isClientSide) {
+            if (isControlledByLocalInstance() && getControllingPassenger() instanceof Player) {
+                groundDash.tickState();
+            } else {
+                groundDash.tickCooldown();
+            }
+        } else {
+            tickLeapState();
         }
+        tickGroundDashWindup();
 
         if (!level().isClientSide) {
-            tickLeapState();
             handleAmbientSounds();
             tickRiderControlLock();
             tickWildRideBuckCooldown();
@@ -739,12 +771,18 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public void travel(@NotNull Vec3 motion) {
-        if (isMovementInputRestricted()) {
+        boolean dashing = isGroundDashing();
+        boolean holdingDashPose = groundDashWindupTicks > 0 || (dashing
+                && this.entityData.get(DATA_GROUND_DASH_TICKS) <= this.entityData.get(DATA_GROUND_DASH_RECOVERY_TICKS));
+        if (holdingDashPose) {
+            this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
+        }
+        if (holdingDashPose || isMovementInputRestricted()) {
             travelWithoutMovementInput();
             return;
         }
 
-        if (isGroundDashing()) {
+        if (dashing) {
             super.travel(Vec3.ZERO);
             if (getControllingPassenger() instanceof Player) {
                 groundDash.steerHorizontal(DragonMotionMath.horizontalForward(this.getYRot()));
@@ -872,6 +910,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     protected void afterPrepareForMounting() {
         super.afterPrepareForMounting();
+        groundDashWindupTicks = 0;
         groundDash.cancelActive();
         leapDamageApplied = false;
         stopWildRideMotion();
@@ -923,7 +962,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     
     @Override
     protected boolean canGroundDragonJump() {
-        return !isSwimming() && !isInWaterOrBubble() && !isGroundDashing();
+        return !isSwimming() && !isInWaterOrBubble() && !isGroundDashInProgress();
     }
 
     @Override
@@ -999,6 +1038,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public void removePassenger(@NotNull Entity passenger) {
+        if (passenger == getControllingPassenger()) {
+            groundDashWindupTicks = 0;
+        }
         super.removePassenger(passenger);
         if (!this.level().isClientSide) {
             endWildRide();

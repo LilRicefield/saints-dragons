@@ -335,6 +335,8 @@ public final class VarasuchusStatProfile {
         public static final float TAIL_SWIPE_DAMAGE = (float) Config.DASH_TAIL_SWIPE_DAMAGE;
         public static final float CLAW_DAMAGE = (float) Config.DASH_CLAW_DAMAGE;
 
+        public static final int PHASE_ONE_WINDUP_TICKS = (int) Math.round(0.2917D * 20.0D);
+        public static final int PHASE_ONE_STOP_TICK = (int) Math.round(1.125D * 20.0D);
         public static final int PHASE_ONE_HIT_TICK = 32;
         public static final int PHASE_TWO_HIT_TICK = 18;
         public static final double HITBOX_INFLATE = 8.0D;

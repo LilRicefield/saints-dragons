@@ -56,7 +56,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             new AnimationHelper.Transitions(
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
-    private static final int JUMP_TRANSITION_TICKS = 1;
+    private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
 
@@ -79,7 +79,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             return PlayState.CONTINUE;
         }
         if (AnimationHelper.holdTriggeredAnimation(
-                state, JUMP_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2)) {
+                state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2, TAIL_SWIPE_LEFT)) {
             return PlayState.CONTINUE;
         }
         controller.setAnimationSpeed(1.0F);
@@ -97,7 +97,6 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         boolean isInWater = drake.isInWaterOrBubble();
         boolean isNavigating = drake.getNavigation().isInProgress() && drake.getNavigation().getPath() != null;
         double totalSpeedSq = drake.getDeltaMovement().lengthSqr();
-        boolean isMovingLand = state.isMoving();
 
         if (isSwimming || isInWater) {
             controller.transitionLength(GROUND_TRANSITIONS.water());
@@ -132,7 +131,12 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
                 return dance;
             }
 
-            int groundState = drake.getEffectiveGroundState();
+            boolean dashing = drake.isGroundDashInProgress();
+            boolean isMovingLand = !dashing && state.isMoving();
+            int groundState = dashing ? 0 : drake.getEffectiveGroundState();
+            if (groundState > 0 && drake.isVehicle()) {
+                groundState = drake.isAccelerating() ? 2 : 1;
+            }
             boolean phaseTwo = drake.isPhaseTwoActive();
             boolean isAggressive = drake.shouldUseRunAnimation() && isMovingLand;
 
