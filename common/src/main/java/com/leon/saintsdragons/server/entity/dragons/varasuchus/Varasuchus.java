@@ -21,6 +21,7 @@ import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.VarasuchusBrain;
+import com.leon.saintsdragons.server.entity.controller.DragonLookControl;
 import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.controller.varasuchus.VarasuchusRiderController;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
@@ -63,7 +64,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
@@ -1530,12 +1530,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         this.entityData.set(DATA_GOING_DOWN, goingDown);
     }
 
-    public static class VarasuchusLookController extends LookControl {
-        private final Varasuchus dragon;
-
+    public static class VarasuchusLookController extends DragonLookControl<Varasuchus> {
         public VarasuchusLookController(Varasuchus dragon) {
             super(dragon);
-            this.dragon = dragon;
         }
 
         @Override
@@ -1543,12 +1540,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             if (!this.dragon.isAlive()) {
                 return;
             }
-            if (dragon.isSleeping() || dragon.isSleepTransitioning()) {
-                return;
-            }
-
             LivingEntity rider = this.dragon.getControllingPassenger();
             if (this.dragon.isVehicle() && rider != null) {
+                if (dragon.isLookLockedAtRest()) {
+                    return;
+                }
                 if (this.dragon.isControlledByLocalInstance()) {
                     float bodyYaw = rider.getYRot();
                     this.dragon.setYRot(bodyYaw);

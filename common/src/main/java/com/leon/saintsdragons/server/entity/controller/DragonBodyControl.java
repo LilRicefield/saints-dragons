@@ -18,7 +18,7 @@ public class DragonBodyControl extends BodyRotationControl {
     private final float headLagSpeed;
     private final float bodyLagStillSpeed;
     private final float bodyMaxDelta;
-    private boolean trackingSuspended;
+    private boolean trackingSuspended = true;
 
     public DragonBodyControl(Mob entity, float turnSpeed) {
         this(entity, turnSpeed, 50.0f, 0.3f, 0.10f, 45.0f);
@@ -41,8 +41,11 @@ public class DragonBodyControl extends BodyRotationControl {
             this.trackingSuspended = true;
             return;
         }
-        if (shouldLockForSitting()) {
-            freezeSeatedRotation();
+        if (this.entity instanceof DragonEntity dragon && dragon.isLookLockedAtRest()) {
+            float seatedYaw = this.entity.getYRot();
+            this.entity.yBodyRot = approach(seatedYaw, this.entity.yBodyRot, this.bodyMaxDelta, this.turnSpeed);
+            this.entity.yHeadRot = Mth.rotLerp(this.headLagSpeed, this.entity.yHeadRot, seatedYaw);
+            clampHeadBodyDifference();
             this.trackingSuspended = true;
             return;
         }
@@ -76,7 +79,7 @@ public class DragonBodyControl extends BodyRotationControl {
             this.targetYawHead = this.entity.yHeadRot;
         }
         else {
-            this.targetYawHead = smooth(this.targetYawHead, this.entity.yHeadRot, this.headLagSpeed);
+            this.targetYawHead = Mth.rotLerp(this.headLagSpeed, this.targetYawHead, this.entity.yHeadRot);
             this.entity.yBodyRot = approach(this.targetYawHead, this.entity.yBodyRot, this.bodyMaxDelta, this.bodyLagStillSpeed);
         }
 
@@ -101,21 +104,10 @@ public class DragonBodyControl extends BodyRotationControl {
         return sum / (double) count;
     }
 
-    private static float smooth(float current, float target, float speed) {
-        return current + (target - current) * speed;
-    }
-
     private static float approach(float target, float current, float maxDelta, float speed) {
         float delta = Mth.wrapDegrees(target - current);
         delta = Mth.clamp(delta, -maxDelta, maxDelta);
         return current + delta * speed;
-    }
-
-    private boolean shouldLockForSitting() {
-        if (!(this.entity instanceof DragonEntity dragon)) {
-            return false;
-        }
-        return dragon.isOrderedToSit() || dragon.getSitProgress() > 0.0f;
     }
 
     private boolean tickCombatFacingLock() {
@@ -133,16 +125,6 @@ public class DragonBodyControl extends BodyRotationControl {
         return true;
     }
 
-    private void freezeSeatedRotation() {
-        float yaw = this.entity.getYRot();
-        this.entity.yRotO = yaw;
-        this.entity.yBodyRot = yaw;
-        this.entity.yBodyRotO = yaw;
-        this.entity.yHeadRot = yaw;
-        this.entity.yHeadRotO = yaw;
-        this.targetYawHead = yaw;
-    }
-
     private void resumeTrackingIfNeeded() {
         if (!this.trackingSuspended) {
             return;
@@ -153,11 +135,6 @@ public class DragonBodyControl extends BodyRotationControl {
             this.histPosZ[i] = this.entity.getZ();
         }
         this.targetYawHead = this.entity.yHeadRot;
-        this.entity.yRotO = this.entity.getYRot();
-        this.entity.xRotO = this.entity.getXRot();
-        this.entity.yBodyRotO = this.entity.yBodyRot;
-        this.entity.yHeadRotO = this.entity.yHeadRot;
         this.trackingSuspended = false;
-
     }
 }

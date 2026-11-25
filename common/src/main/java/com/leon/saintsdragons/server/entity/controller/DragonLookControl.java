@@ -29,10 +29,8 @@ public class DragonLookControl<T extends DragonEntity> extends LookControl {
         if (dragon instanceof RideableDragonBase rideable && rideable.isRiderLookLocked()) {
             return;
         }
-        if (dragon.isSleeping() || dragon.isSleepTransitioning()) {
-            return;
-        }
-        if (!dragon.isVehicle() && (dragon.isOrderedToSit() || dragon.getSitProgress() > 0.0f)) {
+        if (dragon.isLookLockedAtRest()) {
+            lookAtCooldown = 0;
             return;
         }
         if (dragon.isVehicle()) {

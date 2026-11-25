@@ -268,6 +268,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private DamageSource killDataCause;
     private int killDataRecentlyHit;
     private Player killDataAttackingPlayer;
+    private boolean killDataOnFire;
     private @Nullable Player combatTargetPlayer;
     private boolean settingBrainTarget;
     private @Nullable LivingEntity assignedCombatTarget;
@@ -1582,6 +1583,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             killDataCause = cause;
             killDataRecentlyHit = this.lastHurtByPlayerTime;
             killDataAttackingPlayer = this.lastHurtByPlayer;
+            killDataOnFire = this.isOnFire();
 
             dying = true;
 
@@ -1697,6 +1699,18 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
         super.dropAllDeathLoot(source);
         dropAdditionalDeathLootAfterBase(source);
+    }
+
+    @Override
+    protected void dropFromLootTable(@NotNull DamageSource source, boolean recentlyHit) {
+        // Entity predicates should see the fire state from the fatal hit, before the death animation.
+        int remainingFireTicks = this.getRemainingFireTicks();
+        this.setRemainingFireTicks(killDataOnFire ? 1 : 0);
+        try {
+            super.dropFromLootTable(source, recentlyHit);
+        } finally {
+            this.setRemainingFireTicks(remainingFireTicks);
+        }
     }
 
     protected void dropAdditionalDeathLootAfterBase(@NotNull DamageSource source) {
@@ -2452,6 +2466,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             return 0f;
         }
         return sitComponent.getPrevSitProgress();
+    }
+
+    public final boolean isLookLockedAtRest() {
+        // An awake dragon can turn toward its next objective as soon as the sit order ends.
+        return isSleeping() || isSleepTransitioning() || (!isVehicle() && isOrderedToSit());
     }
 
     protected void setSitProgress(float value) {
