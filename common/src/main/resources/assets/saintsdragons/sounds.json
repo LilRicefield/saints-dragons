@@ -1346,8 +1346,8 @@
       }
     ]
   },
-  "varasuchus_tail_swipe": {
-    "subtitle": "subtitles.saintsdragons.varasuchus_tail_swipe",
+  "varasuchus_dash_tail_swipe": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_dash_tail_swipe",
     "sounds": [
       {
         "name": "saintsdragons:entity/varasuchus/varasuchus_tail_swipe",

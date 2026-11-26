@@ -47,11 +47,11 @@ public record AtroxiiaAnimationHandler(Atroxiia dragon) {
             new AnimationHelper.Transitions(
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
-    private static final int JUMP_TRANSITION_TICKS = 1;
+    private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
 
     public PlayState movementPredicate(AnimationState<Atroxiia> state) {
         if (AnimationHelper.holdTriggeredAnimation(
-                state, JUMP_TRANSITION_TICKS, JUMP, JUMP_LANDED)) {
+                state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, FLEX)) {
             return PlayState.CONTINUE;
         }
         if (dragon.isTamingStunned()) {

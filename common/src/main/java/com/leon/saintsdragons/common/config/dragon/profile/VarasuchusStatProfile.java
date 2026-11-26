@@ -163,8 +163,8 @@ public final class VarasuchusStatProfile {
 
     public static final class Entity {
         public static final double RIDDEN_SWIM_SPRINT_MULTIPLIER = 1.6D;
-        public static final double GROUND_WALK_SPEED = 0.11D;
-        public static final double GROUND_RUN_SPEED = 0.28D;
+        public static final double GROUND_WALK_SPEED = 0.09D;
+        public static final double GROUND_RUN_SPEED = 0.22D;
         public static final double RIDER_JUMP_STRENGTH = 1.0D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.4D;
         public static final double BABY_MAX_HEALTH = 80.0D;
@@ -172,7 +172,7 @@ public final class VarasuchusStatProfile {
         public static final float MAX_UP_STEP = 1.25F;
         public static final double LEAP_HORIZONTAL_DRAG = 0.92D;
         public static final int WILD_RIDE_BUCK_COOLDOWN_TICKS = 20 * 5;
-        public static final int WILD_RIDE_BUCK_DURATION_TICKS = 90;
+        public static final int WILD_RIDE_BUCK_DURATION_TICKS = 100;
         public static final double WILD_RIDE_BUCK_HORIZONTAL_SPEED = 1.0D;
         public static final double WILD_RIDE_BUCK_UPWARD_SPEED = 1.25D;
         public static final double BREED_PARTNER_RANGE = 30.0D;
@@ -192,7 +192,7 @@ public final class VarasuchusStatProfile {
         public static final int MAX_AMBIENT_DELAY = 600;
         public static final int SCENT_ASSESSMENT_TICKS = 70;
         public static final float BABY_HITBOX_SCALE = 0.5F;
-        public static final int FLEX_CONTROL_LOCK_TICKS = 70;
+        public static final int FLEX_CONTROL_LOCK_TICKS = 60;
         public static final int FLEX2_CONTROL_LOCK_TICKS = 140;
         public static final float SHAKE_DECAY_PER_TICK = 0.02F;
 
@@ -264,12 +264,12 @@ public final class VarasuchusStatProfile {
         public static final double TAIL_ANGLE_DEG = 170.0;
         public static final double TAIL_SWIPE_HORIZONTAL = 4.0;
         public static final double TAIL_SWIPE_VERTICAL = 7.0;
-        public static final int CONTROL_LOCK_TICKS = (int) Math.round(1.4583 * 20);
+        public static final int CONTROL_LOCK_TICKS = (int) Math.round(1.6667D * 20.0D) + 1;
         public static final int TAIL_ATTACK_SOUND_TICKS = 50;
 
         public static final int STARTUP_TICKS = 12;
         public static final int ACTIVE_TICKS = 2;
-        public static final int RECOVERY_TICKS = 15;
+        public static final int RECOVERY_TICKS = CONTROL_LOCK_TICKS - STARTUP_TICKS - ACTIVE_TICKS;
         public static final int COOLDOWN_TICKS = 5;
 
         public static final double LIFT_FORCE = 0.2;

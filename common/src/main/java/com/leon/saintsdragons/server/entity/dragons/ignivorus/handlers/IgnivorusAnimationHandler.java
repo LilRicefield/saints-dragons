@@ -32,6 +32,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.ignivorus.sit");
     private static final RawAnimation SIT_CALLING_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_calling");
     private static final RawAnimation SIT_YAWNING_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_yawning");
+    private static final RawAnimation FLEX = RawAnimation.begin().thenPlay("animation.ignivorus.flex");
+    private static final RawAnimation FLEX2 = RawAnimation.begin().thenPlay("animation.ignivorus.flex2");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.ignivorus.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.ignivorus.up");
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.ignivorus.fall_asleep");
@@ -70,7 +72,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             new AnimationHelper.FlightTransitions(2, 12, 6, 3, 6, 4, 3, 2);
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
-    private static final int WING_SWIPE_TRANSITION_TICKS = 1;
+    private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
     private static final int SKYFALL_RETURN_TRANSITION_TICKS = 3;
 
     public void triggerSitDownAnimation() {
@@ -162,10 +164,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         controller.triggerableAnim("ultimate_end_to_phase_2",
                 RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_end_to_phase_2"));
         controller.triggerableAnim("phase2_ultimate", PHASE2_ULTIMATE);
-        controller.triggerableAnim("ignivorus_flex",
-                RawAnimation.begin().thenPlay("animation.ignivorus.flex"));
-        controller.triggerableAnim("ignivorus_flex2",
-                RawAnimation.begin().thenPlay("animation.ignivorus.flex2"));
+        controller.triggerableAnim("ignivorus_flex", FLEX);
+        controller.triggerableAnim("ignivorus_flex2", FLEX2);
     }
 
     public void setupInteractionController(AnimationController<Ignivorus> controller) {
@@ -229,8 +229,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         if (!dragon.isDying() && (BULLDOZER_ENTER.equals(triggered) || BULLDOZER_EXIT.equals(triggered))) {
             return playBulldozerTransition(state.getController(), dragon.areRiderControlsLocked());
         }
-        if (!dragon.isDying() && (WING_SWIPE_LEFT.equals(triggered) || WING_SWIPE_RIGHT.equals(triggered))) {
-            state.getController().transitionLength(WING_SWIPE_TRANSITION_TICKS);
+        if (!dragon.isDying() && (WING_SWIPE_LEFT.equals(triggered) || WING_SWIPE_RIGHT.equals(triggered)
+                || FLEX.equals(triggered) || FLEX2.equals(triggered))) {
+            state.getController().transitionLength(FAST_MOVEMENT_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
         return selectMovementAnimation(state);

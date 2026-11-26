@@ -80,7 +80,7 @@ public final class VolitansAnimationHandler {
     private static final int ACTION_TRANSITION_TICKS = VolitansStatProfile.Entity.ACTION_TRANSITION_TICKS;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
     private static final int AIR_ACTION_TRANSITION_TICKS = 1;
-    private static final int DASH_DODGE_TRANSITION_TICKS = 1;
+    private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
     private static final int BURROW_TRANSITION_TICKS = VolitansStatProfile.EarthbreachAbility.ANIMATION_TRANSITION_TICKS;
     private static final int SLAM_TRANSITION_TICKS = VolitansStatProfile.VenomfallAbility.ANIMATION_TRANSITION_TICKS;
 
@@ -175,8 +175,8 @@ public final class VolitansAnimationHandler {
             state.getController().transitionLength(BURROW_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
-        if (AnimationHelper.holdTriggeredAnimation(state, DASH_DODGE_TRANSITION_TICKS,
-                DASH_BACKWARDS, DASH_FORWARD, DODGE_LEFT, DODGE_RIGHT)) {
+        if (AnimationHelper.holdTriggeredAnimation(state, FAST_MOVEMENT_TRANSITION_TICKS,
+                DASH_BACKWARDS, DASH_FORWARD, DODGE_LEFT, DODGE_RIGHT, ROAR)) {
             return PlayState.CONTINUE;
         }
 

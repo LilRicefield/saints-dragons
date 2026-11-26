@@ -3,6 +3,7 @@ package com.leon.saintsdragons.forge.client.event;
 import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
 import com.leon.saintsdragons.client.camera.DragonFovEffects;
 import com.leon.saintsdragons.client.camera.DragonRideCameraController;
+import com.leon.saintsdragons.client.camera.DragonScreenShake;
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
 import com.leon.saintsdragons.client.camera.DragonDiveCameraWobble;
@@ -20,13 +21,11 @@ import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
-import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
@@ -36,8 +35,6 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = SaintsDragonsCommon.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ClientEventHandler {
-    private static final double[] randomTremorOffsets = new double[3];
-
     // Raevyx beam camera state
     private static boolean wasBeaming = false;
     private static CameraType previousPerspective = null;
@@ -70,35 +67,9 @@ public class ClientEventHandler {
 
         applyDiveCameraWobble(event, vehicle);
 
-        double shakeDistanceScale = 64.0;
-        double distance = Double.MAX_VALUE;
-        // Screen shake system
-        float tremorAmount = 0.0F; // Reset tremor amount each frame
-
-        AABB aabb = player.getBoundingBox().inflate(shakeDistanceScale);
-        var level = Minecraft.getInstance().level;
-        if (level == null) return;
-
-        for (Mob screenShaker : level.getEntitiesOfClass(Mob.class, aabb, (mob -> mob instanceof ShakesScreen))) {
-            ShakesScreen shakesScreen = (ShakesScreen) screenShaker;
-            if (shakesScreen.canFeelShake(player) && screenShaker.distanceTo(player) < distance) {
-                distance = screenShaker.distanceTo(player);
-                float shakeAmount = shakesScreen.getScreenShakeAmount((float) event.getPartialTick());
-                tremorAmount = Math.min((1F - (float) Math.min(1, distance / shakesScreen.getShakeDistance())) * Math.max(shakeAmount, 0F), 2.0F);
-            }
-        }
-
-        if (tremorAmount > 0) {
-            // Generate random offsets for camera movement
-            double intensity = tremorAmount * Minecraft.getInstance().options.screenEffectScale().get();
-            event.getCamera().move(randomTremorOffsets[0] * 0.2F * intensity,
-                    randomTremorOffsets[1] * 0.2F * intensity,
-                    randomTremorOffsets[2] * 0.5F * intensity);
-
-            // Update random offsets for next frame
-            randomTremorOffsets[0] = (Math.random() - 0.5) * 2.0;
-            randomTremorOffsets[1] = (Math.random() - 0.5) * 2.0;
-            randomTremorOffsets[2] = (Math.random() - 0.5) * 2.0;
+        var shake = DragonScreenShake.sample(player, (float) event.getPartialTick());
+        if (shake != Vec3.ZERO) {
+            event.getCamera().move(shake.x, shake.y, shake.z);
         }
 
         ClientCameraImpulse.Offset impulse = ClientCameraImpulse.sample((float) event.getPartialTick());

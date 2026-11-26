@@ -32,6 +32,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final RawAnimation LANDING = RawAnimation.begin().thenPlay("animation.raevyx.landing");
     private static final RawAnimation LANDED = RawAnimation.begin().thenPlay("animation.raevyx.landed");
     private static final RawAnimation GROUND_REND = RawAnimation.begin().thenPlay("animation.raevyx.ground_rend");
+    private static final RawAnimation FLEX = RawAnimation.begin().thenPlay("animation.raevyx.flex");
     private static final RawAnimation DASH_FORWARD_RIGHT = RawAnimation.begin().thenPlay("animation.raevyx.dash_forward_right");
     private static final RawAnimation DASH_FORWARD_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dash_forward_left");
     private static final RawAnimation DODGE_LEFT = RawAnimation.begin().thenPlay("animation.raevyx.dodge_left");
@@ -72,7 +73,7 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
             new AnimationHelper.FlightTransitions(1, 12, 6, 3, 6, 4, 3, 1);
     private static final int ACTION_TRANSITION_TICKS = 3;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
-    private static final int GROUND_DODGE_TRANSITION_TICKS = 1;
+    private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
     private static final int GROUND_REND_TRANSITION_TICKS = 1;
     private static final int DASH_DODGE_TRANSITION_TICKS = 2;
     private static final int SUMMON_STORM_AIR_TRANSITION_TICKS = RaevyxStatProfile.TempestAscendantAbility.AIR_TRANSITION_TICKS;
@@ -190,8 +191,8 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
             state.getController().transitionLength(AnimationHelper.LANDED_TRANSITION_TICKS);
             return PlayState.CONTINUE;
         }
-        if (AnimationHelper.holdTriggeredAnimation(state, GROUND_DODGE_TRANSITION_TICKS,
-                DODGE_LEFT, DODGE_RIGHT, DASH_BACKWARD)) {
+        if (AnimationHelper.holdTriggeredAnimation(state, FAST_MOVEMENT_TRANSITION_TICKS,
+                DODGE_LEFT, DODGE_RIGHT, DASH_BACKWARD, FLEX)) {
             return PlayState.CONTINUE;
         }
         return AnimationHelper.handleGrounded(state, wyvern, GROUND_ANIMATIONS, GROUND_TRANSITIONS, RaevyxGroundStates.INSTANCE);

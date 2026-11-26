@@ -118,6 +118,10 @@ public class CindervaneAnimationHandler {
         if (amphithere.isDying()) {
             return PlayState.STOP;
         }
+        if (FLEX.equals(state.getController().getTriggeredAnimation())) {
+            state.getController().transitionLength(1);
+            return PlayState.CONTINUE;
+        }
         if (AnimationHelper.holdTriggeredAnimation(state, AnimationHelper.LANDED_TRANSITION_TICKS, LANDED)) {
             return PlayState.CONTINUE;
         }

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.camera.BloodTempestKatanaVisuals;
 import com.leon.saintsdragons.client.camera.DragonRideCameraTuning;
+import com.leon.saintsdragons.client.camera.DragonScreenShake;
 import com.leon.saintsdragons.client.camera.DragonlordFlightVisuals;
 import com.leon.saintsdragons.client.camera.DragonlordFlightBoostController;
 import com.leon.saintsdragons.client.input.DragonlordDoubleJumpInput;
@@ -55,6 +56,7 @@ public final class CommonClientLifecycleEvents {
         BloodTempestKatanaVisuals.tick(minecraft);
         DragonlordFlightBoostController.tick(minecraft);
         DragonlordFlightVisuals.tick(minecraft);
+        DragonScreenShake.tick(minecraft);
         ClientCameraImpulse.tick(minecraft);
     }
 }

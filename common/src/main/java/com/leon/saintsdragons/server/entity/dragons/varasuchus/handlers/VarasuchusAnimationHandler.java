@@ -40,7 +40,8 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final RawAnimation FLEX2 = RawAnimation.begin().thenPlay("animation.varasuchus.flex2");
     private static final RawAnimation BITE2 = RawAnimation.begin().thenPlay("animation.varasuchus.bite2");
     private static final RawAnimation HORN_GORE = RawAnimation.begin().thenPlay("animation.varasuchus.horn_gore");
-    private static final RawAnimation TAIL_SWIPE_LEFT = RawAnimation.begin().thenPlay("animation.varasuchus.tail_swipe_left");
+    private static final RawAnimation TAIL_ATTACK = RawAnimation.begin().thenPlay("animation.varasuchus.tail_attack");
+    private static final RawAnimation DASH_TAIL_SWIPE = RawAnimation.begin().thenPlay("animation.varasuchus.dash_tail_swipe");
     private static final RawAnimation PHASE2_DASH_LEFT = RawAnimation.begin().thenPlay("animation.varasuchus.phase2_dash_left");
     private static final RawAnimation PHASE2_DASH_RIGHT = RawAnimation.begin().thenPlay("animation.varasuchus.phase2_dash_right");
     private static final RawAnimation PHASE1 = RawAnimation.begin().thenPlay("animation.varasuchus.phase1");
@@ -85,7 +86,8 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
                     && !drake.areRiderControlsLocked() ? PlayState.STOP : PlayState.CONTINUE;
         }
         if (AnimationHelper.holdTriggeredAnimation(
-                state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2, TAIL_SWIPE_LEFT)) {
+                state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2,
+                TAIL_ATTACK, DASH_TAIL_SWIPE, FLEX, FLEX2, PHASE1, PHASE1_UNDERWATER)) {
             return PlayState.CONTINUE;
         }
         controller.setAnimationSpeed(1.0F);
@@ -177,7 +179,8 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         AnimationHelper.register(controller, "jump_landed", JUMP_LANDED);
         AnimationHelper.register(controller, "jump2", JUMP2);
         AnimationHelper.register(controller, "jump_landed2", JUMP_LANDED2);
-        AnimationHelper.register(controller, "tail_swipe_left", TAIL_SWIPE_LEFT);
+        AnimationHelper.register(controller, "tail_attack", TAIL_ATTACK);
+        AnimationHelper.register(controller, "dash_tail_swipe", DASH_TAIL_SWIPE);
         AnimationHelper.register(controller, "phase2_dash_left", PHASE2_DASH_LEFT);
         AnimationHelper.register(controller, "phase2_dash_right", PHASE2_DASH_RIGHT);
         AnimationHelper.register(controller, "flex", FLEX);
@@ -218,10 +221,6 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         drake.stopTriggeredAnimation(MOVEMENT_CONTROLLER, "jump2");
     }
     public void setupFastActionController(AnimationController<Varasuchus> controller) {
-        controller.triggerableAnim("tail_attack_right",
-                RawAnimation.begin().thenPlay("animation.varasuchus.tail_attack_right"));
-        controller.triggerableAnim("tail_attack_left",
-                RawAnimation.begin().thenPlay("animation.varasuchus.tail_attack_left"));
         controller.triggerableAnim("claw_left",
                 RawAnimation.begin().thenPlay("animation.varasuchus.claw_left"));
         controller.triggerableAnim("claw_right",

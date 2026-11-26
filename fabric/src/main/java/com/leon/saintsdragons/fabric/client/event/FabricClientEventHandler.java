@@ -5,6 +5,7 @@ import com.leon.saintsdragons.client.debug.DragonVisionDebugClient;
 import com.leon.saintsdragons.client.debug.DragonVisionDebugRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import com.leon.saintsdragons.client.camera.DragonRideCameraController;
+import com.leon.saintsdragons.client.camera.DragonScreenShake;
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
 import com.leon.saintsdragons.client.camera.DragonDiveCameraWobble;
@@ -19,19 +20,15 @@ import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
-import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class FabricClientEventHandler {
-    private static final double[] randomTremorOffsets = new double[3];
-
     // Raevyx beam camera state
     private static boolean wasBeaming = false;
     private static CameraType previousPerspective = null;
@@ -82,7 +79,10 @@ public class FabricClientEventHandler {
         Entity player = Minecraft.getInstance().getCameraEntity();
         if (player == null) return;
 
-        applyScreenShake(camera, player, partialTicks);
+        var shake = DragonScreenShake.sample(player, partialTicks);
+        if (shake != Vec3.ZERO) {
+            ((CameraAccessor) camera).saintsdragons$invokeMove(shake.x, shake.y, shake.z);
+        }
 
         ClientCameraImpulse.Offset impulse = ClientCameraImpulse.sample(partialTicks);
         if (impulse.active()) {
@@ -180,42 +180,6 @@ public class FabricClientEventHandler {
         float clampedPitch = Mth.clamp(currentPitch + output.pitchOffset(), -90.0f, 90.0f);
         cameraAccessor.saintsdragons$invokeSetRotation(currentYaw, clampedPitch);
         return true;
-    }
-
-    private static void applyScreenShake(Camera camera, Entity player, float partialTicks) {
-        double shakeDistanceScale = 64.0;
-        double distance = Double.MAX_VALUE;
-        float tremorAmount = 0.0F; // Reset tremor amount each frame
-
-        AABB aabb = player.getBoundingBox().inflate(shakeDistanceScale);
-        var level = Minecraft.getInstance().level;
-        if (level == null) return;
-
-        for (Mob screenShaker : level.getEntitiesOfClass(Mob.class, aabb, (mob -> mob instanceof ShakesScreen))) {
-            ShakesScreen shakesScreen = (ShakesScreen) screenShaker;
-            if (shakesScreen.canFeelShake(player) && screenShaker.distanceTo(player) < distance) {
-                distance = screenShaker.distanceTo(player);
-                float shakeAmount = shakesScreen.getScreenShakeAmount(partialTicks);
-                tremorAmount = Math.min((1F - (float) Math.min(1, distance / shakesScreen.getShakeDistance())) * Math.max(shakeAmount, 0F), 2.0F);
-            }
-        }
-
-        if (tremorAmount > 0) {
-            // Generate random offsets for camera movement
-            double intensity = tremorAmount * Minecraft.getInstance().options.screenEffectScale().get();
-
-            CameraAccessor cameraAccessor = (CameraAccessor) camera;
-            cameraAccessor.saintsdragons$invokeMove(
-                randomTremorOffsets[0] * 0.2F * intensity,
-                randomTremorOffsets[1] * 0.2F * intensity,
-                randomTremorOffsets[2] * 0.5F * intensity
-            );
-
-            // Update random offsets for next frame
-            randomTremorOffsets[0] = (Math.random() - 0.5) * 2.0;
-            randomTremorOffsets[1] = (Math.random() - 0.5) * 2.0;
-            randomTremorOffsets[2] = (Math.random() - 0.5) * 2.0;
-        }
     }
 
 }

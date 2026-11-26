@@ -253,7 +253,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private float clientSwimPitchRad = 0f;
     private float prevClientSwimPitchRad = 0f;
     private boolean useLeftClawNext = true;
-    private boolean useLeftTailAttackNext = true;
     private static final float SHAKE_DECAY_PER_TICK = VarasuchusStatProfile.Entity.SHAKE_DECAY_PER_TICK;
     private final ScreenShakeComponent screenShakeComponent;
     private int phaseTwoLingerTicks = 0;
@@ -483,9 +482,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
         if (!isPhaseTwoActive()) {
             groundDashWindupTicks = VarasuchusStatProfile.DashAbility.PHASE_ONE_WINDUP_TICKS;
-            triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tail_swipe_left");
+            triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "dash_tail_swipe");
             if (!this.level().isClientSide) {
-                this.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_TAIL_SWIPE.get(), 1.0f, 1.0f, 100);
+                this.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_DASH_TAIL_SWIPE.get(), 1.0f, 1.0f, 100);
             }
             return;
         }
@@ -1424,15 +1423,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         useLeftClawNext = !useLeftClawNext;
     }
 
-    public boolean shouldUseLeftTailAttack() {
-        return useLeftTailAttackNext;
-    }
-
-    public void toggleTailAttackSide() {
-        useLeftTailAttackNext = !useLeftTailAttackNext;
-    }
-
-
     @Override
     public RiderAbilityBinding getAttackRiderAbility() {
         if (getMeleeMode() == 1) {
@@ -1751,6 +1741,21 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private void updateSittingProgress() {
         if (level().isClientSide) {
             return;
+        }
+
+        if (isOrderedToSit()) {
+            if (getCommand() == 1 && isPhaseTwoActive()) {
+                if (isAlive() && !isDying()) {
+                    clearSitTransitionState();
+                    phaseTwoLingerTicks = 0;
+                    combatManager.forceUseAbility(ModAbilities.VARASUCHUS_PHASE_SHIFT);
+                }
+                return;
+            }
+            // The phase shift and sit-down are triggered on the same controller.
+            if (isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT)) {
+                return;
+            }
         }
 
         if (this.isInWaterOrBubble()) {

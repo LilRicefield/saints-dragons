@@ -36,7 +36,7 @@ public class StegonautAnimationHandler {
             new AnimationHelper.Transitions(
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS,
                     AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS, 4, 4, 4, 4, 4, 4);
-    private static final int JUMP_TRANSITION_TICKS = 1;
+    private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
     private static final int ACTION_TRANSITION_TICKS = 5;
     
     public StegonautAnimationHandler(Stegonaut drake) {
@@ -61,7 +61,7 @@ public class StegonautAnimationHandler {
 
     public PlayState handleMovementAnimation(AnimationState<Stegonaut> state) {
         if (AnimationHelper.holdTriggeredAnimation(
-                state, JUMP_TRANSITION_TICKS, JUMP_ANIM, JUMP_LANDED_ANIM)) {
+                state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP_ANIM, JUMP_LANDED_ANIM, FLEX)) {
             return PlayState.CONTINUE;
         }
         if (drake.isInWaterOrBubble()) {

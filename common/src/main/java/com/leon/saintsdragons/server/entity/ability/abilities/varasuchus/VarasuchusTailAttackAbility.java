@@ -39,13 +39,10 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
     };
 
     private boolean appliedHit;
-    private final boolean useLeftTail;
 
     public VarasuchusTailAttackAbility(DragonAbilityType<Varasuchus, VarasuchusTailAttackAbility> type,
                                        Varasuchus user) {
         super(type, user, TRACK, VarasuchusStatProfile.TailAttackAbility.COOLDOWN_TICKS);
-        this.useLeftTail = user.shouldUseLeftTailAttack();
-        user.toggleTailAttackSide();
     }
 
     @Override
@@ -63,8 +60,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
         if (section.sectionType == STARTUP) {
             Varasuchus dragon = getUser();
             dragon.lockRiderControls(CONTROL_LOCK_TICKS);
-            String animName = useLeftTail ? "tail_attack_left" : "tail_attack_right";
-            dragon.triggerAnim(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, animName);
+            dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tail_attack");
             if (!dragon.level().isClientSide) {
                 dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_TAIL_ATTACK.get(), 1.0f, 1.0f, TAIL_ATTACK_SOUND_TICKS);
             }
