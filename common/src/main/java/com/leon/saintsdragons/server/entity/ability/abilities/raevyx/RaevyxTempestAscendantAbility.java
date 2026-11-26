@@ -39,7 +39,7 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
 
     public static final CastTiming GROUND_TIMING = new CastTiming(104, 3.1667F * 20, 10, 144,
             new ShakeWindow(1.59F * 20, 2.67F * 20, 1.25F),
-            new ShakeWindow(3.35F * 20, 4.60F * 20, 1.75F));
+            new ShakeWindow(3.0F * 20, 4.60F * 20, 1.75F));
     public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 150,
             new ShakeWindow(35, 110, 1.5F), null);
 
