@@ -166,20 +166,21 @@ public final class RaevyxStatProfile {
         public static final float EFFORT_RESPONSE = 0.20F;
         public static final float DIVE_POSE_PRIORITY_THRESHOLD = 0.10F;
         public static final int MODE_SETTLE_TICKS = 6;
-        // Pose anchors: glide below GLIDE_ENTER, full flap here, full sprint at SPRINT_EFFORT
         public static final float FULL_FLAP_EFFORT = 0.50F;
-        // Fixed glide interval, then a base flapping duration plus a random extension per burst
         public static final int CRUISE_GLIDE_TICKS = 85;
         public static final int CRUISE_FLAP_TICKS = 60;
         public static final int CRUISE_FLAP_EXTRA_TICKS = 40;
         public static final float POSE_BLEND_RESPONSE = 0.30F;
         public static final float IDLE_BLEND_RESPONSE = 0.15F;
-        // Molang wing strokes repeat every 360 / frequency seconds within the longer keyed clips
-        public static final float IDLE_CYCLE_TICKS = 360.0F / 200.0F * 20.0F;
-        public static final float FLAP_CYCLE_TICKS = 360.0F / 200.0F * 20.0F;
-        public static final float SPRINT_CYCLE_TICKS = 360.0F / 350.0F * 20.0F;
+        private static final double FLAP_CYCLE_SECONDS = 1.6667D;
+        private static final double SPRINT_CYCLE_SECONDS = 1.25D;
+        private static final double IDLE_CYCLE_SECONDS = 1.6667D;
+        public static final float FLAP_CYCLE_TICKS = (float) (FLAP_CYCLE_SECONDS * 20.0D);
+        public static final float SPRINT_CYCLE_TICKS = (float) (SPRINT_CYCLE_SECONDS * 20.0D);
+        public static final float IDLE_CYCLE_TICKS = (float) (IDLE_CYCLE_SECONDS * 20.0D);
         public static final int BLEND_ENTRY_TICKS = 6;
         public static final float MIN_AUDIBLE_WINGBEAT_WEIGHT = 0.25F;
+        private static final float DIVE_WING_ARM_MAX_WEIGHT = 0.85F;
         public static final DragonFlightBlend.Profile BLEND_PROFILE = new DragonFlightBlend.Profile(
                 GLIDE_ENTER, FULL_FLAP_EFFORT, SPRINT_EFFORT, POSE_BLEND_RESPONSE,
                 FLAP_CYCLE_TICKS, SPRINT_CYCLE_TICKS, IDLE_BLEND_RESPONSE, IDLE_CYCLE_TICKS);
@@ -190,11 +191,12 @@ public final class RaevyxStatProfile {
         public static final DragonFlightAnimationProfile ANIMATION_PROFILE = new DragonFlightAnimationProfile(
                 PROFILE, BLEND_PROFILE,
                 new DragonFlightAnimationProfile.Clips("animation.raevyx.fly_glide",
-                        // Start each sine stroke at its upper wing position. keep Molang time continuous
-                        DragonFlightAnimationProfile.Clip.procedural("animation.raevyx.flap", 360.0D / 200.0D * 20.0D, 90.0D / 200.0D * 20.0D),
-                        DragonFlightAnimationProfile.Clip.procedural("animation.raevyx.sprint_flap", 360.0D / 350.0D * 20.0D, 90.0D / 350.0D * 20.0D),
-                        DragonFlightAnimationProfile.Clip.procedural("animation.raevyx.fly_idle", 360.0D / 200.0D * 20.0D, 90.0D / 200.0D * 20.0D),
-                        "raevyx_flap"),
+                        // Align the lowest wing poses when blending the keyed strokes.
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.raevyx.flap", 0.9583D / FLAP_CYCLE_SECONDS),
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.raevyx.sprint_flap", 0.5833D / SPRINT_CYCLE_SECONDS),
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.raevyx.fly_idle", 0.8333D / IDLE_CYCLE_SECONDS),
+                        "raevyx_flap", "animation.raevyx.glide_down",
+                        Map.of("leftwingarm", DIVE_WING_ARM_MAX_WEIGHT, "rightwingarm", DIVE_WING_ARM_MAX_WEIGHT)),
                 new DragonFlightAnimationProfile.Speeds(RiderController.BASE_FLIGHT_SPEED_MULT,
                         RiderController.SPRINT_FLIGHT_SPEED_MULT, AutonomousFlightBehaviour.CRUISE_SPEED),
                 DIVE_POSE_PRIORITY_THRESHOLD, BLEND_ENTRY_TICKS, MIN_AUDIBLE_WINGBEAT_WEIGHT);

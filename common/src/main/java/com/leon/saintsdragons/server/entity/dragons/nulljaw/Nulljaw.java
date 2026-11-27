@@ -541,16 +541,10 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     private void handleRiderFlight(Player rider) {
-        float forward = rider.zza;
-        float strafe = rider.xxa;
-        if (forward < 0.0F) {
-            forward *= 0.5F;
-        }
+        if (isRiddenByRemotePlayer()) return;
 
         float currentYaw = this.getYRot();
-        float targetYaw = rider.getYRot();
-        float rawDiff = Mth.wrapDegrees(targetYaw - currentYaw);
-        float yaw = currentYaw + (rawDiff * 0.35F);
+        float yaw = getRiderSteeringYaw(rider, 0.35F);
 
         this.yRotO = currentYaw;
         this.yBodyRotO = this.yBodyRot;
@@ -560,6 +554,14 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
         this.yBodyRot = yaw;
         this.setYHeadRot(yaw);
         this.setXRot(0.0F);
+
+        // Vanilla calls tickRidden on every side. Only the controlling rider integrates flight.
+        if (!isControlledByLocalInstance()) return;
+        float forward = rider.zza;
+        float strafe = rider.xxa;
+        if (forward < 0.0F) {
+            forward *= 0.5F;
+        }
 
         float yawRad = yaw * Mth.DEG_TO_RAD;
         float pitchRad = rider.getXRot() * Mth.DEG_TO_RAD;

@@ -44,13 +44,10 @@ public final class DragonRiderControllerHelper {
     }
 
     public static void syncYawToRider(RideableDragonBase dragon, Player player, float flyingBlend, float groundBlend) {
-        if (dragon.isRiderLookLocked()) return;
+        if (dragon.isRiderLookLocked() || dragon.isRiddenByRemotePlayer()) return;
         boolean flying = dragon.isFlying();
-        float currentYaw = dragon.getYRot();
-        float targetYaw = player.getYRot();
-        float rawDiff = Mth.wrapDegrees(targetYaw - currentYaw);
         float blend = flying ? flyingBlend : groundBlend;
-        float newYaw = currentYaw + rawDiff * blend;
+        float newYaw = dragon.getRiderSteeringYaw(player, blend);
         dragon.setYRot(newYaw);
         dragon.yBodyRot = newYaw;
         dragon.yHeadRot = newYaw;

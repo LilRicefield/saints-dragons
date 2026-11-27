@@ -84,6 +84,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     private static final double NEAR_GROUND_DUST_SCAN_DISTANCE = 10.0D;
     private static final int NEAR_GROUND_DUST_INTERVAL = 2;
     private static final int NEAR_WATER_SPLASH_INTERVAL = 2;
+    private static final int RIDER_DIVE_POSE_HOLD_TICKS = 3;
     private static final int RIDER_WATER_FLIGHT_MIN_TICKS = 55;
     private static final int RIDER_WATER_FLIGHT_MAX_TICKS = 100;
     private static final double RIDER_WATER_FLIGHT_HANDOFF_SPEED = 0.12D;
@@ -111,6 +112,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     public int groundTicks;
     private Vec3 lastFlightAnimationPosition;
     private Vec3 lastDivePosePosition;
+    private int lastDivePoseMovementTick;
     private final DragonCombatAim combatAim = new DragonCombatAim(this);
     private DragonCombatDecisionSupport combatDecisionSupport;
     protected final PathNavigateGround groundNav;
@@ -968,23 +970,32 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     private void tickDivePose() {
         boolean aerial = isFlying() || isLanding() || isTakeoff();
         float target;
-        if (level().isClientSide && !isControlledByLocalInstance()) {
-            target = aerial ? this.entityData.get(DATA_DIVE_POSE_TARGET) : 0.0F;
+        if (!level().isClientSide) {
+            target = sampleServerDivePoseTarget(aerial);
+            this.entityData.set(DATA_DIVE_POSE_TARGET, target);
+        } else if (isControlledByLocalInstance()) {
+            target = DragonFlightVisuals.computeDivePoseTarget(aerial, getDeltaMovement());
         } else {
-            Vec3 velocity = getDeltaMovement();
-            if (!level().isClientSide) {
-                Vec3 currentPosition = position();
-                if (getControllingPassenger() instanceof Player) {
-                    velocity = lastDivePosePosition == null ? Vec3.ZERO : currentPosition.subtract(lastDivePosePosition);
-                }
-                lastDivePosePosition = currentPosition;
-            }
-            target = DragonFlightVisuals.computeDivePoseTarget(aerial, velocity);
-            if (!level().isClientSide) {
-                this.entityData.set(DATA_DIVE_POSE_TARGET, target);
-            }
+            target = aerial ? this.entityData.get(DATA_DIVE_POSE_TARGET) : 0.0F;
         }
         DragonFlightVisuals.tickDivePose(divePoseState, target);
+    }
+
+    private float sampleServerDivePoseTarget(boolean aerial) {
+        if (!aerial || !(getControllingPassenger() instanceof Player)) {
+            lastDivePosePosition = null;
+            return DragonFlightVisuals.computeDivePoseTarget(aerial, getDeltaMovement());
+        }
+        Vec3 current = position();
+        Vec3 previous = lastDivePosePosition;
+        if (current.equals(previous)) {
+            // Vehicle movement packets can straddle server ticks during a continuous dive.
+            return tickCount - lastDivePoseMovementTick <= RIDER_DIVE_POSE_HOLD_TICKS
+                    ? this.entityData.get(DATA_DIVE_POSE_TARGET) : 0.0F;
+        }
+        lastDivePosePosition = current;
+        lastDivePoseMovementTick = tickCount;
+        return previous == null ? 0.0F : DragonFlightVisuals.computeDivePoseTarget(true, current.subtract(previous));
     }
 
     private void tickServerRiderDiveInput() {

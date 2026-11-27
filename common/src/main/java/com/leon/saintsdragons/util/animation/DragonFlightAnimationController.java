@@ -121,6 +121,7 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         double flapTime = loopTick(flapSourceTime, flap.length());
         double sprintTime = loopTick(sprintSourceTime, sprint.length());
         double idleTime = loopTick(idleSourceTime, idle.length());
+        double diveTime = diveWeight > 0.0F ? loopTick(seekTime, glideDown.length()) : 0.0D;
 
         // Replace this controller's channels without taking ownership of unauthored channels.
         for (String name : entryChannels.keySet()) {
@@ -138,10 +139,11 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
             mix(mixedPose, idlePose, idleWeight, mixedPose, initial);
             if (entryWeight < 1.0F) mix(entryPose.get(name), mixedPose, entryWeight, mixedPose, initial);
-            if (diveWeight > 0.0F) {
-                DragonAnimationSampler.sample(glideDownTracks.get(name), loopTick(seekTime, glideDown.length()),
-                        seekTime, glideDownPose);
-                mixDivePose(mixedPose, glideDownPose, diveWeight);
+            BoneAnimation diveTrack = diveWeight > 0.0F ? glideDownTracks.get(name) : null;
+            if (diveTrack != null) {
+                DragonAnimationSampler.sample(diveTrack, diveTime, seekTime, glideDownPose);
+                float boneWeight = Math.min(diveWeight, profile.clips().diveBoneWeightLimits().getOrDefault(name, 1.0F));
+                mixDivePose(mixedPose, glideDownPose, boneWeight, initial, channels(diveTrack));
             }
             BoneAnimationQueue queue = getBoneAnimationQueues().computeIfAbsent(name, ignored -> new BoneAnimationQueue(bone));
             writePose(queue, mixedPose, entryChannels.get(name));
@@ -283,11 +285,11 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         for (int i = 3; i < result.length; i++) result[i] = Mth.lerp(weight, from[i], to[i]);
     }
 
-    private static void mixDivePose(float[] pose, float[] divePose, float weight) {
-        float blend = Mth.clamp(weight, 0.0F, 1.0F);
-        for (int i = 0; i < pose.length; i++) {
-            pose[i] = Mth.lerp(blend, pose[i], divePose[i]);
-        }
+    private void mixDivePose(float[] pose, float[] divePose, float weight, BoneSnapshot initial, int channels) {
+        if ((channels & ROTATION) == 0) System.arraycopy(pose, 0, divePose, 0, 3);
+        if ((channels & POSITION) == 0) System.arraycopy(pose, 3, divePose, 3, 3);
+        if ((channels & SCALE) == 0) System.arraycopy(pose, 6, divePose, 6, 3);
+        mix(pose, divePose, weight, pose, initial);
     }
 
     private static void writePose(BoneAnimationQueue queue, float[] pose, int channels) {

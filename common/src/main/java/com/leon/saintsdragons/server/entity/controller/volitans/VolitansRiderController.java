@@ -8,7 +8,6 @@ import com.leon.saintsdragons.server.flight.DragonRiderFlightSettings;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
 import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -56,6 +55,7 @@ public final class VolitansRiderController {
 
     public void tickRidden(Player rider) {
         DragonRiderControllerHelper.clearRiderFallAndTarget(dragon, rider);
+        if (dragon.isRiddenByRemotePlayer()) return;
 
         if ((dragon.isFlying() || dragon.isInWaterOrBubble()) && !dragon.isRiderPitchKeyMode()) {
             syncRiderLook(rider);
@@ -71,9 +71,7 @@ public final class VolitansRiderController {
     }
 
     private void syncRiderYaw(Player rider) {
-        float currentYaw = dragon.getYRot();
-        float yawDelta = Mth.wrapDegrees(rider.getYRot() - currentYaw);
-        float blendedYaw = currentYaw + yawDelta * 0.18F;
+        float blendedYaw = dragon.getRiderSteeringYaw(rider, 0.18F);
         dragon.setYRot(blendedYaw);
         dragon.yBodyRotO = dragon.yBodyRot;
         dragon.yBodyRot = blendedYaw;

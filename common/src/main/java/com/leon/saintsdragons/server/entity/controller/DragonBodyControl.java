@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.controller;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +20,7 @@ public class DragonBodyControl extends BodyRotationControl {
     private final float bodyLagStillSpeed;
     private final float bodyMaxDelta;
     private boolean trackingSuspended = true;
+    private float previousRiddenYaw = Float.NaN;
 
     public DragonBodyControl(Mob entity, float turnSpeed) {
         this(entity, turnSpeed, 50.0f, 0.3f, 0.10f, 45.0f);
@@ -37,6 +39,17 @@ public class DragonBodyControl extends BodyRotationControl {
 
     @Override
     public void clientTick() {
+        if (this.entity instanceof RideableDragonBase dragon && dragon.isRiddenByRemotePlayer()) {
+            float heading = dragon.getSyncedRiddenYaw();
+            float previous = Float.isNaN(previousRiddenYaw) ? dragon.yBodyRot : previousRiddenYaw;
+            // Average two samples on the shortest arc. A held heading settles on the next tick.
+            dragon.yBodyRot = Mth.rotLerp(0.5F, previous, heading);
+            dragon.setYRot(dragon.yBodyRot);
+            previousRiddenYaw = heading;
+            this.trackingSuspended = true;
+            return;
+        }
+        previousRiddenYaw = Float.NaN;
         if (this.entity.isVehicle()) {
             this.trackingSuspended = true;
             return;

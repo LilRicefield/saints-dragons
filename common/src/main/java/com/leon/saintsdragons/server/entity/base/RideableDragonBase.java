@@ -47,6 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public abstract class RideableDragonBase extends DragonEntity {
     private static final Logger LOGGER = LoggerFactory.getLogger(RideableDragonBase.class);
     private static final int MAX_PERSISTED_FLIGHT_MODE = 5;
+    private static final int RIDER_YAW_UNITS_PER_DEGREE = 64;
     private final Set<String> warnedMissingActions = new HashSet<>();
     protected final Map<String, Vec3> clientLocatorCache = new ConcurrentHashMap<>();
     private final Map<String, Integer> clientLocatorTicks = new ConcurrentHashMap<>();
@@ -80,6 +81,8 @@ public abstract class RideableDragonBase extends DragonEntity {
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_CONFIGURED_GROUND_RUN_SPEED =
             SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_RIDDEN_YAW =
+            SynchedEntityData.defineId(RideableDragonBase.class, EntityDataSerializers.INT);
 
     private int riderControlLockTicks = 0;
     private int riderFlexCooldownTicks = 0;
@@ -170,6 +173,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         this.entityData.define(DATA_GOING_DOWN, false);
         this.entityData.define(DATA_ACCELERATING, false);
         this.entityData.define(DATA_CONFIGURED_GROUND_RUN_SPEED, -1.0F);
+        this.entityData.define(DATA_RIDDEN_YAW, -1);
         defineRideableDragonData();
     }
 
@@ -835,14 +839,26 @@ public abstract class RideableDragonBase extends DragonEntity {
         riderFlightThrottle = 0.0D;
     }
 
+    public final boolean isRiddenByRemotePlayer() {
+        return level().isClientSide && getControllingPassenger() instanceof Player rider && !rider.isLocalPlayer();
+    }
+
+    public final float getRiderSteeringYaw(Player rider, float blend) {
+        // The rider's vehicle packet already carries the result of this turn to the server.
+        return rider.isLocalPlayer() ? Mth.rotLerp(blend, getYRot(), rider.getYRot()) : getYRot();
+    }
+
+    public final float getSyncedRiddenYaw() {
+        int yaw = entityData.get(DATA_RIDDEN_YAW);
+        return yaw < 0 ? getYRot() : (float) yaw / RIDER_YAW_UNITS_PER_DEGREE;
+    }
+
     protected void copyRiderYaw(Player player) {
-        if (player == null || isRiderLookLocked()) {
+        if (player == null || isRiderLookLocked() || isRiddenByRemotePlayer()) {
             return;
         }
 
-        float currentYaw = this.getYRot();
-        float yawDelta = Mth.wrapDegrees(player.getYRot() - currentYaw);
-        float blendedYaw = currentYaw + yawDelta * 0.18F;
+        float blendedYaw = getRiderSteeringYaw(player, 0.18F);
 
         this.setYRot(blendedYaw);
         this.yBodyRotO = this.yBodyRot;
@@ -1225,6 +1241,11 @@ public abstract class RideableDragonBase extends DragonEntity {
         }
 
         boolean mounted = isVehicle();
+        // Position-only movement updates can interrupt vanilla yaw interpolation on observers.
+        int yaw = mounted && getControllingPassenger() instanceof Player
+                ? Math.floorMod(Math.round(getYRot() * RIDER_YAW_UNITS_PER_DEGREE), 360 * RIDER_YAW_UNITS_PER_DEGREE)
+                : -1;
+        entityData.set(DATA_RIDDEN_YAW, yaw);
         if (mounted && !wasVehicleLastTick) {
             onMountedStateStarted();
         } else if (!mounted && wasVehicleLastTick) {

@@ -48,6 +48,7 @@ public record IgnivorusRiderController(Ignivorus dragon) {
 
     public void tickRidden(Player player, Vec3 travelVector) {
         DragonRiderControllerHelper.clearRiderFallAndTarget(dragon, player);
+        if (dragon.isRiddenByRemotePlayer()) return;
         DragonRiderControllerHelper.syncYawToRider(dragon, player, 0.35F, 0.28F);
         if (dragon.isFlying() && !isTakeoffWindowActive()) {
             double distanceToGround = getDistanceToGround();

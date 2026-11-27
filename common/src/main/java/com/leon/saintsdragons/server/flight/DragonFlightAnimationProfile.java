@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.flight;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+
 /**
  * Opt-in flight animation settings. Speed multipliers describe existing movement, never change it
  * New fliers return this profile from getFlightAnimationProfile(), install DragonFlightAnimationController,
@@ -22,9 +24,18 @@ public record DragonFlightAnimationProfile(
     public record Speeds(double riderCruise, double riderSprint, double aiCruise) {}
 
     public record Clips(String glide, Clip flap, Clip sprint, Clip idle, String wingbeatSound,
-                        @Nullable String glideDown) {
+                        @Nullable String glideDown, Map<String, Float> diveBoneWeightLimits) {
+        public Clips {
+            diveBoneWeightLimits = Map.copyOf(diveBoneWeightLimits);
+        }
+
         public Clips(String glide, Clip flap, Clip sprint, Clip idle, String wingbeatSound) {
             this(glide, flap, sprint, idle, wingbeatSound, null);
+        }
+
+        public Clips(String glide, Clip flap, Clip sprint, Clip idle, String wingbeatSound,
+                     @Nullable String glideDown) {
+            this(glide, flap, sprint, idle, wingbeatSound, glideDown, Map.of());
         }
     }
 
