@@ -253,7 +253,7 @@ public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
                         && entity.distanceToSqr(dragon) <= EXIT_RADIUS * EXIT_RADIUS
         );
         for (LivingEntity target : targets) {
-            target.hurt(source, damage);
+            dragon.hurtWithPhysicalDamage(target, source, damage);
             Vec3 motion = target.getDeltaMovement();
             target.setDeltaMovement(motion.x * 0.35D, Math.max(motion.y, EXIT_UPWARD_KNOCK), motion.z * 0.35D);
             target.hurtMarked = true;

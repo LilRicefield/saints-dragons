@@ -176,7 +176,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
             if (target.distanceToSqr(dragon) > SLAM_RADIUS * SLAM_RADIUS) {
                 continue;
             }
-            target.hurt(server.damageSources().mobAttack(dragon), damage);
+            dragon.hurtWithPhysicalDamage(target, server.damageSources().mobAttack(dragon), damage);
             Vec3 direction = target.position().subtract(dragon.position());
             direction = new Vec3(direction.x, 0.0D, direction.z);
             if (direction.lengthSqr() < 1.0E-4D) {
@@ -236,7 +236,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
             if (target.distanceToSqr(dragon) > radiusSqr) {
                 continue;
             }
-            target.hurt(server.damageSources().mobAttack(dragon), damage);
+            dragon.hurtWithPhysicalDamage(target, server.damageSources().mobAttack(dragon), damage);
             Vec3 direction = target.position().subtract(dragon.position());
             direction = new Vec3(direction.x, 0.0D, direction.z);
             if (direction.lengthSqr() < 1.0E-4D) {

@@ -2599,7 +2599,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                         && entity.isAlive()
                         && entity.attackable()
                         && !this.isAlly(entity))) {
-            target.hurt(this.damageSources().mobAttack(this), scaleAbilityDamage("dash", RIDER_FORWARD_DASH_DAMAGE));
+            hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), scaleAbilityDamage("dash", RIDER_FORWARD_DASH_DAMAGE));
         }
     }
 

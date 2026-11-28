@@ -154,7 +154,7 @@ public final class AtroxiiaSlitherAbility extends DragonAbility<Atroxiia> {
             if (contactHitCooldowns.containsKey(target.getId())) {
                 continue;
             }
-            if (!target.hurt(dragon.level().damageSources().mobAttack(dragon), contactDamage)) {
+            if (!dragon.hurtWithPhysicalDamage(target, dragon.level().damageSources().mobAttack(dragon), contactDamage)) {
                 continue;
             }
 

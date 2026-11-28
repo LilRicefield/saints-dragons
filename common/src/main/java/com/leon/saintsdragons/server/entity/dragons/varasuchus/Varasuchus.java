@@ -570,7 +570,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
             for (LivingEntity target : entities) {
                 float damage = phaseTwo ? resolveDashClawDamage() : resolveDashTailSwipeDamage();
-                target.hurt(this.damageSources().mobAttack(this), damage);
+                hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), damage);
 
                 if (!phaseTwo) {
                     Vec3 knockbackDir = target.position().subtract(this.position()).normalize();

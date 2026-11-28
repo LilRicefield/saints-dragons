@@ -121,7 +121,8 @@ public class RaevyxImpalerAbility extends DragonAbility<Raevyx> {
         float armorPenetration = isSupercharged ? RaevyxStatProfile.ImpalerAbility.BOOSTED_ARMOR_PENETRATION : RaevyxStatProfile.ImpalerAbility.BASE_ARMOR_PENETRATION;
         float armor = (float) target.getAttributeValue(Attributes.ARMOR);
         float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-        float desiredPostArmor = damageAfterArmor(resolveGoreDamage() * mult, Math.max(0f, armor - armorPenetration), toughness);
+        float damage = wyvern.scalePhysicalHitDamage(target, resolveGoreDamage() * mult);
+        float desiredPostArmor = damageAfterArmor(damage, Math.max(0f, armor - armorPenetration), toughness);
         float rawToDeal = solveRawDamageForPostArmor(desiredPostArmor, armor, toughness);
         target.hurt(src, rawToDeal);
         wyvern.noteAggroFrom(target);

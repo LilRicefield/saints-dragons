@@ -116,7 +116,8 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
         float armorPenetration = phaseTwo ? VarasuchusStatProfile.HornGoreAbility.BOOSTED_ARMOR_PENETRATION : VarasuchusStatProfile.HornGoreAbility.BASE_ARMOR_PENETRATION;
         float armor = (float) target.getAttributeValue(Attributes.ARMOR);
         float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-        float desiredPostArmor = damageAfterArmor(configuredDamage, Math.max(0f, armor - armorPenetration), toughness);
+        float damage = dragon.scalePhysicalHitDamage(target, configuredDamage);
+        float desiredPostArmor = damageAfterArmor(damage, Math.max(0f, armor - armorPenetration), toughness);
         float rawToDeal = solveRawDamageForPostArmor(desiredPostArmor, armor, toughness);
         target.hurt(src, rawToDeal);
         Vec3 look = dragon.getLookAngle().normalize();

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Predator;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
@@ -57,6 +58,11 @@ public final class CodexTraitTooltip {
             lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.elemental_damage_bonus",
                     formatTraitNumber((modifiers.elementalDamage() - 1.0D) * 100.0D)));
             lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.elemental_damage_rules"));
+        }
+        if (modifiers.lowHealthPhysicalDamageBonus() > 0.0D) {
+            lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.low_health_physical_damage_bonus",
+                    formatTraitNumber(modifiers.lowHealthPhysicalDamageBonus() * 100.0D),
+                    formatTraitNumber(Predator.HEALTH_THRESHOLD * 100.0D)));
         }
         if (modifiers.armor() != null) {
             lines.add(Component.translatable("saintsdragons.gui.draconic_codex.trait.armor",

@@ -83,7 +83,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
         float damage = dragon.getConfiguredAbilityDamage(damageKey, baseDamage);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        boolean hurt = target.hurt(source, damage);
+        boolean hurt = dragon.hurtWithPhysicalDamage(target, source, damage);
 
         Vec3 push = dragon.getLookAngle().scale(CindervaneStatProfile.BiteAbility.PUSH_STRENGTH);
         target.push(push.x, dragon.isFlying() ? CindervaneStatProfile.BiteAbility.AERIAL_OR_SWIM_LIFT : CindervaneStatProfile.BiteAbility.GROUND_LIFT, push.z);

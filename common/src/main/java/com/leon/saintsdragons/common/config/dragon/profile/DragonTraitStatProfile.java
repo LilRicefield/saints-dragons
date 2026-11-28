@@ -61,6 +61,18 @@ public final class DragonTraitStatProfile {
         }
     }
 
+    public static final class Predator {
+        public static final double HEALTH_THRESHOLD = 0.30D;
+        public static final double I_DAMAGE_BONUS = 0.03D;
+        public static final double II_DAMAGE_BONUS = 0.06D;
+        public static final double III_DAMAGE_BONUS = 0.09D;
+        public static final double IV_DAMAGE_BONUS = 0.12D;
+        public static final double V_DAMAGE_BONUS = 0.15D;
+
+        private Predator() {
+        }
+    }
+
     public static final class Resonance {
         public static final double I_DAMAGE_MULTIPLIER = 1.06D;
         public static final double II_DAMAGE_MULTIPLIER = 1.12D;

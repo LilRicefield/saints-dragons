@@ -165,7 +165,7 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
         DamageSource source = owner != null ? damageSources().mobAttack(owner) : damageSources().generic();
         for (LivingEntity target : targets) {
             hitEntities.add(target.getUUID());
-            target.hurt(source, damage);
+            target.hurt(source, owner != null ? owner.scalePhysicalHitDamage(target, damage) : damage);
             Vec3 knockDir = target.position().subtract(position());
             knockDir = new Vec3(knockDir.x, 0.0D, knockDir.z);
             if (knockDir.lengthSqr() < 1.0E-4D) {

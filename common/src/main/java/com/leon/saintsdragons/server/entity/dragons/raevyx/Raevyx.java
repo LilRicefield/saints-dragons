@@ -1654,7 +1654,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                     continue;
                 }
 
-                target.hurt(this.damageSources().mobAttack(this), getConfiguredDashDamage());
+                hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), getConfiguredDashDamage());
                 double knockbackStrength = RaevyxStatProfile.FlashstepAbility.KNOCKBACK_STRENGTH;
                 double dx = target.getX() - damageCenter.x;
                 double dz = target.getZ() - damageCenter.z;

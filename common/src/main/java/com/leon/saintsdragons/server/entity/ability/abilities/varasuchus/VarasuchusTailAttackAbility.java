@@ -86,7 +86,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
     }
 
     private void applyHit(Varasuchus dragon, LivingEntity target) {
-        float desiredDamage = resolveBaseDamage() * dragon.getHungerMeleeDamageMultiplier();
+        float desiredDamage = dragon.scalePhysicalHitDamage(target, resolveBaseDamage() * dragon.getHungerMeleeDamageMultiplier());
         float armor = (float) target.getAttributeValue(Attributes.ARMOR);
         float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float rawToDeal = solveRawDamageForPostArmor(desiredDamage, armor, toughness);

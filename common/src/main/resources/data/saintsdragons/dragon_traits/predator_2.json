@@ -1,0 +1,8 @@
+{
+  "low_health_physical_damage_bonus": 0.06,
+  "roll": {
+    "family": "saintsdragons:predator",
+    "weight": 250,
+    "stackable": true
+  }
+}

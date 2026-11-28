@@ -148,7 +148,7 @@ public final class RaevyxThunderfallAbility {
                         && entity.attackable()
                         && !dragon.isAlly(entity)
                         && horizontalDistanceToSqr(entity.getBoundingBox(), origin) <= radius * radius)) {
-            target.hurt(server.damageSources().mobAttack(dragon), damage);
+            dragon.hurtWithPhysicalDamage(target, server.damageSources().mobAttack(dragon), damage);
             impactTargets.add(target);
             Vec3 outward = target.position().subtract(origin).multiply(1.0D, 0.0D, 1.0D);
             if (outward.lengthSqr() < 1.0E-4D) {

@@ -27,6 +27,7 @@ public final class DragonTraitNetworkCodec {
         buffer.writeDouble(modifiers.criticalDamageReduction());
         buffer.writeDouble(modifiers.armorToughnessBonus());
         buffer.writeDouble(modifiers.elementalDamage());
+        buffer.writeDouble(modifiers.lowHealthPhysicalDamageBonus());
         buffer.writeVarInt(modifiers.abilityDamage().size());
         for (Map.Entry<String, Double> damage : modifiers.abilityDamage().entrySet()) {
             buffer.writeUtf(damage.getKey(), 128);
@@ -51,6 +52,7 @@ public final class DragonTraitNetworkCodec {
         double criticalReduction = buffer.readDouble();
         double toughness = buffer.readDouble();
         double elementalDamage = buffer.readDouble();
+        double lowHealthPhysicalDamageBonus = buffer.readDouble();
         int abilityCount = buffer.readVarInt();
         if (abilityCount < 0 || abilityCount > 256) {
             throw new IllegalArgumentException("Invalid dragon trait ability count");
@@ -63,6 +65,6 @@ public final class DragonTraitNetworkCodec {
                 ? new DragonTraitDefinition.Roll(buffer.readResourceLocation(), buffer.readVarInt(), buffer.readBoolean())
                 : null;
         return new DragonTraitDefinition(id, new DragonStatModifiers(health, damage, abilities, armor,
-                armorBonus, regeneration, criticalReduction, toughness, elementalDamage), roll);
+                armorBonus, regeneration, criticalReduction, toughness, elementalDamage, lowHealthPhysicalDamageBonus), roll);
     }
 }

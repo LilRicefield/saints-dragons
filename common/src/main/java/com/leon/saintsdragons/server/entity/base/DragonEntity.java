@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Predator;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
@@ -2249,6 +2250,17 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     private float scaleAbilityDamage(String key, double damage, DragonElement element) {
         return DragonElementalDamage.scale(damage, getDamageMultiplier(key), getStatModifiers().elementalDamage(), element);
+    }
+
+    public final boolean hurtWithPhysicalDamage(LivingEntity target, DamageSource source, float damage) {
+        return target.hurt(source, scalePhysicalHitDamage(target, damage));
+    }
+
+    public final float scalePhysicalHitDamage(LivingEntity target, float damage) {
+        if (target.getHealth() >= target.getMaxHealth() * Predator.HEALTH_THRESHOLD) {
+            return damage;
+        }
+        return (float) (damage * (1.0D + getStatModifiers().lowHealthPhysicalDamageBonus()));
     }
 
     public DragonElementalDamage.Profile getElementalDamageProfile() {

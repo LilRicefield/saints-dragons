@@ -354,7 +354,7 @@ public class RaevyxEarthSplitterAbility extends DragonAbility<Raevyx> {
 
             float armor = (float) target.getAttributeValue(Attributes.ARMOR);
             float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-            float desiredDamage = wyvern.scaleAbilityDamage("earth_splitter", HIT_DAMAGE);
+            float desiredDamage = wyvern.scalePhysicalHitDamage(target, wyvern.scaleAbilityDamage("earth_splitter", HIT_DAMAGE));
             if (wyvern.isSupercharged()) {
                 desiredDamage += wyvern.scaleAbilityDamage("earth_splitter", "lightning", SUPERCHARGED_LIGHTNING_DAMAGE);
             }

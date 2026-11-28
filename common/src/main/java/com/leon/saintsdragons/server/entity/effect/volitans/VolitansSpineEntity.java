@@ -72,8 +72,10 @@ public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntit
                     validTarget = false;
                 }
                 if (validTarget) {
+                    float damage = owner instanceof DragonEntity dragon
+                            ? dragon.scalePhysicalHitDamage(target, impactDamage) : impactDamage;
                     target.hurt(owner != null ? this.damageSources().mobProjectile(this, owner)
-                            : this.damageSources().thrown(this, null), impactDamage);
+                            : this.damageSources().thrown(this, null), damage);
                     if (poisonActive) {
                         target.addEffect(new MobEffectInstance(MobEffects.POISON, poisonDurationTicks, poisonAmplifier));
                     }

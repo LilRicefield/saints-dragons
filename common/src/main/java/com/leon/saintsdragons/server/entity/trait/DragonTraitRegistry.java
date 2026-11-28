@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Renewal;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ravager;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Predator;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Resonance;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Fortitude;
@@ -55,6 +56,12 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation RAVAGER_III = SaintsDragonsCommon.rl("ravager_3");
     public static final ResourceLocation RAVAGER_IV = SaintsDragonsCommon.rl("ravager_4");
     public static final ResourceLocation RAVAGER_V = SaintsDragonsCommon.rl("ravager_5");
+    public static final ResourceLocation PREDATOR = SaintsDragonsCommon.rl("predator");
+    public static final ResourceLocation PREDATOR_I = SaintsDragonsCommon.rl("predator_1");
+    public static final ResourceLocation PREDATOR_II = SaintsDragonsCommon.rl("predator_2");
+    public static final ResourceLocation PREDATOR_III = SaintsDragonsCommon.rl("predator_3");
+    public static final ResourceLocation PREDATOR_IV = SaintsDragonsCommon.rl("predator_4");
+    public static final ResourceLocation PREDATOR_V = SaintsDragonsCommon.rl("predator_5");
     public static final ResourceLocation RESONANCE = SaintsDragonsCommon.rl("resonance");
     public static final ResourceLocation RESONANCE_I = SaintsDragonsCommon.rl("resonance_1");
     public static final ResourceLocation RESONANCE_II = SaintsDragonsCommon.rl("resonance_2");
@@ -93,6 +100,11 @@ public final class DragonTraitRegistry {
             Map.entry(RAVAGER_III, ravager(RAVAGER_III, Ravager.III_DAMAGE_MULTIPLIER, TierRoll.III_WEIGHT)),
             Map.entry(RAVAGER_IV, ravager(RAVAGER_IV, Ravager.IV_DAMAGE_MULTIPLIER, TierRoll.IV_WEIGHT)),
             Map.entry(RAVAGER_V, ravager(RAVAGER_V, Ravager.V_DAMAGE_MULTIPLIER, TierRoll.V_WEIGHT)),
+            Map.entry(PREDATOR_I, predator(PREDATOR_I, Predator.I_DAMAGE_BONUS, TierRoll.I_WEIGHT)),
+            Map.entry(PREDATOR_II, predator(PREDATOR_II, Predator.II_DAMAGE_BONUS, TierRoll.II_WEIGHT)),
+            Map.entry(PREDATOR_III, predator(PREDATOR_III, Predator.III_DAMAGE_BONUS, TierRoll.III_WEIGHT)),
+            Map.entry(PREDATOR_IV, predator(PREDATOR_IV, Predator.IV_DAMAGE_BONUS, TierRoll.IV_WEIGHT)),
+            Map.entry(PREDATOR_V, predator(PREDATOR_V, Predator.V_DAMAGE_BONUS, TierRoll.V_WEIGHT)),
             Map.entry(RESONANCE_I, resonance(RESONANCE_I, Resonance.I_DAMAGE_MULTIPLIER, TierRoll.I_WEIGHT)),
             Map.entry(RESONANCE_II, resonance(RESONANCE_II, Resonance.II_DAMAGE_MULTIPLIER, TierRoll.II_WEIGHT)),
             Map.entry(RESONANCE_III, resonance(RESONANCE_III, Resonance.III_DAMAGE_MULTIPLIER, TierRoll.III_WEIGHT)),
@@ -226,6 +238,11 @@ public final class DragonTraitRegistry {
     private static DragonTraitDefinition ravager(ResourceLocation id, double damageMultiplier, int weight) {
         return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, damageMultiplier, Map.of(), null),
                 new DragonTraitDefinition.Roll(RAVAGER, weight, true));
+    }
+
+    private static DragonTraitDefinition predator(ResourceLocation id, double damageBonus, int weight) {
+        return new DragonTraitDefinition(id, new DragonStatModifiers(1.0D, 1.0D, Map.of(), null,
+                0.0D, 0.0D, 0.0D, 0.0D, 1.0D, damageBonus), new DragonTraitDefinition.Roll(PREDATOR, weight, true));
     }
 
     private static DragonTraitDefinition resonance(ResourceLocation id, double damageMultiplier, int weight) {

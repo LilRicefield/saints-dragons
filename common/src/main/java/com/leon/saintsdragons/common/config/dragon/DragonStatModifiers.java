@@ -12,7 +12,7 @@ import java.util.function.UnaryOperator;
 public record DragonStatModifiers(double maxHealth, double attackDamage,
                                   Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
                                   double regenerationPerSecond, double criticalDamageReduction, double armorToughnessBonus,
-                                  double elementalDamage) {
+                                  double elementalDamage, double lowHealthPhysicalDamageBonus) {
     public static final DragonStatModifiers NONE = new DragonStatModifiers(1.0D, 1.0D, Map.of(), null);
 
     public DragonStatModifiers(double maxHealth, double attackDamage,
@@ -44,6 +44,14 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 criticalDamageReduction, armorToughnessBonus, 1.0D);
     }
 
+    public DragonStatModifiers(double maxHealth, double attackDamage,
+                               Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
+                               double regenerationPerSecond, double criticalDamageReduction, double armorToughnessBonus,
+                               double elementalDamage) {
+        this(maxHealth, attackDamage, abilityDamage, armor, armorBonus, regenerationPerSecond,
+                criticalDamageReduction, armorToughnessBonus, elementalDamage, 0.0D);
+    }
+
     public DragonStatModifiers {
         abilityDamage = Map.copyOf(abilityDamage);
         if (!Double.isFinite(maxHealth) || maxHealth <= 0.0D
@@ -56,7 +64,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 || !Double.isFinite(criticalDamageReduction) || criticalDamageReduction < 0.0D
                 || criticalDamageReduction >= 1.0D
                 || !Double.isFinite(armorToughnessBonus) || armorToughnessBonus < 0.0D
-                || !Double.isFinite(elementalDamage) || elementalDamage < 0.0D) {
+                || !Double.isFinite(elementalDamage) || elementalDamage < 0.0D
+                || !Double.isFinite(lowHealthPhysicalDamageBonus) || lowHealthPhysicalDamageBonus < 0.0D) {
             throw new IllegalArgumentException("Invalid dragon stat modifiers");
         }
     }
@@ -77,7 +86,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
         });
         abilityDamage.forEach((key, value) -> normalized.putIfAbsent(canonicalName.apply(key), value));
         return normalized.equals(abilityDamage) ? this : new DragonStatModifiers(maxHealth, attackDamage, normalized,
-                armor, armorBonus, regenerationPerSecond, criticalDamageReduction, armorToughnessBonus, elementalDamage);
+                armor, armorBonus, regenerationPerSecond, criticalDamageReduction, armorToughnessBonus,
+                elementalDamage, lowHealthPhysicalDamageBonus);
     }
 
     public DragonStatModifiers combine(DragonStatModifiers other) {
@@ -91,7 +101,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 abilities, other.armor != null ? other.armor : armor, armorBonus + other.armorBonus,
                 regenerationPerSecond + other.regenerationPerSecond,
                 1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction),
-                armorToughnessBonus + other.armorToughnessBonus, elementalDamage * other.elementalDamage);
+                armorToughnessBonus + other.armorToughnessBonus, elementalDamage * other.elementalDamage,
+                lowHealthPhysicalDamageBonus + other.lowHealthPhysicalDamageBonus);
     }
 
     public DragonStatModifiers stack(DragonStatModifiers other) {
@@ -105,7 +116,8 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 attackDamage + other.attackDamage - 1.0D, abilities, other.armor != null ? other.armor : armor,
                 armorBonus + other.armorBonus, regenerationPerSecond + other.regenerationPerSecond,
                 1.0D - (1.0D - criticalDamageReduction) * (1.0D - other.criticalDamageReduction),
-                armorToughnessBonus + other.armorToughnessBonus, elementalDamage + other.elementalDamage - 1.0D);
+                armorToughnessBonus + other.armorToughnessBonus, elementalDamage + other.elementalDamage - 1.0D,
+                lowHealthPhysicalDamageBonus + other.lowHealthPhysicalDamageBonus);
     }
 
     public static DragonStatModifiers parse(JsonObject input) {
@@ -123,6 +135,7 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
                 GsonHelper.getAsDouble(input, "regeneration_per_second", 0.0D),
                 GsonHelper.getAsDouble(input, "critical_damage_reduction", 0.0D),
                 GsonHelper.getAsDouble(input, "armor_toughness_bonus", 0.0D),
-                GsonHelper.getAsDouble(multipliers, "elemental_damage", 1.0D));
+                GsonHelper.getAsDouble(multipliers, "elemental_damage", 1.0D),
+                GsonHelper.getAsDouble(input, "low_health_physical_damage_bonus", 0.0D));
     }
 }

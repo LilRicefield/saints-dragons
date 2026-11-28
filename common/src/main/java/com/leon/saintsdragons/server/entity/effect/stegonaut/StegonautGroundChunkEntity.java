@@ -169,7 +169,7 @@ public class StegonautGroundChunkEntity extends Entity {
                 target -> target.isAlive() && target != owner && (owner == null || !owner.isAlly(target)));
         for (LivingEntity target : hits) {
             if (owner != null) {
-                target.hurt(server.damageSources().mobAttack(owner), impactDamage);
+                owner.hurtWithPhysicalDamage(target, server.damageSources().mobAttack(owner), impactDamage);
             } else {
                 target.hurt(server.damageSources().generic(), impactDamage);
             }

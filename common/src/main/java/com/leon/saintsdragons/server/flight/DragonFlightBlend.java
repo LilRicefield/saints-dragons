@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.flight;
 import net.minecraft.util.Mth;
 
 public final class DragonFlightBlend {
+    private static final double MAX_PHASE_CORRECTION_FRACTION = 0.05D;
     private float flap;
     private float sprint;
     private float previousFlap;
@@ -35,7 +36,8 @@ public final class DragonFlightBlend {
         if (idle > 0.9999F) idle = 1.0F;
         float sprintShare = flap + sprint > 0.0001F ? sprint / (flap + sprint) : 0.0F;
         float forwardTicks = Mth.lerp(sprintShare, profile.flapTicks(), profile.sprintTicks());
-        phase += 1.0D / Mth.lerp(idle, forwardTicks, profile.idleTicks());
+        double phaseStep = 1.0D / Mth.lerp(idle, forwardTicks, profile.idleTicks());
+        phase += phaseStep;
 
         // Clients run the same clock between packets and gently correct drift, without rewinding a stroke
         if (!Float.isNaN(syncedPhase) && syncedPhase != lastSyncedPhase) {
@@ -43,11 +45,14 @@ public final class DragonFlightBlend {
                 phase = previousPhase = syncedPhase;
             } else {
                 double error = syncedPhase - phase;
-                phaseCorrection = error - Math.floor(error + 0.5D);
+                error -= Math.floor(error + 0.5D);
+                // Samples carry no timestamp. Allow one tick of arrival jitter before changing the stroke speed.
+                phaseCorrection = Math.copySign(Math.max(0.0D, Math.abs(error) - phaseStep), error);
             }
             lastSyncedPhase = syncedPhase;
         }
-        double correction = Mth.clamp(phaseCorrection * 0.25D, -0.01D, 0.01D);
+        double maxCorrection = phaseStep * MAX_PHASE_CORRECTION_FRACTION;
+        double correction = Mth.clamp(phaseCorrection * 0.25D, -maxCorrection, maxCorrection);
         phase += correction;
         phaseCorrection -= correction;
     }

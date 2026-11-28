@@ -1106,7 +1106,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                         continue;
                     }
 
-                    if (target.hurt(this.damageSources().mobAttack(this), resolveBulldozeDamage())) {
+                    if (hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), resolveBulldozeDamage())) {
                         cataclysmicCharge.onHit(target);
                     }
                     double knockbackStrength = IgnivorusStatProfile.CataclysmicChargeAbility.KNOCKBACK_STRENGTH;
@@ -1374,7 +1374,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         DamageSource source = server.damageSources().mobAttack(this);
 
         for (LivingEntity target : targets) {
-            target.hurt(source, damage);
+            hurtWithPhysicalDamage(target, source, damage);
             Vec3 push = target.position().subtract(landPos);
             if (push.lengthSqr() < 1.0E-4) {
                 push = new Vec3(0, 0, 1);
