@@ -359,7 +359,7 @@ public class RaevyxEarthSplitterAbility extends DragonAbility<Raevyx> {
                 desiredDamage += wyvern.scaleAbilityDamage("earth_splitter", "lightning", SUPERCHARGED_LIGHTNING_DAMAGE);
             }
             float rawDamage = rawDamageForDesiredPostArmor(desiredDamage, Math.max(0f, armor), toughness);
-            target.hurt(wyvern.damageSources().mobAttack(wyvern), rawDamage);
+            attack().hurt(wyvern, target, wyvern.damageSources().mobAttack(wyvern), rawDamage);
             if (wyvern.isSupercharged()) {
                 wyvern.spawnSkyLightningVisual(target.position(), false);
             }

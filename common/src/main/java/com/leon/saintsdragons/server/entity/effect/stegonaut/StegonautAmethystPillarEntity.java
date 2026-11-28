@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.stegonaut;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
@@ -39,6 +40,11 @@ import java.util.Set;
 import java.util.UUID;
 
 public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private static final RawAnimation EMERGE =
             RawAnimation.begin().thenPlay("animation.amethyst_pillar_emerge");
     private static final RawAnimation SUBSIDE =
@@ -165,7 +171,7 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
         DamageSource source = owner != null ? damageSources().mobAttack(owner) : damageSources().generic();
         for (LivingEntity target : targets) {
             hitEntities.add(target.getUUID());
-            target.hurt(source, owner != null ? owner.scalePhysicalHitDamage(target, damage) : damage);
+            attackLink.hurt(owner, target, source, owner != null ? owner.scalePhysicalHitDamage(target, damage) : damage);
             Vec3 knockDir = target.position().subtract(position());
             knockDir = new Vec3(knockDir.x, 0.0D, knockDir.z);
             if (knockDir.lengthSqr() < 1.0E-4D) {
@@ -209,6 +215,7 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
         livedTicks = tag.getInt("Lived");
         lifetimeTicks = tag.getInt("Lifetime");
         warmupTicks = tag.getInt("Warmup");
@@ -226,6 +233,7 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
         tag.putInt("Lived", livedTicks);
         tag.putInt("Lifetime", lifetimeTicks);
         tag.putInt("Warmup", warmupTicks);

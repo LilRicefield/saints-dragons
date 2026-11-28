@@ -119,7 +119,7 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
         float damage = dragon.scalePhysicalHitDamage(target, configuredDamage);
         float desiredPostArmor = damageAfterArmor(damage, Math.max(0f, armor - armorPenetration), toughness);
         float rawToDeal = solveRawDamageForPostArmor(desiredPostArmor, armor, toughness);
-        target.hurt(src, rawToDeal);
+        attack().hurt(dragon, target, src, rawToDeal);
         Vec3 look = dragon.getLookAngle().normalize();
         double strength = phaseTwo ? VarasuchusStatProfile.HornGoreAbility.BOOSTED_KNOCKBACK : VarasuchusStatProfile.HornGoreAbility.BASE_KNOCKBACK;
         target.knockback((float) strength, -look.x, -look.z);

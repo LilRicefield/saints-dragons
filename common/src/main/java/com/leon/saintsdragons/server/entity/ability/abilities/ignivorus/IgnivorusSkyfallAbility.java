@@ -265,6 +265,7 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
                 dragon,
                 resolveExplosionDamage()
         );
+        linkAttack(nova.attackLink());
         if (server.addFreshEntity(nova)) {
             nova.detonate();
         }

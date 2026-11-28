@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.ignivorus;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
@@ -360,6 +361,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private DragonVariantDefinition appliedAttributeVariant;
     private int fireTime = 0;
     private Vec3 fireServerTarget = null;
+    private DragonAttack bulldozeAttack = DragonAttack.NONE;
     private final IgnivorusCataclysmicChargeComponent cataclysmicCharge = new IgnivorusCataclysmicChargeComponent(this);
     private boolean bulldozing = false;
     private final CataclysmicChargeForwardInput bulldozerForward = new CataclysmicChargeForwardInput();
@@ -1106,7 +1108,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                         continue;
                     }
 
-                    if (hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), resolveBulldozeDamage())) {
+                    if (bulldozeAttack.hurtPhysical(this, target, this.damageSources().mobAttack(this), resolveBulldozeDamage())) {
                         cataclysmicCharge.onHit(target);
                     }
                     double knockbackStrength = IgnivorusStatProfile.CataclysmicChargeAbility.KNOCKBACK_STRENGTH;
@@ -1370,11 +1372,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return;
         }
 
+        DragonAttack attack = DragonAttack.begin(this);
         float damage = resolveLeapSlamDamage();
         DamageSource source = server.damageSources().mobAttack(this);
 
         for (LivingEntity target : targets) {
-            hurtWithPhysicalDamage(target, source, damage);
+            attack.hurtPhysical(this, target, source, damage);
             Vec3 push = target.position().subtract(landPos);
             if (push.lengthSqr() < 1.0E-4) {
                 push = new Vec3(0, 0, 1);
@@ -1964,6 +1967,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         getAIMovement().stop();
         getNavigation().stop();
         bulldozing = true;
+        bulldozeAttack = DragonAttack.begin(this);
         this.entityData.set(DATA_BULLDOZING, true);
         setAccelerating(true);
         bulldozeHitCooldowns.clear();
@@ -3474,6 +3478,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         this.combatManager.saveToNBT(tag);
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
         tag.putBoolean("Bulldozing", bulldozing);
+        if (bulldozing && bulldozeAttack != DragonAttack.NONE) tag.put("BulldozeAttack", bulldozeAttack.save());
         tag.putBoolean("AiCataclysmicCharge", cataclysmicCharge.isActive());
         tag.putInt("BulldozeCooldownTicks", Math.max(0, bulldozeCooldownTicks));
         tag.putBoolean("Phase2Active", phase2Active);
@@ -3502,6 +3507,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             bulldozing = tag.getBoolean("Bulldozing") && !tag.getBoolean("AiCataclysmicCharge");
             this.entityData.set(DATA_BULLDOZING, bulldozing);
         }
+        bulldozeAttack = bulldozing && tag.contains("BulldozeAttack")
+                ? DragonAttack.load(tag.getCompound("BulldozeAttack")) : DragonAttack.NONE;
         if (tag.contains("BulldozeCooldownTicks")) {
             bulldozeCooldownTicks = Math.max(0, tag.getInt("BulldozeCooldownTicks"));
         }

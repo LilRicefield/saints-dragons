@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.component;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
@@ -44,7 +45,7 @@ public final class VolitansBreathStream {
                 || lastEmissionTick == dragon.tickCount || direction.lengthSqr() < 1.0E-8) return;
         lastEmissionTick = dragon.tickCount;
         boolean poison = dragon.isPoisonBreathMode();
-        Payload payload = new Payload(dragon.getBreathCombat().learningTrial(), poison,
+        Payload payload = new Payload(dragon.getBreathCombat().learningTrial(), dragon.currentAttack(), poison,
                 dragon.getConfiguredAbilityDamage(poison ? "miasma" : "torrent", poison ? VolitansStatProfile.TorrentMiasmaAbility.POISON_DAMAGE : VolitansStatProfile.TorrentMiasmaAbility.WATER_DAMAGE),
                 poison ? 0.0F : VolitansStatProfile.TorrentMiasmaAbility.WATER_PUSH,
                 Math.max(0, (int) Math.round(dragon.getConfiguredExtra("miasma_poison_duration_ticks", VolitansStatProfile.TorrentMiasmaAbility.POISON_TICKS))),
@@ -79,7 +80,7 @@ public final class VolitansBreathStream {
             if (payload.poison() && !dragon.isVenomNeutralized() && DragonElementalImmunity.isPoisonImmune(target)) {
                 return false;
             }
-            if (payload.damage() > 0 && target.hurt(level.damageSources().mobAttack(dragon), payload.damage())) {
+            if (payload.damage() > 0 && payload.attack().hurt(dragon, target, level.damageSources().mobAttack(dragon), payload.damage())) {
                 dragon.getCombatLearning().recordHit(payload.learningTrial(), target);
             }
             if (payload.poison() && !dragon.isVenomNeutralized()
@@ -132,5 +133,5 @@ public final class VolitansBreathStream {
         stream.clear();
     }
 
-    private record Payload(long learningTrial, boolean poison, float damage, float push, int poisonTicks, int poisonAmplifier) {}
+    private record Payload(long learningTrial, DragonAttack attack, boolean poison, float damage, float push, int poisonTicks, int poisonAmplifier) {}
 }

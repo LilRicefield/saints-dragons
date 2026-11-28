@@ -113,7 +113,7 @@ public class VolitansBiteAbility extends DragonAbility<Volitans> {
         float damage = dragon.getConfiguredAbilityDamage("bite", BASE_DAMAGE);
         damage *= dragon.getHungerMeleeDamageMultiplier();
 
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
         Vec3 push = dragon.getLookAngle().scale(VolitansStatProfile.BiteAbility.PUSH_STRENGTH);
         target.push(push.x, VolitansStatProfile.BiteAbility.LIFT_FORCE, push.z);
     }

@@ -188,7 +188,7 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
 
         for (LivingEntity target : targets) {
             if (target.distanceToSqr(dragon) > radiusSqr
-                    || !target.hurt(server.damageSources().mobAttack(dragon), damage)) {
+                    || !attack().hurt(dragon, target, server.damageSources().mobAttack(dragon), damage)) {
                 continue;
             }
 

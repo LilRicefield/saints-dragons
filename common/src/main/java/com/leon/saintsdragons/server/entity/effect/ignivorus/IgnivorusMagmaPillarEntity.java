@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.ignivorus;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.MagmaPillar;
 import com.leon.saintsdragons.common.item.tools.SwordAbilityTargeting;
 import com.leon.saintsdragons.common.registry.ModEntities;
@@ -44,6 +45,11 @@ import java.util.UUID;
 
 
 public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private static final RawAnimation EMERGE_ANIMATION =
             RawAnimation.begin().thenPlay("animation.ignivorus_magma_pillar.emerge");
     private static final RawAnimation SUBSIDE_ANIMATION =
@@ -231,7 +237,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
         for (LivingEntity target : hits) {
             hitEntities.add(target.getUUID());
 
-            target.hurt(source, impactDamage);
+            attackLink.hurt(owner, target, source, impactDamage);
             target.setSecondsOnFire(MagmaPillar.FIRE_SECONDS);
 
             Vec3 knockDir = target.position().subtract(position());
@@ -279,6 +285,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
         livedTicks = tag.getInt("Lived");
         lifetimeTicks = tag.getInt("Lifetime");
         warmupTicks = tag.getInt("Warmup");
@@ -310,6 +317,7 @@ public class IgnivorusMagmaPillarEntity extends Entity implements GeoEntity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
         tag.putInt("Lived", livedTicks);
         tag.putInt("Lifetime", lifetimeTicks);
         tag.putInt("Warmup", warmupTicks);

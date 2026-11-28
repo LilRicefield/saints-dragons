@@ -108,7 +108,7 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
         if (hitIndex > 0 && firstHitTargets.contains(target.getId())) {
             target.invulnerableTime = 0;
         }
-        boolean hurt = dragon.hurtWithPhysicalDamage(target, dragon.damageSources().mobAttack(dragon), damage);
+        boolean hurt = attack().hurtPhysical(dragon, target, dragon.damageSources().mobAttack(dragon), damage);
         if (hitIndex == 0 && hurt) {
             firstHitTargets.add(target.getId());
         }

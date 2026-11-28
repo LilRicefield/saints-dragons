@@ -293,6 +293,7 @@ public class IgnivorusPyroclastAbility extends DragonAbility<Ignivorus> {
         fireball.setDeltaMovement(direction.scale(PyroclastAbility.FIREBALL_SPEED));
         fireball.setVisualScale(scale);
         fireball.hasImpulse = true;
+        linkAttack(fireball.attackLink());
         if (server.addFreshEntity(fireball)) {
             if (aiControlled) dragon.setAiFireballDecision("fired:stage-" + getChargeLevel(chargeAtRelease));
             if (learningTrial != 0) {

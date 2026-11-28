@@ -91,7 +91,7 @@ public final class NulljawBiteAbility extends DragonAbility<Nulljaw> {
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         float damage = dragon.getConfiguredAbilityDamage("bite", BASE_DAMAGE)
                 * dragon.getHungerMeleeDamageMultiplier();
-        if (dragon.hurtWithPhysicalDamage(target, source, damage)) {
+        if (attack().hurtPhysical(dragon, target, source, damage)) {
             Vec3 push = dragon.getLookAngle().scale(NulljawStatProfile.BiteAbility.PUSH_STRENGTH);
             target.push(push.x, NulljawStatProfile.BiteAbility.LIFT_FORCE, push.z);
         }

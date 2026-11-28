@@ -8,6 +8,8 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.TierRoll;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ravager;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Predator;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ferocity;
+import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Sanguine;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Resonance;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Fortitude;
@@ -57,6 +59,8 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation RAVAGER_IV = SaintsDragonsCommon.rl("ravager_4");
     public static final ResourceLocation RAVAGER_V = SaintsDragonsCommon.rl("ravager_5");
     public static final ResourceLocation PREDATOR = SaintsDragonsCommon.rl("predator");
+    public static final ResourceLocation FEROCITY = SaintsDragonsCommon.rl("ferocity");
+    public static final ResourceLocation SANGUINE = SaintsDragonsCommon.rl("sanguine");
     public static final ResourceLocation PREDATOR_I = SaintsDragonsCommon.rl("predator_1");
     public static final ResourceLocation PREDATOR_II = SaintsDragonsCommon.rl("predator_2");
     public static final ResourceLocation PREDATOR_III = SaintsDragonsCommon.rl("predator_3");
@@ -78,7 +82,10 @@ public final class DragonTraitRegistry {
     public static final ResourceLocation FORTITUDE_III = SaintsDragonsCommon.rl("fortitude_3");
     public static final ResourceLocation FORTITUDE_IV = SaintsDragonsCommon.rl("fortitude_4");
     public static final ResourceLocation FORTITUDE_V = SaintsDragonsCommon.rl("fortitude_5");
-    private static final Map<ResourceLocation, DragonTraitDefinition> DEFAULTS = Map.ofEntries(
+    private static final Map<ResourceLocation, DragonTraitDefinition> DEFAULTS = createDefaults();
+
+    private static Map<ResourceLocation, DragonTraitDefinition> createDefaults() {
+        Map<ResourceLocation, DragonTraitDefinition> defaults = new LinkedHashMap<>(Map.ofEntries(
             Map.entry(ANCIENT, new DragonTraitDefinition(ANCIENT, IgnivorusStatProfile.AncientTrait.MODIFIERS)),
             Map.entry(SENTINEL_I, sentinel(SENTINEL_I, Sentinel.I_HEALTH_MULTIPLIER, Sentinel.I_ROLL_WEIGHT)),
             Map.entry(SENTINEL_II, sentinel(SENTINEL_II, Sentinel.II_HEALTH_MULTIPLIER, Sentinel.II_ROLL_WEIGHT)),
@@ -117,7 +124,22 @@ public final class DragonTraitRegistry {
             Map.entry(FORTITUDE_II, fortitude(FORTITUDE_II, Fortitude.II_TOUGHNESS_BONUS, TierRoll.II_WEIGHT)),
             Map.entry(FORTITUDE_III, fortitude(FORTITUDE_III, Fortitude.III_TOUGHNESS_BONUS, TierRoll.III_WEIGHT)),
             Map.entry(FORTITUDE_IV, fortitude(FORTITUDE_IV, Fortitude.IV_TOUGHNESS_BONUS, TierRoll.IV_WEIGHT)),
-            Map.entry(FORTITUDE_V, fortitude(FORTITUDE_V, Fortitude.V_TOUGHNESS_BONUS, TierRoll.V_WEIGHT)));
+            Map.entry(FORTITUDE_V, fortitude(FORTITUDE_V, Fortitude.V_TOUGHNESS_BONUS, TierRoll.V_WEIGHT))));
+        int[] weights = {TierRoll.I_WEIGHT, TierRoll.II_WEIGHT, TierRoll.III_WEIGHT, TierRoll.IV_WEIGHT, TierRoll.V_WEIGHT};
+        for (int tier = 1; tier <= weights.length; tier++) {
+            addCombatTrait(defaults, FEROCITY, tier, weights[tier - 1], tier * Ferocity.CHANCE_PER_TIER, 0.0D, true);
+            addCombatTrait(defaults, SANGUINE, tier, weights[tier - 1], 0.0D, tier * Sanguine.LIFESTEAL_PER_TIER, false);
+        }
+        return Map.copyOf(defaults);
+    }
+
+    private static void addCombatTrait(Map<ResourceLocation, DragonTraitDefinition> defaults, ResourceLocation family,
+                                       int tier, int weight, double critChance, double lifesteal, boolean stackable) {
+        ResourceLocation id = family.withSuffix("_" + tier);
+        DragonStatModifiers modifiers = new DragonStatModifiers(1.0D, 1.0D, Map.of(), null,
+                0.0D, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, critChance, lifesteal);
+        defaults.put(id, new DragonTraitDefinition(id, modifiers, new DragonTraitDefinition.Roll(family, weight, stackable)));
+    }
     private static volatile Map<ResourceLocation, DragonTraitDefinition> definitions = DEFAULTS;
     private static volatile long revision;
 

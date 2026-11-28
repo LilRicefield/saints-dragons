@@ -92,7 +92,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
         float rawToDeal = solveRawDamageForPostArmor(desiredDamage, armor, toughness);
 
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        target.hurt(source, rawToDeal);
+        attack().hurt(dragon, target, source, rawToDeal);
 
         Vec3 knockbackDir = target.position().subtract(dragon.position()).normalize();
         Vec3 push = knockbackDir.scale(KNOCKBACK_STRENGTH);

@@ -110,6 +110,7 @@ public class IgnivorusMagmaUpheavalAbility extends DragonAbility<Ignivorus> {
                     MagmaUpheavalAbility.BASE_KNOCKBACK + waveIndex * MagmaUpheavalAbility.KNOCKBACK_PER_WAVE,
                     MagmaUpheavalAbility.PILLAR_WARMUP_TICKS,
                     MagmaUpheavalAbility.PILLAR_LIFETIME_TICKS);
+            linkAttack(pillar.attackLink());
             server.addFreshEntity(pillar);
             server.playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
                     ModSounds.IGNIVORUS_MAGMA_PILLAR.get(), SoundSource.HOSTILE,

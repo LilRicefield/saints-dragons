@@ -91,7 +91,7 @@ public class CindervaneTwinFangAbility extends DragonAbility<Cindervane> {
                 target.invulnerableTime = 0;
             }
             boolean hurt = CindervaneBiteAbility.applyHit(
-                    dragon, target, "twin_fang", BASE_DAMAGE_PER_BITE
+                    attack(), dragon, target, "twin_fang", BASE_DAMAGE_PER_BITE
             );
             if (biteIndex == 0 && hurt) {
                 firstBiteTargets.add(target.getId());

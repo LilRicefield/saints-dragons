@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.particle.GroundDecalParticleData;
 import com.leon.saintsdragons.common.particle.SonicRingData;
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.effect.ImpactRingEntity;
 import net.minecraft.core.BlockPos;
@@ -140,6 +141,7 @@ public final class RaevyxThunderfallAbility {
         Player rider = dragon.getControllingPassenger() instanceof Player player ? player : null;
         AABB area = dragon.getBoundingBox().inflate(radius, Math.max(RaevyxStatProfile.ThunderfallAbility.MIN_VERTICAL_RADIUS, radius * RaevyxStatProfile.ThunderfallAbility.VERTICAL_RADIUS_SCALE), radius);
         List<LivingEntity> impactTargets = new ArrayList<>();
+        DragonAttack attack = DragonAttack.begin(dragon);
 
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, area, entity ->
                 entity != dragon
@@ -148,7 +150,7 @@ public final class RaevyxThunderfallAbility {
                         && entity.attackable()
                         && !dragon.isAlly(entity)
                         && horizontalDistanceToSqr(entity.getBoundingBox(), origin) <= radius * radius)) {
-            dragon.hurtWithPhysicalDamage(target, server.damageSources().mobAttack(dragon), damage);
+            attack.hurtPhysical(dragon, target, server.damageSources().mobAttack(dragon), damage);
             impactTargets.add(target);
             Vec3 outward = target.position().subtract(origin).multiply(1.0D, 0.0D, 1.0D);
             if (outward.lengthSqr() < 1.0E-4D) {
@@ -159,7 +161,7 @@ public final class RaevyxThunderfallAbility {
             target.hasImpulse = true;
         }
 
-        RaevyxChainLightningAbility.chainFromImpact(dragon, origin, impactTargets, power);
+        RaevyxChainLightningAbility.chainFromImpact(attack, dragon, origin, impactTargets, power);
         spawnImpactVisuals(server, origin, power);
         server.playSound(null, dragon.blockPosition(), ModSounds.RAEVYX_DIVE_IMPACT.get(),
                 dragon.getSoundSource(), 2.0F, 0.9F + dragon.getRandom().nextFloat() * 0.15F);

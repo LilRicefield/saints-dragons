@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.volitans;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
@@ -26,6 +27,11 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private static final int LIFETIME_TICKS = VolitansStatProfile.SpineEffect.LIFETIME_TICKS;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("volitans_spine");
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
@@ -74,7 +80,7 @@ public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntit
                 if (validTarget) {
                     float damage = owner instanceof DragonEntity dragon
                             ? dragon.scalePhysicalHitDamage(target, impactDamage) : impactDamage;
-                    target.hurt(owner != null ? this.damageSources().mobProjectile(this, owner)
+                    attackLink.hurt(owner, target, owner != null ? this.damageSources().mobProjectile(this, owner)
                             : this.damageSources().thrown(this, null), damage);
                     if (poisonActive) {
                         target.addEffect(new MobEffectInstance(MobEffects.POISON, poisonDurationTicks, poisonAmplifier));
@@ -132,6 +138,7 @@ public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntit
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        attackLink.write(tag);
         super.addAdditionalSaveData(tag);
         tag.putFloat("ImpactDamage", impactDamage);
         tag.putInt("PoisonDuration", poisonDurationTicks);
@@ -141,6 +148,7 @@ public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntit
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        attackLink.read(tag);
         super.readAdditionalSaveData(tag);
         setImpactEffects(tag.getFloat("ImpactDamage"), tag.getInt("PoisonDuration"), tag.getInt("PoisonAmplifier"));
         tickCount = Math.max(0, tag.getInt("SpineAge"));

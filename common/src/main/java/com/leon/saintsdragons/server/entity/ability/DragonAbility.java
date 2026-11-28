@@ -23,6 +23,8 @@ public abstract class DragonAbility<T extends LivingEntity> {
     private int ticksInSection;
     private int currentSectionIndex;
     private boolean isUsing;
+    private DragonAttack attack;
+    private final DragonAttackLink delayedAttack = new DragonAttackLink();
     private int cooldownTimer;
     protected Random rand;
     protected RawAnimation activeAnimation;
@@ -49,6 +51,8 @@ public abstract class DragonAbility<T extends LivingEntity> {
 
 
     public void start() {
+        attack = null;
+        delayedAttack.clear();
         if (user instanceof DragonAbilityEntity) {
             ((DragonAbilityEntity) user).setActiveAbility(this);
         }
@@ -233,6 +237,19 @@ public abstract class DragonAbility<T extends LivingEntity> {
 
     public T getUser() {
         return user;
+    }
+
+    public final DragonAttack attack() {
+        if (attack == null) {
+            attack = user instanceof DragonEntity dragon ? DragonAttack.begin(dragon) : DragonAttack.NONE;
+        }
+        return attack;
+    }
+
+    protected final void linkAttack(DragonAttackLink projectile) {
+        if (user instanceof DragonEntity dragon) {
+            delayedAttack.link(dragon, attack(), projectile);
+        }
     }
 
     public Level getLevel() {

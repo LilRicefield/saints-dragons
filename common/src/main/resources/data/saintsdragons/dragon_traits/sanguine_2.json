@@ -1,0 +1,8 @@
+{
+  "lifesteal": 0.02,
+  "roll": {
+    "family": "saintsdragons:sanguine",
+    "weight": 250,
+    "stackable": false
+  }
+}

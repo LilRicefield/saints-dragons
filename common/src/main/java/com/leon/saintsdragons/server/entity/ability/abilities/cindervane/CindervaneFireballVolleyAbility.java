@@ -112,6 +112,7 @@ public class CindervaneFireballVolleyAbility extends DragonAbility<Cindervane> {
             CindervaneFireballEntity block = new CindervaneFireballEntity(server, spawnPos,
                     dragon, MAGMA_IMPACT_RADIUS, resolveImpactDamage(), MAGMA_BLOCK_LIFETIME);
             block.setDeltaMovement(direction.scale(VELOCITY_FORWARD).add(0.0D, VELOCITY_DOWN, 0.0D));
+            linkAttack(block.attackLink());
             server.addFreshEntity(block);
         }
     }

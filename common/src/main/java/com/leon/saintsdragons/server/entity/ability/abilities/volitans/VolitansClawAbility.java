@@ -121,7 +121,7 @@ public class VolitansClawAbility extends DragonAbility<Volitans> {
         Volitans dragon = getUser();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         float damage = dragon.getConfiguredAbilityDamage("claw", BASE_DAMAGE) * dragon.getHungerMeleeDamageMultiplier();
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
     }
 
     @Override

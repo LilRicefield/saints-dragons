@@ -61,6 +61,22 @@ public final class DragonTraitStatProfile {
         }
     }
 
+    public static final class Ferocity {
+        public static final double CHANCE_PER_TIER = 0.02D;
+        public static final float CRITICAL_DAMAGE_MULTIPLIER = 1.5F;
+
+        private Ferocity() {
+        }
+    }
+
+    public static final class Sanguine {
+        public static final double LIFESTEAL_PER_TIER = 0.01D;
+        public static final double MAX_HEALTH_PER_ATTACK = 0.02D;
+
+        private Sanguine() {
+        }
+    }
+
     public static final class Predator {
         public static final double HEALTH_THRESHOLD = 0.30D;
         public static final double I_DAMAGE_BONUS = 0.03D;

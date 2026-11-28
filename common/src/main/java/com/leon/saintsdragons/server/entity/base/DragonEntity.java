@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.base;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
@@ -2252,8 +2253,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return DragonElementalDamage.scale(damage, getDamageMultiplier(key), getStatModifiers().elementalDamage(), element);
     }
 
-    public final boolean hurtWithPhysicalDamage(LivingEntity target, DamageSource source, float damage) {
-        return target.hurt(source, scalePhysicalHitDamage(target, damage));
+    public final DragonAttack currentAttack() {
+        return activeAbility != null && activeAbility.isUsing() ? activeAbility.attack() : DragonAttack.NONE;
     }
 
     public final float scalePhysicalHitDamage(LivingEntity target, float damage) {

@@ -266,7 +266,7 @@ public class CindervaneRakingTalonsAbility extends DragonAbility<Cindervane> {
         float damage = getUser().getConfiguredAbilityDamage(damageKey, fallback);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
     }
 
     private void releaseAndFling(LivingEntity target) {

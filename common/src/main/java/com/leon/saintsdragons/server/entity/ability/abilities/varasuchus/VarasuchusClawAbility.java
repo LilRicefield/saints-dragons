@@ -134,7 +134,7 @@ public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
         damage = dragon.scaleAbilityDamage("claw_attack", damage);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
     }
 
 

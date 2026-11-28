@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.volitans;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -41,6 +42,11 @@ import java.util.List;
 import java.util.UUID;
 
 public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private final AnimatableInstanceCache animationCache =
            GeckoLibUtil.createInstanceCache(this);
 
@@ -245,7 +251,7 @@ public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
 
         for (LivingEntity target : hits) {
             if (ownerEntity != null) {
-                target.hurt(server.damageSources().mobAttack(ownerEntity), impactDamage);
+                attackLink.hurt(ownerEntity, target, server.damageSources().mobAttack(ownerEntity), impactDamage);
             } else {
                 target.hurt(server.damageSources().magic(), impactDamage);
             }
@@ -290,6 +296,7 @@ public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
         livedTicks = tag.getInt("Lived");
         lifetimeTicks = tag.getInt("Lifetime");
         impactRadius = tag.getDouble("ImpactRadius");
@@ -306,6 +313,7 @@ public class VolitansPoisonOrbEntity extends Entity implements GeoEntity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
         tag.putInt("Lived", livedTicks);
         tag.putInt("Lifetime", lifetimeTicks);
         tag.putDouble("ImpactRadius", impactRadius);

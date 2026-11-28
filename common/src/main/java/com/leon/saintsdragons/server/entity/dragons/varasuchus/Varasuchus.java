@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.varasuchus;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
@@ -307,6 +308,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     );
     private int groundDashWindupTicks;
     private boolean leapDamageApplied = false;
+    private DragonAttack dashAttack = DragonAttack.NONE;
     private boolean lastDashWasRight = false;
     private int wildRideTicks = 0;
     private int wildRideBuckCooldownTicks = 0;
@@ -540,6 +542,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             return false;
         }
         this.entityData.set(DATA_GROUND_DASH_RECOVERY_TICKS, durationTicks - movementTicks);
+        dashAttack = DragonAttack.begin(this);
         leapDamageApplied = false;
         return true;
     }
@@ -570,7 +573,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
             for (LivingEntity target : entities) {
                 float damage = phaseTwo ? resolveDashClawDamage() : resolveDashTailSwipeDamage();
-                hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), damage);
+                dashAttack.hurtPhysical(this, target, this.damageSources().mobAttack(this), damage);
 
                 if (!phaseTwo) {
                     Vec3 knockbackDir = target.position().subtract(this.position()).normalize();

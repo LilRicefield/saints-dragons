@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.cindervane;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -39,8 +40,14 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 public class CindervaneFireballEntity extends Entity implements GeoEntity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private final AnimatableInstanceCache animationCache =
             GeckoLibUtil.createInstanceCache(this);
 
@@ -57,6 +64,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
             SynchedEntityData.defineId(CindervaneFireballEntity.class, EntityDataSerializers.BLOCK_STATE);
 
     private Cindervane owner;
+    private UUID ownerUuid;
     private double impactRadius;
     private float impactDamage;
     private int lifetimeTicks;
@@ -74,6 +82,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
         this(ModEntities.CINDERVANE_MAGMA_BLOCK.get(), level);
         this.setPos(pos);
         this.owner = owner;
+        this.ownerUuid = owner == null ? null : owner.getUUID();
         this.impactRadius = impactRadius;
         this.impactDamage = impactDamage;
         this.lifetimeTicks = lifetimeTicks;
@@ -98,6 +107,10 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
 
     @Override
     public void tick() {
+        if (owner == null && ownerUuid != null && level() instanceof ServerLevel server
+                && server.getEntity(ownerUuid) instanceof Cindervane dragon) {
+            owner = dragon;
+        }
 
         if (this.getBlockState().isAir()) {
             discard();
@@ -214,7 +227,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
                         && !DragonElementalImmunity.isFireImmune(target));
 
         for (LivingEntity target : hits) {
-            target.hurt(server.damageSources().explosion(this, owner != null ? owner : this), impactDamage);
+            attackLink.hurt(owner, target, server.damageSources().explosion(this, owner != null ? owner : this), impactDamage);
             target.setSecondsOnFire(CindervaneStatProfile.FireballEffect.FIRE_SECONDS);
         }
 
@@ -262,6 +275,8 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
+        ownerUuid = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         this.livedTicks = tag.getInt("Lived");
         this.lifetimeTicks = tag.getInt("Lifetime");
         this.impactRadius = tag.getDouble("ImpactRadius");
@@ -274,6 +289,8 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
+        if (ownerUuid != null) tag.putUUID("Owner", ownerUuid);
         tag.putInt("Lived", livedTicks);
         tag.putInt("Lifetime", lifetimeTicks);
         tag.putDouble("ImpactRadius", impactRadius);

@@ -111,7 +111,7 @@ public class VarasuchusSlashBarrageAbility extends DragonAbility<Varasuchus> {
         Vec3 push = dragon.getLookAngle().scale(VarasuchusStatProfile.SlashBarrageAbility.PUSH_DIRECTION_SCALE);
 
         for (LivingEntity target : targets) {
-            dragon.hurtWithPhysicalDamage(target, source, damage);
+            attack().hurtPhysical(dragon, target, source, damage);
             target.setDeltaMovement(Vec3.ZERO);
             target.push(push.x * VarasuchusStatProfile.SlashBarrageAbility.PUSH_STRENGTH, 0.0D, push.z * VarasuchusStatProfile.SlashBarrageAbility.PUSH_STRENGTH);
             target.hurtMarked = true;

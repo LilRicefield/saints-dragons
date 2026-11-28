@@ -124,7 +124,7 @@ public class CindervaneKindleAbility extends DragonAbility<Cindervane> {
                 continue;
             }
             float damage = getUser().getConfiguredAbilityDamage("kindle", BASE_DAMAGE);
-            target.hurt(level.damageSources().dragonBreath(), damage);
+            attack().hurt(dragon, target, level.damageSources().dragonBreath(), damage);
             target.setSecondsOnFire(FIRE_SECONDS);
 
             Vec3 pushDir = target.position().subtract(center);

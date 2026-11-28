@@ -226,7 +226,7 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
                         && entity.distanceToSqr(dragon) <= (IMPACT_RADIUS * IMPACT_RADIUS));
 
         for (LivingEntity target : targets) {
-            target.hurt(source, damage);
+            attack().hurt(dragon, target, source, damage);
             if (poisonActive) {
                 target.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_DURATION_TICKS, POISON_AMPLIFIER));
             }

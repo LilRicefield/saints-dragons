@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.volitans;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 
@@ -2589,6 +2591,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             return;
         }
         riderForwardDashDamageApplied = true;
+        DragonAttack attack = DragonAttack.begin(this);
         Vec3 center = this.getBoundingBox().getCenter().add(getLookAngle().normalize().scale(this.getBbWidth() * VolitansStatProfile.DashAbility.FORWARD_HITBOX_WIDTH_FACTOR));
         AABB box = new AABB(center, center).inflate(RIDER_FORWARD_DASH_DAMAGE_RADIUS);
         for (LivingEntity target : level().getEntitiesOfClass(
@@ -2599,7 +2602,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                         && entity.isAlive()
                         && entity.attackable()
                         && !this.isAlly(entity))) {
-            hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), scaleAbilityDamage("dash", RIDER_FORWARD_DASH_DAMAGE));
+            attack.hurtPhysical(this, target, this.damageSources().mobAttack(this), scaleAbilityDamage("dash", RIDER_FORWARD_DASH_DAMAGE));
         }
     }
 
@@ -2652,6 +2655,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             right = right.normalize();
         }
 
+        DragonAttack attack = DragonAttack.begin(this);
+        DragonAttackLink volley = new DragonAttackLink();
         for (int i = 0; i < RIDER_BACK_DASH_SPIKE_COUNT; i++) {
             double spread = (i - (RIDER_BACK_DASH_SPIKE_COUNT - 1) * 0.5D) * VolitansStatProfile.DashAbility.BACK_SPIKE_SPREAD;
             Vec3 shootDir = dir.add(right.scale(spread)).normalize();
@@ -2663,6 +2668,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                     RIDER_BACK_DASH_SPIKE_POISON_AMPLIFIER
             );
             spine.shoot(shootDir.x, shootDir.y, shootDir.z, RIDER_BACK_DASH_SPIKE_SPEED, RIDER_BACK_DASH_SPIKE_INACCURACY);
+            volley.link(this, attack, spine.attackLink());
             level().addFreshEntity(spine);
         }
     }

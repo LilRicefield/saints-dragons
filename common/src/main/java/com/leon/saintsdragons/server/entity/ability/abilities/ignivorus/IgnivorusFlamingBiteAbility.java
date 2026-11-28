@@ -85,7 +85,7 @@ public class IgnivorusFlamingBiteAbility extends DragonAbility<Ignivorus> {
         DamageSource physicalSource = dragon.level().damageSources().mobAttack(dragon);
         float armorPenDamage = (damage + dragon.scaleAbilityDamage("flaming_bite", FlamingBiteAbility.ARMOR_PENETRATION)) * hungerMult;
 
-        target.hurt(physicalSource, armorPenDamage);
+        attack().hurt(dragon, target, physicalSource, armorPenDamage);
         target.setSecondsOnFire(FlamingBiteAbility.FIRE_SECONDS);
 
         Vec3 push = dragon.getLookAngle().scale(dragon.isFlying() ? FlamingBiteAbility.AIR_PUSH : FlamingBiteAbility.GROUND_PUSH);

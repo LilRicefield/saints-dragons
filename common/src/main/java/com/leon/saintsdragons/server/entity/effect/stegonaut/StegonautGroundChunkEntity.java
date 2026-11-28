@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.stegonaut;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
@@ -26,14 +27,21 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 public class StegonautGroundChunkEntity extends Entity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE =
             SynchedEntityData.defineId(StegonautGroundChunkEntity.class, EntityDataSerializers.BLOCK_STATE);
     private static final EntityDataAccessor<Float> DATA_SCALE =
             SynchedEntityData.defineId(StegonautGroundChunkEntity.class, EntityDataSerializers.FLOAT);
 
     private Stegonaut owner;
+    private UUID ownerUuid;
     private double impactRadius;
     private float impactDamage;
     private int lifetimeTicks;
@@ -50,6 +58,7 @@ public class StegonautGroundChunkEntity extends Entity {
         this(ModEntities.STEGONAUT_GROUND_CHUNK.get(), level);
         this.setPos(pos);
         this.owner = owner;
+        this.ownerUuid = owner == null ? null : owner.getUUID();
         this.impactRadius = impactRadius;
         this.impactDamage = impactDamage;
         this.lifetimeTicks = lifetimeTicks;
@@ -84,6 +93,10 @@ public class StegonautGroundChunkEntity extends Entity {
 
     @Override
     public void tick() {
+        if (owner == null && ownerUuid != null && level() instanceof ServerLevel server
+                && server.getEntity(ownerUuid) instanceof Stegonaut dragon) {
+            owner = dragon;
+        }
         if (this.getBlockState().isAir()) {
             discard();
             return;
@@ -169,7 +182,7 @@ public class StegonautGroundChunkEntity extends Entity {
                 target -> target.isAlive() && target != owner && (owner == null || !owner.isAlly(target)));
         for (LivingEntity target : hits) {
             if (owner != null) {
-                owner.hurtWithPhysicalDamage(target, server.damageSources().mobAttack(owner), impactDamage);
+                attackLink.resolve(owner).hurtPhysical(owner, target, server.damageSources().mobAttack(owner), impactDamage);
             } else {
                 target.hurt(server.damageSources().generic(), impactDamage);
             }
@@ -181,6 +194,8 @@ public class StegonautGroundChunkEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
+        ownerUuid = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         this.livedTicks = tag.getInt("Lived");
         this.lifetimeTicks = tag.getInt("Lifetime");
         this.impactRadius = tag.getDouble("ImpactRadius");
@@ -196,6 +211,8 @@ public class StegonautGroundChunkEntity extends Entity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
+        if (ownerUuid != null) tag.putUUID("Owner", ownerUuid);
         tag.putInt("Lived", livedTicks);
         tag.putInt("Lifetime", lifetimeTicks);
         tag.putDouble("ImpactRadius", impactRadius);

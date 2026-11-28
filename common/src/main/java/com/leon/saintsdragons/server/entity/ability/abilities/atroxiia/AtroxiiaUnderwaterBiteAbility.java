@@ -118,7 +118,7 @@ public final class AtroxiiaUnderwaterBiteAbility extends DragonAbility<Atroxiia>
         damage *= dragon.getHungerMeleeDamageMultiplier();
 
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
 
         Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(AtroxiiaStatProfile.UnderwaterBiteAbility.PUSH_STRENGTH);
         target.push(push.x, AtroxiiaStatProfile.UnderwaterBiteAbility.LIFT_FORCE, push.z);

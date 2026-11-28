@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.component;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.InfernalBreathAbility;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.common.particle.FireBreathParticleData;
@@ -31,8 +32,12 @@ public final class IgnivorusBreathStream {
     private static final class FireSection {
         boolean breaking;
         final long learningTrial;
+        final DragonAttack attack;
 
-        FireSection(long learningTrial) { this.learningTrial = learningTrial; }
+        FireSection(long learningTrial, DragonAttack attack) {
+            this.learningTrial = learningTrial;
+            this.attack = attack;
+        }
     }
     private final IgnivorusBreathTerrain terrain = new IgnivorusBreathTerrain();
     private final Map<BlockPos, Long> recentImpacts = new HashMap<>();
@@ -53,7 +58,7 @@ public final class IgnivorusBreathStream {
         Vec3 velocity = direction.normalize().scale(ExpandingBreathSection.DEFAULT_SPEED);
         ExpandingBreathSection section = new ExpandingBreathSection(origin, velocity,
                 ExpandingBreathSection.DEFAULT_RANGE);
-        stream.emit(section, new FireSection(learningTrial));
+        stream.emit(section, new FireSection(learningTrial, dragon.currentAttack()));
         // At the six-second mark, fire already in flight becomes destructive too.
         if (canBreakBlocks) stream.forEachPayload(payload -> payload.breaking = true);
 
@@ -85,7 +90,7 @@ public final class IgnivorusBreathStream {
                 return false;
             }
             // Preserve vanilla hurt immunity, shields, armor and damage-event cancellation.
-            if (damage > 0 && target.hurt(level.damageSources().mobAttack(dragon), damage)) {
+            if (damage > 0 && payload.attack.hurt(dragon, target, level.damageSources().mobAttack(dragon), damage)) {
                 dragon.getCombatLearning().recordHit(payload.learningTrial, target);
                 target.setSecondsOnFire(InfernalBreathAbility.FIRE_SECONDS);
                 return true;

@@ -332,7 +332,7 @@ public class RaevyxThunderlanceAbility extends DragonAbility<Raevyx> {
 
             if (hit.isPresent() || pointBlankOverlap) {
                 var hitPos = hit.orElse(start);
-                if (!target.hurt(resolveBeamDamageSource(wyvern, target), DAMAGE)) {
+                if (!attack().hurt(wyvern, target, resolveBeamDamageSource(wyvern, target), DAMAGE)) {
                     continue;
                 }
                 var away = target.position().subtract(hitPos).normalize();
@@ -368,7 +368,7 @@ public class RaevyxThunderlanceAbility extends DragonAbility<Raevyx> {
             interrupt();
             return;
         }
-        if (!target.hurt(resolveBeamDamageSource(wyvern, target), Math.min(damage, allowedDamage))) {
+        if (!attack().hurt(wyvern, target, resolveBeamDamageSource(wyvern, target), damage, allowedDamage)) {
             wyvern.getCombatLearning().recordContact(learningTrial);
             return;
         }

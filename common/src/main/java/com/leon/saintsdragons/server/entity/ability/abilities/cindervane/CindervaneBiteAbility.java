@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.server.entity.ability.DragonMeleeGeometry;
 import com.leon.saintsdragons.server.entity.ability.debug.DragonAbilityDebug;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
@@ -79,11 +80,11 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
         }
     }
 
-    static boolean applyHit(Cindervane dragon, LivingEntity target, String damageKey, float baseDamage) {
+    static boolean applyHit(DragonAttack attack, Cindervane dragon, LivingEntity target, String damageKey, float baseDamage) {
         float damage = dragon.getConfiguredAbilityDamage(damageKey, baseDamage);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        boolean hurt = dragon.hurtWithPhysicalDamage(target, source, damage);
+        boolean hurt = attack.hurtPhysical(dragon, target, source, damage);
 
         Vec3 push = dragon.getLookAngle().scale(CindervaneStatProfile.BiteAbility.PUSH_STRENGTH);
         target.push(push.x, dragon.isFlying() ? CindervaneStatProfile.BiteAbility.AERIAL_OR_SWIM_LIFT : CindervaneStatProfile.BiteAbility.GROUND_LIFT, push.z);
@@ -128,7 +129,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
     }
 
     private void applyHit(Cindervane dragon, LivingEntity target) {
-        applyHit(dragon, target, "bite", BASE_DAMAGE);
+        applyHit(attack(), dragon, target, "bite", BASE_DAMAGE);
     }
 
     private List<LivingEntity> selectTargets() {

@@ -63,7 +63,7 @@ public class RaevyxVoltfangAbility extends DragonAbility<Raevyx> {
             LivingEntity primary = findPrimaryTarget();
             if (primary != null) {
                 bitePrimary(primary);
-                RaevyxChainLightningAbility.chainFromBite(getUser(), primary);
+                RaevyxChainLightningAbility.chainFromBite(attack(), getUser(), primary);
             }
             didHitThisActive = true;
         }
@@ -106,7 +106,7 @@ public class RaevyxVoltfangAbility extends DragonAbility<Raevyx> {
         Raevyx wyvern = getUser();
         DamageSource src = wyvern.level().damageSources().mobAttack(wyvern);
         float mult = wyvern.getDamageMultiplier() * wyvern.getHungerMeleeDamageMultiplier();
-        wyvern.hurtWithPhysicalDamage(primary, src, resolveBiteDamage() * mult);
+        attack().hurtPhysical(wyvern, primary, src, resolveBiteDamage() * mult);
         wyvern.noteAggroFrom(primary);
     }
 

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.ignivorus;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.FireballProjectile;
 import com.leon.saintsdragons.client.particle.IgnivorusFireballTrail;
 import com.leon.saintsdragons.common.registry.ModEntities;
@@ -39,6 +40,11 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class IgnivorusFireballEntity extends Entity implements GeoEntity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
     private final AnimatableInstanceCache animationCache =
             GeckoLibUtil.createInstanceCache(this);
 
@@ -253,7 +259,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
                 if (owner != null) owner.getCombatLearning().recordContact(learningTrial, target);
                 continue;
             }
-            boolean damaged = target.hurt(server.damageSources().explosion(this, owner != null ? owner : this), impactDamage);
+            boolean damaged = attackLink.hurt(owner, target, server.damageSources().explosion(this, owner != null ? owner : this), impactDamage);
             if (owner != null) {
                 if (damaged) owner.getCombatLearning().recordHit(learningTrial, target);
                 else owner.getCombatLearning().recordContact(learningTrial, target);
@@ -435,6 +441,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
         this.livedTicks = tag.getInt("Lived");
         this.distanceTravelled = tag.getDouble("DistanceTravelled");
         this.lifetimeTicks = tag.getInt("Lifetime");
@@ -451,6 +458,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
         tag.putInt("Lived", livedTicks);
         tag.putDouble("DistanceTravelled", distanceTravelled);
         tag.putInt("Lifetime", lifetimeTicks);

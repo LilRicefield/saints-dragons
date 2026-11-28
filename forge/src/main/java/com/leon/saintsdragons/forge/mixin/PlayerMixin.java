@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.forge.mixin;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
+import net.minecraft.world.damagesource.DamageSource;
 import com.leon.saintsdragons.common.item.tools.DragonMeleeHitContext;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +14,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
+
+    @Inject(method = "actuallyHurt", at = @At("HEAD"))
+    private void saintsdragons$beforeDragonAttackHealthDamage(DamageSource source, float damage, CallbackInfo callback) {
+        DragonAttack.beforeHealthDamage((Player) (Object) this, source);
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void saintsdragons$afterDragonAttackHealthDamage(DamageSource source, float damage, CallbackInfo callback) {
+        DragonAttack.afterHealthDamage((Player) (Object) this, source);
+    }
     @Inject(method = "wantsToStopRiding", at = @At("HEAD"), cancellable = true)
     private void saintsdragons$checkDragonDismount(CallbackInfoReturnable<Boolean> callback) {
         Player player = (Player) (Object) this;

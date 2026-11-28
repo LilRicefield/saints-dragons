@@ -186,6 +186,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
         projectile.setVisualScale(PROJECTILE_SCALE);
         projectile.setDeltaMovement(direction.scale(PROJECTILE_SPEED));
         projectile.hasImpulse = true;
+        linkAttack(projectile.attackLink());
         if (!server.addFreshEntity(projectile)) return false;
         dragon.markPoisonBallFired();
         return true;

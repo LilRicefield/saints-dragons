@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.fabric.mixin.fabric;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import net.minecraft.world.entity.Mob;
@@ -17,6 +18,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+
+    @Inject(method = "actuallyHurt", at = @At("HEAD"))
+    private void saintsdragons$beforeDragonAttackHealthDamage(DamageSource source, float damage, CallbackInfo callback) {
+        DragonAttack.beforeHealthDamage((LivingEntity) (Object) this, source);
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void saintsdragons$afterDragonAttackHealthDamage(DamageSource source, float damage, CallbackInfo callback) {
+        DragonAttack.afterHealthDamage((LivingEntity) (Object) this, source);
+    }
     @Inject(method = "aiStep", at = @At("HEAD"))
     private void saintsdragons$restrictStunnedMobMovement(CallbackInfo callback) {
         if ((Object) this instanceof Mob mob && FeatherFlareStun.isStunned(mob)) {

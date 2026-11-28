@@ -110,7 +110,7 @@ public class IgnivorusBodySlamAbility extends DragonAbility<Ignivorus> {
         DamageSource source = server.damageSources().mobAttack(dragon);
 
         for (LivingEntity target : targets) {
-            dragon.hurtWithPhysicalDamage(target, source, damage);
+            attack().hurtPhysical(dragon, target, source, damage);
 
             Vec3 push = target.position().subtract(dragon.position());
             if (push.lengthSqr() < 1.0E-4) {

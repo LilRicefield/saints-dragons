@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.effect.ignivorus;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttackLink;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.SkyfallEffect;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
@@ -25,6 +26,11 @@ import java.util.List;
 import java.util.UUID;
 
 public class IgnivorusSkyfallEntity extends Entity {
+    private final DragonAttackLink attackLink = new DragonAttackLink();
+
+    public DragonAttackLink attackLink() {
+        return attackLink;
+    }
 
     private static final EntityDataAccessor<Float> DATA_DAMAGE =
             SynchedEntityData.defineId(IgnivorusSkyfallEntity.class, EntityDataSerializers.FLOAT);
@@ -124,7 +130,7 @@ public class IgnivorusSkyfallEntity extends Entity {
 
             Vec3 outward = target.position().subtract(center);
             if (outward.lengthSqr() <= radiusSqr) {
-                target.hurt(damageSource, getDamage());
+                attackLink.hurt(owner, target, damageSource, getDamage());
                 target.setSecondsOnFire(SkyfallEffect.FIRE_SECONDS);
 
                 Vec3 knockback = outward.normalize().scale(SkyfallEffect.KNOCKBACK_STRENGTH);
@@ -145,6 +151,7 @@ public class IgnivorusSkyfallEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.read(tag);
         this.age = tag.getInt("Age");
         // Older novas that already started ticking have delivered part of their damage.
         this.detonated = tag.contains("Detonated") ? tag.getBoolean("Detonated") : this.age > 0;
@@ -155,6 +162,7 @@ public class IgnivorusSkyfallEntity extends Entity {
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        attackLink.write(tag);
         tag.putInt("Age", this.age);
         tag.putBoolean("Detonated", this.detonated);
         if (this.ownerUUID != null) {

@@ -98,7 +98,7 @@ public class VarasuchusBite2Ability extends DragonAbility<Varasuchus> {
 
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
         Vec3 push = dragon.getLookAngle().scale(VarasuchusStatProfile.Bite2Ability.PUSH_STRENGTH);
         target.push(push.x, dragon.isSwimming() ? VarasuchusStatProfile.Bite2Ability.AERIAL_OR_SWIM_LIFT : VarasuchusStatProfile.Bite2Ability.GROUND_LIFT, push.z);
     }

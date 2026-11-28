@@ -88,7 +88,7 @@ public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
         damage *= dragon.getHungerMeleeDamageMultiplier();
 
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
 
         Vec3 push = DragonMeleeGeometry.forwardAttack(dragon).forward().scale(AtroxiiaStatProfile.SwipeAbility.PUSH_STRENGTH);
         target.push(push.x, AtroxiiaStatProfile.SwipeAbility.LIFT_FORCE, push.z);

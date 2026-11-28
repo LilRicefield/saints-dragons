@@ -1,0 +1,8 @@
+{
+  "critical_hit_chance": 0.02,
+  "roll": {
+    "family": "saintsdragons:ferocity",
+    "weight": 650,
+    "stackable": true
+  }
+}

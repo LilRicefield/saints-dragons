@@ -70,7 +70,7 @@ public class StegonautChinSlamAbility extends DragonAbility<Stegonaut> {
         Stegonaut dragon = getUser();
         float damage = (resolveDamage() + ARMOR_PENETRATION) * dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
-        dragon.hurtWithPhysicalDamage(target, source, damage);
+        attack().hurtPhysical(dragon, target, source, damage);
 
         Vec3 push = dragon.getLookAngle().scale(StegonautStatProfile.ChinSlamAbility.PUSH_STRENGTH);
         target.push(push.x, StegonautStatProfile.ChinSlamAbility.LIFT_FORCE, push.z);

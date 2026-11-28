@@ -161,7 +161,7 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
         }
 
         DamageSource source = ModDamageTypes.raevyxLightning(dragon);
-        target.hurt(source, dragon.scaleAbilityDamage("storms_wrath", LIGHTNING_DAMAGE) * dragon.getDamageMultiplier());
+        attack().hurt(dragon, target, source, dragon.scaleAbilityDamage("storms_wrath", LIGHTNING_DAMAGE) * dragon.getDamageMultiplier());
     }
 
 

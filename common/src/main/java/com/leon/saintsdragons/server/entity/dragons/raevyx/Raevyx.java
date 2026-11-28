@@ -1,6 +1,7 @@
 // zap van dink
 package com.leon.saintsdragons.server.entity.dragons.raevyx;
 
+import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
@@ -278,6 +279,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     int aiDodgeCooldownTicks = 0;
     int dodgeIFramesTicks = 0;
     private boolean lastDashWasRight = false;
+    private DragonAttack dashAttack = DragonAttack.NONE;
     private final Map<Integer, Integer> dashHitCooldowns = new HashMap<>();
     private boolean groundRending = false;
     @Nullable
@@ -1654,7 +1656,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                     continue;
                 }
 
-                hurtWithPhysicalDamage(target, this.damageSources().mobAttack(this), getConfiguredDashDamage());
+                dashAttack.hurtPhysical(this, target, this.damageSources().mobAttack(this), getConfiguredDashDamage());
                 double knockbackStrength = RaevyxStatProfile.FlashstepAbility.KNOCKBACK_STRENGTH;
                 double dx = target.getX() - damageCenter.x;
                 double dz = target.getZ() - damageCenter.z;
@@ -1707,7 +1709,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return false;
         }
         Vec3 dashVector = DragonMotionMath.horizontalForward(this.getYRot()).scale(perTickSpeed);
-        return dashDodgeNudge.startDash(dashVector, durationTicks, cooldownTicks, DASH_NUDGE_DRAG);
+        if (!dashDodgeNudge.startDash(dashVector, durationTicks, cooldownTicks, DASH_NUDGE_DRAG)) return false;
+        dashAttack = DragonAttack.begin(this);
+        return true;
     }
 
     private float getConfiguredDashDamage() {

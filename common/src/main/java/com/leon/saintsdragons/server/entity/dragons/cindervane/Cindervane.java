@@ -1371,7 +1371,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         }
 
         for (LivingEntity target : targets) {
-            if (target.hurt(server.damageSources().explosion(this, this), blastDamage)) {
+            if (currentAttack().hurt(this, target, server.damageSources().explosion(this, this), blastDamage)) {
                 target.setSecondsOnFire(8);
             }
         }
