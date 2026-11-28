@@ -346,7 +346,7 @@
 					]
 				},
 				{
-					"name": "leftforearm2",
+					"name": "lefthand",
 					"parent": "leftforearm",
 					"pivot": [98.5075, 11.35326, -14.89571],
 					"cubes": [
@@ -356,7 +356,7 @@
 				},
 				{
 					"name": "leftinnerphalanges",
-					"parent": "leftforearm2",
+					"parent": "lefthand",
 					"pivot": [99.31415, 10.89826, -16.62944],
 					"cubes": [
 						{"origin": [102.49915, 9.85176, -17.76694], "size": [136.5, 2.093, 2.275], "pivot": [99.31415, 10.89826, -16.62944], "rotation": [0, -90, 0], "uv": [300, 431]},
@@ -438,7 +438,7 @@
 					]
 				},
 				{
-					"name": "rightforearm2",
+					"name": "righthand",
 					"parent": "rightforearm",
 					"pivot": [-98.5075, 11.35326, -14.89571],
 					"cubes": [
@@ -448,7 +448,7 @@
 				},
 				{
 					"name": "rightinnerphalanges",
-					"parent": "rightforearm2",
+					"parent": "righthand",
 					"pivot": [-99.31415, 10.89826, -16.62944],
 					"cubes": [
 						{"origin": [-238.99915, 9.85176, -17.76694], "size": [136.5, 2.093, 2.275], "pivot": [-99.31415, 10.89826, -16.62944], "rotation": [0, 90, 0], "uv": [300, 431], "mirror": true},
@@ -497,7 +497,7 @@
 				},
 				{
 					"name": "automountBoneRight",
-					"parent": "rightforearm2",
+					"parent": "righthand",
 					"pivot": [-103.5075, 11.35326, -22.89571]
 				},
 				{

@@ -40,10 +40,11 @@ public final class CindervaneStatProfile {
         public static final int CRUISE_FLAP_EXTRA_TICKS = 40;
         public static final float POSE_BLEND_RESPONSE = 0.30F;
         public static final float IDLE_BLEND_RESPONSE = 0.15F;
-        // Native Molang stroke periods; idle contains two strokes and sprint contains five
+        private static final double FLAP_CYCLE_SECONDS = 2.0833D;
+        private static final double SPRINT_CYCLE_SECONDS = 1.6667D;
         public static final float IDLE_CYCLE_TICKS = 360.0F / 120.0F * 20.0F;
-        public static final float FLAP_CYCLE_TICKS = 360.0F / 120.0F * 20.0F;
-        public static final float SPRINT_CYCLE_TICKS = 360.0F / 200.0F * 20.0F;
+        public static final float FLAP_CYCLE_TICKS = (float) (FLAP_CYCLE_SECONDS * 20.0D);
+        public static final float SPRINT_CYCLE_TICKS = (float) (SPRINT_CYCLE_SECONDS * 20.0D);
         public static final int BLEND_ENTRY_TICKS = 6;
         public static final float MIN_AUDIBLE_WINGBEAT_WEIGHT = 0.25F;
         public static final DragonFlightBlend.Profile BLEND_PROFILE = new DragonFlightBlend.Profile(
@@ -55,9 +56,9 @@ public final class CindervaneStatProfile {
                 CRUISE_GLIDE_TICKS, CRUISE_FLAP_TICKS, CRUISE_FLAP_EXTRA_TICKS, FULL_FLAP_EFFORT);
         public static final DragonFlightAnimationProfile ANIMATION_PROFILE = new DragonFlightAnimationProfile(
                 PROFILE, BLEND_PROFILE,
-                new DragonFlightAnimationProfile.Clips("animation.cindervane.glide",
-                        DragonFlightAnimationProfile.Clip.procedural("animation.cindervane.flap", 360.0D / 120.0D * 20.0D, 90.0D / 120.0D * 20.0D),
-                        DragonFlightAnimationProfile.Clip.procedural("animation.cindervane.sprint_flap", 360.0D / 200.0D * 20.0D, 90.0D / 200.0D * 20.0D),
+                new DragonFlightAnimationProfile.Clips("animation.cindervane.fly_glide",
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.cindervane.flap", 1.0833D / FLAP_CYCLE_SECONDS),
+                        DragonFlightAnimationProfile.Clip.keyframed("animation.cindervane.sprint_flap", 0.8333D / SPRINT_CYCLE_SECONDS),
                         // Idle's arm sine has the opposite sign; shift half a cycle to align the upper wing pose
                         DragonFlightAnimationProfile.Clip.procedural("animation.cindervane.fly_idle", 360.0D / 120.0D * 20.0D, 270.0D / 120.0D * 20.0D),
                         "cindervane_flap"),

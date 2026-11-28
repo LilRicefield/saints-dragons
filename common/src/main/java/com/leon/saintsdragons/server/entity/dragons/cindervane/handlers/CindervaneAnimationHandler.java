@@ -14,7 +14,7 @@ public class CindervaneAnimationHandler {
 
     private final Cindervane amphithere;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.cindervane.idle");
-    private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("animation.cindervane.glide");
+    private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("animation.cindervane.fly_glide");
     private static final RawAnimation GLIDE_DOWN = RawAnimation.begin().thenLoop("animation.cindervane.glide_down");
     private static final RawAnimation FALLING = RawAnimation.begin().thenLoop("animation.cindervane.falling");
     private static final RawAnimation FLAP = RawAnimation.begin().thenLoop("animation.cindervane.flap");

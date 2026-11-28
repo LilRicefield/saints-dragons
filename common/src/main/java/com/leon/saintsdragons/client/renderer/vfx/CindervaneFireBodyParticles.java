@@ -18,8 +18,8 @@ public final class CindervaneFireBodyParticles {
             {"neck1Controller"}, {"neck2Controller"}, {"neck3Controller"}, {"neck4Controller"},
             {"mainbodyBone", "heightController"}, {"secondbodybone", "bone"},
             {"tail1"}, {"tail2"}, {"tail3"}, {"tail4"},
-            {"leftarm"}, {"leftforearm"}, {"leftforearm2"},
-            {"rightarm"}, {"rightforearm"}, {"rightforearm2"}
+            {"leftarm"}, {"leftforearm"}, {"lefthand"},
+            {"rightarm"}, {"rightforearm"}, {"righthand"}
     };
     private static final Map<Cindervane, Integer> LAST_TICK = new WeakHashMap<>();
     private static final int FLAMES_PER_TICK = 64;

@@ -141,7 +141,7 @@ public class CindervaneModel extends DragonGeoModel<Cindervane> {
 
         applyDiveRotation("leftarm", blend, 1.0F, -32.5F, 0.0F);
         applyDiveRotation("leftforearm", blend, 1.0F, 53.0F, -0.5F);
-        applyDiveRotation("leftforearm2", blend, 0.0F, 5.0F, -7.5F);
+        applyDiveRotation("lefthand", blend, 0.0F, 5.0F, -7.5F);
         applyDiveRotation("leftinnerphalanges", blend, 0.0F, -12.5F, 0.0F);
         applyDiveRotation("leftmostinnerphalanges", blend, 0.0F, -12.5F, 0.0F);
         applyDiveRotation("leftmostouterphalanges", blend, 0.0F, -17.5F, 0.0F);
@@ -149,7 +149,7 @@ public class CindervaneModel extends DragonGeoModel<Cindervane> {
 
         applyDiveRotation("rightarm", blend, 1.0F, 32.5F, 0.0F);
         applyDiveRotation("rightforearm", blend, 1.0F, -53.0F, 0.5F);
-        applyDiveRotation("rightforearm2", blend, 0.0F, 5.0F, 7.5F);
+        applyDiveRotation("righthand", blend, 0.0F, 5.0F, 7.5F);
         applyDiveRotation("rightinnerphalanges", blend, 0.0F, 12.5F, 0.0F);
         applyDiveRotation("rightmostinnerphalanges", blend, 0.0F, 12.5F, 0.0F);
         applyDiveRotation("rightmostouterphalanges", blend, 0.0F, 17.5F, 0.0F);
