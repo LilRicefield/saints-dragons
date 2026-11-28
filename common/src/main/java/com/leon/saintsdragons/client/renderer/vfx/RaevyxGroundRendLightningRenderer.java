@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxEarthSplitterAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -69,10 +70,10 @@ public final class RaevyxGroundRendLightningRenderer {
         float alpha = smoothFade(1 - strikeAge / STRIKE_TICKS)
                 * smoothFade(remainingTicks / STRIKE_TICKS);
         if (alpha <= 0.001F) return;
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-        renderBolt(poses, buffers, origin, strike.from, strike.ground, strike.seed, alpha, gold);
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
+        renderBolt(poses, buffers, origin, strike.from, strike.ground, strike.seed, alpha, color);
         renderBolt(poses, buffers, origin, strike.secondFrom, strike.ground,
-                strike.seed ^ 0x9E3779B97F4A7C15L, alpha, gold);
+                strike.seed ^ 0x9E3779B97F4A7C15L, alpha, color);
     }
 
     private static float smoothFade(float value) {
@@ -81,7 +82,7 @@ public final class RaevyxGroundRendLightningRenderer {
     }
 
     private static void renderBolt(PoseStack poses, MultiBufferSource buffers, Vec3 origin,
-                                   Vec3 start, Vec3 ground, long seed, float alpha, boolean gold) {
+                                   Vec3 start, Vec3 ground, long seed, float alpha, RaevyxVfxColor color) {
         Vec3 from = start.subtract(origin);
         Vec3 delta = ground.subtract(start);
         float length = (float) delta.length();
@@ -93,7 +94,7 @@ public final class RaevyxGroundRendLightningRenderer {
             poses.mulPose(new Quaternionf().rotationTo(0, 0, 1,
                     (float) direction.x, (float) direction.y, (float) direction.z));
             ProceduralBeamLightningRenderer.emitBolt(buffers.getBuffer(RenderType.lightning()), poses.last().pose(),
-                    length, seed, 1.2F, alpha, 1, gold ? 0.72F : 0.06F, gold ? 0.12F : 0.08F);
+                    length, seed, 1.2F, alpha, color.red(), color.green(), color.blue());
         } finally {
             poses.popPose();
         }

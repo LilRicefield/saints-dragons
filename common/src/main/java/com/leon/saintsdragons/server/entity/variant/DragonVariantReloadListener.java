@@ -90,8 +90,18 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
                 parseStructureSpawn(input),
                 input.has("armor") ? GsonHelper.getAsDouble(input, "armor") : null,
                 GsonHelper.getAsDouble(input, "breeding_chance", 0.0D),
-                parseResourceList(input, "traits")
+                parseResourceList(input, "traits"),
+                parseVfxColor(input)
         );
+    }
+
+    private static int parseVfxColor(JsonObject input) {
+        if (!input.has("vfx_color")) return DragonVariantDefinition.NO_VFX_COLOR;
+        String hex = GsonHelper.getAsString(input, "vfx_color");
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            throw new IllegalArgumentException("Expected vfx_color in #RRGGBB format, got " + hex);
+        }
+        return Integer.parseInt(hex.substring(1), 16);
     }
 
     private static ResourceLocation parseVariantId(String namespace, String name) {

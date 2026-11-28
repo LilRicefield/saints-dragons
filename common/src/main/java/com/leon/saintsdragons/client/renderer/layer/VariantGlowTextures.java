@@ -20,13 +20,21 @@ final class VariantGlowTextures {
     @Nullable
     ResourceLocation get(ResourceLocation skin, boolean female) {
         Masks masks = bySkin.computeIfAbsent(skin, this::load);
-        return female && masks.female() != null ? masks.female() : masks.shared();
+        ResourceLocation specific = female ? masks.female() : masks.male();
+        return specific != null ? specific : masks.shared();
     }
 
     private Masks load(ResourceLocation skin) {
         String path = skin.getPath();
         String stem = path.substring(0, path.length() - ".png".length());
-        return new Masks(ifPresent(skin.withPath(stem + suffix)), ifPresent(skin.withPath(stem + "_female" + suffix)));
+        String maskPath = stem + suffix;
+        String maskStem = maskPath.substring(0, maskPath.length() - ".png".length());
+        ResourceLocation female = ifPresent(skin.withPath(maskStem + "_female.png"));
+        if (female == null) {
+            // Older packs place "_female" before the layer name.
+            female = ifPresent(skin.withPath(stem + "_female" + suffix));
+        }
+        return new Masks(ifPresent(skin.withPath(maskPath)), ifPresent(skin.withPath(maskStem + "_male.png")), female);
     }
 
     @Nullable
@@ -34,5 +42,6 @@ final class VariantGlowTextures {
         return resources.getResource(mask).isPresent() ? mask : null;
     }
 
-    private record Masks(@Nullable ResourceLocation shared, @Nullable ResourceLocation female) {}
+    private record Masks(@Nullable ResourceLocation shared, @Nullable ResourceLocation male,
+                         @Nullable ResourceLocation female) {}
 }

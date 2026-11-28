@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -154,7 +155,7 @@ public final class RaevyxStormLightningRenderer {
                         state.random.nextLong(), true));
             }
         }
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
         for (Arc arc : state.arcs) {
             Vec3 from = arc.groundStart != null ? arc.groundStart.subtract(origin) : arc.start.position(transforms);
             Vec3 to = arc.ground != null ? arc.ground.subtract(origin) : arc.end.position(transforms);
@@ -173,7 +174,7 @@ public final class RaevyxStormLightningRenderer {
                     (float) (delta.x / length), (float) (delta.y / length), (float) (delta.z / length)));
             ProceduralBeamLightningRenderer.emitBolt(buffers.getBuffer(RenderType.lightning()), poses.last().pose(),
                     renderedLength, arc.seed, arc.outward ? 0.75F : arc.ground == null ? 0.35F : 1.2F, alpha,
-                    1, gold ? 0.72F : 0.06F, gold ? 0.12F : 0.08F);
+                    color.red(), color.green(), color.blue());
             poses.popPose();
         }
     }
@@ -193,7 +194,7 @@ public final class RaevyxStormLightningRenderer {
     }
 
     static void impact(Raevyx dragon, Vec3 point, RandomSource random, boolean largeImpact) {
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
         int count = largeImpact ? 64 : 8;
         double spread = largeImpact ? 1.8D : 0.3D;
         for (int i = 0; i < count; i++) {
@@ -206,7 +207,7 @@ public final class RaevyxStormLightningRenderer {
                     (0.05 + random.nextDouble() * 0.12) * (largeImpact ? 2.5D : 1.0D),
                     (random.nextDouble() - 0.5) * spread);
             if (particle != null) {
-                particle.setColor(1, gold ? 0.72F : 0.06F, gold ? 0.12F : 0.08F);
+                particle.setColor(color.red(), color.green(), color.blue());
                 if (largeImpact) {
                     particle.setLifetime(emitter ? 30 : 20);
                 }

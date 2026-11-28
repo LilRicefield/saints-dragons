@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -48,10 +49,10 @@ public final class RaevyxSummonStormRenderer {
         float introTicks = timing.introTicks();
         if (age < 0 || age >= getTotalDurationTicks(dragon)
                 || dragon.isBaby() || ShaderPassCompatibility.isIrisShadowPass()) return;
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-        float red = 1.0F;
-        float green = gold ? 0.78F : 0.06F;
-        float blue = gold ? 0.08F : 0.025F;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
+        float red = color.red();
+        float green = color.green();
+        float blue = color.blue();
         Vec3 center = bodyWorld == null ? new Vec3(0, dragon.getBbHeight() * 0.6D, 0)
                 : bodyWorld.subtract(dragon.position());
         if (age >= introTicks) {
@@ -129,13 +130,11 @@ public final class RaevyxSummonStormRenderer {
     }
 
     public static void renderImpactBurst(LightningVisualEntity bolt, Vec3 endOffset, PoseStack poses,
-                                         MultiBufferSource buffers, float partialTick, boolean gold, boolean wrathImpact) {
+                                         MultiBufferSource buffers, float partialTick, RaevyxVfxColor color, boolean wrathImpact) {
         float age = Math.max(0.0F, bolt.tickCount - 1 + partialTick);
         int frame = Mth.floor(age / STRIKE_FRAME_TICKS);
         if (frame >= BURST_GROUND.length) return;
 
-        float green = gold ? 0.75F : 0.0F;
-        float blue = gold ? 0.15F : 0.0F;
         Vec3 billboardAnchor = endOffset;
         if (wrathImpact) {
             Vec3 impact = bolt.position().add(endOffset);
@@ -143,13 +142,13 @@ public final class RaevyxSummonStormRenderer {
             if (hit.getType() == HitResult.Type.BLOCK) {
                 billboardAnchor = hit.getLocation().subtract(bolt.position()).add(0.0D, 0.04D, 0.0D);
                 renderGroundPlane(poses, buffers, BURST_GROUND[frame], billboardAnchor,
-                        3.75F, 1.0F, green, blue, 1.0F);
+                        3.75F, color.red(), color.green(), color.blue(), 1.0F);
             }
         }
         float size = wrathImpact ? 1.85F : 1.35F;
         float anchorV = wrathImpact ? 1.0F : 0.5F;
         renderBurstBillboard(BURST_SURROUND, age, STRIKE_FRAME_TICKS, billboardAnchor,
-                poses, buffers, size, 1.0F, green, blue, 1.0F, anchorV);
+                poses, buffers, size, color.red(), color.green(), color.blue(), 1.0F, anchorV);
     }
 
     private static void renderBurstBillboard(ResourceLocation[] frames, float age, float frameTicks, Vec3 center,

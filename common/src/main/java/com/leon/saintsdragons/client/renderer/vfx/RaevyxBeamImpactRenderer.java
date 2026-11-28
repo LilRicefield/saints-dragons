@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,14 +25,12 @@ public final class RaevyxBeamImpactRenderer {
     }
 
     public static void render(PoseStack entityPose, MultiBufferSource buffers, Vec3 tip,
-                              Vec3 direction, float age, boolean gold, long seed) {
+                              Vec3 direction, float age, RaevyxVfxColor color, long seed) {
         if (direction.lengthSqr() < 1.0E-6D || age < 0.0F) {
             return;
         }
         Vec3 forward = direction.normalize();
         Vec3 origin = tip.subtract(forward.scale(SURFACE_OFFSET));
-        float green = gold ? 0.75F : 0.0F;
-        float blue = gold ? 0.15F : 0.0F;
         float circleLifetime = CIRCLE.length * CIRCLE_FRAME_TICKS;
         float circleAge = age % circleLifetime;
         int circleFrame = Mth.floor(circleAge / CIRCLE_FRAME_TICKS);
@@ -39,14 +38,14 @@ public final class RaevyxBeamImpactRenderer {
         float circleAlpha = 1.0F - life * life * (3.0F - 2.0F * life);
         BillboardFlashRenderer.renderQuad(entityPose, buffers, CIRCLE[circleFrame],
                 (float) origin.x, (float) origin.y, (float) origin.z,
-                CIRCLE_HALF_SIZE, 0.0F, 1.0F, green, blue, circleAlpha);
+                CIRCLE_HALF_SIZE, 0.0F, color.red(), color.green(), color.blue(), circleAlpha);
         int zapFrame = Mth.floor((age % (ZAP.length * ZAP_FRAME_TICKS)) / ZAP_FRAME_TICKS);
         BillboardFlashRenderer.renderQuad(entityPose, buffers, ZAP[zapFrame],
                 (float) origin.x, (float) origin.y, (float) origin.z,
-                ZAP_HALF_SIZE, 0.0F, 1.0F, green, blue, 1.0F);
+                ZAP_HALF_SIZE, 0.0F, color.red(), color.green(), color.blue(), 1.0F);
         BillboardFlashRenderer.render(entityPose, buffers, STAR,
                 (float) origin.x, (float) origin.y, (float) origin.z,
-                1.0F, age, seed ^ STAR_SEED_SALT, STAR_STYLE, 1.0F, green, blue);
+                1.0F, age, seed ^ STAR_SEED_SALT, STAR_STYLE, color.red(), color.green(), color.blue());
     }
 
     private static ResourceLocation[] frames(String prefix, int count) {

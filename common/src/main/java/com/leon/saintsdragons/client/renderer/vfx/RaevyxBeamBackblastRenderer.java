@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,7 +19,7 @@ public final class RaevyxBeamBackblastRenderer {
     }
     public static void render(PoseStack poses, MultiBufferSource buffers, Vec3 mouth,
                               float bodyYaw, float visibility, float ageInTicks,
-                              long seed, boolean gold) {
+                              long seed, RaevyxVfxColor color) {
         if (visibility <= 0.01F) {
             return;
         }
@@ -35,7 +36,7 @@ public final class RaevyxBeamBackblastRenderer {
             ProceduralBeamLightningRenderer.render(poses, buffers,
                     ARM_LENGTH, visibility, ageInTicks,
                     seed ^ (side < 0 ? LEFT_SEED_SALT : RIGHT_SEED_SALT),
-                    1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                    color.red(), color.green(), color.blue());
             poses.popPose();
         }
         poses.popPose();

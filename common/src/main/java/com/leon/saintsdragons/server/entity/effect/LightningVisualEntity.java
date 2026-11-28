@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.entity.effect;
 
 import com.leon.saintsdragons.common.registry.ModEntities;
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import net.minecraft.core.Rotations;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -31,6 +33,8 @@ public class LightningVisualEntity extends Entity {
             SynchedEntityData.defineId(LightningVisualEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> VISUAL_STYLE =
             SynchedEntityData.defineId(LightningVisualEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> VFX_COLOR =
+            SynchedEntityData.defineId(LightningVisualEntity.class, EntityDataSerializers.INT);
 
     public LightningVisualEntity(EntityType<? extends LightningVisualEntity> type, Level level) {
         super(type, level);
@@ -45,6 +49,11 @@ public class LightningVisualEntity extends Entity {
 
     public LightningVisualEntity(Level level, Vec3 start, Vec3 end, float visualScale,
                                  int maxAge, long seed, VisualStyle visualStyle) {
+        this(level, start, end, visualScale, maxAge, seed, visualStyle, DragonVariantDefinition.NO_VFX_COLOR);
+    }
+
+    public LightningVisualEntity(Level level, Vec3 start, Vec3 end, float visualScale,
+                                 int maxAge, long seed, VisualStyle visualStyle, int vfxColor) {
         this(ModEntities.RAEVYX_GROUND_REND_TRAIL.get(), level);
         Vec3 midpoint = start.lerp(end, 0.5D);
         this.setPos(midpoint.x, midpoint.y, midpoint.z);
@@ -56,6 +65,7 @@ public class LightningVisualEntity extends Entity {
         this.setMaxAge(maxAge);
         this.setRenderSeed((int)(seed ^ (seed >>> 32)));
         this.setVisualStyle(visualStyle);
+        this.entityData.set(VFX_COLOR, vfxColor);
     }
 
     @Override
@@ -66,6 +76,7 @@ public class LightningVisualEntity extends Entity {
         this.entityData.define(MAX_AGE, 4);
         this.entityData.define(RENDER_SEED, 0);
         this.entityData.define(VISUAL_STYLE, VisualStyle.RAEVYX.ordinal());
+        this.entityData.define(VFX_COLOR, DragonVariantDefinition.NO_VFX_COLOR);
     }
 
     public void setSegment(Vec3 startOffset, Vec3 endOffset) {
@@ -112,6 +123,12 @@ public class LightningVisualEntity extends Entity {
 
     public VisualStyle getVisualStyle() {
         return VisualStyle.byId(this.entityData.get(VISUAL_STYLE));
+    }
+
+    public int getVfxColor() {
+        int color = this.entityData.get(VFX_COLOR);
+        if (color != DragonVariantDefinition.NO_VFX_COLOR) return color;
+        return getVisualStyle().isNightGold() ? RaevyxVfxColor.NIGHT_GOLD : RaevyxVfxColor.DEFAULT;
     }
 
     public void setVisualStyle(VisualStyle visualStyle) {
@@ -165,6 +182,7 @@ public class LightningVisualEntity extends Entity {
         tag.putInt("MaxAge", this.getMaxAge());
         tag.putInt("Seed", this.getRenderSeed());
         tag.putInt("VisualStyle", this.getVisualStyle().ordinal());
+        tag.putInt("VfxColor", this.entityData.get(VFX_COLOR));
     }
 
     @Override
@@ -177,6 +195,8 @@ public class LightningVisualEntity extends Entity {
         this.setMaxAge(tag.getInt("MaxAge"));
         this.setRenderSeed(tag.getInt("Seed"));
         this.setVisualStyle(VisualStyle.byId(tag.getInt("VisualStyle")));
+        this.entityData.set(VFX_COLOR, tag.contains("VfxColor") ? tag.getInt("VfxColor")
+                : DragonVariantDefinition.NO_VFX_COLOR);
         this.noPhysics = true;
         this.noCulling = true;
     }

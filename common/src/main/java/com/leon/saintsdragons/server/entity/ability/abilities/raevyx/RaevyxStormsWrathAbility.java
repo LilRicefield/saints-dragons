@@ -168,8 +168,6 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
     private void spawnElectrocuteArcs(ServerLevel server, LivingEntity target) {
         Raevyx dragon = getUser();
         Random rnd = new Random(dragon.getRandom().nextLong());
-        LightningVisualEntity.VisualStyle style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(
-                dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD);
         Vec3 center = target.position().add(0, target.getBbHeight() * 0.5, 0);
         double radius = Math.max(target.getBoundingBox().getXsize(), target.getBoundingBox().getZsize()) * 0.6;
         int count = 6 + dragon.getRandom().nextInt(5);
@@ -179,7 +177,8 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
             Vec3 from = center.add(a);
             Vec3 to = center.add(b);
             server.addFreshEntity(new LightningVisualEntity(server, from, to,
-                    0.8F, ARC_VISUAL_TICKS, server.random.nextLong(), style));
+                    0.8F, ARC_VISUAL_TICKS, server.random.nextLong(),
+                    LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT, dragon.getVfxColor()));
         }
     }
 

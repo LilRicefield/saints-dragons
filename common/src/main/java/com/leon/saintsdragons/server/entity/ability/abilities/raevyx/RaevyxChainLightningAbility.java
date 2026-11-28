@@ -10,6 +10,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -225,12 +226,13 @@ public final class RaevyxChainLightningAbility {
         if (katanaCast) {
             style = LightningVisualEntity.VisualStyle.BLOOD_TEMPEST;
         } else if (discharge) {
-            style = LightningVisualEntity.VisualStyle.raevyxDischarge(isNightGold(caster));
+            style = LightningVisualEntity.VisualStyle.RAEVYX_DISCHARGE;
         } else {
-            style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(isNightGold(caster));
+            style = LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT;
         }
+        int color = caster instanceof Raevyx raevyx ? raevyx.getVfxColor() : RaevyxVfxColor.DEFAULT;
         server.addFreshEntity(new LightningVisualEntity(server, from, to,
-                1.0F, CHAIN_VISUAL_LIFETIME, server.random.nextLong(), style));
+                1.0F, CHAIN_VISUAL_LIFETIME, server.random.nextLong(), style, color));
 
         if (katanaCast) {
             Vec3 midpoint = from.lerp(to, 0.5D);
@@ -240,7 +242,4 @@ public final class RaevyxChainLightningAbility {
         }
     }
 
-    private static boolean isNightGold(LivingEntity caster) {
-        return caster instanceof Raevyx raevyx && raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-    }
 }

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.raevyx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxSummonStormRenderer;
@@ -80,13 +81,14 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
 
         LightningVisualEntity.VisualStyle style = entity.getVisualStyle();
         if (style.isRaevyxBeamBolt()) {
-            renderBeamBolt(entity, partialTick, poseStack, bufferSource, start, end, style.isNightGold());
+            RaevyxVfxColor color = RaevyxVfxColor.fromRgb(entity.getVfxColor());
+            renderBeamBolt(entity, partialTick, poseStack, bufferSource, start, end, color);
             if (style.hasImpactBurst() && !ShaderPassCompatibility.isIrisShadowPass()) {
                 boolean wrathImpact = style.hasWrathImpact();
                 RaevyxSummonStormRenderer.renderImpactBurst(entity, end, poseStack, bufferSource, partialTick,
-                        style.isNightGold(), wrathImpact);
+                        color, wrathImpact);
                 if (entity.tickCount < 4 && !Minecraft.getInstance().isPaused() && emittedImpactParticles.add(entity)) {
-                    RaevyxBeamLightningRenderer.emitImpactParticles(entity.position().add(end), style.isNightGold(),
+                    RaevyxBeamLightningRenderer.emitImpactParticles(entity.position().add(end), color,
                             Integer.toUnsignedLong(entity.getRenderSeed()), wrathImpact ? 24 : 12);
                 }
             }
@@ -144,7 +146,7 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
     }
 
     private static void renderBeamBolt(LightningVisualEntity entity, float partialTick, PoseStack poses,
-                                    MultiBufferSource buffers, Vec3 start, Vec3 end, boolean gold) {
+                                    MultiBufferSource buffers, Vec3 start, Vec3 end, RaevyxVfxColor color) {
         Vec3 delta = end.subtract(start);
         double length = delta.length();
         Vec3 direction = delta.scale(1.0D / length);
@@ -157,7 +159,7 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
             poses.scale(scale, scale, 1.0F);
             RaevyxBeamLightningRenderer.renderLightning(poses, buffers, (float) length,
                     entity.getRenderAlpha(partialTick), entity.tickCount + partialTick,
-                    Integer.toUnsignedLong(entity.getRenderSeed()), gold);
+                    Integer.toUnsignedLong(entity.getRenderSeed()), color);
         } finally {
             poses.popPose();
         }

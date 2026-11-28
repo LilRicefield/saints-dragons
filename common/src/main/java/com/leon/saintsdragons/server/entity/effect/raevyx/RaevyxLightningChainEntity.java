@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.entity.effect.raevyx;
 
 import com.leon.saintsdragons.common.registry.ModEntities;
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
@@ -42,6 +44,7 @@ public class RaevyxLightningChainEntity extends Entity {
     private Vec3 endPos;
     private int chainCount = 0;
     private int maxChains = 3;
+    private int vfxColor = DragonVariantDefinition.NO_VFX_COLOR;
 
     public RaevyxLightningChainEntity(EntityType<? extends RaevyxLightningChainEntity> entityType, Level level) {
         super(entityType, level);
@@ -125,6 +128,7 @@ public class RaevyxLightningChainEntity extends Entity {
     public void setCaster(@Nullable LivingEntity caster) {
         this.owner = caster;
         this.ownerUUID = caster == null ? null : caster.getUUID();
+        this.vfxColor = caster instanceof Raevyx raevyx ? raevyx.getVfxColor() : RaevyxVfxColor.DEFAULT;
     }
 
     @Nullable
@@ -176,17 +180,19 @@ public class RaevyxLightningChainEntity extends Entity {
     }
 
     private void spawnBoltVisual(ServerLevel server) {
+        if (vfxColor == DragonVariantDefinition.NO_VFX_COLOR) {
+            // Older saved chains have only their caster UUID.
+            vfxColor = getCaster() instanceof Raevyx raevyx ? raevyx.getVfxColor() : RaevyxVfxColor.DEFAULT;
+        }
         Vec3 from = startPos;
         Vec3 to = endPos;
         if (from == null || to == null) {
             to = position();
             from = to.add(0.0D, getSize() * 2.0D, 0.0D);
         }
-        boolean nightGold = getCaster() instanceof Raevyx raevyx
-                && raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
         server.addFreshEntity(new LightningVisualEntity(server, from, to,
                 getSize(), BOLT_VISUAL_TICKS, server.random.nextLong(),
-                LightningVisualEntity.VisualStyle.raevyxBeamBolt(nightGold)));
+                LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT, vfxColor));
     }
 
     private void dealDamage() {
@@ -241,6 +247,7 @@ public class RaevyxLightningChainEntity extends Entity {
                 getCaster(), true
             );
             chainEntity.chainCount = this.chainCount + 1;
+            chainEntity.vfxColor = vfxColor;
             chainEntity.maxChains = this.maxChains;
             
             serverLevel.addFreshEntity(chainEntity);
@@ -268,6 +275,7 @@ public class RaevyxLightningChainEntity extends Entity {
         compound.putBoolean("isChain", this.getIsChain());
         compound.putInt("chainCount", this.chainCount);
         compound.putInt("maxChains", this.maxChains);
+        compound.putInt("VfxColor", vfxColor);
         
         if (this.ownerUUID != null) {
             compound.putUUID("Owner", this.ownerUUID);
@@ -299,6 +307,8 @@ public class RaevyxLightningChainEntity extends Entity {
         if (compound.hasUUID("Owner")) {
             this.ownerUUID = compound.getUUID("Owner");
         }
+        this.vfxColor = compound.contains("VfxColor") ? compound.getInt("VfxColor")
+                : DragonVariantDefinition.NO_VFX_COLOR;
         
         if (compound.contains("startX")) {
             this.startPos = new Vec3(

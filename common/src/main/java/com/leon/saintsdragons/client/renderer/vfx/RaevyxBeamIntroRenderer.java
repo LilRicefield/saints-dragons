@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
@@ -64,9 +65,7 @@ public final class RaevyxBeamIntroRenderer {
         float x = (float) origin.x;
         float y = (float) origin.y;
         float z = (float) origin.z;
-        boolean gold = entity.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-        float green = gold ? 0.75F : 0.0F;
-        float blue = gold ? 0.15F : 0.0F;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(entity.getVfxColor());
         float chargeAge = entity.getClientBeamChargeAge(partialTick);
         if (chargeAge >= FLASH_START && chargeAge < RaevyxThunderlanceAbility.STARTUP_TICKS) {
             emitChargeBurst(entity, originWorld, forward);
@@ -75,7 +74,7 @@ public final class RaevyxBeamIntroRenderer {
         if (swirlAge >= 0.0F && swirlAge < MORE_SWIRL.length * SWIRL_FRAME_TICKS) {
             BillboardFlashRenderer.renderAnchoredQuad(poseStack, buffers,
                     MORE_SWIRL[Mth.floor(swirlAge / SWIRL_FRAME_TICKS)],
-                    x, y, z, SWIRL_HALF_SIZE, 0.0F, 1.0F, green, blue, 1.0F,
+                    x, y, z, SWIRL_HALF_SIZE, 0.0F, color.red(), color.green(), color.blue(), 1.0F,
                     SWIRL_ANCHOR_U, 0.5F);
         }
         float introAge = chargeAge - FLASH_START;
@@ -84,12 +83,12 @@ public final class RaevyxBeamIntroRenderer {
             float sizeEnvelope = life < 0.3F ? smoothStep(life / 0.3F)
                     : 1.0F - smoothStep((life - 0.3F) / 0.7F);
             BillboardFlashRenderer.renderQuad(poseStack, buffers, CHARGE_STAR, x, y, z,
-                    FLASH_MAX_HALF_SIZE * sizeEnvelope, 0.0F, 1.0F, green, blue, 1.0F);
+                    FLASH_MAX_HALF_SIZE * sizeEnvelope, 0.0F, color.red(), color.green(), color.blue(), 1.0F);
         }
         float steamAge = chargeAge - STEAM_START;
         if (steamAge >= 0.0F && steamAge < STEAM.length * STEAM_FRAME_TICKS) {
             BillboardFlashRenderer.renderQuad(poseStack, buffers, STEAM[Mth.floor(steamAge / STEAM_FRAME_TICKS)],
-                    x, y, z, STEAM_HALF_SIZE, 0.0F, 1.0F, green, blue, 1.0F);
+                    x, y, z, STEAM_HALF_SIZE, 0.0F, color.red(), color.green(), color.blue(), 1.0F);
         }
         float fireAge = entity.getClientBeamFireAge(partialTick);
         if (fireAge >= 0.0F && fireAge < Math.max(SHARP.length * FRAME_TICKS, GLASS_TICKS)) {
@@ -101,7 +100,7 @@ public final class RaevyxBeamIntroRenderer {
                 poseStack.mulPose(Axis.YP.rotation(Mth.PI / 2.0F - yRot));
                 poseStack.mulPose(Axis.XP.rotation(-Mth.PI / 2.0F + xRot));
                 AttachedPlaneFlipbookRenderer.renderOnce(poseStack, buffers, SHARP, SHARP_STYLE,
-                        fireAge, 0.0F, 1.0F, green, blue);
+                        fireAge, 0.0F, color.red(), color.green(), color.blue());
                 if (fireAge < GLASS_TICKS) {
                     float progress = smoothStep(fireAge / GLASS_TICKS);
                     float size = Mth.lerp(progress, GLASS_START_HALF_SIZE, GLASS_END_HALF_SIZE);

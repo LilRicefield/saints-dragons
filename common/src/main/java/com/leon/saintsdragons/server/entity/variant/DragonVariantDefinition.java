@@ -21,9 +21,11 @@ public record DragonVariantDefinition(
         @Nullable StructureSpawn structureSpawn,
         @Nullable Double armor,
         double breedingChance,
-        List<ResourceLocation> traits
+        List<ResourceLocation> traits,
+        int vfxColor
 ) {
     public static final int NO_LEGACY_ID = -1;
+    public static final int NO_VFX_COLOR = -1;
 
     public DragonVariantDefinition(ResourceLocation id, ResourceLocation dragon, String name, int weight,
                                    int legacyId, @Nullable BiomeRestrictions allowedBiomes,
@@ -58,7 +60,19 @@ public record DragonVariantDefinition(
                 multipliers, breedable, structureSpawn, armor, breedingChance, List.of());
     }
 
+    public DragonVariantDefinition(ResourceLocation id, ResourceLocation dragon, String name, int weight,
+                                   int legacyId, @Nullable BiomeRestrictions allowedBiomes,
+                                   @Nullable BiomeRestrictions bannedBiomes, AltitudeRestriction altitudeRestriction,
+                                   StatMultipliers multipliers, boolean breedable, @Nullable StructureSpawn structureSpawn,
+                                   @Nullable Double armor, double breedingChance, List<ResourceLocation> traits) {
+        this(id, dragon, name, weight, legacyId, allowedBiomes, bannedBiomes, altitudeRestriction,
+                multipliers, breedable, structureSpawn, armor, breedingChance, traits, NO_VFX_COLOR);
+    }
+
     public DragonVariantDefinition {
+        if (vfxColor < NO_VFX_COLOR || vfxColor > 0xFFFFFF) {
+            throw new IllegalArgumentException("Invalid variant VFX color: " + vfxColor);
+        }
         traits = List.copyOf(traits);
         if (traits.size() > DragonTraitRegistry.MAX_TRAITS || traits.stream().distinct().count() != traits.size()) {
             throw new IllegalArgumentException("Dragon variants must have at most three unique traits");

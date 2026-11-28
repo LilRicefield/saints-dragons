@@ -34,6 +34,7 @@ import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.base.DragonVariant;
 import com.leon.saintsdragons.server.entity.base.DragonVariantSet;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.interfaces.*;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxInteractionHandler;
@@ -621,6 +622,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_STORM_AURA, false);
+        this.entityData.define(DATA_VFX_COLOR, RaevyxVfxColor.DEFAULT);
         this.entityData.define(DATA_GROUND_STORM_START, -1L);
         this.entityData.define(DATA_STORM_AIR_CAST, false);
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0.0F);
@@ -2513,10 +2515,34 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         return RaevyxStatProfile.ElementalDamage.PROFILE;
     }
 
+    public int getVfxColor() {
+        return entityData.get(DATA_VFX_COLOR);
+    }
+
+    @Override
+    public void setTextureVariantId(ResourceLocation variantId) {
+        super.setTextureVariantId(variantId);
+        if (!level().isClientSide) syncVariantVfxColor();
+    }
+
+    private void syncVariantVfxColor() {
+        DragonVariantDefinition variant = getVariantDefinition();
+        int color = RaevyxVfxColor.DEFAULT;
+        if (variant != null && variant.vfxColor() != DragonVariantDefinition.NO_VFX_COLOR) {
+            color = variant.vfxColor();
+        } else if (variant != null && variant.legacyId() == VARIANT_NIGHT_GOLD) {
+            color = RaevyxVfxColor.NIGHT_GOLD;
+        }
+        entityData.set(DATA_VFX_COLOR, color);
+    }
+
+    @Override
     public void applyConfiguredAttributes() {
         if (level().isClientSide) {
             return;
         }
+        // Existing dragons reapply their variant definition after a datapack reload.
+        syncVariantVfxColor();
         syncSuperchargeHealthModifier();
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, 0.0D);
@@ -2655,6 +2681,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private static final EntityDataAccessor<Boolean> DATA_STORM_AURA = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> DATA_GROUND_STORM_START = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DATA_STORM_AIR_CAST = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_VFX_COLOR = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.INT);
 
     public void setStormVisuals(boolean active, boolean airCast) {
         if (!level().isClientSide) {
@@ -2726,17 +2753,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public void spawnSkyLightningVisual(Vec3 impact, boolean wrathStrike) {
         if (!(level() instanceof ServerLevel server)) return;
 
-        boolean nightGold = getTextureVariant() == VARIANT_NIGHT_GOLD;
-        LightningVisualEntity.VisualStyle style;
-        if (wrathStrike) {
-            style = nightGold ? LightningVisualEntity.VisualStyle.RAEVYX_WRATH_STRIKE_NIGHT_GOLD
-                    : LightningVisualEntity.VisualStyle.RAEVYX_WRATH_STRIKE;
-        } else {
-            style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(nightGold);
-        }
+        LightningVisualEntity.VisualStyle style = wrathStrike ? LightningVisualEntity.VisualStyle.RAEVYX_WRATH_STRIKE
+                : LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT;
         Vec3 start = impact.add(0.0D, 40.0D, 0.0D);
         server.addFreshEntity(new LightningVisualEntity(server, start, impact,
-                1.8F, 8, server.random.nextLong(), style));
+                1.8F, 8, server.random.nextLong(), style, getVfxColor()));
 
         server.playSound(null, impact.x, impact.y, impact.z, SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundSource.WEATHER, 8.0F, 0.8F + server.random.nextFloat() * 0.2F);
@@ -2825,10 +2846,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
         float size = 0.56F + this.random.nextFloat() * 0.14F;
         Vec3 midpoint = start.lerp(end, 0.5D);
-        LightningVisualEntity.VisualStyle style = LightningVisualEntity.VisualStyle.raevyxBeamBolt(
-                getTextureVariant() == VARIANT_NIGHT_GOLD);
         server.addFreshEntity(new LightningVisualEntity(server, start, end, size,
-                GROUND_REND_BOLT_LIFETIME, this.random.nextLong(), style));
+                GROUND_REND_BOLT_LIFETIME, this.random.nextLong(),
+                LightningVisualEntity.VisualStyle.RAEVYX_BEAM_BOLT, getVfxColor()));
         server.sendParticles(
                 ParticleTypes.ELECTRIC_SPARK,
                 midpoint.x,

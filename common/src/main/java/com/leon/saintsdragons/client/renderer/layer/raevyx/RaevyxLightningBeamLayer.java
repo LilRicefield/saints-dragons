@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.layer.raevyx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamBackblastRenderer;
@@ -188,10 +189,10 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
             poseStack.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - yRot) * Mth.RAD_TO_DEG));
             poseStack.mulPose(Axis.XP.rotationDegrees((-(Mth.PI / 2F) + xRot) * Mth.RAD_TO_DEG));
             AttachedWindRenderer.render(poseStack, bufferSource, WIND_TEXTURES, state.wind, ageInTicks);
-            boolean gold = animatable.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+            RaevyxVfxColor color = RaevyxVfxColor.fromRgb(animatable.getVfxColor());
             AttachedPlaneFlipbookRenderer.render(poseStack, bufferSource, MOUTH_RING_TEXTURES,
                     state.mouthRing, MOUTH_RING_STYLE, ageInTicks,
-                    1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                    color.red(), color.green(), color.blue());
             poseStack.popPose();
         }
         float shakeByX = (float) Math.sin(ageInTicks * 4F) * BEAM_SHAKE_INTENSITY;
@@ -259,10 +260,11 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         double x = Mth.lerp(partialTick, entity.xo, entity.getX());
         double y = Mth.lerp(partialTick, entity.yo, entity.getY());
         double z = Mth.lerp(partialTick, entity.zo, entity.getZ());
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(entity.getVfxColor());
         RaevyxBeamBackblastRenderer.render(entityPose, buffers, state.liveMouth.subtract(x, y, z),
                 Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot), visibility, time,
                 entity.getUUID().getMostSignificantBits() ^ entity.getUUID().getLeastSignificantBits(),
-                entity.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD);
+                color);
         Vec3 introDirection = state.lastMouth != null && state.lastEnd != null
                 ? state.lastEnd.subtract(state.lastMouth) : entity.getViewVector(partialTick);
         if (entity.isBeaming() && state.renderedTip != null) {
@@ -270,7 +272,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
             // Joining while a beam is already active deliberately has no intro timestamp.
             float impactAge = fireAge >= 0.0F ? fireAge : time;
             RaevyxBeamImpactRenderer.render(entityPose, buffers, state.renderedTip.subtract(x, y, z),
-                    introDirection, impactAge, entity.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD,
+                    introDirection, impactAge, color,
                     entity.getUUID().getMostSignificantBits() ^ entity.getUUID().getLeastSignificantBits());
         }
         RaevyxBeamIntroRenderer.render(entity, entityPose, buffers, partialTick,
@@ -282,11 +284,10 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         }
         // Anchored to beamBone, independent of the star offset, beam shake and camera mode.
         // Existing pulses finish their sprite sequence after emission stops.
-        boolean gold = entity.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
         AttachedBillboardFlipbookRenderer.render(entityPose, buffers, MOUTH_SWIRL_TEXTURES,
                 state.mouthSwirl, MOUTH_SWIRL_STYLE, time,
                 (float) (swirlWorld.x - x), (float) (swirlWorld.y - y), (float) (swirlWorld.z - z),
-                1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                color.red(), color.green(), color.blue());
         long seed = entity.getUUID().getMostSignificantBits()
                 ^ entity.getUUID().getLeastSignificantBits() ^ ORIGIN_STAR_SEED_SALT;
         Vec3 flashWorld = state.liveMouth;
@@ -297,7 +298,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         BillboardFlashRenderer.render(entityPose, buffers, ORIGIN_STAR_TEXTURE,
                 (float) (flashWorld.x - x), (float) (flashWorld.y - y),
                 (float) (flashWorld.z - z), visibility, time, seed, ORIGIN_STAR_STYLE,
-                1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                color.red(), color.green(), color.blue());
         if (entity.isBeaming()) {
             float fireAge = entity.getClientBeamFireAge(0.0F);
             int fireStartTick = entity.tickCount - (int) fireAge;

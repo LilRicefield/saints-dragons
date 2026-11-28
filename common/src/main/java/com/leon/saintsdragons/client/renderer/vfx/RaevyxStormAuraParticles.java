@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -44,7 +45,7 @@ public final class RaevyxStormAuraParticles {
                 Mth.lerp(partialTick, dragon.yOld, dragon.getY()),
                 Mth.lerp(partialTick, dragon.zOld, dragon.getZ()));
         var random = dragon.getRandom();
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
         for (int layer = 0; layer < 6; layer++) {
             int count = layer < 2 ? 3 : layer == 2 ? 30 : layer == 3 ? 12 : layer == 4 ? 12 : 8;
             var type = switch (layer) {
@@ -64,7 +65,7 @@ public final class RaevyxStormAuraParticles {
                         point.x, point.y, point.z, drift.x, drift.y, drift.z);
                 if (particle != null) {
                     if (layer == 4) particle.setColor(0.0F, 0.0F, 0.0F);
-                    else particle.setColor(1.0F, gold ? 0.72F : 0.06F, gold ? 0.12F : 0.08F);
+                    else particle.setColor(color.red(), color.green(), color.blue());
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.particle.RaevyxStormAuraParticle;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -149,26 +150,24 @@ public final class RaevyxBeamLightningRenderer {
 
         long entitySeed = raevyx.getUUID().getMostSignificantBits()
                 ^ raevyx.getUUID().getLeastSignificantBits();
-        boolean gold = raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-        float green = gold ? 0.75F : 0.0F;
-        float blue = gold ? 0.15F : 0.0F;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(raevyx.getVfxColor());
         float ribbonWidthScale = firstPersonView ? 1.0F : OBSERVER_RIBBON_WIDTH_SCALE;
         BeamRibbonRenderer.render(poseStack, bufferSource, LIGHTNING_BEAM_TEXTURE,
                 beamLength, visibility, ageInTicks, beamStartWorld, beamEndWorld,
                 LIGHTNING_BEAM_STYLE,
-                1.0F, green, blue, ribbonWidthScale, firstPersonView);
+                color.red(), color.green(), color.blue(), ribbonWidthScale, firstPersonView);
         BeamRibbonRenderer.render(poseStack, bufferSource, LIGHTNING_BEAM_AURA_TEXTURE,
                 beamLength, visibility, ageInTicks, beamStartWorld, beamEndWorld,
                 LIGHTNING_BEAM_AURA_STYLE,
-                1.0F, green, blue, ribbonWidthScale, firstPersonView);
+                color.red(), color.green(), color.blue(), ribbonWidthScale, firstPersonView);
         BeamRibbonRenderer.render(poseStack, bufferSource, LIGHTNING_BEAM_AURA_TEXTURE,
                 beamLength, visibility, ageInTicks, beamStartWorld, beamEndWorld,
                 LIGHTNING_BEAM_FAINT_AURA_STYLE,
-                0.05F, green * 0.05F, blue * 0.05F, ribbonWidthScale, firstPersonView);
+                color.red() * 0.05F, color.green() * 0.05F, color.blue() * 0.05F, ribbonWidthScale, firstPersonView);
         BeamRibbonRenderer.render(poseStack, bufferSource, LIGHTNING_BEAM_SWIRL_TEXTURE,
                 beamLength, visibility, ageInTicks, beamStartWorld, beamEndWorld,
                 LIGHTNING_BEAM_SWIRL_STYLE,
-                1.0F, green, blue, ribbonWidthScale, firstPersonView);
+                color.red(), color.green(), color.blue(), ribbonWidthScale, firstPersonView);
         BeamRibbonRenderer.render(poseStack, bufferSource, LIGHTNING_BEAM_SECOND_SWIRL_TEXTURE,
                 beamLength, visibility, ageInTicks, beamStartWorld, beamEndWorld,
                 LIGHTNING_BEAM_SECOND_SWIRL_STYLE,
@@ -181,14 +180,14 @@ public final class RaevyxBeamLightningRenderer {
                 LIGHTNING_ZAP_TEXTURES, LIGHTNING_ZAP_FRAME_TICKS,
                 beamLength, visibility, ageInTicks, entitySeed ^ LIGHTNING_ZAP_SEED_SALT,
                 LIGHTNING_ZAP_STYLE, beamStartWorld, beamEndWorld,
-                1.0F, green, blue, firstPersonView);
-        renderLightning(poseStack, bufferSource, beamLength, visibility, ageInTicks, entitySeed, gold);
+                color.red(), color.green(), color.blue(), firstPersonView);
+        renderLightning(poseStack, bufferSource, beamLength, visibility, ageInTicks, entitySeed, color);
     }
 
     public static void renderLightning(PoseStack poses, MultiBufferSource buffers, float length,
-                                       float visibility, float ageInTicks, long seed, boolean gold) {
+                                       float visibility, float ageInTicks, long seed, RaevyxVfxColor color) {
         ProceduralBeamLightningRenderer.render(poses, buffers, length, visibility, ageInTicks, seed,
-                1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                color.red(), color.green(), color.blue());
     }
 
     public static void emitOutwardSpray(Raevyx dragon, Vec3 start, Vec3 end) {
@@ -205,16 +204,14 @@ public final class RaevyxBeamLightningRenderer {
         ParticleEngine engine = Minecraft.getInstance().particleEngine;
         SimpleParticleType star = ModParticles.RAEVYX_STORM_STAR.get();
         SimpleParticleType glow = ModParticles.RAEVYX_STORM_EMITTER.get();
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-        float green = gold ? 0.75F : 0.0F;
-        float blue = gold ? 0.15F : 0.0F;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
         for (int i = 0; i < origins; i++) {
             Vec3 origin = start.lerp(end, (i + 0.2D + random.nextDouble() * 0.6D) / origins);
             float angle = random.nextFloat() * Mth.TWO_PI;
             Vec3 radial = right.scale(Mth.cos(angle)).add(up.scale(Mth.sin(angle)));
-            emitSprayParticle(engine, star, origin, forward, radial, random, green, blue);
-            emitSprayParticle(engine, glow, origin, forward, radial, random, green, blue);
-            emitSprayParticle(engine, glow, origin, forward, radial.scale(-1.0D), random, green, blue);
+            emitSprayParticle(engine, star, origin, forward, radial, random, color);
+            emitSprayParticle(engine, glow, origin, forward, radial, random, color);
+            emitSprayParticle(engine, glow, origin, forward, radial.scale(-1.0D), random, color);
         }
     }
 
@@ -223,7 +220,7 @@ public final class RaevyxBeamLightningRenderer {
         ParticleEngine engine = Minecraft.getInstance().particleEngine;
         SimpleParticleType star = ModParticles.RAEVYX_STORM_STAR.get();
         SimpleParticleType glow = ModParticles.RAEVYX_STORM_EMITTER.get();
-        boolean gold = dragon.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
         Vec3 carry = forward.scale(0.3D).add(dragon.getDeltaMovement().scale(0.65D));
         for (int i = 0; i < MOUTH_BURST_STARS + MOUTH_BURST_GLOWS; i++) {
             double angle = random.nextDouble() * Mth.TWO_PI;
@@ -236,12 +233,12 @@ public final class RaevyxBeamLightningRenderer {
             var particle = engine.createParticle(isStar ? star : glow,
                     position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
             if (particle instanceof RaevyxStormAuraParticle burstParticle) {
-                configureBurstParticle(burstParticle, random, isStar, gold);
+                configureBurstParticle(burstParticle, random, isStar, color);
             }
         }
     }
 
-    public static void emitImpactParticles(Vec3 impact, boolean gold, long seed, int starCount) {
+    public static void emitImpactParticles(Vec3 impact, RaevyxVfxColor color, long seed, int starCount) {
         RandomSource random = RandomSource.create(seed);
         ParticleEngine engine = Minecraft.getInstance().particleEngine;
         SimpleParticleType star = ModParticles.RAEVYX_STORM_STAR.get();
@@ -257,7 +254,7 @@ public final class RaevyxBeamLightningRenderer {
             var particle = engine.createParticle(isStar ? star : glow,
                     impact.x, impact.y + 0.15D, impact.z, vx, vy, vz);
             if (particle instanceof RaevyxStormAuraParticle burstParticle) {
-                configureBurstParticle(burstParticle, random, isStar, gold);
+                configureBurstParticle(burstParticle, random, isStar, color);
                 burstParticle.scaleVisualSize(isStar ? 0.4F : 0.55F);
                 if (isStar) burstParticle.enableTwinkle();
             }
@@ -265,19 +262,19 @@ public final class RaevyxBeamLightningRenderer {
     }
 
     private static void configureBurstParticle(RaevyxStormAuraParticle particle, RandomSource random,
-                                               boolean isStar, boolean gold) {
-        particle.setColor(1.0F, gold ? 0.75F : 0.0F, gold ? 0.15F : 0.0F);
+                                               boolean isStar, RaevyxVfxColor color) {
+        particle.setColor(color.red(), color.green(), color.blue());
         particle.setLifetime(isStar ? 22 + random.nextInt(5) : 28 + random.nextInt(7));
         particle.scaleVisualSize(isStar ? 1.25F : 2.5F);
     }
 
     private static void emitSprayParticle(ParticleEngine engine, SimpleParticleType type, Vec3 origin,
-                                          Vec3 forward, Vec3 radial, RandomSource random, float green, float blue) {
+                                          Vec3 forward, Vec3 radial, RandomSource random, RaevyxVfxColor color) {
         Vec3 position = origin.add(radial.scale(0.25D));
         Vec3 velocity = radial.scale(0.32D + random.nextDouble() * 0.36D)
                 .add(forward.scale(0.18D + random.nextDouble() * 0.30D));
         var particle = engine.createParticle(type, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
-        if (particle != null) particle.setColor(1.0F, green, blue);
+        if (particle != null) particle.setColor(color.red(), color.green(), color.blue());
     }
 
     /** Draw the beam's attached effects from the restored entity pose so the sprites face the camera. */
@@ -285,14 +282,12 @@ public final class RaevyxBeamLightningRenderer {
                                              Matrix4f beamToEntity, float beamLength, float visibility, float ageInTicks) {
         long entitySeed = raevyx.getUUID().getMostSignificantBits()
                 ^ raevyx.getUUID().getLeastSignificantBits();
-        boolean gold = raevyx.getTextureVariant() == Raevyx.VARIANT_NIGHT_GOLD;
-        float green = gold ? 0.75F : 0.0F;
-        float blue = gold ? 0.15F : 0.0F;
+        RaevyxVfxColor color = RaevyxVfxColor.fromRgb(raevyx.getVfxColor());
         BeamStarFlashRenderer.renderBillboards(entityPose, bufferSource, GLOW_TEXTURE,
                 beamLength, visibility, ageInTicks, entitySeed ^ GLOW_SEED_SALT, GLOW_STYLE,
-                beamToEntity, Raevyx.MODEL_SCALE, 1.0F, green, blue);
+                beamToEntity, Raevyx.MODEL_SCALE, color.red(), color.green(), color.blue());
         BeamStarFlashRenderer.renderBillboards(entityPose, bufferSource, STAR_TEXTURE,
                 beamLength, visibility, ageInTicks, entitySeed ^ STAR_SEED_SALT, STAR_STYLE,
-                beamToEntity, Raevyx.MODEL_SCALE, 1.0F, green, blue);
+                beamToEntity, Raevyx.MODEL_SCALE, color.red(), color.green(), color.blue());
     }
 }

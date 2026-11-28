@@ -332,7 +332,8 @@ public final class SaintsDragonVariantRegistry {
                 replacement.structureSpawn(),
                 replacement.armor(),
                 replacement.breedingChance(),
-                replacement.traits()
+                replacement.traits(),
+                replacement.vfxColor()
         );
     }
 
