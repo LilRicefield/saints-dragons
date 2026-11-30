@@ -674,7 +674,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public int getDeathAnimationDurationTicks() {
-        return 56;
+        return isBaby() ? 56 : 41;
     }
 
     @Override

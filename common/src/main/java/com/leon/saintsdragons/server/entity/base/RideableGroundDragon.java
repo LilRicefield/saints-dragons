@@ -8,19 +8,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class RideableGroundDragon extends RideableDragonBase implements PlayerRideableJumping {
+public abstract class RideableGroundDragon extends RideableDragonBase {
     private static final int MIN_JUMP_AIRBORNE_TICKS = 2;
     private static final int MAX_JUMP_LAUNCH_WAIT_TICKS = 8;
     private static final EntityDataAccessor<Boolean> DATA_RIDER_GROUND_JUMPING =
             SynchedEntityData.defineId(RideableGroundDragon.class, EntityDataSerializers.BOOLEAN);
-    private float playerJumpPendingScale = 0.0F;
-    private boolean riderJumping = false;
+    private boolean riderJumpRequested;
     private boolean riderJumpLeftGround = false;
     private int riderJumpAnimationTicks = 0;
     private int riderJumpAnimationHoldTicks = 0;
@@ -41,11 +39,13 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
     @Override
     public void tick() {
         super.tick();
+        // A press applies only to this movement tick, even if control or travel mode changed.
+        riderJumpRequested = false;
         if (!level().isClientSide) {
             tickRiderGroundJumpAnimationState();
-        }
-        if (usesGroundJumpLandingAnimation() && !isBaby()) {
-            tickGroundJumpLandingAnimation();
+            if (trackingJumpLanding) {
+                tickGroundJumpLandingAnimation();
+            }
         }
     }
 
@@ -72,88 +72,30 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
     @Override
     protected boolean handleCustomRiderAction(ServerPlayer player, DragonRiderAction action,
                                               String abilityName, boolean locked) {
-        if (!locked && action == DragonRiderAction.GROUND_JUMP) {
-            onPlayerJump(parseGroundJumpPower(abilityName));
+        if (action == DragonRiderAction.GROUND_JUMP) {
+            if (!locked) tryRiderGroundJump(player);
             return true;
         }
         return super.handleCustomRiderAction(player, action, abilityName, locked);
     }
 
-    private int parseGroundJumpPower(String jumpPower) {
-        if (jumpPower == null) {
-            return 100;
+    public boolean tryRiderGroundJump(Player rider) {
+        if (getControllingPassenger() != rider || !canBeControlledBy(rider) || !canStartRiderGroundJump()) {
+            return false;
         }
-        try {
-            return Mth.clamp(Integer.parseInt(jumpPower), 0, 100);
-        } catch (NumberFormatException ignored) {
-            return 100;
+        // Vanilla simulates a ridden vehicle on the rider's client. The server tracks its landing from vehicle movement.
+        if (level().isClientSide) {
+            riderJumpRequested = true;
+        } else {
+            onGroundDragonJumped();
         }
-    }
-
-    @Override
-    public void onPlayerJump(int jumpPower) {
-        if (!canJump()) {
-            return;
-        }
-        queueRiderJump(jumpPower);
-    }
-
-    private void queueRiderJump(int jumpPower) {
-        if (jumpPower < 0) {
-            jumpPower = 0;
-        }
-        playerJumpPendingScale = jumpPower >= 90
-                ? 1.0F
-                : 0.4F + 0.4F * jumpPower / 90.0F;
-    }
-
-    @Override
-    protected void tickRidden(Player player, Vec3 travelVector) {
-        super.tickRidden(player, travelVector);
-        if (isGroundedForRiderJump()) {
-            riderJumping = false;
-            if (playerJumpPendingScale > 0.0F && !riderJumping) {
-                executeRiderJump(playerJumpPendingScale, travelVector);
-            }
-            playerJumpPendingScale = 0.0F;
-        }
-    }
-
-    private void executeRiderJump(float jumpScale, Vec3 travelVector) {
-        if (!canJump()) {
-            playerJumpPendingScale = 0.0F;
-            return;
-        }
-
-        float charge = Mth.clamp(jumpScale, 0.0F, 1.0F);
-        double vertical = getRiderJumpStrength() * charge * getBlockJumpFactor() + getJumpBoostPower();
-        Vec3 current = getDeltaMovement();
-        setDeltaMovement(current.x, vertical, current.z);
-        if (travelVector.z > 0.0D) {
-            float yawRad = getYRot() * Mth.DEG_TO_RAD;
-            setDeltaMovement(getDeltaMovement().add(
-                    -getRiderJumpForwardBoost() * Mth.sin(yawRad) * charge,
-                    0.0D,
-                    getRiderJumpForwardBoost() * Mth.cos(yawRad) * charge
-            ));
-        }
-        hasImpulse = true;
-        hurtMarked = true;
         fallDistance = 0.0F;
-        riderJumping = true;
-        onGroundDragonJumped(Mth.floor(jumpScale * 100.0F));
+        return true;
     }
 
-    @Override
-    public boolean canJump() {
-        return isVehicle()
-                && getFirstPassenger() instanceof Player player
-                && canBeControlledBy(player)
-                && isGroundedForRiderJump()
-                && !isBaby()
-                && !isInWaterOrBubble()
-                && !areRiderControlsLocked()
-                && canGroundDragonJump();
+    private boolean canStartRiderGroundJump() {
+        return isAlive() && !isBaby() && isGroundedForRiderJump() && !isInWaterOrBubble()
+                && !areRiderControlsLocked() && canGroundDragonJump();
     }
 
     protected boolean isGroundedForRiderJump() {
@@ -164,7 +106,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         return true;
     }
 
-    protected void onGroundDragonJumped(int jumpPower) {
+    private void onGroundDragonJumped() {
         updateRiderGroundMoveState(getLastRiderForward(), getLastRiderStrafe());
         riderJumpLeftGround = false;
         riderJumpAnimationTicks = 0;
@@ -179,10 +121,6 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
     }
 
     private void tickGroundJumpLandingAnimation() {
-        if (!trackingJumpLanding) {
-            return;
-        }
-
         if (!isAlive() || !isVehicle() || isInWaterOrBubble()) {
             finishGroundJumpLandingTracking(false);
             return;
@@ -281,12 +219,6 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
 
     protected abstract double getRiderJumpForwardBoost();
 
-    @Override
-    protected void onMovementInputRestricted() {
-        super.onMovementInputRestricted();
-        playerJumpPendingScale = 0.0F;
-    }
-
     protected void travelStandardRiddenGround(Vec3 riderInput, float riddenSpeed) {
         if (areRiderControlsLocked()) {
             setDeltaMovement(Vec3.ZERO);
@@ -310,13 +242,24 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
         setSpeed(speed);
 
         Vec3 input = normalizeGroundInput(inputVector);
-        Vec3 current = getDeltaMovement();
+        double vertical = getDeltaMovement().y;
         double horizontalScale = speed * getGroundVelocityMultiplier();
         Vec3 desiredHorizontal = input.lengthSqr() > 1.0E-7D
                 ? input.yRot(-getYRot() * Mth.DEG_TO_RAD).scale(horizontalScale)
                 : Vec3.ZERO;
 
-        setDeltaMovement(desiredHorizontal.x, current.y, desiredHorizontal.z);
+        if (riderJumpRequested && isControlledByLocalInstance() && getControllingPassenger() instanceof Player
+                && canStartRiderGroundJump()) {
+            riderJumpRequested = false;
+            vertical = getRiderJumpStrength() * getBlockJumpFactor() + getJumpBoostPower();
+            if (input.z > 0.0D) {
+                float yaw = getYRot() * Mth.DEG_TO_RAD;
+                double boost = getRiderJumpForwardBoost();
+                desiredHorizontal = desiredHorizontal.add(-Mth.sin(yaw) * boost, 0.0D, Mth.cos(yaw) * boost);
+            }
+            hasImpulse = true;
+        }
+        setDeltaMovement(desiredHorizontal.x, vertical, desiredHorizontal.z);
         move(MoverType.SELF, getDeltaMovement());
 
         Vec3 moved = getDeltaMovement();
@@ -354,19 +297,6 @@ public abstract class RideableGroundDragon extends RideableDragonBase implements
 
     protected double getGroundVerticalDrag() {
         return 0.98D;
-    }
-
-    @Override
-    public void handleStartJump(int jumpPower) {
-    }
-
-    @Override
-    public void handleStopJump() {
-    }
-
-    @Override
-    public int getJumpCooldown() {
-        return 0;
     }
 
 }

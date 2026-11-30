@@ -93,6 +93,7 @@ public final class DragonRideInputHandler {
             DRAGON_FLEX
     };
 
+    private static boolean wasJumpDown = false;
     private static boolean wasAscendPressed = false;
     private static boolean wasAccelerateDown = false;
     private static boolean wasTertiaryAbilityDown = false;
@@ -135,6 +136,9 @@ public final class DragonRideInputHandler {
 
     public static void clientTick() {
         Minecraft mc = Minecraft.getInstance();
+        boolean jumpDown = mc.options.keyJump.isDown();
+        boolean jumpPressed = jumpDown && !wasJumpDown;
+        wasJumpDown = jumpDown;
         LocalPlayer player = mc.player;
         if (player == null) {
             lastControlledDragon = null;
@@ -166,10 +170,10 @@ public final class DragonRideInputHandler {
             lastControlledDragon = dragon;
         }
         wasHeldAbilityDown = heldAbilityDown;
-        handleControls(mc, player, dragon);
+        handleControls(mc, player, dragon, jumpPressed);
     }
 
-    private static void handleControls(Minecraft mc, LocalPlayer player, RideableDragonBase dragon) {
+    private static void handleControls(Minecraft mc, LocalPlayer player, RideableDragonBase dragon, boolean jumpPressed) {
         if (tryOpenDragonInventory(mc, dragon, player.zza, player.xxa)) {
             return;
         }
@@ -192,6 +196,10 @@ public final class DragonRideInputHandler {
         boolean attackDown = mc.options.keyAttack.isDown();
         float forward = player.zza;
         float strafe = player.xxa;
+        if (jumpPressed && mc.screen == null && dragon instanceof RideableGroundDragon mount
+                && mount.tryRiderGroundJump(player)) {
+            sendInput(ascendDown, descendDown, DragonRiderAction.GROUND_JUMP, null, forward, strafe);
+        }
         boolean movementChanged = forward != lastForward
                 || strafe != lastStrafe
                 || ascendDown != lastAscendDown

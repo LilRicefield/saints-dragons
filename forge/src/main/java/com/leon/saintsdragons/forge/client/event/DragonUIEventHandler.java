@@ -12,13 +12,11 @@ import com.leon.saintsdragons.client.debug.DragonDebugClient;
 import com.leon.saintsdragons.client.ui.VolitansBreathMeterIndicator;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
-import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.forge.platform.ForgeClientConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -47,13 +45,6 @@ public class DragonUIEventHandler {
             return;
         }
 
-        if (minecraft.player.getVehicle() instanceof RideableGroundDragon
-                && (event.getOverlay() == VanillaGuiOverlay.EXPERIENCE_BAR.type()
-                || event.getOverlay() == VanillaGuiOverlay.JUMP_BAR.type())) {
-            event.setCanceled(true);
-            return;
-        }
-
         if (!DragonUIRegistry.isUIVisible()) {
             return;
         }
@@ -62,8 +53,7 @@ public class DragonUIEventHandler {
             event.setCanceled(true);
         } else if (event.getOverlay() == VanillaGuiOverlay.ARMOR_LEVEL.type()) {
             event.setCanceled(true);
-        } else if (event.getOverlay() == VanillaGuiOverlay.EXPERIENCE_BAR.type()
-                && !(minecraft.player.getVehicle() instanceof PlayerRideableJumping)) {
+        } else if (event.getOverlay() == VanillaGuiOverlay.EXPERIENCE_BAR.type()) {
             event.setCanceled(true);
         } else if (event.getOverlay() == VanillaGuiOverlay.MOUNT_HEALTH.type()) {
             event.setCanceled(true);
@@ -92,18 +82,6 @@ public class DragonUIEventHandler {
         if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type()
                 && ForgeClientConfig.DIVE_SPEED_LINES_ENABLED.get()) {
             diveSpeedLineOverlay.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
-        }
-
-        if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type()
-                && minecraft.player.getVehicle() instanceof RideableGroundDragon groundDragon) {
-            int x = screenWidth / 2 - 91;
-            if (minecraft.player.getJumpRidingScale() > 0.0F) {
-                minecraft.gui.renderJumpMeter(groundDragon, event.getGuiGraphics(), x);
-            } else if (!DragonUIRegistry.isUIVisible()
-                    && minecraft.gameMode != null
-                    && minecraft.gameMode.hasExperience()) {
-                minecraft.gui.renderExperienceBar(event.getGuiGraphics(), x);
-            }
         }
 
         DragonEntity currentDragon = null;
