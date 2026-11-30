@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.forge.server.event;
 
+import com.leon.saintsdragons.server.debug.DragonDebugAccess;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.init.CommonServerLifecycleEvents;
 import com.leon.saintsdragons.common.item.BloodTempestArmorSetBonus;
@@ -117,7 +118,7 @@ public class ServerEventHandler {
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || !event.getItemStack().is(Items.DEBUG_STICK)
-                || !player.canUseGameMasterBlocks()) {
+                || !DragonDebugAccess.canUse(player)) {
             return;
         }
 

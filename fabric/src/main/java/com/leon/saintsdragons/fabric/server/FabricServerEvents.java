@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.fabric.server;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
+import com.leon.saintsdragons.server.debug.DragonDebugAccess;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.init.CommonServerLifecycleEvents;
 import com.leon.saintsdragons.common.item.BloodTempestArmorSetBonus;
@@ -15,6 +17,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.item.Items;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -64,6 +68,17 @@ public final class FabricServerEvents {
                 !(entity instanceof ServerPlayer player)
                         || (!BloodTempestArmorSetBonus.blocksDamage(player, source)
                         && !DragonlordArmorSetBonus.blocksDamage(player, source)));
+
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (!player.getItemInHand(hand).is(Items.DEBUG_STICK) || !(entity instanceof DragonEntity dragon)) {
+                return InteractionResult.PASS;
+            }
+            if (hit != null && player instanceof ServerPlayer observer && DragonDebugAccess.canUse(observer)) {
+                DragonPathDebugTracker.toggle(observer, dragon);
+                return InteractionResult.CONSUME;
+            }
+            return InteractionResult.PASS;
+        });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (world.isClientSide) {

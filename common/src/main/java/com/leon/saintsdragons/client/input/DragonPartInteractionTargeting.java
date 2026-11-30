@@ -1,8 +1,10 @@
 package com.leon.saintsdragons.client.input;
 
+import com.leon.saintsdragons.client.debug.DragonDebugClient;
 import com.leon.saintsdragons.server.entity.base.DragonPartEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
@@ -24,6 +26,11 @@ public final class DragonPartInteractionTargeting {
             return originalHit;
         }
 
+        if (DragonDebugClient.allowed()
+                && (minecraft.player.getMainHandItem().is(Items.DEBUG_STICK) || minecraft.player.getOffhandItem().is(Items.DEBUG_STICK))) {
+            Entity parent = ((DragonPartEntity) entityHit.getEntity()).getDragonParent();
+            if (parent != null) return new EntityHitResult(parent, entityHit.getLocation());
+        }
         Entity originalCrosshairEntity = minecraft.crosshairPickEntity;
         try {
             pickingInteraction = true;

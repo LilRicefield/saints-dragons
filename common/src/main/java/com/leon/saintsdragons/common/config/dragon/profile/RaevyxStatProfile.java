@@ -165,6 +165,11 @@ public final class RaevyxStatProfile {
         public static final float SPRINT_EXIT = 0.68F;
         public static final float EFFORT_RESPONSE = 0.20F;
         public static final float DIVE_POSE_PRIORITY_THRESHOLD = 0.10F;
+        // Downward speed in blocks per tick for the wild flight animation.
+        public static final double WILD_DIVE_START_DESCENT = 0.15D;
+        public static final double WILD_DIVE_FULL_DESCENT = 1.50D;
+        public static final float WILD_DIVE_ENTRY_RESPONSE = 0.40F;
+        public static final float WILD_DESCENT_PITCH_DEGREES = 15.0F;
         public static final int MODE_SETTLE_TICKS = 6;
         public static final float FULL_FLAP_EFFORT = 0.50F;
         public static final int CRUISE_GLIDE_TICKS = 85;

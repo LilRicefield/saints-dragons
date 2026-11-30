@@ -24,6 +24,7 @@
     "EntityRenderDispatcherMixin",
     "ParticleEngineMixin",
     "GuiMixin",
+    "DragonDebugScrollMixin",
     "DragonPartAttackMixin",
     "DragonPartInteractionMixin"
   ],

@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.server.entity.handler;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
+import com.leon.saintsdragons.server.debug.DragonCombatDebug;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 
 import com.leon.saintsdragons.common.registry.AbilityRegistry;
@@ -27,7 +29,6 @@ public class DragonCombatHandler {
     private DragonAbility<?> overlayAbility;
     private int globalCooldown = 0;
     private boolean processingAbility = false;
-    private DragonDecisionHistory aiDecisionHistory;
     private final Map<DragonAbilityType<?, ?>, Integer> abilityCooldowns = new HashMap<>();
     private final Map<DragonAbilityType<?, ?>, Boolean> overlayAbilityCache = new HashMap<>();
     public void saveToNBT(CompoundTag tag) {
@@ -142,15 +143,17 @@ public class DragonCombatHandler {
         if (dragon.level().isClientSide || dragon.isVehicle()) {
             return;
         }
-        if (aiDecisionHistory == null) {
-            aiDecisionHistory = new DragonDecisionHistory();
-        }
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.decision(dragon, subject, reason);
+        DragonDecisionHistory history = DragonPathDebugTracker.decisionHistory(dragon);
+        if (history == null) return;
         LivingEntity target = dragon.getTarget();
-        aiDecisionHistory.record(dragon.level().getGameTime(), subject, reason, target == null ? -1 : target.getId());
+        history.record(dragon.level().getGameTime(), subject, reason, target == null ? -1 : target.getId());
     }
 
     public List<String> getAiDecisionHistory() {
-        return aiDecisionHistory == null ? List.of() : aiDecisionHistory.describe(dragon.level().getGameTime());
+        DragonDecisionHistory history = DragonPathDebugTracker.decisionHistory(dragon);
+        return history == null ? List.of() : history.describe(dragon.level().getGameTime());
     }
 
     private void recordAbilityDecision(DragonAbilityType<?, ?> abilityType, String reason) {

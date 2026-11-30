@@ -1,35 +1,27 @@
 package com.leon.saintsdragons.client.debug;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 public final class DragonAbilityDebugClient {
-    public record DebugBox(AABB box, float red, float green, float blue, int alpha) {
-    }
-
     private static final List<Entry> ACTIVE_BOXES = new ArrayList<>();
-    private static boolean enabled = false;
 
     private DragonAbilityDebugClient() {
     }
 
-    public static boolean isEnabled() {
-        return enabled;
-    }
-
-    public static boolean toggle() {
-        enabled = !enabled;
-        if (!enabled) {
-            ACTIVE_BOXES.clear();
-        }
-        return enabled;
-    }
+    public static void clear() { ACTIVE_BOXES.clear(); }
 
     public static void addBox(AABB box, int colorRgb, int lifetimeTicks) {
-        if (!enabled || lifetimeTicks <= 0) {
+        if (lifetimeTicks <= 0) {
+            clear();
             return;
         }
         float red = ((colorRgb >> 16) & 0xFF) / 255.0F;
@@ -38,12 +30,17 @@ public final class DragonAbilityDebugClient {
         ACTIVE_BOXES.add(new Entry(box, red, green, blue, Math.max(1, lifetimeTicks)));
     }
 
-    public static List<DebugBox> getBoxes() {
-        List<DebugBox> boxes = new ArrayList<>(ACTIVE_BOXES.size());
-        for (Entry entry : ACTIVE_BOXES) {
-            boxes.add(new DebugBox(entry.box, entry.red, entry.green, entry.blue, 255));
+    public static void render(PoseStack stack, Vec3 camera) {
+        if (ACTIVE_BOXES.isEmpty()) return;
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        var lines = buffers.getBuffer(RenderType.lines());
+        stack.pushPose();
+        stack.translate(-camera.x, -camera.y, -camera.z);
+        for (Entry box : ACTIVE_BOXES) {
+            LevelRenderer.renderLineBox(stack, lines, box.box, box.red, box.green, box.blue, 1.0F);
         }
-        return boxes;
+        stack.popPose();
+        buffers.endBatch(RenderType.lines());
     }
 
     public static void tick() {

@@ -982,9 +982,9 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     private float sampleServerDivePoseTarget(boolean aerial) {
-        if (!aerial || !(getControllingPassenger() instanceof Player)) {
+        if (!(getControllingPassenger() instanceof Player) || !aerial) {
             lastDivePosePosition = null;
-            return DragonFlightVisuals.computeDivePoseTarget(aerial, getDeltaMovement());
+            return aerial ? computeAiDivePoseTarget(getDeltaMovement()) : 0.0F;
         }
         Vec3 current = position();
         Vec3 previous = lastDivePosePosition;
@@ -996,6 +996,10 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         lastDivePosePosition = current;
         lastDivePoseMovementTick = tickCount;
         return previous == null ? 0.0F : DragonFlightVisuals.computeDivePoseTarget(true, current.subtract(previous));
+    }
+
+    protected float computeAiDivePoseTarget(Vec3 velocity) {
+        return DragonFlightVisuals.computeDivePoseTarget(true, velocity);
     }
 
     private void tickServerRiderDiveInput() {
@@ -2265,7 +2269,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                 targetPitchRad = landingPitchRad;
             }
         } else {
-            targetPitchRad = DragonFlightVisuals.computeAiPitchTarget(velocity);
+            targetPitchRad = computeAiFlightPitchTarget(velocity);
             if (isLanding() && shouldApplyStandardAiLandingPitch()) {
                 float landingPitchRad = (float) -Math.toRadians(getStandardAiLandingPitchDegrees());
                 targetPitchRad = Math.min(targetPitchRad, landingPitchRad);
@@ -2290,6 +2294,10 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                 triggerPitchingLandingBlend();
             }
         }
+    }
+
+    protected float computeAiFlightPitchTarget(Vec3 velocity) {
+        return DragonFlightVisuals.computeAiPitchTarget(velocity);
     }
 
     protected DragonFlightVisuals.State getFlightVisualState() {

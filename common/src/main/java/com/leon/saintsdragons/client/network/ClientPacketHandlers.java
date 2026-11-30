@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.network;
 
+import com.leon.saintsdragons.client.debug.DragonDebugClient;
 import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
 import com.leon.saintsdragons.client.camera.BloodTempestKatanaVisuals;
 import com.leon.saintsdragons.client.camera.DragonlordFlightVisuals;
@@ -225,19 +226,19 @@ public final class ClientPacketHandlers {
     }
 
     public static void handleAbilityDebugBox(MessageDragonAbilityDebugBox message) {
-        DragonAbilityDebugClient.addBox(message.box(), message.colorRgb(), message.lifetimeTicks());
+        if (DragonDebugClient.allowed()) DragonAbilityDebugClient.addBox(message.box(), message.colorRgb(), message.lifetimeTicks());
     }
 
     public static void handleDragonPathDebug(MessageDragonPathDebug message) {
-        DragonPathDebugClient.apply(message);
+        if (DragonDebugClient.allowed()) DragonPathDebugClient.apply(message);
     }
 
     public static void handleDragonVisionDebug(MessageDragonVisionDebug message) {
-        DragonVisionDebugClient.apply(message);
+        if (DragonDebugClient.allowed()) DragonVisionDebugClient.apply(message);
     }
 
     public static void handleDragonBrainDebug(MessageDragonBrainDebug message) {
-        DragonBrainDebugClient.apply(message);
+        if (DragonDebugClient.allowed()) DragonBrainDebugClient.apply(message);
     }
 
     public static void handleDialogueOpen(MessageDialogueOpen message) {

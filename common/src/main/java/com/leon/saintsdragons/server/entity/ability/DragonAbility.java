@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.ability;
 
+import com.leon.saintsdragons.server.debug.DragonCombatDebug;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
@@ -60,6 +61,10 @@ public abstract class DragonAbility<T extends LivingEntity> {
         ticksInSection = 0;
         currentSectionIndex = 0;
         isUsing = true;
+        if (user instanceof DragonEntity dragon) {
+            var trace = DragonCombatDebug.get(dragon);
+            if (trace != null) trace.started(dragon, this);
+        }
         beginLearningTrial();
         beginSection(getSectionTrack()[0]);
         releaseLearningTrial(getSectionTrack()[0]);
@@ -91,6 +96,10 @@ public abstract class DragonAbility<T extends LivingEntity> {
 
     public void end() {
         finishLearningTrial();
+        if (user instanceof DragonEntity dragon) {
+            var trace = DragonCombatDebug.get(dragon);
+            if (trace != null) trace.ended(dragon, this);
+        }
         ticksInUse = 0;
         ticksInSection = 0;
         isUsing = false;

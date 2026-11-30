@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.fabric.client;
 
+import com.leon.saintsdragons.client.debug.DragonDebugClient;
 import com.leon.saintsdragons.client.ui.DragonRideHealthBar;
 import com.leon.saintsdragons.client.ui.SpeedLineOverlay;
 import com.leon.saintsdragons.client.ui.DragonUIRegistry;
@@ -83,6 +84,7 @@ public final class FabricDragonUI {
             int width = client.getWindow().getGuiScaledWidth();
             int height = client.getWindow().getGuiScaledHeight();
 
+            DragonDebugClient.renderHud(graphics, width, height);
             SwarmWaveBarOverlay.render(graphics, width, tickDelta);
 
             if (FabricClientConfigAccess.isDiveSpeedLinesEnabled()) {

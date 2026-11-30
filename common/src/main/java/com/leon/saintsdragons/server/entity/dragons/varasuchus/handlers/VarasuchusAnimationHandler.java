@@ -87,7 +87,8 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         }
         if (AnimationHelper.holdTriggeredAnimation(
                 state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2,
-                TAIL_ATTACK, DASH_TAIL_SWIPE, FLEX, FLEX2, PHASE1, PHASE1_UNDERWATER)) {
+                TAIL_ATTACK, DASH_TAIL_SWIPE, PHASE2_DASH_LEFT, PHASE2_DASH_RIGHT,
+                FLEX, FLEX2, PHASE1, PHASE1_UNDERWATER)) {
             return PlayState.CONTINUE;
         }
         controller.setAnimationSpeed(1.0F);

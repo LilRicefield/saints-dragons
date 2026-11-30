@@ -276,6 +276,8 @@ public final class NetworkHandler {
                 MessageDragonPartAttack::encode, MessageDragonPartAttack::decode, MessageDragonPartAttack::handle);
         NETWORK.registerClientbound(MessageFeatherFlareStun.class, id("feather_flare_stun"),
                 MessageFeatherFlareStun::encode, MessageFeatherFlareStun::decode, MessageFeatherFlareStun::handle);
+        NETWORK.registerClientbound(MessageDragonCombatDebug.class, id("dragon_combat_debug"),
+                MessageDragonCombatDebug::encode, MessageDragonCombatDebug::decode, MessageDragonCombatDebug::handle);
 
     }
 

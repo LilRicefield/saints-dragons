@@ -1176,6 +1176,28 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     @Override
+    protected float computeAiDivePoseTarget(Vec3 velocity) {
+        float target = super.computeAiDivePoseTarget(velocity);
+        if (isTame() || isVehicle()) return target;
+
+        double descent = Mth.clampedMap(-velocity.y, RaevyxStatProfile.FlightAnimation.WILD_DIVE_START_DESCENT,
+                RaevyxStatProfile.FlightAnimation.WILD_DIVE_FULL_DESCENT, 0.0D, 1.0D);
+        target *= (float) Mth.smoothstep(descent);
+        // Ease into the tuck on a sustained dive. Braking can open the wings at the normal blend rate.
+        float current = getDivePose(1.0F);
+        return target > current ? Mth.lerp(RaevyxStatProfile.FlightAnimation.WILD_DIVE_ENTRY_RESPONSE, current, target) : target;
+    }
+
+    @Override
+    protected float computeAiFlightPitchTarget(Vec3 velocity) {
+        float pitch = super.computeAiFlightPitchTarget(velocity);
+        if (isTame() || isVehicle() || pitch >= 0.0F) return pitch;
+        float maxNoseDown = Mth.lerp(getDivePose(1.0F),
+                RaevyxStatProfile.FlightAnimation.WILD_DESCENT_PITCH_DEGREES * Mth.DEG_TO_RAD, Mth.HALF_PI);
+        return Math.max(pitch, -maxNoseDown);
+    }
+
+    @Override
     public boolean isFlightBlendActive() {
         return super.isFlightBlendActive() && !isTamingStunned() && !isDodging();
     }

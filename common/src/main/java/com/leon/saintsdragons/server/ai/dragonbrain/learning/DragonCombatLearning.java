@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.learning;
 
+import com.leon.saintsdragons.server.debug.DragonCombatDebug;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisionSupport;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
@@ -19,6 +20,7 @@ public final class DragonCombatLearning {
     private static final int COAST_TICKS = 10;
     private static final int MAX_SPECIES = 8;
     private static final int STRIKE_WINDOW_TICKS = 2;
+    private static final int MIN_RESPONSE_WINDUP_TICKS = 6;
     private static final double TARGET_HALF_LIFE_TICKS = 600.0D;
     private static final double SPECIES_HALF_LIFE_TICKS = 6000.0D;
     private static final double OWN_EVIDENCE = 4.0D;
@@ -58,17 +60,23 @@ public final class DragonCombatLearning {
         }
 
         private static Expectation blend(Expectation own, Expectation kind) {
-            double weight = Math.min(1.0D, Math.max(own.observations(), own.outcomes()) / OWN_EVIDENCE);
-            if (weight >= 1.0D || kind.observations() == 0 && kind.outcomes() == 0) return own;
-            double ownConfidence = own.confidence() * weight;
-            double kindConfidence = kind.confidence() * (1.0D - weight) * SPECIES_CONFIDENCE_SCALE;
+            // Hit/miss evidence from quick attacks says nothing about this target's response to a tell.
+            double responseWeight = targetWeight(own.observations(), kind.observations());
+            double outcomeWeight = targetWeight(own.outcomes(), kind.outcomes());
+            double predictionWeight = targetWeight(own.predictions(), kind.predictions());
+            double ownConfidence = own.confidence() * responseWeight;
+            double kindConfidence = kind.confidence() * (1.0D - responseWeight) * SPECIES_CONFIDENCE_SCALE;
             return new Expectation(ownConfidence >= kindConfidence ? own.response() : kind.response(),
                     Math.max(ownConfidence, kindConfidence),
-                    Math.max(own.observations(), kind.observations()),
-                    Mth.lerp(weight, kind.successRate(), own.successRate()),
-                    Math.max(own.outcomes(), kind.outcomes()),
-                    Mth.lerp(weight, kind.predictionAccuracy(), own.predictionAccuracy()),
-                    Math.max(own.predictions(), kind.predictions()));
+                    responseWeight == 1.0D ? own.observations() : Math.max(own.observations(), kind.observations()),
+                    Mth.lerp(outcomeWeight, kind.successRate(), own.successRate()),
+                    outcomeWeight == 1.0D ? own.outcomes() : Math.max(own.outcomes(), kind.outcomes()),
+                    Mth.lerp(predictionWeight, kind.predictionAccuracy(), own.predictionAccuracy()),
+                    predictionWeight == 1.0D ? own.predictions() : Math.max(own.predictions(), kind.predictions()));
+        }
+
+        private static double targetWeight(int targetSamples, int speciesSamples) {
+            return speciesSamples == 0 ? 1.0D : Math.min(1.0D, targetSamples / OWN_EVIDENCE);
         }
     }
 
@@ -253,21 +261,30 @@ public final class DragonCombatLearning {
     }
 
     public long beginAttack(Attack attack, LivingEntity target, int windupTicks) {
+        if (trial != null) traceDiscarded(trial, "superseded");
         trial = null;
         Track track = currentTrack();
         if (!hasVisibleObservation(target) || track.samples < 3) return 0;
         Vec3 forward = track.position.subtract(dragon.position()).multiply(1, 0, 1).normalize();
         if (forward.lengthSqr() < 1.0E-6D) return 0;
-        trial = new Trial(++nextToken, currentTarget, target.getType(), attack, dragon.isAerial(), now(),
-                Math.max(1, windupTicks), track.position, track.velocity, forward,
-                expectation(target, attack, dragon.isAerial()));
+        // Quick attacks still get a trial for hit/miss scoring. Only a readable tell gets a response prediction.
+        boolean aerial = dragon.isAerial();
+        Expectation expected = windupTicks >= MIN_RESPONSE_WINDUP_TICKS ? expectation(target, attack, aerial) : null;
+        trial = new Trial(++nextToken, currentTarget, target.getType(), attack, aerial, now(),
+                Math.max(1, windupTicks), track.position, track.velocity, forward, expected);
         trial.responseConfounded = target.hurtTime > 0;
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.trialStarted(dragon, trial.token, trial.target, attack.name(), trial.expected);
         return trial.token;
     }
 
     public void releaseAttack(long token) {
         if (!matches(token)) return;
         captureResponse(trial);
+        if (!trial.released) {
+            var trace = DragonCombatDebug.get(dragon);
+            if (trace != null) trace.trialEvent(dragon, token, "release");
+        }
         trial.released = true;
     }
 
@@ -277,6 +294,10 @@ public final class DragonCombatLearning {
         if (!attack.hit && attack.aerial && (attack.attack == Attack.BREATH || attack.attack == Attack.PROJECTILE)) {
             DragonCombatFlightState flight = DragonCombatFlightState.get(dragon);
             if (flight != null) flight.recordRangedHit(target.getUUID());
+        }
+        if (!attack.hit) {
+            var trace = DragonCombatDebug.get(dragon);
+            if (trace != null) trace.trialEvent(dragon, token, "hit");
         }
         attack.hit = true;
     }
@@ -294,6 +315,8 @@ public final class DragonCombatLearning {
     public void deferAttackResult(long token, Outcome outcome, int waitTicks) {
         if (!matches(token)) return;
         captureResponse(trial);
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.trialEvent(dragon, token, "awaiting-impact");
         pendingResults.put(token, new PendingResult(trial, outcome, now() + Mth.clamp(waitTicks, 1, 240)));
         trial = null;
         // A released stream or projectile can outlive its ability, including another attack starting.
@@ -318,17 +341,25 @@ public final class DragonCombatLearning {
     }
 
     private void finishTrial(Trial ended, Outcome outcome) {
-        if (!available()) return;
+        var trace = DragonCombatDebug.get(dragon);
+        if (!available()) {
+            if (trace != null) trace.result(dragon, ended.token, ended.target, "unscored", "learner inactive");
+            return;
+        }
         captureResponse(ended);
         if (outcome == Outcome.CANCELLED && !ended.hit) {
             lastResult = ended.attack.name().toLowerCase(Locale.ROOT) + ":cancelled";
+            if (trace != null) trace.result(dragon, ended.token, ended.target, lastResult, "unscored");
             var decisions = DragonCombatDecisionSupport.get(dragon);
             if (decisions != null) decisions.attackResult(ended.target, outcome, false, false);
             return;
         }
         TargetMemory memory = targets.get(ended.target);
         SpeciesMemory kind = species.get(ended.targetType);
-        if (memory == null && kind == null) return;
+        if (memory == null && kind == null) {
+            if (trace != null) trace.result(dragon, ended.token, ended.target, "unscored", "memory expired");
+            return;
+        }
         boolean learnedResponse = outcome != Outcome.CANCELLED && ended.response != null
                 && !ended.obscured && !ended.responseConfounded;
         boolean scored = ended.hit || (outcome == Outcome.COMPLETED && ended.released
@@ -340,7 +371,13 @@ public final class DragonCombatLearning {
         lastResult = ended.attack.name().toLowerCase(Locale.ROOT) + ":"
                 + (ended.hit ? "hit" : scored ? "miss" : "unscored")
                 + ",end=" + outcome.name().toLowerCase(Locale.ROOT)
-                + ",response=" + (learnedResponse ? ended.response.name().toLowerCase(Locale.ROOT) : "unknown");
+                + ",response=" + ended.responseSummary(learnedResponse, outcome);
+        if (trace != null) trace.result(dragon, ended.token, ended.target, lastResult,
+                "expected=" + (ended.expected == null ? "skipped" : ended.expected.response())
+                        + " observed=" + ended.response + " learned=" + learnedResponse
+                        + " observedWindupTicks=" + (ended.lastObservation - ended.startedAt)
+                        + " scored=" + scored + " obscured=" + ended.obscured + " confounded=" + ended.responseConfounded
+                        + " released=" + ended.released + " contact=" + ended.contact);
     }
 
     private void record(Habits habits, Trial ended, boolean learnedResponse, boolean scored) {
@@ -348,7 +385,7 @@ public final class DragonCombatLearning {
         if (learnedResponse) {
             habits.responses[ended.response.ordinal()]++;
             habits.observations++;
-            if (ended.expected.confidence() > 0) {
+            if (ended.expected != null && ended.expected.confidence() > 0) {
                 habits.predictions++;
                 habits.predictionWeight++;
                 if (ended.response == ended.expected.response()) habits.correctPredictions++;
@@ -365,8 +402,8 @@ public final class DragonCombatLearning {
 
     private void captureResponse(Trial attack) {
         // Recent damage can force movement; do not learn that knockback as a deliberate response.
-        if (attack.response != null || attack.obscured || attack.responseConfounded || attack.lastPosition == null
-                || attack.lastObservation - attack.startedAt < Math.min(6, attack.windupTicks)) return;
+        if (attack.expected == null || attack.response != null || attack.obscured || attack.responseConfounded
+                || !attack.hasObservedWindup()) return;
         double elapsed = attack.lastObservation - attack.startedAt;
         Vec3 movement = attack.lastPosition.subtract(attack.startPosition);
         Vec3 change = movement.subtract(attack.startVelocity.scale(elapsed));
@@ -408,8 +445,16 @@ public final class DragonCombatLearning {
         trial = null;
     }
 
+    private void traceDiscarded(Trial discarded, String reason) {
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.result(dragon, discarded.token, discarded.target, "unscored", reason);
+    }
+
     public void clear() {
         targets.clear();
+        if (!pendingResults.isEmpty()) {
+            for (PendingResult pending : pendingResults.values()) traceDiscarded(pending.trial, "learner cleared");
+        }
         pendingResults.clear();
         stopTracking();
         lastResult = "none";
@@ -555,7 +600,7 @@ public final class DragonCombatLearning {
         final Vec3 startVelocity;
         final Vec3 forward;
         final Vec3 side;
-        final Expectation expected;
+        final @Nullable Expectation expected;
         Vec3 lastPosition;
         long lastObservation;
         Response response;
@@ -566,7 +611,7 @@ public final class DragonCombatLearning {
         boolean contact;
 
         Trial(long token, UUID target, EntityType<?> targetType, Attack attack, boolean aerial, long startedAt,
-              int windupTicks, Vec3 position, Vec3 velocity, Vec3 forward, Expectation expected) {
+              int windupTicks, Vec3 position, Vec3 velocity, Vec3 forward, @Nullable Expectation expected) {
             this.token = token;
             this.target = target;
             this.targetType = targetType;
@@ -580,6 +625,19 @@ public final class DragonCombatLearning {
             this.side = new Vec3(-forward.z, 0, forward.x);
             this.expected = expected;
             this.lastObservation = startedAt;
+        }
+
+        boolean hasObservedWindup() {
+            return lastObservation - startedAt >= MIN_RESPONSE_WINDUP_TICKS;
+        }
+
+        String responseSummary(boolean learned, Outcome outcome) {
+            if (learned) return response.name().toLowerCase(Locale.ROOT);
+            if (expected == null) return "insufficient-windup";
+            if (outcome == Outcome.CANCELLED) return "cancelled";
+            if (obscured) return "obscured";
+            if (responseConfounded) return "confounded";
+            return hasObservedWindup() ? "unknown" : "insufficient-windup";
         }
     }
 }

@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
@@ -40,7 +41,7 @@ public final class ForgeNetworkHelper implements NetworkHelper {
                                         PacketEncoder<T> encoder,
                                         PacketDecoder<T> decoder,
                                         ServerboundHandler<T> handler) {
-        getChannel().messageBuilder(type, nextId.getAndIncrement())
+        getChannel().messageBuilder(type, nextId.getAndIncrement(), NetworkDirection.PLAY_TO_SERVER)
                 .encoder(encoder::encode)
                 .decoder(decoder::decode)
                 .consumerMainThread((message, contextSupplier) -> {
@@ -58,7 +59,7 @@ public final class ForgeNetworkHelper implements NetworkHelper {
                                         PacketEncoder<T> encoder,
                                         PacketDecoder<T> decoder,
                                         ClientboundHandler<T> handler) {
-        getChannel().messageBuilder(type, nextId.getAndIncrement())
+        getChannel().messageBuilder(type, nextId.getAndIncrement(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(encoder::encode)
                 .decoder(decoder::decode)
                 .consumerMainThread((message, contextSupplier) -> handler.handle(message))

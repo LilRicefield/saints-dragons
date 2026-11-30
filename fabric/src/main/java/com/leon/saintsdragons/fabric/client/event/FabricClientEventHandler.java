@@ -1,9 +1,11 @@
 package com.leon.saintsdragons.fabric.client.event;
 
 import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
-import com.leon.saintsdragons.client.debug.DragonVisionDebugClient;
-import com.leon.saintsdragons.client.debug.DragonVisionDebugRenderer;
+import com.leon.saintsdragons.client.debug.DragonDebugClient;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import com.leon.saintsdragons.client.camera.DragonRideCameraController;
 import com.leon.saintsdragons.client.camera.DragonScreenShake;
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
@@ -14,6 +16,7 @@ import com.leon.saintsdragons.fabric.client.accessor.CameraAccessor;
 import com.leon.saintsdragons.fabric.client.camera.DragonCameraState;
 import com.leon.saintsdragons.fabric.config.FabricClientConfigAccess;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -26,6 +29,8 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public class FabricClientEventHandler {
@@ -41,12 +46,16 @@ public class FabricClientEventHandler {
      */
     public static void init() {
         CommonClientLifecycleEvents.bootstrap();
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+                level.isClientSide && entity instanceof DragonEntity && player.getItemInHand(hand).is(Items.DEBUG_STICK)
+                        && DragonDebugClient.allowed() ? InteractionResult.SUCCESS : InteractionResult.PASS);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> DragonDebugClient.clear());
+        DragonDebugClient.registerKeys(KeyBindingHelper::registerKeyBinding);
         WorldRenderEvents.AFTER_ENTITIES.register(context ->
-                DragonVisionDebugRenderer.render(context.matrixStack(), context.camera().getPosition()));
+                DragonDebugClient.renderWorld(context.matrixStack(), context.camera().getPosition()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CommonClientLifecycleEvents.onEndClientTick(client);
-            if (client.level == null || client.player == null) DragonVisionDebugClient.clear();
-            else DragonVisionDebugClient.tick();
+            DragonDebugClient.tick(client);
         });
     }
 

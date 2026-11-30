@@ -7,7 +7,7 @@ import com.leon.saintsdragons.server.command.DragonSetHungerCommand;
 import com.leon.saintsdragons.server.command.DragonSetVariantCommand;
 import com.leon.saintsdragons.server.command.DragonSetTraitCommand;
 import com.leon.saintsdragons.server.command.DragonTameCommand;
-import com.leon.saintsdragons.server.command.DragonVisionDebugCommand;
+import com.leon.saintsdragons.server.command.DragonDebugCommand;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
@@ -139,7 +139,7 @@ public final class CommonModEvents {
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         DragonAllyCommand.register(dispatcher);
         DragonTameCommand.register(dispatcher);
-        DragonVisionDebugCommand.register(dispatcher);
+        DragonDebugCommand.register(dispatcher);
         DragonSetGenderCommand.register(dispatcher);
         DragonSetHungerCommand.register(dispatcher);
         DragonSetVariantCommand.register(dispatcher);

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.tactical;
 
+import com.leon.saintsdragons.server.debug.DragonCombatDebug;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
@@ -131,12 +132,15 @@ public final class DragonCombatDecisionSupport {
         if (!needsGroundReposition()) return null;
         Vec3 position = dragon.position();
         Vec3 origin = shotOrigin == null ? dragon.getEyePosition() : shotOrigin;
-        Vec3 result = choosePosition("ground-shot", target, position, origin,
+        Vec3 result = selectPosition("ground-shot", target, position, origin,
                 Math.max(16, origin.distanceTo(focus) + 8), candidate -> {
                     Vec3 fitted = dragon.getAIMovement().findGroundWaypointBelow(candidate);
                     return fitted != null && Math.abs(fitted.y - position.y) <= 2 ? fitted : null;
                 });
-        if (result == null || result.distanceToSqr(position) < 4) return null;
+        if (result != null && result.distanceToSqr(position) < 4) result = null;
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.position(dragon, "ground-shot", position, result);
+        if (result == null) return null;
         groundPosition = result;
         groundFocus = focus;
         groundPositionUntil = now() + 40;
@@ -188,6 +192,8 @@ public final class DragonCombatDecisionSupport {
         if (!canAct() || !visible || opponent == null) return;
         long time = now();
         if (shot != value || shotProfile != profile || time - shotAt > 6) {
+            var trace = DragonCombatDebug.get(dragon);
+            if (trace != null) trace.decision(dragon, "aim", value.name() + " leadTicks=" + profile.leadTicks());
             shotSince = time;
             bestAimError = error;
         } else if (error < bestAimError - 3) {
@@ -228,6 +234,8 @@ public final class DragonCombatDecisionSupport {
         if (failures.size() >= 8) failures.removeFirst();
         DragonTactic tactic = dragon.getBrain().getMemory(DragonMemories.TACTICAL_COMMITMENT)
                 .map(DragonTacticalCommitment::tactic).orElse(DragonTactic.NONE);
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.decision(dragon, "position-failure", reason + " at " + position);
         failures.addLast(new FailedPosition(reason, position, dragon.position(), focus, tactic, now() + 160));
         revision++;
         selectionKey = null;
@@ -264,6 +272,14 @@ public final class DragonCombatDecisionSupport {
 
     public @Nullable Vec3 choosePosition(String key, LivingEntity target, Vec3 preferred, @Nullable Vec3 mouth,
                                          double range, Function<Vec3, Vec3> fit) {
+        Vec3 result = selectPosition(key, target, preferred, mouth, range, fit);
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.position(dragon, key, preferred, result);
+        return result;
+    }
+
+    private @Nullable Vec3 selectPosition(String key, LivingEntity target, Vec3 preferred, @Nullable Vec3 mouth,
+                                          double range, Function<Vec3, Vec3> fit) {
         if (!visible || !Objects.equals(opponent, target.getUUID())) return fit.apply(preferred);
         if (Objects.equals(key, selectionKey) && now() < selectionUntil && selectionRevision == revision
                 && selectionPreferred.distanceToSqr(preferred) < 16 && selectionFocus.distanceToSqr(focus) < 16

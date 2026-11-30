@@ -1,34 +1,37 @@
 package com.leon.saintsdragons.server.debug;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.common.network.MessageDragonPathDebug;
 import com.leon.saintsdragons.common.network.MessageDragonBrainDebug;
+import com.leon.saintsdragons.common.network.MessageDragonCombatDebug;
+import com.leon.saintsdragons.common.network.MessageDragonPathDebug;
 import com.leon.saintsdragons.common.network.MessageDragonVisionDebug;
 import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.*;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ignivorus.IgnivorusAutonomousFlightBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDebugDetails;
-import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
-import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
-import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
+import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonDecisionHistory;
+import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
-import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonTacticalCommitment;
-import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisionSupport;
-import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonTacticalCommitment;
+import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncFlightController;
-import com.leon.saintsdragons.server.ai.navigation.async.DragonPathPerformance;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonPathPerformance;
 import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
+import com.leon.saintsdragons.server.entity.ability.debug.DragonAbilityDebug;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
-import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.minecraft.core.BlockPos;
@@ -41,6 +44,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -63,11 +67,20 @@ public final class DragonPathDebugTracker {
 
     private static final Map<UUID, TrackingEntry> TRACKED_DRAGONS = new HashMap<>();
 
+    public enum Mode { GENERAL, COMBAT }
+
+    private static final Map<UUID, Mode> MODES = new HashMap<>();
+    private static final Map<UUID, DragonDecisionHistory> GENERAL_HISTORY = new HashMap<>();
+
+    public static @Nullable DragonDecisionHistory decisionHistory(DragonEntity dragon) {
+        return GENERAL_HISTORY.get(dragon.getUUID());
+    }
+
     private DragonPathDebugTracker() {
     }
 
     public static void toggle(ServerPlayer player, DragonEntity dragon) {
-        if (!player.canUseGameMasterBlocks()) {
+        if (!DragonDebugAccess.canUse(player)) {
             return;
         }
 
@@ -75,28 +88,27 @@ public final class DragonPathDebugTracker {
         if (current != null && current.dragonId.equals(dragon.getUUID())) {
             TRACKED_DRAGONS.remove(player.getUUID());
             refreshActiveSearchDebug();
-            NetworkHandler.sendToPlayer(player, MessageDragonPathDebug.clear());
-            NetworkHandler.sendToPlayer(player, MessageDragonBrainDebug.clear());
-            NetworkHandler.sendToPlayer(player, MessageDragonVisionDebug.clear());
+            clearDisplay(player, current.mode);
             player.displayClientMessage(Component.literal("Dragon debug: OFF"), true);
             SaintsDragonsCommon.LOGGER.info(
-                    "[Dragon Path Debug] event=unselected player={} id={} uuid={}",
-                    player.getGameProfile().getName(),
+                    "[Dragon {} Debug] event=unselected player={} id={} uuid={}",
+                    current.mode == Mode.COMBAT ? "Combat" : "Path", player.getGameProfile().getName(),
                     dragon.getId(),
                     dragon.getUUID()
             );
             return;
         }
 
-        TRACKED_DRAGONS.put(player.getUUID(), new TrackingEntry(dragon.getUUID()));
+        Mode mode = player.isCreative() ? MODES.getOrDefault(player.getUUID(), Mode.GENERAL) : Mode.COMBAT;
+        TRACKED_DRAGONS.put(player.getUUID(), new TrackingEntry(dragon.getUUID(), mode));
         refreshActiveSearchDebug();
         player.displayClientMessage(
                 Component.literal("Dragon debug: ").append(dragon.getDisplayName()),
                 true
         );
         SaintsDragonsCommon.LOGGER.info(
-                "[Dragon Path Debug] event=selected player={} id={} uuid={} type={} pos={}",
-                player.getGameProfile().getName(),
+                "[Dragon {} Debug] event=selected player={} id={} uuid={} type={} pos={}",
+                mode == Mode.COMBAT ? "Combat" : "Path", player.getGameProfile().getName(),
                 dragon.getId(),
                 dragon.getUUID(),
                 dragon.getType(),
@@ -106,7 +118,7 @@ public final class DragonPathDebugTracker {
     }
 
     public static void tick(MinecraftServer server) {
-        DragonPathPerformance.tick(server, !TRACKED_DRAGONS.isEmpty());
+        DragonPathPerformance.tick(server, !GENERAL_HISTORY.isEmpty());
         if (TRACKED_DRAGONS.isEmpty() || server.getTickCount() % SNAPSHOT_INTERVAL_TICKS != 0) {
             return;
         }
@@ -116,7 +128,9 @@ public final class DragonPathDebugTracker {
         while (iterator.hasNext()) {
             Map.Entry<UUID, TrackingEntry> tracked = iterator.next();
             ServerPlayer player = server.getPlayerList().getPlayer(tracked.getKey());
-            if (player == null) {
+            if (player == null || !DragonDebugAccess.canUse(player)
+                    || (tracked.getValue().mode == Mode.GENERAL && !player.isCreative())) {
+                if (player != null) clearDisplay(player, tracked.getValue().mode);
                 iterator.remove();
                 trackingChanged = true;
                 continue;
@@ -124,9 +138,7 @@ public final class DragonPathDebugTracker {
 
             Entity entity = player.serverLevel().getEntity(tracked.getValue().dragonId);
             if (!(entity instanceof DragonEntity dragon) || dragon.isRemoved() || !dragon.isAlive()) {
-                NetworkHandler.sendToPlayer(player, MessageDragonPathDebug.clear());
-                NetworkHandler.sendToPlayer(player, MessageDragonBrainDebug.clear());
-                NetworkHandler.sendToPlayer(player, MessageDragonVisionDebug.clear());
+                clearDisplay(player, tracked.getValue().mode);
                 player.displayClientMessage(Component.literal("Dragon debug: target unavailable"), true);
                 iterator.remove();
                 trackingChanged = true;
@@ -140,8 +152,50 @@ public final class DragonPathDebugTracker {
         }
     }
 
+    public static boolean setMode(ServerPlayer player, Mode mode) {
+        if (!DragonDebugAccess.canUse(player)) return false;
+        if (mode == Mode.GENERAL && !player.isCreative()) {
+            player.sendSystemMessage(Component.literal("General debug requires Creative mode. Combat debug is available in Survival."));
+            return false;
+        }
+        MODES.put(player.getUUID(), mode);
+        TrackingEntry entry = TRACKED_DRAGONS.get(player.getUUID());
+        if (entry != null && entry.mode != mode) {
+            clearDisplay(player, entry.mode);
+            entry.mode = mode;
+            entry.lastLogState = null;
+            entry.lastCombat = null;
+            refreshActiveSearchDebug();
+            if (player.serverLevel().getEntity(entry.dragonId) instanceof DragonEntity dragon) {
+                sendSnapshot(player, dragon, entry, true);
+            }
+        }
+        player.displayClientMessage(Component.literal("Dragon debug mode: " + mode.name().toLowerCase(Locale.ROOT)), true);
+        return true;
+    }
+
+    private static void clearDisplay(ServerPlayer player, Mode mode) {
+        if (mode == Mode.COMBAT) {
+            NetworkHandler.sendToPlayer(player, MessageDragonCombatDebug.clear());
+        } else {
+            NetworkHandler.sendToPlayer(player, MessageDragonPathDebug.clear());
+            NetworkHandler.sendToPlayer(player, MessageDragonBrainDebug.clear());
+            NetworkHandler.sendToPlayer(player, MessageDragonVisionDebug.clear());
+        }
+    }
+
+    public static void stop(ServerPlayer player) {
+        TrackingEntry old = TRACKED_DRAGONS.remove(player.getUUID());
+        if (old != null) {
+            clearDisplay(player, old.mode);
+            refreshActiveSearchDebug();
+        }
+    }
+
     public static void clear(ServerPlayer player) {
         if (player != null) {
+            MODES.remove(player.getUUID());
+            DragonAbilityDebug.unsubscribe(player);
             TRACKED_DRAGONS.remove(player.getUUID());
             refreshActiveSearchDebug();
         }
@@ -149,7 +203,7 @@ public final class DragonPathDebugTracker {
 
     public static boolean setVisionLayer(ServerPlayer player, int layer, boolean enabled) {
         TrackingEntry tracking = TRACKED_DRAGONS.get(player.getUUID());
-        if (tracking == null) return false;
+        if (!player.isCreative() || !DragonDebugAccess.canUse(player) || tracking == null || tracking.mode != Mode.GENERAL) return false;
         tracking.visionLayers = enabled ? tracking.visionLayers | layer : tracking.visionLayers & ~layer;
         Entity entity = player.serverLevel().getEntity(tracking.dragonId);
         if (entity instanceof DragonEntity dragon) {
@@ -160,13 +214,24 @@ public final class DragonPathDebugTracker {
 
     public static void clearAll() {
         TRACKED_DRAGONS.clear();
-        DragonPathSearchDebug.setActiveDragons(List.of());
+        MODES.clear();
+        DragonAbilityDebug.clear();
+        refreshActiveSearchDebug();
     }
 
     private static void sendSnapshot(ServerPlayer player,
                                      DragonEntity dragon,
                                      TrackingEntry tracking,
                                      boolean forceLog) {
+        if (tracking.mode == Mode.COMBAT) {
+            MessageDragonCombatDebug combat = DragonCombatDebug.snapshot(dragon);
+            if (forceLog || !combat.equals(tracking.lastCombat) || dragon.level() != tracking.lastLevel) {
+                NetworkHandler.sendToPlayer(player, combat);
+                tracking.lastCombat = combat;
+                tracking.lastLevel = dragon.level();
+            }
+            return;
+        }
         MessageDragonPathDebug snapshot = capture(dragon);
         NetworkHandler.sendToPlayer(player, snapshot);
         NetworkHandler.sendToPlayer(player, DragonBrainDebugTracker.capture(dragon));
@@ -538,10 +603,14 @@ public final class DragonPathDebugTracker {
 
     private static void refreshActiveSearchDebug() {
         HashSet<UUID> dragonIds = new HashSet<>();
+        HashSet<UUID> combatIds = new HashSet<>();
         for (TrackingEntry entry : TRACKED_DRAGONS.values()) {
-            dragonIds.add(entry.dragonId);
+            (entry.mode == Mode.GENERAL ? dragonIds : combatIds).add(entry.dragonId);
         }
+        GENERAL_HISTORY.keySet().retainAll(dragonIds);
+        for (UUID id : dragonIds) GENERAL_HISTORY.computeIfAbsent(id, ignored -> new DragonDecisionHistory());
         DragonPathSearchDebug.setActiveDragons(dragonIds);
+        DragonCombatDebug.watch(combatIds);
     }
 
     private static final class TrackingEntry {
@@ -549,8 +618,13 @@ public final class DragonPathDebugTracker {
         private @Nullable LogState lastLogState;
         private int visionLayers = MessageDragonVisionDebug.ALL;
 
-        private TrackingEntry(UUID dragonId) {
+        private Mode mode;
+        private MessageDragonCombatDebug lastCombat;
+        private Level lastLevel;
+
+        private TrackingEntry(UUID dragonId, Mode mode) {
             this.dragonId = dragonId;
+            this.mode = mode;
         }
     }
 

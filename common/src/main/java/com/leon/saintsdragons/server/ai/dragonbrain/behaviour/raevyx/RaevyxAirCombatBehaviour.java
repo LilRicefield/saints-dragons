@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.raevyx;
 
+import com.leon.saintsdragons.server.debug.DragonCombatDebug;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatDecisionSupport;
@@ -879,6 +880,7 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         double spacing = dragon.getCombatFlightState().targetNeedsFlight() ? 28.0D : Math.max(28.0D, attackHeight * 1.25D);
         var expected = dragon.getCombatLearning().expectation(target,
                 DragonCombatLearning.Attack.BEAM, true);
+        double baseSpacing = spacing;
         spacing += expected.spacingBonus();
         if (expected.response() == DragonCombatLearning.Response.RETREAT) {
             spacing -= 4.0D * expected.confidence();
@@ -890,7 +892,10 @@ public final class RaevyxAirCombatBehaviour extends AirCombatMovementBehaviour<R
         };
         // Commit this correction with the firing position; do not chase each fresh observation sideways.
         Vec3 targetLeft = new Vec3(radial.z, 0, -radial.x);
-        tangent = tangent.add(targetLeft.scale(side * 4.0D * expected.confidence()));
+        double lateralAdjustment = side * 4.0D * expected.confidence();
+        tangent = tangent.add(targetLeft.scale(lateralAdjustment));
+        var trace = DragonCombatDebug.get(dragon);
+        if (trace != null) trace.adjustment(dragon, expected, spacing - baseSpacing, lateralAdjustment);
         Vec3 position = flightFeet(dragon, center).add(radial.scale(spacing)).add(tangent);
         position = groundAttackPosition(dragon, target, position, attackHeight * 0.75D);
         var decisions = dragon.getCombatDecisionSupport();
