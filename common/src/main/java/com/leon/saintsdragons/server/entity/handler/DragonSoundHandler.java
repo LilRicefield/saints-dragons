@@ -111,6 +111,10 @@ public class DragonSoundHandler {
                 DragonSoundSpec.movingClip(sound, SoundSource.NEUTRAL, volume, pitch, clipTicks));
     }
 
+    public void stopMovingEntitySound(SoundEvent sound) {
+        DragonSoundOrchestrator.stopMoving(dragon, sound);
+    }
+
     public void playWorldSound(SoundEvent sound, float volume, float pitch) {
         if (sound == null) {
             return;

@@ -18,6 +18,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.varasuchus.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("animation.varasuchus.run");
     private static final RawAnimation BUCKING = RawAnimation.begin().thenLoop("animation.varasuchus.bucking");
+    private static final RawAnimation PHASE2_BUCKING = RawAnimation.begin().thenPlayAndHold("animation.varasuchus.phase2_bucking");
     private static final RawAnimation THRASHING_UNDERWATER = RawAnimation.begin().thenLoop("animation.varasuchus.thrashing_underwater");
     private static final RawAnimation IDLE2 = RawAnimation.begin().thenLoop("animation.varasuchus.idle2");
     private static final RawAnimation WALK2 = RawAnimation.begin().thenLoop("animation.varasuchus.walk2");
@@ -95,6 +96,9 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
 
         if (drake.isWildRideAnimationActive()) {
             controller.transitionLength(GROUND_TRANSITIONS.stunned());
+            if (drake.isPhaseTwoActive()) {
+                return state.setAndContinue(PHASE2_BUCKING);
+            }
             state.setAndContinue(drake.isInWaterOrBubble() ? THRASHING_UNDERWATER : BUCKING);
             return PlayState.CONTINUE;
         }

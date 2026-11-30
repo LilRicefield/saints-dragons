@@ -918,6 +918,15 @@
       }
     ]
   },
+  "varasuchus_phase2_bucking": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_bucking",
+    "sounds": [
+      {
+        "name": "saintsdragons:varasuchus_bucking",
+        "type": "event"
+      }
+    ]
+  },
   "cindervane_grumble3": {
     "subtitle": "subtitles.saintsdragons.cindervane_grumble3",
     "sounds": [

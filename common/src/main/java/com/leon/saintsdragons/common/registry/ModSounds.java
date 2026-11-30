@@ -188,6 +188,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> VARASUCHUS_PHASE2_UNDERWATER = registerSound("varasuchus_phase2_underwater");
     public static final Supplier<SoundEvent> VARASUCHUS_ROAR = registerSound("varasuchus_roar");
     public static final Supplier<SoundEvent> VARASUCHUS_BUCKING = registerSound("varasuchus_bucking");
+    public static final Supplier<SoundEvent> VARASUCHUS_PHASE2_BUCKING = registerSound("varasuchus_phase2_bucking");
     public static final Supplier<SoundEvent> VARASUCHUSCLAW = registerSound("varasuchus_claw");
     public static final Supplier<SoundEvent> VARASUCHUS_DASH_TAIL_SWIPE = registerSound("varasuchus_dash_tail_swipe");
     public static final Supplier<SoundEvent> VARASUCHUS_TAIL_ATTACK = registerSound("varasuchus_tail_attack");

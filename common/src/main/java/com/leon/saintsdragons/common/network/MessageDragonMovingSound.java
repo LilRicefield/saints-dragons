@@ -16,6 +16,14 @@ public record MessageDragonMovingSound(
         int durationTicks
 ) {
 
+    public static MessageDragonMovingSound stop(int entityId, UUID entityUuid, String soundId) {
+        return new MessageDragonMovingSound(UUID.randomUUID(), entityId, entityUuid, soundId, 0.0F, 1.0F, 0);
+    }
+
+    public boolean stopsPlayback() {
+        return durationTicks == 0;
+    }
+
     public static void encode(MessageDragonMovingSound message, FriendlyByteBuf buffer) {
         buffer.writeUUID(message.playbackId());
         buffer.writeVarInt(message.entityId());

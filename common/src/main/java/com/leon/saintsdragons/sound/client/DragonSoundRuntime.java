@@ -32,6 +32,10 @@ public final class DragonSoundRuntime {
         );
     }
 
+    public static void stopMoving(UUID entityUuid, String soundId) {
+        DragonMovingSoundController.stop(entityUuid, soundId);
+    }
+
     public static void tick(Minecraft minecraft) {
         DragonMovingSoundController.tick(minecraft);
     }

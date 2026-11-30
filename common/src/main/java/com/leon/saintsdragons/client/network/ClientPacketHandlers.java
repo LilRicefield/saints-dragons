@@ -136,6 +136,10 @@ public final class ClientPacketHandlers {
     }
 
     public static void handleDragonMovingSound(MessageDragonMovingSound message) {
+        if (message.stopsPlayback()) {
+            DragonSoundRuntime.stopMoving(message.entityUuid(), message.soundId());
+            return;
+        }
         DragonSoundRuntime.playMoving(
                 message.playbackId(),
                 message.entityId(),

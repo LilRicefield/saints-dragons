@@ -1622,10 +1622,13 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     private void startWildRideSequence() {
         this.prepareForMounting();
+        this.stopTriggeredAnimation(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, "slash_barrage");
+        // The barrage sound can still be playing after the ability has ended.
+        this.getSoundHandler().stopMovingEntitySound(ModSounds.VARASUCHUS_SLASH_BARRAGE.get());
         this.entityData.set(DATA_WILD_RIDE_ACTIVE, true);
         wildRideTicks = 0;
         this.getSoundHandler().playMovingEntitySound(
-                ModSounds.VARASUCHUS_BUCKING.get(),
+                this.isPhaseTwoActive() ? ModSounds.VARASUCHUS_PHASE2_BUCKING.get() : ModSounds.VARASUCHUS_BUCKING.get(),
                 1.0f,
                 1.0f,
                 WILD_RIDE_BUCK_DURATION_TICKS

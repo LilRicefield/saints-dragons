@@ -87,6 +87,15 @@ public final class DragonMovingSoundController {
         tryStart(entry, minecraft, now);
     }
 
+    public static void stop(UUID entityUuid, String soundId) {
+        Minecraft minecraft = Minecraft.getInstance();
+        updateLevel(minecraft);
+        ActiveEntry entry = ACTIVE_SOUNDS.remove(new SourceSoundKey(entityUuid, soundId));
+        if (entry != null && entry.instance != null) {
+            minecraft.getSoundManager().stop(entry.instance);
+        }
+    }
+
     public static void tick(Minecraft minecraft) {
         if (minecraft == null) {
             return;
