@@ -34,6 +34,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightS
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.IgnivorusBrain;
 import com.leon.saintsdragons.server.entity.ability.DragonAimHelper;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
@@ -1136,63 +1137,89 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void tickPhase2State() {
-        if (!level().isClientSide) {
-            if (wildPhase2PendingLanding) {
-                LivingEntity target = getTarget();
-                boolean fightEnded = wildPhase2Target != null && wildPhase2Target.isDeadOrDying()
-                        || target != null && target.isDeadOrDying();
-                if (fightEnded) {
-                    wildLowHealthUltimateTriggered = false;
-                    wildPhase2Target = null;
-                    wildPhase2PendingLanding = false;
-                } else if (!isAlive() || isTame() || isTamingStunned() || isPhase2Active()) {
-                    wildPhase2PendingLanding = false;
-                } else if (isGroundedForAction() && !isAerial() && getActiveAbility() == null
-                        && !areRiderControlsLocked() && !isLeaping() && !isLeapImpactRecovering()) {
-                    queueWildPhase2Transition();
-                }
-            }
-            if (wildPhase2IdleTicks > 0) {
-                if (!isAlive() || isTamingStunned() || isTame() || isAerial()) {
-                    wildPhase2IdleTicks = 0;
-                    entityData.set(DATA_SKYFALL_IDLE, false);
-                } else {
-                    getNavigation().stop();
-                    setDeltaMovement(Vec3.ZERO);
-                    if (--wildPhase2IdleTicks == 0) {
-                        entityData.set(DATA_SKYFALL_IDLE, false);
-                        completeWildPhase2Transition();
-                    }
-                }
-            }
-            boolean currentlyVehicle = this.isVehicle();
+        if (level().isClientSide) return;
 
-            if (phase2CooldownTicks > 0) {
-                phase2CooldownTicks--;
-            }
-            if (phase2Active && wildLowHealthUltimateTriggered && !isTame()) {
-                LivingEntity target = getTarget();
-                if ((wildPhase2Target != null && wildPhase2Target.isDeadOrDying())
-                        || (target != null && target.isDeadOrDying())) {
-                    exitPhase2(true);
-                    wildLowHealthUltimateTriggered = false;
-                    return;
-                }
-                if (target != null && !target.isRemoved()) {
-                    wildPhase2Target = target;
-                } else if (wildPhase2Target != null && wildPhase2Target.isRemoved()) {
-                    wildPhase2Target = null;
-                }
-            }
-            if (phase2Active && phase2WasVehicle && !currentlyVehicle) {
-                phase2Active = false;
-                this.entityData.set(DATA_PHASE2, false);
-                phase2CooldownTicks = 40;
-                clearRiderControlLock();
-            }
-
-            phase2WasVehicle = currentlyVehicle;
+        if (phase2CooldownTicks > 0) {
+            phase2CooldownTicks--;
         }
+        boolean currentlyVehicle = isVehicle();
+        if (phase2Active && phase2WasVehicle && !currentlyVehicle) {
+            phase2Active = false;
+            entityData.set(DATA_PHASE2, false);
+            phase2CooldownTicks = 40;
+            clearRiderControlLock();
+        }
+        phase2WasVehicle = currentlyVehicle;
+
+        if (!isTame() && !currentlyVehicle) {
+            tickWildPhase2State();
+        }
+    }
+
+    private void tickWildPhase2State() {
+        if (!isEligibleWildPhase2Target()) {
+            if (wildPhase2Target != null && wildPhase2Target.isDeadOrDying()) {
+                wildLowHealthUltimateTriggered = false;
+            }
+            wildPhase2Target = null;
+            clearWildPhase2Transition();
+            if (phase2Active && canAnimateWildPhaseChange()) {
+                exitPhase2(true);
+            }
+            return;
+        }
+
+        if (phase2Active || wildLowHealthUltimateTriggered) {
+            wildPhase2Target = getCombatTargetSource();
+        }
+        if (isBaby() || isTamingStunned() || phase2Active) {
+            clearWildPhase2Transition();
+            return;
+        }
+
+        if (wildPhase2IdleTicks > 0) {
+            if (isAerial()) {
+                clearWildPhase2Transition();
+            } else {
+                getNavigation().stop();
+                setDeltaMovement(Vec3.ZERO);
+                if (--wildPhase2IdleTicks == 0) {
+                    completeWildPhase2Transition();
+                }
+            }
+            return;
+        }
+
+        if (!wildPhase2PendingLanding) {
+            if (!canResumeWildPhase2()) {
+                return;
+            }
+            if (isAerial()) {
+                queueWildPhase2AfterLanding();
+                return;
+            }
+        }
+        if (canAnimateWildPhaseChange() && isGroundedForAction()) {
+            queueWildPhase2Transition();
+        }
+    }
+
+    private boolean isEligibleWildPhase2Target() {
+        LivingEntity target = getTarget();
+        return DragonTargetLifecycle.isValidTarget(this, target)
+                && DragonTargetLifecycle.isValidTarget(this, getCombatTargetSource())
+                && !DragonTargetingHelper.isBiteOnlyPreyTarget(this, target);
+    }
+
+    private boolean canAnimateWildPhaseChange() {
+        return !isAerial() && getActiveAbility() == null && !areRiderControlsLocked()
+                && !isStandardLandedRecoveryActive() && !isLeaping() && !isLeapImpactRecovering();
+    }
+
+    private void clearWildPhase2Transition() {
+        wildPhase2PendingLanding = false;
+        wildPhase2IdleTicks = 0;
+        entityData.set(DATA_SKYFALL_IDLE, false);
     }
 
     private void updatePhase2FollowRange() {
@@ -2155,9 +2182,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     public boolean shouldTriggerWildUltimateAtCurrentHealth() {
-        if (isPhase2Active() || wildLowHealthUltimateTriggered || isTame()) {
-            return false;
-        }
+        return !isPhase2Active() && !wildLowHealthUltimateTriggered && !isTame() && isAtWildPhase2Health();
+    }
+
+    private boolean isAtWildPhase2Health() {
         DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
                 .getConfig(DragonAttributeConfigLoader.IGNIVORUS_ID);
         double healthFraction = Mth.clamp(
@@ -2171,7 +2199,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     public void markWildLowHealthUltimateTriggered() {
         if (!level().isClientSide && !isTame() && !isBaby()) {
             wildLowHealthUltimateTriggered = true;
-            wildPhase2Target = getTarget();
+            wildPhase2Target = getCombatTargetSource();
         }
     }
 
@@ -2180,7 +2208,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     public void queueWildPhase2Transition() {
-        if (level().isClientSide || isTame() || isBaby() || phase2Active || !isAlive() || isTamingStunned()) return;
+        if (!canQueueWildPhase2Transition()) return;
         wildPhase2PendingLanding = false;
         wildPhase2IdleTicks = WILD_PHASE2_IDLE_TICKS;
         entityData.set(DATA_SKYFALL_IDLE, true);
@@ -2190,13 +2218,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         stopHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, "skyfall");
     }
 
-    public void completeWildPhase2Transition() {
-        if (level().isClientSide || isTame() || isBaby() || phase2Active || !isAlive() || isTamingStunned()) {
-            return;
-        }
+    private void completeWildPhase2Transition() {
+        clearWildPhase2Transition();
         wildLowHealthUltimateTriggered = true;
-        wildPhase2PendingLanding = false;
-        if (getTarget() != null) wildPhase2Target = getTarget();
+        wildPhase2Target = getCombatTargetSource();
         phase2Active = true;
         this.entityData.set(DATA_PHASE2, true);
         phase2CooldownTicks = 0;
@@ -2209,9 +2234,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     public void clearPhase2ForTamingStun() {
-        wildPhase2PendingLanding = false;
-        wildPhase2IdleTicks = 0;
-        entityData.set(DATA_SKYFALL_IDLE, false);
+        clearWildPhase2Transition();
         wildPhase2Target = null;
         boolean wasPhase2Active = phase2Active;
         phase2Active = false;
@@ -2233,8 +2256,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         if (level().isClientSide || isTame()) {
             return;
         }
-        wildPhase2PendingLanding = false;
-
+        clearWildPhase2Transition();
         wildPhase2Target = null;
         phase2Active = false;
         this.entityData.set(DATA_PHASE2, false);
@@ -2247,7 +2269,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void exitPhase2(boolean lockControls) {
-        wildPhase2PendingLanding = false;
+        clearWildPhase2Transition();
         wildPhase2Target = null;
         phase2Active = false;
         this.entityData.set(DATA_PHASE2, false);
@@ -2408,8 +2430,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 && shouldTriggerWildUltimateAtCurrentHealth()
                 && combatManager.canStart(ModAbilities.IGNIVORUS_SKYFALL)
                 && getAiCombatPacing().canUse(ModAbilities.IGNIVORUS_SKYFALL, true);
-        return isExecutingCombatAction() || isTamingStunned()
-                || !isAerial() && (wildPhase2PendingLanding || skyfallReady);
+        return isExecutingCombatAction() || isTamingStunned() || isWaitingForWildPhase2Entry() || skyfallReady;
     }
 
     private boolean isAiRangedFlightReady() {
@@ -2417,13 +2438,24 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     public boolean isWaitingForWildPhase2Entry() {
-        return wildPhase2PendingLanding && !isAerial();
+        return isGroundedForAction() && (wildPhase2PendingLanding || canResumeWildPhase2());
     }
 
     public void queueWildPhase2AfterLanding() {
-        if (level().isClientSide || isTame() || isBaby() || phase2Active || !isAlive() || isTamingStunned()) return;
+        if (!canQueueWildPhase2Transition()) return;
         wildPhase2PendingLanding = true;
         combatFlightState.deferRangedFlightFor(200);
+    }
+
+    private boolean canQueueWildPhase2Transition() {
+        return !level().isClientSide && isAlive() && !isTame() && !isBaby() && !isVehicle()
+                && !phase2Active && !isTamingStunned() && isEligibleWildPhase2Target();
+    }
+
+    private boolean canResumeWildPhase2() {
+        // Reacquiring a surviving opponent reuses the spent low-health Skyfall.
+        return wildLowHealthUltimateTriggered && phase2CooldownTicks == 0 && getActiveAbility() == null
+                && canQueueWildPhase2Transition() && isAtWildPhase2Health();
     }
 
     public String getAiPhaseDecision() {

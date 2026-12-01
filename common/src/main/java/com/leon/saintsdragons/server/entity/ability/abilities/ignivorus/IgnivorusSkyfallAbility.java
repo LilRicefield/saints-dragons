@@ -90,7 +90,6 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
         boolean lowHealthUltimate = dragon.shouldTriggerWildUltimateAtCurrentHealth();
         transitionsToPhase2 = lowHealthUltimate && groundSkyfallMode && dragon.isGroundedForAction();
         transitionsAfterLanding = lowHealthUltimate && airSkyfallMode;
-        if (lowHealthUltimate && airSkyfallMode) dragon.markWildLowHealthUltimateTriggered();
         beginSkyfall(dragon);
     }
 
@@ -267,6 +266,9 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
         );
         linkAttack(nova.attackLink());
         if (server.addFreshEntity(nova)) {
+            if (transitionsToPhase2 || transitionsAfterLanding) {
+                dragon.markWildLowHealthUltimateTriggered();
+            }
             nova.detonate();
         }
 
