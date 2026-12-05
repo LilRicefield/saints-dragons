@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.config.dragon;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusAbilityNames;
@@ -52,6 +53,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     public static final ResourceLocation VARASUCHUS_ID = SaintsDragonsCommon.rl("varasuchus");
     public static final ResourceLocation IGNIVORUS_ID = SaintsDragonsCommon.rl("ignivorus");
     public static final ResourceLocation STEGONAUT_ID = SaintsDragonsCommon.rl("stegonaut");
+    public static final ResourceLocation HAKUGUMA_ID = SaintsDragonsCommon.rl("hakuguma");
     public static final ResourceLocation VOLITANS_ID = SaintsDragonsCommon.rl("volitans");
     public static final ResourceLocation NULLJAW_ID = SaintsDragonsCommon.rl("nulljaw");
     public static final ResourceLocation ATROXIIA_ID = SaintsDragonsCommon.rl("atroxiia");
@@ -876,6 +878,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         Map<ResourceLocation, DragonAttributeConfig> base = new HashMap<>();
         base.put(CINDERVANE_ID, cindervaneDefaults());
         base.put(SYLVESTRIA_ID, SylvestriaStatProfile.defaults(IS_FORGE));
+        base.put(HAKUGUMA_ID, HakugumaStatProfile.defaults(IS_FORGE));
         base.put(RAEVYX_ID, raevyxDefaults());
         base.put(VARASUCHUS_ID, varasuchusDefaults());
         base.put(IGNIVORUS_ID, ignivorusDefaults());

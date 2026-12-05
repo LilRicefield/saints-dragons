@@ -322,6 +322,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SYLVESTRIA_EAT = registerSound("sylvestria_eat");
     public static final Supplier<SoundEvent> SYLVESTRIA_GRUMBLE_1 = registerSound("sylvestria_grumble1");
 
+    //Haku
+    public static final Supplier<SoundEvent> HAKUGUMA_STEP = registerSound("hakuguma_step");
+    public static final Supplier<SoundEvent> HAKUGUMA_ICE_BREATH = registerSound("hakuguma_ice_breath");
+    public static final Supplier<SoundEvent> HAKUGUMA_CLAW_RIGHT_START = registerSound("hakuguma_claw_right_start");
+    public static final Supplier<SoundEvent> HAKUGUMA_CLAW_RIGHT_TO_CLAW_LEFT = registerSound("hakuguma_claw_right_to_claw_left");
+    public static final Supplier<SoundEvent> HAKUGUMA_CLAW_LEFT_TO_CLAW_RIGHT = registerSound("hakuguma_claw_left_to_claw_right");
+    public static final Supplier<SoundEvent> HAKUGUMA_CLAW_RIGHT_END = registerSound("hakuguma_claw_right_end");
+    public static final Supplier<SoundEvent> HAKUGUMA_CLAW_LEFT_END = registerSound("hakuguma_claw_left_end");
+
     private static Supplier<SoundEvent> registerSound(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(SaintsDragonsCommon.rl(name)));
     }

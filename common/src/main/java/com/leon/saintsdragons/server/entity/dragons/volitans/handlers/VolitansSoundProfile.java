@@ -16,8 +16,7 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
     private static final Map<String, Boolean> BABY_ALLOWED_KEYS = Map.ofEntries(
             Map.entry("volitans_eat", true),
             Map.entry("volitans_hurt", true),
-            Map.entry("volitans_die", true),
-            Map.entry("volitans_flap", true)
+            Map.entry("volitans_die", true)
     );
 
     private VolitansSoundProfile() {
@@ -30,7 +29,7 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
             return true;
         }
         if (dragon.isBaby() && key.startsWith("volitans_") && !BABY_ALLOWED_KEYS.containsKey(key)) {
-            return true;
+            return false;
         }
         if (key.startsWith("volitans_flap") || key.startsWith("flap")) {
             playWingFlap(handler, dragon);

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.common.registry;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
@@ -8,6 +9,7 @@ import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -71,6 +73,13 @@ public final class ModEntities {
                     .clientTrackingRange(48)
                     .updateInterval(1)
                     .build("cindervane"));
+
+    public static final Supplier<EntityType<Hakuguma>> HAKUGUMA =
+            REGISTER.register("hakuguma", () -> EntityType.Builder.of(Hakuguma::new, MobCategory.CREATURE)
+                    .sized(HakugumaStatProfile.Entity.HITBOX_WIDTH, HakugumaStatProfile.Entity.HITBOX_HEIGHT)
+                    .clientTrackingRange(32)
+                    .updateInterval(1)
+                    .build("hakuguma"));
 
     public static final Supplier<EntityType<Sylvestria>> SYLVESTRIA =
             REGISTER.register("sylvestria", () -> EntityType.Builder.of(Sylvestria::new, MobCategory.CREATURE)

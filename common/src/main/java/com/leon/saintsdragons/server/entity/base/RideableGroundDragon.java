@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.base;
 
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -14,6 +15,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class RideableGroundDragon extends RideableDragonBase {
+    private static final EntityDataAccessor<Float> DATA_CONFIGURED_JUMP_STRENGTH =
+            SynchedEntityData.defineId(RideableGroundDragon.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_CONFIGURED_JUMP_FORWARD_BOOST =
+            SynchedEntityData.defineId(RideableGroundDragon.class, EntityDataSerializers.FLOAT);
     private static final int MIN_JUMP_AIRBORNE_TICKS = 2;
     private static final int MAX_JUMP_LAUNCH_WAIT_TICKS = 8;
     private static final EntityDataAccessor<Boolean> DATA_RIDER_GROUND_JUMPING =
@@ -34,6 +39,20 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_RIDER_GROUND_JUMPING, false);
+        this.entityData.define(DATA_CONFIGURED_JUMP_STRENGTH, -1.0F);
+        this.entityData.define(DATA_CONFIGURED_JUMP_FORWARD_BOOST, -1.0F);
+    }
+
+    @Override
+    protected void applyConfiguredGroundSpeeds(DragonAttributeConfig config, double defaultWalkSpeed, double defaultRunSpeed) {
+        super.applyConfiguredGroundSpeeds(config, defaultWalkSpeed, defaultRunSpeed);
+        if (!level().isClientSide) {
+            entityData.set(DATA_CONFIGURED_JUMP_STRENGTH, (float) Mth.clamp(
+                    config.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, -1.0D), -1.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH));
+            entityData.set(DATA_CONFIGURED_JUMP_FORWARD_BOOST, (float) Mth.clamp(
+                    config.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, -1.0D), -1.0D,
+                    DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST));
+        }
     }
 
     @Override
@@ -251,10 +270,13 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         if (riderJumpRequested && isControlledByLocalInstance() && getControllingPassenger() instanceof Player
                 && canStartRiderGroundJump()) {
             riderJumpRequested = false;
-            vertical = getRiderJumpStrength() * getBlockJumpFactor() + getJumpBoostPower();
+            float configuredStrength = entityData.get(DATA_CONFIGURED_JUMP_STRENGTH);
+            double strength = configuredStrength >= 0.0F ? configuredStrength : getRiderJumpStrength();
+            vertical = strength * getBlockJumpFactor() + getJumpBoostPower();
             if (input.z > 0.0D) {
                 float yaw = getYRot() * Mth.DEG_TO_RAD;
-                double boost = getRiderJumpForwardBoost();
+                float configuredBoost = entityData.get(DATA_CONFIGURED_JUMP_FORWARD_BOOST);
+                double boost = configuredBoost >= 0.0F ? configuredBoost : getRiderJumpForwardBoost();
                 desiredHorizontal = desiredHorizontal.add(-Mth.sin(yaw) * boost, 0.0D, Mth.cos(yaw) * boost);
             }
             hasImpulse = true;

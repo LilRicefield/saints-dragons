@@ -351,6 +351,8 @@ public final class VarasuchusStatProfile {
     public static DragonAttributeConfig defaults(boolean forge) {
         double walkSpeed = Entity.GROUND_WALK_SPEED;
         double runSpeed = Entity.GROUND_RUN_SPEED;
+        double jumpStrength = Entity.RIDER_JUMP_STRENGTH;
+        double jumpForwardBoost = Entity.RIDER_JUMP_FORWARD_BOOST;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double bitePhase1Damage = Config.BITE_PHASE1_DAMAGE;
@@ -375,6 +377,8 @@ public final class VarasuchusStatProfile {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
                 walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_GROUND_WALK_SPEED");
                 runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_GROUND_RUN_SPEED");
+                jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_JUMP_STRENGTH");
+                jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_JUMP_FORWARD_BOOST");
                 maxHealth = (double) configClass.getField("VARASUCHUS_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("VARASUCHUS_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_ARMOR").get(null));
                 bitePhase1Damage = (double) configClass.getField("VARASUCHUS_BITE_PHASE1_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_BITE_PHASE1_DAMAGE").get(null));
@@ -415,6 +419,8 @@ public final class VarasuchusStatProfile {
                 Map.of(
                         "ground_walk_speed", walkSpeed,
                         "ground_run_speed", runSpeed,
+                        DragonAttributeConfig.JUMP_STRENGTH, jumpStrength,
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost,
                         "swim_speed", swimSpeed,
                         "taming_chance", tamingChance,
                         "taming_chance_beef", tamingChanceBeef,

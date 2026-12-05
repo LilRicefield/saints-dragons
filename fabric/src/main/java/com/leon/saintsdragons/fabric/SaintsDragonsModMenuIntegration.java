@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.ToolsArmorConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
@@ -17,6 +18,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.client.ui.config.ConfigNavigationScreen;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
@@ -175,6 +177,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         sylvestriaBuffer.walkSpeed = sylvestriaCurrent.extraDouble("ground_walk_speed", SylvestriaStatProfile.Entity.GROUND_WALK_SPEED);
         sylvestriaBuffer.runSpeed = sylvestriaCurrent.extraDouble("ground_run_speed", SylvestriaStatProfile.Entity.GROUND_RUN_SPEED);
 
+        DragonAttributeConfig hakugumaCurrent = loader.getConfig(DragonAttributeConfigLoader.HAKUGUMA_ID);
+        DragonAttributeConfig hakugumaDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.HAKUGUMA_ID);
+        HakugumaAttributeBuffer hakugumaBuffer = new HakugumaAttributeBuffer();
+        hakugumaBuffer.maxHealth = hakugumaCurrent.maxHealth();
+        hakugumaBuffer.armor = hakugumaCurrent.armor();
+        hakugumaBuffer.walkSpeed = hakugumaCurrent.extraDouble("ground_walk_speed", HakugumaStatProfile.Entity.GROUND_WALK_SPEED);
+        hakugumaBuffer.runSpeed = hakugumaCurrent.extraDouble("ground_run_speed", HakugumaStatProfile.Entity.GROUND_RUN_SPEED);
+        hakugumaBuffer.clawDamage = hakugumaCurrent.abilityDamage("claw", HakugumaStatProfile.ClawCombo.BASE_DAMAGE);
+        hakugumaBuffer.iceBurstDamage = hakugumaCurrent.abilityDamage("ice_breath", HakugumaStatProfile.IceBreath.BURST_DAMAGE);
+        hakugumaBuffer.jumpStrength = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, HakugumaStatProfile.RiderController.JUMP_STRENGTH);
+        hakugumaBuffer.jumpForwardBoost = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST);
+
         CindervaneAttributeBuffer cindervaneBuffer = new CindervaneAttributeBuffer();
         cindervaneBuffer.walkSpeed = cindervaneCurrent.extraDouble("ground_walk_speed", CindervaneStatProfile.Entity.GROUND_WALK_SPEED);
         cindervaneBuffer.runSpeed = cindervaneCurrent.extraDouble("ground_run_speed", CindervaneStatProfile.Entity.GROUND_RUN_SPEED);
@@ -249,6 +263,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         VarasuchusAttributeBuffer varasuchusBuffer = new VarasuchusAttributeBuffer();
         varasuchusBuffer.walkSpeed = varasuchusCurrent.extraDouble("ground_walk_speed", VarasuchusStatProfile.Entity.GROUND_WALK_SPEED);
         varasuchusBuffer.runSpeed = varasuchusCurrent.extraDouble("ground_run_speed", VarasuchusStatProfile.Entity.GROUND_RUN_SPEED);
+        varasuchusBuffer.jumpStrength = varasuchusCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH);
+        varasuchusBuffer.jumpForwardBoost = varasuchusCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST);
         varasuchusBuffer.maxHealth = varasuchusCurrent.maxHealth();
         varasuchusBuffer.armor = varasuchusCurrent.armor();
         varasuchusBuffer.swimSpeed = varasuchusCurrent.extraDouble("swim_speed", 1.45D);
@@ -273,6 +289,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         StegonautAttributeBuffer stegonautBuffer = new StegonautAttributeBuffer();
         stegonautBuffer.walkSpeed = stegonautCurrent.extraDouble("ground_walk_speed", StegonautStatProfile.Entity.GROUND_WALK_SPEED);
         stegonautBuffer.runSpeed = stegonautCurrent.extraDouble("ground_run_speed", StegonautStatProfile.Entity.GROUND_RUN_SPEED);
+        stegonautBuffer.jumpStrength = stegonautCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, StegonautStatProfile.Entity.RIDER_JUMP_STRENGTH);
+        stegonautBuffer.jumpForwardBoost = stegonautCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, StegonautStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST);
         stegonautBuffer.maxHealth = stegonautCurrent.maxHealth();
         stegonautBuffer.armor = stegonautCurrent.armor();
         stegonautBuffer.biteDamage = stegonautCurrent.abilityDamage("bite",
@@ -437,6 +455,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         atroxiiaBuffer.frostImpactEnabled = atroxiiaCurrent.abilityEnabled("frost_impact", AtroxiiaStatProfile.Config.FROST_IMPACT_ENABLED);
         atroxiiaBuffer.walkSpeed = atroxiiaCurrent.extraDouble("ground_walk_speed", AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED);
         atroxiiaBuffer.runSpeed = atroxiiaCurrent.extraDouble("ground_run_speed", AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED);
+        atroxiiaBuffer.jumpStrength = atroxiiaCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, AtroxiiaStatProfile.Entity.RIDER_JUMP_STRENGTH);
+        atroxiiaBuffer.jumpForwardBoost = atroxiiaCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, AtroxiiaStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST);
         atroxiiaBuffer.gungnirStabDamage = atroxiiaCurrent.abilityDamage("gungnir_stab",
                 atroxiiaDefaults.abilityDamage("gungnir_stab", 40.0D));
         atroxiiaBuffer.slitherDamage = atroxiiaCurrent.abilityDamage("slither",
@@ -481,7 +501,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 case SERVER_GAMEPLAY, SERVER_DRAGON_NEEDS, SERVER_NPCS -> serverHolder.save();
                 case DRAGON_ATTRIBUTES -> {
                     persistDragonAttributes(cindervaneBuffer, stegonautBuffer, raevyxBuffer, varasuchusBuffer,
-                            ignivorusBuffer, volitansBuffer, nulljawBuffer, atroxiiaBuffer, swarmBuffer, sylvestriaBuffer);
+                            ignivorusBuffer, volitansBuffer, nulljawBuffer, atroxiiaBuffer, swarmBuffer,
+                            sylvestriaBuffer, hakugumaBuffer);
                     refreshLoadedDragonAttributesOnIntegratedServer();
                 }
             }
@@ -604,6 +625,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
             ConfigCategory attributes = builder.getOrCreateCategory(ATTRIBUTES_CATEGORY);
             addCindervaneAttributes(attributes, entryBuilder, cindervaneBuffer, cindervaneDefaults);
             addSylvestriaAttributes(attributes, entryBuilder, sylvestriaBuffer, sylvestriaDefaults);
+            addHakugumaAttributes(attributes, entryBuilder, hakugumaBuffer, hakugumaDefaults);
             addStegonautAttributes(attributes, entryBuilder, stegonautBuffer, stegonautDefaults);
             addRaevyxAttributes(attributes, entryBuilder, raevyxBuffer, raevyxDefaults);
             addVarasuchusAttributes(attributes, entryBuilder, varasuchusBuffer, varasuchusDefaults);
@@ -1191,6 +1213,60 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         return Math.max(0.0D, Math.min(1.0D, value));
     }
 
+    private void addHakugumaAttributes(ConfigCategory category, ConfigEntryBuilder entryBuilder,
+                                       HakugumaAttributeBuffer buffer, DragonAttributeConfig defaults) {
+        List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.max_health"), buffer.maxHealth)
+                .setDefaultValue(defaults.maxHealth())
+                .setMin(1.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.maxHealth = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.armor"), buffer.armor)
+                .setDefaultValue(defaults.armor())
+                .setMin(0.0D)
+                .setMax(1000.0D)
+                .setSaveConsumer(value -> buffer.armor = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.ground_walk_speed"), buffer.walkSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_walk_speed", HakugumaStatProfile.Entity.GROUND_WALK_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.walkSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.ground_run_speed"), buffer.runSpeed)
+                .setDefaultValue(defaults.extraDouble("ground_run_speed", HakugumaStatProfile.Entity.GROUND_RUN_SPEED))
+                .setMin(0.001D)
+                .setMax(10.0D)
+                .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.claw_damage"), buffer.clawDamage)
+                .setDefaultValue(defaults.abilityDamage("claw", HakugumaStatProfile.ClawCombo.BASE_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.clawDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.ice_breath_damage"), buffer.iceBurstDamage)
+                .setDefaultValue(defaults.abilityDamage("ice_breath", HakugumaStatProfile.IceBreath.BURST_DAMAGE))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.iceBurstDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma." + DragonAttributeConfig.JUMP_STRENGTH), buffer.jumpStrength)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, HakugumaStatProfile.RiderController.JUMP_STRENGTH))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_STRENGTH)
+                .setSaveConsumer(value -> buffer.jumpStrength = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma." + DragonAttributeConfig.JUMP_FORWARD_BOOST), buffer.jumpForwardBoost)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST)
+                .setSaveConsumer(value -> buffer.jumpForwardBoost = value)
+                .build());
+        addSubCategory(category, entryBuilder, Component.translatable("config.saintsdragons.attributes.hakuguma"), entries);
+    }
+
     private void addSylvestriaAttributes(ConfigCategory category, ConfigEntryBuilder entryBuilder,
                                          SylvestriaAttributeBuffer buffer, DragonAttributeConfig defaults) {
         List<AbstractConfigListEntry<?>> entries = new ArrayList<>();
@@ -1386,6 +1462,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMin(0.001D)
                 .setMax(10.0D)
                 .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.stegonaut." + DragonAttributeConfig.JUMP_STRENGTH), buffer.jumpStrength)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, StegonautStatProfile.Entity.RIDER_JUMP_STRENGTH))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_STRENGTH)
+                .setSaveConsumer(value -> buffer.jumpStrength = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.stegonaut." + DragonAttributeConfig.JUMP_FORWARD_BOOST), buffer.jumpForwardBoost)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, StegonautStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST)
+                .setSaveConsumer(value -> buffer.jumpForwardBoost = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.stegonaut.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
@@ -1661,6 +1749,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMin(0.001D)
                 .setMax(10.0D)
                 .setSaveConsumer(value -> buffer.runSpeed = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus." + DragonAttributeConfig.JUMP_STRENGTH), buffer.jumpStrength)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_STRENGTH)
+                .setSaveConsumer(value -> buffer.jumpStrength = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus." + DragonAttributeConfig.JUMP_FORWARD_BOOST), buffer.jumpForwardBoost)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST)
+                .setSaveConsumer(value -> buffer.jumpForwardBoost = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.max_health"), buffer.maxHealth)
                 .setDefaultValue(defaults.maxHealth())
@@ -2303,6 +2403,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(10.0D)
                 .setSaveConsumer(value -> buffer.runSpeed = value)
                 .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia." + DragonAttributeConfig.JUMP_STRENGTH), buffer.jumpStrength)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, AtroxiiaStatProfile.Entity.RIDER_JUMP_STRENGTH))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_STRENGTH)
+                .setSaveConsumer(value -> buffer.jumpStrength = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.atroxiia." + DragonAttributeConfig.JUMP_FORWARD_BOOST), buffer.jumpForwardBoost)
+                .setDefaultValue(defaults.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, AtroxiiaStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST))
+                .setMin(0.0D)
+                .setMax(DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST)
+                .setSaveConsumer(value -> buffer.jumpForwardBoost = value)
+                .build());
         entries.add(entryBuilder.startTextDescription(
                 Component.translatable("config.saintsdragons.attributes.taming_stun_health.warning")
         ).setColor(0xFFFFAA00).build());
@@ -2478,7 +2590,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                          NulljawAttributeBuffer nulljawBuffer,
                                          AtroxiiaAttributeBuffer atroxiiaBuffer,
                                          DraconianSwarmAttributeBuffer swarmBuffer,
-                                         SylvestriaAttributeBuffer sylvestriaBuffer) {
+                                         SylvestriaAttributeBuffer sylvestriaBuffer,
+                                         HakugumaAttributeBuffer hakugumaBuffer) {
         DragonAttributeConfigLoader loader = DragonAttributeConfigLoader.getInstance();
         DragonAttributeConfig sylvestriaCurrent = loader.getConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID);
         Map<String, DragonAbilityOverride> sylvestriaAbilities = new HashMap<>(sylvestriaCurrent.abilities());
@@ -2492,6 +2605,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 new DragonAttributeConfig(sylvestriaBuffer.maxHealth, sylvestriaBuffer.armor,
                         sylvestriaBuffer.flyingSpeed, sylvestriaAbilities, sylvestriaExtras,
                         sylvestriaCurrent.extraBooleans()));
+
+        DragonAttributeConfig hakugumaCurrent = loader.getConfig(DragonAttributeConfigLoader.HAKUGUMA_ID);
+        Map<String, DragonAbilityOverride> hakugumaAbilities = new HashMap<>(hakugumaCurrent.abilities());
+        setAbilityDamage(hakugumaAbilities, "claw", hakugumaBuffer.clawDamage);
+        setAbilityDamage(hakugumaAbilities, "ice_breath", hakugumaBuffer.iceBurstDamage);
+        Map<String, Double> hakugumaExtras = withGroundSpeeds(hakugumaCurrent.extraDoubles(),
+                hakugumaBuffer.walkSpeed, hakugumaBuffer.runSpeed);
+        hakugumaExtras.put(DragonAttributeConfig.JUMP_STRENGTH, hakugumaBuffer.jumpStrength);
+        hakugumaExtras.put(DragonAttributeConfig.JUMP_FORWARD_BOOST, hakugumaBuffer.jumpForwardBoost);
+        loader.overwriteConfig(DragonAttributeConfigLoader.HAKUGUMA_ID,
+                new DragonAttributeConfig(hakugumaBuffer.maxHealth, hakugumaBuffer.armor, hakugumaCurrent.flyingSpeed(),
+                        hakugumaAbilities, hakugumaExtras, hakugumaCurrent.extraBooleans()));
 
         DragonAttributeConfig current = loader.getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         Map<String, DragonAbilityOverride> abilities = new HashMap<>(current.abilities());
@@ -2535,6 +2660,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 0.0D,
                 stegonautAbilities,
                 mergeConfigValues(stegonautCurrent.extraDoubles(), withGroundSpeeds(Map.of(
+                        DragonAttributeConfig.JUMP_STRENGTH, stegonautBuffer.jumpStrength,
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, stegonautBuffer.jumpForwardBoost,
                         "taming_chance_base", stegonautBuffer.tamingChanceBase,
                         "taming_chance_hearty", stegonautBuffer.tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", stegonautBuffer.eggHatchChanceNormal,
@@ -2585,6 +2712,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 0.0D,
                 varasuchusAbilities,
                 mergeConfigValues(varasuchusCurrent.extraDoubles(), withGroundSpeeds(Map.of(
+                        DragonAttributeConfig.JUMP_STRENGTH, varasuchusBuffer.jumpStrength,
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, varasuchusBuffer.jumpForwardBoost,
                         "swim_speed", varasuchusBuffer.swimSpeed,
                         "taming_chance", varasuchusBuffer.tamingChance,
                         "taming_chance_beef", varasuchusBuffer.tamingChanceBeef,
@@ -2699,6 +2828,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 frostImpact != null ? frostImpact.stunDurationTicks() : null,
                 atroxiiaBuffer.frostImpactEnabled));
         Map<String, Double> atroxiiaDoubles = new HashMap<>(atroxiiaCurrent.extraDoubles());
+        atroxiiaDoubles.put(DragonAttributeConfig.JUMP_STRENGTH, atroxiiaBuffer.jumpStrength);
+        atroxiiaDoubles.put(DragonAttributeConfig.JUMP_FORWARD_BOOST, atroxiiaBuffer.jumpForwardBoost);
         atroxiiaDoubles.put("taming_stun_health", atroxiiaBuffer.tamingStunHealth);
         atroxiiaDoubles.put("egg_hatch_time_ticks_normal", atroxiiaBuffer.eggHatchTimeTicksNormal);
         Map<String, Boolean> atroxiiaBooleans = new HashMap<>(atroxiiaCurrent.extraBooleans());
@@ -2765,6 +2896,17 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         return extras;
     }
 
+    private static final class HakugumaAttributeBuffer {
+        double maxHealth;
+        double armor;
+        double walkSpeed;
+        double runSpeed;
+        double clawDamage;
+        double iceBurstDamage;
+        double jumpStrength;
+        double jumpForwardBoost;
+    }
+
     private static final class SylvestriaAttributeBuffer {
         private double maxHealth;
         private double armor;
@@ -2799,6 +2941,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class StegonautAttributeBuffer {
+        double jumpStrength;
+        double jumpForwardBoost;
         double walkSpeed;
         double runSpeed;
         double maxHealth;
@@ -2847,6 +2991,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class VarasuchusAttributeBuffer {
+        double jumpStrength;
+        double jumpForwardBoost;
         double walkSpeed;
         double runSpeed;
         double maxHealth;
@@ -2944,6 +3090,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     }
 
     private static final class AtroxiiaAttributeBuffer {
+        double jumpStrength;
+        double jumpForwardBoost;
         double maxHealth;
         double armor;
         double slamDamage;
@@ -3055,6 +3203,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                     if (entity instanceof Atroxiia dragon) {
                         dragon.applyConfiguredAttributes();
                     } else if (entity instanceof Sylvestria dragon) {
+                        dragon.applyConfiguredAttributes();
+                    } else if (entity instanceof Hakuguma dragon) {
                         dragon.applyConfiguredAttributes();
                     } else if (entity instanceof Cindervane dragon) {
                         dragon.applyConfiguredAttributes();

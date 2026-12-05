@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.common.registry.ModParticles;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -7,6 +9,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public final class GlowingEmitterParticle extends TextureSheetParticle {
@@ -17,6 +20,7 @@ public final class GlowingEmitterParticle extends TextureSheetParticle {
     private final double swayStrength;
     private final float startSize;
     private boolean gentlyFalling;
+    private int smokeEmissionAge;
 
     private GlowingEmitterParticle(ClientLevel level, double x, double y, double z,
                                    double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
@@ -57,11 +61,11 @@ public final class GlowingEmitterParticle extends TextureSheetParticle {
 
         float progress = this.age / (float)this.lifetime;
         double wave = Math.sin(this.swayPhase + this.age * this.swayFrequency) * this.swayStrength;
-        this.move(
-                this.xd + this.swayAxisX * wave,
-                this.yd + Math.cos(this.swayPhase + this.age * 0.37D) * this.swayStrength * 0.45D,
-                this.zd + this.swayAxisZ * wave
-        );
+        double moveX = this.xd + this.swayAxisX * wave;
+        double moveY = this.yd + Math.cos(this.swayPhase + this.age * 0.37D) * this.swayStrength * 0.45D;
+        double moveZ = this.zd + this.swayAxisZ * wave;
+        this.move(moveX, moveY, moveZ);
+        if (smokeEmissionAge > 0) emitSmokeIfReady(moveX, moveY, moveZ);
         this.xd *= 0.92D;
         this.yd = gentlyFalling ? Math.max(-0.012D, this.yd - 0.00015D) : this.yd * 0.92D;
         this.zd *= 0.92D;
@@ -71,6 +75,23 @@ public final class GlowingEmitterParticle extends TextureSheetParticle {
 
     public void enableTerrainCollision() {
         this.hasPhysics = true;
+    }
+
+    public void scheduleSmokePuff(int emissionAge) {
+        smokeEmissionAge = emissionAge;
+    }
+
+    private void emitSmokeIfReady(double moveX, double moveY, double moveZ) {
+        boolean hitTerrain = Math.abs(x - xo - moveX) > 1.0E-6D || Math.abs(y - yo - moveY) > 1.0E-6D
+                || Math.abs(z - zo - moveZ) > 1.0E-6D;
+        if (age < smokeEmissionAge && !hitTerrain) return;
+
+        smokeEmissionAge = 0;
+        double alongStep = random.nextDouble();
+        double drift = hitTerrain ? 0.0D : 0.2D;
+        Minecraft.getInstance().particleEngine.createParticle(ModParticles.FIRE_BREATH_SMOKE.get(),
+                Mth.lerp(alongStep, xo, x), Mth.lerp(alongStep, yo, y), Mth.lerp(alongStep, zo, z),
+                xd * drift, yd * drift, zd * drift);
     }
 
     @Override

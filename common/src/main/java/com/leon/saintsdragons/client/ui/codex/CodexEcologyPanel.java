@@ -4,7 +4,6 @@ import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.Font;
@@ -32,6 +31,9 @@ public class CodexEcologyPanel {
     private static final int TEXT_LINE_SPACING = 10;
     private static final int PAGE_NAV_OFFSET_Y = 170;
     private static final int LINES_PER_TEXT_PAGE = TEXT_BOX_HEIGHT / TEXT_LINE_SPACING;
+    private static final int FOOD_TOP_OFFSET_Y = 10;
+    private static final int FOOD_ROW_HEIGHT = 18;
+    private static final int FOODS_PER_PAGE = (PAGE_NAV_OFFSET_Y - FOOD_TOP_OFFSET_Y) / FOOD_ROW_HEIGHT;
     private static final int LINK_GAP = 2;
     private static final int VISIBLE_LINKS = 3;
     private static final int SCROLLBAR_WIDTH = 4;
@@ -169,19 +171,17 @@ public class CodexEcologyPanel {
         }
 
         TagKey<Item> favoriteFoods = getFavoriteFoods(dragonType);
+        int foodPages = getFavoriteFoodPageCount(favoriteFoods);
         List<ResourceLocation> drops = getDrops(dragonType);
-        int nextPage = overviewPages + 1;
-        if (favoriteFoods != null && ecologyPage == nextPage) {
+        int foodPageIndex = ecologyPage - overviewPages - 1;
+        if (favoriteFoods != null && foodPageIndex < foodPages) {
             drawPageHeader(guiGraphics, font, contentX, startY,
                     Component.translatable("saintsdragons.gui.draconic_codex.ecology.section.favorite_food"));
-            drawFavoriteFoods(guiGraphics, font, contentX, startY, favoriteFoods);
+            drawFavoriteFoods(guiGraphics, font, contentX, startY, favoriteFoods, foodPageIndex);
             return;
         }
-        if (favoriteFoods != null) {
-            nextPage++;
-        }
 
-        if (!drops.isEmpty() && ecologyPage == nextPage) {
+        if (!drops.isEmpty() && ecologyPage == overviewPages + foodPages + 1) {
             drawPageHeader(guiGraphics, font, contentX, startY,
                     Component.translatable("saintsdragons.gui.draconic_codex.ecology.section.drops"));
             drawDrops(guiGraphics, font, contentX, startY, drops);
@@ -255,18 +255,27 @@ public class CodexEcologyPanel {
     }
 
     private void drawFavoriteFoods(GuiGraphics guiGraphics, Font font, int contentX, int startY,
-                                   TagKey<Item> foods) {
-        int itemX = contentX + 2;
-        int itemY = startY + 10;
-        int rowGap = 18;
+                                   TagKey<Item> foods, int pageIndex) {
+        var entries = BuiltInRegistries.ITEM.getTag(foods).orElse(null);
+        if (entries == null) return;
 
-        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(foods)) {
-            ItemStack stack = new ItemStack(holder.value());
+        int itemX = contentX + 2;
+        int firstItem = pageIndex * FOODS_PER_PAGE;
+        int endItem = Math.min(entries.size(), firstItem + FOODS_PER_PAGE);
+
+        for (int index = firstItem; index < endItem; index++) {
+            int itemY = startY + FOOD_TOP_OFFSET_Y + (index - firstItem) * FOOD_ROW_HEIGHT;
+            ItemStack stack = new ItemStack(entries.get(index).value());
             guiGraphics.renderItem(stack, itemX, itemY);
             guiGraphics.drawString(font, stack.getHoverName().getString(), itemX + 18, itemY + 4,
                     CodexLayout.TEXT_COLOR, false);
-            itemY += rowGap;
         }
+    }
+
+    private int getFavoriteFoodPageCount(TagKey<Item> foods) {
+        if (foods == null) return 0;
+        int items = BuiltInRegistries.ITEM.getTag(foods).map(entries -> entries.size()).orElse(0);
+        return Math.max(1, (items + FOODS_PER_PAGE - 1) / FOODS_PER_PAGE);
     }
 
     private void drawDrops(GuiGraphics guiGraphics, Font font, int contentX, int startY,
@@ -293,10 +302,8 @@ public class CodexEcologyPanel {
     }
 
     public int getTotalEcologyPages(String dragonType) {
-        int pageCount = getOverviewPageCount(Minecraft.getInstance().font, dragonType);
-        if (getFavoriteFoods(dragonType) != null) {
-            pageCount++;
-        }
+        int pageCount = getOverviewPageCount(Minecraft.getInstance().font, dragonType)
+                + getFavoriteFoodPageCount(getFavoriteFoods(dragonType));
         if (!getDrops(dragonType).isEmpty()) {
             pageCount++;
         }
@@ -322,10 +329,12 @@ public class CodexEcologyPanel {
 
         int index = 2;
         int page = overviewPages + 1;
-        if (getFavoriteFoods(dragonType) != null) {
-            sections.add(new SectionLink(sectionLabel(index, "favorite_food"), page, ecologyPage == page));
+        int foodPages = getFavoriteFoodPageCount(getFavoriteFoods(dragonType));
+        if (foodPages > 0) {
+            sections.add(new SectionLink(sectionLabel(index, "favorite_food"), page,
+                    ecologyPage >= page && ecologyPage < page + foodPages));
             index++;
-            page++;
+            page += foodPages;
         }
         if (!getDrops(dragonType).isEmpty()) {
             sections.add(new SectionLink(sectionLabel(index, "drops"), page, ecologyPage == page));

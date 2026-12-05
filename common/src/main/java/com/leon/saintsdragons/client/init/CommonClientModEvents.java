@@ -11,6 +11,7 @@ import com.leon.saintsdragons.client.renderer.cindervane.CindervaneRenderer;
 import com.leon.saintsdragons.client.renderer.sylvestria.SylvestriaRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusFlameRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusRenderer;
+import com.leon.saintsdragons.client.renderer.hakuguma.HakugumaRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusFireballRenderer;
 import com.leon.saintsdragons.client.renderer.ignivorus.IgnivorusMagmaPillarRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -54,6 +55,7 @@ public final class CommonClientModEvents {
         registrar.register(ModEntities.RAEVYX_LIGHTNING_CHAIN.get(), RaevyxLightningChainRenderer::new);
         registrar.register(ModEntities.RAEVYX_GROUND_REND_TRAIL.get(), RaevyxGroundRendTrailRenderer::new);
         registrar.register(ModEntities.STEGONAUT.get(), StegonautRenderer::new);
+        registrar.register(ModEntities.HAKUGUMA.get(), HakugumaRenderer::new);
         registrar.register(ModEntities.CINDERVANE.get(), CindervaneRenderer::new);
         registrar.register(ModEntities.SYLVESTRIA.get(), SylvestriaRenderer::new);
         registrar.register(ModEntities.VARASUCHUS.get(), VarasuchusRenderer::new);

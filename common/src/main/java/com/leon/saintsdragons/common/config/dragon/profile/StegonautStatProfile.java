@@ -240,6 +240,8 @@ public final class StegonautStatProfile {
     public static DragonAttributeConfig defaults(boolean forge) {
         double walkSpeed = Entity.GROUND_WALK_SPEED;
         double runSpeed = Entity.GROUND_RUN_SPEED;
+        double jumpStrength = Entity.RIDER_JUMP_STRENGTH;
+        double jumpForwardBoost = Entity.RIDER_JUMP_FORWARD_BOOST;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
         double biteDamage = Config.BITE_DAMAGE;
@@ -261,6 +263,8 @@ public final class StegonautStatProfile {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
                 walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "STEGONAUT_GROUND_WALK_SPEED");
                 runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "STEGONAUT_GROUND_RUN_SPEED");
+                jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "STEGONAUT_JUMP_STRENGTH");
+                jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "STEGONAUT_JUMP_FORWARD_BOOST");
                 maxHealth = (double) configClass.getField("STEGONAUT_MAX_HEALTH").get(null).getClass().getMethod("get")
                         .invoke(configClass.getField("STEGONAUT_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("STEGONAUT_ARMOR").get(null).getClass().getMethod("get")
@@ -310,6 +314,8 @@ public final class StegonautStatProfile {
                 Map.of(
                         "ground_walk_speed", walkSpeed,
                         "ground_run_speed", runSpeed,
+                        DragonAttributeConfig.JUMP_STRENGTH, jumpStrength,
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost,
                         "taming_chance_base", tamingChanceBase,
                         "taming_chance_hearty", tamingChanceHearty,
                         "egg_hatch_time_ticks_normal", eggHatchTimeTicksNormal,

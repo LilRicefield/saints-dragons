@@ -11,6 +11,7 @@ import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -54,6 +55,7 @@ public final class DragonRideCameraTuning {
             "cindervane",
             "raevyx",
             "stegonaut",
+            "hakuguma",
             "varasuchus",
             "ignivorus",
             "volitans",
@@ -67,6 +69,7 @@ public final class DragonRideCameraTuning {
     public static final CameraProfile IGNIVORUS = new CameraProfile(25.0f, 30.0f, 6.5f, 0.05f, 0.15, 0.12, 0.0, 10.0, 0.0f, 10.0f, 0.15f);
     public static final CameraProfile VARASUCHUS = new CameraProfile(10.0f, 20.0f, 0.0f, 0.075f, 0.15, 0.12, 1.0, 6.0, 0.0f, 15.0f, 0.15f);
     public static final CameraProfile STEGONAUT = new CameraProfile(8.0f, 8.0f, 0.0f, 0.05f, 0.15, 0.12, 0.0, 0.0, 0.0f, 0.0f, 0.15f);
+    public static final CameraProfile HAKUGUMA = new CameraProfile(7.0f, 7.0f, 0.0f, 0.05f, 0.15, 0.12, 0.0, 0.0, 0.0f, 0.0f, 0.15f);
     public static final CameraProfile VOLITANS = new CameraProfile(12.0f, 20.0f, 5.5f, 0.05f, 0.15, 0.12, 0.0, 6.0, 0.0f, 10.0f, 0.15f);
     public static final CameraProfile NULLJAW = new CameraProfile(3.0f, 8.0f, 0.0f, 0.05f, 0.15, 0.12, 0.0, 1.0, 0.0f, 0.0f, 0.15f);
     public static final CameraProfile ATROXIIA = new CameraProfile(10.0f, 10.0f, 0.0f, 0.05f, 0.15, 0.12, 1.0, 1.0, 0.0f, 0.0f, 0.15f);
@@ -91,6 +94,7 @@ public final class DragonRideCameraTuning {
         DEFAULT_PROFILES.put("cindervane", CINDERVANE);
         DEFAULT_PROFILES.put("raevyx", RAEVYX);
         DEFAULT_PROFILES.put("stegonaut", STEGONAUT);
+        DEFAULT_PROFILES.put("hakuguma", HAKUGUMA);
         DEFAULT_PROFILES.put("varasuchus", VARASUCHUS);
         DEFAULT_PROFILES.put("ignivorus", IGNIVORUS);
         DEFAULT_PROFILES.put("volitans", VOLITANS);
@@ -104,6 +108,7 @@ public final class DragonRideCameraTuning {
         PROFILE_KEYS.put(Ignivorus.class, "ignivorus");
         PROFILE_KEYS.put(Varasuchus.class, "varasuchus");
         PROFILE_KEYS.put(Stegonaut.class, "stegonaut");
+        PROFILE_KEYS.put(Hakuguma.class, "hakuguma");
         PROFILE_KEYS.put(Volitans.class, "volitans");
         PROFILE_KEYS.put(Nulljaw.class, "nulljaw");
         PROFILE_KEYS.put(Atroxiia.class, "atroxiia");

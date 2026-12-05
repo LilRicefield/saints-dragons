@@ -17,8 +17,7 @@ public final class CindervaneSoundProfile implements DragonSoundProfile {
     private static final Map<String, Boolean> BABY_ALLOWED_KEYS = Map.ofEntries(
             Map.entry("cindervane_eat", true),
             Map.entry("cindervane_hurt", true),
-            Map.entry("cindervane_die", true),
-            Map.entry("cindervane_flap", true)
+            Map.entry("cindervane_die", true)
     );
 
     private CindervaneSoundProfile() {

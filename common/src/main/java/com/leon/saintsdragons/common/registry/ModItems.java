@@ -44,6 +44,14 @@ public class ModItems {
                             new Item.Properties()
                     ));
 
+    public static final Supplier<Item> HAKUGUMA_SPAWN_EGG =
+            REGISTER.register("hakuguma_spawn_egg",
+                    () -> Services.PLATFORM.createSpawnEgg(
+                            ModEntities.HAKUGUMA,
+                            0xE5DED2, 0x96733E,
+                            new Item.Properties()
+                    ));
+
     public static final Supplier<Item> CINDERVANE_SPAWN_EGG =
             REGISTER.register("cindervane_spawn_egg",
                     () -> Services.PLATFORM.createSpawnEgg(

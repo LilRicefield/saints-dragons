@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria;
 
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AutonomousFlightBehaviour;
@@ -160,9 +161,15 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
 
     @Override
     protected @Nullable Vec3 findCruiseTarget(Sylvestria dragon) {
-        if (!dragon.getWildHandler().wantsPerchFlight()) return super.findCruiseTarget(dragon);
-        Vec3 target = dragon.getWildHandler().nextPerchFlightTarget();
-        return target != null && dragon.getAIMovement().flightSpace().fits(target) ? target : null;
+        var wild = dragon.getWildHandler();
+        if (wild.wantsPerchFlight()) {
+            Vec3 target = wild.nextPerchFlightTarget();
+            return target != null && dragon.getAIMovement().flightSpace().fits(target) ? target : null;
+        }
+        if (wild.isScoutingHuntingGround()) {
+            return findCruiseTarget(dragon, Wild.FOOD_SEARCH_RANGE / 2.0D, Wild.FOOD_SEARCH_RANGE);
+        }
+        return super.findCruiseTarget(dragon);
     }
 
     @Override
@@ -184,7 +191,8 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
 
     @Override
     protected double getCruiseTurnDegrees(Sylvestria dragon) {
-        return dragon.getWildHandler().wantsFlightRetreat() ? 360.0D : super.getCruiseTurnDegrees(dragon);
+        var wild = dragon.getWildHandler();
+        return wild.wantsFlightRetreat() || wild.isScoutingHuntingGround() ? 360.0D : super.getCruiseTurnDegrees(dragon);
     }
 
     @Override
@@ -204,7 +212,9 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
 
     @Override
     protected boolean isCruiseTargetAllowed(Sylvestria dragon, Vec3 target) {
-        Vec3 threat = dragon.getWildHandler().getThreatPosition();
+        var wild = dragon.getWildHandler();
+        if (wild.canExploreForFood() && !wild.isInHuntingGround(target)) return false;
+        Vec3 threat = wild.getThreatPosition();
         if (threat == null) return true;
         Vec3 away = dragon.position().subtract(threat).multiply(1.0D, 0.0D, 1.0D);
         Vec3 travel = target.subtract(dragon.position()).multiply(1.0D, 0.0D, 1.0D);

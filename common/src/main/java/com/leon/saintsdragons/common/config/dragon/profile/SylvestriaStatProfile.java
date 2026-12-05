@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightSettings;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -142,6 +143,14 @@ public final class SylvestriaStatProfile {
         public static final int FOOD_SEARCH_MAX_TICKS = 200;
         public static final int FOOD_SEARCH_RANGE = 16;
         public static final int FOOD_SEARCH_HEIGHT = 16;
+        public static final int HUNTING_GROUND_RADIUS = 32;
+        public static final int HUNTING_GROUND_MEMORY_TICKS = 20 * 30;
+        public static final int BERRY_SCAN_INTERVAL_TICKS = 30;
+        public static final int BERRY_SCAN_RADIUS = 12;
+        public static final int BERRY_SCAN_HEIGHT = 5;
+        public static final int BERRY_SCAN_DEPTH_FROM_AIR = Mth.ceil(Entity.PREFERRED_FLIGHT_ALTITUDE) + BERRY_SCAN_HEIGHT;
+        public static final double BERRY_EAT_RANGE = 3.0D;
+        public static final double BERRY_WALK_ONLY_RANGE = 16.0D;
         public static final int FOOD_MOVEMENT_STALL_TICKS = 80;
         public static final int FOOD_FLIGHT_RETRY_TICKS = 200;
         public static final int FOOD_FLIGHT_MAX_TICKS = 200;
@@ -371,6 +380,7 @@ public final class SylvestriaStatProfile {
         public static final float FLAP_CYCLE_TICKS = 20.0F;
         public static final float SPRINT_CYCLE_TICKS = 15.038F;
         public static final float IDLE_CYCLE_TICKS = 20.0F;
+        private static final float DIVE_WING_MAX_WEIGHT = 0.85F;
         public static final DragonFlightEffort.Profile EFFORT = new DragonFlightEffort.Profile(
                 0.14F, 0.90F, 0.18F, 0.22F, 0.80F, 0.68F, 0.20F, 6,
                 85, 60, 40, 0.50F);
@@ -383,7 +393,12 @@ public final class SylvestriaStatProfile {
                         DragonFlightAnimationProfile.Clip.keyframed("animation.sylvestria.flap", 0.5417D),
                         DragonFlightAnimationProfile.Clip.keyframed("animation.sylvestria.sprint_flap", 0.4063D / 0.7519D),
                         DragonFlightAnimationProfile.Clip.keyframed("animation.sylvestria.fly_idle", 0.5417D),
-                        "sylvestria_flap", "animation.sylvestria.glide_down"),
+                        "sylvestria_flap", "animation.sylvestria.glide_down",
+                        // Keep the shoulder, arm and tip on the same fold so the wing stays clear of the body.
+                        Map.of(
+                                "leftwing", DIVE_WING_MAX_WEIGHT, "rightwing", DIVE_WING_MAX_WEIGHT,
+                                "leftwingarm", DIVE_WING_MAX_WEIGHT, "rightwingarm", DIVE_WING_MAX_WEIGHT,
+                                "leftwingtip", DIVE_WING_MAX_WEIGHT, "rightwingtip", DIVE_WING_MAX_WEIGHT)),
                 new DragonFlightAnimationProfile.Speeds(RiderController.BASE_FLIGHT_SPEED_MULT,
                         RiderController.SPRINT_FLIGHT_SPEED_MULT, Brain.OWNER_FOLLOW.flightSpeed()),
                 0.10F, 6, 0.25F);

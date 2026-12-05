@@ -12,6 +12,11 @@ import java.util.Map;
 public record DragonAttributeConfig(double maxHealth, double armor, double flyingSpeed,
                                     Map<String, DragonAbilityOverride> abilities, Map<String, Double> extraDoubles,
                                     Map<String, Boolean> extraBooleans) {
+    public static final String JUMP_STRENGTH = "jump_strength";
+    public static final String JUMP_FORWARD_BOOST = "jump_forward_boost";
+    public static final double MAX_JUMP_STRENGTH = 4.0D;
+    public static final double MAX_JUMP_FORWARD_BOOST = 4.0D;
+
     public static final DragonAttributeConfig EMPTY = new DragonAttributeConfig(
             40.0D,
             0.0D,

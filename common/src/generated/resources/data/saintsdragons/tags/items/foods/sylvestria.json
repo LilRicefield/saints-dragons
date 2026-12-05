@@ -2,6 +2,14 @@
   "values": [
     "minecraft:beef",
     "minecraft:chicken",
-    "minecraft:mutton"
+    "minecraft:mutton",
+    "minecraft:porkchop",
+    "minecraft:rabbit",
+    "minecraft:egg",
+    "minecraft:sweet_berries",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:tropical_fish",
+    "minecraft:pufferfish"
   ]
 }

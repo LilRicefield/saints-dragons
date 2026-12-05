@@ -30,6 +30,7 @@ import com.leon.saintsdragons.forge.world.AddDragonsBiomeModifier;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
@@ -38,6 +39,7 @@ import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.mojang.serialization.Codec;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -256,7 +258,10 @@ public final class SaintsDragonsForge {
                 config.save();
             }
             DragonAttributeConfigLoader.getInstance().refreshFromForgeConfig();
-            applyAttributesToLoadedDragons();
+            var server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null) {
+                server.execute(() -> applyAttributesToLoadedDragons(server));
+            }
         }
     }
 
@@ -264,12 +269,7 @@ public final class SaintsDragonsForge {
         return actual != null && actual.replace('\\', '/').equals(expected);
     }
 
-    private void applyAttributesToLoadedDragons() {
-        var server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) {
-            return;
-        }
-
+    private void applyAttributesToLoadedDragons(MinecraftServer server) {
         for (var level : server.getAllLevels()) {
             AABB bounds = new AABB(
                     level.getWorldBorder().getMinX(),
@@ -285,6 +285,8 @@ public final class SaintsDragonsForge {
                     cindervane.applyConfiguredAttributes();
                 } else if (dragon instanceof Sylvestria sylvestria) {
                     sylvestria.applyConfiguredAttributes();
+                } else if (dragon instanceof Hakuguma hakuguma) {
+                    hakuguma.applyConfiguredAttributes();
                 } else if (dragon instanceof Atroxiia atroxiia) {
                     atroxiia.applyConfiguredAttributes();
                 } else if (dragon instanceof Raevyx raevyx) {

@@ -1,47 +1,95 @@
 {
   "tier_1_acquired": {
     "subtitle": "subtitles.saintsdragons.tier_1_acquired",
-    "sounds": [{"name": "saintsdragons:tier_1_acquired"}]
+    "sounds": [
+      {
+        "name": "saintsdragons:tier_1_acquired"
+      }
+    ]
   },
   "tier_2_acquired": {
     "subtitle": "subtitles.saintsdragons.tier_2_acquired",
-    "sounds": [{"name": "saintsdragons:tier_2_acquired"}]
+    "sounds": [
+      {
+        "name": "saintsdragons:tier_2_acquired"
+      }
+    ]
   },
   "tier_3_acquired": {
     "subtitle": "subtitles.saintsdragons.tier_3_acquired",
-    "sounds": [{"name": "saintsdragons:tier_3_acquired"}]
+    "sounds": [
+      {
+        "name": "saintsdragons:tier_3_acquired"
+      }
+    ]
   },
   "tier_4_acquired": {
     "subtitle": "subtitles.saintsdragons.tier_4_acquired",
-    "sounds": [{"name": "saintsdragons:tier_4_acquired"}]
+    "sounds": [
+      {
+        "name": "saintsdragons:tier_4_acquired"
+      }
+    ]
   },
   "tier_5_acquired": {
     "subtitle": "subtitles.saintsdragons.tier_5_acquired",
-    "sounds": [{"name": "saintsdragons:tier_5_acquired"}]
+    "sounds": [
+      {
+        "name": "saintsdragons:tier_5_acquired"
+      }
+    ]
   },
   "trait_acquired": {
     "subtitle": "subtitles.saintsdragons.trait_acquired",
-    "sounds": [{"name": "saintsdragons:trait_acquired"}]
+    "sounds": [
+      {
+      "name": "saintsdragons:trait_acquired"
+      }
+    ]
   },
   "scrolling": {
     "subtitle": "subtitles.saintsdragons.scrolling",
-    "sounds": [{"name": "saintsdragons:scrolling"}]
+    "sounds": [
+      {
+        "name": "saintsdragons:scrolling"
+      }
+    ]
   },
   "sylvestria_warning": {
     "subtitle": "subtitles.saintsdragons.sylvestria_warning",
-    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_warning", "attenuation_distance": 32}]
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_warning",
+        "attenuation_distance": 32
+      }
+    ]
   },
   "sylvestria_die": {
     "subtitle": "subtitles.saintsdragons.sylvestria_die",
-    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_die", "attenuation_distance": 32}]
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_die",
+        "attenuation_distance": 32
+      }
+    ]
   },
   "sylvestria_eat": {
     "subtitle": "subtitles.saintsdragons.sylvestria_eat",
-    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_eat", "attenuation_distance": 16}]
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_eat",
+        "attenuation_distance": 16
+      }
+    ]
   },
   "sylvestria_grumble1": {
     "subtitle": "subtitles.saintsdragons.sylvestria_grumble1",
-    "sounds": [{"name": "saintsdragons:entity/sylvestria/sylvestria_grumble1", "attenuation_distance": 32}]
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_grumble1",
+        "attenuation_distance": 32
+      }
+    ]
   },
   "sylvestria_takeoff": {
     "subtitle": "subtitles.saintsdragons.sylvestria_takeoff",
@@ -2612,6 +2660,69 @@
         "name": "saintsdragons:entity/mossback/mossback_step",
         "volume": 2.0,
         "attenuation_distance": 8
+      }
+    ]
+  },
+  "hakuguma_step": {
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_step",
+        "volume": 2.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "hakuguma_ice_breath": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_ice_breath",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_ice_breath",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "hakuguma_claw_right_start": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_claw",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/claw_right_start",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "hakuguma_claw_right_to_claw_left": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_claw",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/claw_right_to_claw_left",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "hakuguma_claw_left_to_claw_right": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_claw",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/claw_left_to_claw_right",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "hakuguma_claw_right_end": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_claw",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/claw_right_end",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "hakuguma_claw_left_end": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_claw",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/claw_left_end",
+        "attenuation_distance": 20
       }
     ]
   },

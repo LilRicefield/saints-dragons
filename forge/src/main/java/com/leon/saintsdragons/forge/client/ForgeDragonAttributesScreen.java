@@ -1,10 +1,12 @@
 package com.leon.saintsdragons.forge.client;
 
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
@@ -16,9 +18,11 @@ import com.leon.saintsdragons.server.entity.draconianswarm.AbstractDraconianSwar
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.List;
@@ -27,6 +31,7 @@ import java.util.List;
 public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
     private enum Section {
         SYLVESTRIA,
+        HAKUGUMA,
         CINDERVANE,
         STEGONAUT,
         RAEVYX,
@@ -48,6 +53,7 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
     protected void buildEntries(List<ConfigEntry> entries) {
         switch (section) {
             case SYLVESTRIA -> addSylvestriaEntries(entries);
+            case HAKUGUMA -> addHakugumaEntries(entries);
             case CINDERVANE -> addCindervaneEntries(entries);
             case STEGONAUT -> addStegonautEntries(entries);
             case RAEVYX -> addRaevyxEntries(entries);
@@ -129,14 +135,21 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 section = Section.ATROXIIA;
                 rebuildWidgets();
             }
-        }).bounds(width / 2 - 83, y + 22, 80, 20).build());
+        }).bounds(width / 2 - 126, y + 22, 80, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("config.saintsdragons.attributes.sylvestria"), button -> {
             if (section != Section.SYLVESTRIA) {
                 section = Section.SYLVESTRIA;
                 rebuildWidgets();
             }
-        }).bounds(width / 2 + 3, y + 22, 80, 20).build());
+        }).bounds(width / 2 - 40, y + 22, 80, 20).build());
+
+        addRenderableWidget(Button.builder(Component.translatable("config.saintsdragons.attributes.hakuguma"), button -> {
+            if (section != Section.HAKUGUMA) {
+                section = Section.HAKUGUMA;
+                rebuildWidgets();
+            }
+        }).bounds(width / 2 + 46, y + 22, 80, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("saintsdragons.config_screen.reset"), button -> {
             resetSection();
@@ -153,15 +166,13 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
     protected void onSave() {
         ForgeDragonAttributesConfig.ATTRIBUTES_SPEC.save();
         DragonAttributeConfigLoader.getInstance().refreshFromForgeConfig();
-        applyAttributesToLoadedDragons();
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            server.execute(() -> applyAttributesToLoadedDragons(server));
+        }
     }
 
-    private void applyAttributesToLoadedDragons() {
-        var server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) {
-            return;
-        }
-
+    private void applyAttributesToLoadedDragons(MinecraftServer server) {
         for (var level : server.getAllLevels()) {
             AABB bounds = new AABB(
                     level.getWorldBorder().getMinX(),
@@ -177,6 +188,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                     cindervane.applyConfiguredAttributes();
                 } else if (dragon instanceof Sylvestria sylvestria) {
                     sylvestria.applyConfiguredAttributes();
+                } else if (dragon instanceof Hakuguma hakuguma) {
+                    hakuguma.applyConfiguredAttributes();
                 } else if (dragon instanceof Stegonaut stegonaut) {
                     stegonaut.applyConfiguredAttributes();
                 } else if (dragon instanceof Raevyx raevyx) {
@@ -197,6 +210,38 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 swarm.applyConfiguredAttributes();
             }
         }
+    }
+
+    private void addHakugumaEntries(List<ConfigEntry> entries) {
+        entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.hakuguma")));
+        entries.add(attributeEntry("hakuguma", "max_health", ForgeDragonAttributesConfig.HAKUGUMA_MAX_HEALTH,
+                1.0D, 100000.0D));
+        entries.add(attributeEntry("hakuguma", "armor", ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
+                0.0D, 1000.0D));
+        entries.add(attributeEntry("hakuguma", "ground_walk_speed", ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
+                0.001D, 10.0D));
+        entries.add(attributeEntry("hakuguma", "ground_run_speed", ForgeDragonAttributesConfig.HAKUGUMA_GROUND_RUN_SPEED,
+                0.001D, 10.0D));
+        entries.add(attributeEntry("hakuguma", "claw_damage", ForgeDragonAttributesConfig.HAKUGUMA_CLAW_DAMAGE,
+                0.0D, 100000.0D));
+        entries.add(attributeEntry("hakuguma", "ice_breath_damage", ForgeDragonAttributesConfig.HAKUGUMA_ICE_BREATH_DAMAGE,
+                0.0D, 100000.0D));
+        addGroundJumpEntries(entries, "hakuguma", ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
+                ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST);
+    }
+
+    private static DoubleEntry attributeEntry(String species, String key, ForgeConfigSpec.DoubleValue value,
+                                              double min, double max) {
+        return new DoubleEntry(Component.translatable("config.saintsdragons.attributes." + species + "." + key),
+                value::get, value::set, null, null, min, max);
+    }
+
+    private static void addGroundJumpEntries(List<ConfigEntry> entries, String species,
+                                             ForgeConfigSpec.DoubleValue strength, ForgeConfigSpec.DoubleValue boost) {
+        entries.add(attributeEntry(species, DragonAttributeConfig.JUMP_STRENGTH, strength,
+                0.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH));
+        entries.add(attributeEntry(species, DragonAttributeConfig.JUMP_FORWARD_BOOST, boost,
+                0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST));
     }
 
     private void addSylvestriaEntries(List<ConfigEntry> entries) {
@@ -325,6 +370,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED::get,
                 ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED::set,
                 null));
+        addGroundJumpEntries(entries, "stegonaut", ForgeDragonAttributesConfig.STEGONAUT_JUMP_STRENGTH,
+                ForgeDragonAttributesConfig.STEGONAUT_JUMP_FORWARD_BOOST);
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.stegonaut.max_health"),
                 ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH::set,
@@ -502,6 +549,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED::set,
                 null));
+        addGroundJumpEntries(entries, "varasuchus", ForgeDragonAttributesConfig.VARASUCHUS_JUMP_STRENGTH,
+                ForgeDragonAttributesConfig.VARASUCHUS_JUMP_FORWARD_BOOST);
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.max_health"),
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH::set,
@@ -727,6 +776,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED::get,
                 ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED::set,
                 null));
+        addGroundJumpEntries(entries, "atroxiia", ForgeDragonAttributesConfig.ATROXIIA_JUMP_STRENGTH,
+                ForgeDragonAttributesConfig.ATROXIIA_JUMP_FORWARD_BOOST);
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.atroxiia.max_health"),
                 ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH::get,
                 ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH::set,
@@ -1024,6 +1075,16 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void resetSection() {
         switch (section) {
+            case HAKUGUMA -> List.of(
+                    ForgeDragonAttributesConfig.HAKUGUMA_MAX_HEALTH,
+                    ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
+                    ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
+                    ForgeDragonAttributesConfig.HAKUGUMA_GROUND_RUN_SPEED,
+                    ForgeDragonAttributesConfig.HAKUGUMA_CLAW_DAMAGE,
+                    ForgeDragonAttributesConfig.HAKUGUMA_ICE_BREATH_DAMAGE,
+                    ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
+                    ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST
+            ).forEach(value -> value.set(value.getDefault()));
             case SYLVESTRIA -> {
                 ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH.set(ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR.set(ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR.getDefault());
@@ -1058,6 +1119,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
             case STEGONAUT -> {
                 ForgeDragonAttributesConfig.STEGONAUT_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.STEGONAUT_GROUND_WALK_SPEED.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.STEGONAUT_GROUND_RUN_SPEED.getDefault());
+                ForgeDragonAttributesConfig.STEGONAUT_JUMP_STRENGTH.set(ForgeDragonAttributesConfig.STEGONAUT_JUMP_STRENGTH.getDefault());
+                ForgeDragonAttributesConfig.STEGONAUT_JUMP_FORWARD_BOOST.set(ForgeDragonAttributesConfig.STEGONAUT_JUMP_FORWARD_BOOST.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH.set(ForgeDragonAttributesConfig.STEGONAUT_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_ARMOR.set(ForgeDragonAttributesConfig.STEGONAUT_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.STEGONAUT_BITE_DAMAGE.set(ForgeDragonAttributesConfig.STEGONAUT_BITE_DAMAGE.getDefault());
@@ -1103,6 +1166,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
             case VARASUCHUS -> {
                 ForgeDragonAttributesConfig.VARASUCHUS_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_GROUND_WALK_SPEED.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_GROUND_RUN_SPEED.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_JUMP_STRENGTH.set(ForgeDragonAttributesConfig.VARASUCHUS_JUMP_STRENGTH.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_JUMP_FORWARD_BOOST.set(ForgeDragonAttributesConfig.VARASUCHUS_JUMP_FORWARD_BOOST.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH.set(ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_ARMOR.set(ForgeDragonAttributesConfig.VARASUCHUS_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED.getDefault());
@@ -1196,6 +1261,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
             case ATROXIIA -> {
                 ForgeDragonAttributesConfig.ATROXIIA_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.ATROXIIA_GROUND_WALK_SPEED.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.ATROXIIA_GROUND_RUN_SPEED.getDefault());
+                ForgeDragonAttributesConfig.ATROXIIA_JUMP_STRENGTH.set(ForgeDragonAttributesConfig.ATROXIIA_JUMP_STRENGTH.getDefault());
+                ForgeDragonAttributesConfig.ATROXIIA_JUMP_FORWARD_BOOST.set(ForgeDragonAttributesConfig.ATROXIIA_JUMP_FORWARD_BOOST.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH.set(ForgeDragonAttributesConfig.ATROXIIA_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_TAMING_STUN_HEALTH.set(ForgeDragonAttributesConfig.ATROXIIA_TAMING_STUN_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.ATROXIIA_ARMOR.set(ForgeDragonAttributesConfig.ATROXIIA_ARMOR.getDefault());
@@ -1237,8 +1304,6 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
             }
         }
 
-        ForgeDragonAttributesConfig.ATTRIBUTES_SPEC.save();
-        DragonAttributeConfigLoader.getInstance().refreshFromForgeConfig();
-        applyAttributesToLoadedDragons();
+        onSave();
     }
 }

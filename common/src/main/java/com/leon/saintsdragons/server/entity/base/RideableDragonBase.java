@@ -325,7 +325,8 @@ public abstract class RideableDragonBase extends DragonEntity {
         boolean locked = isRiderInputLocked(player);
         applyRiderVerticalInput(player, msg.goingUp(), msg.goingDown(), locked);
         handleRiderAction(player, msg.action(), msg.abilityName(), locked);
-        applyRiderMovementInput(player, msg.forward(), msg.strafe(), locked);
+        // The action can lock the controls before the movement portion of this packet is applied.
+        applyRiderMovementInput(player, msg.forward(), msg.strafe(), locked || isRiderInputLocked(player));
     }
 
     protected boolean isRiderInputLocked(Player player) {

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -39,6 +40,7 @@ import software.bernie.geckolib.util.RenderUtils;
 public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> extends GeoEntityRenderer<T> {
     private static final double DIVE_TRAIL_RENDER_DISTANCE = 256.0D;
     private static final double DIVE_TRAIL_CULL_PADDING = 48.0D;
+    private static final float MAX_GROUND_LEAN_DEGREES = 8.0F;
     protected BakedGeoModel lastBakedModel;
     private boolean renderedModelThisPass;
     private final Vector3f cubeNormal = new Vector3f();
@@ -57,6 +59,24 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     @Override
     protected float getDeathMaxRotation(T entity) {
         return 0.0F;
+    }
+
+    @Override
+    protected void applyRotations(T entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {
+        super.applyRotations(entity, poseStack, ageInTicks, rotationYaw, partialTick);
+        if (EntityPreviewRenderContext.isRendering() || !entity.onGround() || !entity.canWalk() || entity.isAerial()
+                || entity.isInWaterOrBubble() || entity.isInLava() || entity.isPassenger() || !entity.isAlive()
+                || entity.isMovementInputRestricted() || entity.isInSitTransition()) {
+            return;
+        }
+
+        float stride = Mth.clamp(entity.walkAnimation.speed(partialTick), 0.0F, 1.0F);
+        // The smoothed yaw velocity is twice the body turn in degrees per tick.
+        float turn = Mth.clamp((float) entity.getYawVelocity().get(partialTick) / 10.0F, -1.0F, 1.0F);
+        float lean = MAX_GROUND_LEAN_DEGREES * stride * turn;
+        if (Math.abs(lean) > 0.001F) {
+            poseStack.mulPose(Axis.ZN.rotationDegrees(lean));
+        }
     }
 
     @Override

@@ -1,0 +1,14 @@
+{
+  "variants": [
+    {
+      "id": "saintsdragons:default",
+      "name": "default",
+      "weight": 100
+    },
+    {
+      "id": "saintsdragons:hakuguma_kintsugi",
+      "name": "kintsugi",
+      "weight": 0
+    }
+  ]
+}

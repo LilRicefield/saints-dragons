@@ -382,6 +382,8 @@ public final class AtroxiiaStatProfile {
     public static DragonAttributeConfig defaults(boolean forge) {
         double walkSpeed = Entity.GROUND_WALK_SPEED;
         double runSpeed = Entity.GROUND_RUN_SPEED;
+        double jumpStrength = Entity.RIDER_JUMP_STRENGTH;
+        double jumpForwardBoost = Entity.RIDER_JUMP_FORWARD_BOOST;
         double maxHealth = Config.MAX_HEALTH;
         double tamingStunHealth = Config.TAMING_STUN_HEALTH;
         double armor = Config.ARMOR;
@@ -408,6 +410,8 @@ public final class AtroxiiaStatProfile {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
                 walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_GROUND_WALK_SPEED");
                 runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_GROUND_RUN_SPEED");
+                jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_JUMP_STRENGTH");
+                jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_JUMP_FORWARD_BOOST");
                 maxHealth = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_MAX_HEALTH");
                 tamingStunHealth = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_TAMING_STUN_HEALTH");
                 armor = StatProfileConfigSupport.forgeDouble(configClass, "ATROXIIA_ARMOR");
@@ -456,6 +460,8 @@ public final class AtroxiiaStatProfile {
                 Map.of(
                         "ground_walk_speed", walkSpeed,
                         "ground_run_speed", runSpeed,
+                        DragonAttributeConfig.JUMP_STRENGTH, jumpStrength,
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost,
                         "taming_chance_base", 20.0D,
                         "taming_chance_hearty", 33.3333D,
                         "taming_stun_health", tamingStunHealth,

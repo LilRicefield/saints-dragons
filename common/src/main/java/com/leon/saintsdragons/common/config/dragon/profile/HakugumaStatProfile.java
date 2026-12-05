@@ -1,0 +1,123 @@
+package com.leon.saintsdragons.common.config.dragon.profile;
+
+import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonElement;
+import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Map;
+
+public final class HakugumaStatProfile {
+    public static final double ATTACK_SOUND_BROADCAST_RADIUS = 20.0D;
+
+    private HakugumaStatProfile() {
+    }
+
+    public static final class Entity {
+        public static final float HITBOX_WIDTH = 2.5F;
+        public static final float HITBOX_HEIGHT = 2.75F;
+        public static final double MAX_HEALTH = 100.0D;
+        public static final double ARMOR = 0.0D;
+        public static final double GROUND_WALK_SPEED = 0.075D;
+        public static final double GROUND_RUN_SPEED = 0.18D;
+        public static final double ATTRIBUTE_ATTACK_DAMAGE = 4.0D;
+        public static final double ATTRIBUTE_FOLLOW_RANGE = 24.0D;
+
+        private Entity() {
+        }
+    }
+
+    public static final class Animation {
+        public static final int SIT_TRANSITION_TICKS = 33;
+        public static final int POSE_BLEND_TICKS = 4;
+
+        private Animation() {
+        }
+    }
+
+    public static final class ClawCombo {
+        public static final int CLIP_TICKS = 16;
+        public static final int TRANSITION_TICKS = 0;
+        public static final int OPENING_HIT_TICK = 9;
+        public static final int FOLLOW_UP_HIT_TICK = 10;
+        public static final double BASE_DAMAGE = Entity.ATTRIBUTE_ATTACK_DAMAGE + 6.0D;
+        public static final double RANGE = 4.75D;
+        public static final double HITBOX_HALF_WIDTH = 1.25D;
+        public static final double HITBOX_HALF_HEIGHT = 1.35D;
+        public static final double FORWARD_OFFSET = 0.75D;
+
+        private ClawCombo() {
+        }
+    }
+
+    public static final class IceBreath {
+        public static final int ANIMATION_TICKS = 40;
+        public static final float CHARGE_START_TICK = 0.4167F * 20.0F;
+        public static final float CHARGE_END_TICK = 20.0F;
+        public static final float OUTER_PULSE_DELAY_TICKS = 2.0F;
+        public static final double BURST_RADIUS = 6.0D;
+        public static final float BURST_DAMAGE = 12.0F;
+        public static final int DEBUFF_DURATION_TICKS = 10 * 20;
+        public static final double MUZZLE_HEIGHT = 1.95D;
+        public static final double MUZZLE_FORWARD = 1.95D;
+        public static final DragonElementalDamage.Profile DAMAGE_PROFILE =
+                new DragonElementalDamage.Profile(Map.of("ice_breath", DragonElement.ICE));
+        public static final int SOUND_TICKS = 109;
+
+        private IceBreath() {
+        }
+    }
+
+    public static final class RiderController {
+        public static final double JUMP_STRENGTH = 0.60D;
+        public static final double JUMP_FORWARD_BOOST = 0.30D;
+        public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
+                "passengerBone", "passengerSeat0", new Vec3(0.0D, 44.0D, -3.0D),
+                new Vec3(0.0D, -0.60D, 0.0D)));
+
+        private RiderController() {
+        }
+    }
+
+    public static final class Brain {
+        public static final float LOOK_TURN_SPEED = 30.0F;
+        public static final int WANDER_INTERVAL_TICKS = 120;
+
+        private Brain() {
+        }
+    }
+
+    public static DragonAttributeConfig defaults(boolean forge) {
+        double maxHealth = Entity.MAX_HEALTH;
+        double armor = Entity.ARMOR;
+        double walkSpeed = Entity.GROUND_WALK_SPEED;
+        double runSpeed = Entity.GROUND_RUN_SPEED;
+        double clawDamage = ClawCombo.BASE_DAMAGE;
+        double burstDamage = IceBreath.BURST_DAMAGE;
+        double jumpStrength = RiderController.JUMP_STRENGTH;
+        double jumpForwardBoost = RiderController.JUMP_FORWARD_BOOST;
+        if (forge) {
+            try {
+                Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
+                maxHealth = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_MAX_HEALTH");
+                armor = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_ARMOR");
+                walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_GROUND_WALK_SPEED");
+                runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_GROUND_RUN_SPEED");
+                clawDamage = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_CLAW_DAMAGE");
+                burstDamage = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_ICE_BREATH_DAMAGE");
+                jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_STRENGTH");
+                jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_FORWARD_BOOST");
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return new DragonAttributeConfig(maxHealth, armor, DragonAttributeConfig.EMPTY.flyingSpeed(),
+                Map.of("claw", DragonAbilityOverride.ofDamage(clawDamage),
+                        "ice_breath", DragonAbilityOverride.ofDamage(burstDamage)),
+                Map.of("ground_walk_speed", walkSpeed, "ground_run_speed", runSpeed,
+                        DragonAttributeConfig.JUMP_STRENGTH, jumpStrength,
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost), Map.of());
+    }
+}

@@ -45,6 +45,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
@@ -626,6 +627,11 @@ public class Sylvestria extends RideableFlyingDragon {
     @Override
     public boolean isAdditionalPassiveHuntAbility(DragonAbilityType<?, ?> abilityType) {
         return abilityType == ModAbilities.SYLVESTRIA_CLAW;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(@NotNull DamageSource source) {
+        return source.is(DamageTypes.SWEET_BERRY_BUSH) || super.isInvulnerableTo(source);
     }
 
     @Override

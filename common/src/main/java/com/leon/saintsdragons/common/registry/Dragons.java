@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -48,6 +49,10 @@ public enum Dragons {
     ATROXIIA("atroxiia",
         DragonAttributeConfigLoader.ATROXIIA_ID,
         Atroxiia.class, ModEntities.ATROXIIA),
+
+    HAKUGUMA("hakuguma",
+        DragonAttributeConfigLoader.HAKUGUMA_ID,
+        Hakuguma.class, ModEntities.HAKUGUMA),
 
     IGNIVORUS("ignivorus",
         DragonAttributeConfigLoader.IGNIVORUS_ID,

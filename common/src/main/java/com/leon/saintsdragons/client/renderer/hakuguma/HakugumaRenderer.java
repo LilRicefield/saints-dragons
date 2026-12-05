@@ -1,0 +1,42 @@
+package com.leon.saintsdragons.client.renderer.hakuguma;
+
+import com.leon.saintsdragons.client.model.hakuguma.HakugumaModel;
+import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.HakugumaIceBurstParticles;
+import com.leon.saintsdragons.client.renderer.vfx.HakugumaIceChargeRenderer;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.phys.Vec3;
+
+public final class HakugumaRenderer extends DragonGeoEntityRenderer<Hakuguma> {
+    private static final String BREATH_BONE = "breathBone";
+    private static final String[] TRACKED_BONES = {BREATH_BONE};
+
+    public HakugumaRenderer(EntityRendererProvider.Context context) {
+        super(context, new HakugumaModel());
+    }
+
+    @Override
+    protected float getBabyShadowRadius(Hakuguma dragon) {
+        return 0.75F;
+    }
+
+    @Override
+    protected float getAdultShadowRadius(Hakuguma dragon) {
+        return 1.5F;
+    }
+
+    @Override
+    protected String[] trackedBoneNames() {
+        return TRACKED_BONES;
+    }
+
+    @Override
+    protected void afterDragonRender(Hakuguma dragon, PoseStack poses, MultiBufferSource buffers, float partialTick) {
+        Vec3 mouth = getBoneWorldPosition(BREATH_BONE);
+        HakugumaIceChargeRenderer.render(dragon, mouth, poses, buffers, partialTick);
+        HakugumaIceBurstParticles.render(dragon, mouth, poses, buffers, partialTick);
+    }
+}

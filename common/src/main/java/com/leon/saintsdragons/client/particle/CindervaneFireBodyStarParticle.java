@@ -10,6 +10,8 @@ import net.minecraft.util.Mth;
 public final class CindervaneFireBodyStarParticle extends TextureSheetParticle {
     private final float size;
     private final float phase;
+    private float sizeMultiplier = 1.0F;
+    private float twinkleFloor = 0.10F;
 
     private CindervaneFireBodyStarParticle(ClientLevel level, double x, double y, double z,
                                           double vx, double vy, double vz, SpriteSet sprites) {
@@ -27,14 +29,19 @@ public final class CindervaneFireBodyStarParticle extends TextureSheetParticle {
         pickSprite(sprites);
     }
 
+    public void setSparkleStyle(float sizeMultiplier, float twinkleFloor) {
+        this.sizeMultiplier = sizeMultiplier;
+        this.twinkleFloor = twinkleFloor;
+    }
+
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTick) {
         float time = age + partialTick;
         float progress = Mth.clamp(time / lifetime, 0, 1);
         float envelope = Mth.sin(progress * Mth.PI);
-        float twinkle = 0.55F + 0.45F * Mth.sin(time * 0.8F + phase);
+        float twinkle = Mth.lerp(0.5F + 0.5F * Mth.sin(time * 0.8F + phase), twinkleFloor, 1.0F);
         alpha = envelope * twinkle;
-        quadSize = size * envelope * (0.7F + 0.3F * twinkle);
+        quadSize = size * sizeMultiplier * envelope * (0.7F + 0.3F * twinkle);
         super.render(buffer, camera, partialTick);
     }
 

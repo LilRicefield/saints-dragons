@@ -204,7 +204,15 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.SYLVESTRIA_FOODS)
                 .add(Items.BEEF)
                 .add(Items.CHICKEN)
-                .add(Items.MUTTON);
+                .add(Items.MUTTON)
+                .add(Items.PORKCHOP)
+                .add(Items.RABBIT)
+                .add(Items.EGG)
+                .add(Items.SWEET_BERRIES)
+                .add(Items.COD)
+                .add(Items.SALMON)
+                .add(Items.TROPICAL_FISH)
+                .add(Items.PUFFERFISH);
 
         tag(ModTags.Items.DRAGON_FOODS)
                 .addTag(ModTags.Items.ATROXIIA_FOODS)

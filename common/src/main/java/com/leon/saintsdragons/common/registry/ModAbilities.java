@@ -4,6 +4,9 @@ import com.leon.saintsdragons.server.entity.ability.DieAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.HurtAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.hakuguma.HakugumaClawComboAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.hakuguma.HakugumaIceBreathAbility;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaClawAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaFeatherFlareAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaWarningAbility;
@@ -140,6 +143,11 @@ public final class ModAbilities {
     public static final DragonAbilityType<Stegonaut, StegonautGroundSlamAbility> STEGONAUT_GROUND_SLAM = register("stegonaut_ground_slam", StegonautGroundSlamAbility::new);
     public static final DragonAbilityType<Stegonaut, HurtAbility<Stegonaut>> STEGONAUT_HURT = register("stegonaut_hurt", HurtAbility::new);
     public static final DragonAbilityType<Stegonaut, DieAbility<Stegonaut>> STEGONAUT_DIE = register("stegonaut_die", DieAbility::new);
+
+    public static final DragonAbilityType<Hakuguma, HakugumaClawComboAbility> HAKUGUMA_CLAW_COMBO =
+            register("hakuguma_claw_combo", HakugumaClawComboAbility::new);
+    public static final DragonAbilityType<Hakuguma, HakugumaIceBreathAbility> HAKUGUMA_ICE_BREATH =
+            register("hakuguma_ice_breath", HakugumaIceBreathAbility::new);
 
     public static final DragonAbilityType<Nulljaw, NulljawBiteAbility> NULLJAW_BITE = register("nulljaw_bite", NulljawBiteAbility::new);
     public static final DragonAbilityType<Nulljaw, NulljawForwardTeleportAbility> NULLJAW_FORWARD_TELEPORT = register("nulljaw_forward_teleport", NulljawForwardTeleportAbility::new);

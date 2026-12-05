@@ -46,8 +46,7 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
     private static final Map<String, Boolean> BABY_ALLOWED_KEYS = Map.ofEntries(
             Map.entry("ignivorus_eat", true),
             Map.entry("ignivorus_hurt", true),
-            Map.entry("ignivorus_die", true),
-            Map.entry("ignivorus_flap", true)
+            Map.entry("ignivorus_die", true)
     );
 
     private IgnivorusSoundProfile() {
@@ -153,8 +152,7 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
     }
 
     private void playWingFlap(DragonSoundHandler handler, DragonEntity dragon) {
-        float volume = dragon.isBaby() ? 0.7f : 1.2f;
         float pitch = 0.95f + (dragon.getRandom().nextFloat() - 0.5f) * 0.1f;
-        handler.playClientSound(dragon, dragon.position(), ModSounds.IGNIVORUS_FLAP.get(), volume, pitch);
+        handler.playClientSound(dragon, dragon.position(), ModSounds.IGNIVORUS_FLAP.get(), 1.2f, pitch);
     }
 }

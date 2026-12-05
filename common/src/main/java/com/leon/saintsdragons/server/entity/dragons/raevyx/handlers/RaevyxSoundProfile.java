@@ -93,7 +93,6 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
             case "grumble1" -> 52;
             case "grumble2" -> 72;
             case "grumble3" -> 43;
-            case "excited" -> 89;
             default -> -1;
         };
         if (duration < 0) {

@@ -26,6 +26,7 @@ import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaClawAbility;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -52,8 +53,14 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SylvestriaWildHandler {
+    private static final DragonGroundRequest.Arrival BERRY_EAT_ARRIVAL =
+            DragonGroundRequest.Arrival.atPosition(Wild.BERRY_EAT_RANGE);
+    private static final DragonGroundRequest.Arrival BERRY_APPROACH_ARRIVAL =
+            DragonGroundRequest.Arrival.atPosition(Wild.BERRY_EAT_RANGE - 0.5D);
+
     private final Sylvestria dragon;
     private final SylvestriaPerchHandler perching;
+    private final SylvestriaBerryForaging berryForaging;
     private Phase phase = Phase.IDLE;
     private String decision = "idle";
     private long nextObservationAt;
@@ -79,6 +86,9 @@ public final class SylvestriaWildHandler {
     private final DragonInvestigateTargetBehaviour<Sylvestria> preyPursuit = new DragonInvestigateTargetBehaviour<>();
     private @Nullable Vec3 foodSearchTarget;
     private @Nullable UUID foodSearchSource;
+    private @Nullable BlockPos berryTarget;
+    private @Nullable Vec3 huntingGround;
+    private long huntingGroundUntil;
     private long nextFoodScanAt;
     private long nextFoodSearchAt;
     private long foodSearchDeadline;
@@ -100,6 +110,7 @@ public final class SylvestriaWildHandler {
     public SylvestriaWildHandler(Sylvestria dragon) {
         this.dragon = dragon;
         this.perching = new SylvestriaPerchHandler(dragon);
+        this.berryForaging = new SylvestriaBerryForaging(dragon);
     }
 
     public boolean hasTask() {
@@ -131,7 +142,18 @@ public final class SylvestriaWildHandler {
     }
 
     public boolean canExploreForFood() {
-        return isFoodSearchIdle() && prey == null && foodSearchSource == null && foodFlightDeadline == 0;
+        return isFoodSearchIdle() && prey == null && berryTarget == null
+                && !berryForaging.hasPendingFollowUpScan() && foodSearchSource == null && foodFlightDeadline == 0;
+    }
+
+    public boolean isInHuntingGround(Vec3 position) {
+        return huntingGround == null || now() >= huntingGroundUntil
+                || position.subtract(huntingGround).horizontalDistanceSqr()
+                <= Wild.HUNTING_GROUND_RADIUS * Wild.HUNTING_GROUND_RADIUS;
+    }
+
+    public boolean isScoutingHuntingGround() {
+        return huntingGround != null && now() < huntingGroundUntil && canExploreForFood();
     }
 
     public boolean isAirHunting() {
@@ -181,6 +203,7 @@ public final class SylvestriaWildHandler {
         perching.pauseForHunt();
         foodSearchTarget = null;
         foodSearchSource = null;
+        berryTarget = null;
         nextFoodScanAt = nextFoodSearchAt = 0;
         foodFlightDeadline = 0;
         foodLocomotion = "searching";
@@ -375,6 +398,7 @@ public final class SylvestriaWildHandler {
         if (!hasTask()) return;
         if (isSeekingFood() && dragon.isHuntFoodPursuitActive()) {
             foodDecision = "collecting-food";
+            if (berryTarget != null) resetFoodMovement();
             return;
         }
         switch (phase) {
@@ -727,16 +751,14 @@ public final class SylvestriaWildHandler {
     }
 
     private void actForaging(DragonBrainContext<Sylvestria> context) {
-        if (dragon.isHuntFoodPursuitActive()) {
-            foodDecision = "collecting-food";
-            return;
-        }
         if (context.utilities().food().nearest(dragon) != null) {
             foodDecision = "dropped-food-detected";
+            if (berryTarget != null) resetFoodMovement();
             return;
         }
         long now = now();
         if (dragon.isTakeoff()) return;
+        if (huntingGround != null && now >= huntingGroundUntil) huntingGround = null;
         if (dragon.isAerial() && prey != null && !airHuntFailed && !dragon.isLanding()
                 && !dragon.getAIMovement().hasActiveLandingTransition()
                 && isPrey(prey) && dragon.getVision().canSee(prey)) {
@@ -748,13 +770,32 @@ public final class SylvestriaWildHandler {
             setPhase(Phase.RUSH, "air-hunt-acquired");
             return;
         }
+        if (berryTarget == null && prey == null && !dragon.isLanding()
+                && !dragon.getAIMovement().hasActiveLandingTransition()) {
+            BlockPos ripeBush = berryForaging.findRipeBush(context.level(), this::isInHuntingGround);
+            if (ripeBush != null) {
+                berryTarget = ripeBush;
+                foodSearchTarget = Vec3.atBottomCenterOf(ripeBush);
+                foodSearchSource = null;
+                foodSearchDeadline = now + Wild.FOOD_SEARCH_MAX_TICKS;
+                nextMoveAt = 0;
+                resetFoodMovement();
+                if (!dragon.isAerial()) {
+                    dragon.getAIMovement().stopAndClearAllMovement();
+                    dragon.getAIMovement().clearGroundPathFailureRetry();
+                }
+                rememberHuntingGround(foodSearchTarget);
+            }
+        }
         if (dragon.isAerial() && canExploreForFood()) foodSearchTarget = null;
         if (dragon.isAerial() && !canExploreForFood() || dragon.getAIMovement().hasActiveLandingTransition()) {
             if (foodFlightDeadline == 0) foodFlightDeadline = now + Wild.FOOD_FLIGHT_MAX_TICKS;
             if (now >= foodFlightDeadline && foodSearchTarget != null) {
+                if (berryTarget != null) berryForaging.reject(context.level(), berryTarget);
                 if (prey != null) preyMemory.reject(prey.getUUID(), now + Wild.HUNT_RETRY_TICKS);
                 if (foodSearchSource != null) preyMemory.searched(foodSearchSource, now);
                 abandonHunt();
+                berryTarget = null;
                 foodSearchTarget = null;
                 foodSearchSource = null;
                 dragon.getAIMovement().stopAndClearAllMovement();
@@ -763,13 +804,25 @@ public final class SylvestriaWildHandler {
             foodLocomotion = dragon.isTakeoff() ? "taking-off" : "landing-for-food";
             return;
         }
+        if (berryTarget != null) {
+            if (foodFlightDeadline != 0) foodSearchDeadline = now + Wild.FOOD_SEARCH_MAX_TICKS;
+            foodFlightDeadline = 0;
+            actBerryForaging(context, berryTarget);
+            return;
+        }
+        if (berryForaging.hasPendingFollowUpScan()) {
+            foodDecision = "checking-for-more-ripe-berries";
+            return;
+        }
         foodFlightDeadline = 0;
         if (now >= nextFoodScanAt) {
             nextFoodScanAt = now + Wild.FOOD_SCAN_INTERVAL_TICKS;
             LivingEntity candidate = dragon.getVision().nearest(LivingEntity.class,
-                    entity -> isPrey(entity) && !preyMemory.isRejected(entity.getUUID()) && isIsolated(entity));
+                    entity -> isInHuntingGround(entity.position()) && isPrey(entity)
+                            && !preyMemory.isRejected(entity.getUUID()) && isIsolated(entity));
             if (candidate != null) {
                 foodSearchTarget = candidate.position();
+                rememberHuntingGround(foodSearchTarget);
                 foodSearchDeadline = now + Wild.FOOD_SEARCH_MAX_TICKS;
                 resetFoodMovement();
                 dragon.getAIMovement().stopAndClearAllMovement();
@@ -807,13 +860,18 @@ public final class SylvestriaWildHandler {
         if (foodSearchTarget == null && now >= nextFoodSearchAt) {
             DragonVision.Observation remembered = preyMemory.nearest(dragon, observations,
                     ModTags.EntityTypes.SYLVESTRIA_HUNT_PREY, now, Wild.FOOD_MEMORY_TICKS,
-                    observation -> !isRejectedVisibleFoodMemory(observation));
+                    observation -> isInHuntingGround(observation.position()) && !isRejectedVisibleFoodMemory(observation));
             if (remembered != null) {
                 foodSearchTarget = remembered.position();
+                rememberHuntingGround(foodSearchTarget);
                 foodSearchSource = remembered.uuid();
                 foodDecision = "checking-last-seen-prey";
             } else {
-                foodSearchTarget = DefaultRandomPos.getPos(dragon, Wild.FOOD_SEARCH_RANGE, Wild.FOOD_SEARCH_HEIGHT);
+                foodSearchTarget = huntingGround == null
+                        ? DefaultRandomPos.getPos(dragon, Wild.FOOD_SEARCH_RANGE, Wild.FOOD_SEARCH_HEIGHT)
+                        : DefaultRandomPos.getPosTowards(dragon, Wild.FOOD_SEARCH_RANGE, Wild.FOOD_SEARCH_HEIGHT,
+                                huntingGround, Math.PI / 2.0D);
+                if (foodSearchTarget != null && !isInHuntingGround(foodSearchTarget)) foodSearchTarget = null;
                 foodSearchSource = null;
                 foodDecision = foodSearchTarget == null ? "no-search-route" : "exploring-for-food";
             }
@@ -825,6 +883,62 @@ public final class SylvestriaWildHandler {
         if (foodSearchTarget != null) {
             moveForFood(context, foodSearchTarget, false, DragonGroundRequest.Arrival.within(2.5D));
         }
+    }
+
+    private void rememberHuntingGround(Vec3 foodPosition) {
+        if (huntingGround == null) huntingGround = foodPosition;
+        huntingGroundUntil = now() + Wild.HUNTING_GROUND_MEMORY_TICKS;
+    }
+
+    private void actBerryForaging(DragonBrainContext<Sylvestria> context, BlockPos bush) {
+        ServerLevel level = context.level();
+        if (!berryForaging.isAvailable(level, bush)) {
+            finishBerryForaging(context, "berries-unavailable");
+            return;
+        }
+
+        Vec3 target = Vec3.atBottomCenterOf(bush);
+        if (dragon.isGroundedForAi() && BERRY_EAT_ARRIVAL.reached(dragon.position(), target)
+                && berryForaging.canSee(level, bush)) {
+            foodLocomotion = "eating";
+            face(target);
+            if (dragon.getActiveAbility() != null) {
+                stop(context, "waiting-to-harvest");
+                return;
+            }
+            if (berryForaging.harvest(level, bush)) {
+                rememberHuntingGround(target);
+                finishBerryForaging(context, "ate-ripe-berries");
+            } else {
+                berryForaging.reject(level, bush);
+                finishBerryForaging(context, "berry-harvest-denied");
+            }
+            return;
+        }
+
+        recordFoodProgress(target);
+        boolean failedRoute = foodSurfaceMovementIssued && (dragon.getAIMovement().hasFailed()
+                || now() - foodProgressAt >= Wild.FOOD_MOVEMENT_STALL_TICKS);
+        if (now() < foodSearchDeadline && !failedRoute) {
+            foodDecision = "approaching-ripe-berries";
+            moveForFood(context, target, false, BERRY_APPROACH_ARRIVAL);
+            return;
+        }
+        if (now() < foodSearchDeadline
+                && dragon.distanceToSqr(target) > Wild.BERRY_WALK_ONLY_RANGE * Wild.BERRY_WALK_ONLY_RANGE
+                && tryFoodFlightRecovery(context, target)) return;
+        berryForaging.reject(level, bush);
+        finishBerryForaging(context, "berry-route-failed");
+    }
+
+    private void finishBerryForaging(DragonBrainContext<Sylvestria> context, String reason) {
+        berryTarget = null;
+        foodSearchTarget = null;
+        berryForaging.requestFollowUpScan();
+        nextFoodSearchAt = now() + Wild.FOOD_SEARCH_INTERVAL_TICKS;
+        foodDecision = reason;
+        resetFoodMovement();
+        stop(context, reason);
     }
 
     private void resetFoodMovement() {
@@ -1214,6 +1328,10 @@ public final class SylvestriaWildHandler {
     }
 
     private void setPhase(Phase next, String reason) {
+        if (next != Phase.FORAGE && berryTarget != null) {
+            berryTarget = null;
+            foodSearchTarget = null;
+        }
         phase = next;
         dragon.setProwling(next == Phase.STALK);
         phaseStartedAt = now();
@@ -1287,6 +1405,9 @@ public final class SylvestriaWildHandler {
         details.put("foodDecision", foodDecision);
         details.put("foodCandidates", foodCandidates);
         details.put("foodSearchTarget", java.util.Objects.toString(foodSearchTarget, "none"));
+        details.put("berryTarget", java.util.Objects.toString(berryTarget, "none"));
+        details.put("huntingGround", now() < huntingGroundUntil
+                ? huntingGround + " radius=" + Wild.HUNTING_GROUND_RADIUS : "none");
         details.put("foodLocomotion", foodLocomotion);
         details.put("prowling", Boolean.toString(dragon.isProwling()));
         details.put("foodFlightAttempted", Boolean.toString(foodFlightAttempted));

@@ -3,6 +3,8 @@ package com.leon.saintsdragons.forge.platform;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
@@ -49,6 +51,25 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue SYLVESTRIA_GROUND_RUN_SPEED;
     public static ForgeConfigSpec.IntValue SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL;
     public static ForgeConfigSpec.IntValue SYLVESTRIA_FEATHER_FLARE_STUN_TICKS;
+
+    // Hakuguma
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_MAX_HEALTH;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_ARMOR;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_GROUND_WALK_SPEED;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_GROUND_RUN_SPEED;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_CLAW_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_ICE_BREATH_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_JUMP_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_JUMP_FORWARD_BOOST;
+
+    // Rider ground jumps
+    public static final ForgeConfigSpec.DoubleValue VARASUCHUS_JUMP_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue VARASUCHUS_JUMP_FORWARD_BOOST;
+    public static final ForgeConfigSpec.DoubleValue STEGONAUT_JUMP_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue STEGONAUT_JUMP_FORWARD_BOOST;
+    public static final ForgeConfigSpec.DoubleValue ATROXIIA_JUMP_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue ATROXIIA_JUMP_FORWARD_BOOST;
+
     public static ForgeConfigSpec ATTRIBUTES_SPEC;
 
     // Cindervane
@@ -254,6 +275,25 @@ public final class ForgeDragonAttributesConfig {
         SYLVESTRIA_FEATHER_FLARE_STUN_TICKS = builder.defineInRange("feather_flare_stun_ticks", SylvestriaStatProfile.FeatherFlareAbility.MOB_STUN_TICKS, 0, 72000);
         builder.pop();
 
+        builder.push("hakuguma");
+        HAKUGUMA_MAX_HEALTH = builder.defineInRange("max_health",
+                HakugumaStatProfile.Entity.MAX_HEALTH, 1.0D, 100000.0D);
+        HAKUGUMA_ARMOR = builder.defineInRange("armor",
+                HakugumaStatProfile.Entity.ARMOR, 0.0D, 1000.0D);
+        HAKUGUMA_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed",
+                HakugumaStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
+        HAKUGUMA_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed",
+                HakugumaStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
+        HAKUGUMA_CLAW_DAMAGE = builder.defineInRange("claw_damage",
+                HakugumaStatProfile.ClawCombo.BASE_DAMAGE, 0.0D, 100000.0D);
+        HAKUGUMA_ICE_BREATH_DAMAGE = builder.defineInRange("ice_breath_damage",
+                (double) HakugumaStatProfile.IceBreath.BURST_DAMAGE, 0.0D, 100000.0D);
+        HAKUGUMA_JUMP_STRENGTH = builder.defineInRange(DragonAttributeConfig.JUMP_STRENGTH,
+                HakugumaStatProfile.RiderController.JUMP_STRENGTH, 0.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH);
+        HAKUGUMA_JUMP_FORWARD_BOOST = builder.defineInRange(DragonAttributeConfig.JUMP_FORWARD_BOOST,
+                HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST, 0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST);
+        builder.pop();
+
         builder.push("cindervane");
         CINDERVANE_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", CindervaneStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
         CINDERVANE_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", CindervaneStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
@@ -307,6 +347,10 @@ public final class ForgeDragonAttributesConfig {
         builder.push("varasuchus");
         VARASUCHUS_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", VarasuchusStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
         VARASUCHUS_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", VarasuchusStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
+        VARASUCHUS_JUMP_STRENGTH = builder.defineInRange(DragonAttributeConfig.JUMP_STRENGTH,
+                VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH, 0.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH);
+        VARASUCHUS_JUMP_FORWARD_BOOST = builder.defineInRange(DragonAttributeConfig.JUMP_FORWARD_BOOST,
+                VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST, 0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST);
         VARASUCHUS_MAX_HEALTH = builder.defineInRange("max_health", VarasuchusStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         VARASUCHUS_ARMOR = builder.defineInRange("armor", VarasuchusStatProfile.Config.ARMOR, 0.0, 100000.0);
         VARASUCHUS_SWIM_SPEED = builder.defineInRange("swim_speed", VarasuchusStatProfile.Config.SWIM_SPEED, 0.1, 5.0);
@@ -365,6 +409,10 @@ public final class ForgeDragonAttributesConfig {
         builder.push("stegonaut");
         STEGONAUT_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", StegonautStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
         STEGONAUT_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", StegonautStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
+        STEGONAUT_JUMP_STRENGTH = builder.defineInRange(DragonAttributeConfig.JUMP_STRENGTH,
+                StegonautStatProfile.Entity.RIDER_JUMP_STRENGTH, 0.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH);
+        STEGONAUT_JUMP_FORWARD_BOOST = builder.defineInRange(DragonAttributeConfig.JUMP_FORWARD_BOOST,
+                StegonautStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST, 0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST);
         STEGONAUT_MAX_HEALTH = builder.defineInRange("max_health", StegonautStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         STEGONAUT_ARMOR = builder.defineInRange("armor", StegonautStatProfile.Config.ARMOR, 0.0, 100000.0);
         STEGONAUT_BITE_DAMAGE = builder.defineInRange("bite_damage", StegonautStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
@@ -427,6 +475,10 @@ public final class ForgeDragonAttributesConfig {
         builder.push("atroxiia");
         ATROXIIA_GROUND_WALK_SPEED = builder.defineInRange("ground_walk_speed", AtroxiiaStatProfile.Entity.GROUND_WALK_SPEED, 0.001D, 10.0D);
         ATROXIIA_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", AtroxiiaStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
+        ATROXIIA_JUMP_STRENGTH = builder.defineInRange(DragonAttributeConfig.JUMP_STRENGTH,
+                AtroxiiaStatProfile.Entity.RIDER_JUMP_STRENGTH, 0.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH);
+        ATROXIIA_JUMP_FORWARD_BOOST = builder.defineInRange(DragonAttributeConfig.JUMP_FORWARD_BOOST,
+                AtroxiiaStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST, 0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST);
         ATROXIIA_MAX_HEALTH = builder.defineInRange("max_health", AtroxiiaStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         ATROXIIA_TAMING_STUN_HEALTH = builder.defineInRange("taming_stun_health", AtroxiiaStatProfile.Config.TAMING_STUN_HEALTH, 0.0, 100000.0);
         ATROXIIA_ARMOR = builder.defineInRange("armor", AtroxiiaStatProfile.Config.ARMOR, 0.0, 100000.0);
