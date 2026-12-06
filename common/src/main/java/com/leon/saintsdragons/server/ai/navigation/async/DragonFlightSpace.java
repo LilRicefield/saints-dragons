@@ -32,6 +32,9 @@ public final class DragonFlightSpace {
     private String targetSelection = "none";
     private FlightClearance lastClearance;
     private BlockPos lastColumn;
+    private float wanderTurnDegrees;
+    private int wanderLegsRemaining;
+    private long lastWanderSelection = Long.MIN_VALUE;
 
     public DragonFlightSpace(Mob dragon) {
         this.dragon = dragon;
@@ -130,8 +133,38 @@ public final class DragonFlightSpace {
         return clear;
     }
 
+    public boolean canLeadWander(Vec3 target, double reachedDistanceSq) {
+        Vec3 position = dragon.position();
+        Vec3 remaining = target.subtract(position);
+        Vec3 velocity = dragon.getDeltaMovement();
+        double lead = Math.min(24.0D, Math.sqrt(reachedDistanceSq) + velocity.length() * 12.0D);
+        return remaining.lengthSqr() <= lead * lead && remaining.dot(velocity) > 0.0D && corridorClear(position, target);
+    }
+
+    /** Keep a gentle turn across several destinations, even when a selection needs multiple attempts. */
+    public Vec3 wanderHeading() {
+        long now = dragon.level().getGameTime();
+        if (now != lastWanderSelection) {
+            if (wanderLegsRemaining == 0) {
+                wanderTurnDegrees = (dragon.getRandom().nextFloat() - 0.5F) * 60.0F;
+                wanderLegsRemaining = 2 + dragon.getRandom().nextInt(3);
+            }
+            wanderLegsRemaining--;
+            lastWanderSelection = now;
+        }
+        Vec3 velocity = dragon.getDeltaMovement();
+        float heading = velocity.horizontalDistanceSqr() > 0.01D
+                ? (float) Math.toDegrees(Math.atan2(-velocity.x, velocity.z)) : dragon.getYRot();
+        return Vec3.directionFromRotation(0.0F, heading + wanderTurnDegrees);
+    }
+
     public @Nullable Vec3 findCruiseTarget(double maxTurnDegrees, double minRange, double extraRange,
                                           double maxHeightAboveFloor, boolean widerSearch) {
+        return findCruiseTarget(maxTurnDegrees, minRange, extraRange, maxHeightAboveFloor, widerSearch, false);
+    }
+
+    public @Nullable Vec3 findCruiseTarget(double maxTurnDegrees, double minRange, double extraRange,
+                                          double maxHeightAboveFloor, boolean widerSearch, boolean wander) {
         Vec3 origin = dragon.position();
         FlightClearance local = observe(origin);
         if (local == null || !local.clear()) return null;
@@ -146,6 +179,7 @@ public final class DragonFlightSpace {
             return null;
         }
         double yaw = Math.toRadians(dragon.getYRot());
+        Vec3 heading = wander && !widerSearch && !enclosed ? wanderHeading() : null;
         Vec3 routedTarget = null;
         for (int attempt = 0; attempt < 16; attempt++) {
             if (!enclosed && attempt == 8 && routedTarget != null) {
@@ -157,7 +191,15 @@ public final class DragonFlightSpace {
             double range = nearby ? 6.0D + dragon.getRandom().nextDouble() * 18.0D
                     : Math.min(192.0D, minRange + dragon.getRandom().nextDouble() * extraRange);
             double turn = widerSearch || nearby ? 360.0D : maxTurnDegrees;
-            double angle = yaw + Math.toRadians((dragon.getRandom().nextDouble() - 0.5D) * turn);
+            double offset;
+            if (heading != null && attempt < 3) {
+                double drift = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-heading.x, heading.z) - yaw));
+                double spread = Math.min(20.0D, turn);
+                offset = Mth.clamp(drift + (dragon.getRandom().nextDouble() - 0.5D) * spread, -turn * 0.5D, turn * 0.5D);
+            } else {
+                offset = (dragon.getRandom().nextDouble() - 0.5D) * turn;
+            }
+            double angle = yaw + Math.toRadians(offset);
             Vec3 candidate = new Vec3(origin.x - Math.sin(angle) * range,
                     wantedY + (dragon.getRandom().nextDouble() - 0.5D) * 3.0D, origin.z + Math.cos(angle) * range);
             FlightClearance there = observe(candidate);
@@ -270,7 +312,7 @@ public final class DragonFlightSpace {
         return v != null && Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z);
     }
 
-    private static boolean loaded(Entity entity, AABB box) {
+    static boolean loaded(Entity entity, AABB box) {
         if (box.minY < entity.level().getMinBuildHeight() || box.maxY > entity.level().getMaxBuildHeight()) return false;
         if (!entity.level().getWorldBorder().isWithinBounds(box)) return false;
         for (int x = Mth.floor(box.minX) >> 4; x <= Mth.floor(box.maxX) >> 4; x++) {

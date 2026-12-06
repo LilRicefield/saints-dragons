@@ -19,6 +19,7 @@ class AsyncFlightPathResolver {
     private final AsyncFlightController component;
     private final PathRequester requester;
     private final SegmentChecker segments;
+    private final FlightWanderTurn wanderTurn = new FlightWanderTurn();
     private final DragonPathSearchRetry searchRetry = new DragonPathSearchRetry();
     private String lastSearch = "none";
     private boolean awaitingResult;
@@ -35,7 +36,7 @@ class AsyncFlightPathResolver {
 
     AsyncFlightPathResolver(Mob dragon, AsyncFlightController component) {
         this(dragon, component, AsyncDragonPathfinder::calculateFlyingPathAsync,
-                (start, end) -> clearLiveSegment(dragon, start, end));
+                (start, end) -> clearLiveSegment(dragon, start, end, component.isWanderFlight()));
     }
 
     AsyncFlightPathResolver(Mob dragon, AsyncFlightController component, PathRequester requester, SegmentChecker segments) {
@@ -134,7 +135,7 @@ class AsyncFlightPathResolver {
                 return;
             }
             this.searchRetry.reset();
-            this.cachePathNodes(path, requestTarget, path.canReach());
+            this.cachePathNodes(path, requestOrigin, requestTarget, path.canReach());
             this.resolvedTarget = requestTarget;
             this.component.setState(AsyncFlightController.PathState.FOLLOWING);
             if (targetMoved || (path.canReach() && !this.retargetPathEndpoint(activeWaypoint))) {
@@ -150,12 +151,14 @@ class AsyncFlightPathResolver {
         }
     }
 
-    public void cachePathNodes(Path path, Vec3 currentWaypoint, boolean canReach) {
+    private void cachePathNodes(Path path, Vec3 origin, Vec3 currentWaypoint, boolean canReach) {
         this.pathNodes.clear();
         this.currentPathIndex = 0;
         this.hasSyntheticEndpoint = false;
         this.resolvedPathCanReach = canReach;
 
+        // The search omits its start node. Keep the incoming leg for the first wander turn.
+        if (this.component.isWanderFlight()) this.pathNodes.add(origin);
         for (int i = 0; i < path.getNodeCount(); ++i) {
             Node node = path.getNode(i);
             double x = node.x + 0.5;
@@ -198,7 +201,7 @@ class AsyncFlightPathResolver {
         return true;
     }
 
-    public Vec3 calculateLookAheadPoint(double flyingLookAhead) {
+    public Vec3 calculateLookAheadPoint(double flyingLookAhead, boolean roundWanderTurns) {
         if (this.pathNodes.isEmpty()) {
             return null;
         }
@@ -214,6 +217,11 @@ class AsyncFlightPathResolver {
             return null;
         }
         this.currentPathIndex = result.pathIndex();
+        if (roundWanderTurns) {
+            Vec3 aim = wanderTurn.aim(this.pathNodes, this.currentPathIndex, this.dragon.position(),
+                    this.dragon.getDeltaMovement().length(), this.dragon.getBbWidth(), this.segments);
+            if (aim != null && this.isSegmentClear(this.dragon.position(), aim)) return aim;
+        }
         if (this.isSegmentClear(this.dragon.position(), result.target())) {
             return result.target();
         }
@@ -321,8 +329,10 @@ class AsyncFlightPathResolver {
         return this.segments.isClear(start, end);
     }
 
-    private static boolean clearLiveSegment(Mob dragon, Vec3 start, Vec3 end) {
+    private static boolean clearLiveSegment(Mob dragon, Vec3 start, Vec3 end, boolean requireLoaded) {
         Vec3 movement = end.subtract(start);
+        if (requireLoaded && !DragonFlightSpace.loaded(dragon,
+                dragon.getBoundingBox().move(start.subtract(dragon.position())).expandTowards(movement))) return false;
         int count = Math.max(1, (int) Math.ceil(movement.length() / 4.0D));
         Predicate<FluidState> blockingFluids = FlightFluidPolicy.blockingFluids(dragon);
         Vec3 cursor = start;

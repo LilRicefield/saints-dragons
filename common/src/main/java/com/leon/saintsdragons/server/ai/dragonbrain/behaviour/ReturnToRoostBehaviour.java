@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourInterruption;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
+import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
@@ -40,6 +41,8 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
     private static final int WATER_ENTRY_TRANSITION_TIMEOUT = 40;
     private static final int MAX_GROUND_ROUTE_FAILURES = 5;
     private static final int FAILED_ROUTE_RETRY_TICKS = 100;
+    private static final double MAX_LOCAL_FLIGHT_LEG = 96.0D;
+    private static final double MIN_LOCAL_FLIGHT_LEG = 12.0D;
     private static final int SHORE_APPROACH_NO_PROGRESS_TICKS = 60;
     private static final double MIN_GROUND_SEGMENT_PROGRESS = 2.0D;
     private static final double MAX_WATER_ENTRY_DETOUR = 2.0D;
@@ -280,6 +283,7 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
             groundRouteFailures = 0;
             groundAttemptStartDistance = Double.NaN;
         } else if (exitingWater && dragon.onGround()) {
+            dragon.getAiSwimController().stop();
             exitingWater = false;
             approachingShore = false;
         }
@@ -412,7 +416,6 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         resetShoreApproachProgress();
         exitingWater = false;
         approachingShore = false;
-        dragon.getAiSwimController().stop();
 
         if (dragon instanceof RideableFlyingDragon flying && dragon.isAerial()) {
             Vec3 homePosition = Vec3.atBottomCenterOf(destination.pos());
@@ -433,8 +436,13 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
                 } else if (shouldIssueRouteIntent(context, ReturnPhase.AIR_ROUTE)) {
                     Vec3 approach = homePosition.add(0.0D, Math.max(8.0D, dragon.getBbHeight() + 4.0D), 0.0D);
                     double cruiseSpeed = autonomousFlight == null ? 1.0D : autonomousFlight.getCruiseSpeed();
-                    context.memories().set(DragonMemories.MOVEMENT_INTENT,
-                            DragonMovementIntent.flight(DragonFlightRequest.cruise(approach, cruiseSpeed)));
+                    boolean failedInFlight = returnPhase == ReturnPhase.AIR_ROUTE && movement.hasFailed();
+                    if (failedInFlight || !requestAirReturnLeg(movement, dragon.position(), approach, cruiseSpeed)) {
+                        movement.clearAllWaypoints();
+                        failReturnRoute(context, returningForSleep, destination,
+                                failedInFlight ? "air-route-failed" : "no-usable-air-approach");
+                        return;
+                    }
                 }
             }
             setReturnPhase(
@@ -662,6 +670,18 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
                 : DragonGroundRequest.Arrival.near(context.dragon());
         context.memories().erase(DragonMemories.MOVEMENT_INTENT);
         context.dragon().getAIMovement().requestTravelMovement(DragonGroundRequest.travel(target, false, arrival));
+    }
+
+    static boolean requestAirReturnLeg(DragonAIMovementController movement, Vec3 origin, Vec3 approach, double speed) {
+        if (movement.requestFlight(DragonFlightRequest.cruise(approach, speed))) return true;
+
+        // home can be outside loaded chunks
+        double distance = origin.distanceTo(approach);
+        for (double leg = Math.min(MAX_LOCAL_FLIGHT_LEG, distance * 0.5D); leg >= MIN_LOCAL_FLIGHT_LEG; leg *= 0.5D) {
+            Vec3 waypoint = origin.lerp(approach, leg / distance);
+            if (movement.requestFlight(DragonFlightRequest.cruise(waypoint, speed))) return true;
+        }
+        return false;
     }
 
     private boolean shouldIssueRouteIntent(DragonBrainContext<T> context, ReturnPhase phase) {

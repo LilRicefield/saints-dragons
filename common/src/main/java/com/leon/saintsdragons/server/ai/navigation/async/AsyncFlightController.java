@@ -111,7 +111,8 @@ public class AsyncFlightController {
                     return;
                 }
             } else {
-                movementTarget = this.pathResolver.calculateLookAheadPoint(lookAhead);
+                movementTarget = this.pathResolver.calculateLookAheadPoint(lookAhead,
+                        isWanderFlight() && !this.flightCapable.isTakeoff() && !this.flightCapable.isLanding());
                 if (movementTarget == null) {
                     movementTarget = this.pathResolver.calculateSafeDirectLookAhead(this.currentWaypoint, lookAhead);
                 }
@@ -119,9 +120,7 @@ public class AsyncFlightController {
             if (movementTarget != null) {
                 this.movementExecutor.executeMovement(movementTarget, this.currentWaypoint,
                         this.speedModifier, arrivalDist, this.waypointQueue.isEmpty(),
-                        this.currentFlightRequest == null ? DragonFlightRequest.Arrival.BRAKE : this.currentFlightRequest.arrival(),
-                        this.currentFlightRequest != null && this.currentFlightRequest.purpose() == DragonFlightRequest.Purpose.DIVE,
-                        touchdown);
+                        this.currentFlightRequest, touchdown);
                 if (touchdown) this.flightCapable.beginAiLanding();
             } else {
                 this.movementExecutor.applyIdleFriction();
@@ -421,6 +420,10 @@ public class AsyncFlightController {
 
     boolean isGroundTransition() {
         return this.currentGroundTransition;
+    }
+
+    boolean isWanderFlight() {
+        return this.currentFlightRequest != null && this.currentFlightRequest.purpose() == DragonFlightRequest.Purpose.WANDER;
     }
 
     public List<AsyncFlightWaypointQueue.QueuedWaypoint> getQueuedWaypoints() {

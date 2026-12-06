@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonFlightCapable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 class AsyncFlightMovementExecutor {
     private static final double VERTICAL_TARGET_DEADZONE = 0.10D;
@@ -37,13 +38,13 @@ class AsyncFlightMovementExecutor {
                                 double speedModifier,
                                 double arrivalDist,
                                 boolean queueEmpty,
-                                DragonFlightRequest.Arrival arrival,
-                                boolean diveCommit,
+                                @Nullable DragonFlightRequest request,
                                 boolean touchdown) {
         Vec3 dragonPos = this.dragon.position();
         Vec3 currentVelocity = this.dragon.getDeltaMovement();
         boolean takingOff = this.flightCapable.isTakeoff();
-        boolean diving = diveCommit && !takingOff && !touchdown;
+        DragonFlightRequest.Arrival arrival = request == null ? DragonFlightRequest.Arrival.BRAKE : request.arrival();
+        boolean diving = request != null && request.purpose() == DragonFlightRequest.Purpose.DIVE && !takingOff && !touchdown;
         if (touchdown) {
             this.executeTouchdown(currentWaypoint, speedModifier);
             return;
@@ -103,7 +104,8 @@ class AsyncFlightMovementExecutor {
             Vec3 horizontalDirection = steeringDirection.multiply(1.0D, 0.0D, 1.0D).normalize();
             this.smoothedVelocity = horizontalDirection.scale(horizontalSpeed)
                     .add(0.0D, this.smoothedVelocity.y, 0.0D);
-            double acceleration = arrival == DragonFlightRequest.Arrival.PASS_THROUGH
+            double acceleration = request != null && request.purpose() != DragonFlightRequest.Purpose.WANDER
+                    && arrival == DragonFlightRequest.Arrival.PASS_THROUGH
                     ? FlightMotionPolicy.sprintAcceleration(desiredSpeed) : MAX_ACCELERATION;
             this.smoothedVelocity = diving
                     ? FlightMotionPolicy.limitDiveAcceleration(velocityBaseline, this.smoothedVelocity, acceleration)

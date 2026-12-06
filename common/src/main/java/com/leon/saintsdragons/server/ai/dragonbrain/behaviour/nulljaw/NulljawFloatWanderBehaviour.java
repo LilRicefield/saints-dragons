@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -54,7 +55,8 @@ public final class NulljawFloatWanderBehaviour extends DragonBehaviour<Nulljaw> 
             context.dragon().beginAiFlight();
             context.memories().set(
                     DragonMemories.MOVEMENT_INTENT,
-                    DragonMovementIntent.strictAir(target, SPEED)
+                    context.dragon().isTame() ? DragonMovementIntent.strictAir(target, SPEED)
+                            : DragonMovementIntent.flight(DragonFlightRequest.wander(target, SPEED, DragonFlightRequest.Arrival.BRAKE))
             );
         }
     }
@@ -95,8 +97,11 @@ public final class NulljawFloatWanderBehaviour extends DragonBehaviour<Nulljaw> 
 
     @Nullable
     private Vec3 findTarget(Nulljaw dragon) {
+        Vec3 heading = dragon.isTame() ? null : dragon.getAIMovement().flightSpace().wanderHeading();
         for (int attempt = 0; attempt < TARGET_ATTEMPTS; attempt++) {
-            Vec3 candidate = findCandidate(dragon);
+            boolean followCourse = heading != null && attempt < TARGET_ATTEMPTS / 2;
+            Vec3 candidate = findCandidate(dragon, followCourse ? heading : dragon.getViewVector(0.0F),
+                    followCourse ? (float)Math.PI / 6.0F : (float)Math.PI / 2.0F);
             if (isUsableTarget(dragon, candidate)) {
                 return candidate;
             }
@@ -105,20 +110,20 @@ public final class NulljawFloatWanderBehaviour extends DragonBehaviour<Nulljaw> 
     }
 
     @Nullable
-    private Vec3 findCandidate(Nulljaw dragon) {
-        Vec3 view = dragon.getViewVector(0.0F);
+    private Vec3 findCandidate(Nulljaw dragon, Vec3 view, float spread) {
         Vec3 candidate = HoverRandomPos.getPos(
                 dragon,
                 HORIZONTAL_RANGE,
                 VERTICAL_RANGE,
                 view.x,
                 view.z,
-                (float)Math.PI / 2.0F,
+                spread,
                 6,
                 4
         );
         if (candidate == null) {
-            Vec3 forward = dragon.position().add(view);
+            // AirAndWaterRandomPos expects a direction. Keep the old fallback for tamed floaters.
+            Vec3 forward = dragon.isTame() ? dragon.position().add(view) : view;
             candidate = AirAndWaterRandomPos.getPos(
                     dragon,
                     HORIZONTAL_RANGE,
@@ -126,7 +131,7 @@ public final class NulljawFloatWanderBehaviour extends DragonBehaviour<Nulljaw> 
                     -4,
                     forward.x,
                     forward.z,
-                    (float)Math.PI / 2.0F
+                spread
             );
         }
         if (candidate == null) {

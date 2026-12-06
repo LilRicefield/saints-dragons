@@ -106,7 +106,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
         }
         if (dragon.isLanding() || !landingRequested && shouldLandNow(dragon)) landingRequested = true;
         return dragon.isAerial() && (landingRequested || targetPosition == null
-                || dragon.distanceToSqr(targetPosition) > 9.0D);
+                || (usesAmbientCourse(dragon) && !currentCruiseDive) || dragon.distanceToSqr(targetPosition) > 9.0D);
     }
 
     @Override
@@ -150,8 +150,12 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
             return;
         }
 
-        if (needsNewCruiseTarget(dragon)) {
-            targetPosition = findCruiseTarget(dragon);
+        boolean needsTarget = needsNewCruiseTarget(dragon);
+        if (needsTarget || approachingWanderTarget(dragon)) {
+            Vec3 next = findCruiseTarget(dragon);
+            // An early handoff is optional. Keep flying the valid leg if the next one isn't ready.
+            if (next == null && !needsTarget) return;
+            targetPosition = next;
             timeSinceTargetChange = 0;
             if (targetPosition == null) {
                 beginLandingApproach(context);
@@ -235,17 +239,20 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
         return findCruiseTarget(dragon, getCruiseMinRange(dragon), getCruiseExtraRange(dragon));
     }
 
+    protected boolean usesAmbientCourse(T dragon) {
+        return !dragon.isTame();
+    }
+
     protected Vec3 findCruiseTarget(T dragon, double minimumRange, double extraRange) {
         int attempts = Math.max(1, getCruiseTargetAttempts(dragon));
         for (int attempt = 0; attempt < attempts; attempt++) {
             currentCruiseDive = false;
-            Vec3 cruiseTarget = dragon.findStandardAiFlightTarget(
-                    getCruiseTurnDegrees(dragon),
-                    minimumRange,
-                    extraRange,
-                    getMaxHeightAboveGround(dragon),
-                    dragon.isFlightControllerStuck()
-            );
+            Vec3 cruiseTarget = usesAmbientCourse(dragon) && attempt == 0
+                    ? dragon.getAIMovement().flightSpace().findCruiseTarget(getCruiseTurnDegrees(dragon),
+                        minimumRange, extraRange, getMaxHeightAboveGround(dragon),
+                        dragon.isFlightControllerStuck() || dragon.horizontalCollision, true)
+                    : dragon.findStandardAiFlightTarget(getCruiseTurnDegrees(dragon), minimumRange, extraRange,
+                        getMaxHeightAboveGround(dragon), dragon.isFlightControllerStuck());
             Vec3 target = adjustCruiseTarget(dragon, cruiseTarget);
             if (cruiseTarget != null && shouldUseAutonomousDiveTarget(dragon, cruiseTarget)) {
                 Vec3 diveTarget = buildAutonomousDiveTarget(dragon, cruiseTarget);
@@ -330,9 +337,18 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
         return dragon.tickCount % 20 == 0 && !dragon.isValidStandardFlightTarget(targetPosition);
     }
 
+    private boolean approachingWanderTarget(T dragon) {
+        if (currentCruiseDive || dragon.isTakeoff() || timeSinceTargetChange < 12 || timeSinceTargetChange % 5 != 0
+                || !usesAmbientCourse(dragon) || dragon.isFlightControllerRetrying()) return false;
+        return dragon.getAIMovement().flightSpace().canLeadWander(targetPosition, profile.targetReachedDistanceSq());
+    }
+
     protected void setMoveIntent(DragonBrainContext<T> context, Vec3 target, double speed) {
         if (target != null) {
-            context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.flight(DragonFlightRequest.cruise(target, speed)));
+            DragonFlightRequest request = usesAmbientCourse(context.dragon()) && !currentCruiseDive
+                    ? DragonFlightRequest.wander(target, speed, DragonFlightRequest.Arrival.PASS_THROUGH)
+                    : DragonFlightRequest.cruise(target, speed);
+            context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.flight(request));
         }
     }
 

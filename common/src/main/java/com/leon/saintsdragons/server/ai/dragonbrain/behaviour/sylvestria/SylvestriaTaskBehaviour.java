@@ -160,6 +160,12 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
     }
 
     @Override
+    protected boolean usesAmbientCourse(Sylvestria dragon) {
+        return super.usesAmbientCourse(dragon) && dragon.getWildHandler().canExploreForFood()
+                && !dragon.getWildHandler().wantsPerchFlight() && !dragon.getWildHandler().wantsFlightRetreat();
+    }
+
+    @Override
     protected @Nullable Vec3 findCruiseTarget(Sylvestria dragon) {
         var wild = dragon.getWildHandler();
         if (wild.wantsPerchFlight()) {

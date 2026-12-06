@@ -20,6 +20,10 @@ public record DragonFlightRequest(Vec3 target, double speedModifier, Purpose pur
         return new DragonFlightRequest(target, speed, Purpose.CRUISE, 0.0D, Arrival.BRAKE);
     }
 
+    public static DragonFlightRequest wander(Vec3 target, double speed, Arrival arrival) {
+        return new DragonFlightRequest(target, speed, Purpose.WANDER, 0.0D, arrival);
+    }
+
     public static DragonFlightRequest track(Vec3 target, double speed) {
         return track(target, speed, 0.0D);
     }
@@ -45,13 +49,14 @@ public record DragonFlightRequest(Vec3 target, double speedModifier, Purpose pur
     }
 
     public boolean requestsSprint() {
-        return speedModifier > 0.0D && purpose != Purpose.CRUISE && arrival == Arrival.PASS_THROUGH;
+        return speedModifier > 0.0D && purpose != Purpose.CRUISE && purpose != Purpose.WANDER
+                && arrival == Arrival.PASS_THROUGH;
     }
 
     public double arrivalDistance(double width) {
         return arrivalTolerance > 0.0D ? arrivalTolerance : Math.max(0.75D, 1.5D * Math.max(1.0D, Math.sqrt(width * 2.0D)));
     }
 
-    public enum Purpose { CRUISE, TRACK, MANEUVER, DIVE }
+    public enum Purpose { CRUISE, TRACK, MANEUVER, DIVE, WANDER }
     public enum Arrival { BRAKE, PASS_THROUGH }
 }
