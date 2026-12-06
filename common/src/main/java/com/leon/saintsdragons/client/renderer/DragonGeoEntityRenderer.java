@@ -3,6 +3,7 @@ package com.leon.saintsdragons.client.renderer;
 import com.leon.saintsdragons.client.renderer.layer.VariantGlowLayer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -30,6 +31,7 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.model.data.EntityModelData;
@@ -74,9 +76,26 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         // The smoothed yaw velocity is twice the body turn in degrees per tick.
         float turn = Mth.clamp((float) entity.getYawVelocity().get(partialTick) / 10.0F, -1.0F, 1.0F);
         float lean = MAX_GROUND_LEAN_DEGREES * stride * turn;
-        if (Math.abs(lean) > 0.001F) {
+        if (Math.abs(lean) > 0.001F && !entity.isExecutingCombatAction() && isPlayingGroundGait(entity)) {
             poseStack.mulPose(Axis.ZN.rotationDegrees(lean));
         }
+    }
+
+    private boolean isPlayingGroundGait(T entity) {
+        var movement = entity.getAnimatableInstanceCache().getManagerForId(getInstanceId(entity))
+                .getAnimationControllers().get(AnimationHelper.MOVEMENT_CONTROLLER);
+        if (movement == null || movement.getTriggeredAnimation() != null
+                || movement.getAnimationState() == AnimationController.State.STOPPED) {
+            return false;
+        }
+
+        var current = movement.getCurrentAnimation();
+        if (current == null) return false;
+        String name = current.animation().name();
+        return switch (name.substring(name.lastIndexOf('.') + 1)) {
+            case "walk", "run", "walk2", "run2" -> true;
+            default -> false;
+        };
     }
 
     @Override
