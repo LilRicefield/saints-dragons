@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Predator;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
@@ -180,6 +181,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_PENDING_ADULT_TEXTURE_VARIANT_ID =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Long> DATA_ROAR_VISUAL_START =
+            SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.LONG);
     public static final int HUNGER_MAX = DragonHungerComponent.HUNGER_MAX;
     public static final int HAPPINESS_MAX = DragonHappinessComponent.HAPPINESS_MAX;
     private DragonAbility<?> activeAbility = null;
@@ -549,6 +552,21 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.entityData.define(DATA_PENDING_ADULT_TEXTURE_VARIANT, -1);
         this.entityData.define(DATA_TEXTURE_VARIANT_ID, SaintsDragonVariantRegistry.DEFAULT_VARIANT_ID.toString());
         this.entityData.define(DATA_PENDING_ADULT_TEXTURE_VARIANT_ID, "");
+        this.entityData.define(DATA_ROAR_VISUAL_START, -1L);
+    }
+
+    protected final void setRoarVisualsActive(boolean active) {
+        if (!level().isClientSide) {
+            entityData.set(DATA_ROAR_VISUAL_START, active ? level().getGameTime() : -1L);
+        }
+    }
+
+    public final long getRoarVisualStartTick() {
+        return entityData.get(DATA_ROAR_VISUAL_START);
+    }
+
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        return null;
     }
 
     @Override

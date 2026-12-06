@@ -286,6 +286,16 @@ public final class IgnivorusStatProfile {
         public static final int FLEX_SOUND_TICKS = 189;
         public static final int FLEX2_SOUND_TICKS = 237;
         public static final int FLEX2_CONTROL_LOCK_TICKS = 168;
+        public static final int FLEX_ROAR_START_TICK = (int) Math.round(2.75D * 20.0D);
+        public static final int FLEX_ROAR_END_TICK = (int) Math.round(6.13D * 20.0D);
+        public static final int FLEX2_SHAKE_START_TICK = (int) Math.round(2.40D * 20.0D);
+        public static final int FLEX2_SHAKE_END_TICK = (int) Math.round(6.5D * 20.0D);
+        public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
+                48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
+        public static final ScreenShakeProfile FLEX2_SHAKE = new ScreenShakeProfile(
+                48.0F, 3.5F, FLEX2_SHAKE_END_TICK - FLEX2_SHAKE_START_TICK, 20);
+        public static final RoarVfxProfile FLEX_ROAR_VISUALS = flexRoarVisuals(FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK);
+        public static final RoarVfxProfile FLEX2_ROAR_VISUALS = flexRoarVisuals(FLEX2_SHAKE_START_TICK, FLEX2_SHAKE_END_TICK);
         public static final double BABY_MAX_HEALTH = 90.0D;
         public static final double BABY_ARMOR = 0.0D;
         public static final float TAMING_HEALTH_RATIO = 1.0F / 3.0F;
@@ -294,6 +304,12 @@ public final class IgnivorusStatProfile {
         public static final double FALLBACK_ULTIMATE_TRIGGER_HEALTH_FRACTION = 0.6D;
 
         private Entity() {
+        }
+
+        private static RoarVfxProfile flexRoarVisuals(int startTick, int endTick) {
+            return new RoarVfxProfile("fireBone", "headController", startTick, endTick,
+                    new RoarVfxProfile.Ring(5.0F, 0.62F, 4.0F),
+                    new RoarVfxProfile.Spray(36, 0.60D, 0.30D, 0.85D, 0xFFF3D9));
         }
     }
 
@@ -470,6 +486,7 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class MagmaUpheavalAbility {
+        public static final ScreenShakeProfile SCREEN_SHAKE = new ScreenShakeProfile(30.0F, 1.8F, 72, 72);
         public static final float BASE_DAMAGE = (float) Config.MAGMA_UPHEAVAL_DAMAGE;
         public static final float DAMAGE_PER_WAVE = 4.0f;
         public static final double BASE_KNOCKBACK = 0.9D;
@@ -535,8 +552,17 @@ public final class IgnivorusStatProfile {
         public static final int SPEC_PUFF_COUNT = 64;
         public static final double FIRE_PUFF_VIEW_DISTANCE_SQR = 128.0D * 128.0D;
         public static final int PHASE2_SKYFALL_OFFSET = 16;
+        public static final int SCREEN_SHAKE_END_TICK = (int) Math.round(10.67D * 20.0D);
+        public static final int PHASE2_SCREEN_SHAKE_END_TICK = (int) Math.round(9.67D * 20.0D);
+        public static final ScreenShakeProfile SCREEN_SHAKE = screenShake(SCREEN_SHAKE_END_TICK - SKYFALL_EXPLOSION_TICK);
+        public static final ScreenShakeProfile PHASE2_SCREEN_SHAKE = screenShake(
+                PHASE2_SCREEN_SHAKE_END_TICK - (SKYFALL_EXPLOSION_TICK - PHASE2_SKYFALL_OFFSET));
 
         private SkyfallAbility() {
+        }
+
+        private static ScreenShakeProfile screenShake(int durationTicks) {
+            return new ScreenShakeProfile((float) SkyfallEffect.MAX_RADIUS, 4.0F, durationTicks, durationTicks);
         }
     }
 
@@ -606,7 +632,7 @@ public final class IgnivorusStatProfile {
 
     public static final class SkyfallEffect {
         public static final int DURATION = 20;
-        public static final double MAX_RADIUS = 48.0;
+        public static final double MAX_RADIUS = 64.0D;
         public static final float DEFAULT_DAMAGE = 100.0F;
         public static final int FIRE_SECONDS = 8;
         public static final double KNOCKBACK_STRENGTH = 1.2D;

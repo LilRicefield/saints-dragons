@@ -2,6 +2,8 @@ package com.leon.saintsdragons.client.renderer;
 
 import com.leon.saintsdragons.client.renderer.layer.VariantGlowLayer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.DragonRoarVfxRenderer;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -135,6 +137,13 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                           float alpha) {
         this.lastBakedModel = model;
         enableTrackingForBones(model);
+        RoarVfxProfile roar = entity.getRoarVfxProfile();
+        if (!isReRender && roar != null && DragonRoarVfxRenderer.needsMouthPose(entity)) {
+            model.getBone(roar.mouthBone()).ifPresent(bone -> bone.setTrackingMatrices(true));
+            if (roar.directionBone() != null && entity.getRoarVisualStartTick() >= 0L) {
+                model.getBone(roar.directionBone()).ifPresent(bone -> bone.setTrackingMatrices(true));
+            }
+        }
         RiderConfig.RiderSpec riderSpec = RiderConfig.getSpec(entity);
         if (riderSpec != null) {
             riderSpec.seats().forEach((index, seat) -> {
@@ -182,6 +191,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
 
             if (extractWorldRenderData && this.renderedModelThisPass) {
                 sampleLocators(entity);
+                renderRoarEffects(entity, poseStack, bufferSource, partialTick);
                 afterDragonRender(entity, poseStack, bufferSource, partialTick);
             }
         } finally {
@@ -258,6 +268,25 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     }
 
     protected void afterDragonRender(T entity, PoseStack poseStack, MultiBufferSource bufferSource, float partialTick) {
+    }
+
+    private void renderRoarEffects(T entity, PoseStack poses, MultiBufferSource buffers, float partialTick) {
+        RoarVfxProfile profile = entity.getRoarVfxProfile();
+        if (profile == null) return;
+
+        Vec3 mouth = null;
+        Vec3 direction = Vec3.ZERO;
+        if (DragonRoarVfxRenderer.needsMouthPose(entity)) {
+            mouth = getBoneWorldPosition(profile.mouthBone());
+            if (mouth != null) {
+                if (profile.directionBone() != null && entity.getRoarVisualStartTick() >= 0L) {
+                    Vec3 head = getBoneWorldPosition(profile.directionBone());
+                    if (head != null) direction = mouth.subtract(head);
+                }
+                mouth = mouth.subtract(entity.position());
+            }
+        }
+        DragonRoarVfxRenderer.render(entity, profile, mouth, direction, poses, buffers, partialTick);
     }
 
     protected Vec3 getBoneWorldPosition(String boneName) {

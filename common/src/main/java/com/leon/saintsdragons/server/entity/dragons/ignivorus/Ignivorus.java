@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.dragons.ignivorus;
 
 import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
@@ -9,6 +10,7 @@ import com.leon.saintsdragons.server.entity.part.IgnivorusCollisionState;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.dragon.profile.ScreenShakeProfile;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 
@@ -64,6 +66,7 @@ import com.leon.saintsdragons.server.entity.component.IgnivorusCataclysmicCharge
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.interfaces.PassiveTreeDestroyer;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
@@ -190,6 +193,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     public static final EntityDataAccessor<Boolean> DATA_BULLDOZING =
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_PHASE2 =
+            SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_FLEX_ROAR_PHASE2 =
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_LEAPING =
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
@@ -459,6 +464,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     );
     private long lastAiLandedAnimTick = -40L;
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     private final DragonRoostComponent roostComponent = new DragonRoostComponent(
             this,
             IGNIVORUS_ROOST_STRUCTURE,
@@ -541,6 +548,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         this.entityData.define(DATA_RIDER_LANDING_BLEND, false);
         this.entityData.define(DATA_BULLDOZING, false);
         this.entityData.define(DATA_PHASE2, false);
+        this.entityData.define(DATA_FLEX_ROAR_PHASE2, false);
         this.entityData.define(DATA_LEAPING, false);
         this.entityData.define(DATA_LEAP_ANIM_STATE, 0);
         this.entityData.define(DATA_LEAP_MOVE_TICKS, 0);
@@ -764,6 +772,9 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         cataclysmicCharge.abort("death");
         if (!level().isClientSide) {
             clearRiderControlLock();
+            setRoarVisualsActive(false);
+            flexShakeId = 0L;
+            shakeEmitter.clear();
             this.getNavigation().stop();
             this.setTarget(null);
         }
@@ -797,6 +808,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public void remove(@NotNull RemovalReason reason) {
+        if (!level().isClientSide) shakeEmitter.clear();
         super.remove(reason);
     }
 
@@ -1716,7 +1728,19 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
-        getSoundHandler().playVocal(isPhase2Active() ? "ignivorus_flex2" : "ignivorus_flex");
+        boolean phase2 = isPhase2Active();
+        if (!isSleeping() && !isSleepTransitioning() && !isStayOrSitMuted()) {
+            entityData.set(DATA_FLEX_ROAR_PHASE2, phase2);
+            setRoarVisualsActive(true);
+        }
+        getSoundHandler().playVocal(phase2 ? "ignivorus_flex2" : "ignivorus_flex");
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        if (isBaby()) return null;
+        return entityData.get(DATA_FLEX_ROAR_PHASE2)
+                ? IgnivorusStatProfile.Entity.FLEX2_ROAR_VISUALS : IgnivorusStatProfile.Entity.FLEX_ROAR_VISUALS;
     }
 
     @Override
@@ -3647,6 +3671,34 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
     private void tickScreenShake() {
         screenShakeComponent.tick();
+        if (level().isClientSide) return;
+        tickFlexRoar();
+        shakeEmitter.tick();
+    }
+
+    private void tickFlexRoar() {
+        long startedAt = getRoarVisualStartTick();
+        if (startedAt < 0L) return;
+        long elapsed = level().getGameTime() - startedAt;
+        boolean phase2 = entityData.get(DATA_FLEX_ROAR_PHASE2);
+        RoarVfxProfile visuals = getRoarVfxProfile();
+        boolean cancelled = !isRiderLookLocked() || phase2 != isPhase2Active();
+        if (cancelled || visuals == null || elapsed >= visuals.endTick()) {
+            shakeEmitter.cancel(flexShakeId);
+            setRoarVisualsActive(false);
+            flexShakeId = 0L;
+        } else if (flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            ScreenShakeProfile shake = phase2 ? IgnivorusStatProfile.Entity.FLEX2_SHAKE : IgnivorusStatProfile.Entity.FLEX_SHAKE;
+            flexShakeId = shakeEmitter.play(shake, (int) (visuals.endTick() - elapsed));
+        }
+    }
+
+    public void broadcastScreenShake(ScreenShakeProfile profile) {
+        shakeEmitter.play(profile);
+    }
+
+    public void broadcastScreenShake(ScreenShakeProfile profile, Vec3 origin) {
+        shakeEmitter.play(profile, origin);
     }
 
     @Override

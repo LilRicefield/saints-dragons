@@ -1,10 +1,13 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.ignivorus;
 
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.SkyfallAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile.SkyfallEffect;
 
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
+import com.leon.saintsdragons.common.network.MessageIgnivorusSkyfallFlash;
+import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.common.particle.FireBreathParticleData;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -133,7 +136,6 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
             if (!novaSpawned && ticks >= SkyfallAbility.SKYFALL_EXPLOSION_TICK) {
                 novaSpawned = true;
                 spawnNovaEntity();
-                getUser().triggerScreenShake(3.5F);
             }
             return;
         }
@@ -270,6 +272,9 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
                 dragon.markWildLowHealthUltimateTriggered();
             }
             nova.detonate();
+            dragon.broadcastScreenShake(phase2SkyfallMode ? SkyfallAbility.PHASE2_SCREEN_SHAKE : SkyfallAbility.SCREEN_SHAKE,
+                    novaPos);
+            broadcastWhiteFlash(server, novaPos);
         }
 
         if (!airSkyfallMode) {
@@ -281,6 +286,18 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
         }
 
         spawnExplosionFire(server, center);
+    }
+
+    private void broadcastWhiteFlash(ServerLevel server, Vec3 origin) {
+        double radius = SkyfallEffect.MAX_RADIUS;
+        double radiusSquared = radius * radius;
+        for (var viewer : server.players()) {
+            double distanceSquared = viewer.getCamera().distanceToSqr(origin);
+            if (distanceSquared > radiusSquared) continue;
+
+            float distance = viewer.getVehicle() == getUser() ? 0.0F : (float) Math.sqrt(distanceSquared);
+            NetworkHandler.sendToPlayer(viewer, new MessageIgnivorusSkyfallFlash(distance));
+        }
     }
 
     private void spawnSkyfallAbsorb() {

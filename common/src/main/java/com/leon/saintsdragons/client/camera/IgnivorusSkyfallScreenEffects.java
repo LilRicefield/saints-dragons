@@ -4,45 +4,68 @@ import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.Ignivoru
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class IgnivorusSkyfallScreenEffects {
+    private static final int FLASH_DURATION_TICKS = 5;
+    private static final int AFTERGLOW_DURATION_TICKS = 20;
+    private static final float DISTANCE_FALLOFF = 80.0F;
+    private static final List<Flash> flashes = new ArrayList<>();
+    private static ClientLevel flashLevel;
+
     private IgnivorusSkyfallScreenEffects() {}
 
-    private static float[] sample(float partialTick) {
+    public static void receiveFlash(float distance) {
+        ClientLevel level = Minecraft.getInstance().level;
+        updateFlashLevel(level);
+        if (level != null) {
+            flashes.add(new Flash(level.getGameTime(), 1.0F - smooth(distance / DISTANCE_FALLOFF)));
+        }
+    }
+
+    public static double fovMultiplier(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
-        float fov = 0.0F, flash = 0.0F, afterglow = 0.0F;
-        if (mc.level == null || mc.player == null || mc.screen != null) return new float[]{0, 0, 0};
+        if (mc.level == null || mc.player == null || mc.screen != null) return 1.0D;
+
+        float fov = 0.0F;
         for (var entity : mc.level.entitiesForRendering()) {
             if (!(entity instanceof Ignivorus dragon) || !dragon.isAlive()) continue;
             float elapsed = dragon.getSkyfallElapsedTicks(partialTick);
             if (elapsed < 0.0F) continue;
             float time = elapsed - IgnivorusSkyfallAbility.SKYFALL_EXPLOSION_TICK;
             float strength = mc.player.getVehicle() == dragon ? 1.0F
-                    : 1.0F - smooth((float) (mc.gameRenderer.getMainCamera().getPosition().distanceTo(dragon.position()) / 80.0D));
+                    : 1.0F - smooth((float) (mc.gameRenderer.getMainCamera().getPosition().distanceTo(dragon.position()) / DISTANCE_FALLOFF));
             if (time < 0.0F) {
                 float build = smooth((time + 60.0F) / 52.0F);
                 float reset = smooth((-time - 2.0F) / 6.0F);
                 fov = Math.max(fov, 0.18F * build * reset * strength);
             } else {
                 fov = Math.max(fov, 0.50F * smooth(time / 2.0F) * (1.0F - smooth((time - 2.0F) / 22.0F)) * strength);
-                flash = Math.max(flash, 0.9F * (1.0F - smooth(time / 5.0F)) * strength);
-                float settle = smooth(time / 4.0F) * (1.0F - smooth((time - 4.0F) / 16.0F));
-                afterglow = Math.max(afterglow, settle * strength);
             }
         }
-        return new float[]{fov, flash, afterglow};
-    }
-
-    public static double fovMultiplier(float partialTick) {
-        return 1.0D + sample(partialTick)[0];
+        return 1.0D + fov;
     }
 
     public static void renderFlash(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
-        float[] effects = sample(partialTick);
-        int alpha = (int) (effects[1] * 255.0F);
-        float afterglow = effects[2];
+        updateFlashLevel(mc.level);
+        if (mc.level == null || mc.player == null || mc.screen != null || flashes.isEmpty()) return;
+
+        long now = mc.level.getGameTime();
+        flashes.removeIf(flash -> now - flash.startTick() >= AFTERGLOW_DURATION_TICKS);
+        float white = 0.0F;
+        float afterglow = 0.0F;
+        for (Flash flash : flashes) {
+            float age = (float) (now - flash.startTick()) + partialTick;
+            white = Math.max(white, 0.9F * (1.0F - smooth(age / FLASH_DURATION_TICKS)) * flash.strength());
+            float settle = smooth(age / 4.0F) * (1.0F - smooth((age - 4.0F) / (AFTERGLOW_DURATION_TICKS - 4.0F)));
+            afterglow = Math.max(afterglow, settle * flash.strength());
+        }
+        int alpha = (int) (white * 255.0F);
         if (alpha <= 0 && afterglow <= 0.001F) return;
         GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
         graphics.pose().translate(0.0D, 0.0D, 1000.0D);
@@ -70,8 +93,17 @@ public final class IgnivorusSkyfallScreenEffects {
         graphics.flush();
     }
 
+    private static void updateFlashLevel(ClientLevel level) {
+        if (flashLevel != level) {
+            flashLevel = level;
+            flashes.clear();
+        }
+    }
+
     private static float smooth(float value) {
         value = Mth.clamp(value, 0.0F, 1.0F);
         return value * value * (3.0F - 2.0F * value);
     }
+
+    private record Flash(long startTick, float strength) {}
 }

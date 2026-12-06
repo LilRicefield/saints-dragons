@@ -2,6 +2,8 @@ package com.leon.saintsdragons.client.network;
 
 import com.leon.saintsdragons.client.debug.DragonDebugClient;
 import com.leon.saintsdragons.client.camera.ClientCameraImpulse;
+import com.leon.saintsdragons.client.camera.DragonScreenShake;
+import com.leon.saintsdragons.client.camera.IgnivorusSkyfallScreenEffects;
 import com.leon.saintsdragons.client.camera.BloodTempestKatanaVisuals;
 import com.leon.saintsdragons.client.camera.DragonlordFlightVisuals;
 import com.leon.saintsdragons.client.camera.DragonlordFlightBoostController;
@@ -34,6 +36,8 @@ import com.leon.saintsdragons.common.network.MessageDragonlordFlightBoost;
 import com.leon.saintsdragons.common.network.MessageDragonMovingSound;
 import com.leon.saintsdragons.common.network.MessageBloodTempestAfterimage;
 import com.leon.saintsdragons.common.network.MessageCameraImpulse;
+import com.leon.saintsdragons.common.network.MessageDragonScreenShake;
+import com.leon.saintsdragons.common.network.MessageIgnivorusSkyfallFlash;
 import com.leon.saintsdragons.common.network.MessageMountedTeleport;
 import com.leon.saintsdragons.common.network.MessageSwarmBattleMusic;
 import com.leon.saintsdragons.common.network.MessageSwarmWaveBar;
@@ -180,6 +184,14 @@ public final class ClientPacketHandlers {
         }
         float proximity = 1.0F - Mth.clamp((float) (distance / message.radius()), 0.0F, 1.0F);
         ClientCameraImpulse.trigger(message.intensity() * (0.35F + proximity * 0.65F), message.durationTicks());
+    }
+
+    public static void handleDragonScreenShake(MessageDragonScreenShake message) {
+        DragonScreenShake.receive(Minecraft.getInstance().level, message);
+    }
+
+    public static void handleIgnivorusSkyfallFlash(MessageIgnivorusSkyfallFlash message) {
+        IgnivorusSkyfallScreenEffects.receiveFlash(message.distance());
     }
 
     public static void handleDragonlordFlightBoost(MessageDragonlordFlightBoost message) {

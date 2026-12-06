@@ -143,8 +143,7 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
                     poseStack, bufferSource, partialTick);
             IgnivorusSkyfallChargeRenderer.render(entity, TRACKED_BONES, this::getBoneWorldPosition,
                     poseStack, bufferSource, partialTick);
-            IgnivorusFireballMouthRenderer.render(
-                    entity, getBoneWorldPosition(FIRE_BONE), poseStack, bufferSource, partialTick);
+            IgnivorusFireballMouthRenderer.render(entity, mouth, poseStack, bufferSource, partialTick);
             captureCollisionPose(entity);
             DragonDiveTrailRenderer.render(entity,
                     getBoneWorldPosition(DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE),

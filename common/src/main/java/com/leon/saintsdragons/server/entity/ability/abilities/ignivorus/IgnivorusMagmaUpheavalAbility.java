@@ -46,7 +46,7 @@ public class IgnivorusMagmaUpheavalAbility extends DragonAbility<Ignivorus> {
             Ignivorus dragon = getUser();
             dragon.triggerHitboxAnimation(IgnivorusAnimationHandler.ACTION_CONTROLLER, "roar");
             dragon.lockAbilities(MagmaUpheavalAbility.STARTUP_TICKS + MagmaUpheavalAbility.ACTIVE_TICKS + MagmaUpheavalAbility.RECOVERY_TICKS);
-            dragon.triggerScreenShake(1.8F);
+            dragon.broadcastScreenShake(MagmaUpheavalAbility.SCREEN_SHAKE);
 
             soundQueued = true;
             wavesSpawned = 0;

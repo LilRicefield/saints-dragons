@@ -278,6 +278,10 @@ public final class NetworkHandler {
                 MessageFeatherFlareStun::encode, MessageFeatherFlareStun::decode, MessageFeatherFlareStun::handle);
         NETWORK.registerClientbound(MessageDragonCombatDebug.class, id("dragon_combat_debug"),
                 MessageDragonCombatDebug::encode, MessageDragonCombatDebug::decode, MessageDragonCombatDebug::handle);
+        NETWORK.registerClientbound(MessageDragonScreenShake.class, id("dragon_screen_shake"),
+                MessageDragonScreenShake::encode, MessageDragonScreenShake::decode, MessageDragonScreenShake::handle);
+        NETWORK.registerClientbound(MessageIgnivorusSkyfallFlash.class, id("ignivorus_skyfall_flash"),
+                MessageIgnivorusSkyfallFlash::encode, MessageIgnivorusSkyfallFlash::decode, MessageIgnivorusSkyfallFlash::handle);
 
     }
 
