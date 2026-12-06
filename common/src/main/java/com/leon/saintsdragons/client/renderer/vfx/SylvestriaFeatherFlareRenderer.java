@@ -16,14 +16,11 @@ import java.util.WeakHashMap;
 
 public final class SylvestriaFeatherFlareRenderer {
     private static final ResourceLocation STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
-    private static final ResourceLocation[] CIRCLE = new ResourceLocation[12];
+    private static final ResourceLocation[] CIRCLE = CircleThinningTextures.frames();
     private static final ResourceLocation[] IMPACT = new ResourceLocation[8];
     private static final Map<Sylvestria, Burst> BURSTS = new WeakHashMap<>();
 
     static {
-        for (int i = 0; i < CIRCLE.length; i++) {
-            CIRCLE[i] = SaintsDragonsCommon.rl("textures/particle/shared/rings/circle_thinning/circle_thinning" + i + ".png");
-        }
         for (int i = 0; i < IMPACT.length; i++) {
             IMPACT[i] = SaintsDragonsCommon.rl("textures/particle/shared/impact/toon_impact_green" + i + ".png");
         }

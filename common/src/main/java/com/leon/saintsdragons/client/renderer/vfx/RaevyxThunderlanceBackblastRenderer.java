@@ -6,7 +6,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 
-public final class RaevyxBeamBackblastRenderer {
+public final class RaevyxThunderlanceBackblastRenderer {
     private static final float ARM_LENGTH = 6.0F;
     private static final float LIGHTNING_WIDTH_SCALE = 0.75F;
     private static final float ARM_ANGLE_DEGREES = 25.0F;
@@ -15,7 +15,7 @@ public final class RaevyxBeamBackblastRenderer {
     private static final long LEFT_SEED_SALT = 0xA54FF53A5F1D36F1L;
     private static final long RIGHT_SEED_SALT = 0x510E527FADE682D1L;
 
-    private RaevyxBeamBackblastRenderer() {
+    private RaevyxThunderlanceBackblastRenderer() {
     }
     public static void render(PoseStack poses, MultiBufferSource buffers, Vec3 mouth,
                               float bodyYaw, float visibility, float ageInTicks,

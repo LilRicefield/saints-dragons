@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.ui.codex;
 
+import com.leon.saintsdragons.client.renderer.vfx.CircleThinningTextures;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.network.MessageDragonTraitRerollRequest;
 import com.leon.saintsdragons.common.network.MessageDragonTraitRerollState;
@@ -31,13 +32,10 @@ public final class CodexTraitRerollPanel {
     private static final ResourceLocation GLOWING_EMITTER =
             SaintsDragonsCommon.rl("textures/particle/shared/emitters/glowing_emitter.png");
     private static final ResourceLocation STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
-    private static final ResourceLocation[] THINNING_CIRCLE = new ResourceLocation[12];
+    private static final ResourceLocation[] THINNING_CIRCLE = CircleThinningTextures.frames();
     private static final ResourceLocation[] VIOLET_SHATTER = new ResourceLocation[27];
     private static final ResourceLocation[] STAR_BURST_YELLOW = new ResourceLocation[17];
     static {
-        for (int i = 0; i < THINNING_CIRCLE.length; i++) {
-            THINNING_CIRCLE[i] = SaintsDragonsCommon.rl("textures/particle/shared/rings/circle_thinning/circle_thinning" + i + ".png");
-        }
         for (int i = 0; i < VIOLET_SHATTER.length; i++) {
             VIOLET_SHATTER[i] = SaintsDragonsCommon.rl("textures/particle/shared/explosions/violet_shatter/violet_shatter" + i + ".png");
         }

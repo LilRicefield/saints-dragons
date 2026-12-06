@@ -16,7 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-public final class RaevyxBeamLightningRenderer {
+public final class RaevyxThunderlanceLightningRenderer {
     // Each full texture spans half the current beam, with overlapping edges for scrolling.
     private static final float RIBBON_TEXTURE_CYCLES = 2.0F;
     private static final float OBSERVER_RIBBON_WIDTH_SCALE = 1.5F;
@@ -137,7 +137,7 @@ public final class RaevyxBeamLightningRenderer {
         }
     }
 
-    private RaevyxBeamLightningRenderer() {
+    private RaevyxThunderlanceLightningRenderer() {
     }
 
     public static void render(Raevyx raevyx, PoseStack poseStack, MultiBufferSource bufferSource,

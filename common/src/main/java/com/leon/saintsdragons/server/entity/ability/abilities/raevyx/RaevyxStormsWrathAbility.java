@@ -41,6 +41,7 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
     private int strikeCooldown = 0;
     private List<Integer> targetIds = Collections.emptyList();
     private int targetCursor = 0;
+    private long shakeId;
 
     public RaevyxStormsWrathAbility(DragonAbilityType<Raevyx, RaevyxStormsWrathAbility> type, Raevyx user) {
         super(type, user, TRACK, RaevyxStatProfile.StormsWrathAbility.COOLDOWN_TICKS);
@@ -51,6 +52,7 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
         if (section == null) return;
         if (section.sectionType == AbilitySectionType.STARTUP) {
             getUser().getSoundHandler().playVocal("roar");
+            shakeId = getUser().startStormsWrathRoar();
             selectLightningTargets();
             int count = targetIds.size();
             boolean isSupercharged = getUser().isSupercharged();
@@ -72,10 +74,6 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
         var section = getCurrentSection();
         if (section == null) return;
 
-        if (!getUser().level().isClientSide) {
-            getUser().triggerScreenShake(1.0F);
-        }
-
         if (section.sectionType == AbilitySectionType.ACTIVE && strikesLeft > 0 && !getUser().level().isClientSide) {
             if (strikeCooldown > 0) {
                 strikeCooldown--;
@@ -85,6 +83,13 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
                 strikeCooldown = RaevyxStatProfile.StormsWrathAbility.STRIKE_INTERVAL_MIN_TICKS + getUser().getRandom().nextInt(RaevyxStatProfile.StormsWrathAbility.STRIKE_INTERVAL_RANDOM_TICKS);
             }
         }
+    }
+
+    @Override
+    public void end() {
+        getUser().endStormsWrathRoar(shakeId);
+        shakeId = 0L;
+        super.end();
     }
 
     private void selectLightningTargets() {

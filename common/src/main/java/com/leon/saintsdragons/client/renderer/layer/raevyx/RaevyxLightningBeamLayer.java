@@ -2,10 +2,10 @@ package com.leon.saintsdragons.client.renderer.layer.raevyx;
 
 import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
-import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
-import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamBackblastRenderer;
-import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamIntroRenderer;
-import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamImpactRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxThunderlanceLightningRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxThunderlanceBackblastRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxThunderlanceIntroRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxThunderlanceImpactRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.AttachedWindRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.AttachedPlaneFlipbookRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.AttachedBillboardFlipbookRenderer;
@@ -125,7 +125,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         Vec3 mouthWorld;
         Vec3 end;
         Vec3 liveMouth = null;
-        if (beaming || RaevyxBeamIntroRenderer.isActive(animatable, partialTick)
+        if (beaming || RaevyxThunderlanceIntroRenderer.isActive(animatable, partialTick)
                 || state.wind.isActive() || state.mouthRing.isActive()
                 || state.mouthSwirl.isActive() || state.visibility > 0.001F) {
             liveMouth = getBoneWorldPositionInterpolated(bakedModel, "beamBone", animatable, partialTick);
@@ -223,7 +223,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
             if (state.lastSprayTick != animatable.tickCount && !minecraft.isPaused()
                     && !ShaderPassCompatibility.isIrisShadowPass()) {
                 state.lastSprayTick = animatable.tickCount;
-                RaevyxBeamLightningRenderer.emitOutwardSpray(animatable, visualStartWorld, renderedEndWorld);
+                RaevyxThunderlanceLightningRenderer.emitOutwardSpray(animatable, visualStartWorld, renderedEndWorld);
             }
         }
 
@@ -236,7 +236,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
         // Retain the beam placement for the centers of the attached sprites.
         state.beamPose = new Matrix4f(poseStack.last().pose());
         state.beamLength = visualRenderLength;
-        RaevyxBeamLightningRenderer.render(animatable, poseStack, bufferSource,
+        RaevyxThunderlanceLightningRenderer.render(animatable, poseStack, bufferSource,
                 visualRenderLength, visScale, ageInTicks,
                 visualStartWorld, renderedEndWorld, localRiderFirstPerson);
         poseStack.popPose();
@@ -254,14 +254,14 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
             // Cancel the outer pose only to recover entity-relative particle positions.
             // The billboard itself receives the clean pose and camera quaternion.
             Matrix4f beamToEntity = new Matrix4f(entityPose.last().pose()).invert().mul(state.beamPose);
-            RaevyxBeamLightningRenderer.renderAttachedEffects(entity, entityPose, buffers, beamToEntity,
+            RaevyxThunderlanceLightningRenderer.renderAttachedEffects(entity, entityPose, buffers, beamToEntity,
                     state.beamLength, visibility, time);
         }
         double x = Mth.lerp(partialTick, entity.xo, entity.getX());
         double y = Mth.lerp(partialTick, entity.yo, entity.getY());
         double z = Mth.lerp(partialTick, entity.zo, entity.getZ());
         RaevyxVfxColor color = RaevyxVfxColor.fromRgb(entity.getVfxColor());
-        RaevyxBeamBackblastRenderer.render(entityPose, buffers, state.liveMouth.subtract(x, y, z),
+        RaevyxThunderlanceBackblastRenderer.render(entityPose, buffers, state.liveMouth.subtract(x, y, z),
                 Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot), visibility, time,
                 entity.getUUID().getMostSignificantBits() ^ entity.getUUID().getLeastSignificantBits(),
                 color);
@@ -271,11 +271,11 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
             float fireAge = entity.getClientBeamFireAge(partialTick);
             // Joining while a beam is already active deliberately has no intro timestamp.
             float impactAge = fireAge >= 0.0F ? fireAge : time;
-            RaevyxBeamImpactRenderer.render(entityPose, buffers, state.renderedTip.subtract(x, y, z),
+            RaevyxThunderlanceImpactRenderer.render(entityPose, buffers, state.renderedTip.subtract(x, y, z),
                     introDirection, impactAge, color,
                     entity.getUUID().getMostSignificantBits() ^ entity.getUUID().getLeastSignificantBits());
         }
-        RaevyxBeamIntroRenderer.render(entity, entityPose, buffers, partialTick,
+        RaevyxThunderlanceIntroRenderer.render(entity, entityPose, buffers, partialTick,
                 state.liveMouth, new Vec3(x, y, z), introDirection);
         Vec3 swirlWorld = state.liveMouth;
         if (state.lastMouth != null && state.lastEnd != null) {
@@ -306,7 +306,7 @@ public class RaevyxLightningBeamLayer extends GeoRenderLayer<Raevyx> {
                     && state.lastOpeningBurstTick != fireStartTick && !Minecraft.getInstance().isPaused()
                     && !ShaderPassCompatibility.isIrisShadowPass()) {
                 state.lastOpeningBurstTick = fireStartTick;
-                RaevyxBeamLightningRenderer.emitMouthBurst(entity, flashWorld, introDirection.normalize());
+                RaevyxThunderlanceLightningRenderer.emitMouthBurst(entity, flashWorld, introDirection.normalize());
             }
         }
     }

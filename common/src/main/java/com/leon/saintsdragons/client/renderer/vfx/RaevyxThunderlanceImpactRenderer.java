@@ -8,8 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-public final class RaevyxBeamImpactRenderer {
-    private static final ResourceLocation[] CIRCLE = frames("shared/rings/circle_thinning/circle_thinning", 12);
+public final class RaevyxThunderlanceImpactRenderer {
+    private static final ResourceLocation[] CIRCLE = CircleThinningTextures.frames();
     private static final ResourceLocation[] ZAP = frames("shared/lightning/lightning_zap/lightning_zap", 16);
     private static final ResourceLocation STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final float CIRCLE_FRAME_TICKS = 0.25F;
@@ -21,7 +21,7 @@ public final class RaevyxBeamImpactRenderer {
     private static final long STAR_SEED_SALT = 0x6A09E667F3BCC909L;
     private static final double SURFACE_OFFSET = 0.05D;
 
-    private RaevyxBeamImpactRenderer() {
+    private RaevyxThunderlanceImpactRenderer() {
     }
 
     public static void render(PoseStack entityPose, MultiBufferSource buffers, Vec3 tip,

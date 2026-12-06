@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.entity.ability.abilities.raevyx;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile.TempestAscendantAbility.CastTiming;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile.TempestAscendantAbility.ShakeWindow;
 
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.server.data.RaevyxStormSavedData;
@@ -25,28 +27,6 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
     private static final int DEFAULT_COOLDOWN_TICKS = RaevyxStatProfile.TempestAscendantAbility.DEFAULT_COOLDOWN_TICKS;
     private static final int MIN_SUPERCHARGE_TICKS = RaevyxStatProfile.TempestAscendantAbility.MIN_SUPERCHARGE_TICKS;
     private static final int MIN_COOLDOWN_TICKS = RaevyxStatProfile.TempestAscendantAbility.MIN_COOLDOWN_TICKS;
-    public record ShakeWindow(float startTick, float endTick, float intensity) {
-        public boolean contains(float tick) {
-            return tick >= startTick && tick < endTick;
-        }
-    }
-
-    public record CastTiming(int castTicks, float introTicks, int burstTicks, int soundTicks,
-                             ShakeWindow firstShake, ShakeWindow secondShake) {
-        public float chargeTick() { return introTicks + burstTicks; }
-        public float starFlashTick() { return introTicks - 7.0F; }
-    }
-
-    public static final CastTiming GROUND_TIMING = new CastTiming(104, 3.1667F * 20, 10, 144,
-            new ShakeWindow(1.59F * 20, 2.67F * 20, 1.25F),
-            new ShakeWindow(3.0F * 20, 4.60F * 20, 1.75F));
-    public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 150,
-            new ShakeWindow(35, 110, 1.5F), null);
-
-    public static CastTiming timingFor(boolean airCast) {
-        return airCast ? AIR_TIMING : GROUND_TIMING;
-    }
-
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
             new AbilitySectionInfinite(AbilitySectionType.STARTUP),
             new AbilitySectionInstant(AbilitySectionType.ACTIVE),
@@ -55,8 +35,9 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
 
     private boolean isGroundCast;
     private ShakeWindow activeShake;
+    private long shakeId;
     private boolean superchargeStarted;
-    private CastTiming timing = GROUND_TIMING;
+    private CastTiming timing = RaevyxStatProfile.TempestAscendantAbility.GROUND_TIMING;
 
     public RaevyxTempestAscendantAbility(DragonAbilityType<Raevyx, RaevyxTempestAscendantAbility> type, Raevyx user) {
         super(type, user, TRACK, RaevyxStatProfile.TempestAscendantAbility.COOLDOWN_TICKS);
@@ -79,12 +60,6 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
     }
 
     private void updateScreenShake(float ticks) {
-        if (!isGroundCast) {
-            if (timing.firstShake().contains(ticks)) {
-                getUser().triggerScreenShake(timing.firstShake().intensity());
-            }
-            return;
-        }
         ShakeWindow window = null;
         if (timing.firstShake().contains(ticks)) {
             window = timing.firstShake();
@@ -97,16 +72,15 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
         clearCastShake();
         activeShake = window;
         if (window != null) {
-            int remainingTicks = Math.max(1, (int) Math.ceil(window.endTick() - ticks));
-            getUser().triggerScreenShake(window.intensity(), remainingTicks);
+            int remainingTicks = (int) Math.ceil(window.endTick() - ticks);
+            shakeId = getUser().broadcastScreenShake(window.profile(), remainingTicks);
         }
     }
 
     private void clearCastShake() {
-        if (activeShake != null) {
-            getUser().clearScreenShake();
-            activeShake = null;
-        }
+        getUser().cancelBroadcastScreenShake(shakeId);
+        shakeId = 0L;
+        activeShake = null;
     }
 
     private void commitSupercharge() {
@@ -127,7 +101,7 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
         if (section.sectionType == AbilitySectionType.STARTUP) {
             superchargeStarted = false;
             isGroundCast = !getUser().isFlying();
-            timing = timingFor(!isGroundCast);
+            timing = RaevyxStatProfile.TempestAscendantAbility.timingFor(!isGroundCast);
             getUser().setStormVisuals(true, !isGroundCast);
             getUser().startTemporaryInvuln(timing.castTicks());
             int movementLockTicks = isGroundCast ? timing.castTicks()

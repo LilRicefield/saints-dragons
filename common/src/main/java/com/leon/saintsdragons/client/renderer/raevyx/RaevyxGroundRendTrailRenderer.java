@@ -2,8 +2,8 @@ package com.leon.saintsdragons.client.renderer.raevyx;
 
 import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
-import com.leon.saintsdragons.client.renderer.vfx.RaevyxBeamLightningRenderer;
-import com.leon.saintsdragons.client.renderer.vfx.RaevyxSummonStormRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxThunderlanceLightningRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.RaevyxTempestAscendantRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -85,10 +85,10 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
             renderBeamBolt(entity, partialTick, poseStack, bufferSource, start, end, color);
             if (style.hasImpactBurst() && !ShaderPassCompatibility.isIrisShadowPass()) {
                 boolean wrathImpact = style.hasWrathImpact();
-                RaevyxSummonStormRenderer.renderImpactBurst(entity, end, poseStack, bufferSource, partialTick,
+                RaevyxTempestAscendantRenderer.renderImpactBurst(entity, end, poseStack, bufferSource, partialTick,
                         color, wrathImpact);
                 if (entity.tickCount < 4 && !Minecraft.getInstance().isPaused() && emittedImpactParticles.add(entity)) {
-                    RaevyxBeamLightningRenderer.emitImpactParticles(entity.position().add(end), color,
+                    RaevyxThunderlanceLightningRenderer.emitImpactParticles(entity.position().add(end), color,
                             Integer.toUnsignedLong(entity.getRenderSeed()), wrathImpact ? 24 : 12);
                 }
             }
@@ -157,7 +157,7 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
                     (float) direction.x, (float) direction.y, (float) direction.z));
             float scale = entity.getVisualScale();
             poses.scale(scale, scale, 1.0F);
-            RaevyxBeamLightningRenderer.renderLightning(poses, buffers, (float) length,
+            RaevyxThunderlanceLightningRenderer.renderLightning(poses, buffers, (float) length,
                     entity.getRenderAlpha(partialTick), entity.tickCount + partialTick,
                     Integer.toUnsignedLong(entity.getRenderSeed()), color);
         } finally {

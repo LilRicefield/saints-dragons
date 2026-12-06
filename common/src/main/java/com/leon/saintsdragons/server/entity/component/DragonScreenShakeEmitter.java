@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 
 public final class DragonScreenShakeEmitter {
     private static final AtomicLong NEXT_ID = new AtomicLong();
@@ -39,7 +40,15 @@ public final class DragonScreenShakeEmitter {
         return play(profile, profile.durationTicks(), new AABB(origin, origin));
     }
 
+    public long playFollowing(ScreenShakeProfile profile, int remainingTicks) {
+        return play(profile, remainingTicks, entity::getBoundingBox);
+    }
+
     private long play(ScreenShakeProfile profile, int remainingTicks, AABB bounds) {
+        return play(profile, remainingTicks, () -> bounds);
+    }
+
+    private long play(ScreenShakeProfile profile, int remainingTicks, Supplier<AABB> bounds) {
         if (!(entity.level() instanceof ServerLevel level) || !SaintsDragonsConfig.SCREEN_SHAKE_ENABLED.get()
                 || profile.strength() == 0.0F || profile.radius() == 0.0F || remainingTicks <= 0) {
             return 0L;
@@ -92,13 +101,14 @@ public final class DragonScreenShakeEmitter {
 
     private static final class ActiveShake {
         private final long id;
-        private final AABB bounds;
+        private final Supplier<AABB> bounds;
         private final ScreenShakeProfile profile;
         private final long endsAt;
+        private AABB lastBroadcastBounds;
         private long refreshAt;
         private Set<ServerPlayer> listeners = Set.of();
 
-        private ActiveShake(long id, AABB bounds, ScreenShakeProfile profile, long endsAt) {
+        private ActiveShake(long id, Supplier<AABB> bounds, ScreenShakeProfile profile, long endsAt) {
             this.id = id;
             this.bounds = bounds;
             this.profile = profile;
@@ -109,11 +119,13 @@ public final class DragonScreenShakeEmitter {
             refreshAt = now + AUDIENCE_REFRESH_TICKS;
             var audience = new HashSet<ServerPlayer>();
             double radiusSquared = (double) profile.radius() * profile.radius();
-            var start = new MessageDragonScreenShake(id, (int) (endsAt - now), bounds, profile);
+            AABB currentBounds = bounds.get();
+            boolean moved = !currentBounds.equals(lastBroadcastBounds);
+            var start = new MessageDragonScreenShake(id, (int) (endsAt - now), currentBounds, profile);
             for (ServerPlayer player : level.players()) {
-                if (bounds.distanceToSqr(player.getCamera().position()) >= radiusSquared) continue;
+                if (currentBounds.distanceToSqr(player.getCamera().position()) >= radiusSquared) continue;
                 audience.add(player);
-                if (!listeners.contains(player)) NetworkHandler.sendToPlayer(player, start);
+                if (moved || !listeners.contains(player)) NetworkHandler.sendToPlayer(player, start);
             }
             var stop = MessageDragonScreenShake.stop(id);
             for (ServerPlayer oldListener : listeners) {
@@ -122,6 +134,7 @@ public final class DragonScreenShakeEmitter {
                 }
             }
             listeners = audience;
+            lastBroadcastBounds = currentBounds;
         }
 
         private void stop() {

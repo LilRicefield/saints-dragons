@@ -13,12 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 
 public abstract class CindervaneFireBodyActivationRenderer extends RenderType {
-    private static final ResourceLocation[] CIRCLE = new ResourceLocation[12];
-    static {
-        for (int i = 0; i < CIRCLE.length; i++) {
-            CIRCLE[i] = SaintsDragonsCommon.rl("textures/particle/shared/rings/circle_thinning/circle_thinning" + i + ".png");
-        }
-    }
+    private static final ResourceLocation[] CIRCLE = CircleThinningTextures.frames();
 
     private static final RenderType SHELL = create("saintsdragons_cindervane_fire_body_sphere",
             DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 16384, false, true,

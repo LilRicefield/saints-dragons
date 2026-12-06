@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -20,14 +19,8 @@ import java.util.WeakHashMap;
 public final class DragonRoarVfxRenderer {
     private static final float FRAME_TICKS = 0.5F;
     private static final int RING_INTERVAL_TICKS = 4;
-    private static final ResourceLocation[] RING_FRAMES = new ResourceLocation[11];
+    private static final ResourceLocation[] RING_FRAMES = CircleThinningTextures.frames();
     private static final Map<DragonEntity, Playback> PLAYBACK = new WeakHashMap<>();
-
-    static {
-        for (int i = 0; i < RING_FRAMES.length; i++) {
-            RING_FRAMES[i] = SaintsDragonsCommon.rl("textures/particle/shared/rings/circle_thinning/circle_thinning" + i + ".png");
-        }
-    }
 
     private DragonRoarVfxRenderer() {
     }

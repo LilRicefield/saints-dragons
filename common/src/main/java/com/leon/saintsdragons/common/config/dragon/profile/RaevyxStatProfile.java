@@ -19,6 +19,12 @@ public final class RaevyxStatProfile {
     private RaevyxStatProfile() {
     }
 
+    private static RoarVfxProfile roarVisuals(int startTick, int endTick) {
+        return new RoarVfxProfile("beamBone", "headController", startTick, endTick,
+                new RoarVfxProfile.Ring(5.0F, 0.62F, 4.0F),
+                new RoarVfxProfile.Spray(36, 0.60D, 0.30D, 0.85D, 0xFFF3D9));
+    }
+
     public static final class ElementalDamage {
         public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
                 "chain_lightning", DragonElement.LIGHTNING,
@@ -364,6 +370,11 @@ public final class RaevyxStatProfile {
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_ANIMATION_TICKS = 73;
         public static final int FLEX_SOUND_TICKS = 80;
+        public static final int FLEX_ROAR_START_TICK = 20;
+        public static final int FLEX_ROAR_END_TICK = (int) Math.round(2.30D * 20.0D);
+        public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
+                48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
+        public static final RoarVfxProfile FLEX_ROAR_VISUALS = roarVisuals(FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK);
         public static final int AI_DODGE_COOLDOWN_TICKS = 60;
         public static final double AIR_DODGE_DISTANCE_MULTIPLIER = 3.0D;
         public static final double DASH_NUDGE_DRAG = 0.9D;
@@ -510,6 +521,9 @@ public final class RaevyxStatProfile {
         public static final int ACTIVE_TICKS = 12;
         public static final int RECOVERY_TICKS = 12;
         public static final int COOLDOWN_TICKS = 30;
+        public static final ScreenShakeProfile SCREEN_SHAKE = new ScreenShakeProfile(
+                32.0F, 3.1F, STARTUP_TICKS + ACTIVE_TICKS + RECOVERY_TICKS, 0);
+        public static final RoarVfxProfile ROAR_VISUALS = roarVisuals(0, SCREEN_SHAKE.durationTicks());
 
         public static final double TARGET_SEARCH_RADIUS = 24.0D;
         public static final int MAX_TARGETS = 6;
@@ -544,7 +558,33 @@ public final class RaevyxStatProfile {
 
         public static final double DEFAULT_DAMAGE_MULTIPLIER = 2.0D;
 
+        public record ShakeWindow(float startTick, float endTick, ScreenShakeProfile profile) {
+            public boolean contains(float tick) {
+                return tick >= startTick && tick < endTick;
+            }
+        }
+
+        public record CastTiming(int castTicks, float introTicks, int burstTicks, int soundTicks,
+                                 ShakeWindow firstShake, ShakeWindow secondShake) {
+            public float chargeTick() { return introTicks + burstTicks; }
+            public float starFlashTick() { return introTicks - 7.0F; }
+        }
+
+        public static final CastTiming GROUND_TIMING = new CastTiming(104, 3.1667F * 20, 10, 144,
+                shakeWindow(1.59F * 20, 2.67F * 20), shakeWindow(3.0F * 20, 4.60F * 20));
+        public static final CastTiming AIR_TIMING = new CastTiming(110, 38.4F, 8, 150,
+                shakeWindow(35, 110), null);
+
         private TempestAscendantAbility() {
+        }
+
+        public static CastTiming timingFor(boolean airCast) {
+            return airCast ? AIR_TIMING : GROUND_TIMING;
+        }
+
+        private static ShakeWindow shakeWindow(float startTick, float endTick) {
+            int duration = (int) Math.ceil(endTick) - (int) Math.ceil(startTick);
+            return new ShakeWindow(startTick, endTick, new ScreenShakeProfile(64.0F, 4.0F, duration, duration));
         }
     }
 

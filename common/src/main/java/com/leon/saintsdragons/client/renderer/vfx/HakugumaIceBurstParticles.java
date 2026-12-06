@@ -26,7 +26,7 @@ public final class HakugumaIceBurstParticles {
     private static final ResourceLocation[] SHATTER_FRAMES = frames("shared/ice/ice_shatter/ice_shatter_large", 27);
     private static final float SHATTER_DURATION = SHATTER_FRAMES.length * SHATTER_FRAME_TICKS;
     private static final float CIRCLE_FRAME_TICKS = 0.5F;
-    private static final ResourceLocation[] CIRCLE_FRAMES = frames("shared/rings/circle_thinning/circle_thinning", 12);
+    private static final ResourceLocation[] CIRCLE_FRAMES = CircleThinningTextures.frames();
     private static final float CIRCLE_DURATION = CIRCLE_FRAMES.length * CIRCLE_FRAME_TICKS;
     private static final Map<Hakuguma, Burst> LAST_BURST = new WeakHashMap<>();
     private static final BurstLayer SNOW = new BurstLayer(320, 0.15D, 0.24D, 0.87F, 0.95F, 1.0F);

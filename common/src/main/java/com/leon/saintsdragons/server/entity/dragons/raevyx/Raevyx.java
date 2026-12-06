@@ -5,6 +5,8 @@ import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.ScreenShakeProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
@@ -48,6 +50,7 @@ import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.ability.DragonAimHelper;
 import com.leon.saintsdragons.server.entity.ability.DragonCombatAim;
 import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderfallAbility;
@@ -227,6 +230,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             .build();
 
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final DragonBreathPose breathPose = new DragonBreathPose(RaevyxStatProfile.BreathPose.PROFILE);
     public boolean landingFlag = false;
@@ -622,6 +627,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_STORM_AURA, false);
+        this.entityData.define(DATA_STORMS_WRATH_ROAR, false);
         this.entityData.define(DATA_VFX_COLOR, RaevyxVfxColor.DEFAULT);
         this.entityData.define(DATA_GROUND_STORM_START, -1L);
         this.entityData.define(DATA_STORM_AIR_CAST, false);
@@ -745,7 +751,34 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
+        if (!entityData.get(DATA_STORMS_WRATH_ROAR) && !isSleeping() && !isSleepTransitioning() && !isStayOrSitMuted()) {
+            setRoarVisualsActive(true);
+        }
         getSoundHandler().playVocal("flex");
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        if (isBaby()) return null;
+        return entityData.get(DATA_STORMS_WRATH_ROAR)
+                ? RaevyxStatProfile.StormsWrathAbility.ROAR_VISUALS : RaevyxStatProfile.Entity.FLEX_ROAR_VISUALS;
+    }
+
+    public long startStormsWrathRoar() {
+        if (level().isClientSide) return 0L;
+        cancelBroadcastScreenShake(flexShakeId);
+        flexShakeId = 0L;
+        entityData.set(DATA_STORMS_WRATH_ROAR, true);
+        setRoarVisualsActive(true);
+        ScreenShakeProfile shake = RaevyxStatProfile.StormsWrathAbility.SCREEN_SHAKE;
+        return broadcastScreenShake(shake, shake.durationTicks());
+    }
+
+    public void endStormsWrathRoar(long shakeId) {
+        if (level().isClientSide || !entityData.get(DATA_STORMS_WRATH_ROAR)) return;
+        cancelBroadcastScreenShake(shakeId);
+        entityData.set(DATA_STORMS_WRATH_ROAR, false);
+        setRoarVisualsActive(false);
     }
 
     @Override
@@ -1898,6 +1931,32 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     private void tickScreenShake() {
         screenShakeComponent.tick();
+        if (level().isClientSide) return;
+        tickFlexRoar();
+        shakeEmitter.tick();
+    }
+
+    private void tickFlexRoar() {
+        long startedAt = getRoarVisualStartTick();
+        if (startedAt < 0L || entityData.get(DATA_STORMS_WRATH_ROAR)) return;
+
+        long elapsed = level().getGameTime() - startedAt;
+        RoarVfxProfile visuals = RaevyxStatProfile.Entity.FLEX_ROAR_VISUALS;
+        if (!isRiderLookLocked() || elapsed >= visuals.endTick()) {
+            cancelBroadcastScreenShake(flexShakeId);
+            flexShakeId = 0L;
+            setRoarVisualsActive(false);
+        } else if (flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            flexShakeId = broadcastScreenShake(RaevyxStatProfile.Entity.FLEX_SHAKE, (int) (visuals.endTick() - elapsed));
+        }
+    }
+
+    public long broadcastScreenShake(ScreenShakeProfile profile, int remainingTicks) {
+        return shakeEmitter.playFollowing(profile, remainingTicks);
+    }
+
+    public void cancelBroadcastScreenShake(long shakeId) {
+        if (shakeId != 0L) shakeEmitter.cancel(shakeId);
     }
 
     private void tickFlightPhysics() {
@@ -2701,6 +2760,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     private static final EntityDataAccessor<Boolean> DATA_STORM_AURA = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_STORMS_WRATH_ROAR = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> DATA_GROUND_STORM_START = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DATA_STORM_AIR_CAST = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_VFX_COLOR = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.INT);

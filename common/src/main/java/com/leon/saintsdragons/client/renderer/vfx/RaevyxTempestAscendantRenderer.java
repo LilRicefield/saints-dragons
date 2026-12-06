@@ -3,8 +3,8 @@ package com.leon.saintsdragons.client.renderer.vfx;
 import com.leon.saintsdragons.common.particle.raevyx.RaevyxVfxColor;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile.TempestAscendantAbility;
 import com.leon.saintsdragons.common.registry.ModParticles;
-import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxTempestAscendantAbility;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -22,7 +22,7 @@ import org.joml.Quaternionf;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public final class RaevyxSummonStormRenderer {
+public final class RaevyxTempestAscendantRenderer {
     private static final float ZAP_FRAME_TICKS = 0.5F;
     private static final float RING_FRAME_TICKS = 1.0F;
     private static final float STRIKE_FRAME_TICKS = 0.6F;
@@ -34,18 +34,18 @@ public final class RaevyxSummonStormRenderer {
     private static final ResourceLocation[] BURST = frames("shared/lightning/lightning_burst/lightning_burst", 8);
     private static final ResourceLocation[] BURST_GROUND = frames("shared/lightning/lightning_burst/lightning_burst_ground", 10);
     private static final ResourceLocation[] BURST_SURROUND = frames("shared/lightning/lightning_burst/lightning_burst_surround", 6);
-    private static final float BURST_FRAME_TICKS = (float) RaevyxTempestAscendantAbility.GROUND_TIMING.burstTicks() / BURST_GROUND.length;
+    private static final float BURST_FRAME_TICKS = (float) TempestAscendantAbility.GROUND_TIMING.burstTicks() / BURST_GROUND.length;
     private static final ResourceLocation GLOW = SaintsDragonsCommon.rl("textures/particle/shared/emitters/glowing_emitter.png");
     private static final ResourceLocation STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final Map<Raevyx, Long> LAST_BURST_CAST = new WeakHashMap<>();
 
-    private RaevyxSummonStormRenderer() {}
+    private RaevyxTempestAscendantRenderer() {}
 
     public static void render(Raevyx dragon, Vec3 bodyWorld, PoseStack poses,
                               MultiBufferSource buffers, float partialTick) {
         float age = dragon.getStormCastAge(partialTick);
         boolean airCast = dragon.isStormAirCast();
-        var timing = RaevyxTempestAscendantAbility.timingFor(airCast);
+        var timing = TempestAscendantAbility.timingFor(airCast);
         float introTicks = timing.introTicks();
         if (age < 0 || age >= getTotalDurationTicks(dragon)
                 || dragon.isBaby() || ShaderPassCompatibility.isIrisShadowPass()) return;
@@ -83,7 +83,7 @@ public final class RaevyxSummonStormRenderer {
     }
 
     public static float getTotalDurationTicks(Raevyx dragon) {
-        return RaevyxTempestAscendantAbility.timingFor(dragon.isStormAirCast()).chargeTick();
+        return TempestAscendantAbility.timingFor(dragon.isStormAirCast()).chargeTick();
     }
 
     private static void renderBurstFlash(Vec3 center, PoseStack poses, MultiBufferSource buffers,

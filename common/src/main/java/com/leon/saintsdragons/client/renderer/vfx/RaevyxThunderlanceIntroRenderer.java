@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public final class RaevyxBeamIntroRenderer {
+public final class RaevyxThunderlanceIntroRenderer {
     private static final ResourceLocation CHARGE_STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final ResourceLocation[] MORE_SWIRL = frames("raevyx/beam/more_swirl/more_swirl", 25);
     private static final ResourceLocation[] STEAM = frames("shared/explosions/steamy_explosion/steamy_explosion", 16);
@@ -42,7 +42,7 @@ public final class RaevyxBeamIntroRenderer {
             new AttachedPlaneFlipbookRenderer.Style(5.0F, 1.0F, FRAME_TICKS, 1.0F, 0.0F);
     private static final Map<Raevyx, Integer> LAST_CHARGE_BURST = new WeakHashMap<>();
 
-    private RaevyxBeamIntroRenderer() {
+    private RaevyxThunderlanceIntroRenderer() {
     }
 
     public static boolean isActive(Raevyx entity, float partialTick) {
@@ -123,7 +123,7 @@ public final class RaevyxBeamIntroRenderer {
             return;
         }
         LAST_CHARGE_BURST.put(entity, chargeStartTick);
-        RaevyxBeamLightningRenderer.emitMouthBurst(entity, originWorld, forward);
+        RaevyxThunderlanceLightningRenderer.emitMouthBurst(entity, originWorld, forward);
     }
 
     private static ResourceLocation[] frames(String prefix, int count) {
