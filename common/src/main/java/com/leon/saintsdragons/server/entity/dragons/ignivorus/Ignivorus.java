@@ -254,6 +254,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SKYFALL_IDLE =
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SKYFALL_AIR =
+            SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
 
     private static final double MODEL_SCALE = 1.0D;
     private static final float FIRE_BREATH_ENERGY_REGEN = IgnivorusStatProfile.Entity.FIRE_BREATH_ENERGY_REGEN;
@@ -334,10 +336,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final IgnivorusAnimationHandler animationHandler = new IgnivorusAnimationHandler(this);
     private final IgnivorusRiderController riderController;
-    private final AnimationController<Ignivorus> movementController;
+    private final EntityAnimationController<Ignivorus> movementController;
     private final AnimationController<Ignivorus> actionController;
     private final AnimationController<Ignivorus> fastActionController;
-    private final AnimationController<Ignivorus> flightController;
+    private final DragonFlightAnimationController<Ignivorus> flightController;
+    private long clientSkyfallStart = -1L;
     private final AnimationController<Ignivorus> vocalController;
     private final AnimationController<Ignivorus> interactionController;
     private final IgnivorusInteractionHandler interactionHandler = new IgnivorusInteractionHandler(this);
@@ -572,6 +575,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         this.entityData.define(DATA_SKYFALL_START, -1L);
         this.entityData.define(DATA_SKYFALL_OFFSET, 0);
         this.entityData.define(DATA_SKYFALL_IDLE, false);
+        this.entityData.define(DATA_SKYFALL_AIR, false);
         this.entityData.define(DATA_FEEDING_COOLDOWN, 0);
         this.entityData.define(DATA_TAMING_STUNNED, false);
         this.entityData.define(DATA_FLIGHT_PITCH, 0f);
@@ -587,6 +591,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     public void setSkyfallChargeActive(boolean active, int timelineOffset) {
         if (!level().isClientSide) {
             entityData.set(DATA_SKYFALL_OFFSET, active ? timelineOffset : 0);
+            entityData.set(DATA_SKYFALL_AIR, active && isAerial());
             entityData.set(DATA_SKYFALL_START, active ? level().getGameTime() : -1L);
         }
     }
@@ -595,6 +600,27 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         long start = entityData.get(DATA_SKYFALL_START);
         return start < 0L ? -1.0F : (float) (level().getGameTime() - start)
                 + entityData.get(DATA_SKYFALL_OFFSET) + partialTick;
+    }
+
+    private void syncClientSkyfallAnimation() {
+        long start = entityData.get(DATA_SKYFALL_START);
+        if (start == clientSkyfallStart) return;
+        if (start < 0) {
+            clientSkyfallStart = start;
+            movementController.cancelPendingResume();
+            flightController.cancelPendingResume();
+            return;
+        }
+        int offset = entityData.get(DATA_SKYFALL_OFFSET);
+        long elapsed = level().getGameTime() - start;
+        if (elapsed < 0 || elapsed >= IgnivorusStatProfile.SkyfallAbility.SKYFALL_TICKS - offset) return;
+
+        clientSkyfallStart = start;
+        boolean air = entityData.get(DATA_SKYFALL_AIR);
+        var controller = air ? flightController : movementController;
+        String trigger = IgnivorusAnimationHandler.skyfallTrigger(air, offset > 0);
+        // Phase two has its own shorter clip. Its VFX offset is not an animation seek offset.
+        controller.resumeTriggerIfMissing(trigger, tickCount - elapsed);
     }
 
     private boolean isSkyfallMovementLocked() {
@@ -699,6 +725,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             stopCustomStateForDeath();
             return;
         }
+        if (level().isClientSide) syncClientSkyfallAnimation();
         fireBreathStream.tick();
         tickRiderControlLock();
         tickBulldozeState();

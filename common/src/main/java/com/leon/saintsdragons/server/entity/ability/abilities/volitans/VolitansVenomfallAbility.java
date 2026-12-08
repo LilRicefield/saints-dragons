@@ -15,7 +15,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.Ability
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.*;
 import com.leon.saintsdragons.server.entity.effect.ImpactRingEntity;
-import com.leon.saintsdragons.server.entity.effect.volitans.VolitansSpineEntity;
+import com.leon.saintsdragons.server.entity.effect.volitans.VolitansBurstArrowEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -48,7 +48,7 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
     private static final int POISON_AMPLIFIER = VolitansStatProfile.VenomfallAbility.POISON_AMPLIFIER;
     private static final int STUN_TICKS = VolitansStatProfile.VenomfallAbility.STUN_TICKS;
     private static final int SLAMMING_SOUND_TICKS = VolitansStatProfile.VenomfallAbility.SLAMMING_SOUND_TICKS;
-    private static final int IMPACT_SPINE_WAVES = VolitansStatProfile.VenomfallAbility.IMPACT_SPINE_WAVES;
+    private static final int IMPACT_ARROW_WAVES = VolitansStatProfile.VenomfallAbility.IMPACT_ARROW_WAVES;
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[]{
             new AbilitySectionDuration(STARTUP, SLAMMING_ANIM_TICKS),
@@ -157,7 +157,7 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
             dragon.setOnGround(true);
             applyImpact(dragon);
             spawnImpactVisuals(dragon);
-            spawnImpactSpines(dragon);
+            spawnImpactArrows(dragon);
             dragon.triggerScreenShake(IMPACT_SCREEN_SHAKE, IMPACT_SHAKE_TICKS);
             dragon.markLandedNow();
             dragon.blockTakeoffInput(RECOVERY_TICKS + POST_IMPACT_TAKEOFF_BLOCK_TICKS);
@@ -265,21 +265,21 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
                 1, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
-    private void spawnImpactSpines(Volitans dragon) {
+    private void spawnImpactArrows(Volitans dragon) {
         Vec3 center = dragon.position().add(0.0D, dragon.getBbHeight() * 0.55D, 0.0D);
         double spawnRadius = Math.max(1.25D, dragon.getBbWidth() * 0.65D);
-        for (int wave = 0; wave < IMPACT_SPINE_WAVES; wave++) {
+        for (int wave = 0; wave < IMPACT_ARROW_WAVES; wave++) {
             double waveRadius = spawnRadius * (1.0D + (wave * 0.35D));
             double angleOffset = (Math.PI / 10.0D) * wave;
             float ringSpeed = 1.20F + (wave * 0.25F);
             double verticalBias = 0.14D + (wave * 0.07D);
             int ringCount = 10 + (wave * 2);
 
-            spawnSpineRing(dragon, center, waveRadius, ringCount, angleOffset, verticalBias, ringSpeed);
+            spawnArrowRing(dragon, center, waveRadius, ringCount, angleOffset, verticalBias, ringSpeed);
         }
     }
 
-    private void spawnSpineRing(Volitans dragon, Vec3 center, double radius, int count, double angleOffset, double verticalBias, float speed) {
+    private void spawnArrowRing(Volitans dragon, Vec3 center, double radius, int count, double angleOffset, double verticalBias, float speed) {
         for (int i = 0; i < count; i++) {
             double angle = angleOffset + (Math.PI * 2.0D * i) / (double) count;
             double jitterX = (dragon.getRandom().nextDouble() - 0.5D) * 0.10D;
@@ -287,21 +287,7 @@ public class VolitansVenomfallAbility extends DragonAbility<Volitans> {
             double jitterZ = (dragon.getRandom().nextDouble() - 0.5D) * 0.10D;
             Vec3 direction = new Vec3(Math.cos(angle) + jitterX, verticalBias + jitterY, Math.sin(angle) + jitterZ).normalize();
             float variedSpeed = speed + (dragon.getRandom().nextFloat() - 0.5F) * 0.18F;
-            spawnSpine(dragon, center, direction, radius, variedSpeed);
+            VolitansBurstArrowEntity.launchFromRing(dragon, center, direction, radius, variedSpeed);
         }
-    }
-
-    private void spawnSpine(Volitans dragon, Vec3 center, Vec3 direction, double radius, float speed) {
-        VolitansSpineEntity spine = new VolitansSpineEntity(dragon.level(), dragon);
-        Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
-        if (horizontal.lengthSqr() < 1.0E-4D) {
-            horizontal = new Vec3(1.0D, 0.0D, 0.0D);
-        } else {
-            horizontal = horizontal.normalize();
-        }
-        Vec3 spawnPos = center.add(horizontal.scale(radius));
-        spine.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
-        spine.shoot(direction.x, direction.y, direction.z, speed, 0.0F);
-        dragon.level().addFreshEntity(spine);
     }
 }

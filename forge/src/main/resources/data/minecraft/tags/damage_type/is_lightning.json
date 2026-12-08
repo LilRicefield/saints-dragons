@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "saintsdragons:raevyx_lightning",
+    "saintsdragons:dragon_lightning_followup",
     {
       "id": "irons_spellbooks:lightning_magic",
       "required": false

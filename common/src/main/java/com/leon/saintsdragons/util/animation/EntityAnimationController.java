@@ -22,6 +22,8 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     private RawAnimation incapacitatedIdle;
     private String incapacitatedIdleName;
     private RotationAnimationHandoff rotationHandoff;
+    private RawAnimation triggerToResume;
+    private double triggerStartTick;
 
     public EntityAnimationController(T entity, String name, int transitionTicks,
                                      AnimationStateHandler<T> predicate) {
@@ -31,6 +33,21 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
     public void setRotationReturnTransition(RawAnimation animation, int ticks) {
         if (rotationHandoff == null) rotationHandoff = new RotationAnimationHandoff();
         rotationHandoff.register(animation, ticks);
+    }
+
+    /** Restore a single play-once clip when this client starts tracking an action already in progress. */
+    public void resumeTriggerIfMissing(String name, double startTick) {
+        RawAnimation clip = triggerableAnimations.get(name);
+        if (clip == null || (triggeredAnimation == clip && currentRawAnimation == clip && currentAnimation != null)) return;
+        if (tryTriggerAnimation(name)) {
+            triggerToResume = clip;
+            triggerStartTick = startTick;
+        }
+    }
+
+    public void cancelPendingResume() {
+        if (triggerToResume != null && triggerToResume == triggeredAnimation) stopTriggeredAnimation();
+        triggerToResume = null;
     }
 
     public final void tickPlayback(CoreGeoModel<T> model, AnimationState<T> state, Object resource) {
@@ -49,7 +66,9 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         // In GeckoLib 4.8.4 an empty bone map skips track sampling and bone queue allocation,
         // while still advancing predicates, transitions, stages, loops and event keyframes.
         // Call the base implementation directly: flight blending only runs when posing a model.
-        processWithHandoff(model, state.withController(this), Map.of(), Map.of(), state.animationTick, false);
+        state.withController(this);
+        resumePendingTrigger(model, state, state.animationTick);
+        processWithHandoff(model, state, Map.of(), Map.of(), state.animationTick, false);
         if (currentAnimation != previousAnimation) {
             needsRenderSnapshots = true;
         }
@@ -118,6 +137,37 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         }
     }
 
+    private void resumePendingTrigger(CoreGeoModel<T> model, AnimationState<T> state, double now) {
+        if (triggerToResume == null) return;
+        RawAnimation clip = triggerToResume;
+        triggerToResume = null;
+        if (clip != triggeredAnimation || now - triggerStartTick < 2) return;
+        var sound = soundKeyframeHandler;
+        var particles = particleKeyframeHandler;
+        var instructions = customKeyframeHandler;
+        try {
+            // Let GeckoLib consume past keyframes once without emitting them on the joining client.
+            soundKeyframeHandler = event -> {};
+            particleKeyframeHandler = event -> {};
+            customKeyframeHandler = event -> {};
+            isJustStarting = false;
+            lastPollTime = Double.NaN; // A reconstructed start can precede this entity's local tick zero.
+            super.process(model, state, Map.of(), Map.of(), triggerStartTick, false);
+            if (triggeredAnimation != clip || currentRawAnimation != clip || currentAnimation == null) return;
+            // GeckoLib starts the clip clock at the end of its entry transition.
+            double clipStart = triggerStartTick + transitionLength;
+            if (animationState == State.TRANSITIONING && clipStart <= now) {
+                super.process(model, state, Map.of(), Map.of(), clipStart, false);
+            }
+            super.process(model, state, Map.of(), Map.of(), now, false);
+            needsRenderSnapshots = true;
+        } finally {
+            soundKeyframeHandler = sound;
+            particleKeyframeHandler = particles;
+            customKeyframeHandler = instructions;
+        }
+    }
+
     @Override
     public void process(CoreGeoModel<T> model, AnimationState<T> state,
                         Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots,
@@ -127,6 +177,7 @@ public class EntityAnimationController<T extends LivingEntity & TickingGeoEntity
         if (lastPlaybackTick != Integer.MIN_VALUE) {
             isJustStarting = false;
         }
+        resumePendingTrigger(model, state, seekTime);
         if (needsRenderSnapshots) {
             needsRenderSnapshots = false;
             if (animationState == State.TRANSITIONING && currentAnimation != null) {

@@ -21,7 +21,6 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -157,12 +156,14 @@ public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntit
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::animationPredicate));
+        registerSpineAnimation(this, controllers);
     }
 
-    private <E extends GeoEntity> PlayState animationPredicate(AnimationState<E> state) {
-        state.getController().setAnimation(IDLE);
-        return PlayState.CONTINUE;
+    static void registerSpineAnimation(GeoEntity spine, AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(spine, "controller", 0, state -> {
+            state.getController().setAnimation(IDLE);
+            return PlayState.CONTINUE;
+        }));
     }
 
     @Override

@@ -359,6 +359,8 @@ public final class VolitansStatProfile {
         public static final int RIDER_DASH_SOUND_TICKS = 60;
         public static final int FLEX_COOLDOWN_TICKS = 65;
         public static final int FLEX_SOUND_TICKS = 97;
+        public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
+                48.0F, 3.5F, RoarAbility.ROAR_EFFECT_DURATION_TICKS, 20);
         public static final int RIDER_BACK_DASH_LOCK_TICKS = (int) Math.ceil(1.0417D * 20.0D);
         public static final int RIDER_BACK_DASH_DURATION_TICKS = 8;
         public static final double RIDER_BACK_DASH_DISTANCE_BLOCKS = 12.0D;
@@ -532,7 +534,7 @@ public final class VolitansStatProfile {
 
     public static final class RoarAbility {
         public static final int SOUND_DURATION_TICKS = 100;
-        public static final int ROAR_EFFECT_DURATION_TICKS = 40;
+        public static final int ROAR_EFFECT_DURATION_TICKS = 37;
         public static final float GROUNDED_ROAR_DAMAGE = (float) Config.ROAR_GROUND_DAMAGE;
         public static final float AIR_WATER_ROAR_DAMAGE = (float) Config.ROAR_AIR_WATER_DAMAGE;
         public static final int GROUNDED_POISON_DURATION_TICKS = 1200;
@@ -547,9 +549,15 @@ public final class VolitansStatProfile {
         public static final int AIR_WATER_ROAR_TICKS = 33;
         public static final int AIR_WATER_ROAR_SOUND_TICKS = 60;
         public static final int GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS = 10;
-        public static final int AIR_WATER_SPINE_START_DELAY_TICKS = 5;
+        public static final int AIR_WATER_ARROW_START_DELAY_TICKS = 5;
         public static final int ROAR_EFFECT_START_TICK = 23;
-        public static final int ROAR_SPINE_PULSE_INTERVAL_TICKS = 6;
+        private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(3.5F, 0.62F, 20.0F);
+        public static final RoarVfxProfile GROUND_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, ROAR_EFFECT_START_TICK,
+                ROAR_EFFECT_START_TICK + ROAR_EFFECT_DURATION_TICKS, ROAR_RING);
+        public static final RoarVfxProfile AIR_WATER_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, AIR_WATER_ARROW_START_DELAY_TICKS, AIR_WATER_ROAR_TICKS, ROAR_RING);
+        public static final int ROAR_ARROW_PULSE_INTERVAL_TICKS = 6;
         public static final float ROAR_SHAKE_INTENSITY = 0.85F;
         public static final int GROUNDED_POISON_LEVEL = 3;
         public static final int AIR_WATER_POISON_LEVEL = 2;
@@ -588,7 +596,7 @@ public final class VolitansStatProfile {
         public static final int POISON_AMPLIFIER = 1;
         public static final int STUN_TICKS = 40;
         public static final int SLAMMING_SOUND_TICKS = 90;
-        public static final int IMPACT_SPINE_WAVES = 3;
+        public static final int IMPACT_ARROW_WAVES = 3;
 
         public static final double PUSH_STRENGTH = 1.0D;
         public static final double LIFT_FORCE = 0.45D;

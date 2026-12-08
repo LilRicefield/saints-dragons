@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.entity.dragons.varasuchus;
 
 import com.leon.saintsdragons.server.entity.ability.DragonAttack;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.ScreenShakeProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
@@ -36,6 +38,7 @@ import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.*;
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusTailguardAbility;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
@@ -181,6 +184,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private static final EntityDataAccessor<Float> DATA_SWIM_PITCH_RAD = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_PITCH_KEY_MODE = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_PHASE_TWO = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_FLEX_ROAR_PHASE_TWO = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_WILD_RIDE_ACTIVE = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_LEAPING = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_GROUND_DASH_TICKS = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.INT);
@@ -256,6 +260,8 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private boolean useLeftClawNext = true;
     private static final float SHAKE_DECAY_PER_TICK = VarasuchusStatProfile.Entity.SHAKE_DECAY_PER_TICK;
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     private int phaseTwoLingerTicks = 0;
     private final DragonForwardMovementComponent groundDash = new DragonForwardMovementComponent(
             this,
@@ -443,14 +449,24 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
+        boolean phaseTwo = isPhaseTwoActive();
         animationHandler.triggerFlexAnimation();
+        entityData.set(DATA_FLEX_ROAR_PHASE_TWO, phaseTwo);
+        setRoarVisualsActive(true);
         this.getSoundHandler().playMovingEntityClip(
-                isPhaseTwoActive() ? ModSounds.VARASUCHUS_FLEX2.get() : ModSounds.VARASUCHUS_FLEX.get(),
+                phaseTwo ? ModSounds.VARASUCHUS_FLEX2.get() : ModSounds.VARASUCHUS_FLEX.get(),
                 2.0f,
                 1.0f,
-                isPhaseTwoActive() ? VarasuchusStatProfile.Entity.FLEX2_SOUND_TICKS
+                phaseTwo ? VarasuchusStatProfile.Entity.FLEX2_SOUND_TICKS
                         : VarasuchusStatProfile.Entity.FLEX_SOUND_TICKS
         );
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        if (isBaby()) return null;
+        return entityData.get(DATA_FLEX_ROAR_PHASE_TWO)
+                ? VarasuchusStatProfile.Entity.FLEX2_ROAR_VISUALS : VarasuchusStatProfile.Entity.FLEX_ROAR_VISUALS;
     }
 
     @Override
@@ -613,6 +629,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         this.entityData.define(DATA_SWIM_PITCH_RAD, 0.0F);
         this.entityData.define(DATA_PITCH_KEY_MODE, false);
         this.entityData.define(DATA_PHASE_TWO, false);
+        this.entityData.define(DATA_FLEX_ROAR_PHASE_TWO, false);
         this.entityData.define(DATA_WILD_RIDE_ACTIVE, false);
         this.entityData.define(DATA_LEAPING, false);
         this.entityData.define(DATA_GROUND_DASH_TICKS, 0);
@@ -2011,6 +2028,26 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     private void tickScreenShake() {
         screenShakeComponent.tick();
+        if (level().isClientSide) return;
+        tickFlexRoar();
+        shakeEmitter.tick();
+    }
+
+    private void tickFlexRoar() {
+        long startTick = getRoarVisualStartTick();
+        if (startTick < 0L) return;
+
+        long elapsed = level().getGameTime() - startTick;
+        boolean phaseTwo = entityData.get(DATA_FLEX_ROAR_PHASE_TWO);
+        RoarVfxProfile visuals = getRoarVfxProfile();
+        if (!isRiderLookLocked() || phaseTwo != isPhaseTwoActive() || visuals == null || elapsed >= visuals.endTick()) {
+            if (flexShakeId != 0L) shakeEmitter.cancel(flexShakeId);
+            flexShakeId = 0L;
+            setRoarVisualsActive(false);
+        } else if (flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            ScreenShakeProfile shake = phaseTwo ? VarasuchusStatProfile.Entity.FLEX2_SHAKE : VarasuchusStatProfile.Entity.FLEX_SHAKE;
+            flexShakeId = shakeEmitter.playFollowing(shake, (int) (visuals.endTick() - elapsed));
+        }
     }
 
     @Override

@@ -79,6 +79,7 @@ public final class CommonClientModEvents {
         registrar.register(ModEntities.VOLITANS_BURROW_MOUND.get(), VolitansBurrowMoundRenderer::new);
         registrar.register(ModEntities.VISUAL_FALLING_BLOCK.get(), VisualFallingBlockRenderer::new);
         registrar.register(ModEntities.VOLITANS_SPINE.get(), VolitansSpineRenderer::new);
+        registrar.register(ModEntities.VOLITANS_BURST_ARROW.get(), VolitansSpineRenderer::new);
         registrar.register(ModEntities.ARROW_OF_VENOM.get(), ArrowOfVenomRenderer::new);
         registrar.register(ModEntities.VOLITANS_WATER_BREATH.get(), VolitansWaterBreathRenderer::new);
         registrar.register(ModEntities.VOLITANS_POISON_BALL.get(), VolitansPoisonOrbRenderer::new);

@@ -6,6 +6,8 @@ import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
@@ -185,6 +187,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SCREEN_SHAKE_AMOUNT =
             SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> DATA_ROAR_AIR_WATER =
+            SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ULTIMATE_SLAM_ACTIVE =
             SynchedEntityData.defineId(Volitans.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_BREATH_MODE =
@@ -345,6 +349,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private float smoothedPlayerPitchRad = 0f;
     private boolean verticalKeyPitchSmoothing = false;
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     private int riderBackDashCooldownTicks = 0;
     private boolean riderForwardDashDamageApplied = false;
     private final DragonForwardMovementComponent riderGroundNudge = new DragonForwardMovementComponent(
@@ -564,9 +570,48 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
-        triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "roar");
+        playRoarAnimation(false);
         getSoundHandler().playMovingEntityClip(ModSounds.VOLITANS_ROAR.get(), 1.6f, 1.0f,
                 VolitansStatProfile.Entity.FLEX_SOUND_TICKS);
+    }
+
+    public void playRoarAnimation(boolean airOrWater) {
+        triggerAnim(airOrWater ? VolitansAnimationHandler.FAST_ACTION_CONTROLLER : VolitansAnimationHandler.MOVEMENT_CONTROLLER,
+                airOrWater ? "roar_air_water" : "roar");
+        if (!level().isClientSide && !isBaby()) {
+            stopRoarVisuals();
+            entityData.set(DATA_ROAR_AIR_WATER, airOrWater);
+            setRoarVisualsActive(true);
+        }
+    }
+
+    public void stopRoarVisuals() {
+        setRoarVisualsActive(false);
+        if (flexShakeId != 0L) {
+            shakeEmitter.cancel(flexShakeId);
+            flexShakeId = 0L;
+        }
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        if (isBaby()) return null;
+        return entityData.get(DATA_ROAR_AIR_WATER)
+                ? VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_VISUALS : VolitansStatProfile.RoarAbility.GROUND_ROAR_VISUALS;
+    }
+
+    private void tickRoarVisuals() {
+        long startTick = getRoarVisualStartTick();
+        if (startTick < 0L) return;
+
+        long elapsed = level().getGameTime() - startTick;
+        RoarVfxProfile visuals = getRoarVfxProfile();
+        boolean abilityRoar = isAbilityActive(ModAbilities.VOLITANS_ROAR);
+        if ((!abilityRoar && !isRiderLookLocked()) || visuals == null || elapsed >= visuals.endTick()) {
+            stopRoarVisuals();
+        } else if (!abilityRoar && flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            flexShakeId = shakeEmitter.playFollowing(VolitansStatProfile.Entity.FLEX_SHAKE, (int) (visuals.endTick() - elapsed));
+        }
     }
 
     @Override
@@ -590,6 +635,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         this.entityData.define(DATA_ACCUMULATED_ROLL, 0.0F);
         this.entityData.define(DATA_PITCH_KEY_MODE, false);
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0.0F);
+        this.entityData.define(DATA_ROAR_AIR_WATER, false);
         this.entityData.define(DATA_ULTIMATE_SLAM_ACTIVE, false);
         this.entityData.define(DATA_BREATH_MODE, 0); // 0=water, 1=poison
         this.entityData.define(DATA_BREATHING, false);
@@ -999,6 +1045,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         tickScreenShake();
 
         if (!this.level().isClientSide) {
+            tickRoarVisuals();
+            shakeEmitter.tick();
             if (isTamingStunned()) {
                 if (getTarget() != null) {
                     super.setTarget(null);

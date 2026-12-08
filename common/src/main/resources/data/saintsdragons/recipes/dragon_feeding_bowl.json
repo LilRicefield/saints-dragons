@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "R R",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "saintsdragons:raw_worldroot"
+    }
+  },
+  "result": {
+    "item": "saintsdragons:dragon_feeding_bowl",
+    "count": 1
+  }
+}

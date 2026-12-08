@@ -124,6 +124,11 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
                 RawAnimation.begin().thenPlay("animation.ignivorus.fire_breath_end"));
     }
 
+    public static String skyfallTrigger(boolean airborne, boolean phase2) {
+        if (airborne) return "skyfall_air";
+        return phase2 ? "skyfall_phase2" : "skyfall";
+    }
+
     public void setupMovementController(AnimationController<Ignivorus> controller) {
         controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
@@ -222,6 +227,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
 
     public PlayState movementPredicate(AnimationState<Ignivorus> state) {
         RawAnimation triggered = state.getController().getTriggeredAnimation();
+        if (!dragon.isDying() && (SKYFALL.equals(triggered) || SKYFALL_PHASE2.equals(triggered))) {
+            state.getController().transitionLength(GROUND_TRANSITIONS.idle());
+            return PlayState.CONTINUE;
+        }
         if (SIT_CALLING_ANIMATION.equals(triggered) || SIT_YAWNING_ANIMATION.equals(triggered)) {
             state.getController().transitionLength(0);
             return dragon.canPlaySitIdleVocal() ? PlayState.CONTINUE : PlayState.STOP;

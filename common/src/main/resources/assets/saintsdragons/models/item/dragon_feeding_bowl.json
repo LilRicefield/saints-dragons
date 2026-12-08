@@ -1,9 +1,6 @@
 {
-  "parent": "saintsdragons:block/dragon_feeding_bowl",
-  "display": {
-    "gui": {
-      "rotation": [30, 225, 0],
-      "scale": [0.45, 0.45, 0.45]
-    }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "saintsdragons:item/dragon_feeding_bowl"
   }
 }

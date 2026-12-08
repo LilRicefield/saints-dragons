@@ -307,7 +307,7 @@ public final class IgnivorusStatProfile {
         }
 
         private static RoarVfxProfile flexRoarVisuals(int startTick, int endTick) {
-            return new RoarVfxProfile("fireBone", "headController", startTick, endTick,
+            return new RoarVfxProfile("headController", null, startTick, endTick,
                     new RoarVfxProfile.Ring(5.0F, 0.62F, 4.0F),
                     new RoarVfxProfile.Spray(36, 0.60D, 0.30D, 0.85D, 0xFFF3D9));
         }

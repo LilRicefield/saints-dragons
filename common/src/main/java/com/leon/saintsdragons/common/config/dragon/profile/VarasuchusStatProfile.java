@@ -180,6 +180,13 @@ public final class VarasuchusStatProfile {
         public static final int FLEX_COOLDOWN_TICKS = 60;
         public static final int FLEX_SOUND_TICKS = 74;
         public static final int FLEX2_SOUND_TICKS = 142;
+        private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(3.5F, 0.62F, 4.0F);
+        public static final RoarVfxProfile FLEX_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, (int) Math.round(1.16D * 20.0D), 2 * 20, ROAR_RING);
+        public static final RoarVfxProfile FLEX2_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, 2 * 20, 6 * 20, ROAR_RING);
+        public static final ScreenShakeProfile FLEX_SHAKE = flexShake(FLEX_ROAR_VISUALS);
+        public static final ScreenShakeProfile FLEX2_SHAKE = flexShake(FLEX2_ROAR_VISUALS);
         public static final double ATTRIBUTE_FOLLOW_RANGE = 32.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
         public static final double ATTRIBUTE_ATTACK_DAMAGE = 10.0D;
@@ -197,6 +204,11 @@ public final class VarasuchusStatProfile {
         public static final float SHAKE_DECAY_PER_TICK = 0.02F;
 
         private Entity() {
+        }
+
+        private static ScreenShakeProfile flexShake(RoarVfxProfile visuals) {
+            int duration = visuals.endTick() - visuals.startTick();
+            return new ScreenShakeProfile(48.0F, 3.5F, duration, Math.min(20, duration));
         }
     }
 

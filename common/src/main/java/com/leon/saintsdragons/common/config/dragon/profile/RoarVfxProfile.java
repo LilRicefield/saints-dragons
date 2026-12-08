@@ -17,6 +17,12 @@ public record RoarVfxProfile(String mouthBone, @Nullable String directionBone,
         return elapsedTicks >= startTick && elapsedTicks < endTick;
     }
 
+    public static RoarVfxProfile withStandardSpray(String mouthBone, @Nullable String directionBone,
+                                                   int startTick, int endTick, Ring ring) {
+        return new RoarVfxProfile(mouthBone, directionBone, startTick, endTick, ring,
+                new Spray(36, 0.60D, 0.30D, 0.85D, 0xFFF3D9));
+    }
+
     public record Ring(float halfSize, float opacity, float fadeOutTicks) {
         public Ring {
             if (!(halfSize > 0.0F) || !(opacity >= 0.0F && opacity <= 1.0F) || !(fadeOutTicks > 0.0F)) {

@@ -52,7 +52,8 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     private double entryTime = Double.NaN;
     private int actionReturnTicks = -1;
     private int entryBlendTicks;
-    private double lastSeekTime = Double.NaN;
+    private boolean needsEntryPose;
+    private Animation lastActionClip;
     private double lastSoundPhase = Double.NaN;
     private long lastSoundCycle = Long.MIN_VALUE;
     private double flapSoundPhase;
@@ -89,23 +90,14 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
                         Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots,
                         double seekTime, boolean crashWhenCantFindBone) {
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
-        if (isPlayingTriggeredAnimation() && currentAnimation != null) {
-            actionReturnTicks = returnTransitionTicks.getOrDefault(getTriggeredAnimation(), -1);
-            actionChannels.clear();
-            for (BoneAnimation track : currentAnimation.animation().boneAnimations()) {
-                actionChannels.put(track.boneName(), channels(track));
-            }
-        }
-        if (!prepareBlend(model)) {
+        if (!prepareBlend(model, seekTime)) {
             return;
         }
-        if (Double.isNaN(entryTime) || seekTime < lastSeekTime || seekTime - lastSeekTime > 10.0D) {
-            entryTime = seekTime;
-            captureEntryPose(bones, snapshots);
+        float entryWeight = entryWeight(seekTime);
+        if (needsEntryPose) {
+            if (entryWeight < 1.0F) captureEntryPose(bones, snapshots);
+            needsEntryPose = false;
         }
-        lastSeekTime = seekTime;
-        float entryWeight = entryBlendTicks <= 0 ? 1.0F
-                : Mth.clamp((float) ((seekTime - entryTime) / entryBlendTicks), 0.0F, 1.0F);
         float partialTick = state.getPartialTick();
         DragonFlightBlend blend = animatable.getFlightBlend();
         float flapWeight = blend.flap(partialTick);
@@ -138,7 +130,10 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             mix(flapPose, sprintPose, sprintShare, mixedPose, initial);
             mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
             mix(mixedPose, idlePose, idleWeight, mixedPose, initial);
-            if (entryWeight < 1.0F) mix(entryPose.get(name), mixedPose, entryWeight, mixedPose, initial);
+            if (entryWeight < 1.0F) {
+                float[] from = entryPose.get(name);
+                if (from != null) mix(from, mixedPose, entryWeight, mixedPose, initial);
+            }
             BoneAnimation diveTrack = diveWeight > 0.0F ? glideDownTracks.get(name) : null;
             if (diveTrack != null) {
                 DragonAnimationSampler.sample(diveTrack, diveTime, seekTime, glideDownPose);
@@ -159,13 +154,17 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
 
     @Override
     protected void onPlaybackTick(CoreGeoModel<T> model, AnimationState<T> state) {
-        if (prepareBlend(model)) {
+        if (prepareBlend(model, state.animationTick)) {
             // Uses the existing tick-driven stroke phase, without sampling any wing bones.
-            playBlendedWingbeat(state.getPartialTick(), 1);
+            playBlendedWingbeat(state.getPartialTick(), entryWeight(state.animationTick));
         }
     }
 
-    private boolean prepareBlend(CoreGeoModel<T> model) {
+    private float entryWeight(double tick) {
+        return entryBlendTicks <= 0 ? 1.0F : Mth.clamp((float) ((tick - entryTime) / entryBlendTicks), 0.0F, 1.0F);
+    }
+
+    private boolean prepareBlend(CoreGeoModel<T> model, double tick) {
         DragonFlightAnimationProfile nextProfile = animatable.getFlightAnimationProfile();
         if (nextProfile != profile) {
             profile = nextProfile;
@@ -173,18 +172,42 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             entryTime = Double.NaN;
             actionChannels.clear();
             actionReturnTicks = -1;
+            lastActionClip = null;
         }
-        if (profile == null || !animatable.isFlightBlendActive() || isPlayingTriggeredAnimation()
+        boolean playingAction = isPlayingTriggeredAnimation();
+        if (playingAction && currentAnimation != null) {
+            actionReturnTicks = returnTransitionTicks.getOrDefault(getTriggeredAnimation(), -1);
+            if (lastActionClip != currentAnimation.animation()) {
+                lastActionClip = currentAnimation.animation();
+                actionChannels.clear();
+                for (BoneAnimation track : lastActionClip.boneAnimations()) {
+                    actionChannels.put(track.boneName(), channels(track));
+                }
+            }
+        }
+        if (profile == null || !animatable.isFlightBlendActive() || playingAction
                 || getAnimationState() == State.STOPPED || !loadClips(model)) {
-            entryTime = lastSeekTime = lastSoundPhase = Double.NaN;
+            entryTime = lastSoundPhase = Double.NaN;
             lastSoundCycle = Long.MIN_VALUE;
             entryPose.clear();
             entryChannels.clear();
-            if (!isPlayingTriggeredAnimation()) {
+            if (!playingAction) {
                 actionChannels.clear();
                 actionReturnTicks = -1;
+                lastActionClip = null;
             }
             return false;
+        }
+        if (Double.isNaN(entryTime)) {
+            // Start on the first active client tick, even if the first visible pose is much later.
+            entryTime = tick;
+            entryBlendTicks = actionReturnTicks >= 0 ? actionReturnTicks : profile.entryTicks();
+            entryPose.clear();
+            entryChannels.clear();
+            entryChannels.putAll(flightChannels);
+            actionChannels.forEach((name, mask) -> entryChannels.merge(name, mask, (first, second) -> first | second));
+            needsEntryPose = true;
+            lastActionClip = null;
         }
         return true;
     }
@@ -254,11 +277,6 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     }
 
     private void captureEntryPose(Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots) {
-        entryBlendTicks = actionReturnTicks >= 0 ? actionReturnTicks : profile.entryTicks();
-        entryPose.clear();
-        entryChannels.clear();
-        entryChannels.putAll(flightChannels);
-        actionChannels.forEach((name, channels) -> entryChannels.merge(name, channels, (first, second) -> first | second));
         for (String name : entryChannels.keySet()) {
             CoreGeoBone bone = bones.get(name);
             if (bone == null) continue;

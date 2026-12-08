@@ -3,12 +3,11 @@ package com.leon.saintsdragons.server.entity.ability.abilities.volitans;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModSounds;
-import com.leon.saintsdragons.server.entity.effect.volitans.VolitansSpineEntity;
+import com.leon.saintsdragons.server.entity.effect.volitans.VolitansBurstArrowEntity;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
-import com.leon.saintsdragons.server.entity.dragons.volitans.handlers.VolitansAnimationHandler;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,10 +34,10 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
     private static final int AIR_WATER_ROAR_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_TICKS; // 1.6667s
     private static final int AIR_WATER_ROAR_SOUND_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_SOUND_TICKS;
     private static final int GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS = VolitansStatProfile.RoarAbility.GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS;
-    private static final int AIR_WATER_SPINE_START_DELAY_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_SPINE_START_DELAY_TICKS;
+    private static final int AIR_WATER_ARROW_START_DELAY_TICKS = VolitansStatProfile.RoarAbility.AIR_WATER_ARROW_START_DELAY_TICKS;
     private static final int ROAR_EFFECT_START_TICK = VolitansStatProfile.RoarAbility.ROAR_EFFECT_START_TICK;
     private static final int ROAR_EFFECT_DURATION_TICKS = VolitansStatProfile.RoarAbility.ROAR_EFFECT_DURATION_TICKS;
-    private static final int ROAR_SPINE_PULSE_INTERVAL_TICKS = VolitansStatProfile.RoarAbility.ROAR_SPINE_PULSE_INTERVAL_TICKS;
+    private static final int ROAR_ARROW_PULSE_INTERVAL_TICKS = VolitansStatProfile.RoarAbility.ROAR_ARROW_PULSE_INTERVAL_TICKS;
     private static final float GROUNDED_ROAR_DAMAGE = VolitansStatProfile.RoarAbility.GROUNDED_ROAR_DAMAGE;
     private static final float AIR_WATER_ROAR_DAMAGE = VolitansStatProfile.RoarAbility.AIR_WATER_ROAR_DAMAGE;
     private static final float ROAR_SHAKE_INTENSITY = VolitansStatProfile.RoarAbility.ROAR_SHAKE_INTENSITY;
@@ -75,10 +74,7 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
             Volitans dragon = getUser();
             airOrWaterRoar = dragon.isFlying() || dragon.isInWaterOrBubble();
             groundedRoar = !airOrWaterRoar;
-            dragon.triggerAnim(
-                    airOrWaterRoar ? VolitansAnimationHandler.FAST_ACTION_CONTROLLER : VolitansAnimationHandler.MOVEMENT_CONTROLLER,
-                    airOrWaterRoar ? "roar_air_water" : "roar"
-            );
+            dragon.playRoarAnimation(airOrWaterRoar);
             if (!airOrWaterRoar) {
                 dragon.lockRiderControls(ROAR_ANIM_TOTAL_TICKS);
                 dragon.blockTakeoffInput(ROAR_ANIM_TOTAL_TICKS + GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS);
@@ -111,11 +107,11 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
                 end();
                 return;
             }
-            if (ticksInUse >= AIR_WATER_SPINE_START_DELAY_TICKS
+            if (ticksInUse >= AIR_WATER_ARROW_START_DELAY_TICKS
                     && ticksInUse < AIR_WATER_ROAR_TICKS
-                    && ((ticksInUse - AIR_WATER_SPINE_START_DELAY_TICKS) % ROAR_SPINE_PULSE_INTERVAL_TICKS == 0)) {
-                int pulseIndex = (ticksInUse - AIR_WATER_SPINE_START_DELAY_TICKS) / ROAR_SPINE_PULSE_INTERVAL_TICKS;
-                spawnRoarSpinesAirWater(pulseIndex);
+                    && ((ticksInUse - AIR_WATER_ARROW_START_DELAY_TICKS) % ROAR_ARROW_PULSE_INTERVAL_TICKS == 0)) {
+                int pulseIndex = (ticksInUse - AIR_WATER_ARROW_START_DELAY_TICKS) / ROAR_ARROW_PULSE_INTERVAL_TICKS;
+                spawnRoarArrowsAirWater(pulseIndex);
             }
             applyRoarPulse();
             return;
@@ -130,8 +126,8 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
                 shakeTriggered = true;
             }
             int effectTick = ticksInUse - ROAR_EFFECT_START_TICK;
-            if (effectTick % ROAR_SPINE_PULSE_INTERVAL_TICKS == 0) {
-                spawnRoarSpines(effectTick / ROAR_SPINE_PULSE_INTERVAL_TICKS);
+            if (effectTick % ROAR_ARROW_PULSE_INTERVAL_TICKS == 0) {
+                spawnRoarArrows(effectTick / ROAR_ARROW_PULSE_INTERVAL_TICKS);
             }
             applyRoarPulse();
         }
@@ -152,6 +148,7 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
     @Override
     public void end() {
         Volitans dragon = getUser();
+        dragon.stopRoarVisuals();
         if (groundedRoar) {
             dragon.blockTakeoffInput(GROUNDED_ROAR_TAKEOFF_BLOCK_BUFFER_TICKS);
             dragon.setGoingUp(false);
@@ -220,29 +217,29 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
         target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(durationTicks, 20), 0, false, true));
     }
 
-    private void spawnRoarSpines(int pulseIndex) {
+    private void spawnRoarArrows(int pulseIndex) {
         Volitans dragon = getUser();
         Vec3 center = dragon.position().add(0.0D, dragon.getBbHeight() * 0.55D, 0.0D);
         double spawnRadius = Math.max(1.25D, dragon.getBbWidth() * 0.65D);
         double angleOffset = (pulseIndex % 2 == 0) ? 0.0D : (Math.PI / 12.0D);
 
-        spawnSpineRing(dragon, center, spawnRadius, 10, angleOffset, 0.22D, 1.20F);
-        spawnSpineRing(dragon, center, spawnRadius * 0.85D, 8, angleOffset + (Math.PI / 8.0D), 0.05D, 1.45F);
+        spawnArrowRing(dragon, center, spawnRadius, 10, angleOffset, 0.22D, 1.20F);
+        spawnArrowRing(dragon, center, spawnRadius * 0.85D, 8, angleOffset + (Math.PI / 8.0D), 0.05D, 1.45F);
 
     }
 
-    private void spawnRoarSpinesAirWater(int pulseIndex) {
+    private void spawnRoarArrowsAirWater(int pulseIndex) {
         Volitans dragon = getUser();
         Vec3 center = dragon.position().add(0.0D, dragon.getBbHeight() * 0.55D, 0.0D);
         double spawnRadius = Math.max(1.1D, dragon.getBbWidth() * 0.58D);
         double angleOffset = (pulseIndex % 2 == 0) ? 0.0D : (Math.PI / 12.0D);
 
         // Lighter visual density for air/underwater roar.
-        spawnSpineRing(dragon, center, spawnRadius, 5, angleOffset, 0.18D, 1.05F);
-        spawnSpineRing(dragon, center, spawnRadius * 0.82D, 4, angleOffset + (Math.PI / 8.0D), 0.04D, 1.25F);
+        spawnArrowRing(dragon, center, spawnRadius, 5, angleOffset, 0.18D, 1.05F);
+        spawnArrowRing(dragon, center, spawnRadius * 0.82D, 4, angleOffset + (Math.PI / 8.0D), 0.04D, 1.25F);
     }
 
-    private void spawnSpineRing(Volitans dragon, Vec3 center, double radius, int count, double angleOffset, double verticalBias, float speed) {
+    private void spawnArrowRing(Volitans dragon, Vec3 center, double radius, int count, double angleOffset, double verticalBias, float speed) {
         for (int i = 0; i < count; i++) {
             double angle = angleOffset + (Math.PI * 2.0D * i) / (double) count;
             double jitterX = (dragon.getRandom().nextDouble() - 0.5D) * 0.08D;
@@ -250,22 +247,7 @@ public class VolitansRoarAbility extends DragonAbility<Volitans> {
             double jitterZ = (dragon.getRandom().nextDouble() - 0.5D) * 0.08D;
             Vec3 direction = new Vec3(Math.cos(angle) + jitterX, verticalBias + jitterY, Math.sin(angle) + jitterZ).normalize();
             float variedSpeed = speed + (dragon.getRandom().nextFloat() - 0.5F) * 0.16F;
-            spawnSpine(dragon, center, direction, radius, variedSpeed);
+            VolitansBurstArrowEntity.launchFromRing(dragon, center, direction, radius, variedSpeed);
         }
-    }
-
-    private void spawnSpine(Volitans dragon, Vec3 center, Vec3 direction, double radius, float speed) {
-        VolitansSpineEntity spine = new VolitansSpineEntity(dragon.level(), dragon);
-        Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
-        if (horizontal.lengthSqr() < 1.0E-4D) {
-            horizontal = new Vec3(1.0D, 0.0D, 0.0D);
-        } else {
-            horizontal = horizontal.normalize();
-        }
-        // Keep origins on a flat ring so spikes do not spawn above/below the dragon.
-        Vec3 spawnPos = center.add(horizontal.scale(radius));
-        spine.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
-        spine.shoot(direction.x, direction.y, direction.z, speed, 0.0F);
-        dragon.level().addFreshEntity(spine);
     }
 }

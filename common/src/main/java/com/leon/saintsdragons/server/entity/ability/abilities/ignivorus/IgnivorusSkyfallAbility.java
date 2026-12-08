@@ -165,7 +165,8 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
         }
         dragon.setDeltaMovement(Vec3.ZERO);
         dragon.setUltimateCameraZoomActive(false);
-        dragon.triggerHitboxAnimation(airSkyfallMode ? AnimationHelper.FLIGHT_CONTROLLER : IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, airSkyfallMode ? "skyfall_air" : phase2SkyfallMode ? "skyfall_phase2" : "skyfall");
+        dragon.triggerHitboxAnimation(airSkyfallMode ? AnimationHelper.FLIGHT_CONTROLLER : IgnivorusAnimationHandler.MOVEMENT_CONTROLLER,
+                IgnivorusAnimationHandler.skyfallTrigger(airSkyfallMode, phase2SkyfallMode));
         if (!dragon.level().isClientSide) {
             dragon.getSoundHandler().playMovingEntitySound(
                     airSkyfallMode ? ModSounds.IGNIVORUS_SKYFALL_AIR.get()
@@ -228,7 +229,7 @@ public class IgnivorusSkyfallAbility extends DragonAbility<Ignivorus> {
         transitionsAfterLanding = false;
         if (groundSkyfallMode || airSkyfallMode) {
             getUser().stopHitboxAnimation(airSkyfallMode ? AnimationHelper.FLIGHT_CONTROLLER : IgnivorusAnimationHandler.MOVEMENT_CONTROLLER,
-                    airSkyfallMode ? "skyfall_air" : phase2SkyfallMode ? "skyfall_phase2" : "skyfall");
+                    IgnivorusAnimationHandler.skyfallTrigger(airSkyfallMode, phase2SkyfallMode));
         }
         releaseLocks();
         super.interrupt();

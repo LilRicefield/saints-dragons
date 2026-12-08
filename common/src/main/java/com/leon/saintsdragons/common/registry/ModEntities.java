@@ -33,6 +33,7 @@ import com.leon.saintsdragons.server.entity.effect.stegonaut.StegonautGroundChun
 import com.leon.saintsdragons.server.entity.effect.ImpactRingEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansPoisonOrbEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.ArrowOfVenomEntity;
+import com.leon.saintsdragons.server.entity.effect.volitans.VolitansBurstArrowEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansBurrowMoundEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansGroundChunkEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansSpineEntity;
@@ -304,6 +305,15 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSummon()
                     .build("volitans_spine"));
+
+    public static final Supplier<EntityType<VolitansBurstArrowEntity>> VOLITANS_BURST_ARROW =
+            REGISTER.register("volitans_burst_arrow", () -> EntityType.Builder.<VolitansBurstArrowEntity>of(VolitansBurstArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .noSummon()
+                    .noSave()
+                    .build("volitans_burst_arrow"));
 
     public static final Supplier<EntityType<ArrowOfVenomEntity>> ARROW_OF_VENOM =
             REGISTER.register("arrow_of_venom", () -> EntityType.Builder.<ArrowOfVenomEntity>of(ArrowOfVenomEntity::new, MobCategory.MISC)

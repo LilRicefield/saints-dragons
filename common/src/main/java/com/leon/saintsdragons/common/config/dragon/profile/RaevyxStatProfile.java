@@ -16,13 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 public final class RaevyxStatProfile {
-    private RaevyxStatProfile() {
-    }
+    private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(3.5F, 0.62F, 4.0F);
 
-    private static RoarVfxProfile roarVisuals(int startTick, int endTick) {
-        return new RoarVfxProfile("beamBone", "headController", startTick, endTick,
-                new RoarVfxProfile.Ring(5.0F, 0.62F, 4.0F),
-                new RoarVfxProfile.Spray(36, 0.60D, 0.30D, 0.85D, 0xFFF3D9));
+    private RaevyxStatProfile() {
     }
 
     public static final class ElementalDamage {
@@ -374,7 +370,8 @@ public final class RaevyxStatProfile {
         public static final int FLEX_ROAR_END_TICK = (int) Math.round(2.30D * 20.0D);
         public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
                 48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
-        public static final RoarVfxProfile FLEX_ROAR_VISUALS = roarVisuals(FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK);
+        public static final RoarVfxProfile FLEX_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK, ROAR_RING);
         public static final int AI_DODGE_COOLDOWN_TICKS = 60;
         public static final double AIR_DODGE_DISTANCE_MULTIPLIER = 3.0D;
         public static final double DASH_NUDGE_DRAG = 0.9D;
@@ -523,7 +520,8 @@ public final class RaevyxStatProfile {
         public static final int COOLDOWN_TICKS = 30;
         public static final ScreenShakeProfile SCREEN_SHAKE = new ScreenShakeProfile(
                 32.0F, 3.1F, STARTUP_TICKS + ACTIVE_TICKS + RECOVERY_TICKS, 0);
-        public static final RoarVfxProfile ROAR_VISUALS = roarVisuals(0, SCREEN_SHAKE.durationTicks());
+        public static final RoarVfxProfile ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, 0, SCREEN_SHAKE.durationTicks(), ROAR_RING);
 
         public static final double TARGET_SEARCH_RADIUS = 24.0D;
         public static final int MAX_TARGETS = 6;
