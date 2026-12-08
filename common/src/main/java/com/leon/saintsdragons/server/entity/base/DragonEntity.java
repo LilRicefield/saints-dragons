@@ -220,10 +220,15 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private final DragonVision vision = new DragonVision(this);
 
     private final DragonEncounterMemory encounters = new DragonEncounterMemory();
+    private final DragonKindMemory kindMemory = new DragonKindMemory();
     private DragonImpressions impressions;
 
     public DragonEncounterMemory getEncounters() {
         return encounters;
+    }
+
+    public DragonKindMemory getKindMemory() {
+        return kindMemory;
     }
 
     public boolean remembersAttacker(LivingEntity entity) {
@@ -3071,6 +3076,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
         allyManager.saveToNBT(tag);
         getImpressions().save(tag);
+        kindMemory.save(tag, level().getGameTime());
     }
 
     @Override
@@ -3134,6 +3140,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         allyManager.loadFromNBT(tag);
         encounters.clear();
         getImpressions().load(tag);
+        kindMemory.load(tag, level().getGameTime());
         initializeTraits();
     }
 

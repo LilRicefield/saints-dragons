@@ -138,7 +138,8 @@ public final class DragonHearingListener implements GameEventListener {
                 || living == dragon.getLastHurtByMob()
                 || awareness.isProjectileThreat(sourceUuid, level.getGameTime()));
         if (storedAmbient) {
-            awareness.rememberSound(observation, threatening, level.getGameTime());
+            awareness.rememberSound(observation, sourceUuid == null ? null : source.getType(),
+                    threatening, level.getGameTime());
         }
         DragonSoundTrack soundTrack = sourceUuid != null && isMovementNoise(stimulus.kind())
                 ? awareness.trackSound(observation, uncertainty)

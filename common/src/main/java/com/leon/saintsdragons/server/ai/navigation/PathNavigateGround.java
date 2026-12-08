@@ -53,6 +53,8 @@ public class PathNavigateGround extends GroundPathNavigation {
     private int blockedAscentJumpCooldown;
     private int debugBlockedAscentJumpCount;
     private int debugLastBlockedAscentNode = -1;
+    private final GroundRouteWatch routeWatch = new GroundRouteWatch();
+    private @Nullable String lostRoute;
 
     public PathNavigateGround(Mob mob, Level world) {
         super(mob, world);
@@ -164,11 +166,13 @@ public class PathNavigateGround extends GroundPathNavigation {
                 blockedAscentNodeIndex = nodeIndex;
                 blockedAscentJumpAttempts = 0;
                 blockedAscentJumpCooldown = 0;
+                routeWatch.restart();
             } else {
                 debugNodeStallTicks++;
             }
 
             tryAssistBlockedAscent(activePath, nodeIndex);
+            watchRoute(activePath, nodeIndex);
         }
 
         MoveControl moveControl = this.mob.getMoveControl();
@@ -191,8 +195,34 @@ public class PathNavigateGround extends GroundPathNavigation {
                 finalWaypointTolerance,
                 debugBlockedAscentJumpCount,
                 debugLastBlockedAscentNode,
-                blockedAscentJumpCooldown
+                blockedAscentJumpCooldown,
+                routeWatch.stallTicks(),
+                routeWatch.belowTicks(),
+                lostRoute
         );
+    }
+
+    @Nullable
+    public String lostRoute() {
+        return lostRoute;
+    }
+
+    private void watchRoute(Path path, int nodeIndex) {
+        String loss = routeWatch.observe(this.mob.position(), path.getEntityPosAtNode(this.mob, nodeIndex),
+                this.mob.maxUpStep(), isRouteWatchPaused());
+        if (loss == null) {
+            return;
+        }
+        routeWatch.restart();
+        lostRoute = loss;
+        debugPathActive = false;
+        this.stop();
+    }
+
+    private boolean isRouteWatchPaused() {
+        return this.mob.isInWaterOrBubble()
+                || this.mob.isPassenger()
+                || this.mob instanceof DragonEntity dragon && dragon.isMovementInputRestricted();
     }
 
     private void tryAssistBlockedAscent(Path path, int nodeIndex) {
@@ -227,6 +257,7 @@ public class PathNavigateGround extends GroundPathNavigation {
     @Override
     public boolean moveTo(Path path, double speedModifier) {
         clearFinalWaypointTolerance();
+        lostRoute = null;
         return super.moveTo(path, speedModifier);
     }
 
@@ -396,6 +427,9 @@ public class PathNavigateGround extends GroundPathNavigation {
                                 float finalWaypointTolerance,
                                 int blockedAscentJumpCount,
                                 int lastBlockedAscentNode,
-                                int blockedAscentJumpCooldown) {
+                                int blockedAscentJumpCooldown,
+                                int routeStallTicks,
+                                int belowRouteTicks,
+                                @Nullable String lostRoute) {
     }
 }

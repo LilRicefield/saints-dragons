@@ -134,8 +134,14 @@ public class DragonAIMovementController {
         if (isFollowingGroundPath()) {
             dragon.getNavigation().setSpeedModifier(dragon.getGroundNavigationSpeed(currentWaypoint.running()));
         }
+        String lostRoute = groundPathState == GroundPathState.FOLLOWING ? lostGroundRoute() : null;
         if (groundPathState == GroundPathState.FOLLOWING && hasReachedGroundWaypoint()) {
             completeGroundArrival();
+        } else if (lostRoute != null) {
+            recordGroundPathFailure(
+                    currentWaypoint != null ? currentWaypoint.target() : null,
+                    "route-lost:" + lostRoute
+            );
         } else if (groundPathState == GroundPathState.FOLLOWING
                 && !ignoreInheritedGroundNavigationStuck
                 && dragon.getNavigation().isStuck()) {
@@ -647,6 +653,11 @@ public class DragonAIMovementController {
         }
         stop();
         return true;
+    }
+
+    private @Nullable String lostGroundRoute() {
+        return dragon.getNavigation() instanceof PathNavigateGround groundNavigation
+                ? groundNavigation.lostRoute() : null;
     }
 
     public boolean isFollowingGroundPath() {

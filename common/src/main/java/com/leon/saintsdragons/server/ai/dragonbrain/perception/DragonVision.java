@@ -23,6 +23,8 @@ import java.util.function.Predicate;
 public final class DragonVision {
     private static final int MAX_TRACKS = 32;
     private static final int MEMORY_TICKS = 80;
+    private static final int RESIGHT_GAP_TICKS = 40;
+    private static final int WARY_WATCH_TICKS = 40;
     private final DragonEntity dragon;
     private final Map<UUID, Contact> contacts = new LinkedHashMap<>();
     private final Map<UUID, Long> projectiles = new LinkedHashMap<>();
@@ -112,7 +114,8 @@ public final class DragonVision {
         if (contact.checkedAt == now) return;
         long elapsed = contact.clear ? Math.min(DragonVisionProfile.SCAN_INTERVAL, now - contact.checkedAt) : 1;
         contact.checkedAt = now;
-        boolean retained = contact.recognized || dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null) == entity;
+        boolean targeted = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null) == entity;
+        boolean retained = contact.recognized || targeted;
         Vec3 center = entity.getBoundingBox().getCenter();
         Vec3[] points = {entity.getEyePosition(), center,
                 new Vec3(center.x, entity.getY() + entity.getBbHeight() * 0.2, center.z)};
@@ -126,6 +129,7 @@ public final class DragonVision {
         contact.clear = seen != null;
         contact.reason = !inView ? "outside-view" : seen == null ? "occluded" : "visible";
         if (seen == null) return;
+        boolean resighted = contact.seenAt == Long.MIN_VALUE || now - contact.seenAt > RESIGHT_GAP_TICKS;
         contact.position = seen;
         contact.seenAt = now;
         double distance = eye.distanceTo(seen);
@@ -135,10 +139,20 @@ public final class DragonVision {
         DragonEncounterMemory.Encounter encounter = dragon.getEncounters().get(entity.getUUID(), now);
         boolean familiarThreat = encounter != null || dragon.getImpressions().recognizesPastAggressor(entity.getUUID())
                 || track != null && track.sourceUuid().equals(entity.getUUID()) && track.isActive(now);
-        double gain = familiarThreat || retained ? 0.35 : (0.025 + 0.10 * proximity) * centrality;
-        contact.awareness = Math.min(1, contact.awareness + (float)(gain * elapsed));
+        DragonAwarenessMemory awareness = DragonAwarenessMemory.get(dragon);
+        float wariness = dragon.getKindMemory().wariness(entity.getType(), now);
+        boolean known = !familiarThreat && !targeted && (dragon.isOwnedBy(entity)
+                || awareness.isFamiliar(entity.getUUID(), entity.getType(), now));
+        double gain = familiarThreat || retained ? 0.35
+                : (0.025 + 0.10 * proximity) * centrality * (1.0 + 2.0 * wariness);
+        contact.awareness = known ? DragonVisionProfile.RECOGNITION
+                : Math.min(1, contact.awareness + (float)(gain * elapsed));
         if (contact.awareness >= DragonVisionProfile.RECOGNITION) contact.recognized = true;
         if (contact.recognized && encounter != null) encounter.see(entity.position(), now);
+        if (contact.recognized && !familiarThreat && !targeted) awareness.see(entity.getUUID(), entity.getType(), elapsed, now);
+        if (resighted && !targeted && wariness >= DragonKindMemory.WARY) {
+            contact.watchUntil = now + WARY_WATCH_TICKS + Math.round(WARY_WATCH_TICKS * 2.0F * wariness);
+        }
     }
 
     private boolean clearRay(Vec3 point, long now) {
@@ -220,7 +234,7 @@ public final class DragonVision {
 
     public @Nullable Vec3 attentionPosition() {
         return contacts.values().stream().filter(c -> c.position != null && c.clear
-                        && c.awareness >= DragonVisionProfile.SUSPICION && !c.recognized
+                        && (c.awareness >= DragonVisionProfile.SUSPICION && !c.recognized || c.watchUntil > lastTick)
                         && profile.contains(eye, forward, c.position, false))
                 .max(Comparator.comparingDouble(c -> c.awareness)).map(c -> c.position).orElse(null);
     }
@@ -285,7 +299,7 @@ public final class DragonVision {
                 DragonSensoryObservation.Kind.PROJECTILE, confidence, now);
         DragonInvestigation.remember(dragon, observation);
         DragonAwarenessMemory awareness = DragonAwarenessMemory.get(dragon);
-        awareness.rememberSound(observation, true, now);
+        awareness.rememberSound(observation, source == null ? null : owner.getType(), true, now);
         if (source != null) awareness.rememberProjectileImpact(source, projectile.getUUID(), now);
     }
 
@@ -343,7 +357,7 @@ public final class DragonVision {
 
     private static final class Contact {
         int entityId;
-        long checkedAt = Long.MIN_VALUE, seenAt = Long.MIN_VALUE;
+        long checkedAt = Long.MIN_VALUE, seenAt = Long.MIN_VALUE, watchUntil = Long.MIN_VALUE;
         float awareness;
         boolean clear, recognized;
         @Nullable Vec3 position;

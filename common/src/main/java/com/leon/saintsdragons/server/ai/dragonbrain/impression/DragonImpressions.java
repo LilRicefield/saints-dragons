@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.impression;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVision;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
@@ -139,7 +140,10 @@ public final class DragonImpressions {
 
     private boolean newlySighted(LivingEntity living, long now) {
         Long last = lastSighted.put(living.getUUID(), now);
-        if (last == null || now - last > SIGHT_GAP_TICKS) sightedSince.put(living.getUUID(), now);
+        if (last == null || now - last > SIGHT_GAP_TICKS) {
+            boolean familiar = DragonAwarenessMemory.get(dragon).isFamiliar(living.getUUID(), living.getType(), now);
+            sightedSince.put(living.getUUID(), familiar ? now - GLANCE_TICKS : now);
+        }
         return now - sightedSince.getOrDefault(living.getUUID(), now) < GLANCE_TICKS;
     }
 
@@ -300,6 +304,9 @@ public final class DragonImpressions {
         long now = level.getGameTime();
         float severity = Mth.clamp(amount / Math.max(1.0F, dragon.getMaxHealth() * 0.25F), HURT_FLOOR, 1.0F);
         pendingHurt = null;
+        if (!dragon.isAlly(attacker) && !dragon.isOwnedBy(attacker)) {
+            DragonAwarenessMemory.get(dragon).rememberHarm(attacker.getUUID(), attacker.getType(), severity, now);
+        }
         if (attacker instanceof Player player && !player.isCreative() && !player.isSpectator()
                 && dragon instanceof PackMember<?> member && !dragon.isTame() && !dragon.isBaby()
                 && !dragon.isOrderedToSit() && dragon.getCommand() != 1) {

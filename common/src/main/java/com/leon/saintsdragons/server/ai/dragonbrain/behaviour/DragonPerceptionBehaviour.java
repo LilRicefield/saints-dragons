@@ -23,6 +23,8 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
     private boolean targetVisible;
     private String lastObservation = "none";
     private int familiarSources;
+    private int rememberedSources;
+    private String kinds = "none";
     private String trackPhase = "none";
     private String trackPosition = "none";
     private long trackAge;
@@ -63,6 +65,8 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
         }
         DragonAwarenessMemory awareness = DragonAwarenessMemory.get(dragon);
         familiarSources = awareness.familiarSourceCount();
+        rememberedSources = awareness.rememberedSourceCount();
+        kinds = dragon.getKindMemory().summary(context.gameTime(), 3);
         if (target == null) {
             targetVisible = false;
             if (track != null && DragonTargetMemory.hasSearchable(dragon.getBrain(), context.gameTime())) {
@@ -203,6 +207,8 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
         details.put("target_visible", Boolean.toString(targetVisible));
         details.put("observation", lastObservation);
         details.put("familiar_sources", Integer.toString(familiarSources));
+        details.put("remembered_sources", Integer.toString(rememberedSources));
+        details.put("kinds", kinds);
         details.put("track_phase", trackPhase);
         details.put("track_position", trackPosition);
         details.put("track_age", Long.toString(trackAge));

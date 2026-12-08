@@ -465,7 +465,9 @@ public final class DragonPathDebugTracker {
                     + ",stall=" + debug.nodeStallTicks()
                     + ",issued=" + issued
                     + ",finalTol=" + finalTolerance
-                    + ",ascentAssist=" + ascentAssist;
+                    + ",ascentAssist=" + ascentAssist
+                    + ",route=" + (debug.lostRoute() != null ? "lost:" + debug.lostRoute()
+                            : debug.routeStallTicks() + "/" + debug.belowRouteTicks());
         }
 
         AABB bounds = dragon.getBoundingBox();

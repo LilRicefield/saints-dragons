@@ -9,11 +9,13 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 public final class DragonIdleLookBehaviour<T extends DragonEntity> extends DragonBehaviour<T> {
+    private static final int GAZE_HOLD_TICKS = 30;
     private final double playerRange;
     @Nullable
     private Player player;
     private float randomYaw;
     private int lookTicks;
+    private boolean interrupted;
 
     public DragonIdleLookBehaviour(double playerRange) {
         super(false);
@@ -40,7 +42,14 @@ public final class DragonIdleLookBehaviour<T extends DragonEntity> extends Drago
                 || dragon.getVision().attentionPosition() != null
                 || DragonImpressionKeeper.watched(dragon) != null
                 || DragonAwarenessMemory.get(dragon).hasAttention(context.gameTime())) {
+            interrupted = true;
             return;
+        }
+        if (interrupted) {
+            interrupted = false;
+            player = null;
+            randomYaw = dragon.getYHeadRot();
+            lookTicks = GAZE_HOLD_TICKS + dragon.getRandom().nextInt(GAZE_HOLD_TICKS);
         }
         if (lookTicks-- <= 0) {
             player = dragon.getVision().nearestVisible(Player.class, p -> dragon.distanceToSqr(p) <= playerRange * playerRange);
