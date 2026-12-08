@@ -81,7 +81,7 @@ public class AtroxiiaModel extends DragonGeoModel<Atroxiia> {
         }
 
         float totalYawRad = DragonModelPoseHelper.lookYawWithBodyDeviation(entity, modelData, partialTick, 2.0);
-        DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, NECK, lookPitchRad, totalYawRad);
+        DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, partialTick, NECK, lookPitchRad, totalYawRad);
     }
     private void applyBodyRotationDeviation(Atroxiia entity, float partialTick) {
         DragonModelPoseHelper.applyBodyYawDeviation(this, entity, "root", partialTick, -1.0f, true);

@@ -163,7 +163,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
 
     private void lookTowardAttention(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (dragon.isVehicle() || dragon.isOrderedToSit() || dragon.isSleepLocked()
+        if (dragon.isVehicle() || (dragon.isOrderedToSit() && !dragon.isSeatedHeadFree()) || dragon.isSleepLocked()
                 || context.memories().has(DragonMemories.INVESTIGATION_TARGET)) {
             return;
         }

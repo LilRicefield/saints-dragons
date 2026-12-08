@@ -148,7 +148,7 @@ public class VolitansModel extends DragonGeoModel<Volitans> {
         }
 
         float lookWeight = 1.0F - entity.getBreathPose().weight(partialTick);
-        DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, NECK,
+        DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, partialTick, NECK,
                 lookPitchRad * lookWeight, totalYawRad * lookWeight);
     }
 

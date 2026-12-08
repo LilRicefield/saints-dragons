@@ -2,14 +2,19 @@ package com.leon.saintsdragons.client.model;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
+import com.leon.saintsdragons.server.entity.component.DragonNeckTurn;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class DragonModelPoseHelper {
+    private static final Map<WeightedBoneChain, DragonNeckTurn.Joints> SEATED_NECKS = new ConcurrentHashMap<>();
+
     private DragonModelPoseHelper() {
     }
 
@@ -72,17 +77,27 @@ public final class DragonModelPoseHelper {
         }
     }
 
-    public static void applyWeightedNeckFollow(GeoModel<?> model, DragonEntity entity, WeightedBoneChain chain,
-                                               float pitchRad, float yawRad) {
-        if (entity.isStayOrSitMuted()) {
+    public static void applyWeightedNeckFollow(GeoModel<?> model, DragonEntity entity, float partialTick,
+                                               WeightedBoneChain chain, float pitchRad, float yawRad) {
+        float lookWeight = entity.getNeckLookWeight(partialTick);
+        if (lookWeight <= 0.0F) {
             return;
         }
 
-        for (int i = 0; i < chain.boneNames().length; i++) {
-            String boneName = chain.boneNames()[i];
-            float weight = chain.weights()[i];
-            addRotationX(model, boneName, pitchRad * weight);
-            addRotationY(model, boneName, yawRad * weight);
+        float seated = entity.getSeatedLookBlend(partialTick);
+        float standing = lookWeight * (1.0F - seated);
+        if (standing > 0.0F) {
+            for (int i = 0; i < chain.boneNames().length; i++) {
+                String boneName = chain.boneNames()[i];
+                float weight = chain.weights()[i] * standing;
+                addRotationX(model, boneName, pitchRad * weight);
+                addRotationY(model, boneName, yawRad * weight);
+            }
+        }
+        if (seated > 0.0F) {
+            DragonNeckTurn.look(poseEditor(model), SEATED_NECKS.computeIfAbsent(chain,
+                            neck -> DragonNeckTurn.Joints.neckOf(neck.boneNames(), neck.weights())),
+                    entity.getSeatedLookYaw(partialTick), entity.getSeatedLookPitch(partialTick), lookWeight * seated);
         }
     }
 

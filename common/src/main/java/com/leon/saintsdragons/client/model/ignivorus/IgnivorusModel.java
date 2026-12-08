@@ -60,7 +60,8 @@ public class IgnivorusModel extends DragonGeoModel<Ignivorus> {
                 return;
             }
             IgnivorusPoseOffsets.apply(entity, partialTick,
-                    modelData.headPitch(), modelData.netHeadYaw(), DragonModelPoseHelper.poseEditor(this));
+                    modelData.headPitch(), modelData.netHeadYaw(),
+                    DragonModelPoseHelper.poseEditor(this));
         }
     }
 

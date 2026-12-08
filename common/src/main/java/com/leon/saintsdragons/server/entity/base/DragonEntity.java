@@ -39,6 +39,7 @@ import com.leon.saintsdragons.server.entity.component.DragonGroomingComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHappinessComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHungerComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRecoveryComponent;
+import com.leon.saintsdragons.server.entity.component.DragonLookSmoother;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSleepComponent;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
@@ -204,6 +205,12 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Nullable
     private final DragonSitComponent sitComponent;
     private final DragonSitTransitionController sitTransition = new DragonSitTransitionController(this);
+    private static final int NECK_LOOK_BLEND_TICKS = 8;
+    private float neckLookWeight = 1.0F;
+    private float prevNeckLookWeight = 1.0F;
+    private float seatedLookBlend;
+    private float prevSeatedLookBlend;
+    private final DragonLookSmoother lookSmoother = new DragonLookSmoother();
     @Nullable
     private final DragonSleepComponent sleepComponent;
     @Nullable
@@ -2504,6 +2511,51 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return isSleeping() || isSleepTransitioning() || (!isVehicle() && isOrderedToSit());
     }
 
+    public final boolean isSeatedHeadFree() {
+        if (isVehicle() || !isOrderedToSit() || isSleeping() || isSleepTransitioning()) {
+            return false;
+        }
+        return level().isClientSide || (!isInSitTransition() && getSitProgress() >= maxSitTicks());
+    }
+
+    public final float getNeckLookWeight(float partialTick) {
+        float value = Mth.lerp(partialTick, prevNeckLookWeight, neckLookWeight);
+        return value * value * (3.0F - 2.0F * value);
+    }
+
+    public float getSeatedLookYawLimit() {
+        return 100.0F;
+    }
+
+    public float getSeatedLookPitchLimit() {
+        return 35.0F;
+    }
+
+    public final float getSeatedLookBlend(float partialTick) {
+        float value = Mth.lerp(partialTick, prevSeatedLookBlend, seatedLookBlend);
+        return value * value * (3.0F - 2.0F * value);
+    }
+
+    public final float getSeatedLookYaw(float partialTick) {
+        float limit = getSeatedLookYawLimit();
+        return Mth.clamp(lookSmoother.yaw(partialTick), -limit, limit);
+    }
+
+    public final float getSeatedLookPitch(float partialTick) {
+        float limit = getSeatedLookPitchLimit();
+        return Mth.clamp(lookSmoother.pitch(partialTick), -limit, limit);
+    }
+
+    private void tickNeckLookWeight() {
+        prevNeckLookWeight = neckLookWeight;
+        prevSeatedLookBlend = seatedLookBlend;
+        boolean seated = isSeatedHeadFree();
+        boolean resting = isSleeping() || isSleepTransitioning() || (isStayOrSitMuted() && !seated);
+        neckLookWeight = Mth.approach(neckLookWeight, resting ? 0.0F : 1.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
+        seatedLookBlend = Mth.approach(seatedLookBlend, seated ? 1.0F : 0.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
+        lookSmoother.sample(Mth.wrapDegrees(yHeadRot - yBodyRot), getXRot());
+    }
+
     protected void setSitProgress(float value) {
         if (sitComponent != null) {
             sitComponent.setSitProgress(value);
@@ -2606,6 +2658,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
         refreshIncapacitatedState();
         super.tick();
+        tickNeckLookWeight();
         clearUnsupportedRestPose();
         if (updatesModelPoseOnServer()) {
             tickRotationAnimationState();
@@ -2675,7 +2728,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             smoothTailDragVelocity(Mth.clamp((float) fallbackYawVelocity.get(1.0F), -30.0F, 30.0F));
         }
 
-        if (this.isVehicle()) {
+        if (this.isVehicle() || this.isLookLockedAtRest()) {
             fallbackBodyRotDeviation.setTo(0.0);
             fallbackBodyRotDeviation.update(0.25f);
             fallbackPitchDeviation.setTo(0.0);

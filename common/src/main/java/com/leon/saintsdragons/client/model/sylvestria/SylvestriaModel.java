@@ -80,7 +80,7 @@ public final class SylvestriaModel extends DragonGeoModel<Sylvestria> {
             if (entity.isAerial()) {
                 pitch *= 0.5F;
             }
-            DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, neck,
+            DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, partialTick, neck,
                     pitch * Mth.DEG_TO_RAD, yaw * Mth.DEG_TO_RAD);
         }
         if (!entity.isStayOrSitMuted()) {

@@ -2,10 +2,13 @@ package com.leon.saintsdragons.server.entity.part;
 
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
+import com.leon.saintsdragons.server.entity.component.DragonNeckTurn;
 import net.minecraft.util.Mth;
 
 public final class IgnivorusPoseOffsets {
     private static final String[] NECK = {"neck1Controller", "neck2Controller", "neck3Controller", "neck4Controller", "headController"};
+    private static final DragonNeckTurn.Joints SEATED_NECK = DragonNeckTurn.Joints.neckOf(NECK,
+            new float[] {0.30F, 0.31F, 0.32F, 0.33F, 0.34F});
     private static final String[] TAIL = {"tail1", "tail2", "tail3", "tail4"};
     private static final float[] TAIL_WEIGHTS = {0.5F, 0.75F, 1.0F, 1.25F};
     private static final float MIDDLEBODY_COUNTER_BANK_DEGREES = 45.0F;
@@ -22,12 +25,16 @@ public final class IgnivorusPoseOffsets {
                 || dragon.getSkyfallElapsedTicks(partialTick) >= 0.0F) return;
         float deviation = (float) dragon.getBodyRotDeviation().get(partialTick);
         float lookWeight = 1.0F - dragon.getBreathPose().weight(partialTick);
-        if (!dragon.isVehicle() && !dragon.isInWaterOrBubble() && !dragon.isStayOrSitMuted()) {
+        boolean looking = !dragon.isVehicle() && !dragon.isInWaterOrBubble();
+        float neckLook = looking ? lookWeight * dragon.getNeckLookWeight(partialTick) : 0.0F;
+        float seated = dragon.getSeatedLookBlend(partialTick);
+        float standing = neckLook * (1.0F - seated);
+        if (standing > 0.0F) {
             float pitch = headPitch * Mth.DEG_TO_RAD * (dragon.isFlying() ? 0.5F : 1);
             float yaw = (Mth.wrapDegrees(netHeadYaw) + deviation * 2) * Mth.DEG_TO_RAD;
             for (int i = 0; i < NECK.length; i++) {
-                editor.rotate(NECK[i], 0, pitch * (0.30F + i * 0.01F) * lookWeight, false);
-                editor.rotate(NECK[i], 1, yaw * (0.30F + i * 0.01F) * lookWeight, false);
+                editor.rotate(NECK[i], 0, pitch * (0.30F + i * 0.01F) * standing, false);
+                editor.rotate(NECK[i], 1, yaw * (0.30F + i * 0.01F) * standing, false);
             }
         }
         editor.rotate("root", 1, -deviation * Mth.DEG_TO_RAD, true);
@@ -55,6 +62,11 @@ public final class IgnivorusPoseOffsets {
         float velocity = (float) dragon.getYawVelocity().get(partialTick);
         float turn = !dragon.isFlying() ? -Mth.clamp(velocity, -25, 25) * Mth.DEG_TO_RAD : 0;
         for (int i = 0; i < NECK.length; i++) editor.rotate(NECK[i], 1, (lean + turn) * (0.40F + i * 0.01F) * lookWeight, false);
+        float seatedLook = neckLook * seated;
+        if (seatedLook > 0.0F) {
+            DragonNeckTurn.look(editor, SEATED_NECK, dragon.getSeatedLookYaw(partialTick),
+                    dragon.getSeatedLookPitch(partialTick), seatedLook);
+        }
         dragon.getBreathPose().apply(dragon, partialTick, editor);
         float tail = dragon.getTickedTailDragVelocity(partialTick) * Mth.DEG_TO_RAD;
         if (flightBodyOffsets) {

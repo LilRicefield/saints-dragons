@@ -151,7 +151,7 @@ public class RaevyxModel extends DragonGeoModel<Raevyx> {
         }
 
         float lookWeight = 1.0F - entity.getBreathPose().weight(partialTick);
-        DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, NECK_TURN,
+        DragonModelPoseHelper.applyWeightedNeckFollow(this, entity, partialTick, NECK_TURN,
                 lookPitchRad * lookWeight, totalYawRad * lookWeight);
     }
 

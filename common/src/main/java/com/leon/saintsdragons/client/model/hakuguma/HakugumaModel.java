@@ -32,7 +32,7 @@ public final class HakugumaModel extends DragonGeoModel<Hakuguma> {
         if (!dragon.isVehicle() && !dragon.isInWaterOrBubble()) {
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
             if (look != null) {
-                DragonModelPoseHelper.applyWeightedNeckFollow(this, dragon, NECK,
+                DragonModelPoseHelper.applyWeightedNeckFollow(this, dragon, state.getPartialTick(), NECK,
                         look.headPitch() * Mth.DEG_TO_RAD, look.netHeadYaw() * Mth.DEG_TO_RAD);
             }
         }

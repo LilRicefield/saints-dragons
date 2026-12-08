@@ -126,12 +126,12 @@ public final class DragonBreathPose {
         return DragonAimHelper.turnDirection(from, to, angle * fraction);
     }
 
-    private static Quaternionf rotation(Editor editor, String name) {
+    static Quaternionf rotation(Editor editor, String name) {
         return new Quaternionf().rotationZYX(editor.rotation(name, 2),
                 editor.rotation(name, 1), editor.rotation(name, 0));
     }
 
-    private static void writeRotation(Editor editor, String name, Quaternionf q) {
+    static void writeRotation(Editor editor, String name, Quaternionf q) {
         // Extract ZYX explicitly. JOML 1.10.5's getEulerAnglesZYX has an incorrect denominator for X when Y is nonzero which
         // would introduce a pitch wobble
         float x = (float) Math.atan2(2.0F * (q.w * q.x + q.y * q.z),

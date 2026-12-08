@@ -57,8 +57,11 @@ public class DragonBodyControl extends BodyRotationControl {
         if (this.entity instanceof DragonEntity dragon && dragon.isLookLockedAtRest()) {
             float seatedYaw = this.entity.getYRot();
             this.entity.yBodyRot = approach(seatedYaw, this.entity.yBodyRot, this.bodyMaxDelta, this.turnSpeed);
-            this.entity.yHeadRot = Mth.rotLerp(this.headLagSpeed, this.entity.yHeadRot, seatedYaw);
-            clampHeadBodyDifference();
+            boolean seatedHeadFree = dragon.isSeatedHeadFree();
+            if (!seatedHeadFree) {
+                this.entity.yHeadRot = Mth.rotLerp(this.headLagSpeed, this.entity.yHeadRot, seatedYaw);
+            }
+            clampHeadBodyDifference(seatedHeadFree ? dragon.getSeatedLookYawLimit() : this.maxHeadBodyDiff);
             this.trackingSuspended = true;
             return;
         }
@@ -100,8 +103,12 @@ public class DragonBodyControl extends BodyRotationControl {
     }
 
     private void clampHeadBodyDifference() {
+        clampHeadBodyDifference(this.maxHeadBodyDiff);
+    }
+
+    private void clampHeadBodyDifference(float limit) {
         float diff = Mth.wrapDegrees(this.entity.yHeadRot - this.entity.yBodyRot);
-        float clamped = Mth.clamp(diff, -this.maxHeadBodyDiff, this.maxHeadBodyDiff);
+        float clamped = Mth.clamp(diff, -limit, limit);
         this.entity.yHeadRot = this.entity.yBodyRot + clamped;
     }
 
