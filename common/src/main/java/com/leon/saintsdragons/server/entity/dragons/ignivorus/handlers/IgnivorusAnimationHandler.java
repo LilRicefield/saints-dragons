@@ -51,7 +51,6 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation PHASE2_RUN = RawAnimation.begin().thenLoop("animation.ignivorus.phase2_run");
     private static final RawAnimation PHASE2_TAKEOFF = RawAnimation.begin().thenPlay("animation.ignivorus.phase2_takeoff");
     private static final RawAnimation PHASE2_LANDED = RawAnimation.begin().thenPlay("animation.ignivorus.phase2_landed");
-    private static final RawAnimation PHASE2_ULTIMATE = RawAnimation.begin().thenPlay("animation.ignivorus.phase2_ultimate");
     private static final RawAnimation LEAP_TAKEOFF = RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_leap");
     private static final RawAnimation WING_SWIPE_LEFT = RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_left");
     private static final RawAnimation WING_SWIPE_RIGHT = RawAnimation.begin().thenPlay("animation.ignivorus.wing_swipe_right");
@@ -153,8 +152,6 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
                 RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_stomp_right"));
         controller.triggerableAnim("leap_impact",
                 RawAnimation.begin().thenPlay("animation.ignivorus.ignivorus_impact"));
-        controller.triggerableAnim("ultimate_start",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_start"));
         controller.triggerableAnim("skyfall", SKYFALL);
         controller.triggerableAnim("skyfall_phase2", SKYFALL_PHASE2);
         if (controller instanceof EntityAnimationController<?> entityController) {
@@ -163,13 +160,6 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             entityController.setRotationReturnTransition(SKYFALL, SKYFALL_RETURN_TRANSITION_TICKS);
             entityController.setRotationReturnTransition(SKYFALL_PHASE2, SKYFALL_RETURN_TRANSITION_TICKS);
         }
-        controller.triggerableAnim("ultimate",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate"));
-        controller.triggerableAnim("ultimate_end",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_end"));
-        controller.triggerableAnim("ultimate_end_to_phase_2",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_end_to_phase_2"));
-        controller.triggerableAnim("phase2_ultimate", PHASE2_ULTIMATE);
         controller.triggerableAnim("ignivorus_flex", FLEX);
         controller.triggerableAnim("ignivorus_flex2", FLEX2);
     }
@@ -191,12 +181,6 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         }
         AnimationHelper.registerFlightStandard(controller, TAKEOFF, null, null);
         AnimationHelper.registerFlight(controller, AnimationHelper.PHASE2_TAKEOFF, PHASE2_TAKEOFF);
-        AnimationHelper.registerFlight(controller, "ultimate_start_air",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_start_air"));
-        AnimationHelper.registerFlight(controller, "ultimate_air",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_air"));
-        AnimationHelper.registerFlight(controller, "ultimate_end_air",
-                RawAnimation.begin().thenPlay("animation.ignivorus.ultimate_end_air"));
     }
 
     public void setupFastActionController(AnimationController<Ignivorus> controller) {

@@ -26,8 +26,6 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
             Map.entry("grumble2", 72),
             Map.entry("grumble3", 43),
             Map.entry("roar", 112),
-            Map.entry("roar_ground", 112),
-            Map.entry("roar_air", 112),
             Map.entry("flex", RaevyxStatProfile.Entity.FLEX_ANIMATION_TICKS),
             Map.entry("raevyx_hurt", 20),
             Map.entry("raevyx_die", 62)
@@ -89,7 +87,7 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
                     entry.volume(), pitch, RaevyxStatProfile.Entity.FLEX_SOUND_TICKS);
         }
         int duration = switch (key) {
-            case "roar", "roar_ground", "roar_air" -> 112;
+            case "roar" -> 112;
             case "grumble1" -> 52;
             case "grumble2" -> 72;
             case "grumble3" -> 43;

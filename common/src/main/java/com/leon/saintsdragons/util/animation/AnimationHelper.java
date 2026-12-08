@@ -386,9 +386,9 @@ public final class AnimationHelper {
         if (current == null) return fallback;
         String name = current.animation().name();
         return switch (name.substring(name.lastIndexOf('.') + 1)) {
-            case "down", "down2", "wake_up" -> sitAnimation;
+            case "down", "wake_up" -> sitAnimation;
             case "fall_asleep", "fall_asleep_underwater" -> sleepAnimation;
-            case "up", "up2", "wake_up_underwater" -> idleAnimation;
+            case "up", "wake_up_underwater" -> idleAnimation;
             default -> fallback;
         };
     }

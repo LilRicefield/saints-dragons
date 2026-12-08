@@ -35,8 +35,6 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.varasuchus.fall_asleep");
     private static final RawAnimation SLEEP_LOOP = RawAnimation.begin().thenLoop("animation.varasuchus.sleep");
     private static final RawAnimation WAKE_UP = RawAnimation.begin().thenPlay("animation.varasuchus.wake_up");
-    private static final RawAnimation SIT_DOWN2 = RawAnimation.begin().thenPlay("animation.varasuchus.down2");
-    private static final RawAnimation SIT_UP2 = RawAnimation.begin().thenPlay("animation.varasuchus.up2");
     private static final RawAnimation FLEX = RawAnimation.begin().thenPlay("animation.varasuchus.flex");
     private static final RawAnimation FLEX2 = RawAnimation.begin().thenPlay("animation.varasuchus.flex2");
     private static final RawAnimation BITE2 = RawAnimation.begin().thenPlay("animation.varasuchus.bite2");
@@ -75,8 +73,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         }
         var controller = state.getController();
         RawAnimation triggeredAnimation = controller.getTriggeredAnimation();
-        if (SIT_DOWN.equals(triggeredAnimation) || SIT_DOWN2.equals(triggeredAnimation)
-                || FALL_ASLEEP.equals(triggeredAnimation)) {
+        if (SIT_DOWN.equals(triggeredAnimation) || FALL_ASLEEP.equals(triggeredAnimation)) {
             controller.transitionLength(REST_BLEND_TICKS);
             return PlayState.CONTINUE;
         }
@@ -178,8 +175,6 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     public void setupMovementController(AnimationController<Varasuchus> controller) {
         controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
-        AnimationHelper.register(controller, "sit_down2", SIT_DOWN2);
-        AnimationHelper.register(controller, "sit_up2", SIT_UP2);
         AnimationHelper.register(controller, "jump", JUMP);
         AnimationHelper.register(controller, "jump_landed", JUMP_LANDED);
         AnimationHelper.register(controller, "jump2", JUMP2);
@@ -199,12 +194,10 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         AnimationHelper.register(controller, "tailguard_parry", TAILGUARD_PARRY);
     }
     public void triggerSitDownAnimation() {
-        boolean isPhaseTwo = drake.isPhaseTwoActive();
-        AnimationHelper.triggerRestAnimation(drake, isPhaseTwo ? "sit_down2" : AnimationHelper.SIT_DOWN);
+        AnimationHelper.triggerRestAnimation(drake, AnimationHelper.SIT_DOWN);
     }
     public void triggerSitUpAnimation() {
-        boolean isPhaseTwo = drake.isPhaseTwoActive();
-        AnimationHelper.triggerRestAnimation(drake, isPhaseTwo ? "sit_up2" : AnimationHelper.SIT_UP);
+        AnimationHelper.triggerRestAnimation(drake, AnimationHelper.SIT_UP);
     }
     public void triggerFallAsleepAnimation() {
         AnimationHelper.triggerRestAnimation(drake, AnimationHelper.FALL_ASLEEP);
