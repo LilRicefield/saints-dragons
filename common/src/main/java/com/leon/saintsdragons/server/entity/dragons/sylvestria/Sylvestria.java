@@ -561,6 +561,11 @@ public class Sylvestria extends RideableFlyingDragon {
         return true;
     }
 
+    @Override
+    public boolean napsWhileWild() {
+        return true;
+    }
+
     public SylvestriaWildHandler getWildHandler() {
         return wildHandler;
     }

@@ -38,7 +38,7 @@ public final class DragonIdleLookBehaviour<T extends DragonEntity> extends Drago
         if (dragon.getTarget() != null
                 || dragon.isVehicle()
                 || dragon.isScentAssessing()
-                || (dragon.isOrderedToSit() && !dragon.isSeatedHeadFree())
+                || (dragon.wantsSeatedPose() && !dragon.isSeatedHeadFree())
                 || dragon.getVision().attentionPosition() != null
                 || DragonImpressionKeeper.watched(dragon) != null
                 || DragonAwarenessMemory.get(dragon).hasAttention(context.gameTime())) {

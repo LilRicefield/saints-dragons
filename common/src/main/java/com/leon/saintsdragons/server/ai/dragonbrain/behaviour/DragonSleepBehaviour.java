@@ -19,6 +19,7 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
     private int napTicksRemaining;
     private int napQuietTicks;
     private int napCooldownTicks;
+    private String rest = "none";
 
     public DragonSleepBehaviour() {
         super(false);
@@ -62,6 +63,9 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
         napTicksRemaining = dragon.getNapTicksRemaining();
         napQuietTicks = dragon.getNapQuietTicks();
         napCooldownTicks = dragon.getNapCooldownTicks();
+        if (dragon.supportsResting() && context.gameTime() % 20L == 0L) {
+            rest = dragon.getRestComponent().describe(context.gameTime());
+        }
     }
 
     @Override
@@ -81,6 +85,7 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
             details.put("napQuietTicks", Integer.toString(napQuietTicks));
             details.put("napCooldownTicks", Integer.toString(napCooldownTicks));
         }
+        details.put("rest", rest);
         return details;
     }
 }

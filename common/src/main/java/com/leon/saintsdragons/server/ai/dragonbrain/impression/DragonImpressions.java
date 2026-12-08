@@ -306,6 +306,7 @@ public final class DragonImpressions {
         pendingHurt = null;
         if (!dragon.isAlly(attacker) && !dragon.isOwnedBy(attacker)) {
             DragonAwarenessMemory.get(dragon).rememberHarm(attacker.getUUID(), attacker.getType(), severity, now);
+            dragon.getRestComponent().attacked(now);
         }
         if (attacker instanceof Player player && !player.isCreative() && !player.isSpectator()
                 && dragon instanceof PackMember<?> member && !dragon.isTame() && !dragon.isBaby()

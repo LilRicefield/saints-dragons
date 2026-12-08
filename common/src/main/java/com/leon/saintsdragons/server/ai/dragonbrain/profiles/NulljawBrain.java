@@ -65,6 +65,11 @@ public final class NulljawBrain extends DragonBrainProfile<Nulljaw> {
     }
 
     @Override
+    protected boolean restsWhenIdle() {
+        return false;
+    }
+
+    @Override
     protected boolean canFight(Nulljaw dragon, LivingEntity target) {
         if (!super.canFight(dragon, target)
                 || !target.attackable()

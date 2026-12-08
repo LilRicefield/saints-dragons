@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonIdleArbitration;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.component.DragonRestComponent;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,6 +70,9 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
             return false;
         }
         long gameTime = context.gameTime();
+        if (context.dragon().isRestingSeated()) {
+            return resumeRest(context);
+        }
         for (var candidate : DragonIdleArbitration.rank(assessCandidates(context))) {
             if (candidate.behaviour().tryStart(context.level(), context.dragon(), gameTime)) {
                 acceptRunning(context, candidate.behaviour());
@@ -76,6 +80,19 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
                 return true;
             }
         }
+        return false;
+    }
+
+    private boolean resumeRest(DragonBrainContext<T> context) {
+        for (DragonBehaviour<T> behaviour : behaviours) {
+            if (behaviour instanceof DragonRestBehaviour<?>
+                    && behaviour.tryStart(context.level(), context.dragon(), context.gameTime())) {
+                acceptRunning(context, behaviour);
+                recordDecision(context, "started:resumed-rest");
+                return true;
+            }
+        }
+        context.dragon().getRestComponent().end(context.gameTime(), DragonRestComponent.REPLACED);
         return false;
     }
 
@@ -280,7 +297,8 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         if (dragon.isVehicle() || dragon.isPassenger()) return "rider-control";
         dragon.clearStaleSittingPoseForMovement();
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleep";
-        if (dragon.isOrderedToSit() || dragon.isInSittingPose() || dragon.isInSitTransition()) return "sit-command";
+        if (dragon.isOrderedToSit() || !dragon.isRestingSeated()
+                && (dragon.isInSittingPose() || dragon.isInSitTransition())) return "sit-command";
         return dragon.isHuntFoodPursuitActive() && (running == null || !running.ownsHuntFoodPursuit())
                 ? "food-pursuit" : null;
     }

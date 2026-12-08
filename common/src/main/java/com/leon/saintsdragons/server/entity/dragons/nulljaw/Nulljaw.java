@@ -199,6 +199,11 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     @Override
+    public boolean supportsResting() {
+        return false;
+    }
+
+    @Override
     protected boolean breaksWaterliliesOnContact() {
         return false;
     }

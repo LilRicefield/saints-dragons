@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.dragons.ignivorus;
 import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonRestNeeds;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
@@ -481,6 +482,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final int SIT_IDLE_INTERVAL_TICKS = 1200;
     private static final int SIT_IDLE_AMBIENT_GAP_TICKS = 90;
     private int sitIdleTicks;
+    private int sitIdleVocalDueTicks;
     @Nullable
     private SitIdleVocal activeSitIdleVocal;
     private int teethChipDropCooldownTicks = 0;
@@ -956,7 +958,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     public boolean canPlaySitIdleVocal() {
         return !isBaby() && isAlive() && !isDying()
-                && (level().isClientSide || isOrderedToSit())
+                && (level().isClientSide || wantsSeatedPose())
                 && entityData.get(DATA_SIT_PROGRESS) >= maxSitTicks() && !isInSitTransition()
                 && !isSleeping() && !isSleepTransitioning() && !isIncapacitated()
                 && !isVehicle() && !isAerial() && !isInWaterOrBubble() && !isInLava()
@@ -967,6 +969,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private boolean tickSitIdleVocal() {
         if (!canPlaySitIdleVocal()) {
             sitIdleTicks = 0;
+            sitIdleVocalDueTicks = 0;
             if (activeSitIdleVocal != null) {
                 stopHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, activeSitIdleVocal.animation);
                 activeSitIdleVocal = null;
@@ -974,9 +977,13 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return false;
         }
 
-        if (++sitIdleTicks >= SIT_IDLE_INTERVAL_TICKS) {
+        if (sitIdleVocalDueTicks <= 0) {
+            sitIdleVocalDueTicks = nextSitIdleVocalDue(true);
+        }
+        if (++sitIdleTicks >= sitIdleVocalDueTicks) {
             sitIdleTicks = 0;
-            activeSitIdleVocal = getRandom().nextBoolean() ? SitIdleVocal.CALLING : SitIdleVocal.YAWNING;
+            activeSitIdleVocal = chooseSitIdleVocal();
+            sitIdleVocalDueTicks = nextSitIdleVocalDue(false);
             triggerHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, activeSitIdleVocal.animation);
             getSoundHandler().playMovingEntityClip(activeSitIdleVocal.sound.get(), 1.1F, 1.0F, activeSitIdleVocal.clipTicks);
         } else if (activeSitIdleVocal != null && sitIdleTicks >= activeSitIdleVocal.clipTicks) {
@@ -984,7 +991,23 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         }
 
         // Leave room for the preceding ambient clip to finish before the next seated vocal.
-        return activeSitIdleVocal != null || sitIdleTicks >= SIT_IDLE_INTERVAL_TICKS - SIT_IDLE_AMBIENT_GAP_TICKS;
+        return activeSitIdleVocal != null || sitIdleTicks >= sitIdleVocalDueTicks - SIT_IDLE_AMBIENT_GAP_TICKS;
+    }
+
+    @Override
+    public boolean isPlayingSeatedVocal() {
+        return activeSitIdleVocal != null;
+    }
+
+    private int nextSitIdleVocalDue(boolean first) {
+        if (!isRestingSeated()) return SIT_IDLE_INTERVAL_TICKS;
+        return DragonRestNeeds.vocalDelay(isRestLingering(), first, getRandom().nextFloat());
+    }
+
+    private SitIdleVocal chooseSitIdleVocal() {
+        if (!isRestingSeated()) return getRandom().nextBoolean() ? SitIdleVocal.CALLING : SitIdleVocal.YAWNING;
+        float yawn = DragonRestNeeds.yawnChance(isRestLingering(), canDozeWhileResting(), getSleepPressure());
+        return getRandom().nextFloat() < yawn ? SitIdleVocal.YAWNING : SitIdleVocal.CALLING;
     }
 
     private String selectAmbientSound() {

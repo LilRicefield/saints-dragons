@@ -25,7 +25,7 @@ public final class DragonSitTransitionController {
 
         float sitProgress = dragon.getSitProgress();
         float maxSitTicks = dragon.maxSitTicks();
-        if (dragon.isOrderedToSit()) {
+        if (dragon.wantsSeatedPose()) {
             if ((sitProgress == 0f || standingUp) && !sittingDown) {
                 sitDownAnimation.run();
                 sittingDown = true;

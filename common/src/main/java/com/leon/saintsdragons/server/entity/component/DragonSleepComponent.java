@@ -42,6 +42,7 @@ public final class DragonSleepComponent {
     private static final float NAP_REST_PRESSURE_MULTIPLIER = 0.25F;
     private static final float NAP_WAKE_DISTURBANCE = 20.0F;
     private static final double NAP_OWNER_DISTANCE_SQR = 8.0D * 8.0D;
+    private static final int STARTLE_TICKS = 20 * 10;
     private final DragonEntity dragon;
     private final EntityDataAccessor<Boolean> dataSleeping;
     private final EntityDataAccessor<Boolean> dataSleepingEntering;
@@ -56,6 +57,7 @@ public final class DragonSleepComponent {
     private boolean sleepLoopTriggered = false;
     private boolean sleepLocked = false;
     private boolean exhaustionSleep = false;
+    private boolean startledWake = false;
     private int sleepCommandSnapshot = -1;
     private int sleepTransitionTicks = 0;
     private int sleepAmbientCooldownTicks = 0;
@@ -518,6 +520,8 @@ public final class DragonSleepComponent {
 
         sleepActionCooldown = 0;
         if (tryWakeUp()) {
+            startledWake = true;
+            dragon.onRestStartled();
             currentPhase = SleepPhase.EXITING;
             lastDecision = "waking-from-" + sound.kind().name().toLowerCase(Locale.ROOT);
             return true;
@@ -553,6 +557,8 @@ public final class DragonSleepComponent {
         suppressSleep(SOUND_ALERT_TICKS);
         sleepActionCooldown = 0;
         if (tryWakeUp()) {
+            startledWake = true;
+            dragon.onRestStartled();
             currentPhase = SleepPhase.EXITING;
             lastDecision = "waking-disturbed-by-" + kind;
             return true;
@@ -560,7 +566,7 @@ public final class DragonSleepComponent {
         return false;
     }
 
-    private float disturbanceFor(DragonSensoryObservation sound) {
+    public float disturbanceFor(DragonSensoryObservation sound) {
         float confidence = sound.confidence();
         float amount = switch (sound.kind()) {
             case IMPACT -> 7.0F + confidence * 18.0F;
@@ -663,7 +669,7 @@ public final class DragonSleepComponent {
             DragonIdleFocus napBusy = napFocus();
             if (napBusy != null) return "nap-busy:" + napBusy.source();
             if (!canBuildNapQuietTime()) return "nap-busy-or-unsafe";
-            if (napQuietTicks < NAP_QUIET_TICKS) return "nap-building-quiet-time";
+            if (napQuietTicks < napQuietNeeded()) return "nap-building-quiet-time";
             if (sleepPressure < NAP_MIN_SLEEP_PRESSURE) return "nap-pressure-low";
             if (dragon.getHunger() < 35) return "nap-hungry";
             return "nap-waiting-to-settle";
@@ -690,6 +696,8 @@ public final class DragonSleepComponent {
 
     private boolean canBuildNapQuietTime(boolean requireFooting) {
         if (!dragon.supportsNaps()) return false;
+        if (dragon.isRestingSeated() ? !dragon.canDozeWhileResting()
+                : !dragon.isTame() && !dragon.napsWhileWild()) return false;
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return false;
         if (napCooldownTicks > 0) return false;
         if (!canSleepInCurrentEnvironment(requireFooting)) return false;
@@ -721,6 +729,10 @@ public final class DragonSleepComponent {
                 || (dragon.supportsSleep() && dragon.isTame() && shouldFollowOwnerSleepNow());
     }
 
+    private int napQuietNeeded() {
+        return dragon.isRestingSeated() ? Math.min(NAP_QUIET_TICKS, dragon.getRestTuning().napQuietTicks()) : NAP_QUIET_TICKS;
+    }
+
     private void tickNapQuietTime() {
         if (!canBuildNapQuietTime()) {
             if (napQuietTicks > 0 && napFootingGapTicks < NAP_FOOTING_GRACE_TICKS
@@ -734,7 +746,7 @@ public final class DragonSleepComponent {
             return;
         }
         napFootingGapTicks = 0;
-        if (napQuietTicks < NAP_QUIET_TICKS) napQuietTicks++;
+        if (napQuietTicks < napQuietNeeded()) napQuietTicks++;
     }
 
     private boolean canSleepInCurrentEnvironment() {
@@ -771,10 +783,11 @@ public final class DragonSleepComponent {
     private boolean tryStartNapping() {
         if (dragon.level().isClientSide()) return false;
         if (sleepActionCooldown > 0) return false;
-        if (napQuietTicks < NAP_QUIET_TICKS) return false;
+        if (napQuietTicks < napQuietNeeded()) return false;
         if (sleepPressure < NAP_MIN_SLEEP_PRESSURE || dragon.getHunger() < 35 || wantsToSleep()) return false;
         if (!canBuildNapQuietTime() || napFocus() != null) return false;
         if (dragon.getDeltaMovement().horizontalDistanceSqr() > 0.0001D) return false;
+        if (dragon.isPlayingSeatedVocal()) return false;
 
         int durationRange = NAP_MAX_DURATION_TICKS - NAP_MIN_DURATION_TICKS + 1;
         napTicksRemaining = NAP_MIN_DURATION_TICKS + dragon.getRandom().nextInt(durationRange);
@@ -852,6 +865,7 @@ public final class DragonSleepComponent {
         sleepSitUpTriggered = false;
         sleepLoopTriggered = false;
         sleepLocked = true;
+        startledWake = false;
         exhaustionSleep = kind == SleepKind.NORMAL && dragon.usesBrainSleepBehaviour()
                 && !dragon.getSleepPreferences().canSleepDuringConditions(dragon.level())
                 && sleepPressure >= CRITICAL_SLEEP_PRESSURE;
@@ -1058,7 +1072,8 @@ public final class DragonSleepComponent {
 
             if (dragon.sleepUseSitUpAfterWake()) {
                 if (!sleepSitUpTriggered) {
-                    if (dragon.sleepShouldStaySeatedAfterWake(sleepCommandSnapshot)) {
+                    boolean staySeated = dragon.sleepShouldStaySeatedAfterWake(sleepCommandSnapshot);
+                    if (staySeated || dragon.lingerAfterWake(wasStartled(), true)) {
                         sleeping = false;
                         sleepSitUpTriggered = false;
                         sleepingExiting = false;
@@ -1067,7 +1082,7 @@ public final class DragonSleepComponent {
                         bumpAmbientCooldown(10);
                         dragon.getEntityData().set(dataSleepingExiting, false);
                         dragon.getEntityData().set(dataSleeping, false);
-                        dragon.sleepOnExitSeated();
+                        if (staySeated) dragon.sleepOnExitSeated();
                         releaseSleepLock();
                         return;
                     }
@@ -1079,6 +1094,7 @@ public final class DragonSleepComponent {
                 }
             }
 
+            boolean wokeSeated = !sleepSitUpTriggered && dragon.getSitProgress() > 0.0F;
             sleeping = false;
             sleepingExiting = false;
             sleepTransitioning = false;
@@ -1087,6 +1103,7 @@ public final class DragonSleepComponent {
             dragon.getEntityData().set(dataSleepingExiting, false);
             dragon.getEntityData().set(dataSleeping, false);
             bumpAmbientCooldown(10);
+            if (wokeSeated) dragon.lingerAfterWake(wasStartled(), true);
             releaseSleepLock();
         }
     }
@@ -1132,7 +1149,15 @@ public final class DragonSleepComponent {
         if (dragon.level().isClientSide || !isNapping() || !sleepLocked || updatingSleepCommand
                 || command == dragon.getCommand()) return;
         sleepCommandSnapshot = command;
+        startledWake = true;
         if (sleeping || sleepingEntering) startSleepExit();
+    }
+
+    private boolean wasStartled() {
+        if (startledWake || dragon.getTarget() != null) return true;
+        int hurtAt = Math.max(dragon.getLastDamagerTimestamp(), dragon.getLastHurtByMobTimestamp());
+        int since = dragon.tickCount - hurtAt;
+        return hurtAt > 0 && since >= 0 && since < STARTLE_TICKS;
     }
 
     private void restorePendingNap() {

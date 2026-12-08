@@ -25,6 +25,7 @@ import com.leon.saintsdragons.server.ai.navigation.GenericSwimSteeringController
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonRestTuning;
 import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionKeeper;
 import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonEncounterMemory;
@@ -39,6 +40,7 @@ import com.leon.saintsdragons.server.entity.component.DragonGroomingComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHappinessComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHungerComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRecoveryComponent;
+import com.leon.saintsdragons.server.entity.component.DragonRestComponent;
 import com.leon.saintsdragons.server.entity.component.DragonLookSmoother;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSleepComponent;
@@ -170,6 +172,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_INCAPACITATED =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RESTING =
+            SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DANCING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SCENT_ASSESSING =
@@ -221,6 +225,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     private final DragonEncounterMemory encounters = new DragonEncounterMemory();
     private final DragonKindMemory kindMemory = new DragonKindMemory();
+    private final DragonRestComponent restComponent = new DragonRestComponent(this, DATA_RESTING);
     private DragonImpressions impressions;
 
     public DragonEncounterMemory getEncounters() {
@@ -558,6 +563,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.entityData.define(DATA_SLEEPING_EXITING, false);
         this.entityData.define(DATA_NAPPING, false);
         this.entityData.define(DATA_INCAPACITATED, false);
+        this.entityData.define(DATA_RESTING, false);
         this.entityData.define(DATA_DANCING, false);
         this.entityData.define(DATA_SCENT_ASSESSING, false);
         this.entityData.define(DATA_TEXTURE_VARIANT, 0);
@@ -2204,7 +2210,55 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public boolean supportsNaps() {
-        return isTame();
+        return isTame() || supportsResting();
+    }
+
+    public boolean napsWhileWild() {
+        return false;
+    }
+
+    public boolean supportsResting() {
+        return true;
+    }
+
+    public DragonRestTuning getRestTuning() {
+        return DragonRestTuning.SHARED;
+    }
+
+    public final DragonRestComponent getRestComponent() {
+        return restComponent;
+    }
+
+    public final boolean isRestingSeated() {
+        return restComponent != null && !isVehicle() && restComponent.isResting();
+    }
+
+    public final boolean wantsSeatedPose() {
+        return isOrderedToSit() || isRestingSeated();
+    }
+
+    public final boolean canDozeWhileResting() {
+        return isRestingSeated() && restComponent.canDoze(level().getGameTime());
+    }
+
+    public final boolean lingerAfterWake(boolean startled, boolean wakesSeated) {
+        return restComponent.lingerAfterWake(startled, wakesSeated);
+    }
+
+    public final boolean isRestLingering() {
+        return isRestingSeated() && restComponent.isLingering();
+    }
+
+    public boolean isPlayingSeatedVocal() {
+        return false;
+    }
+
+    public final void onRestStartled() {
+        if (!level().isClientSide) restComponent.startled(level().getGameTime());
+    }
+
+    public float getSleepDisturbanceFor(DragonSensoryObservation sound) {
+        return sleepComponent == null ? 0.0F : sleepComponent.disturbanceFor(sound);
     }
 
     public boolean canSleepInWater() {
@@ -2513,11 +2567,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public final boolean isLookLockedAtRest() {
         // An awake dragon can turn toward its next objective as soon as the sit order ends.
-        return isSleeping() || isSleepTransitioning() || (!isVehicle() && isOrderedToSit());
+        return isSleeping() || isSleepTransitioning() || (!isVehicle() && wantsSeatedPose());
     }
 
     public final boolean isSeatedHeadFree() {
-        if (isVehicle() || !isOrderedToSit() || isSleeping() || isSleepTransitioning()) {
+        if (isVehicle() || !wantsSeatedPose() || isSleeping() || isSleepTransitioning()) {
             return false;
         }
         return level().isClientSide || (!isInSitTransition() && getSitProgress() >= maxSitTicks());
@@ -2555,7 +2609,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         prevNeckLookWeight = neckLookWeight;
         prevSeatedLookBlend = seatedLookBlend;
         boolean seated = isSeatedHeadFree();
-        boolean resting = isSleeping() || isSleepTransitioning() || (isStayOrSitMuted() && !seated);
+        boolean resting = isSleeping() || isSleepTransitioning() || ((isStayOrSitMuted() || isRestingSeated()) && !seated);
         neckLookWeight = Mth.approach(neckLookWeight, resting ? 0.0F : 1.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
         seatedLookBlend = Mth.approach(seatedLookBlend, seated ? 1.0F : 0.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
         lookSmoother.sample(Mth.wrapDegrees(yHeadRot - yBodyRot), getXRot());
@@ -2678,6 +2732,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             aiCombatPacing.tick();
             if (sleepComponent != null) {
                 sleepComponent.tick();
+            }
+            if (supportsResting()) {
+                restComponent.tick();
             }
             clearStaleSittingPoseForMovement();
             boolean careComponentsActive = !this.isBoundInBinder();
@@ -3077,6 +3134,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         allyManager.saveToNBT(tag);
         getImpressions().save(tag);
         kindMemory.save(tag, level().getGameTime());
+        restComponent.save(tag, level().getGameTime());
     }
 
     @Override
@@ -3141,6 +3199,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         encounters.clear();
         getImpressions().load(tag);
         kindMemory.load(tag, level().getGameTime());
+        restComponent.load(tag, level().getGameTime());
         initializeTraits();
     }
 

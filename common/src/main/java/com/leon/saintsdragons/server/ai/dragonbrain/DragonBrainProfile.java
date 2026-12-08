@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.registry.ModSensorTypes;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ApplyMovementIntentBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonHuntAndEatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonIdleLookBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonRestBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.FirstApplicableDragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.LookAtAttackTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.MoveToGroundWalkTargetBehaviour;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.schedule.Activity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Common Brain wiring*/
@@ -111,10 +113,19 @@ public abstract class DragonBrainProfile<T extends RideableDragonBase> implement
                 .build();
     }
 
+    protected boolean restsWhenIdle() {
+        return true;
+    }
+
     @SafeVarargs
     protected final DragonBehaviourGroup<T> idleGroup(DragonBehaviour<T>... behaviours) {
+        DragonBehaviour<T>[] idle = behaviours;
+        if (restsWhenIdle()) {
+            idle = Arrays.copyOf(behaviours, behaviours.length + 1);
+            idle[behaviours.length] = new DragonRestBehaviour<>();
+        }
         return DragonBehaviourGroup.<T>activity(Activity.IDLE)
-                .behaviours(new FirstApplicableDragonBehaviour<>(usesDragonScent(), behaviours))
+                .behaviours(new FirstApplicableDragonBehaviour<>(usesDragonScent(), idle))
                 .clearWhenStopped(DragonMemories.MOVEMENT_INTENT)
                 .build();
     }

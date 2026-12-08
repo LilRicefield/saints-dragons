@@ -1887,7 +1887,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     protected boolean isAlreadySeatedForSleep() {
-        return isOrderedToSit() && getSitProgress() >= maxSitTicks() && !isInSitTransition();
+        return wantsSeatedPose() && getSitProgress() >= maxSitTicks() && !isInSitTransition();
     }
 
     @Override

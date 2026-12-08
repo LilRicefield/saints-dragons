@@ -363,7 +363,7 @@ public final class AnimationHelper {
             if (sitProgress >= dragon.maxSitTicks()) {
                 animation = sitAnimation;
             } else {
-                RawAnimation fallback = dragon.isOrderedToSit() ? sitAnimation : idleAnimation;
+                RawAnimation fallback = dragon.wantsSeatedPose() ? sitAnimation : idleAnimation;
                 animation = restHandoffPose(state, idleAnimation, sitAnimation, sleepAnimation, fallback);
             }
         }
