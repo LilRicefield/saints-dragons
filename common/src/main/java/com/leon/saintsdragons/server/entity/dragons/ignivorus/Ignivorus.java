@@ -1820,7 +1820,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     @Override
     public DragonEntity.DragonSleepPreferences getSleepPreferences() {
-        return DragonEntity.DragonSleepPreferences.NOCTURNAL();
+        return DragonEntity.DragonSleepPreferences.DIURNAL();
     }
 
     @Override

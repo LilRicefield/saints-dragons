@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hakuguma_scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:hakuguma_scale"
+            ]
+          }
+        ]
+      }
+    },
+    "has_dragon_binder_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:dragon_binder_core"
+            ]
+          }
+        ]
+      }
+    },
+    "has_hakuguma_tuft": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:hakuguma_tuft"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_hakuguma_tuft"
+    ],
+    [
+      "has_dragon_binder_core"
+    ],
+    [
+      "has_hakuguma_scale"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:hakuguma_binder"
+    ]
+  }
+}

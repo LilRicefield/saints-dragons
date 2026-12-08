@@ -3002,7 +3002,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     public DragonSleepPreferences getSleepPreferences() {
-        return DragonSleepPreferences.DIURNAL();
+        return DragonSleepPreferences.NOCTURNAL();
     }
 
     @Override

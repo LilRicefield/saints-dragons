@@ -33,6 +33,7 @@ public final class DragonLootTables {
     public static final ResourceLocation STEGONAUT_GROOMING = table("gameplay/grooming/stegonaut");
     public static final ResourceLocation VARASUCHUS_GROOMING = table("gameplay/grooming/varasuchus");
     public static final ResourceLocation VOLITANS_GROOMING = table("gameplay/grooming/volitans");
+    public static final ResourceLocation HAKUGUMA_GROOMING = table("gameplay/grooming/hakuguma");
 
     private DragonLootTables() {
     }

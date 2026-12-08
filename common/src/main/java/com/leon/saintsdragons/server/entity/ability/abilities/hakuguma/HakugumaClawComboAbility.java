@@ -56,6 +56,7 @@ public final class HakugumaClawComboAbility extends DragonAbility<Hakuguma> {
             .toArray(DragonAbilitySection[]::new);
 
     private boolean nextClickQueued;
+    private int swipesStarted;
 
     public HakugumaClawComboAbility(DragonAbilityType<Hakuguma, HakugumaClawComboAbility> type, Hakuguma dragon) {
         super(type, dragon, TRACK);
@@ -63,11 +64,23 @@ public final class HakugumaClawComboAbility extends DragonAbility<Hakuguma> {
 
     @Override
     public boolean tryAbility() {
-        return getUser().canUseGroundRiderAttack();
+        return getUser().canUseGroundAttack();
     }
 
     public void queueNextClick() {
         if (isUsing() && tryAbility()) nextClickQueued = true;
+    }
+
+    public boolean isSwiping() {
+        return isUsing() && stage().isSwipe();
+    }
+
+    public boolean isFollowUpQueued() {
+        return nextClickQueued;
+    }
+
+    public int getSwipesStarted() {
+        return swipesStarted;
     }
 
     @Override
@@ -83,6 +96,7 @@ public final class HakugumaClawComboAbility extends DragonAbility<Hakuguma> {
     protected void beginSection(DragonAbilitySection section) {
         Hakuguma dragon = getUser();
         Stage stage = stage();
+        if (stage.isSwipe()) swipesStarted++;
         dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, stage.clip());
         dragon.getSoundHandler().playMovingEntityClip(stage.sound.get(), 1.0F, 1.0F, stage.soundTicks);
     }

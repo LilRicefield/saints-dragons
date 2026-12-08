@@ -651,6 +651,20 @@ public class ModItems {
                                     .durability(0)
                     ));
 
+    public static final Supplier<Item> HAKUGUMA_BINDER =
+            REGISTER.register("hakuguma_binder",
+                    () -> new HakugumaBinderItem(
+                            new Item.Properties()
+                                    .stacksTo(1)
+                                    .durability(0)
+                    ));
+
+    public static final Supplier<Item> HAKUGUMA_SCALE =
+            REGISTER.register("hakuguma_scale", () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> HAKUGUMA_TUFT =
+            REGISTER.register("hakuguma_tuft", () -> new Item(new Item.Properties()));
+
     public static final Supplier<Item> RAEVYX_BINDER =
             REGISTER.register("raevyx_binder",
                     () -> new RaevyxBinderItem(

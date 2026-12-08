@@ -13,6 +13,7 @@ import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightSpace;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.interfaces.DragonFlightCapable;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,8 @@ public class DragonAIMovementController {
     private static final int REPEATED_GROUND_PATH_FAILURE_THRESHOLD = 3;
     private static final int FAILED_ROUTE_DETOUR_ALLOWANCE = 40;
     private static final int LANDING_PLAN_FAILURE_RETRY_TICKS = 100;
+    private static final int MAX_RECOVERY_JUMPS = 2;
+    private static final int RECOVERY_JUMP_RESET_TICKS = 200;
     private static final float WATER_TURN_SPEED = 8.0F;
 
     private final RideableDragonBase dragon;
@@ -59,6 +62,9 @@ public class DragonAIMovementController {
     private @Nullable Vec3 lastFailedGroundTarget;
     private int consecutiveGroundPathFailures;
     private @Nullable Vec3 groundPathFailureOrigin;
+    private @Nullable Vec3 recoveryJumpOrigin;
+    private int recoveryJumps;
+    private long lastRecoveryJumpTick;
     private final GroundRouteProgress groundRouteProgress = new GroundRouteProgress();
     private boolean ignoreInheritedGroundNavigationStuck;
     private String groundPathDebugReason = "idle";
@@ -120,7 +126,7 @@ public class DragonAIMovementController {
             tickWaterController();
             return;
         }
-        if (deferGroundPathForLandingRecovery()) {
+        if (deferGroundPathForLandingRecovery() || deferGroundPathForJump()) {
             return;
         }
         if (ignoreInheritedGroundNavigationStuck && !dragon.getNavigation().isStuck()) {
@@ -1021,7 +1027,7 @@ public class DragonAIMovementController {
             completeGroundArrival();
             return true;
         }
-        if (deferGroundPathForLandingRecovery()) return true;
+        if (deferGroundPathForLandingRecovery() || deferGroundPathForJump()) return true;
         if (!dragon.level().noCollision(dragon, dragon.getBoundingBox().deflate(1.0E-3D))) {
             recordGroundPathFailure(waypoint.target(), "invalid-start-body");
             return false;
@@ -1046,6 +1052,50 @@ public class DragonAIMovementController {
         // Keep the destination and command generation so its owner can resume after recovery.
         groundPathState = GroundPathState.WAITING;
         groundPathDebugReason = "waiting-for-landing-recovery";
+        return true;
+    }
+
+    private boolean deferGroundPathForJump() {
+        if (currentWaypoint == null || !currentWaypoint.mode().usesGroundPath()
+                || !(dragon instanceof RideableGroundDragon ground) || !ground.isAiGroundJumping()) {
+            return false;
+        }
+        if (groundPathState != GroundPathState.WAITING) {
+            resetGroundPathState();
+            dragon.getNavigation().stop();
+        }
+        groundPathState = GroundPathState.WAITING;
+        groundPathDebugReason = "waiting-for-jump";
+        return true;
+    }
+
+    private boolean tryRecoveryJump(@Nullable Vec3 target, String reason) {
+        if (target == null || currentWaypoint == null || !currentWaypoint.mode().usesGroundPath()
+                || !(dragon instanceof RideableGroundDragon ground)
+                || target.y - dragon.getY() <= dragon.maxUpStep()) {
+            return false;
+        }
+        double resetDistance = Math.max(2.0D, dragon.getBbWidth());
+        long now = dragon.level().getGameTime();
+        if (recoveryJumpOrigin == null
+                || recoveryJumpOrigin.distanceToSqr(dragon.position()) > resetDistance * resetDistance
+                || now - lastRecoveryJumpTick > RECOVERY_JUMP_RESET_TICKS) {
+            recoveryJumpOrigin = dragon.position();
+            recoveryJumps = 0;
+        }
+        if (recoveryJumps >= MAX_RECOVERY_JUMPS || !ground.tryAiGroundJump(target)) {
+            return false;
+        }
+        recoveryJumps++;
+        lastRecoveryJumpTick = now;
+        dragon.combatManager.recordAiDecision("move-ground", "jump:" + reason);
+        QueuedWaypoint waypoint = currentWaypoint;
+        resetGroundPathState();
+        currentWaypoint = waypoint;
+        ignoreInheritedGroundNavigationStuck = false;
+        groundPathState = GroundPathState.WAITING;
+        groundPathFailureRetryTicks = 0;
+        groundPathDebugReason = "jumping:" + reason;
         return true;
     }
 
@@ -1295,6 +1345,9 @@ public class DragonAIMovementController {
     }
 
     private void recordGroundPathFailure(@Nullable Vec3 target, String reason) {
+        if (tryRecoveryJump(target, reason)) {
+            return;
+        }
         dragon.combatManager.recordAiDecision("move-ground", "failed:" + reason);
         resetGroundPathState();
         groundFailureSequence++;

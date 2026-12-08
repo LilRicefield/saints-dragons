@@ -3087,7 +3087,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     public DragonEntity.DragonSleepPreferences getSleepPreferences() {
-        return DragonEntity.DragonSleepPreferences.DIURNAL();
+        return DragonEntity.DragonSleepPreferences.NOCTURNAL();
     }
 
     @Override

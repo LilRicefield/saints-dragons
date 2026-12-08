@@ -724,7 +724,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
     @Override
     public DragonEntity.DragonSleepPreferences getSleepPreferences() {
-        return DragonEntity.DragonSleepPreferences.NOCTURNAL();
+        return DragonEntity.DragonSleepPreferences.DIURNAL();
     }
 
     @Override

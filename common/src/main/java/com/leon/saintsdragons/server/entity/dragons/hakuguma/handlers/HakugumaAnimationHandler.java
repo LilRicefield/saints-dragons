@@ -22,6 +22,9 @@ public final class HakugumaAnimationHandler {
     private static final RawAnimation JUMP_ANIMATION = RawAnimation.begin().thenPlayAndHold("animation.hakuguma.jump");
     private static final RawAnimation JUMP_LANDED_ANIMATION = RawAnimation.begin().thenPlay("animation.hakuguma.jump_landed");
     private static final RawAnimation ICE_BREATH_ANIMATION = RawAnimation.begin().thenPlay("animation.hakuguma.ice_breath");
+    private static final RawAnimation HURT_ANIMATION = RawAnimation.begin().thenPlay("animation.hakuguma.hurt");
+    private static final RawAnimation DIE_ANIMATION = RawAnimation.begin().thenPlayAndHold("animation.hakuguma.die");
+    private static final RawAnimation EAT_ANIMATION = RawAnimation.begin().thenPlay("animation.hakuguma.eat");
     private static final Map<Stage, RawAnimation> CLAW_ANIMATIONS = clawAnimations();
     private static final AnimationHelper.Animations GROUND_ANIMATIONS = new AnimationHelper.Animations(
             AnimationHelper.loop("hakuguma", "idle"),
@@ -30,13 +33,21 @@ public final class HakugumaAnimationHandler {
             AnimationHelper.loop("hakuguma", "sit"),
             RawAnimation.begin().thenPlay("animation.hakuguma.down"),
             RawAnimation.begin().thenPlay("animation.hakuguma.up"),
-            null, null, null,
+            RawAnimation.begin().thenPlay("animation.hakuguma.fall_asleep"),
+            AnimationHelper.loop("hakuguma", "sleep"),
+            RawAnimation.begin().thenPlay("animation.hakuguma.wake_up"),
             AnimationHelper.loop("hakuguma", "swim"),
-            null, null);
+            AnimationHelper.loop("hakuguma", "stunned"),
+            null);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS = new AnimationHelper.Transitions(
             GROUND_BLEND_TICKS, GROUND_BLEND_TICKS, POSE_BLEND_TICKS, POSE_BLEND_TICKS,
             POSE_BLEND_TICKS, POSE_BLEND_TICKS, POSE_BLEND_TICKS, POSE_BLEND_TICKS);
-    private static final AnimationHelper.SpecialStates<Hakuguma> MOVEMENT_STATES = new AnimationHelper.SpecialStates<>() {};
+    private static final AnimationHelper.SpecialStates<Hakuguma> MOVEMENT_STATES = new AnimationHelper.SpecialStates<>() {
+        @Override
+        public boolean tamingStunned(Hakuguma dragon) {
+            return dragon.isTamingStunned();
+        }
+    };
 
     private final Hakuguma dragon;
 
@@ -53,8 +64,13 @@ public final class HakugumaAnimationHandler {
         movement.triggerableAnim(JUMP_LANDED, JUMP_LANDED_ANIMATION);
         movement.triggerableAnim(ICE_BREATH, ICE_BREATH_ANIMATION);
         CLAW_ANIMATIONS.forEach((stage, animation) -> movement.triggerableAnim(stage.clip(), animation));
-        AnimationHelper.registerSoundKeyframes(dragon, movement);
-        controllers.add(movement);
+        var interaction = new EntityAnimationController<>(dragon, AnimationHelper.INTERACTION_CONTROLLER, 1,
+                AnimationHelper::interactionIdle);
+        AnimationHelper.register(interaction, "hakuguma_hurt", HURT_ANIMATION);
+        AnimationHelper.register(interaction, AnimationHelper.DIE, DIE_ANIMATION);
+        AnimationHelper.register(interaction, AnimationHelper.EAT, EAT_ANIMATION);
+        AnimationHelper.registerSoundKeyframes(dragon, movement, interaction);
+        controllers.add(movement, interaction);
     }
 
     private PlayState handleMovementAnimation(AnimationState<Hakuguma> state) {
@@ -70,7 +86,8 @@ public final class HakugumaAnimationHandler {
             return PlayState.CONTINUE;
         }
         if (AnimationHelper.holdTriggeredAnimation(state, POSE_BLEND_TICKS,
-                GROUND_ANIMATIONS.sitDown(), GROUND_ANIMATIONS.sitUp(), JUMP_ANIMATION, JUMP_LANDED_ANIMATION)) {
+                GROUND_ANIMATIONS.sitDown(), GROUND_ANIMATIONS.sitUp(), GROUND_ANIMATIONS.fallAsleep(),
+                GROUND_ANIMATIONS.wakeUp(), JUMP_ANIMATION, JUMP_LANDED_ANIMATION)) {
             return PlayState.CONTINUE;
         }
         return AnimationHelper.handleGrounded(state, dragon, GROUND_ANIMATIONS, GROUND_TRANSITIONS, MOVEMENT_STATES);
@@ -92,6 +109,14 @@ public final class HakugumaAnimationHandler {
 
     public void triggerSitUpAnimation() {
         AnimationHelper.triggerRestAnimation(dragon, AnimationHelper.SIT_UP);
+    }
+
+    public void triggerFallAsleepAnimation() {
+        AnimationHelper.triggerRestAnimation(dragon, AnimationHelper.FALL_ASLEEP);
+    }
+
+    public void triggerWakeUpAnimation() {
+        AnimationHelper.triggerRestAnimation(dragon, AnimationHelper.WAKE_UP);
     }
 
     public void triggerJumpAnimation() {

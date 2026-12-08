@@ -188,6 +188,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         hakugumaBuffer.iceBurstDamage = hakugumaCurrent.abilityDamage("ice_breath", HakugumaStatProfile.IceBreath.BURST_DAMAGE);
         hakugumaBuffer.jumpStrength = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, HakugumaStatProfile.RiderController.JUMP_STRENGTH);
         hakugumaBuffer.jumpForwardBoost = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST);
+        hakugumaBuffer.tamingStunHealth = hakugumaCurrent.extraDouble("taming_stun_health", HakugumaStatProfile.Entity.TAMING_STUN_HEALTH);
+        hakugumaBuffer.aggressiveWild = hakugumaCurrent.extraBoolean("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD);
 
         CindervaneAttributeBuffer cindervaneBuffer = new CindervaneAttributeBuffer();
         cindervaneBuffer.walkSpeed = cindervaneCurrent.extraDouble("ground_walk_speed", CindervaneStatProfile.Entity.GROUND_WALK_SPEED);
@@ -1222,6 +1224,15 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.maxHealth = value)
                 .build());
+        entries.add(entryBuilder.startTextDescription(
+                Component.translatable("config.saintsdragons.attributes.taming_stun_health.warning")
+        ).setColor(0xFFFFAA00).build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.taming_stun_health"), buffer.tamingStunHealth)
+                .setDefaultValue(defaults.extraDouble("taming_stun_health", HakugumaStatProfile.Entity.TAMING_STUN_HEALTH))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.tamingStunHealth = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.armor"), buffer.armor)
                 .setDefaultValue(defaults.armor())
                 .setMin(0.0D)
@@ -1263,6 +1274,10 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMin(0.0D)
                 .setMax(DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST)
                 .setSaveConsumer(value -> buffer.jumpForwardBoost = value)
+                .build());
+        entries.add(entryBuilder.startBooleanToggle(Component.translatable("config.saintsdragons.attributes.hakuguma.aggressive_wild"), buffer.aggressiveWild)
+                .setDefaultValue(defaults.extraBoolean("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD))
+                .setSaveConsumer(value -> buffer.aggressiveWild = value)
                 .build());
         addSubCategory(category, entryBuilder, Component.translatable("config.saintsdragons.attributes.hakuguma"), entries);
     }
@@ -2614,9 +2629,12 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 hakugumaBuffer.walkSpeed, hakugumaBuffer.runSpeed);
         hakugumaExtras.put(DragonAttributeConfig.JUMP_STRENGTH, hakugumaBuffer.jumpStrength);
         hakugumaExtras.put(DragonAttributeConfig.JUMP_FORWARD_BOOST, hakugumaBuffer.jumpForwardBoost);
+        hakugumaExtras.put("taming_stun_health", hakugumaBuffer.tamingStunHealth);
+        Map<String, Boolean> hakugumaBooleans = new HashMap<>(hakugumaCurrent.extraBooleans());
+        hakugumaBooleans.put("aggressive_wild", hakugumaBuffer.aggressiveWild);
         loader.overwriteConfig(DragonAttributeConfigLoader.HAKUGUMA_ID,
                 new DragonAttributeConfig(hakugumaBuffer.maxHealth, hakugumaBuffer.armor, hakugumaCurrent.flyingSpeed(),
-                        hakugumaAbilities, hakugumaExtras, hakugumaCurrent.extraBooleans()));
+                        hakugumaAbilities, hakugumaExtras, hakugumaBooleans));
 
         DragonAttributeConfig current = loader.getConfig(DragonAttributeConfigLoader.CINDERVANE_ID);
         Map<String, DragonAbilityOverride> abilities = new HashMap<>(current.abilities());
@@ -2905,6 +2923,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double iceBurstDamage;
         double jumpStrength;
         double jumpForwardBoost;
+        double tamingStunHealth;
+        boolean aggressiveWild;
     }
 
     private static final class SylvestriaAttributeBuffer {

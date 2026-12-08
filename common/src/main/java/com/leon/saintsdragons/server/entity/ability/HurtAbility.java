@@ -2,10 +2,12 @@ package com.leon.saintsdragons.server.entity.ability;
 
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 
+import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
@@ -46,13 +48,14 @@ public class HurtAbility<T extends DragonEntity> extends DragonAbility<T> {
             case "volitans_hurt" -> "volitans_hurt";
             case "nulljaw_hurt" -> "nulljaw_hurt";
             case "atroxiia_hurt" -> "atroxiia_hurt";
+            case "hakuguma_hurt" -> "hakuguma_hurt";
             default -> "hurt";
         };
     }
 
     private static String resolveControllerId(String abilityId) {
         return switch (abilityId) {
-            case "raevyx_hurt", "ignivorus_hurt", "cindervane_hurt", "varasuchus_hurt", "stegonaut_hurt", "volitans_hurt", "nulljaw_hurt", "atroxiia_hurt" -> AnimationHelper.INTERACTION_CONTROLLER;
+            case "raevyx_hurt", "ignivorus_hurt", "cindervane_hurt", "varasuchus_hurt", "stegonaut_hurt", "volitans_hurt", "nulljaw_hurt", "atroxiia_hurt", "hakuguma_hurt" -> AnimationHelper.INTERACTION_CONTROLLER;
             default -> DEFAULT_CONTROLLER;
         };
     }
@@ -107,6 +110,13 @@ public class HurtAbility<T extends DragonEntity> extends DragonAbility<T> {
             float pitch = 0.95f + atroxiia.getRandom().nextFloat() * 0.1f;
             atroxiia.getSoundHandler().playMovingEntitySound(
                     ModSounds.ATROXIIA_HURT.get(), 1.2f, pitch, Atroxiia.HURT_SOUND_TICKS
+            );
+        }
+        if ("hakuguma_hurt".equals(animationTrigger) && !getUser().level().isClientSide
+                && getUser() instanceof Hakuguma hakuguma) {
+            float pitch = 0.95f + hakuguma.getRandom().nextFloat() * 0.1f;
+            hakuguma.getSoundHandler().playMovingEntitySound(
+                    ModSounds.HAKUGUMA_HURT.get(), 1.2f, pitch, HakugumaStatProfile.Animation.HURT_SOUND_TICKS
             );
         }
     }

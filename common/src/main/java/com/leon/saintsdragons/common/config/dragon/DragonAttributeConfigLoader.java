@@ -769,7 +769,8 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     private void backfillTamingStunHealth(Path path, ResourceLocation id, DragonAttributeConfig mergedConfig) {
         boolean supportsTamingStun = id.equals(RAEVYX_ID)
                 || id.equals(IGNIVORUS_ID)
-                || id.equals(ATROXIIA_ID);
+                || id.equals(ATROXIIA_ID)
+                || id.equals(HAKUGUMA_ID);
         if (!supportsTamingStun) {
             return;
         }
@@ -894,7 +895,8 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         if (!id.equals(IGNIVORUS_ID)
                 && !id.equals(RAEVYX_ID)
                 && !id.equals(VARASUCHUS_ID)
-                && !id.equals(ATROXIIA_ID)) {
+                && !id.equals(ATROXIIA_ID)
+                && !id.equals(HAKUGUMA_ID)) {
             return;
         }
         try (Reader reader = Files.newBufferedReader(path)) {
@@ -919,7 +921,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
                         mergedConfig.extraDouble("taming_chance_beef", 16.6667D));
                 updated = true;
             }
-            if (id.equals(ATROXIIA_ID)) {
+            if (id.equals(ATROXIIA_ID) || id.equals(HAKUGUMA_ID)) {
                 if (!extra.has("taming_chance_base")) {
                     extra.addProperty("taming_chance_base",
                             mergedConfig.extraDouble("taming_chance_base", 20.0D));

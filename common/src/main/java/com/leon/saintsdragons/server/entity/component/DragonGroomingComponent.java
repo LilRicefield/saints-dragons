@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -221,6 +222,9 @@ public final class DragonGroomingComponent {
         if (dragon instanceof Volitans) {
             return DragonLootTables.VOLITANS_GROOMING;
         }
+        if (dragon instanceof Hakuguma) {
+            return DragonLootTables.HAKUGUMA_GROOMING;
+        }
         return null;
     }
 
@@ -245,6 +249,9 @@ public final class DragonGroomingComponent {
         }
         if (dragon instanceof Volitans) {
             return ModItems.VOLITANS_SCALE.get();
+        }
+        if (dragon instanceof Hakuguma) {
+            return ModItems.HAKUGUMA_SCALE.get();
         }
         return null;
     }

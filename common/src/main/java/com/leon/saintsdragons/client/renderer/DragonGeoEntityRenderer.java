@@ -5,7 +5,6 @@ import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonRoarVfxRenderer;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
-import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -33,7 +32,6 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.model.data.EntityModelData;
@@ -44,7 +42,6 @@ import software.bernie.geckolib.util.RenderUtils;
 public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> extends GeoEntityRenderer<T> {
     private static final double DIVE_TRAIL_RENDER_DISTANCE = 256.0D;
     private static final double DIVE_TRAIL_CULL_PADDING = 48.0D;
-    private static final float MAX_GROUND_LEAN_DEGREES = 8.0F;
     protected BakedGeoModel lastBakedModel;
     private boolean renderedModelThisPass;
     private final Vector3f cubeNormal = new Vector3f();
@@ -68,36 +65,13 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     @Override
     protected void applyRotations(T entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {
         super.applyRotations(entity, poseStack, ageInTicks, rotationYaw, partialTick);
-        if (EntityPreviewRenderContext.isRendering() || !entity.onGround() || !entity.canWalk() || entity.isAerial()
-                || entity.isInWaterOrBubble() || entity.isInLava() || entity.isPassenger() || !entity.isAlive()
-                || entity.isMovementInputRestricted() || entity.isInSitTransition()) {
+        if (EntityPreviewRenderContext.isRendering()) {
             return;
         }
-
-        float stride = Mth.clamp(entity.walkAnimation.speed(partialTick), 0.0F, 1.0F);
-        // The smoothed yaw velocity is twice the body turn in degrees per tick.
-        float turn = Mth.clamp((float) entity.getYawVelocity().get(partialTick) / 10.0F, -1.0F, 1.0F);
-        float lean = MAX_GROUND_LEAN_DEGREES * stride * turn;
-        if (Math.abs(lean) > 0.001F && !entity.isExecutingCombatAction() && isPlayingGroundGait(entity)) {
+        float lean = entity.getGroundLeanDegrees(partialTick);
+        if (Math.abs(lean) > 0.001F) {
             poseStack.mulPose(Axis.ZN.rotationDegrees(lean));
         }
-    }
-
-    private boolean isPlayingGroundGait(T entity) {
-        var movement = entity.getAnimatableInstanceCache().getManagerForId(getInstanceId(entity))
-                .getAnimationControllers().get(AnimationHelper.MOVEMENT_CONTROLLER);
-        if (movement == null || movement.getTriggeredAnimation() != null
-                || movement.getAnimationState() == AnimationController.State.STOPPED) {
-            return false;
-        }
-
-        var current = movement.getCurrentAnimation();
-        if (current == null) return false;
-        String name = current.animation().name();
-        return switch (name.substring(name.lastIndexOf('.') + 1)) {
-            case "walk", "run", "walk2", "run2" -> true;
-            default -> false;
-        };
     }
 
     @Override

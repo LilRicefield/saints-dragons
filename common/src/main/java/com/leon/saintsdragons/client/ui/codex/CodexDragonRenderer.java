@@ -73,6 +73,9 @@ public class CodexDragonRenderer {
     private static final int STEGONAUT_BABY_SCALE_ADJUSTMENT = 30;
     private static final int STEGONAUT_BABY_OFFSET_X = 0;
     private static final int STEGONAUT_BABY_OFFSET_Y = -10;
+    private static final int HAKUGUMA_SCALE = 23;
+    private static final int HAKUGUMA_OFFSET_X = 0;
+    private static final int HAKUGUMA_OFFSET_Y = -15;
     private static final int NULLJAW_SCALE = 30;
     private static final int NULLJAW_OFFSET_X = 0;
     private static final int NULLJAW_OFFSET_Y = 0;
@@ -96,6 +99,8 @@ public class CodexDragonRenderer {
                     STEGONAUT_BABY_SCALE_ADJUSTMENT, STEGONAUT_BABY_OFFSET_X, STEGONAUT_BABY_OFFSET_Y),
             "nulljaw", portraitDefinition("nulljaw", NULLJAW_SCALE, NULLJAW_OFFSET_X, NULLJAW_OFFSET_Y,
                     NULLJAW_BABY_SCALE_ADJUSTMENT, NULLJAW_BABY_OFFSET_X, NULLJAW_BABY_OFFSET_Y),
+            "hakuguma", portraitDefinition("hakuguma", false, HAKUGUMA_SCALE, HAKUGUMA_OFFSET_X, HAKUGUMA_OFFSET_Y,
+                    0, 0, 0),
             "sylvestria", new PortraitDefinition(SaintsDragonsCommon.rl("sylvestria"),
                     SaintsDragonsCommon.rl("geo/entity/sylvestria/sylvestria_baked.geo.json"),
                     SaintsDragonsCommon.rl("geo/entity/sylvestria/baby_sylvestria.geo.json"),

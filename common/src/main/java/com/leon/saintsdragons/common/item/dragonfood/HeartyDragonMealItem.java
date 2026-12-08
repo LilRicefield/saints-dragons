@@ -22,6 +22,7 @@ public class HeartyDragonMealItem extends Item {
     private static final Map<ResourceLocation, DragonEffects> DRAGON_EFFECTS = Map.of(
             SaintsDragonsCommon.rl("atroxiia"), new DragonEffects(28.0F, false, false),
             SaintsDragonsCommon.rl("cindervane"), new DragonEffects(15.0F, true, false),
+            SaintsDragonsCommon.rl("hakuguma"), new DragonEffects(20.0F, false, false),
             SaintsDragonsCommon.rl("ignivorus"), new DragonEffects(30.0F, true, false),
             SaintsDragonsCommon.rl("raevyx"), new DragonEffects(28.0F, true, true),
             SaintsDragonsCommon.rl("stegonaut"), new DragonEffects(18.0F, false, false),

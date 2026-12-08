@@ -34,12 +34,12 @@ public final class HakugumaIceBreathAbility extends DragonAbility<Hakuguma> {
 
     @Override
     public boolean tryAbility() {
-        return getUser().canUseGroundRiderAttack();
+        return getUser().canUseGroundAttack();
     }
 
     @Override
     public void tick() {
-        if (isUsing() && !getUser().canMaintainGroundRiderAttack()) {
+        if (isUsing() && !getUser().canMaintainGroundAttack()) {
             interrupt();
             return;
         }

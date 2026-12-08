@@ -2,17 +2,24 @@ package com.leon.saintsdragons.server.entity.base;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
+import com.leon.saintsdragons.server.ai.navigation.GroundLedgeJump;
+import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class RideableGroundDragon extends RideableDragonBase {
     private static final EntityDataAccessor<Float> DATA_CONFIGURED_JUMP_STRENGTH =
@@ -21,6 +28,8 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
             SynchedEntityData.defineId(RideableGroundDragon.class, EntityDataSerializers.FLOAT);
     private static final int MIN_JUMP_AIRBORNE_TICKS = 2;
     private static final int MAX_JUMP_LAUNCH_WAIT_TICKS = 8;
+    private static final int MAX_AI_JUMP_TICKS = 40;
+    private static final int AI_JUMP_LAUNCH_GRACE_TICKS = 3;
     private static final EntityDataAccessor<Boolean> DATA_RIDER_GROUND_JUMPING =
             SynchedEntityData.defineId(RideableGroundDragon.class, EntityDataSerializers.BOOLEAN);
     private boolean riderJumpRequested;
@@ -30,6 +39,12 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
     private boolean trackingJumpLanding = false;
     private int jumpTrackingLaunchWaitTicks = 0;
     private int jumpTrackingAirborneTicks = 0;
+    private boolean jumpTrackingForAi;
+    private Vec3 aiJumpDirection = Vec3.ZERO;
+    private Vec3 aiJumpStart = Vec3.ZERO;
+    private double aiJumpDistance;
+    private int aiJumpTicks;
+    private boolean aiJumpLeftGround;
 
     protected RideableGroundDragon(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
@@ -66,6 +81,110 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
                 tickGroundJumpLandingAnimation();
             }
         }
+    }
+
+    @Override
+    public void aiStep() {
+        if (!level().isClientSide && aiJumpTicks > 0) {
+            tickAiGroundJump();
+        }
+        super.aiStep();
+    }
+
+    public boolean isAiGroundJumping() {
+        return aiJumpTicks > 0;
+    }
+
+    public boolean tryAiGroundJump(Vec3 toward) {
+        if (level().isClientSide || isAiGroundJumping() || !canStartAiGroundJump()) {
+            return false;
+        }
+        double launch = getGroundJumpLaunchVelocity();
+        GroundLedgeJump.Ledge ledge = GroundLedgeJump.find(getBoundingBox(), toward, maxUpStep(),
+                GroundLedgeJump.apexHeight(launch, getGroundGravity(), getGroundVerticalDrag()),
+                (box, movement) -> VoxelAabbSweeper.isClear(level(), this, box, movement),
+                this::highestJumpableTop);
+        if (ledge == null) {
+            return false;
+        }
+        Vec3 direction = ledge.direction();
+        float yaw = (float) (Mth.atan2(direction.z, direction.x) * Mth.RAD_TO_DEG) - 90.0F;
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+        getNavigation().stop();
+        aiJumpDirection = direction;
+        aiJumpStart = position();
+        aiJumpDistance = ledge.distance();
+        aiJumpTicks = MAX_AI_JUMP_TICKS;
+        aiJumpLeftGround = false;
+        double push = getGroundJumpForwardBoost();
+        setDeltaMovement(direction.x * push, launch, direction.z * push);
+        hasImpulse = true;
+        fallDistance = 0.0F;
+        jumpTrackingForAi = true;
+        beginGroundJumpLandingTracking();
+        return true;
+    }
+
+    private boolean canStartAiGroundJump() {
+        return isAlive() && !isBaby() && !isVehicle() && !isPassenger() && isGroundedForRiderJump()
+                && !isInWaterOrBubble() && !isMovementInputRestricted() && canGroundDragonJump();
+    }
+
+    private void tickAiGroundJump() {
+        int elapsed = MAX_AI_JUMP_TICKS - aiJumpTicks;
+        aiJumpTicks--;
+        if (!isAlive() || isVehicle() || isPassenger() || isInWaterOrBubble() || isMovementInputRestricted()) {
+            aiJumpTicks = 0;
+            return;
+        }
+        if (isGroundedForRiderJump()) {
+            if (aiJumpLeftGround || elapsed >= AI_JUMP_LAUNCH_GRACE_TICKS) {
+                aiJumpTicks = 0;
+                return;
+            }
+        } else {
+            aiJumpLeftGround = true;
+        }
+        double remaining = aiJumpDistance - position().subtract(aiJumpStart).horizontalDistance();
+        double push = remaining > 0.0D ? Math.min(getGroundJumpForwardBoost(), remaining) : 0.0D;
+        Vec3 motion = getDeltaMovement();
+        setDeltaMovement(aiJumpDirection.x * push, motion.y, aiJumpDirection.z * push);
+    }
+
+    private double highestJumpableTop(AABB column) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int x = Mth.floor(column.minX); x <= Mth.floor(column.maxX - 1.0E-7D); x++) {
+            for (int y = Mth.floor(column.minY); y <= Mth.floor(column.maxY - 1.0E-7D); y++) {
+                for (int z = Mth.floor(column.minZ); z <= Mth.floor(column.maxZ - 1.0E-7D); z++) {
+                    BlockState state = level().getBlockState(cursor.set(x, y, z));
+                    if (state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS) || state.is(BlockTags.FENCE_GATES)) {
+                        return Double.POSITIVE_INFINITY;
+                    }
+                }
+            }
+        }
+        double top = Double.NEGATIVE_INFINITY;
+        for (VoxelShape shape : level().getBlockCollisions(this, column)) {
+            for (AABB box : shape.toAabbs()) {
+                if (box.maxY > column.minY + 1.0E-5D && box.minY < column.maxY) {
+                    top = Math.max(top, box.maxY);
+                }
+            }
+        }
+        return top;
+    }
+
+    public double getGroundJumpLaunchVelocity() {
+        float configured = entityData.get(DATA_CONFIGURED_JUMP_STRENGTH);
+        double strength = configured >= 0.0F ? configured : getRiderJumpStrength();
+        return strength * getBlockJumpFactor() + getJumpBoostPower();
+    }
+
+    public double getGroundJumpForwardBoost() {
+        float configured = entityData.get(DATA_CONFIGURED_JUMP_FORWARD_BOOST);
+        return configured >= 0.0F ? configured : getRiderJumpForwardBoost();
     }
 
     @Override
@@ -131,6 +250,11 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         riderJumpAnimationTicks = 0;
         riderJumpAnimationHoldTicks = 0;
         this.entityData.set(DATA_RIDER_GROUND_JUMPING, true);
+        jumpTrackingForAi = false;
+        beginGroundJumpLandingTracking();
+    }
+
+    private void beginGroundJumpLandingTracking() {
         if (usesGroundJumpLandingAnimation()) {
             trackingJumpLanding = true;
             jumpTrackingLaunchWaitTicks = 0;
@@ -140,7 +264,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
     }
 
     private void tickGroundJumpLandingAnimation() {
-        if (!isAlive() || !isVehicle() || isInWaterOrBubble()) {
+        if (!isAlive() || !isVehicle() && !jumpTrackingForAi || isInWaterOrBubble()) {
             finishGroundJumpLandingTracking(false);
             return;
         }
@@ -160,6 +284,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
 
     private void finishGroundJumpLandingTracking(boolean landed) {
         trackingJumpLanding = false;
+        jumpTrackingForAi = false;
         jumpTrackingLaunchWaitTicks = 0;
         jumpTrackingAirborneTicks = 0;
         if (landed) {
@@ -270,13 +395,10 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         if (riderJumpRequested && isControlledByLocalInstance() && getControllingPassenger() instanceof Player
                 && canStartRiderGroundJump()) {
             riderJumpRequested = false;
-            float configuredStrength = entityData.get(DATA_CONFIGURED_JUMP_STRENGTH);
-            double strength = configuredStrength >= 0.0F ? configuredStrength : getRiderJumpStrength();
-            vertical = strength * getBlockJumpFactor() + getJumpBoostPower();
+            vertical = getGroundJumpLaunchVelocity();
             if (input.z > 0.0D) {
                 float yaw = getYRot() * Mth.DEG_TO_RAD;
-                float configuredBoost = entityData.get(DATA_CONFIGURED_JUMP_FORWARD_BOOST);
-                double boost = configuredBoost >= 0.0F ? configuredBoost : getRiderJumpForwardBoost();
+                double boost = getGroundJumpForwardBoost();
                 desiredHorizontal = desiredHorizontal.add(-Mth.sin(yaw) * boost, 0.0D, Mth.cos(yaw) * boost);
             }
             hasImpulse = true;

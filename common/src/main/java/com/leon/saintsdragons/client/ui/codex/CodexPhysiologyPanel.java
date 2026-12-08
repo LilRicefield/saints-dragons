@@ -26,6 +26,7 @@ public class CodexPhysiologyPanel {
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/shearing_available2.png");
     private static final ResourceLocation SHEARING_UNAVAILABLE_ICON =
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/shearing_unavailable.png");
+    private static final int SECOND_HARVEST_ICON_OFFSET_X = 58;
     private final ResourceLocation healthIcon;
     private final ResourceLocation armorIcon;
     private final ResourceLocation genderIcon;
@@ -93,8 +94,12 @@ public class CodexPhysiologyPanel {
             drawGenderStat(guiGraphics, font, selected, leftPos, topPos);
             drawPositionStat(guiGraphics, font, selected, leftPos, topPos);
             drawBiomeStat(guiGraphics, font, selected, leftPos, topPos);
-            if (DragonCodexRegistry.speciesId(selected.dragonType()).equals(SaintsDragonsCommon.rl("sylvestria"))) {
+            ResourceLocation species = DragonCodexRegistry.speciesId(selected.dragonType());
+            if (species.equals(SaintsDragonsCommon.rl("sylvestria"))) {
                 drawHarvestIndicators(guiGraphics, font, selected, leftPos, topPos);
+            } else if (species.equals(SaintsDragonsCommon.rl("hakuguma"))) {
+                drawBrushingIndicator(guiGraphics, font, selected, leftPos, topPos);
+                drawShearingIndicator(guiGraphics, font, selected, leftPos, topPos);
             } else if (selected.supportsBrushing()) {
                 drawBrushingIndicator(guiGraphics, font, selected, leftPos, topPos);
             }
@@ -291,7 +296,15 @@ public class CodexPhysiologyPanel {
                 adult && selected.hornRegrowthPercent() >= 100,
                 adult ? selected.hornRegrowthPercent() + "%" : "-",
                 AXING_AVAILABLE_ICON_1, AXING_AVAILABLE_ICON_2, AXING_UNAVAILABLE_ICON);
-        drawAvailabilityIndicator(graphics, font, x + 58, y,
+        drawShearingIndicator(graphics, font, selected, leftPos, topPos);
+    }
+
+    private void drawShearingIndicator(GuiGraphics graphics, Font font, CodexDragonEntry selected,
+                                       int leftPos, int topPos) {
+        int x = leftPos + CodexLayout.BRUSHING_ICON_OFFSET_X + SECOND_HARVEST_ICON_OFFSET_X;
+        int y = topPos + CodexLayout.BRUSHING_ICON_OFFSET_Y;
+        boolean adult = !selected.isBaby();
+        drawAvailabilityIndicator(graphics, font, x, y,
                 adult && selected.mossRegrowthPercent() >= 100,
                 adult ? selected.mossRegrowthPercent() + "%" : "-",
                 SHEARING_AVAILABLE_ICON_1, SHEARING_AVAILABLE_ICON_2, SHEARING_UNAVAILABLE_ICON);

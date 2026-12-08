@@ -102,6 +102,14 @@ public final class DragonCodexRegistry {
                     new ResourceLocation("saintsdragons", "sylvestria_egg")
                 ),
                 new Care(true, true, false), () -> ModSounds.SYLVESTRIA_GRUMBLE_1.get()));
+        register(new ResourceLocation("saintsdragons", "hakuguma"), new Definition(
+                new ResourceLocation("saintsdragons", "ecology/hakuguma.txt"),
+                "saintsdragons.gui.draconic_codex.ecology.hakuguma.page1",
+                ModTags.Items.HAKUGUMA_FOODS, List.of(
+                    new ResourceLocation("saintsdragons", "hakuguma_scale"),
+                    new ResourceLocation("saintsdragons", "hakuguma_tuft")
+                ),
+                new Care(true, true, true), null));
         register(new ResourceLocation("saintsdragons", "nulljaw"), new Definition(
                 new ResourceLocation("saintsdragons", "ecology/nulljaw.txt"),
                 "saintsdragons.gui.draconic_codex.ecology.nulljaw.page1",

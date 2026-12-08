@@ -60,6 +60,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.DRAGON_BINDERS)
                 .add(ModItems.ATROXIIA_BINDER.get())
                 .add(ModItems.CINDERVANE_BINDER.get())
+                .add(ModItems.HAKUGUMA_BINDER.get())
                 .add(ModItems.IGNIVORUS_BINDER.get())
                 .add(ModItems.RAEVYX_BINDER.get())
                 .add(ModItems.STEGONAUT_BINDER.get())
@@ -100,6 +101,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.STEGONAUT_SCALE.get())
                 .add(ModItems.VARASUCHUS_SCALE.get())
                 .add(ModItems.VOLITANS_SCALE.get())
+                .add(ModItems.HAKUGUMA_SCALE.get())
                 .add(ModItems.IGNIVORUS_TOOTH.get())
                 .add(ModItems.IGNIVORUS_HEART.get())
                 .add(ModItems.VOLITANS_SPINE.get())
@@ -160,6 +162,16 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(Items.SALMON)
                 .add(ModItems.HEARTY_DRAGON_MEAL.get());
 
+        tag(ModTags.Items.HAKUGUMA_FOODS)
+                .add(Items.BEEF)
+                .add(Items.CHICKEN)
+                .add(Items.COD)
+                .add(Items.MUTTON)
+                .add(Items.PORKCHOP)
+                .add(Items.RABBIT)
+                .add(Items.SALMON)
+                .add(ModItems.HEARTY_DRAGON_MEAL.get());
+
         tag(ModTags.Items.IGNIVORUS_FOODS)
                 .add(Items.BEEF)
                 .add(Items.COD)
@@ -217,6 +229,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.DRAGON_FOODS)
                 .addTag(ModTags.Items.ATROXIIA_FOODS)
                 .addTag(ModTags.Items.CINDERVANE_FOODS)
+                .addTag(ModTags.Items.HAKUGUMA_FOODS)
                 .addTag(ModTags.Items.IGNIVORUS_FOODS)
                 .addTag(ModTags.Items.NULLJAW_FOODS)
                 .addTag(ModTags.Items.RAEVYX_FOODS)

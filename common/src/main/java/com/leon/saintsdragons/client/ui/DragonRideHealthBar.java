@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
@@ -33,6 +34,8 @@ public class DragonRideHealthBar {
     private static final ResourceLocation ATROXIIA_OVERLAY = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/healthbar/atroxiia/atroxiia_overlay.png");
     private static final ResourceLocation SYLVESTRIA_BASE = SaintsDragonsCommon.rl("textures/gui/healthbar/sylvestria/sylvestria_base.png");
     private static final ResourceLocation SYLVESTRIA_OVERLAY = SaintsDragonsCommon.rl("textures/gui/healthbar/sylvestria/sylvestria_overlay.png");
+    private static final ResourceLocation HAKUGUMA_BASE = SaintsDragonsCommon.rl("textures/gui/healthbar/hakuguma/hakuguma_base.png");
+    private static final ResourceLocation HAKUGUMA_OVERLAY = SaintsDragonsCommon.rl("textures/gui/healthbar/hakuguma/hakuguma_overlay.png");
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 22;
     private DragonEntity dragon;
@@ -92,6 +95,8 @@ public class DragonRideHealthBar {
             renderTexturedHealthBar(guiGraphics, x, y, ATROXIIA_BASE, ATROXIIA_OVERLAY);
         } else if (dragon instanceof Sylvestria) {
             renderTexturedHealthBar(guiGraphics, x, y, SYLVESTRIA_BASE, SYLVESTRIA_OVERLAY);
+        } else if (dragon instanceof Hakuguma) {
+            renderTexturedHealthBar(guiGraphics, x, y, HAKUGUMA_BASE, HAKUGUMA_OVERLAY);
         } else {
             renderFallbackHealthBar(guiGraphics, x, y);
         }

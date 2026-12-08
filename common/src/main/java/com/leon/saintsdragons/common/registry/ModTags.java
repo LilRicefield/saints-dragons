@@ -59,6 +59,7 @@ public final class ModTags {
         public static final TagKey<Item> WORLDROOT_TOOLS = tag("worldroot_tools");
         public static final TagKey<Item> ATROXIIA_FOODS = tag("foods/atroxiia");
         public static final TagKey<Item> CINDERVANE_FOODS = tag("foods/cindervane");
+        public static final TagKey<Item> HAKUGUMA_FOODS = tag("foods/hakuguma");
         public static final TagKey<Item> IGNIVORUS_FOODS = tag("foods/ignivorus");
         public static final TagKey<Item> NULLJAW_FOODS = tag("foods/nulljaw");
         public static final TagKey<Item> RAEVYX_FOODS = tag("foods/raevyx");

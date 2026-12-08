@@ -59,6 +59,7 @@ public final class SaintsDragonGameplayLootProvider implements LootTableSubProvi
         output.accept(DragonLootTables.STEGONAUT_GROOMING, countTable(ModItems.STEGONAUT_SCALE.get(), 1, 2));
         output.accept(DragonLootTables.VARASUCHUS_GROOMING, countTable(ModItems.VARASUCHUS_SCALE.get(), 1, 2));
         output.accept(DragonLootTables.VOLITANS_GROOMING, countTable(ModItems.VOLITANS_SCALE.get(), 1, 2));
+        output.accept(DragonLootTables.HAKUGUMA_GROOMING, countTable(ModItems.HAKUGUMA_SCALE.get(), 1, 2));
     }
 
     private static LootTable.Builder chanceTable(ItemLike item, float chance) {

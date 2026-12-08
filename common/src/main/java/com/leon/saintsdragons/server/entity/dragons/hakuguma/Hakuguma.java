@@ -3,9 +3,10 @@ package com.leon.saintsdragons.server.entity.dragons.hakuguma;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
-import com.leon.saintsdragons.common.item.CreativeDragonToolItem;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModAbilities;
+import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.HakugumaBrain;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
@@ -13,19 +14,24 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.controller.hakuguma.HakugumaRiderController;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaAnimationHandler;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaHarvestHandler;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaSoundProfile;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaTamingHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -36,6 +42,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
@@ -46,23 +53,38 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
+import java.util.Map;
 
 public final class Hakuguma extends RideableGroundDragon {
     private static final HakugumaBrain BRAIN = new HakugumaBrain();
     private static final EntityDataAccessor<Long> ICE_BREATH_START =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.LONG);
+    public static final EntityDataAccessor<Boolean> DATA_TAMING_STUNNED =
+            SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
+            SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.INT);
+    private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
+            .add("hakuguma_die", AnimationHelper.INTERACTION_CONTROLLER, "animation.hakuguma.die",
+                    () -> ModSounds.HAKUGUMA_DIE.get(), 1.5F, 1.0F, 0.0F, false, true, true)
+            .build();
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final HakugumaAnimationHandler animationHandler = new HakugumaAnimationHandler(this);
     private final HakugumaRiderController riderController = new HakugumaRiderController(this);
+    private final HakugumaInteractionHandler interactionHandler = new HakugumaInteractionHandler(this);
+    private final HakugumaTamingHandler tamingController = new HakugumaTamingHandler(this);
+    private final HakugumaHarvestHandler harvestHandler = new HakugumaHarvestHandler(this);
 
     public Hakuguma(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
+        setMaxUpStep(HakugumaStatProfile.Entity.MAX_UP_STEP);
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(ICE_BREATH_START, -1L);
+        entityData.define(DATA_TAMING_STUNNED, false);
+        entityData.define(DATA_FEEDING_COOLDOWN, 0);
     }
 
     public void setIceBreathActive(boolean active) {
@@ -143,32 +165,158 @@ public final class Hakuguma extends RideableGroundDragon {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        InteractionResult toolResult = CreativeDragonToolItem.tryHandle(this, player, hand);
-        if (toolResult != InteractionResult.PASS) return toolResult;
-
-        if (!isAlive() || isDying() || player.isSpectator() || !isTame() || !isOwnedBy(player)
-                || hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).isEmpty()) {
+        if (!isAlive() || player.isSpectator()) {
             return super.mobInteract(player, hand);
         }
-        awardDragonEncounterAdvancement(player);
-        boolean client = level().isClientSide;
-        if (canOwnerCommand(player)) {
-            if (!client && !isVehicle()) {
-                int command = getNextCommand();
-                getAIMovement().stopAndClearAllMovement();
-                setCommand(command);
-                player.displayClientMessage(Component.translatable("entity.saintsdragons.all.command_" + command, getName()), true);
-            }
-            return InteractionResult.sidedSuccess(client);
+        InteractionResult result = interactionHandler.handleInteraction(player, hand);
+        return result != InteractionResult.PASS ? result : super.mobInteract(player, hand);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide) {
+            tamingController.tickServer();
+            tickFeedingCooldown();
         }
-        if (isVehicle() || player.isPassenger() || !canOwnerMount(player)) {
-            return InteractionResult.sidedSuccess(client);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (isDying()) {
+            return false;
         }
-        if (!client) {
-            prepareForMounting();
-            if (!player.startRiding(this)) return InteractionResult.FAIL;
+        if (tamingController.tryEnterHoldStateFromDamage(source, amount)) {
+            return true;
         }
-        return InteractionResult.sidedSuccess(client);
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return stack.is(ModTags.Items.HAKUGUMA_FOODS);
+    }
+
+    @Override
+    public boolean isWildAggressionEnabled() {
+        return !isTame() && !isBaby()
+                && getConfiguredExtraBoolean("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD);
+    }
+
+    @Override
+    public boolean isTamingStunned() {
+        return !isBaby() && entityData.get(DATA_TAMING_STUNNED);
+    }
+
+    public boolean isReadyForTamingFeed() {
+        return tamingController.isReadyForTamingFeed();
+    }
+
+    public boolean isBelowTamingThreshold() {
+        return getHealth() <= getTamingThreshold();
+    }
+
+    public float getTamingThreshold() {
+        double configured = getConfiguredExtra("taming_stun_health", HakugumaStatProfile.Entity.TAMING_STUN_HEALTH);
+        return (float) Mth.clamp(configured, 0.0D, getMaxHealth());
+    }
+
+    public void enterTamingStun() {
+        tamingController.enterStun();
+    }
+
+    public void setTamingRecoveryTarget(float targetHealth) {
+        tamingController.setRecoveryTarget(targetHealth);
+    }
+
+    public void clearTamingRecovery() {
+        tamingController.clearRecovery();
+    }
+
+    public void incrementTamingFailures() {
+        tamingController.incrementFailures();
+    }
+
+    public void resetTamingFailures() {
+        tamingController.resetFailures();
+    }
+
+    public boolean canFeed() {
+        return entityData.get(DATA_FEEDING_COOLDOWN) <= 0;
+    }
+
+    public void setFeedingCooldown(int ticks) {
+        entityData.set(DATA_FEEDING_COOLDOWN, Math.max(0, ticks));
+    }
+
+    public void startEating() {
+        playEatingFeedback();
+        setFeedingCooldown(HakugumaStatProfile.Animation.EAT_TICKS);
+    }
+
+    private void tickFeedingCooldown() {
+        int cooldown = entityData.get(DATA_FEEDING_COOLDOWN);
+        if (cooldown > 0) {
+            entityData.set(DATA_FEEDING_COOLDOWN, cooldown - 1);
+        }
+    }
+
+    public boolean canBeBound() {
+        return !isSleeping() && !isDying();
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("FeedingCooldownTicks", Math.max(0, entityData.get(DATA_FEEDING_COOLDOWN)));
+        tamingController.save(tag);
+        harvestHandler.save(tag);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setFeedingCooldown(tag.getInt("FeedingCooldownTicks"));
+        tamingController.load(tag);
+        harvestHandler.load(tag);
+    }
+
+    public InteractionResult shearTuft(Player player, InteractionHand hand) {
+        return harvestHandler.shear(player, hand);
+    }
+
+    public boolean hasTuft() {
+        return harvestHandler.hasTuft();
+    }
+
+    @Override
+    public int getMossRegrowthPercent() {
+        return harvestHandler.tuftRegrowthPercent();
+    }
+
+    @Override
+    public Map<String, VocalEntry> getVocalEntries() {
+        return VOCAL_ENTRIES;
+    }
+
+    @Override
+    protected DragonAbilityType<?, ?> getHurtAbilityType() {
+        return ModAbilities.HAKUGUMA_HURT;
+    }
+
+    @Override
+    public int getHurtAnimationDurationTicks() {
+        return HakugumaStatProfile.Animation.HURT_TICKS;
+    }
+
+    @Override
+    protected DragonAbilityType<?, ?> getDeathAbilityType() {
+        return ModAbilities.HAKUGUMA_DIE;
+    }
+
+    @Override
+    public int getDeathAnimationDurationTicks() {
+        return HakugumaStatProfile.Animation.DEATH_TICKS;
     }
 
     @Override
@@ -247,6 +395,124 @@ public final class Hakuguma extends RideableGroundDragon {
     }
 
     @Override
+    public boolean supportsSleep() {
+        return true;
+    }
+
+    @Override
+    public boolean isSleepSuppressed() {
+        return super.isSleepSuppressed() || getTarget() != null || isVehicle() || isInWaterOrBubble() || isTamingStunned();
+    }
+
+    @Override
+    public DragonSleepPreferences getSleepPreferences() {
+        return DragonSleepPreferences.DIURNAL();
+    }
+
+    @Override
+    public boolean canSleepNow() {
+        return !DragonSleepPreferences.isNaturalDay(level());
+    }
+
+    @Override
+    protected boolean useSleepSitDownTimer() {
+        return true;
+    }
+
+    @Override
+    protected boolean requireSeatedBeforeFallAsleep() {
+        return true;
+    }
+
+    @Override
+    protected boolean sleepForceSitDownOnEnter() {
+        return true;
+    }
+
+    @Override
+    protected int getSleepSitDownDuration() {
+        return HakugumaStatProfile.Animation.SIT_TRANSITION_TICKS;
+    }
+
+    @Override
+    protected int getSleepSitUpDuration() {
+        return HakugumaStatProfile.Animation.SIT_TRANSITION_TICKS;
+    }
+
+    @Override
+    protected int getSleepFallAsleepDuration() {
+        return HakugumaStatProfile.Animation.FALL_ASLEEP_TICKS;
+    }
+
+    @Override
+    protected int getSleepWakeUpDuration() {
+        return HakugumaStatProfile.Animation.WAKE_UP_TICKS;
+    }
+
+    @Override
+    protected int getSleepExitSuppressionTicks() {
+        return 0;
+    }
+
+    @Override
+    protected int getSleepWakeUpSuppressionTicks() {
+        return 0;
+    }
+
+    @Override
+    protected boolean isAlreadySeatedForSleep() {
+        return isOrderedToSit() || isTame() && getCommand() == 1 || getSitProgress() >= maxSitTicks();
+    }
+
+    @Override
+    protected boolean shouldStaySeatedAfterWake(int sleepCommandSnapshot) {
+        return isTame() && sleepCommandSnapshot == 1;
+    }
+
+    @Override
+    protected void onSleepFreezeTick() {
+        super.onSleepFreezeTick();
+        if (!isSleepingExiting()) {
+            setOrderedToSit(true);
+        }
+    }
+
+    @Override
+    protected void onSleepSitDownAnimation() {
+        animationHandler.triggerSitDownAnimation();
+        setOrderedToSit(true);
+    }
+
+    @Override
+    protected void onSleepFallAsleepAnimation() {
+        animationHandler.triggerFallAsleepAnimation();
+    }
+
+    @Override
+    protected void onSleepWakeUpAnimation() {
+        animationHandler.triggerWakeUpAnimation();
+        setOrderedToSit(true);
+    }
+
+    @Override
+    protected void onSleepSitUpAnimation() {
+        animationHandler.triggerSitUpAnimation();
+        setOrderedToSit(false);
+    }
+
+    @Override
+    protected void onSleepExitStarted() {
+        setOrderedToSit(true);
+    }
+
+    @Override
+    protected void onSleepExitSeated() {
+        setOrderedToSit(true);
+        setSitProgress(Math.max(getSitProgress(), maxSitTicks()));
+        setGroundMoveStateFromAI(0);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!level().isClientSide && isAlive() && !isDying()) {
@@ -254,6 +520,7 @@ public final class Hakuguma extends RideableGroundDragon {
             tickSitTransition(sitTicks, sitTicks,
                     animationHandler::triggerSitDownAnimation, animationHandler::triggerSitUpAnimation);
             tickAnimationStates();
+            harvestHandler.tick();
         }
     }
 
@@ -303,16 +570,20 @@ public final class Hakuguma extends RideableGroundDragon {
         }
     }
 
-    public boolean canUseGroundRiderAttack() {
-        return !areRiderControlsLocked() && canMaintainGroundRiderAttack();
+    public boolean canUseGroundAttack() {
+        return !areRiderControlsLocked() && canMaintainGroundAttack();
     }
 
-    public boolean canMaintainGroundRiderAttack() {
+    public boolean canMaintainGroundAttack() {
+        if (!isAlive() || isDying() || isBaby() || isIncapacitated() || isOrderedToSit() || isInSitTransition()
+                || !isGroundedForAi() || isInWaterOrBubble() || isInLava()) {
+            return false;
+        }
         Player rider = getRidingPlayer();
-        return rider != null && rider.isAlive() && !rider.isSpectator() && canBeControlledBy(rider)
-                && isAlive() && !isDying() && !isBaby() && !isIncapacitated()
-                && !isOrderedToSit() && !isInSitTransition()
-                && isGroundedForAi() && !isInWaterOrBubble() && !isInLava();
+        if (rider != null) {
+            return rider.isAlive() && !rider.isSpectator() && canBeControlledBy(rider);
+        }
+        return !isVehicle();
     }
 
     @Override

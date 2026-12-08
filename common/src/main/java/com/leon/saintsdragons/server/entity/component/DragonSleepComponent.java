@@ -875,14 +875,17 @@ public final class DragonSleepComponent {
         dragon.getEntityData().set(dataSleepingExiting, false);
         dragon.getEntityData().set(dataSleeping, false);
 
-        boolean alreadySeated = dragon.sleepIsAlreadySeatedForSleep();
+        boolean settledInSeat = dragon.getSitProgress() >= dragon.maxSitTicks() && !dragon.isInSitTransition();
+        boolean alreadySeated = settledInSeat || dragon.sleepIsAlreadySeatedForSleep();
         boolean forceSitDown = dragon.sleepShouldForceSitDownOnEnter();
-        if (dragon.isTame() && (dragon.isOrderedToSit() || dragon.getCommand() == 1) && alreadySeated) {
+        boolean holdSeat = forceSitDown && settledInSeat;
+        if (holdSeat || dragon.isTame() && (dragon.isOrderedToSit() || dragon.getCommand() == 1) && alreadySeated) {
             forceSitDown = false;
         }
         lockSleepCommand();
         dragon.sleepOnFreezeTick();
         if (alreadySeated && !forceSitDown) {
+            if (holdSeat) dragon.setOrderedToSit(true);
             sleepTransitionTicks = dragon.sleepGetFallAsleepDuration();
             sleepFallAsleepTriggered = true;
             dragon.sleepOnFallAsleepAnimation();

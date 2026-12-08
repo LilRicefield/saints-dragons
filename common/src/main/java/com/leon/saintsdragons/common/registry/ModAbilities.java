@@ -148,6 +148,8 @@ public final class ModAbilities {
             register("hakuguma_claw_combo", HakugumaClawComboAbility::new);
     public static final DragonAbilityType<Hakuguma, HakugumaIceBreathAbility> HAKUGUMA_ICE_BREATH =
             register("hakuguma_ice_breath", HakugumaIceBreathAbility::new);
+    public static final DragonAbilityType<Hakuguma, HurtAbility<Hakuguma>> HAKUGUMA_HURT = register("hakuguma_hurt", HurtAbility::new);
+    public static final DragonAbilityType<Hakuguma, DieAbility<Hakuguma>> HAKUGUMA_DIE = register("hakuguma_die", DieAbility::new);
 
     public static final DragonAbilityType<Nulljaw, NulljawBiteAbility> NULLJAW_BITE = register("nulljaw_bite", NulljawBiteAbility::new);
     public static final DragonAbilityType<Nulljaw, NulljawForwardTeleportAbility> NULLJAW_FORWARD_TELEPORT = register("nulljaw_forward_teleport", NulljawForwardTeleportAbility::new);

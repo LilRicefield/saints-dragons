@@ -1973,7 +1973,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public DragonEntity.DragonSleepPreferences getSleepPreferences() {
-        return DragonEntity.DragonSleepPreferences.NOCTURNAL();
+        return DragonEntity.DragonSleepPreferences.DIURNAL();
     }
 
     @Override

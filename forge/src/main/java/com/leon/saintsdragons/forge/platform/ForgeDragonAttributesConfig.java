@@ -61,6 +61,8 @@ public final class ForgeDragonAttributesConfig {
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_ICE_BREATH_DAMAGE;
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_JUMP_STRENGTH;
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_JUMP_FORWARD_BOOST;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_TAMING_STUN_HEALTH;
+    public static final ForgeConfigSpec.BooleanValue HAKUGUMA_AGGRESSIVE_WILD;
 
     // Rider ground jumps
     public static final ForgeConfigSpec.DoubleValue VARASUCHUS_JUMP_STRENGTH;
@@ -292,6 +294,9 @@ public final class ForgeDragonAttributesConfig {
                 HakugumaStatProfile.RiderController.JUMP_STRENGTH, 0.0D, DragonAttributeConfig.MAX_JUMP_STRENGTH);
         HAKUGUMA_JUMP_FORWARD_BOOST = builder.defineInRange(DragonAttributeConfig.JUMP_FORWARD_BOOST,
                 HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST, 0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST);
+        HAKUGUMA_TAMING_STUN_HEALTH = builder.defineInRange("taming_stun_health",
+                HakugumaStatProfile.Entity.TAMING_STUN_HEALTH, 0.0D, 100000.0D);
+        HAKUGUMA_AGGRESSIVE_WILD = builder.define("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD);
         builder.pop();
 
         builder.push("cindervane");

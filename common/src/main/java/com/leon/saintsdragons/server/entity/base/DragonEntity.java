@@ -2277,11 +2277,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
 
         public static DragonSleepPreferences DIURNAL() {
-            return new DragonSleepPreferences(false, true);
+            return new DragonSleepPreferences(true, false);
         }
 
         public static DragonSleepPreferences NOCTURNAL() {
-            return new DragonSleepPreferences(true, false);
+            return new DragonSleepPreferences(false, true);
         }
 
         public static DragonSleepPreferences FLEXIBLE() {

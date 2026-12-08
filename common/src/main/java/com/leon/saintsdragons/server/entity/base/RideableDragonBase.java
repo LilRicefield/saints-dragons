@@ -38,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import software.bernie.geckolib.core.animation.AnimationController;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -88,6 +89,8 @@ public abstract class RideableDragonBase extends DragonEntity {
     private int riderFlexCooldownTicks = 0;
     private int riderFlexLookLockTicks = 0;
     private boolean wasVehicleLastTick = false;
+    private float groundLean;
+    private float prevGroundLean;
     private boolean riderWasAirborneForLanding = false;
     private int riderAirborneTicksForLanding = 0;
     private double riderFlightThrottle = 0.0D;
@@ -1199,6 +1202,42 @@ public abstract class RideableDragonBase extends DragonEntity {
         }
         tickMountedState();
         tickRiderFlexTimers();
+        if (level().isClientSide) {
+            tickGroundLean();
+        }
+    }
+
+    public final float getGroundLeanDegrees(float partialTick) {
+        return Mth.lerp(partialTick, prevGroundLean, groundLean);
+    }
+
+    private void tickGroundLean() {
+        boolean offFlightAndWater = canWalk() && !isAerial() && !isInWaterOrBubble() && !isInLava()
+                && !isPassenger() && isAlive();
+        float previous = groundLean;
+        groundLean = DragonGroundLean.step(groundLean, offFlightAndWater,
+                offFlightAndWater && isLeaningIntoGroundTurn(),
+                walkAnimation.speed(), (float) getYawVelocity().get(1.0F));
+        prevGroundLean = offFlightAndWater ? previous : 0.0F;
+    }
+
+    private boolean isLeaningIntoGroundTurn() {
+        if (!onGround() || isMovementInputRestricted() || isInSitTransition() || isExecutingCombatAction()) {
+            return false;
+        }
+        var movement = getAnimatableInstanceCache().getManagerForId(getId())
+                .getAnimationControllers().get(AnimationHelper.MOVEMENT_CONTROLLER);
+        if (movement == null || movement.getTriggeredAnimation() != null
+                || movement.getAnimationState() == AnimationController.State.STOPPED) {
+            return false;
+        }
+        var current = movement.getCurrentAnimation();
+        if (current == null) return false;
+        String name = current.animation().name();
+        return switch (name.substring(name.lastIndexOf('.') + 1)) {
+            case "walk", "run", "walk2", "run2" -> true;
+            default -> false;
+        };
     }
 
     public void restoreMountedAnimationStateAfterLogin() {

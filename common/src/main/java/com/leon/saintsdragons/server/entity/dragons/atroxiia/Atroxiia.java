@@ -1021,7 +1021,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     @Override
     public DragonEntity.DragonSleepPreferences getSleepPreferences() {
-        return DragonEntity.DragonSleepPreferences.NOCTURNAL();
+        return DragonEntity.DragonSleepPreferences.DIURNAL();
     }
 
     @Override

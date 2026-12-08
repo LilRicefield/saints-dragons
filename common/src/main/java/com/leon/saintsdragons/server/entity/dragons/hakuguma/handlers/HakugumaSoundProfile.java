@@ -6,7 +6,9 @@ import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
+import com.leon.saintsdragons.sound.api.DragonSoundSpec;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 
 public class HakugumaSoundProfile implements DragonSoundProfile {
     public static final HakugumaSoundProfile INSTANCE = new HakugumaSoundProfile();
@@ -32,5 +34,23 @@ public class HakugumaSoundProfile implements DragonSoundProfile {
             return false;
         }
         return key.startsWith("hakuguma_");
+    }
+
+    @Override
+    public DragonEntity.VocalEntry getFallbackVocalEntry(String key) {
+        return "eat".equals(key)
+                ? new DragonEntity.VocalEntry(null, null, () -> ModSounds.HAKUGUMA_EAT.get(),
+                        1.0F, 1.0F, 0.0F, true, false, true)
+                : null;
+    }
+
+    @Override
+    public DragonSoundSpec getVocalSpec(DragonSoundHandler handler, DragonEntity dragon,
+                                        String key, DragonEntity.VocalEntry entry) {
+        if (!"eat".equals(key) || entry == null || entry.soundSupplier() == null) {
+            return null;
+        }
+        return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                entry.volume(), entry.basePitch(), HakugumaStatProfile.Animation.EAT_SOUND_TICKS);
     }
 }

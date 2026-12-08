@@ -19,12 +19,15 @@ public final class HakugumaStatProfile {
     public static final class Entity {
         public static final float HITBOX_WIDTH = 2.5F;
         public static final float HITBOX_HEIGHT = 2.75F;
+        public static final float MAX_UP_STEP = 1.25F;
         public static final double MAX_HEALTH = 100.0D;
         public static final double ARMOR = 0.0D;
         public static final double GROUND_WALK_SPEED = 0.075D;
         public static final double GROUND_RUN_SPEED = 0.18D;
         public static final double ATTRIBUTE_ATTACK_DAMAGE = 4.0D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 24.0D;
+        public static final double TAMING_STUN_HEALTH = 30.0D;
+        public static final boolean AGGRESSIVE_WILD = false;
 
         private Entity() {
         }
@@ -32,6 +35,13 @@ public final class HakugumaStatProfile {
 
     public static final class Animation {
         public static final int SIT_TRANSITION_TICKS = 33;
+        public static final int FALL_ASLEEP_TICKS = 33;
+        public static final int WAKE_UP_TICKS = 33;
+        public static final int EAT_TICKS = 33;
+        public static final int HURT_TICKS = 17;
+        public static final int DEATH_TICKS = 40;
+        public static final int HURT_SOUND_TICKS = 22;
+        public static final int EAT_SOUND_TICKS = 27;
         public static final int POSE_BLEND_TICKS = 4;
 
         private Animation() {
@@ -85,8 +95,47 @@ public final class HakugumaStatProfile {
     public static final class Brain {
         public static final float LOOK_TURN_SPEED = 30.0F;
         public static final int WANDER_INTERVAL_TICKS = 120;
+        public static final double MIN_AGGRO_RANGE = 16.0D;
+        public static final double MIN_RETAIN_RANGE = 32.0D;
+        public static final int PLAYER_POLL_INTERVAL_TICKS = 10;
 
         private Brain() {
+        }
+    }
+
+    public static final class GroundCombatBehaviour {
+        public static final double MELEE_STOP_GAP = 2.0D;
+        public static final double CLAW_REACH_GAP = 3.5D;
+        public static final double ICE_BREATH_REACH_GAP = 4.5D;
+        public static final float ATTACK_FACING_DEGREES = 35.0F;
+        public static final float TURN_DEGREES_PER_TICK = 12.0F;
+        public static final int MIN_COMBO_SWIPES = 2;
+        public static final int MAX_COMBO_SWIPES = 4;
+        public static final int POST_ATTACK_PAUSE_TICKS = 10;
+        public static final int CLAW_CADENCE_TICKS = 20;
+        public static final int ICE_BREATH_CADENCE_TICKS = 40;
+        public static final int ICE_BREATH_COOLDOWN_TICKS = 200;
+        public static final float ICE_BREATH_CHANCE = 0.3F;
+        public static final int ICE_BREATH_CROWD_SIZE = 2;
+
+        private GroundCombatBehaviour() {
+        }
+    }
+
+    public static final class Taming {
+        public static final double CHANCE_BASE = 20.0D;
+        public static final double CHANCE_HEARTY = 33.3333D;
+        public static final float FEED_HEAL = 10.0F;
+        public static final int REGENERATION_TICKS = 200;
+
+        private Taming() {
+        }
+    }
+
+    public static final class Harvesting {
+        public static final int TUFT_COUNT = 3;
+
+        private Harvesting() {
         }
     }
 
@@ -99,6 +148,8 @@ public final class HakugumaStatProfile {
         double burstDamage = IceBreath.BURST_DAMAGE;
         double jumpStrength = RiderController.JUMP_STRENGTH;
         double jumpForwardBoost = RiderController.JUMP_FORWARD_BOOST;
+        double tamingStunHealth = Entity.TAMING_STUN_HEALTH;
+        boolean aggressiveWild = Entity.AGGRESSIVE_WILD;
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
@@ -110,6 +161,8 @@ public final class HakugumaStatProfile {
                 burstDamage = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_ICE_BREATH_DAMAGE");
                 jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_STRENGTH");
                 jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_FORWARD_BOOST");
+                tamingStunHealth = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_TAMING_STUN_HEALTH");
+                aggressiveWild = StatProfileConfigSupport.forgeBoolean(configClass, "HAKUGUMA_AGGRESSIVE_WILD");
             } catch (ReflectiveOperationException | RuntimeException ignored) {
             }
         }
@@ -118,6 +171,10 @@ public final class HakugumaStatProfile {
                         "ice_breath", DragonAbilityOverride.ofDamage(burstDamage)),
                 Map.of("ground_walk_speed", walkSpeed, "ground_run_speed", runSpeed,
                         DragonAttributeConfig.JUMP_STRENGTH, jumpStrength,
-                        DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost), Map.of());
+                        DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost,
+                        "taming_stun_health", tamingStunHealth,
+                        "taming_chance_base", Taming.CHANCE_BASE,
+                        "taming_chance_hearty", Taming.CHANCE_HEARTY),
+                Map.of("aggressive_wild", aggressiveWild));
     }
 }

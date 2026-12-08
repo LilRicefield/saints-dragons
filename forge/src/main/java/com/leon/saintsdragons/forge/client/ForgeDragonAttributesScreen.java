@@ -216,6 +216,9 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.attributes.hakuguma")));
         entries.add(attributeEntry("hakuguma", "max_health", ForgeDragonAttributesConfig.HAKUGUMA_MAX_HEALTH,
                 1.0D, 100000.0D));
+        entries.add(new WarningEntry(Component.translatable("config.saintsdragons.attributes.taming_stun_health.warning")));
+        entries.add(attributeEntry("hakuguma", "taming_stun_health", ForgeDragonAttributesConfig.HAKUGUMA_TAMING_STUN_HEALTH,
+                0.0D, 100000.0D));
         entries.add(attributeEntry("hakuguma", "armor", ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
                 0.0D, 1000.0D));
         entries.add(attributeEntry("hakuguma", "ground_walk_speed", ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
@@ -228,6 +231,10 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 0.0D, 100000.0D));
         addGroundJumpEntries(entries, "hakuguma", ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
                 ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST);
+        entries.add(new BooleanEntry(Component.translatable("config.saintsdragons.attributes.hakuguma.aggressive_wild"),
+                ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD::get,
+                ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD::set,
+                null));
     }
 
     private static DoubleEntry attributeEntry(String species, String key, ForgeConfigSpec.DoubleValue value,
@@ -1075,16 +1082,20 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
 
     private void resetSection() {
         switch (section) {
-            case HAKUGUMA -> List.of(
-                    ForgeDragonAttributesConfig.HAKUGUMA_MAX_HEALTH,
-                    ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
-                    ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
-                    ForgeDragonAttributesConfig.HAKUGUMA_GROUND_RUN_SPEED,
-                    ForgeDragonAttributesConfig.HAKUGUMA_CLAW_DAMAGE,
-                    ForgeDragonAttributesConfig.HAKUGUMA_ICE_BREATH_DAMAGE,
-                    ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
-                    ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST
-            ).forEach(value -> value.set(value.getDefault()));
+            case HAKUGUMA -> {
+                List.of(
+                        ForgeDragonAttributesConfig.HAKUGUMA_MAX_HEALTH,
+                        ForgeDragonAttributesConfig.HAKUGUMA_TAMING_STUN_HEALTH,
+                        ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
+                        ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
+                        ForgeDragonAttributesConfig.HAKUGUMA_GROUND_RUN_SPEED,
+                        ForgeDragonAttributesConfig.HAKUGUMA_CLAW_DAMAGE,
+                        ForgeDragonAttributesConfig.HAKUGUMA_ICE_BREATH_DAMAGE,
+                        ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
+                        ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST
+                ).forEach(value -> value.set(value.getDefault()));
+                ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD.getDefault());
+            }
             case SYLVESTRIA -> {
                 ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH.set(ForgeDragonAttributesConfig.SYLVESTRIA_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR.set(ForgeDragonAttributesConfig.SYLVESTRIA_ARMOR.getDefault());
