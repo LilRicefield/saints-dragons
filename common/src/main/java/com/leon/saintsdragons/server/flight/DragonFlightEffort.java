@@ -24,7 +24,6 @@ public final class DragonFlightEffort {
         double speed = motion.length();
         double speedRatio = speed / referenceSpeed;
         if (diving) {
-            // The glide base lets the existing procedural glide_down pose own the wings
             effort = Mth.lerp(profile.response(), effort, 0.0F);
             mode = pendingMode = DragonFlightStateEvaluator.MODE_GLIDE;
             pendingTicks = 0;
@@ -48,16 +47,15 @@ public final class DragonFlightEffort {
         target = Mth.clamp(target, 0.0D, 1.0D);
         target *= 1.0D - 0.95D * descent;
         target *= 1.0D - 0.90D * Math.max(surplus, diveSupport);
-        // Sprint remains powered flight after reaching speed while diving was handled above
         if (poweredSprint) target = Math.max(target, profile.sprintEffort());
-
-        // Rider start/stop intent is already known so smoothing speed here delays the idle blend twice
-        // AI keeps motion-based hysteresis so small course corrections do not flicker in and out of idle
         boolean hovering = riderControlled ? requestedSpeed <= 0.0D
                 : speed < (mode == DragonFlightStateEvaluator.MODE_FLY_IDLE ? AI_IDLE_EXIT_SPEED : AI_IDLE_ENTER_SPEED);
-        boolean cruising = requestedSpeed > 0.0D && !poweredSprint && !hovering
-                && !holdingDiveMomentum && descent < 0.15D && target < profile.cruiseFlapEffort();
-        target = applyCruiseFlaps(target, cruising, random, profile);
+        boolean cruiseRequested = requestedSpeed > 0.0D && !poweredSprint && !hovering && !holdingDiveMomentum;
+        if (!cruiseRequested) {
+            resetCruiseCycle();
+        } else if (descent < 0.15D && target < profile.cruiseFlapEffort()) {
+            target = applyCruiseFlaps(target, random, profile);
+        }
         if (hovering) target = Math.max(target, 0.80D);
         effort = Mth.lerp(profile.response(), effort, (float) target);
 
@@ -75,7 +73,6 @@ public final class DragonFlightEffort {
         }
 
         if (nextMode == DragonFlightStateEvaluator.MODE_FLY_IDLE || mode == DragonFlightStateEvaluator.MODE_FLY_IDLE) {
-            // The pose mixer eases idle entry/exit. We reserve the settle timer for changes within moving flight
             mode = pendingMode = nextMode;
             pendingTicks = 0;
         } else if (nextMode == mode) {
@@ -93,17 +90,12 @@ public final class DragonFlightEffort {
         }
     }
 
-    private double applyCruiseFlaps(double target, boolean cruising, RandomSource random, Profile profile) {
-        if (!cruising) {
-            resetCruiseCycle();
-            return target;
-        }
+    private double applyCruiseFlaps(double target, RandomSource random, Profile profile) {
         if (cruiseGlideTicks < profile.cruiseGlideTicks()) {
             cruiseGlideTicks++;
             return target;
         }
         if (cruiseFlapTicksRemaining == 0) {
-            // Pick a duration once per burst. The pose mixer owns all blending and wingbeat timing
             cruiseFlapTicksRemaining = profile.cruiseFlapTicks()
                     + random.nextInt(profile.cruiseFlapExtraTicks() + 1);
         }

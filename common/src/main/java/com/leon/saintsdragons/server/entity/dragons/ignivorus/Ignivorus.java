@@ -155,7 +155,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             DragonVariant.of(VARIANT_ZERO, "zero", 0),
             DragonVariant.of(VARIANT_IVORY, "ivory", 0)
     );
-    public static final int TAKEOFF_ANIMATION_TICKS = 27;
+    public static final int TAKEOFF_ANIMATION_TICKS = IgnivorusStatProfile.FlightAnimation.TAKEOFF_HANDOFF_TICKS;
     private static final int SCENT_ASSESSMENT_TICKS = 120;
 
     @Override
@@ -534,7 +534,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 true,
                 0,
                 0.25D,
-                0,
+                TAKEOFF_ANIMATION_TICKS,
                 0.45D,
                 TAKEOFF_ANIMATION_TICKS
         );

@@ -69,7 +69,8 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final AnimationHelper.FlightAnimations PHASE2_FLIGHT_ANIMATIONS =
             new AnimationHelper.FlightAnimations(PHASE2_TAKEOFF, null, LANDING, GLIDE, GLIDE_DOWN, FLY_IDLE, FLAP, SPRINT_FLAP);
     private static final AnimationHelper.FlightTransitions FLIGHT_TRANSITIONS =
-            new AnimationHelper.FlightTransitions(2, 12, 6, 3, 6, 4, 3, 2);
+            new AnimationHelper.FlightTransitions(IgnivorusStatProfile.FlightAnimation.TAKEOFF_TRANSITION_TICKS,
+                    12, 6, 3, 6, 4, 3, 2);
     private static final int ACTION_TRANSITION_TICKS = 4;
     private static final int FAST_ACTION_TRANSITION_TICKS = 1;
     private static final int FAST_MOVEMENT_TRANSITION_TICKS = 1;
@@ -401,8 +402,9 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         return PlayState.CONTINUE;
     }
     public PlayState flightPredicate(AnimationState<Ignivorus> state) {
-        if (AnimationHelper.holdTriggeredAnimation(state, 1,
-                SKYFALL_AIR)) {
+        int transitionTicks = state.getController().getTriggeredAnimation() == SKYFALL_AIR
+                ? 1 : FLIGHT_TRANSITIONS.takeoff();
+        if (AnimationHelper.holdTriggeredAnimation(state, transitionTicks, TAKEOFF, PHASE2_TAKEOFF, SKYFALL_AIR)) {
             return PlayState.CONTINUE;
         }
         return selectFlightAnimation(state);

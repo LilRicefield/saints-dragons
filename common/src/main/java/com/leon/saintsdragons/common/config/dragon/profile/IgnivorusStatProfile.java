@@ -112,6 +112,9 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class FlightAnimation {
+        // Start the flight blend near the end of the 1.5417-second clips, before the one-shot can restart.
+        public static final int TAKEOFF_HANDOFF_TICKS = 31;
+        public static final int TAKEOFF_TRANSITION_TICKS = 2;
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;
         public static final float GLIDE_ENTER = 0.18F;
