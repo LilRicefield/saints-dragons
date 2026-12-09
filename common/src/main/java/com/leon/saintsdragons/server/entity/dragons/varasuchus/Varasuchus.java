@@ -206,6 +206,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     public static final float RIDER_KEY_PITCH_DEG = VarasuchusStatProfile.Entity.RIDER_KEY_PITCH_DEG;
     private static final double RIDER_JUMP_STRENGTH = VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH;
     private static final double RIDER_JUMP_FORWARD_BOOST = VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST;
+    private static final double MOVE_CLIMB_BODY_SHARE = VarasuchusStatProfile.Entity.MOVE_CLIMB_BODY_SHARE;
     private static final int MIN_AMBIENT_DELAY = VarasuchusStatProfile.Entity.MIN_AMBIENT_DELAY;
     private static final int MAX_AMBIENT_DELAY = VarasuchusStatProfile.Entity.MAX_AMBIENT_DELAY;
     private static final int SCENT_ASSESSMENT_TICKS = VarasuchusStatProfile.Entity.SCENT_ASSESSMENT_TICKS;
@@ -482,6 +483,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         if (level().isClientSide) {
             startGroundDash();
         }
+    }
+
+    @Override
+    protected double movementClimbReach() {
+        return groundDash.isActive() ? maxUpStep() + getBbHeight() * MOVE_CLIMB_BODY_SHARE : 0.0D;
     }
 
     private boolean isGroundDashing() {
@@ -811,7 +817,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
         if (this.isVehicle() && this.getControllingPassenger() instanceof Player player) {
             if (areRiderControlsLocked()) {
-                this.setDeltaMovement(Vec3.ZERO);
+                if (this.isInWaterOrBubble()) {
+                    this.setDeltaMovement(Vec3.ZERO);
+                } else {
+                    travelStandardRiddenGround(Vec3.ZERO, 0.0F);
+                }
                 return;
             }
             if (this.getNavigation().getPath() != null) {

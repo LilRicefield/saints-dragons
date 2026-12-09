@@ -28,4 +28,8 @@ public final class DragonMotionMath {
     public static Vec3 horizontalRelative(float yawDegrees, float offsetDegrees) {
         return horizontalForward(yawDegrees + offsetDegrees);
     }
+
+    public static Vec3 stopInPlace(Vec3 current, boolean underGravity) {
+        return new Vec3(0.0D, underGravity ? current.y : 0.0D, 0.0D);
+    }
 }

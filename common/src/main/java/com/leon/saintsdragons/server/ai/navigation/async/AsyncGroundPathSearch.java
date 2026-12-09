@@ -5,16 +5,12 @@ import com.leon.saintsdragons.server.ai.navigation.DragonGroundPath;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.navigation.GroundPathGeometry;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.PriorityQueue;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -31,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 final class AsyncGroundPathSearch {
     private static final int MAX_VISITED_NODES = 5000;
+    private static final int SEARCH_CAPACITY = 1024;
     private static final double SQRT_TWO = Math.sqrt(2.0D);
     private static final double SUPPORT_EPSILON = GroundPathGeometry.SUPPORT_EPSILON;
     private static final double MAX_SUPPORT_GAP = GroundPathGeometry.MAX_SUPPORT_GAP;
@@ -70,7 +67,7 @@ final class AsyncGroundPathSearch {
     private boolean dryArrival;
     private final boolean completeRoute;
     private final BooleanSupplier cancelled;
-    private final Map<Long, NodeEvaluation> nodeEvaluations = new HashMap<>();
+    private final Long2ObjectOpenHashMap<NodeEvaluation> nodeEvaluations = new Long2ObjectOpenHashMap<>();
 
     AsyncGroundPathSearch(ImmutableBlockSnapshot snapshot,
                           Vec3 origin,
@@ -179,25 +176,22 @@ final class AsyncGroundPathSearch {
             return DragonPathResult.empty(DragonPathOutcome.CANCELLED);
         }
         if (startNode == null) {
-            publishDebug(debugSession, Set.of(), Map.of(), false, startedNanos);
+            publishDebug(debugSession, null, null, false, startedNanos);
             return DragonPathResult.empty(DragonPathOutcome.INVALID_START);
         }
 
         long startKey = startNode.asLong();
-        PriorityQueue<OpenNode> open = new PriorityQueue<>(
-                Comparator.comparingDouble(OpenNode::fScore)
-                        .thenComparingDouble(OpenNode::hScore)
-        );
-        Map<Long, Long> cameFrom = new HashMap<>();
-        Map<Long, Double> gScore = new HashMap<>();
-        Set<Long> closed = debugSession == null ? new HashSet<>() : new LinkedHashSet<>();
+        PathSearchNodes nodes = new PathSearchNodes(SEARCH_CAPACITY);
+        PathSearchHeap open = new PathSearchHeap(SEARCH_CAPACITY);
+        IntArrayList closedOrder = debugSession == null ? null : new IntArrayList();
 
         double startHeuristic = heuristic(startNode);
-        gScore.put(startKey, 0.0D);
-        open.add(new OpenNode(startKey, 0.0D, startHeuristic, startHeuristic));
-        long bestKey = startKey;
+        int startId = nodes.intern(startKey);
+        nodes.setScore(startId, 0.0D);
+        open.push(startId, startHeuristic, startHeuristic);
+        int bestId = startId;
         double bestHeuristic = startHeuristic;
-        Long frontierKey = null;
+        int frontierId = PathSearchNodes.NONE;
         double frontierScore = Double.POSITIVE_INFINITY;
         boolean reached = isGoal(startNode);
         int visited = 0;
@@ -207,107 +201,108 @@ final class AsyncGroundPathSearch {
                 return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
             }
 
-            OpenNode current = open.poll();
-            double knownScore = gScore.getOrDefault(current.key(), Double.POSITIVE_INFINITY);
-            if (current.gScore() > knownScore || !closed.add(current.key())) {
+            int currentId = open.pop();
+            if (!nodes.close(currentId)) {
                 continue;
+            }
+            if (closedOrder != null) {
+                closedOrder.add(currentId);
             }
             visited++;
 
-            BlockPos currentPos = BlockPos.of(current.key());
+            double knownScore = nodes.score(currentId);
+            long currentKey = nodes.key(currentId);
+            BlockPos currentPos = BlockPos.of(currentKey);
             double currentHeuristic = heuristic(currentPos);
             if (isSearchBoundary(currentPos) && currentPos.distSqr(startNode) >= 16.0D
                     && knownScore + currentHeuristic < frontierScore) {
-                frontierKey = current.key();
+                frontierId = currentId;
                 frontierScore = knownScore + currentHeuristic;
             }
             if (currentHeuristic < bestHeuristic) {
                 bestHeuristic = currentHeuristic;
-                bestKey = current.key();
+                bestId = currentId;
             }
             if (isGoal(currentPos)) {
-                bestKey = current.key();
+                bestId = currentId;
                 reached = true;
                 break;
             }
 
-            for (int[] direction : CARDINAL_DIRECTIONS) {
-                visitNeighbor(
-                        startKey,
-                        current,
-                        currentPos,
-                        direction[0],
-                        direction[1],
-                        false,
-                        knownScore,
-                        closed,
-                        cameFrom,
-                        gScore,
-                        open
-                );
-            }
-            for (int[] direction : DIAGONAL_DIRECTIONS) {
-                visitNeighbor(
-                        startKey,
-                        current,
-                        currentPos,
-                        direction[0],
-                        direction[1],
-                        true,
-                        knownScore,
-                        closed,
-                        cameFrom,
-                        gScore,
-                        open
-                );
-            }
+            expand(startKey, currentId, currentKey, currentPos, knownScore, nodes, open);
         }
 
-        boolean frontier = !reached && frontierKey != null && startHeuristic - bestHeuristic < 2.0D;
+        boolean frontier = !reached && frontierId != PathSearchNodes.NONE && startHeuristic - bestHeuristic < 2.0D;
         if (frontier) {
-            bestKey = frontierKey;
+            bestId = frontierId;
         }
         DragonPathOutcome outcome = reached && this.completeRoute ? DragonPathOutcome.REACHED
                 : reached ? DragonPathOutcome.SEARCH_BOUNDARY
                 : visited >= MAX_VISITED_NODES && !open.isEmpty() ? DragonPathOutcome.NODE_LIMIT
-                : frontierKey != null ? DragonPathOutcome.SEARCH_BOUNDARY : DragonPathOutcome.BLOCKED;
-        if (!reached && bestKey == startKey) {
-            publishDebug(debugSession, closed, gScore, false, startedNanos);
+                : frontierId != PathSearchNodes.NONE ? DragonPathOutcome.SEARCH_BOUNDARY : DragonPathOutcome.BLOCKED;
+        if (!reached && bestId == startId) {
+            publishDebug(debugSession, nodes, closedOrder, false, startedNanos);
             return new DragonPathResult<>(null, outcome, visited);
         }
 
         boolean reachedRequestedTarget = reached && this.completeRoute;
-        Path path = buildPath(cameFrom, bestKey, reachedRequestedTarget, frontier);
-        publishDebug(debugSession, closed, gScore, reachedRequestedTarget, startedNanos);
+        Path path = buildPath(nodes, bestId, reachedRequestedTarget, frontier);
+        publishDebug(debugSession, nodes, closedOrder, reachedRequestedTarget, startedNanos);
         return new DragonPathResult<>(path, outcome, visited);
     }
 
+    private void expand(long startKey,
+                        int currentId,
+                        long currentKey,
+                        BlockPos currentPos,
+                        double knownScore,
+                        PathSearchNodes nodes,
+                        PathSearchHeap open) {
+        BlockPos[] sides = new BlockPos[CARDINAL_DIRECTIONS.length];
+        for (int i = 0; i < CARDINAL_DIRECTIONS.length; i++) {
+            if (this.cancelled.getAsBoolean()) {
+                return;
+            }
+            int[] direction = CARDINAL_DIRECTIONS[i];
+            sides[i] = resolveNeighbor(startKey, currentKey, currentPos, direction[0], direction[1]);
+            if (sides[i] != null) {
+                visitNeighbor(startKey, currentId, currentKey, currentPos, sides[i], false, knownScore, nodes, open);
+            }
+        }
+        for (int[] direction : DIAGONAL_DIRECTIONS) {
+            if (this.cancelled.getAsBoolean()) {
+                return;
+            }
+            BlockPos firstSide = sides[direction[0] > 0 ? 0 : 1];
+            BlockPos secondSide = sides[direction[1] > 0 ? 2 : 3];
+            if (firstSide == null || secondSide == null) {
+                continue;
+            }
+            BlockPos neighbor = resolveNeighbor(startKey, currentKey, currentPos, direction[0], direction[1]);
+            if (neighbor == null || firstSide.getY() != neighbor.getY() || secondSide.getY() != neighbor.getY()) {
+                continue;
+            }
+            visitNeighbor(startKey, currentId, currentKey, currentPos, neighbor, true, knownScore, nodes, open);
+        }
+    }
+
     private void visitNeighbor(long startKey,
-                               OpenNode current,
+                               int currentId,
+                               long currentKey,
                                BlockPos currentPos,
-                               int dx,
-                               int dz,
+                               BlockPos neighbor,
                                boolean diagonal,
                                double knownScore,
-                               Set<Long> closed,
-                               Map<Long, Long> cameFrom,
-                               Map<Long, Double> gScore,
-                               PriorityQueue<OpenNode> open) {
-        if (this.cancelled.getAsBoolean()) {
-            return;
-        }
-        BlockPos neighbor = resolveNeighbor(startKey, current.key(), currentPos, dx, dz);
-        if (neighbor == null || (diagonal && !hasDiagonalClearance(startKey, current.key(), currentPos, neighbor, dx, dz))) {
-            return;
-        }
-
+                               PathSearchNodes nodes,
+                               PathSearchHeap open) {
         long neighborKey = neighbor.asLong();
-        if (closed.contains(neighborKey)) {
+        int neighborId = nodes.find(neighborKey);
+        if (neighborId != PathSearchNodes.NONE && nodes.isClosed(neighborId)) {
             return;
         }
         NodeEvaluation evaluation = evaluateNode(neighbor);
         double verticalDifference = standingEntityPosition(neighbor, evaluation).y
-                - (current.key() == startKey
+                - (currentKey == startKey
                 ? this.origin.y
                 : standingEntityPosition(currentPos, evaluateNode(currentPos)).y);
         double stepCost = diagonal ? SQRT_TWO : 1.0D;
@@ -319,19 +314,17 @@ final class AsyncGroundPathSearch {
         stepCost += evaluation.malus();
 
         double tentativeScore = knownScore + stepCost;
-        if (tentativeScore >= gScore.getOrDefault(neighborKey, Double.POSITIVE_INFINITY)) {
+        if (neighborId != PathSearchNodes.NONE && tentativeScore >= nodes.score(neighborId)) {
             return;
         }
 
-        cameFrom.put(neighborKey, current.key());
-        gScore.put(neighborKey, tentativeScore);
+        if (neighborId == PathSearchNodes.NONE) {
+            neighborId = nodes.intern(neighborKey);
+        }
+        nodes.setParent(neighborId, currentId);
+        nodes.setScore(neighborId, tentativeScore);
         double nextHeuristic = heuristic(neighbor);
-        open.add(new OpenNode(
-                neighborKey,
-                tentativeScore,
-                nextHeuristic,
-                tentativeScore + nextHeuristic
-        ));
+        open.push(neighborId, tentativeScore + nextHeuristic, nextHeuristic);
     }
 
     private @Nullable BlockPos resolveStartNode() {
@@ -427,20 +420,6 @@ final class AsyncGroundPathSearch {
                 && isTransitionClear(startKey, currentKey, current, candidate);
     }
 
-    private boolean hasDiagonalClearance(long startKey,
-                                         long currentKey,
-                                         BlockPos current,
-                                         BlockPos diagonal,
-                                         int dx,
-                                         int dz) {
-        BlockPos firstSide = resolveNeighbor(startKey, currentKey, current, dx, 0);
-        BlockPos secondSide = resolveNeighbor(startKey, currentKey, current, 0, dz);
-        return firstSide != null
-                && secondSide != null
-                && firstSide.getY() == diagonal.getY()
-                && secondSide.getY() == diagonal.getY();
-    }
-
     private boolean isTransitionClear(long startKey,
                                       long currentKey,
                                       BlockPos current,
@@ -477,39 +456,47 @@ final class AsyncGroundPathSearch {
     }
 
     private NodeEvaluation evaluateNode(BlockPos node) {
-        return this.nodeEvaluations.computeIfAbsent(node.asLong(), ignored -> {
-            AABB nominalBody = bodyAt(node);
-            boolean nominalWater = this.terrain.intersectsWater(nominalBody)
-                    || this.surfaceOnly && this.terrain.intersectsWater(nominalBody.move(0, -0.5D, 0));
-            double supportHeight = nominalWater
-                    ? Double.NEGATIVE_INFINITY
-                    : this.terrain.supportHeight(nominalBody);
-            boolean climbable = this.terrain.isClimbable(nominalBody);
-            double standingOffset = Double.isFinite(supportHeight)
-                    ? supportHeight - nominalBody.minY
-                    : 0.0D;
-            AABB body = nominalBody.move(0.0D, standingOffset, 0.0D);
-            if (!this.terrain.isClear(body, Vec3.ZERO) || this.terrain.intersectsLava(body)) {
-                return NodeEvaluation.BLOCKED;
-            }
-            boolean water = nominalWater || this.terrain.intersectsWater(body);
-            if (water && this.surfaceOnly && this.terrain.intersectsWater(new AABB(
-                    body.minX, body.minY + 1.01D, body.minZ,
-                    body.maxX, Math.max(body.maxY, body.minY + 1.1D), body.maxZ))) {
-                return NodeEvaluation.BLOCKED;
-            }
-            if (water && !this.allowWater) {
-                return NodeEvaluation.BLOCKED;
-            }
-            if (!water && !Double.isFinite(supportHeight) && !climbable) {
-                return NodeEvaluation.BLOCKED;
-            }
-            double malus = this.terrain.malus(body) + (water ? this.waterMalus : 0.0D);
-            if (!Double.isFinite(malus)) {
-                return NodeEvaluation.BLOCKED;
-            }
-            return new NodeEvaluation(true, water, malus, standingOffset);
-        });
+        long key = node.asLong();
+        NodeEvaluation cached = this.nodeEvaluations.get(key);
+        if (cached == null) {
+            cached = evaluateUncached(node);
+            this.nodeEvaluations.put(key, cached);
+        }
+        return cached;
+    }
+
+    private NodeEvaluation evaluateUncached(BlockPos node) {
+        AABB nominalBody = bodyAt(node);
+        boolean nominalWater = this.terrain.intersectsWater(nominalBody)
+                || this.surfaceOnly && this.terrain.intersectsWater(nominalBody.move(0, -0.5D, 0));
+        double supportHeight = nominalWater
+                ? Double.NEGATIVE_INFINITY
+                : this.terrain.supportHeight(nominalBody);
+        boolean climbable = this.terrain.isClimbable(nominalBody);
+        double standingOffset = Double.isFinite(supportHeight)
+                ? supportHeight - nominalBody.minY
+                : 0.0D;
+        AABB body = nominalBody.move(0.0D, standingOffset, 0.0D);
+        if (!this.terrain.isClear(body, Vec3.ZERO) || this.terrain.intersectsLava(body)) {
+            return NodeEvaluation.BLOCKED;
+        }
+        boolean water = nominalWater || this.terrain.intersectsWater(body);
+        if (water && this.surfaceOnly && this.terrain.intersectsWater(new AABB(
+                body.minX, body.minY + 1.01D, body.minZ,
+                body.maxX, Math.max(body.maxY, body.minY + 1.1D), body.maxZ))) {
+            return NodeEvaluation.BLOCKED;
+        }
+        if (water && !this.allowWater) {
+            return NodeEvaluation.BLOCKED;
+        }
+        if (!water && !Double.isFinite(supportHeight) && !climbable) {
+            return NodeEvaluation.BLOCKED;
+        }
+        double malus = this.terrain.malus(body) + (water ? this.waterMalus : 0.0D);
+        if (!Double.isFinite(malus)) {
+            return NodeEvaluation.BLOCKED;
+        }
+        return new NodeEvaluation(true, water, malus, standingOffset);
     }
 
     private boolean isGoal(BlockPos node) {
@@ -555,43 +542,42 @@ final class AsyncGroundPathSearch {
                 || !withinRange(node.north()) || !withinRange(node.south());
     }
 
-    private Path buildPath(Map<Long, Long> cameFrom, long endKey, boolean reached, boolean frontier) {
+    private Path buildPath(PathSearchNodes searchNodes, int endId, boolean reached, boolean frontier) {
         List<Node> nodes = new ArrayList<>();
-        long current = endKey;
-        while (true) {
-            BlockPos pos = BlockPos.of(current);
+        int current = endId;
+        while (current != PathSearchNodes.NONE) {
+            BlockPos pos = BlockPos.of(searchNodes.key(current));
             Node node = new Node(pos.getX(), pos.getY(), pos.getZ());
             NodeEvaluation evaluation = evaluateNode(pos);
             node.type = evaluation.water() ? BlockPathTypes.WATER : BlockPathTypes.WALKABLE;
             node.costMalus = (float) evaluation.malus();
             nodes.add(node);
-            Long previous = cameFrom.get(current);
-            if (previous == null) {
-                break;
-            }
-            current = previous;
+            current = searchNodes.parent(current);
         }
         Collections.reverse(nodes);
         return new DragonGroundPath(nodes, BlockPos.containing(this.requestedTarget), reached, frontier);
     }
 
     private void publishDebug(@Nullable DragonPathSearchDebug.SearchSession debugSession,
-                              Set<Long> closed,
-                              Map<Long, Double> gScore,
+                              @Nullable PathSearchNodes nodes,
+                              @Nullable IntArrayList closedOrder,
                               boolean reached,
                               long startedNanos) {
         if (debugSession == null || this.cancelled.getAsBoolean()) {
             return;
         }
-        List<Vec3> closedPositions = closed.stream()
-                .map(BlockPos::of)
-                .map(this::entityPosition)
-                .toList();
-        List<Vec3> openPositions = gScore.keySet().stream()
-                .filter(key -> !closed.contains(key))
-                .map(BlockPos::of)
-                .map(this::entityPosition)
-                .toList();
+        List<Vec3> closedPositions = new ArrayList<>();
+        List<Vec3> openPositions = new ArrayList<>();
+        if (nodes != null && closedOrder != null) {
+            for (int i = 0; i < closedOrder.size(); i++) {
+                closedPositions.add(entityPosition(BlockPos.of(nodes.key(closedOrder.getInt(i)))));
+            }
+            for (int id = 0; id < nodes.size(); id++) {
+                if (!nodes.isClosed(id) && nodes.score(id) != Double.POSITIVE_INFINITY) {
+                    openPositions.add(entityPosition(BlockPos.of(nodes.key(id))));
+                }
+            }
+        }
         DragonPathSearchDebug.publishGridSearch(
                 debugSession,
                 DragonPathSearchDebug.SearchType.GROUND,
@@ -769,8 +755,5 @@ final class AsyncGroundPathSearch {
                                   double malus,
                                   double standingOffset) {
         private static final NodeEvaluation BLOCKED = new NodeEvaluation(false, false, 0.0D, 0.0D);
-    }
-
-    private record OpenNode(long key, double gScore, double hScore, double fScore) {
     }
 }

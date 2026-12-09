@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
+import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.interfaces.DragonFlightCapable;
 import net.minecraft.util.Mth;
@@ -202,7 +203,7 @@ class AsyncFlightMovementExecutor {
     public void zeroVelocity() {
         this.steering.reset();
         this.smoothedVelocity = Vec3.ZERO;
-        this.dragon.setDeltaMovement(Vec3.ZERO);
+        this.dragon.setDeltaMovement(DragonMotionMath.stopInPlace(this.dragon.getDeltaMovement(), !this.dragon.isNoGravity()));
     }
 
     void resetSteering() {

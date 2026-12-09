@@ -171,6 +171,7 @@ public final class VarasuchusStatProfile {
         public static final double BABY_ARMOR = 0.0D;
         public static final float MAX_UP_STEP = 1.25F;
         public static final double LEAP_HORIZONTAL_DRAG = 0.92D;
+        public static final double MOVE_CLIMB_BODY_SHARE = 10.0D;
         public static final int WILD_RIDE_BUCK_COOLDOWN_TICKS = 20 * 5;
         public static final int WILD_RIDE_BUCK_DURATION_TICKS = 100;
         public static final double WILD_RIDE_BUCK_HORIZONTAL_SPEED = 1.0D;

@@ -173,6 +173,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private static final double GROUND_DODGE_DISTANCE_BLOCKS = RaevyxStatProfile.Entity.GROUND_DODGE_DISTANCE_BLOCKS;
     private static final double AIR_DODGE_DISTANCE_MULTIPLIER = RaevyxStatProfile.Entity.AIR_DODGE_DISTANCE_MULTIPLIER;
     private static final double DASH_NUDGE_DRAG = RaevyxStatProfile.Entity.DASH_NUDGE_DRAG;
+    private static final double MOVE_CLIMB_BODY_SHARE = RaevyxStatProfile.Entity.MOVE_CLIMB_BODY_SHARE;
     private static final float REACTIVE_HIT_DODGE_CHANCE = RaevyxStatProfile.Entity.REACTIVE_HIT_DODGE_CHANCE;
     public static final EntityDataAccessor<Boolean> DATA_LANDED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Float> DATA_SCREEN_SHAKE_AMOUNT = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
@@ -1320,6 +1321,12 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public boolean isDodging() { return this.entityData.get(DATA_DODGING); }
+
+    @Override
+    protected double movementClimbReach() {
+        return dashDodgeNudge.isActive() ? maxUpStep() + getBbHeight() * MOVE_CLIMB_BODY_SHARE : 0.0D;
+    }
+
     public boolean isDashing() {
         return this.entityData.get(DATA_DASHING);
     }

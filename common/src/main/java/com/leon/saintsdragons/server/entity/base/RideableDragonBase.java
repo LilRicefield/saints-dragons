@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.registry.AbilityRegistry;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
+import com.leon.saintsdragons.server.ai.navigation.BankClimb;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
 import com.leon.saintsdragons.server.entity.controller.GroundDragonRiderControllerHelper;
@@ -23,9 +24,11 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -95,6 +98,7 @@ public abstract class RideableDragonBase extends DragonEntity {
     private int riderAirborneTicksForLanding = 0;
     private double riderFlightThrottle = 0.0D;
     private final DragonAIMovementController aiMovement = new DragonAIMovementController(this);
+    private final BankClimb.Tracker bankClimb = new BankClimb.Tracker();
 
     protected RideableDragonBase(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
@@ -156,6 +160,39 @@ public abstract class RideableDragonBase extends DragonEntity {
     protected void travelGroundMovement(Vec3 input, float speed) {
         setSpeed(speed);
         super.travel(input);
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        double lift = type == MoverType.SELF ? climbLift(movement) : 0.0D;
+        if (lift <= 0.0D) {
+            super.move(type, movement);
+            return;
+        }
+        super.move(type, new Vec3(movement.x, lift, movement.z));
+        Vec3 settled = getDeltaMovement();
+        setDeltaMovement(settled.x, 0.0D, settled.z);
+    }
+
+    protected double movementClimbReach() {
+        return 0.0D;
+    }
+
+    private double climbLift(Vec3 movement) {
+        bankClimb.observe(getY(), onGround());
+        if (!horizontalCollision || !isControlledByLocalInstance() || isInLava() || isAerial() || isPassenger()
+                || !isAlive()) {
+            return 0.0D;
+        }
+        double step = maxUpStep();
+        double reach = movementClimbReach() - bankClimb.heightAboveFloor(getY());
+        if (isInWater() && !isVehicle() && aiMovement.wantsShoreClimb()) {
+            reach = Math.max(reach, getFluidHeight(FluidTags.WATER) + step);
+        }
+        if (reach <= 0.0D) {
+            return 0.0D;
+        }
+        return bankClimb.lift(level().getGameTime(), getBoundingBox(), movement, reach, step, BankClimb.space(this));
     }
 
     @Override

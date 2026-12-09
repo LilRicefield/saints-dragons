@@ -18,6 +18,7 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonFlightCapable;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -43,6 +44,8 @@ public class DragonAIMovementController {
     private static final int MAX_RECOVERY_JUMPS = 2;
     private static final int RECOVERY_JUMP_RESET_TICKS = 200;
     private static final float WATER_TURN_SPEED = 8.0F;
+    private static final int SHORE_CLIMB_WINDOW_TICKS = 5;
+    private static final double SHORE_BLOCKED_PUSH = 0.58D;
 
     private final RideableDragonBase dragon;
     private final DragonFlightSpace flightSpace;
@@ -71,6 +74,7 @@ public class DragonAIMovementController {
     private int landingPlanRetryTicks;
     private String landingPlanDebugReason = "not-requested";
     private int lastWaterControllerTick = Integer.MIN_VALUE;
+    private long shoreClimbUntil = Long.MIN_VALUE;
 
     public DragonAIMovementController(RideableDragonBase dragon) {
         this.dragon = dragon;
@@ -275,6 +279,14 @@ public class DragonAIMovementController {
         moveAcrossShore(landPosition, false);
     }
 
+    public void requestShoreClimb() {
+        shoreClimbUntil = dragon.level().getGameTime() + SHORE_CLIMB_WINDOW_TICKS;
+    }
+
+    public boolean wantsShoreClimb() {
+        return dragon.level().getGameTime() <= shoreClimbUntil;
+    }
+
     public void moveIntoWater(Vec3 waterPosition) {
         moveAcrossShore(waterPosition, true);
     }
@@ -298,7 +310,11 @@ public class DragonAIMovementController {
                 : (dragon.horizontalCollision ? 0.48D : 0.36D);
         double upward = enteringWater
                 ? (dragon.onGround() ? 0.20D : velocity.y)
-                : (dragon.horizontalCollision ? 0.58D : 0.34D);
+                : BankClimb.exitVertical(velocity.y, dragon.horizontalCollision,
+                dragon.isEyeInFluid(FluidTags.WATER), SHORE_BLOCKED_PUSH);
+        if (!enteringWater) {
+            requestShoreClimb();
+        }
         dragon.setDeltaMovement(velocity.x * drag + direction.x * boost,
                 Math.max(velocity.y, upward), velocity.z * drag + direction.z * boost);
         dragon.getMoveControl().setWantedPosition(target.x, target.y - (enteringWater ? 0.35D : 0.0D),

@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.server.ai.navigation.GroundLedgeJump;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
+import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -365,7 +366,8 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
 
     protected void travelStandardRiddenGround(Vec3 riderInput, float riddenSpeed) {
         if (areRiderControlsLocked()) {
-            setDeltaMovement(Vec3.ZERO);
+            setDeltaMovement(DragonMotionMath.stopInPlace(getDeltaMovement(), !isNoGravity()));
+            travelGroundMovement(Vec3.ZERO, 0.0F);
             return;
         }
         if (getNavigation().getPath() != null) {

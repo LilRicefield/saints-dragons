@@ -375,6 +375,7 @@ public final class RaevyxStatProfile {
         public static final int AI_DODGE_COOLDOWN_TICKS = 60;
         public static final double AIR_DODGE_DISTANCE_MULTIPLIER = 3.0D;
         public static final double DASH_NUDGE_DRAG = 0.9D;
+        public static final double MOVE_CLIMB_BODY_SHARE = 10.0D;
         public static final float REACTIVE_HIT_DODGE_CHANCE = 0.35F;
         public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BABY_MAX_HEALTH = 60.0D;

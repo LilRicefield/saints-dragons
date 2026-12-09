@@ -289,6 +289,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final int RIDER_NUDGE_FORWARD_DASH = VolitansStatProfile.Entity.RIDER_NUDGE_FORWARD_DASH;
     private static final int RIDER_NUDGE_BACK_DASH = VolitansStatProfile.Entity.RIDER_NUDGE_BACK_DASH;
     private static final int RIDER_NUDGE_SIDE_DODGE = VolitansStatProfile.Entity.RIDER_NUDGE_SIDE_DODGE;
+    private static final double MOVE_CLIMB_BODY_SHARE = VolitansStatProfile.Entity.MOVE_CLIMB_BODY_SHARE;
     private static final float BREATH_DEPLETED_THRESHOLD = VolitansStatProfile.Entity.BREATH_DEPLETED_THRESHOLD;
     private static final float BREATH_REARM_THRESHOLD = VolitansStatProfile.Entity.BREATH_REARM_THRESHOLD;
     private static final int SPINE_DROP_COOLDOWN_TICKS = VolitansStatProfile.Entity.SPINE_DROP_COOLDOWN_TICKS;
@@ -2472,6 +2473,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     private boolean isRiderBackDashing() {
         return this.entityData.get(DATA_RIDER_NUDGE_MODE) == RIDER_NUDGE_BACK_DASH;
+    }
+
+    @Override
+    protected double movementClimbReach() {
+        return riderGroundNudge.isActive() ? maxUpStep() + getBbHeight() * MOVE_CLIMB_BODY_SHARE : 0.0D;
     }
 
     private boolean isRiderSideDodging() {

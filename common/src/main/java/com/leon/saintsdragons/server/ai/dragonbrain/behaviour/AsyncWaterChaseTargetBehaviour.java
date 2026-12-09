@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
+import com.leon.saintsdragons.server.ai.navigation.BankClimb;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.tags.FluidTags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -307,10 +309,11 @@ public class AsyncWaterChaseTargetBehaviour<T extends RideableDragonBase> extend
         double correction = Math.max(0.0D, minimumForward - currentForward);
         double verticalVelocity = velocity.y;
         if (inWater) {
-            double minimumLift = madeLandContact
-                    ? 0.04D
-                    : Mth.clamp(0.10D + bodyScale * 0.025D, 0.14D, 0.36D);
-            verticalVelocity = Math.max(verticalVelocity, minimumLift);
+            dragon.getAIMovement().requestShoreClimb();
+            verticalVelocity = madeLandContact
+                    ? Math.max(verticalVelocity, 0.04D)
+                    : BankClimb.exitVertical(verticalVelocity, dragon.horizontalCollision,
+                    dragon.isEyeInFluid(FluidTags.WATER), Mth.clamp(0.10D + bodyScale * 0.025D, 0.14D, 0.36D));
         } else if (dragon.horizontalCollision) {
             verticalVelocity = Math.max(verticalVelocity, 0.12D);
         }

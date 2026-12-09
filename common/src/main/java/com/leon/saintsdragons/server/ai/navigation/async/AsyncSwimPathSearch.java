@@ -1,16 +1,11 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
 import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.PriorityQueue;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
@@ -19,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 final class AsyncSwimPathSearch {
     private static final int MAX_VISITED_NODES = 50000;
+    private static final int SEARCH_CAPACITY = 1024;
     private static final double MAX_SHORTCUT_DISTANCE = 24.0D;
     private static final double SWEEP_SEGMENT_LENGTH = 4.0D;
     private static final double FOLLOW_SEGMENT_LENGTH = 2.0D;
@@ -78,57 +74,57 @@ final class AsyncSwimPathSearch {
             return DragonPathResult.empty(!isWater(start) ? DragonPathOutcome.INVALID_START
                     : completeRoute ? DragonPathOutcome.INVALID_TARGET : DragonPathOutcome.SEARCH_BOUNDARY);
         }
-        PriorityQueue<OpenNode> open = new PriorityQueue<>(Comparator.comparingDouble(OpenNode::fScore)
-                .thenComparingDouble(OpenNode::hScore));
-        Map<Integer, Integer> parents = new HashMap<>();
-        Map<Integer, Double> scores = new HashMap<>();
-        Map<EdgeKey, Double> edges = new HashMap<>();
-        Set<Integer> closed = debugSession == null ? new HashSet<>() : new LinkedHashSet<>();
+        PathSearchNodes nodes = new PathSearchNodes(SEARCH_CAPACITY);
+        PathSearchHeap open = new PathSearchHeap(SEARCH_CAPACITY);
+        Long2DoubleOpenHashMap edges = new Long2DoubleOpenHashMap();
+        edges.defaultReturnValue(Double.NaN);
+        IntArrayList closedOrder = debugSession == null ? null : new IntArrayList();
         List<Vec3> path = null;
+        int startId = nodes.intern(start);
 
         if (isWater(start) && isWater(goal)) {
             double directCost = edgeCost(start, goal, edges);
             // A floor-hugging shortcut must still compete with routes through deeper water.
             if (Double.isFinite(directCost) && directCost <= lowerBound(start, goal) + EPSILON) {
-                if (start != goal) parents.put(goal, start);
-                closed.add(start);
-                closed.add(goal);
-                path = reconstructPath(parents);
+                int goalId = nodes.intern(goal);
+                if (start != goal) nodes.setParent(goalId, startId);
+                close(nodes, closedOrder, startId);
+                close(nodes, closedOrder, goalId);
+                path = reconstructPath(nodes, goalId);
             } else {
-                scores.put(start, 0.0D);
+                nodes.setScore(startId, 0.0D);
                 double h = distance(start, goal);
-                open.add(new OpenNode(start, 0.0D, h, HEURISTIC_WEIGHT * h));
+                open.push(startId, HEURISTIC_WEIGHT * h, h);
             }
         }
 
         int visited = 0;
-        int best = start;
+        int bestId = startId;
         double bestDistance = distance(start, goal);
         boolean boundary = false;
         while (path == null && !open.isEmpty() && visited < MAX_VISITED_NODES) {
             if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
-            OpenNode current = open.poll();
-            int node = current.index();
-            double score = scores.getOrDefault(node, Double.POSITIVE_INFINITY);
-            if (Double.compare(current.gScore(), score) != 0 || closed.contains(node)) continue;
+            int nodeId = open.pop();
+            if (nodes.isClosed(nodeId)) continue;
+            int node = (int) nodes.key(nodeId);
+            double score = nodes.score(nodeId);
 
-            Integer parent = parents.get(node);
-            if (parent != null) {
-                double verifiedScore = scores.get(parent) + edgeCost(parent, node, edges);
+            int parentId = nodes.parent(nodeId);
+            if (parentId != PathSearchNodes.NONE) {
+                double verifiedScore = nodes.score(parentId) + edgeCost((int) nodes.key(parentId), node, edges);
                 if (!Double.isFinite(verifiedScore)) {
-                    Parent repair = repairParent(node, closed, scores, edges);
+                    Parent repair = repairParent(node, nodes, edges);
                     if (repair == null) {
-                        parents.remove(node);
-                        scores.remove(node);
+                        nodes.forget(nodeId);
                         continue;
                     }
-                    parents.put(node, repair.index());
+                    nodes.setParent(nodeId, repair.id());
                     verifiedScore = repair.score();
                 }
-                scores.put(node, verifiedScore);
+                nodes.setScore(nodeId, verifiedScore);
                 if (verifiedScore > score + EPSILON) {
-                    open.add(new OpenNode(node, verifiedScore, current.hScore(),
-                            verifiedScore + HEURISTIC_WEIGHT * current.hScore()));
+                    double h = distance(node, goal);
+                    open.push(nodeId, verifiedScore + HEURISTIC_WEIGHT * h, h);
                     continue;
                 }
                 score = verifiedScore;
@@ -136,11 +132,11 @@ final class AsyncSwimPathSearch {
                 break;
             }
             if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
-            closed.add(node);
+            close(nodes, closedOrder, nodeId);
             visited++;
             double remaining = distance(node, goal);
             if (remaining < bestDistance) {
-                best = node;
+                bestId = nodeId;
                 bestDistance = remaining;
             }
             int x = node % sizeX;
@@ -148,39 +144,44 @@ final class AsyncSwimPathSearch {
             int z = node / (sizeX * sizeY);
             boundary |= x == 0 || x == sizeX - 1 || y == 0 || y == sizeY - 1 || z == 0 || z == sizeZ - 1;
             if (node == goal) {
-                path = reconstructPath(parents);
+                path = reconstructPath(nodes, nodeId);
                 break;
             }
 
             if (visited % GOAL_SWEEP_INTERVAL == 0) {
                 double finishCost = edgeCost(node, goal, edges);
                 if (Double.isFinite(finishCost) && finishCost <= lowerBound(node, goal) + EPSILON) {
-                    parents.put(goal, node);
-                    closed.add(goal);
-                    path = reconstructPath(parents);
+                    int goalId = nodes.intern(goal);
+                    nodes.setParent(goalId, nodeId);
+                    close(nodes, closedOrder, goalId);
+                    path = reconstructPath(nodes, goalId);
                     break;
                 }
             }
 
+            int ancestorId = nodes.parent(nodeId);
+            int ancestor = ancestorId == PathSearchNodes.NONE ? -1 : (int) nodes.key(ancestorId);
             for (int[] offset : NEIGHBORS) {
                 if (cancelled.getAsBoolean()) return new DragonPathResult<>(null, DragonPathOutcome.CANCELLED, visited);
                 int next = neighbor(node, offset);
-                if (next < 0 || closed.contains(next)) continue;
-                int nextParent = node;
+                if (next < 0) continue;
+                int nextId = nodes.find(next);
+                if (nextId != PathSearchNodes.NONE && nodes.isClosed(nextId)) continue;
+                int nextParentId = nodeId;
                 double nextScore = score + estimatedCost(node, next, edges);
-                Integer ancestor = parents.get(node);
-                if (ancestor != null && distance(ancestor, next) <= MAX_SHORTCUT_DISTANCE) {
-                    double shortcutScore = scores.get(ancestor) + estimatedCost(ancestor, next, edges);
+                if (ancestorId != PathSearchNodes.NONE && distance(ancestor, next) <= MAX_SHORTCUT_DISTANCE) {
+                    double shortcutScore = nodes.score(ancestorId) + estimatedCost(ancestor, next, edges);
                     if (shortcutScore <= nextScore) {
-                        nextParent = ancestor;
+                        nextParentId = ancestorId;
                         nextScore = shortcutScore;
                     }
                 }
-                if (nextScore >= scores.getOrDefault(next, Double.POSITIVE_INFINITY)) continue;
-                parents.put(next, nextParent);
-                scores.put(next, nextScore);
+                if (nextId != PathSearchNodes.NONE && nextScore >= nodes.score(nextId)) continue;
+                if (nextId == PathSearchNodes.NONE) nextId = nodes.intern(next);
+                nodes.setParent(nextId, nextParentId);
+                nodes.setScore(nextId, nextScore);
                 double h = distance(next, goal);
-                open.add(new OpenNode(next, nextScore, h, nextScore + HEURISTIC_WEIGHT * h));
+                open.push(nextId, nextScore + HEURISTIC_WEIGHT * h, h);
             }
         }
 
@@ -188,57 +189,86 @@ final class AsyncSwimPathSearch {
         DragonPathOutcome outcome = path != null ? (completeRoute ? DragonPathOutcome.REACHED : DragonPathOutcome.SEARCH_BOUNDARY)
                 : visited >= MAX_VISITED_NODES && !open.isEmpty() ? DragonPathOutcome.NODE_LIMIT
                 : boundary ? DragonPathOutcome.SEARCH_BOUNDARY : DragonPathOutcome.BLOCKED;
-        if (path == null && outcome.searchLimited() && best != start
+        if (path == null && outcome.searchLimited() && bestId != startId
                 && distance(start, goal) - bestDistance >= 1.0D) {
-            path = reconstructPath(parents, best);
+            path = reconstructPath(nodes, bestId);
         }
         if (debugSession != null) {
+            List<Vec3> closedPositions = new ArrayList<>();
+            for (int i = 0; i < closedOrder.size(); i++) {
+                closedPositions.add(toWorld((int) nodes.key(closedOrder.getInt(i))));
+            }
+            List<Vec3> openPositions = new ArrayList<>();
+            for (int id = 0; id < nodes.size(); id++) {
+                if (!nodes.isClosed(id) && nodes.score(id) != Double.POSITIVE_INFINITY) {
+                    openPositions.add(toWorld((int) nodes.key(id)));
+                }
+            }
             DragonPathSearchDebug.publishGridSearch(debugSession, DragonPathSearchDebug.SearchType.SWIM,
-                    toWorld(start), toWorld(goal), closed.stream().map(this::toWorld).toList(),
-                    scores.keySet().stream().filter(node -> !closed.contains(node)).map(this::toWorld).toList(),
+                    toWorld(start), toWorld(goal), closedPositions, openPositions,
                     List.of(), outcome == DragonPathOutcome.REACHED, startedNanos);
         }
         return new DragonPathResult<>(path, outcome, visited);
     }
 
+    private static void close(PathSearchNodes nodes, @Nullable IntArrayList closedOrder, int id) {
+        if (nodes.close(id) && closedOrder != null) closedOrder.add(id);
+    }
+
     @Nullable
-    private Parent repairParent(int node, Set<Integer> closed, Map<Integer, Double> scores,
-                                Map<EdgeKey, Double> edges) {
+    private Parent repairParent(int node, PathSearchNodes nodes, Long2DoubleOpenHashMap edges) {
         Parent best = null;
         for (int[] offset : NEIGHBORS) {
             if (cancelled.getAsBoolean()) return null;
             int neighbor = neighbor(node, offset);
-            if (neighbor < 0 || !closed.contains(neighbor)) continue;
-            double score = scores.get(neighbor) + edgeCost(neighbor, node, edges);
+            if (neighbor < 0) continue;
+            int neighborId = nodes.find(neighbor);
+            if (neighborId == PathSearchNodes.NONE || !nodes.isClosed(neighborId)) continue;
+            double score = nodes.score(neighborId) + edgeCost(neighbor, node, edges);
             if (Double.isFinite(score) && (best == null || score < best.score())) {
-                best = new Parent(neighbor, score);
+                best = new Parent(neighborId, score);
             }
         }
         return best;
     }
 
-    private double estimatedCost(int from, int to, Map<EdgeKey, Double> edges) {
-        return edges.getOrDefault(new EdgeKey(from, to), lowerBound(from, to));
+    private double estimatedCost(int from, int to, Long2DoubleOpenHashMap edges) {
+        double cached = edges.get(edgeKey(from, to));
+        return Double.isNaN(cached) ? lowerBound(from, to) : cached;
     }
 
-    private double edgeCost(int from, int to, Map<EdgeKey, Double> edges) {
-        return edges.computeIfAbsent(new EdgeKey(from, to), ignored -> {
-            double cost = waterSegmentCost(from, to);
-            if (!Double.isFinite(cost)) return Double.POSITIVE_INFINITY;
-            Vec3 origin = toWorld(from);
-            Vec3 movement = toWorld(to).subtract(origin);
-            int segments = Math.max(1, (int) Math.ceil(movement.length() / SWEEP_SEGMENT_LENGTH));
-            Vec3 cursor = origin;
-            for (int segment = 1; segment <= segments; segment++) {
-                if (cancelled.getAsBoolean()) return Double.POSITIVE_INFINITY;
-                Vec3 end = segment == segments ? toWorld(to) : origin.add(movement.scale((double) segment / segments));
-                if (!collisions.isClear(relativeBounds.move(cursor), end.subtract(cursor))) {
-                    return Double.POSITIVE_INFINITY;
-                }
-                cursor = end;
+    private double edgeCost(int from, int to, Long2DoubleOpenHashMap edges) {
+        long key = edgeKey(from, to);
+        double cached = edges.get(key);
+        if (Double.isNaN(cached)) {
+            cached = sweptEdgeCost(from, to);
+            edges.put(key, cached);
+        }
+        return cached;
+    }
+
+    private static long edgeKey(int from, int to) {
+        int low = Math.min(from, to);
+        int high = Math.max(from, to);
+        return ((long) low << 32) | (high & 0xFFFFFFFFL);
+    }
+
+    private double sweptEdgeCost(int from, int to) {
+        double cost = waterSegmentCost(from, to);
+        if (!Double.isFinite(cost)) return Double.POSITIVE_INFINITY;
+        Vec3 origin = toWorld(from);
+        Vec3 movement = toWorld(to).subtract(origin);
+        int segments = Math.max(1, (int) Math.ceil(movement.length() / SWEEP_SEGMENT_LENGTH));
+        Vec3 cursor = origin;
+        for (int segment = 1; segment <= segments; segment++) {
+            if (cancelled.getAsBoolean()) return Double.POSITIVE_INFINITY;
+            Vec3 end = segment == segments ? toWorld(to) : origin.add(movement.scale((double) segment / segments));
+            if (!collisions.isClear(relativeBounds.move(cursor), end.subtract(cursor))) {
+                return Double.POSITIVE_INFINITY;
             }
-            return cost;
-        });
+            cursor = end;
+        }
+        return cost;
     }
 
     double waterSegmentCost(int from, int to) {
@@ -299,18 +329,10 @@ final class AsyncSwimPathSearch {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    private List<Vec3> reconstructPath(Map<Integer, Integer> parents) {
-        return reconstructPath(parents, goal);
-    }
-
-    private List<Vec3> reconstructPath(Map<Integer, Integer> parents, int endpoint) {
+    private List<Vec3> reconstructPath(PathSearchNodes nodes, int endpointId) {
         List<Vec3> corners = new ArrayList<>();
-        int node = endpoint;
-        while (true) {
-            corners.add(toWorld(node));
-            Integer parent = parents.get(node);
-            if (parent == null) break;
-            node = parent;
+        for (int id = endpointId; id != PathSearchNodes.NONE; id = nodes.parent(id)) {
+            corners.add(toWorld((int) nodes.key(id)));
         }
         Collections.reverse(corners);
         // Keep the existing swim follower's local look-ahead checks short along straight segments.
@@ -353,13 +375,7 @@ final class AsyncSwimPathSearch {
         return offsets.toArray(int[][]::new);
     }
 
-    private record OpenNode(int index, double gScore, double hScore, double fScore) { }
-    private record Parent(int index, double score) { }
-    private record EdgeKey(int from, int to) {
-        private EdgeKey {
-            if (from > to) { int swap = from; from = to; to = swap; }
-        }
-    }
+    private record Parent(int id, double score) { }
 
     @FunctionalInterface
     interface CollisionView {

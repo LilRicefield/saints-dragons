@@ -56,7 +56,7 @@ public final class DragonPathPerformance {
         private int captureTick = Integer.MIN_VALUE;
         private long tickCaptureNanos, peakTickCaptureNanos;
         private long started, searches, completed, cancelled, rejected, empty, failed;
-        private long queueNanos, maxQueueNanos, searchNanos, maxSearchNanos;
+        private long queueNanos, maxQueueNanos, searchNanos, maxSearchNanos, visitedNodes;
         private long totalNanos, maxTotalNanos, deliveryNanos, maxDeliveryNanos;
 
         Window(int tick) {
@@ -72,7 +72,7 @@ public final class DragonPathPerformance {
             captureTick = Integer.MIN_VALUE;
             tickCaptureNanos = peakTickCaptureNanos = 0;
             started = searches = completed = cancelled = rejected = empty = failed = 0;
-            queueNanos = maxQueueNanos = searchNanos = maxSearchNanos = 0;
+            queueNanos = maxQueueNanos = searchNanos = maxSearchNanos = visitedNodes = 0;
             totalNanos = maxTotalNanos = deliveryNanos = maxDeliveryNanos = 0;
         }
 
@@ -116,6 +116,7 @@ public final class DragonPathPerformance {
         synchronized void delivered(long total, long delivery, DragonPathResult<?> result) {
             completed++;
             if (result.pathNodes() == 0) empty++;
+            if (result.visitedNodes() > 0) visitedNodes += result.visitedNodes();
             outcomes.merge(result.outcome(), 1L, Long::sum);
             totalNanos += total;
             maxTotalNanos = Math.max(maxTotalNanos, total);
@@ -138,6 +139,7 @@ public final class DragonPathPerformance {
                     + " cancelled=" + cancelled + " rejected=" + rejected + " empty=" + empty + " failed=" + failed + " outcomes=" + outcomes
                     + " queueTotalMicros=" + queueNanos / 1000 + " queueMaxMicros=" + maxQueueNanos / 1000
                     + " searchTotalMicros=" + searchNanos / 1000 + " searchMaxMicros=" + maxSearchNanos / 1000
+                    + " visitedNodes=" + visitedNodes + " searchNanosPerVisitedNode=" + (visitedNodes == 0 ? 0 : searchNanos / visitedNodes)
                     + " deliveryTotalMicros=" + deliveryNanos / 1000 + " deliveryMaxMicros=" + maxDeliveryNanos / 1000
                     + " requestTotalMicros=" + totalNanos / 1000 + " requestMaxMicros=" + maxTotalNanos / 1000;
         }

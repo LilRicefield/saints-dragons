@@ -402,6 +402,7 @@ public final class VolitansStatProfile {
         public static final int FLEX_CONTROL_LOCK_TICKS = 65;
         public static final double RIDER_SIDE_DODGE_DISTANCE_BLOCKS = 7.0D;
         public static final int RIDER_SIDE_DODGE_RECOVERY_TICKS = 5;
+        public static final double MOVE_CLIMB_BODY_SHARE = 10.0D;
         public static final int RIDER_NUDGE_NONE = 0;
         public static final int RIDER_NUDGE_SIDE_DODGE = 3;
         public static final float BREATH_DEPLETED_THRESHOLD = 0.01F;
