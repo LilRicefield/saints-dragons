@@ -39,6 +39,7 @@ import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.*;
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusTailguardAbility;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
@@ -184,6 +185,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private static final EntityDataAccessor<Float> DATA_SWIM_PITCH_RAD = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_PITCH_KEY_MODE = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_PHASE_TWO = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_BASKING_PHASE = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FLEX_ROAR_PHASE_TWO = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_WILD_RIDE_ACTIVE = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_LEAPING = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
@@ -262,6 +264,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private static final float SHAKE_DECAY_PER_TICK = VarasuchusStatProfile.Entity.SHAKE_DECAY_PER_TICK;
     private final ScreenShakeComponent screenShakeComponent;
     private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private final VarasuchusBaskingHandler basking = new VarasuchusBaskingHandler(this, DATA_BASKING_PHASE);
     private long flexShakeId;
     private int phaseTwoLingerTicks = 0;
     private final DragonForwardMovementComponent groundDash = new DragonForwardMovementComponent(
@@ -635,6 +638,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         this.entityData.define(DATA_SWIM_PITCH_RAD, 0.0F);
         this.entityData.define(DATA_PITCH_KEY_MODE, false);
         this.entityData.define(DATA_PHASE_TWO, false);
+        this.entityData.define(DATA_BASKING_PHASE, VarasuchusBaskingHandler.Phase.NONE.ordinal());
         this.entityData.define(DATA_FLEX_ROAR_PHASE_TWO, false);
         this.entityData.define(DATA_WILD_RIDE_ACTIVE, false);
         this.entityData.define(DATA_LEAPING, false);
@@ -714,10 +718,34 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     private void handleAmbientSounds() {
-        if (isBaby() || isDying() || isOrderedToSit() || isSleeping() || isSleepTransitioning() || isInSitTransition() || getSleepAmbientCooldownTicks() > 0 || areRiderControlsLocked()) {
+        if (isBaby() || isDying() || isOrderedToSit() || isSleeping() || isSleepTransitioning() || isInSitTransition()
+                || getSleepAmbientCooldownTicks() > 0 || areRiderControlsLocked() || seatedIdleHoldsAmbient() || isBasking()) {
             return;
         }
         tickAmbientVocalSounds(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, this::selectAmbientGrumble);
+    }
+
+    @Override
+    protected DragonSeatedIdleComponent createSeatedIdleComponent() {
+        return new DragonSeatedIdleComponent(this, new DragonSeatedIdleComponent.Spec(
+                VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, null, null,
+                DragonSeatedIdleComponent.Clip.groom(VarasuchusAnimationHandler.SELF_GROOM_TRIGGER,
+                        VarasuchusStatProfile.SeatedIdle.SELF_GROOM_TICKS, ModSounds.VARASUCHUS_SELF_GROOM, 1.0F,
+                        VarasuchusStatProfile.SeatedIdle.SELF_GROOM_SOUND_TICKS,
+                        VarasuchusStatProfile.SeatedIdle.SELF_GROOM_SHED_TICK)));
+    }
+
+    @Override
+    protected boolean blocksSeatedIdle() {
+        return isBasking();
+    }
+
+    public VarasuchusBaskingHandler.Phase getBaskingPhase() {
+        return basking.phase();
+    }
+
+    public boolean isBasking() {
+        return getBaskingPhase() != VarasuchusBaskingHandler.Phase.NONE;
     }
 
     @Override
@@ -791,7 +819,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public boolean isMovementInputRestricted() {
-        return isWildRideActive() || super.isMovementInputRestricted();
+        return isWildRideActive() || isBasking() || super.isMovementInputRestricted();
     }
 
     @Override
@@ -1240,6 +1268,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         boolean mobRules = Mob.checkMobSpawnRules(type, level, spawnType, pos, random);
         return mobRules
                 && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
+                && DragonSpawnRules.passesTemperateSpawnCheck(level, spawnType, pos, true)
                 && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Varasuchus.class);
     }
 
@@ -1776,6 +1805,20 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             return;
         }
 
+        var previousBasking = getBaskingPhase();
+        basking.tick();
+        var currentBasking = getBaskingPhase();
+        if (previousBasking != currentBasking) {
+            if (currentBasking == VarasuchusBaskingHandler.Phase.SEATED) {
+                clearSitTransitionFlags();
+                forceSitProgress(maxSitTicks());
+            } else if (currentBasking == VarasuchusBaskingHandler.Phase.BITE) {
+                clearSitTransitionState();
+            }
+        }
+        // Let the Brain choose sleep or standing on the tick after the seated handoff.
+        if (previousBasking != VarasuchusBaskingHandler.Phase.NONE || isBasking()) return;
+
         if (isOrderedToSit()) {
             if (getCommand() == 1 && isPhaseTwoActive()) {
                 if (isAlive() && !isDying()) {
@@ -1996,6 +2039,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return !isVehicle()
                 && !this.isInWaterOrBubble()
                 && getActiveAbility() == null
+                && !isBasking()
                 && !isPhaseTwoActive();
     }
 

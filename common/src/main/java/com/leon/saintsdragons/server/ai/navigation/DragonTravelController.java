@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.ai.navigation;
 
 import com.leon.saintsdragons.server.ai.DragonAirCombatHelper;
+import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
@@ -13,6 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class DragonTravelController {
+    private static final int GROUND_ESCAPE_RETRY_TICKS = 100;
+
     private final RideableDragonBase dragon;
     private final DragonAIMovementController movement;
     private @Nullable PathNavigateGround navigation;
@@ -21,10 +25,13 @@ final class DragonTravelController {
     private boolean dryArrival;
     private @Nullable Vec3 touchdown;
     private @Nullable Vec3 flightDestination;
+    private @Nullable DragonLandingSites.GroundEscape groundEscape;
+    private boolean climbingOut;
     private @Nullable Vec3 progressPosition;
     private long progressAt;
     private long surfaceRetryAt;
     private long flightRetryAt;
+    private long groundEscapeRetryAt;
     private long nextWaterCheck;
     private boolean waterAhead;
     private long flightStarted;
@@ -40,6 +47,7 @@ final class DragonTravelController {
         if (!dragon.isInWaterOrBubble()) surfaceRetryAt = 0;
         if (now < surfaceRetryAt) return false;
         if (touchdown != null) return continueFlight(request, now);
+        if (tryGroundEscape(request, now)) return continueFlight(request, now);
         boolean swimmer = dragon instanceof SemiAquaticDragon && dragon.canSwim();
         if (swimmer && dragon.isInWaterOrBubble() && waterAt(request.target())) {
             clear();
@@ -96,18 +104,57 @@ final class DragonTravelController {
                 request.target(), request.running(), arrival, request.route()));
     }
 
+    private boolean tryGroundEscape(DragonGroundRequest request, long now) {
+        if (now < groundEscapeRetryAt || !(dragon instanceof RideableFlyingDragon flying) || dragon.isAerial()
+                || !dragon.onGround() || dragon.isInWaterOrBubble() || dragon.isInLava()
+                || movement.isPathing() || !movement.hasRepeatedGroundPathFailures()
+                || request.arrival().reached(dragon.position(), request.target())
+                || DragonBehaviourEligibility.rejection(dragon, DragonBehaviourEligibility.AMBIENT) != null) {
+            return false;
+        }
+        groundEscapeRetryAt = now + GROUND_ESCAPE_RETRY_TICKS;
+        if (!flying.canTakeoff() || !DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+            dragon.combatManager.recordAiDecision("move-travel", "ground-escape:takeoff-unavailable");
+            return false;
+        }
+        DragonLandingSites.GroundEscape escape = DragonLandingSites.findGroundEscape(dragon, request.target());
+        if (escape == null) {
+            dragon.combatManager.recordAiDecision("move-travel", "ground-escape:no-clear-exit");
+            return false;
+        }
+
+        movement.clearAllWaypoints();
+        int takeoffTicks = flying instanceof DragonAirCombatSettingsProvider settings
+                ? settings.getAiAirCombatSettings().takeoffAnimationTicks() : 20;
+        DragonAirCombatHelper.startOrResumeFlight(dragon, takeoffTicks);
+        if (!dragon.isAerial()) return false;
+        groundEscape = escape;
+        climbingOut = true;
+        touchdown = escape.touchdown();
+        flightDestination = request.target();
+        flightStarted = now;
+        landing = false;
+        dragon.combatManager.recordAiDecision("move-travel", "ground-escape:climb");
+        return true;
+    }
+
     private boolean continueFlight(DragonGroundRequest request, long now) {
         if (!dragon.isAerial() && dragon.onGround()) {
+            boolean escaped = groundEscape != null
+                    && DragonGroundRequest.Arrival.near(dragon).reached(dragon.position(), touchdown);
+            if (escaped) movement.clearGroundPathFailureHistory();
             clear();
+            if (escaped && request.route() == DragonGroundRequest.Route.COMPLETE) return true;
             return request(request);
         }
         if (now - flightStarted > 600
                 || dragon instanceof RideableFlyingDragon flying && flying.isFlightControllerFailed()) {
+            if (groundEscape != null) groundEscapeRetryAt = now + GROUND_ESCAPE_RETRY_TICKS;
+            else flightRetryAt = now + 100;
             clear();
-            flightRetryAt = now + 100;
             return false;
         }
-        if (!landing && flightDestination.distanceToSqr(request.target()) > 256.0D) {
+        if (groundEscape == null && !landing && flightDestination.distanceToSqr(request.target()) > 256.0D) {
             Vec3 replacement = DragonLandingSites.findDryTravelSite(dragon, request.target());
             if (replacement != null) {
                 touchdown = replacement;
@@ -115,6 +162,13 @@ final class DragonTravelController {
             }
         }
         double speed = Math.max(1.0D, ((RideableFlyingDragon) dragon).getFlightSpeed());
+        if (climbingOut) {
+            if (dragon.getY() < groundEscape.climb().y - 0.5D) {
+                return movement.requestFlight(DragonFlightRequest.maneuver(
+                        groundEscape.climb(), speed, 0.5D, DragonFlightRequest.Arrival.BRAKE));
+            }
+            climbingOut = false;
+        }
         double approachRadius = Math.max(6.0D, dragon.getBbWidth() * 1.5D);
         if (!dragon.isTakeoff() && touchdown.subtract(dragon.position()).multiply(1, 0, 1).lengthSqr()
                 <= approachRadius * approachRadius) {
@@ -183,6 +237,8 @@ final class DragonTravelController {
         surface = false;
         touchdown = null;
         flightDestination = null;
+        groundEscape = null;
+        climbingOut = false;
         progressPosition = null;
         landing = false;
     }

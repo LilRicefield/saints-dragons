@@ -126,8 +126,4 @@ public final class HakugumaAnimationHandler {
     public void triggerJumpLandedAnimation() {
         dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, JUMP_LANDED);
     }
-
-    public void stopJumpAnimation() {
-        dragon.stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, JUMP);
-    }
 }

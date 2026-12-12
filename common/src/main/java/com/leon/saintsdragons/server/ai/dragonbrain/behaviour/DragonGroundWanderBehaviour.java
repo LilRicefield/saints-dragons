@@ -13,13 +13,16 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
+    private static final double RUN_DISTANCE_SQR = 12.0D * 12.0D;
+    private static final int RUN_CHANCE_DIVISOR = 3;
+
     private final int interval;
     private final int targetAttempts;
     private final int horizontalRange;
     private final int verticalRange;
     private final Predicate<T> eligibility;
     private final BiPredicate<T, Vec3> targetFilter;
-    private Vec3 target;
+    private DragonGroundRequest trip;
 
     public DragonGroundWanderBehaviour(int interval) {
         this(interval, 1, dragon -> true, (dragon, position) -> true);
@@ -68,15 +71,18 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
         if (!basicConditions(dragon) || dragon.getRandom().nextInt(interval) != 0) {
             return false;
         }
-        target = null;
+        trip = null;
         for (int attempt = 0; attempt < targetAttempts; attempt++) {
             Vec3 candidate = DefaultRandomPos.getPos(dragon, horizontalRange, verticalRange);
             if (candidate != null && targetFilter.test(dragon, candidate)) {
-                target = candidate;
-                break;
+                boolean running = dragon.onGround() && !dragon.isInWaterOrBubble() && !dragon.isInLava()
+                        && candidate.subtract(dragon.position()).horizontalDistanceSqr() > RUN_DISTANCE_SQR
+                        && dragon.getRandom().nextInt(RUN_CHANCE_DIVISOR) == 0;
+                trip = DragonGroundRequest.complete(candidate, running, DragonGroundRequest.Arrival.near(dragon));
+                return true;
             }
         }
-        return target != null;
+        return false;
     }
 
     @Override
@@ -86,17 +92,15 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
 
     @Override
     protected void start(DragonBrainContext<T> context) {
-        if (target != null) {
-            context.dragon().getAIMovement().requestTravelMovement(DragonGroundRequest.complete(
-                    target, false, DragonGroundRequest.Arrival.near(context.dragon())));
+        if (trip != null) {
+            context.dragon().getAIMovement().requestTravelMovement(trip);
         }
     }
 
     @Override
     protected void tick(DragonBrainContext<T> context) {
-        if (target != null && context.dragon().getAIMovement().hasTravelFlight()) {
-            context.dragon().getAIMovement().requestTravelMovement(DragonGroundRequest.complete(
-                    target, false, DragonGroundRequest.Arrival.near(context.dragon())));
+        if (trip != null && context.dragon().getAIMovement().hasTravelFlight()) {
+            context.dragon().getAIMovement().requestTravelMovement(trip);
         }
     }
 
@@ -105,7 +109,7 @@ public final class DragonGroundWanderBehaviour<T extends RideableDragonBase> ext
         if (!context.dragon().isAerial() || context.dragon().getAIMovement().hasTravelCrossing()) {
             context.dragon().getAIMovement().stop();
         }
-        target = null;
+        trip = null;
     }
 
     private boolean basicConditions(T dragon) {

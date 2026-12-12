@@ -7,6 +7,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMe
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonRestPlaces;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,8 @@ public final class DragonRestComponent {
     public static final String THREATENED = "threatened";
     public static final String INTERRUPTED = "interrupted";
     public static final String REPLACED = "replaced";
+    public static final int UNSETTLED_TICKS = 20 * 60 * 2;
+    public static final double UNSETTLED_RADIUS = 12.0D;
     private static final int LEASE_TICKS = 40;
     private static final int CROWD_SAMPLE_TICKS = 20;
     private static final double CROWD_RADIUS = 5.0D;
@@ -48,6 +51,11 @@ public final class DragonRestComponent {
     private long leaseUntil;
     private float desire;
     private float annoyance;
+    @Nullable
+    private BlockPos unsettledAt;
+    @Nullable
+    private String unsettledIn;
+    private long unsettledUntil;
     @Nullable
     private DragonSensoryObservation lastSound;
     private String lastOutcome = "none";
@@ -115,6 +123,8 @@ public final class DragonRestComponent {
         if (resting || !dragon.supportsResting() || dragon.level().isClientSide) return false;
         DragonRestTuning tuning = dragon.getRestTuning();
         long now = dragon.level().getGameTime();
+        float stillWanted = startled || !wakesSeated ? 0.0F : desire(now);
+        if (stillWanted > 0.0F) return begin(now, plannedTicks(now), stillWanted, true);
         if (!DragonRestNeeds.lingersAfterWake(startled, wakesSeated, dragon.getRandom().nextFloat(), tuning.wakeLingerChance())
                 || !isSafeHere(now)) {
             return false;
@@ -125,6 +135,14 @@ public final class DragonRestComponent {
 
     public void startled(long now) {
         places.rested(dimension(), dragon.blockPosition(), 0.0F, 1.0F, now);
+        unsettledIn = dimension();
+        unsettledAt = dragon.blockPosition();
+        unsettledUntil = now + UNSETTLED_TICKS;
+    }
+
+    public boolean isUnsettledHere(long now) {
+        return unsettledAt != null && now < unsettledUntil && dimension().equals(unsettledIn)
+                && dragon.blockPosition().closerThan(unsettledAt, UNSETTLED_RADIUS);
     }
 
     public void attacked(long now) {
@@ -133,6 +151,7 @@ public final class DragonRestComponent {
 
     public float desire(long now) {
         if (resting) return Math.max(desire, DragonRestNeeds.RESTING_DESIRE);
+        if (isUnsettledHere(now)) return 0.0F;
         return DragonRestNeeds.desire(need(), isSafeHere(now), isPeacefulHere(now));
     }
 
@@ -194,7 +213,8 @@ public final class DragonRestComponent {
     }
 
     public String describe(long now) {
-        String state = resting ? "resting" + (lingering ? "-linger" : "") + (mayDoze ? "+doze" : "") : "awake";
+        String state = resting ? "resting" + (lingering ? "-linger" : "") + (mayDoze ? "+doze" : "")
+                : isUnsettledHere(now) ? "awake-unsettled" : "awake";
         return String.format(Locale.ROOT, "tired=%.2f need=%.2f %s annoy=%.2f place=%s last=%s",
                 tiredness, need(), state, annoyance,
                 places.describe(dimension(), dragon.blockPosition(), now), lastOutcome);

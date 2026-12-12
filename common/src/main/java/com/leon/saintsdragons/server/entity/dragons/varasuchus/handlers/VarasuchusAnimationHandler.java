@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -12,6 +13,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
     public static final String FAST_ACTION_CONTROLLER = "varasuchusFastAction";
     public static final String ACTION_CONTROLLER = "varasuchusAction";
+    public static final String SELF_GROOM_TRIGGER = "sit_self_groom";
     public static final int REST_BLEND_TICKS = 6;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.varasuchus.idle");
@@ -32,6 +34,10 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.varasuchus.sit");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.varasuchus.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.varasuchus.up");
+    private static final RawAnimation SELF_GROOM = RawAnimation.begin().thenPlay("animation.varasuchus.sit_self_groom");
+    private static final RawAnimation ENTER_BASKING = RawAnimation.begin().thenPlayAndHold("animation.varasuchus.enter_basking");
+    private static final RawAnimation EXIT_BASKING = RawAnimation.begin().thenPlayAndHold("animation.varasuchus.exit_basking");
+    private static final RawAnimation EXIT_BASKING_AND_BITE = RawAnimation.begin().thenPlayAndHold("animation.varasuchus.exit_basking_and_bite");
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.varasuchus.fall_asleep");
     private static final RawAnimation SLEEP_LOOP = RawAnimation.begin().thenLoop("animation.varasuchus.sleep");
     private static final RawAnimation WAKE_UP = RawAnimation.begin().thenPlay("animation.varasuchus.wake_up");
@@ -72,7 +78,24 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             return PlayState.STOP;
         }
         var controller = state.getController();
+        RawAnimation basking = switch (drake.getBaskingPhase()) {
+            case BASKING -> ENTER_BASKING;
+            case EXIT_TO_SIT -> EXIT_BASKING;
+            case SEATED -> SIT;
+            case BITE -> EXIT_BASKING_AND_BITE;
+            case NONE -> null;
+        };
+        if (basking != null) {
+            controller.setAnimationSpeed(1.0D);
+            controller.transitionLength(basking == SIT ? VarasuchusStatProfile.Basking.BLEND_TICKS : 0);
+            return state.setAndContinue(basking);
+        }
         RawAnimation triggeredAnimation = controller.getTriggeredAnimation();
+        if (SELF_GROOM.equals(triggeredAnimation)) {
+            controller.setAnimationSpeed(1.0D);
+            controller.transitionLength(DragonSeatedIdleComponent.TRANSITION_TICKS);
+            return drake.canPlaySeatedIdle() ? PlayState.CONTINUE : PlayState.STOP;
+        }
         if (SIT_DOWN.equals(triggeredAnimation) || FALL_ASLEEP.equals(triggeredAnimation)) {
             controller.transitionLength(REST_BLEND_TICKS);
             return PlayState.CONTINUE;
@@ -175,6 +198,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     public void setupMovementController(AnimationController<Varasuchus> controller) {
         controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
+        AnimationHelper.register(controller, SELF_GROOM_TRIGGER, SELF_GROOM);
         AnimationHelper.register(controller, "jump", JUMP);
         AnimationHelper.register(controller, "jump_landed", JUMP_LANDED);
         AnimationHelper.register(controller, "jump2", JUMP2);

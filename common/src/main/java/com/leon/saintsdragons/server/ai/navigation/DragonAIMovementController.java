@@ -39,6 +39,7 @@ public class DragonAIMovementController {
     private static final int GROUND_PATH_CAPACITY_RETRY_TICKS = 4;
     private static final int GROUND_PATH_CAPACITY_RETRY_JITTER = 6;
     private static final int REPEATED_GROUND_PATH_FAILURE_THRESHOLD = 3;
+    private static final int GROUND_PATH_FAILURE_MEMORY_TICKS = 400;
     private static final int FAILED_ROUTE_DETOUR_ALLOWANCE = 40;
     private static final int LANDING_PLAN_FAILURE_RETRY_TICKS = 100;
     private static final int MAX_RECOVERY_JUMPS = 2;
@@ -65,6 +66,7 @@ public class DragonAIMovementController {
     private @Nullable Vec3 lastFailedGroundTarget;
     private int consecutiveGroundPathFailures;
     private @Nullable Vec3 groundPathFailureOrigin;
+    private long lastGroundPathFailureAt;
     private @Nullable Vec3 recoveryJumpOrigin;
     private int recoveryJumps;
     private long lastRecoveryJumpTick;
@@ -798,7 +800,8 @@ public class DragonAIMovementController {
     }
 
     public boolean hasRepeatedGroundPathFailures() {
-        return consecutiveGroundPathFailures >= REPEATED_GROUND_PATH_FAILURE_THRESHOLD;
+        return consecutiveGroundPathFailures >= REPEATED_GROUND_PATH_FAILURE_THRESHOLD
+                && hasRecentGroundPathFailureHere(dragon.level().getGameTime());
     }
 
     public void clearGroundPathFailureHistory() {
@@ -986,7 +989,7 @@ public class DragonAIMovementController {
         if (!waypoint.mode().usesGroundPath()) {
             resetGroundPathState();
         }
-        if (waypoint.running()) {
+        if (waypoint.running() && !waypoint.mode().usesGroundPath()) {
             setGroundRun();
         }
 
@@ -1131,6 +1134,7 @@ public class DragonAIMovementController {
                 && !dragon.getNavigation().isDone();
         if (!replacingActivePath) {
             dragon.getNavigation().stop();
+            setGroundIdle();
         }
         long requestGeneration = ++groundPathRequestGeneration;
         groundSearchTarget = waypoint.target();
@@ -1184,6 +1188,7 @@ public class DragonAIMovementController {
         groundPathState = GroundPathState.WAITING;
         groundPathFailureRetryTicks = retryTicks;
         groundPathDebugReason = "waiting-for-path-capacity";
+        setGroundIdle();
     }
 
     private boolean deferLimitedGroundSearch(DragonPathOutcome outcome) {
@@ -1305,21 +1310,16 @@ public class DragonAIMovementController {
     }
 
     private int groundPathDetourAllowance(Vec3 target) {
-        if (consecutiveGroundPathFailures <= 0
-                || lastFailedGroundTarget == null
-                || lastFailedGroundTarget.distanceToSqr(target) >= 1.0D) {
-            clearGroundPathFailureHistory();
-            return 0;
-        }
+        // A different destination gets a fresh detour budget, but can still be blocked by the same terrain.
+        return lastFailedGroundTarget != null && lastFailedGroundTarget.distanceToSqr(target) < 1.0D
+                && hasRecentGroundPathFailureHere(dragon.level().getGameTime()) ? FAILED_ROUTE_DETOUR_ALLOWANCE : 0;
+    }
 
+    private boolean hasRecentGroundPathFailureHere(long now) {
         double resetDistance = Math.max(2.0D, dragon.getBbWidth());
-        if (groundPathFailureOrigin == null
-                || groundPathFailureOrigin.distanceToSqr(dragon.position())
-                > resetDistance * resetDistance) {
-            clearGroundPathFailureHistory();
-            return 0;
-        }
-        return FAILED_ROUTE_DETOUR_ALLOWANCE;
+        return groundPathFailureOrigin != null && now >= lastGroundPathFailureAt
+                && now - lastGroundPathFailureAt <= GROUND_PATH_FAILURE_MEMORY_TICKS
+                && groundPathFailureOrigin.distanceToSqr(dragon.position()) <= resetDistance * resetDistance;
     }
 
     private void configureFinalGroundWaypointTolerance(Path path, QueuedWaypoint waypoint) {
@@ -1367,14 +1367,13 @@ public class DragonAIMovementController {
         dragon.combatManager.recordAiDecision("move-ground", "failed:" + reason);
         resetGroundPathState();
         groundFailureSequence++;
-        double resetDistance = Math.max(2.0D, dragon.getBbWidth());
-        if (groundPathFailureOrigin == null
-                || groundPathFailureOrigin.distanceToSqr(dragon.position())
-                > resetDistance * resetDistance) {
+        long now = dragon.level().getGameTime();
+        if (!hasRecentGroundPathFailureHere(now)) {
             consecutiveGroundPathFailures = 0;
             groundPathFailureOrigin = dragon.position();
         }
         consecutiveGroundPathFailures++;
+        lastGroundPathFailureAt = now;
         currentWaypoint = null;
         ignoreInheritedGroundNavigationStuck = false;
         groundPathState = GroundPathState.FAILED;

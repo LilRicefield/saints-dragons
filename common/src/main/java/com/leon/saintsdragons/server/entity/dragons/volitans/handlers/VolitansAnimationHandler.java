@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.volitans.handlers;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -16,11 +17,17 @@ public final class VolitansAnimationHandler {
     public static final String ACTION_CONTROLLER = "volitansAction";
     public static final String AIR_ACTION_CONTROLLER = "volitansAirAction";
     public static final int MOVEMENT_TRIGGER_TRANSITION_TICKS = 2;
+    public static final String SIT_IDLE_TRIGGER = "sit_idle";
+    public static final String SIT_YAWN_TRIGGER = "sit_yawn";
+    public static final String SELF_GROOM_TRIGGER = "sit_self_groom";
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.volitans.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.volitans.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("animation.volitans.run");
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.volitans.sit");
+    private static final RawAnimation SIT_IDLE = RawAnimation.begin().thenPlay("animation.volitans.sit_idle");
+    private static final RawAnimation SIT_YAWN = RawAnimation.begin().thenPlay("animation.volitans.sit_yawn");
+    private static final RawAnimation SELF_GROOM = RawAnimation.begin().thenPlay("animation.volitans.sit_self_groom");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.volitans.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.volitans.up");
     private static final RawAnimation FLAP = RawAnimation.begin().thenLoop("animation.volitans.flap");
@@ -107,6 +114,9 @@ public final class VolitansAnimationHandler {
     public void setupMovementController(AnimationController<Volitans> controller) {
         controller.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
+        controller.triggerableAnim(SIT_IDLE_TRIGGER, SIT_IDLE);
+        controller.triggerableAnim(SIT_YAWN_TRIGGER, SIT_YAWN);
+        controller.triggerableAnim(SELF_GROOM_TRIGGER, SELF_GROOM);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
         AnimationHelper.register(controller, "sleep_underwater", SLEEP_UNDERWATER);
         AnimationHelper.register(controller, "fall_asleep_underwater", FALL_ASLEEP_UNDERWATER);
@@ -159,6 +169,11 @@ public final class VolitansAnimationHandler {
     public PlayState movementPredicate(AnimationState<Volitans> state) {
         if (dragon.isDying()) {
             return PlayState.STOP;
+        }
+        RawAnimation triggered = state.getController().getTriggeredAnimation();
+        if (SIT_IDLE.equals(triggered) || SIT_YAWN.equals(triggered) || SELF_GROOM.equals(triggered)) {
+            state.getController().transitionLength(DragonSeatedIdleComponent.TRANSITION_TICKS);
+            return dragon.canPlaySeatedIdle() ? PlayState.CONTINUE : PlayState.STOP;
         }
         if (SLAMMED.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(SLAM_TRANSITION_TICKS);

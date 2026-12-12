@@ -21,6 +21,20 @@ public final class IgnivorusStatProfile {
     private IgnivorusStatProfile() {
     }
 
+    public static final class SeatedIdle {
+        public static final float VOLUME = 1.1F;
+        public static final int SIT_CALLING_TICKS = 120;
+        public static final int SIT_CALLING_SOUND_TICKS = 142;
+        public static final int SIT_YAWNING_TICKS = 160;
+        public static final int SIT_YAWNING_SOUND_TICKS = 161;
+        public static final int SELF_GROOM_TICKS = 140;
+        public static final int SELF_GROOM_SOUND_TICKS = 177;
+        public static final int SELF_GROOM_SHED_TICK = 55;
+
+        private SeatedIdle() {
+        }
+    }
+
     public static final class ElementalDamage {
         public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
                 "flaming_bite", DragonElement.FIRE,

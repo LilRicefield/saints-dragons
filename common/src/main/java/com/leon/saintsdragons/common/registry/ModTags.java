@@ -108,6 +108,7 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_CINDERVANE = tag("has_cindervane");
         public static final TagKey<Biome> HAS_SYLVESTRIA = tag("has_sylvestria");
         public static final TagKey<Biome> SYLVESTRIA_COLD_BIOMES = tag("sylvestria_cold_biomes");
+        public static final TagKey<Biome> COLD_DRAGON_SPAWN_BIOMES = tag("cold_dragon_spawn_biomes");
         public static final TagKey<Biome> HAS_IVY_HOUSE = tag("has_ivy_house");
         public static final TagKey<Biome> HAS_NULLJAW = tag("has_nulljaw");
         public static final TagKey<Biome> HAS_RAEVYX = tag("has_raevyx");

@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
@@ -3029,7 +3030,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 || isSleepTransitioning()
                 || isOrderedToSit()
                 || isInSitTransition()
-                || areRiderControlsLocked()) {
+                || areRiderControlsLocked()
+                || seatedIdleHoldsAmbient()) {
             return;
         }
         if (getTarget() != null || getActiveAbility() != null || isBreathing() || isBurrowing()) {
@@ -3045,6 +3047,27 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private String selectAmbientGrumble() {
         float roll = this.getRandom().nextFloat();
         return roll < 0.34f ? "grumble1" : (roll < 0.67f ? "grumble2" : "grumble3");
+    }
+
+    @Override
+    protected DragonSeatedIdleComponent createSeatedIdleComponent() {
+        return new DragonSeatedIdleComponent(this, new DragonSeatedIdleComponent.Spec(
+                VolitansAnimationHandler.MOVEMENT_CONTROLLER,
+                DragonSeatedIdleComponent.Clip.vocal(VolitansAnimationHandler.SIT_IDLE_TRIGGER,
+                        VolitansStatProfile.SeatedIdle.SIT_IDLE_TICKS, ModSounds.VOLITANS_SIT_IDLE, 1.0F,
+                        VolitansStatProfile.SeatedIdle.SIT_IDLE_SOUND_TICKS),
+                DragonSeatedIdleComponent.Clip.vocal(VolitansAnimationHandler.SIT_YAWN_TRIGGER,
+                        VolitansStatProfile.SeatedIdle.SIT_YAWN_TICKS, ModSounds.VOLITANS_SIT_YAWN, 1.0F,
+                        VolitansStatProfile.SeatedIdle.SIT_YAWN_SOUND_TICKS),
+                DragonSeatedIdleComponent.Clip.groom(VolitansAnimationHandler.SELF_GROOM_TRIGGER,
+                        VolitansStatProfile.SeatedIdle.SELF_GROOM_TICKS, ModSounds.VOLITANS_SELF_GROOM, 1.0F,
+                        VolitansStatProfile.SeatedIdle.SELF_GROOM_SOUND_TICKS,
+                        VolitansStatProfile.SeatedIdle.SELF_GROOM_SHED_TICK)));
+    }
+
+    @Override
+    protected boolean blocksSeatedIdle() {
+        return isTamingStunned() || isBreathing() || isBurrowing() || isUltimateSlamActive();
     }
 
     public void playEatMovingSound() {

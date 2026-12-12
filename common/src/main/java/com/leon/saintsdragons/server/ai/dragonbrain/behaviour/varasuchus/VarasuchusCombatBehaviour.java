@@ -95,6 +95,12 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
 
         drake.getLookControl().setLookAt(target, 30.0F, 30.0F);
 
+        if (drake.isBasking()) {
+            stopMovement("varasuchus-combat:basking");
+            decision("basking");
+            return;
+        }
+
         if (drake.isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT)) {
             decision("phase-shift");
             return;
@@ -259,7 +265,7 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
     }
 
     public boolean isMovementLocked() {
-        return drake != null && (isPerformingAttack()
+        return drake != null && (drake.isBasking() || isPerformingAttack()
                 || drake.isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT));
     }
 

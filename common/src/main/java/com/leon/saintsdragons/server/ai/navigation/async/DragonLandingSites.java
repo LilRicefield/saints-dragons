@@ -20,6 +20,9 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 public final class DragonLandingSites {
+    private static final double GROUND_ESCAPE_MIN_RISE = 3.0D;
+    private static final double GROUND_ESCAPE_MAX_RISE = 24.0D;
+
     private DragonLandingSites() { }
 
     public static @Nullable Vec3 find(Mob dragon, @Nullable LivingEntity target) {
@@ -41,6 +44,29 @@ public final class DragonLandingSites {
                 position -> hasDrySupport(dragon, position)
                         && position.subtract(origin).dot(direction) >= progress);
     }
+
+    public static @Nullable GroundEscape findGroundEscape(Mob dragon, Vec3 target) {
+        Vec3 origin = dragon.position();
+        Vec3 direction = target.subtract(origin).multiply(1, 0, 1);
+        Vec3 anchor = origin.add(direction.normalize().scale(Math.min(16.0D, direction.length())))
+                .add(0, GROUND_ESCAPE_MAX_RISE, 0);
+        DragonFlightSpace space = space(dragon);
+        double clearance = Math.max(8.0D, dragon.getBbHeight() + 4.0D);
+        double separation = Math.max(4.0D, dragon.getBbWidth());
+        Vec3 touchdown = findNear(dragon, anchor, 12, 0.0D, candidate -> {
+            if (candidate.y < origin.y + GROUND_ESCAPE_MIN_RISE
+                    || horizontalDistance(origin, candidate) < separation || !hasDrySupport(dragon, candidate)) {
+                return false;
+            }
+            Vec3 approach = candidate.add(0, clearance, 0);
+            Vec3 climb = new Vec3(origin.x, approach.y, origin.z);
+            return space.corridorClear(origin, climb) && space.corridorClear(climb, approach);
+        });
+        return touchdown == null ? null : new GroundEscape(touchdown,
+                new Vec3(origin.x, touchdown.y + clearance, origin.z));
+    }
+
+    public record GroundEscape(Vec3 touchdown, Vec3 climb) {}
 
     public static @Nullable Vec3 findAlongCourse(Mob dragon, @Nullable Vec3 destination,
                                                 Vec3 threat, double separation) {

@@ -80,8 +80,9 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
 
     @Override
     public boolean canPlayMovingSound(DragonEntity dragon, SoundEvent sound) {
-        if (sound == ModSounds.IGNIVORUS_SIT_CALLING.get() || sound == ModSounds.IGNIVORUS_SIT_YAWNING.get()) {
-            return dragon instanceof Ignivorus ignivorus && ignivorus.canPlaySitIdleVocal();
+        if (sound == ModSounds.IGNIVORUS_SIT_CALLING.get() || sound == ModSounds.IGNIVORUS_SIT_YAWNING.get()
+                || sound == ModSounds.IGNIVORUS_SELF_GROOM.get()) {
+            return dragon.canPlaySeatedIdle();
         }
         return true;
     }

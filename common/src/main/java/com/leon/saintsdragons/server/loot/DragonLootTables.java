@@ -73,7 +73,7 @@ public final class DragonLootTables {
         LootParams params = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, dragon.position())
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, dragon)
-                .withLuck(player.getLuck())
+                .withLuck(player != null ? player.getLuck() : 0.0F)
                 .create(LootContextParamSets.CHEST);
         List<ItemStack> drops = table.getRandomItems(params);
         for (ItemStack drop : drops) {

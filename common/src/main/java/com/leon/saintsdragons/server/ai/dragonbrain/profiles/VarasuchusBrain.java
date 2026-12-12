@@ -77,7 +77,7 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                     new SetWalkTargetToAttackTargetBehaviour<>((dragon, target) ->
                                     groundStopRange(dragon, target)
                                             + (dragon.getBbWidth() + target.getBbWidth()) * 0.5D,
-                            (dragon, target) -> combat.isMovementLocked()
+                            (dragon, target) -> dragon.isBasking() || combat.isMovementLocked()
                     ),
                     new AsyncWaterChaseTargetBehaviour<>(
                             (dragon, target) -> VarasuchusStatProfile.Brain.WATER_CHASE_SPEED,

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.server.ai.navigation.GroundLedgeJump;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -77,10 +78,23 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         // A press applies only to this movement tick, even if control or travel mode changed.
         riderJumpRequested = false;
         if (!level().isClientSide) {
-            tickRiderGroundJumpAnimationState();
+            tickGroundJumpState();
+        }
+    }
+
+    private void tickGroundJumpState() {
+        if (isInWaterOrBubble()) {
+            aiJumpTicks = 0;
+            stopRiderGroundJumpAnimation();
             if (trackingJumpLanding) {
-                tickGroundJumpLandingAnimation();
+                finishGroundJumpLandingTracking(false);
             }
+            return;
+        }
+
+        tickRiderGroundJumpAnimationState();
+        if (trackingJumpLanding) {
+            tickGroundJumpLandingAnimation();
         }
     }
 
@@ -265,7 +279,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
     }
 
     private void tickGroundJumpLandingAnimation() {
-        if (!isAlive() || !isVehicle() && !jumpTrackingForAi || isInWaterOrBubble()) {
+        if (!isAlive() || !isVehicle() && !jumpTrackingForAi) {
             finishGroundJumpLandingTracking(false);
             return;
         }
@@ -306,6 +320,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
     }
 
     protected void stopGroundJumpAnimation() {
+        stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, "jump");
     }
 
     public boolean isRiddenGroundJumpAirborne() {
@@ -326,7 +341,7 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         }
 
         riderJumpAnimationTicks++;
-        if (this.isInWaterOrBubble() || !this.isVehicle()) {
+        if (!this.isVehicle()) {
             stopRiderGroundJumpAnimation();
             return;
         }

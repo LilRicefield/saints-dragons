@@ -57,6 +57,7 @@ import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThund
 import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThunderlanceAbility;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.common.registry.ModEntities;
@@ -2453,7 +2454,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     private void handleAmbientSounds() {
 
-        if (isDying() || isSleeping() || isSleepTransitioning() || isInSitTransition() || getSleepAmbientCooldownTicks() > 0 || areRiderControlsLocked()) return;
+        if (isDying() || isSleeping() || isSleepTransitioning() || isInSitTransition() || getSleepAmbientCooldownTicks() > 0 || areRiderControlsLocked()
+                || seatedIdleHoldsAmbient()) return;
         tickAmbientVocalSounds(MIN_AMBIENT_DELAY, MAX_AMBIENT_DELAY, this::selectAmbientGrumble);
     }
 
@@ -2995,6 +2997,21 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
     private int getWakeUpAnimationTicks() {
         return 53;
+    }
+
+    @Override
+    protected DragonSeatedIdleComponent createSeatedIdleComponent() {
+        return new DragonSeatedIdleComponent(this, new DragonSeatedIdleComponent.Spec(
+                RaevyxAnimationHandler.MOVEMENT_CONTROLLER,
+                DragonSeatedIdleComponent.Clip.vocal(RaevyxAnimationHandler.SIT_IDLE_TRIGGER,
+                        RaevyxStatProfile.Entity.SIT_IDLE_TICKS, ModSounds.RAEVYX_SIT_IDLE, 1.0F,
+                        RaevyxStatProfile.Entity.SIT_IDLE_SOUND_TICKS),
+                DragonSeatedIdleComponent.Clip.vocal(RaevyxAnimationHandler.SIT_YAWN_TRIGGER,
+                        RaevyxStatProfile.Entity.SIT_YAWN_TICKS, ModSounds.RAEVYX_SIT_YAWN, 1.0F,
+                        RaevyxStatProfile.Entity.SIT_YAWN_SOUND_TICKS),
+                DragonSeatedIdleComponent.Clip.groom(RaevyxAnimationHandler.SELF_GROOM_TRIGGER,
+                        RaevyxStatProfile.Entity.SELF_GROOM_TICKS, ModSounds.RAEVYX_SELF_GROOM, 1.0F,
+                        RaevyxStatProfile.Entity.SELF_GROOM_SOUND_TICKS, RaevyxStatProfile.Entity.SELF_GROOM_SHED_TICK)));
     }
 
     @Override

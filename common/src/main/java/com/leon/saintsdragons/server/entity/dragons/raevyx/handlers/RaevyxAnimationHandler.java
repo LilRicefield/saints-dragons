@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import software.bernie.geckolib.core.animation.*;
@@ -16,6 +17,9 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     public static final String ACTION_CONTROLLER = "raevyxAction";
     private static final String DODGE_AIR_LEFT = "dodge_air_left";
     private static final String DODGE_AIR_RIGHT = "dodge_air_right";
+    public static final String SIT_IDLE_TRIGGER = "sit_idle";
+    public static final String SIT_YAWN_TRIGGER = "sit_yawn";
+    public static final String SELF_GROOM_TRIGGER = "sit_self_groom";
 
     private static final RawAnimation GROUND_IDLE = RawAnimation.begin().thenLoop("animation.raevyx.idle");
     private static final RawAnimation GROUND_WALK = RawAnimation.begin().thenLoop("animation.raevyx.walk");
@@ -43,6 +47,9 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     private static final RawAnimation SUMMON_STORM_AIR = RawAnimation.begin().thenPlay("animation.raevyx.summon_storm_air");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.raevyx.down");
     private static final RawAnimation SIT_UP = RawAnimation.begin().thenPlay("animation.raevyx.up");
+    private static final RawAnimation SIT_IDLE = RawAnimation.begin().thenPlay("animation.raevyx.sit_idle");
+    private static final RawAnimation SIT_YAWN = RawAnimation.begin().thenPlay("animation.raevyx.sit_yawn");
+    private static final RawAnimation SELF_GROOM = RawAnimation.begin().thenPlay("animation.raevyx.sit_self_groom");
     private static final RawAnimation FALL_ASLEEP = RawAnimation.begin().thenPlay("animation.raevyx.fall_asleep");
     private static final RawAnimation WAKE_UP = RawAnimation.begin().thenPlay("animation.raevyx.wake_up");
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.raevyx.swim");
@@ -148,6 +155,9 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
         controller.triggerableAnim("dodge_right", DODGE_RIGHT);
         controller.triggerableAnim("dash_backward", DASH_BACKWARD);
         controller.triggerableAnim("ground_rend", GROUND_REND);
+        controller.triggerableAnim(SIT_IDLE_TRIGGER, SIT_IDLE);
+        controller.triggerableAnim(SIT_YAWN_TRIGGER, SIT_YAWN);
+        controller.triggerableAnim(SELF_GROOM_TRIGGER, SELF_GROOM);
         registerVocalTriggers(controller, MOVEMENT_CONTROLLER);
     }
 
@@ -182,6 +192,11 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     public PlayState movementPredicate(AnimationState<Raevyx> state) {
         if (wyvern.isDying()) {
             return PlayState.STOP;
+        }
+        RawAnimation triggered = state.getController().getTriggeredAnimation();
+        if (SIT_IDLE.equals(triggered) || SIT_YAWN.equals(triggered) || SELF_GROOM.equals(triggered)) {
+            state.getController().transitionLength(DragonSeatedIdleComponent.TRANSITION_TICKS);
+            return wyvern.canPlaySeatedIdle() ? PlayState.CONTINUE : PlayState.STOP;
         }
         if (GROUND_REND.equals(state.getController().getTriggeredAnimation())) {
             state.getController().transitionLength(GROUND_REND_TRANSITION_TICKS);

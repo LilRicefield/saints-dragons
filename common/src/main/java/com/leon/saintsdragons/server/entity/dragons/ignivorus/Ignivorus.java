@@ -3,12 +3,12 @@ package com.leon.saintsdragons.server.entity.dragons.ignivorus;
 import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
-import com.leon.saintsdragons.server.ai.dragonbrain.DragonRestNeeds;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
 import com.leon.saintsdragons.server.entity.part.IgnivorusCollisionState;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.ScreenShakeProfile;
@@ -81,7 +81,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -479,28 +478,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private float cinematicZoomProgress = 0.0F;
     private float prevCinematicZoomProgress = 0.0F;
     private static final int AMBIENT_INTERVAL_TICKS = 200;
-    private static final int SIT_IDLE_INTERVAL_TICKS = 1200;
-    private static final int SIT_IDLE_AMBIENT_GAP_TICKS = 90;
-    private int sitIdleTicks;
-    private int sitIdleVocalDueTicks;
-    @Nullable
-    private SitIdleVocal activeSitIdleVocal;
     private int teethChipDropCooldownTicks = 0;
-
-    private enum SitIdleVocal {
-        CALLING(IgnivorusAnimationHandler.SIT_CALLING, ModSounds.IGNIVORUS_SIT_CALLING, 142),
-        YAWNING(IgnivorusAnimationHandler.SIT_YAWNING, ModSounds.IGNIVORUS_SIT_YAWNING, 161);
-
-        private final String animation;
-        private final Supplier<SoundEvent> sound;
-        private final int clipTicks;
-
-        SitIdleVocal(String animation, Supplier<SoundEvent> sound, int clipTicks) {
-            this.animation = animation;
-            this.sound = sound;
-            this.clipTicks = clipTicks;
-        }
-    }
 
     public Ignivorus(EntityType<? extends Ignivorus> type, Level level) {
         super(type, level);
@@ -936,7 +914,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     private void handleAmbientSounds() {
-        if (tickSitIdleVocal()) {
+        if (seatedIdleHoldsAmbient()) {
             return;
         }
         if (isBaby() || isDying() || isSleeping() || isSleepTransitioning() || areRiderControlsLocked()) {
@@ -956,59 +934,37 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         tickAmbientVocalSounds(AMBIENT_INTERVAL_TICKS, AMBIENT_INTERVAL_TICKS, this::selectAmbientSound);
     }
 
-    public boolean canPlaySitIdleVocal() {
-        return !isBaby() && isAlive() && !isDying()
-                && (level().isClientSide || wantsSeatedPose())
-                && entityData.get(DATA_SIT_PROGRESS) >= maxSitTicks() && !isInSitTransition()
-                && !isSleeping() && !isSleepTransitioning() && !isIncapacitated()
-                && !isVehicle() && !isAerial() && !isInWaterOrBubble() && !isInLava()
-                && !areRiderControlsLocked() && !isSkyfallIdlePause() && !isBreathingFire()
-                && !isBulldozing() && !isLeaping() && getTarget() == null && getActiveAbility() == null;
-    }
-
-    private boolean tickSitIdleVocal() {
-        if (!canPlaySitIdleVocal()) {
-            sitIdleTicks = 0;
-            sitIdleVocalDueTicks = 0;
-            if (activeSitIdleVocal != null) {
-                stopHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, activeSitIdleVocal.animation);
-                activeSitIdleVocal = null;
-            }
-            return false;
-        }
-
-        if (sitIdleVocalDueTicks <= 0) {
-            sitIdleVocalDueTicks = nextSitIdleVocalDue(true);
-        }
-        if (++sitIdleTicks >= sitIdleVocalDueTicks) {
-            sitIdleTicks = 0;
-            activeSitIdleVocal = chooseSitIdleVocal();
-            sitIdleVocalDueTicks = nextSitIdleVocalDue(false);
-            triggerHitboxAnimation(IgnivorusAnimationHandler.MOVEMENT_CONTROLLER, activeSitIdleVocal.animation);
-            getSoundHandler().playMovingEntityClip(activeSitIdleVocal.sound.get(), 1.1F, 1.0F, activeSitIdleVocal.clipTicks);
-        } else if (activeSitIdleVocal != null && sitIdleTicks >= activeSitIdleVocal.clipTicks) {
-            activeSitIdleVocal = null;
-        }
-
-        // Leave room for the preceding ambient clip to finish before the next seated vocal.
-        return activeSitIdleVocal != null || sitIdleTicks >= sitIdleVocalDueTicks - SIT_IDLE_AMBIENT_GAP_TICKS;
+    @Override
+    protected DragonSeatedIdleComponent createSeatedIdleComponent() {
+        return new DragonSeatedIdleComponent(this, new DragonSeatedIdleComponent.Spec(
+                IgnivorusAnimationHandler.MOVEMENT_CONTROLLER,
+                DragonSeatedIdleComponent.Clip.vocal(IgnivorusAnimationHandler.SIT_CALLING,
+                        IgnivorusStatProfile.SeatedIdle.SIT_CALLING_TICKS, ModSounds.IGNIVORUS_SIT_CALLING,
+                        IgnivorusStatProfile.SeatedIdle.VOLUME, IgnivorusStatProfile.SeatedIdle.SIT_CALLING_SOUND_TICKS),
+                DragonSeatedIdleComponent.Clip.vocal(IgnivorusAnimationHandler.SIT_YAWNING,
+                        IgnivorusStatProfile.SeatedIdle.SIT_YAWNING_TICKS, ModSounds.IGNIVORUS_SIT_YAWNING,
+                        IgnivorusStatProfile.SeatedIdle.VOLUME, IgnivorusStatProfile.SeatedIdle.SIT_YAWNING_SOUND_TICKS),
+                DragonSeatedIdleComponent.Clip.groom(IgnivorusAnimationHandler.SELF_GROOM,
+                        IgnivorusStatProfile.SeatedIdle.SELF_GROOM_TICKS, ModSounds.IGNIVORUS_SELF_GROOM,
+                        IgnivorusStatProfile.SeatedIdle.VOLUME, IgnivorusStatProfile.SeatedIdle.SELF_GROOM_SOUND_TICKS,
+                        IgnivorusStatProfile.SeatedIdle.SELF_GROOM_SHED_TICK)));
     }
 
     @Override
-    public boolean isPlayingSeatedVocal() {
-        return activeSitIdleVocal != null;
+    protected boolean blocksSeatedIdle() {
+        return isSkyfallIdlePause() || isBreathingFire() || isBulldozing() || isLeaping();
     }
 
-    private int nextSitIdleVocalDue(boolean first) {
-        if (!isRestingSeated()) return SIT_IDLE_INTERVAL_TICKS;
-        return DragonRestNeeds.vocalDelay(isRestLingering(), first, getRandom().nextFloat());
+    @Override
+    public void triggerSeatedIdleAnimation(String controller, String trigger) {
+        triggerHitboxAnimation(controller, trigger);
     }
 
-    private SitIdleVocal chooseSitIdleVocal() {
-        if (!isRestingSeated()) return getRandom().nextBoolean() ? SitIdleVocal.CALLING : SitIdleVocal.YAWNING;
-        float yawn = DragonRestNeeds.yawnChance(isRestLingering(), canDozeWhileResting(), getSleepPressure());
-        return getRandom().nextFloat() < yawn ? SitIdleVocal.YAWNING : SitIdleVocal.CALLING;
+    @Override
+    public void stopSeatedIdleAnimation(String controller, String trigger) {
+        stopHitboxAnimation(controller, trigger);
     }
+
 
     private String selectAmbientSound() {
         int choice = getRandom().nextInt(isStayOrSitMuted() ? 6 : 9);
@@ -3717,6 +3673,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return false;
         }
         return DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
+                && DragonSpawnRules.passesTemperateSpawnCheck(level, reason, pos, false)
                 && DragonSpawnRules.passesNearbyDragonDensityCheck(level, reason, pos, Ignivorus.class);
     }
     private void tickScreenShake() {

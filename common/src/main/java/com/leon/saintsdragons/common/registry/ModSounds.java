@@ -157,6 +157,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> RAEVYX_DIVE_LOOP = registerSound("raevyx_dive_loop");
     public static final Supplier<SoundEvent> RAEVYX_DIVE_IMPACT = registerSound("raevyx_dive_impact");
     public static final Supplier<SoundEvent> RAEVYX_STEP = registerSound("raevyx_step");
+    public static final Supplier<SoundEvent> RAEVYX_SIT_IDLE = registerSound("raevyx_sit_idle");
+    public static final Supplier<SoundEvent> RAEVYX_SIT_YAWN = registerSound("raevyx_sit_yawn");
+    public static final Supplier<SoundEvent> RAEVYX_SELF_GROOM = registerSound("raevyx_self_groom");
 
     // Cindervane
     public static final Supplier<SoundEvent> CINDERVANE_GRUMBLE_1 = registerSound("cindervane_grumble1");
@@ -202,6 +205,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> VARASUCHUS_EAT = registerSound("varasuchus_eat");
     public static final Supplier<SoundEvent> VARASUCHUS_FLEX = registerSound("varasuchus_flex");
     public static final Supplier<SoundEvent> VARASUCHUS_FLEX2 = registerSound("varasuchus_flex2");
+    public static final Supplier<SoundEvent> VARASUCHUS_SELF_GROOM = registerSound("varasuchus_self_groom");
+    public static final Supplier<SoundEvent> VARASUCHUS_BASKING_BITE = registerSound("varasuchus_exit_basking_and_bite");
     public static final Supplier<SoundEvent> VARASUCHUS_GUARDING = registerSound("varasuchus_guarding");
     public static final Supplier<SoundEvent> VARASUCHUS_PARRY = registerSound("varasuchus_parry");
     public static final Supplier<SoundEvent> VARASUCHUS_STEP = registerSound("varasuchus_step");
@@ -232,6 +237,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> IGNIVORUS_GRUMBLE_3 = registerSound("ignivorus_grumble3");
     public static final Supplier<SoundEvent> IGNIVORUS_SIT_CALLING = registerSound("ignivorus_sit_calling");
     public static final Supplier<SoundEvent> IGNIVORUS_SIT_YAWNING = registerSound("ignivorus_sit_yawning");
+    public static final Supplier<SoundEvent> IGNIVORUS_SELF_GROOM = registerSound("ignivorus_self_groom");
     public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_1 = registerSound("ignivorus_zero_grumble1");
     public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_2 = registerSound("ignivorus_zero_grumble2");
     public static final Supplier<SoundEvent> IGNIVORUS_ZERO_GRUMBLE_3 = registerSound("ignivorus_zero_grumble3");
@@ -282,6 +288,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> VOLITANS_GRUMBLE_1 = registerSound("volitans_grumble1");
     public static final Supplier<SoundEvent> VOLITANS_GRUMBLE_2 = registerSound("volitans_grumble2");
     public static final Supplier<SoundEvent> VOLITANS_GRUMBLE_3 = registerSound("volitans_grumble3");
+    public static final Supplier<SoundEvent> VOLITANS_SIT_IDLE = registerSound("volitans_sit_idle");
+    public static final Supplier<SoundEvent> VOLITANS_SIT_YAWN = registerSound("volitans_sit_yawn");
+    public static final Supplier<SoundEvent> VOLITANS_SELF_GROOM = registerSound("volitans_self_groom");
     public static final Supplier<SoundEvent> VOLITANS_FLAP = registerSound("volitans_flap");
     public static final Supplier<SoundEvent> VOLITANS_EAT = registerSound("volitans_eat");
     public static final Supplier<SoundEvent> VOLITANS_POISON_BALL_READY = registerSound("volitans_poison_ball_ready");

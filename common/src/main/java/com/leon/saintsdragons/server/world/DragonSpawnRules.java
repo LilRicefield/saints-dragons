@@ -1,16 +1,22 @@
 package com.leon.saintsdragons.server.world;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.data.RaevyxStormSavedData;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,6 +30,8 @@ public final class DragonSpawnRules {
     private static final double CINDERVANE_ANY_DRAGON_RADIUS = 128.0D;
     private static final int CINDERVANE_SAME_SPECIES_LIMIT = 2;
     private static final int CINDERVANE_TOTAL_DRAGON_LIMIT = 4;
+    private static final int SHORE_SAMPLE_STEP = 16;
+    private static final int SHORE_SAMPLE_REACH = 32;
 
     private DragonSpawnRules() {
     }
@@ -61,6 +69,43 @@ public final class DragonSpawnRules {
 
     public static boolean hasCaveGroundSpawnSpace(LevelAccessor level, BlockPos pos) {
         return hasDryGroundSpawnSpace(level, pos) && !level.canSeeSky(pos);
+    }
+
+    public static boolean passesTemperateSpawnCheck(LevelAccessor level, MobSpawnType spawnType, BlockPos pos,
+                                                     boolean avoidColdShore) {
+        return !isNaturalWildSpawn(spawnType) || hasTemperateHabitat(level, pos, avoidColdShore);
+    }
+
+    public static boolean blocksColdStructureSpawn(LevelAccessor level, CompoundTag entityTag) {
+        String id = entityTag.getString("id");
+        boolean varasuchus = id.equals("saintsdragons:varasuchus");
+        if (!varasuchus && !id.equals("saintsdragons:ignivorus")) return false;
+
+        // StructureTemplate writes the transformed world position before creating the resident.
+        var coordinates = entityTag.getList("Pos", Tag.TAG_DOUBLE);
+        if (coordinates.size() != 3) return false;
+        BlockPos pos = BlockPos.containing(coordinates.getDouble(0), coordinates.getDouble(1), coordinates.getDouble(2));
+        return !hasTemperateHabitat(level, pos, varasuchus);
+    }
+
+    private static boolean hasTemperateHabitat(LevelAccessor level, BlockPos pos, boolean avoidColdShore) {
+        Holder<Biome> biome = level.getBiome(pos);
+        if (isCold(biome, pos)) return false;
+        if (!avoidColdShore || !biome.is(Biomes.STONY_SHORE)) return true;
+
+        // Sample nearby biome patches while keeping ordinary temperate stony shores eligible.
+        for (int x = -SHORE_SAMPLE_REACH; x <= SHORE_SAMPLE_REACH; x += SHORE_SAMPLE_STEP) {
+            for (int z = -SHORE_SAMPLE_REACH; z <= SHORE_SAMPLE_REACH; z += SHORE_SAMPLE_STEP) {
+                if (x == 0 && z == 0) continue;
+                BlockPos sample = pos.offset(x, 0, z);
+                if (isCold(level.getBiome(sample), sample)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isCold(Holder<Biome> biome, BlockPos pos) {
+        return biome.is(ModTags.Biomes.COLD_DRAGON_SPAWN_BIOMES) || biome.value().coldEnoughToSnow(pos);
     }
 
     public static boolean passesNearbyDragonDensityCheck(LevelAccessor level,

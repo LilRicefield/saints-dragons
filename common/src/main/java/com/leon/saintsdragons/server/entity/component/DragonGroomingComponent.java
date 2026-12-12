@@ -26,6 +26,8 @@ import net.minecraft.world.item.ItemStack;
 
 public final class DragonGroomingComponent {
     public static final int SCALE_REGROWTH_TICKS = 20 * 60 * 5;
+    public static final int SELF_GROOM_INTERVAL_TICKS = 120;
+    public static final int SELF_GROOM_SCALES = 1;
     private static final int PLUCK_SCALE_COUNT = 3;
     private static final int PLUCK_HAPPINESS_PENALTY = 40;
     private static final float PLUCK_HEALTH_COST = 5.0F;
@@ -41,6 +43,7 @@ public final class DragonGroomingComponent {
     private int scaleRegrowthTicks;
     private boolean pluckedThisCycle;
     private long lastBrushTick = -BRUSH_COOLDOWN_TICKS;
+    private int selfGroomCooldownTicks = -1;
 
     public DragonGroomingComponent(DragonEntity dragon) {
         this.dragon = dragon;
@@ -156,6 +159,33 @@ public final class DragonGroomingComponent {
                 pluckedThisCycle = false;
             }
         }
+        if (selfGroomCooldownTicks < 0) {
+            selfGroomCooldownTicks = dragon.getRandom().nextInt(SELF_GROOM_INTERVAL_TICKS);
+        } else if (selfGroomCooldownTicks > 0) {
+            selfGroomCooldownTicks--;
+        }
+    }
+
+    public boolean canSelfGroom() {
+        return isBrushingAvailable() && selfGroomCooldownTicks == 0 && getGroomingLoot(dragon) != null;
+    }
+
+    public boolean shedBySelfGrooming() {
+        if (dragon.level().isClientSide || !dragon.isAlive() || !canSelfGroom()) {
+            return false;
+        }
+        DragonLootTables.dropGroomingLoot(dragon, null, getGroomingLoot(dragon), SELF_GROOM_SCALES);
+        scaleRegrowthTicks = SCALE_REGROWTH_TICKS;
+        pluckedThisCycle = false;
+        selfGroomCooldownTicks = SELF_GROOM_INTERVAL_TICKS;
+        if (dragon.isTame() && dragon.level() instanceof ServerLevel serverLevel && dragon.getOwnerUUID() != null) {
+            DragonCodexSavedData.get(serverLevel).updateDragonStats(dragon.getOwnerUUID(), dragon);
+        }
+        return true;
+    }
+
+    public int getSelfGroomCooldownTicks() {
+        return Math.max(0, selfGroomCooldownTicks);
     }
 
     public boolean isBrushingAvailable() {
@@ -193,11 +223,17 @@ public final class DragonGroomingComponent {
     public void saveToNBT(CompoundTag tag) {
         tag.putInt("ScaleRegrowthTicks", getScaleRegrowthTicks());
         tag.putBoolean("PluckedThisCycle", pluckedThisCycle);
+        if (selfGroomCooldownTicks >= 0) {
+            tag.putInt("SelfGroomCooldownTicks", selfGroomCooldownTicks);
+        }
     }
 
     public void loadFromNBT(CompoundTag tag) {
         scaleRegrowthTicks = Math.max(0, tag.getInt("ScaleRegrowthTicks"));
         pluckedThisCycle = scaleRegrowthTicks > 0 && tag.getBoolean("PluckedThisCycle");
+        if (tag.contains("SelfGroomCooldownTicks")) {
+            selfGroomCooldownTicks = Math.max(0, tag.getInt("SelfGroomCooldownTicks"));
+        }
     }
 
     private static ResourceLocation getGroomingLoot(DragonEntity dragon) {

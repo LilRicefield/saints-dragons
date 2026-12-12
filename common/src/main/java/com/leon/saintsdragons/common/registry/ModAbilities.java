@@ -116,6 +116,7 @@ public final class ModAbilities {
     public static final DragonAbilityType<Cindervane, DieAbility<Cindervane>> CINDERVANE_DIE = register("cindervane_die", DieAbility::new);
 
     public static final DragonAbilityType<Varasuchus, VarasuchusBiteAbility> VARASUCHUS_BITE = register("varasuchus_bite", VarasuchusBiteAbility::new);
+    public static final DragonAbilityType<Varasuchus, VarasuchusBiteAbility> VARASUCHUS_BASKING_BITE = register("varasuchus_basking_bite", VarasuchusBiteAbility::baskingBite);
     public static final DragonAbilityType<Varasuchus, VarasuchusBite2Ability> VARASUCHUS_BITE2 = register("varasuchus_bite2", VarasuchusBite2Ability::new);
     public static final DragonAbilityType<Varasuchus, VarasuchusClawAbility> VARASUCHUS_CLAW = register("varasuchus_claw", VarasuchusClawAbility::new);
     public static final DragonAbilityType<Varasuchus, VarasuchusHornGoreAbility> VARASUCHUS_HORN_GORE = register("varasuchus_horn_gore", VarasuchusHornGoreAbility::new);

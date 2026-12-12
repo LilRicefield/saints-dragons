@@ -385,11 +385,6 @@ public final class Hakuguma extends RideableGroundDragon {
     }
 
     @Override
-    protected void stopGroundJumpAnimation() {
-        animationHandler.stopJumpAnimation();
-    }
-
-    @Override
     public float maxSitTicks() {
         return HakugumaStatProfile.Animation.SIT_TRANSITION_TICKS;
     }

@@ -22,8 +22,8 @@ public final class HakugumaStatProfile {
         public static final float MAX_UP_STEP = 1.25F;
         public static final double MAX_HEALTH = 100.0D;
         public static final double ARMOR = 0.0D;
-        public static final double GROUND_WALK_SPEED = 0.075D;
-        public static final double GROUND_RUN_SPEED = 0.18D;
+        public static final double GROUND_WALK_SPEED = 0.055D;
+        public static final double GROUND_RUN_SPEED = 0.25D;
         public static final double ATTRIBUTE_ATTACK_DAMAGE = 4.0D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 24.0D;
         public static final double TAMING_STUN_HEALTH = 30.0D;

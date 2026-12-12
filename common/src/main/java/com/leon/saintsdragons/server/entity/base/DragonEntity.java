@@ -41,6 +41,7 @@ import com.leon.saintsdragons.server.entity.component.DragonHappinessComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHungerComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRecoveryComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRestComponent;
+import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.component.DragonLookSmoother;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSleepComponent;
@@ -174,6 +175,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_RESTING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SELF_GROOMING =
+            SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DANCING =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SCENT_ASSESSING =
@@ -206,6 +209,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private final DragonHappinessComponent happinessComponent;
     @Nullable
     private final DragonGroomingComponent groomingComponent;
+    @Nullable
+    private final DragonSeatedIdleComponent seatedIdleComponent;
     @Nullable
     private final DragonSitComponent sitComponent;
     private final DragonSitTransitionController sitTransition = new DragonSitTransitionController(this);
@@ -317,6 +322,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.hungerComponent = createHungerComponent();
         this.happinessComponent = createHappinessComponent();
         this.groomingComponent = createGroomingComponent();
+        this.seatedIdleComponent = createSeatedIdleComponent();
         this.sleepComponent = createSleepComponent();
         this.recoveryComponent = createRecoveryComponent();
         this.sitComponent = createSitComponent();
@@ -513,6 +519,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     @Nullable
+    protected DragonSeatedIdleComponent createSeatedIdleComponent() {
+        return null;
+    }
+
+    @Nullable
     protected DragonSleepComponent createSleepComponent() {
         return new DragonSleepComponent(this, DATA_SLEEPING, DATA_SLEEPING_ENTERING, DATA_SLEEPING_EXITING, DATA_NAPPING);
     }
@@ -564,6 +575,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.entityData.define(DATA_NAPPING, false);
         this.entityData.define(DATA_INCAPACITATED, false);
         this.entityData.define(DATA_RESTING, false);
+        this.entityData.define(DATA_SELF_GROOMING, false);
         this.entityData.define(DATA_DANCING, false);
         this.entityData.define(DATA_SCENT_ASSESSING, false);
         this.entityData.define(DATA_TEXTURE_VARIANT, 0);
@@ -1285,6 +1297,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return groomingComponent != null ? groomingComponent.getBrushingProgressPercent() : 100;
     }
 
+    public boolean canSelfGroom() {
+        return groomingComponent != null && groomingComponent.canSelfGroom();
+    }
+
+    public boolean shedFromSelfGrooming() {
+        return groomingComponent != null && groomingComponent.shedBySelfGrooming();
+    }
+
     public boolean isBoundInBinder() {
         return this.boundInBinder;
     }
@@ -1542,6 +1562,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             }
             if (isSleeping() || isSleepingEntering() || isSleepTransitioning()) {
                 startSleepExit();
+            }
+            if (!level().isClientSide && seatedIdleComponent != null) {
+                seatedIdleComponent.interrupt();
             }
             suppressSleep(DAMAGE_SLEEP_SUPPRESSION_TICKS);
 
@@ -2250,7 +2273,43 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public boolean isPlayingSeatedVocal() {
+        return seatedIdleComponent != null && seatedIdleComponent.isPlaying();
+    }
+
+    public final boolean isSelfGrooming() {
+        return entityData.get(DATA_SELF_GROOMING);
+    }
+
+    public final void setSelfGrooming(boolean grooming) {
+        if (!level().isClientSide && entityData.get(DATA_SELF_GROOMING) != grooming) {
+            entityData.set(DATA_SELF_GROOMING, grooming);
+        }
+    }
+
+    protected final boolean seatedIdleHoldsAmbient() {
+        return seatedIdleComponent != null && seatedIdleComponent.holdsAmbient();
+    }
+
+    public boolean canPlaySeatedIdle() {
+        return !isBaby() && isAlive() && !isDying()
+                && (level().isClientSide || wantsSeatedPose())
+                && getSitProgress() >= maxSitTicks() && !isInSitTransition()
+                && !isSleeping() && !isSleepTransitioning() && !isIncapacitated()
+                && !isVehicle() && !isPassenger() && !isInWaterOrBubble() && !isInLava()
+                && !areRiderControlsLocked() && getTarget() == null && getActiveAbility() == null
+                && !(this instanceof RideableDragonBase rideable && rideable.isAerial()) && !blocksSeatedIdle();
+    }
+
+    protected boolean blocksSeatedIdle() {
         return false;
+    }
+
+    public void triggerSeatedIdleAnimation(String controller, String trigger) {
+        triggerAnim(controller, trigger);
+    }
+
+    public void stopSeatedIdleAnimation(String controller, String trigger) {
+        stopTriggeredAnimation(controller, trigger);
     }
 
     public final void onRestStartled() {
@@ -2609,7 +2668,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         prevNeckLookWeight = neckLookWeight;
         prevSeatedLookBlend = seatedLookBlend;
         boolean seated = isSeatedHeadFree();
-        boolean resting = isSleeping() || isSleepTransitioning() || ((isStayOrSitMuted() || isRestingSeated()) && !seated);
+        boolean resting = isSleeping() || isSleepTransitioning() || isSelfGrooming()
+                || ((isStayOrSitMuted() || isRestingSeated()) && !seated);
         neckLookWeight = Mth.approach(neckLookWeight, resting ? 0.0F : 1.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
         seatedLookBlend = Mth.approach(seatedLookBlend, seated ? 1.0F : 0.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
         lookSmoother.sample(Mth.wrapDegrees(yHeadRot - yBodyRot), getXRot());
@@ -2741,10 +2801,13 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             if (careComponentsActive && hungerComponent != null) {
                 hungerComponent.tick();
             }
+            if (careComponentsActive && groomingComponent != null) {
+                groomingComponent.tick();
+            }
+            if (careComponentsActive && seatedIdleComponent != null) {
+                seatedIdleComponent.tick();
+            }
             if (this.isTame() && careComponentsActive) {
-                if (groomingComponent != null) {
-                    groomingComponent.tick();
-                }
                 if (happinessComponent != null) {
                     int currentHunger = hungerComponent != null ? hungerComponent.getHunger() : HUNGER_MAX;
                     happinessComponent.tick(currentHunger);

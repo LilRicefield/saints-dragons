@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.forge.mixin;
 
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -19,7 +20,8 @@ public abstract class StructureTemplateEntityMixin {
             ServerLevelAccessor level,
             CompoundTag entityTag,
             CallbackInfoReturnable<Optional<Entity>> cir) {
-        if (saintsdragons$isStructureSpawnDisabled(entityTag.getString("id"))) {
+        if (saintsdragons$isStructureSpawnDisabled(entityTag.getString("id"))
+                || DragonSpawnRules.blocksColdStructureSpawn(level, entityTag)) {
             cir.setReturnValue(Optional.empty());
         }
     }

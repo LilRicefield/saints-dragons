@@ -15,6 +15,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     public static final String ACTION_CONTROLLER = "ignivorusAction";
     public static final String SIT_CALLING = "sit_calling";
     public static final String SIT_YAWNING = "sit_yawning";
+    public static final String SELF_GROOM = "sit_self_groom";
 
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.idle");
@@ -32,6 +33,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.ignivorus.sit");
     private static final RawAnimation SIT_CALLING_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_calling");
     private static final RawAnimation SIT_YAWNING_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_yawning");
+    private static final RawAnimation SELF_GROOM_ANIMATION = RawAnimation.begin().thenPlay("animation.ignivorus.sit_self_groom");
     private static final RawAnimation FLEX = RawAnimation.begin().thenPlay("animation.ignivorus.flex");
     private static final RawAnimation FLEX2 = RawAnimation.begin().thenPlay("animation.ignivorus.flex2");
     private static final RawAnimation SIT_DOWN = RawAnimation.begin().thenPlay("animation.ignivorus.down");
@@ -134,6 +136,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
         AnimationHelper.registerRestAnimations(controller, GROUND_ANIMATIONS);
         AnimationHelper.register(controller, SIT_CALLING, SIT_CALLING_ANIMATION);
         AnimationHelper.register(controller, SIT_YAWNING, SIT_YAWNING_ANIMATION);
+        AnimationHelper.register(controller, SELF_GROOM, SELF_GROOM_ANIMATION);
         AnimationHelper.register(controller, AnimationHelper.LANDED, LANDED);
         AnimationHelper.register(controller, AnimationHelper.PHASE2_LANDED, PHASE2_LANDED);
         controller.triggerableAnim("phase2_enter",
@@ -216,9 +219,10 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             state.getController().transitionLength(GROUND_TRANSITIONS.idle());
             return PlayState.CONTINUE;
         }
-        if (SIT_CALLING_ANIMATION.equals(triggered) || SIT_YAWNING_ANIMATION.equals(triggered)) {
+        if (SIT_CALLING_ANIMATION.equals(triggered) || SIT_YAWNING_ANIMATION.equals(triggered)
+                || SELF_GROOM_ANIMATION.equals(triggered)) {
             state.getController().transitionLength(0);
-            return dragon.canPlaySitIdleVocal() ? PlayState.CONTINUE : PlayState.STOP;
+            return dragon.canPlaySeatedIdle() ? PlayState.CONTINUE : PlayState.STOP;
         }
         if (!dragon.isDying() && (BULLDOZER_ENTER.equals(triggered) || BULLDOZER_EXIT.equals(triggered))) {
             return playBulldozerTransition(state.getController(), dragon.areRiderControlsLocked());

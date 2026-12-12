@@ -44,6 +44,19 @@ public final class VolitansStatProfile {
         }
     }
 
+    public static final class SeatedIdle {
+        public static final int SIT_IDLE_TICKS = 113;
+        public static final int SIT_IDLE_SOUND_TICKS = 117;
+        public static final int SIT_YAWN_TICKS = 100;
+        public static final int SIT_YAWN_SOUND_TICKS = 91;
+        public static final int SELF_GROOM_TICKS = 130;
+        public static final int SELF_GROOM_SOUND_TICKS = 114;
+        public static final int SELF_GROOM_SHED_TICK = 50;
+
+        private SeatedIdle() {
+        }
+    }
+
     public static final class FlightAnimation {
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;

@@ -213,6 +213,29 @@ public final class VarasuchusStatProfile {
         }
     }
 
+    public static final class SeatedIdle {
+        public static final int SELF_GROOM_TICKS = 100;
+        public static final int SELF_GROOM_SOUND_TICKS = 118;
+        public static final int SELF_GROOM_SHED_TICK = 50;
+
+        private SeatedIdle() {
+        }
+    }
+
+    public static final class Basking {
+        public static final int ENTER_TICKS = 50;
+        public static final int MAX_BASK_TICKS = 20 * 20;
+        public static final int EXIT_TICKS = 50;
+        public static final int BLEND_TICKS = 4;
+        public static final int THREAT_WAIT_TICKS = 20;
+        public static final int BITE_TICKS = 20;
+        public static final int BITE_HIT_TICK = 5;
+        public static final int BITE_SOUND_TICKS = 16;
+
+        private Basking() {
+        }
+    }
+
     public static final class HornGoreAbility {
         public static final float DEFAULT_PHASE1_DAMAGE = (float) Config.HORN_PHASE1_DAMAGE;
         public static final float DEFAULT_PHASE2_DAMAGE = (float) Config.HORN_PHASE2_DAMAGE;

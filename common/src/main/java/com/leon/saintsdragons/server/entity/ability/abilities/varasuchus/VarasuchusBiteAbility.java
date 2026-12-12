@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.DragonMeleeGeometry;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.VarasuchusAnimationHandler;
+import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.VarasuchusBaskingHandler;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -38,12 +39,48 @@ public class VarasuchusBiteAbility extends DragonAbility<Varasuchus> {
             new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.BiteAbility.ACTIVE_TICKS),
             new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.BiteAbility.RECOVERY_TICKS)
     };
+    private static final DragonAbilitySection[] BASKING_TRACK = new DragonAbilitySection[] {
+            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.Basking.BITE_HIT_TICK - 1),
+            new AbilitySectionDuration(ACTIVE, 1),
+            new AbilitySectionDuration(RECOVERY,
+                    VarasuchusStatProfile.Basking.BITE_TICKS - VarasuchusStatProfile.Basking.BITE_HIT_TICK)
+    };
 
+    private final boolean baskingBite;
     private boolean appliedHit;
+    private LivingEntity baskingTarget;
 
     public VarasuchusBiteAbility(DragonAbilityType<Varasuchus, VarasuchusBiteAbility> type,
                                  Varasuchus user) {
-        super(type, user, TRACK, VarasuchusStatProfile.BiteAbility.COOLDOWN_TICKS);
+        this(type, user, false);
+    }
+
+    private VarasuchusBiteAbility(DragonAbilityType<Varasuchus, VarasuchusBiteAbility> type,
+                                  Varasuchus user, boolean baskingBite) {
+        super(type, user, baskingBite ? BASKING_TRACK : TRACK, VarasuchusStatProfile.BiteAbility.COOLDOWN_TICKS);
+        this.baskingBite = baskingBite;
+    }
+
+    public static VarasuchusBiteAbility baskingBite(DragonAbilityType<Varasuchus, VarasuchusBiteAbility> type,
+                                                  Varasuchus user) {
+        return new VarasuchusBiteAbility(type, user, true);
+    }
+
+    @Override
+    public boolean tryAbility() {
+        if (!baskingBite) return super.tryAbility();
+        Varasuchus dragon = getUser();
+        LivingEntity target = dragon.getTarget();
+        if (dragon.getBaskingPhase() != VarasuchusBaskingHandler.Phase.BASKING
+                || !VarasuchusBaskingHandler.canSnapAt(dragon, target)) return false;
+        baskingTarget = target;
+        return true;
+    }
+
+    @Override
+    protected boolean canContinueUsing() {
+        return !baskingBite || getUser().getBaskingPhase() == VarasuchusBaskingHandler.Phase.BITE
+                && !getUser().isInWaterOrBubble() && !getUser().isVehicle();
     }
 
     @Override
@@ -54,9 +91,16 @@ public class VarasuchusBiteAbility extends DragonAbility<Varasuchus> {
 
         if (section.sectionType == STARTUP) {
             Varasuchus dragon = getUser();
-            dragon.triggerAnim(VarasuchusAnimationHandler.ACTION_CONTROLLER, "bite");
-            if (!dragon.level().isClientSide) {
-                dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_BITE1.get(), 1.0f, 1.0f, SOUND_TICKS);
+            if (baskingBite) {
+                if (!dragon.level().isClientSide) {
+                    dragon.getSoundHandler().playMovingEntityClip(ModSounds.VARASUCHUS_BASKING_BITE.get(),
+                            1.0F, 1.0F, VarasuchusStatProfile.Basking.BITE_SOUND_TICKS);
+                }
+            } else {
+                dragon.triggerAnim(VarasuchusAnimationHandler.ACTION_CONTROLLER, "bite");
+                if (!dragon.level().isClientSide) {
+                    dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_BITE1.get(), 1.0f, 1.0f, SOUND_TICKS);
+                }
             }
             appliedHit = false;
         }
@@ -101,6 +145,10 @@ public class VarasuchusBiteAbility extends DragonAbility<Varasuchus> {
 
     private List<LivingEntity> findAllTargetsInCone() {
         Varasuchus dragon = getUser();
+        if (baskingBite) {
+            return dragon.getTarget() == baskingTarget && VarasuchusBaskingHandler.canSnapAt(dragon, baskingTarget)
+                    ? List.of(baskingTarget) : List.of();
+        }
         boolean ridden = dragon.getControllingPassenger() != null;
 
         if (!ridden) {

@@ -46,7 +46,7 @@ public class VarasuchusModel extends DragonGeoModel<Varasuchus> {
     @Override
     public void setCustomAnimations(Varasuchus entity, long instanceId, AnimationState<Varasuchus> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
-        if (DraconicCodexScreen.RENDERING_IN_GUI.get()) {
+        if (DraconicCodexScreen.RENDERING_IN_GUI.get() || entity.isBasking()) {
             return;
         }
         EntityModelData modelData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
