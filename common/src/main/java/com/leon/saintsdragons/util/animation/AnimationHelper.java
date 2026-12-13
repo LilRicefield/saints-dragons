@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.interfaces.DancingEntity;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -420,26 +421,22 @@ public final class AnimationHelper {
                                                  RawAnimation walkAnimation,
                                                  RawAnimation runAnimation,
                                                  boolean treatAnimationStateMovingAsWalk) {
+        setAndContinue(state, groundAnimation(state, dragon, idleAnimation, walkAnimation, runAnimation,
+                treatAnimationStateMovingAsWalk));
+        return PlayState.CONTINUE;
+    }
+
+    private static RawAnimation groundAnimation(AnimationState<?> state, RideableDragonBase dragon,
+                                                RawAnimation idleAnimation, RawAnimation walkAnimation,
+                                                RawAnimation runAnimation, boolean treatAnimationStateMovingAsWalk) {
         int groundState = dragon.getEffectiveGroundState();
         if (dragon.isVehicle()) {
-            if (groundState == 2 || dragon.isRunning()) {
-                setAndContinue(state, runAnimation);
-            } else if (groundState == 1 || dragon.isWalking() || (treatAnimationStateMovingAsWalk && state.isMoving())) {
-                setAndContinue(state, walkAnimation);
-            } else {
-                setAndContinue(state, idleAnimation);
-            }
-            return PlayState.CONTINUE;
+            if (groundState == 2 || dragon.isRunning()) return runAnimation;
+            return groundState == 1 || dragon.isWalking() || (treatAnimationStateMovingAsWalk && state.isMoving())
+                    ? walkAnimation : idleAnimation;
         }
-
-        if (groundState == 2 || (state.isMoving() && dragon.shouldUseRunAnimation())) {
-            setAndContinue(state, runAnimation);
-        } else if (groundState == 1 || state.isMoving()) {
-            setAndContinue(state, walkAnimation);
-        } else {
-            setAndContinue(state, idleAnimation);
-        }
-        return PlayState.CONTINUE;
+        if (groundState == 2 || (state.isMoving() && dragon.shouldUseRunAnimation())) return runAnimation;
+        return groundState == 1 || state.isMoving() ? walkAnimation : idleAnimation;
     }
 
     public static PlayState handleGroundMovement(AnimationState<?> state,
@@ -461,31 +458,13 @@ public final class AnimationHelper {
                                                  int movingTransitionTicks,
                                                  int idleTransitionTicks,
                                                  boolean treatAnimationStateMovingAsWalk) {
-        int groundState = dragon.getEffectiveGroundState();
-        if (dragon.isVehicle()) {
-            if (groundState == 2 || dragon.isRunning()) {
-                state.getController().transitionLength(movingTransitionTicks);
-                setAndContinue(state, runAnimation);
-            } else if (groundState == 1 || dragon.isWalking() || (treatAnimationStateMovingAsWalk && state.isMoving())) {
-                state.getController().transitionLength(movingTransitionTicks);
-                setAndContinue(state, walkAnimation);
-            } else {
-                state.getController().transitionLength(idleTransitionTicks);
-                setAndContinue(state, idleAnimation);
-            }
-            return PlayState.CONTINUE;
+        RawAnimation selected = groundAnimation(state, dragon, idleAnimation, walkAnimation, runAnimation,
+                treatAnimationStateMovingAsWalk);
+        state.getController().transitionLength(selected == idleAnimation ? idleTransitionTicks : movingTransitionTicks);
+        if (state.getController() instanceof ChimeraGroundController<?> chimera && !dragon.isBaby()) {
+            selected = chimera.selectGait(selected, idleAnimation, walkAnimation, runAnimation);
         }
-
-        if (groundState == 2 || (state.isMoving() && dragon.shouldUseRunAnimation())) {
-            state.getController().transitionLength(movingTransitionTicks);
-            setAndContinue(state, runAnimation);
-        } else if (groundState == 1 || state.isMoving()) {
-            state.getController().transitionLength(movingTransitionTicks);
-            setAndContinue(state, walkAnimation);
-        } else {
-            state.getController().transitionLength(idleTransitionTicks);
-            setAndContinue(state, idleAnimation);
-        }
+        setAndContinue(state, selected);
         return PlayState.CONTINUE;
     }
 

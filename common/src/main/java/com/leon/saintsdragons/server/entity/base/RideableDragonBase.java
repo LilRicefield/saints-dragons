@@ -15,6 +15,7 @@ import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.network.MessageDragonRideInput;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -1268,6 +1269,8 @@ public abstract class RideableDragonBase extends DragonEntity {
                 || movement.getAnimationState() == AnimationController.State.STOPPED) {
             return false;
         }
+        // Chimera keeps a stable idle base while blending the requested walk or run over it.
+        if (movement instanceof ChimeraGroundController<?> chimera && chimera.isMovingGait()) return true;
         var current = movement.getCurrentAnimation();
         if (current == null) return false;
         String name = current.animation().name();

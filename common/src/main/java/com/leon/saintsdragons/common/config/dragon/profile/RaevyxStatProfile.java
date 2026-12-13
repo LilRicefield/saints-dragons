@@ -186,6 +186,12 @@ public final class RaevyxStatProfile {
         public static final float SPRINT_CYCLE_TICKS = (float) (SPRINT_CYCLE_SECONDS * 20.0D);
         public static final float IDLE_CYCLE_TICKS = (float) (IDLE_CYCLE_SECONDS * 20.0D);
         public static final int BLEND_ENTRY_TICKS = 6;
+        public static final List<String> MOMENTUM_BONES = List.of(
+                "heightController", "upperbody", "hip",
+                "leftwing", "leftwingarm", "leftinnerphalanges", "leftmiddlephalanges",
+                "leftmostmiddlephalanges", "leftouterphalanges",
+                "rightwing", "rightwingarm", "rightinnerphalanges", "rightmiddlephalanges",
+                "rightmostmiddlephalanges", "rightouterphalanges");
         public static final float MIN_AUDIBLE_WINGBEAT_WEIGHT = 0.25F;
         private static final float DIVE_WING_ARM_MAX_WEIGHT = 0.85F;
         public static final DragonFlightBlend.Profile BLEND_PROFILE = new DragonFlightBlend.Profile(

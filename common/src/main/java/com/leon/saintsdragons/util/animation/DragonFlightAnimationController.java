@@ -3,9 +3,9 @@ package com.leon.saintsdragons.util.animation;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraPoseMixer;
+import com.leon.saintsdragons.util.animation.chimera.FlightBlend;
 import net.minecraft.util.Mth;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animatable.model.CoreGeoModel;
 import software.bernie.geckolib.core.animation.Animation;
@@ -19,11 +19,11 @@ import software.bernie.geckolib.core.state.BoneSnapshot;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.leon.saintsdragons.util.animation.chimera.ChimeraPoseMixer.*;
+
 /** Blends only the flight layer, before the model's procedural neck, tail and dive offsets */
-public final class DragonFlightAnimationController<T extends RideableFlyingDragon> extends EntityAnimationController<T> {
-    private static final int ROTATION = 1;
-    private static final int POSITION = 2;
-    private static final int SCALE = 4;
+public class DragonFlightAnimationController<T extends RideableFlyingDragon> extends EntityAnimationController<T> {
+    private final ChimeraPoseMixer mixer = new ChimeraPoseMixer();
     private Animation glide;
     private Animation glideDown;
     private Animation flap;
@@ -46,9 +46,6 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
     private final float[] sprintPose = new float[9];
     private final float[] idlePose = new float[9];
     private final float[] mixedPose = new float[9];
-    private final Quaternionf rotation = new Quaternionf();
-    private final Quaternionf otherRotation = new Quaternionf();
-    private final Vector3f angles = new Vector3f();
     private double entryTime = Double.NaN;
     private int actionReturnTicks = -1;
     private int entryBlendTicks;
@@ -93,20 +90,18 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         if (!prepareBlend(model, seekTime)) {
             return;
         }
-        float entryWeight = entryWeight(seekTime);
+        float progress = entryWeight(seekTime);
+        float entryWeight = poseEntryWeight(progress);
         if (needsEntryPose) {
             if (entryWeight < 1.0F) captureEntryPose(bones, snapshots);
             needsEntryPose = false;
         }
         float partialTick = state.getPartialTick();
-        DragonFlightBlend blend = animatable.getFlightBlend();
-        float flapWeight = blend.flap(partialTick);
-        float sprintWeight = blend.sprint(partialTick);
-        float idleWeight = blend.idle(partialTick);
-        float poweredWeight = Mth.clamp(flapWeight + sprintWeight, 0.0F, 1.0F);
-        float sprintShare = poweredWeight > 0.0001F ? sprintWeight / poweredWeight : 0.0F;
-        float diveWeight = getAuthoredDiveWeight(partialTick) * entryWeight;
-        double phase = blend.phase(partialTick);
+        FlightBlend weights = poseWeights(partialTick);
+        float poweredWeight = weights.powered();
+        float sprintShare = weights.sprintShare();
+        float diveWeight = glideDown == null ? 0.0F : weights.dive() * entryWeight;
+        double phase = animatable.getFlightBlend().phase(partialTick);
         double flapSourceTime = profile.clips().flap().sourceTick(phase, flap.length());
         double sprintSourceTime = profile.clips().sprint().sourceTick(phase, sprint.length());
         double idleSourceTime = profile.clips().idle().sourceTick(phase, idle.length());
@@ -127,12 +122,12 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
                     profile.clips().sprint().continuousMolang() ? sprintSourceTime : sprintTime, sprintPose);
             DragonAnimationSampler.sample(idleTracks.get(name), idleTime,
                     profile.clips().idle().continuousMolang() ? idleSourceTime : idleTime, idlePose);
-            mix(flapPose, sprintPose, sprintShare, mixedPose, initial);
-            mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
-            mix(mixedPose, idlePose, idleWeight, mixedPose, initial);
+            mixer.mix(flapPose, sprintPose, sprintShare, mixedPose, initial);
+            mixer.mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
+            mixer.mix(mixedPose, idlePose, weights.idle(), mixedPose, initial);
             if (entryWeight < 1.0F) {
                 float[] from = entryPose.get(name);
-                if (from != null) mix(from, mixedPose, entryWeight, mixedPose, initial);
+                if (from != null) mixer.mix(from, mixedPose, entryWeight, mixedPose, initial);
             }
             BoneAnimation diveTrack = diveWeight > 0.0F ? glideDownTracks.get(name) : null;
             if (diveTrack != null) {
@@ -149,7 +144,7 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
             entryChannels.clear();
             entryChannels.putAll(flightChannels);
         }
-        playBlendedWingbeat(partialTick, entryWeight);
+        playBlendedWingbeat(partialTick, progress);
     }
 
     @Override
@@ -162,6 +157,18 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
 
     private float entryWeight(double tick) {
         return entryBlendTicks <= 0 ? 1.0F : Mth.clamp((float) ((tick - entryTime) / entryBlendTicks), 0.0F, 1.0F);
+    }
+
+    protected float poseEntryWeight(float progress) {
+        return progress;
+    }
+
+    protected final double flightEntryTime() {
+        return entryTime;
+    }
+
+    protected final int flightEntryTicks() {
+        return entryBlendTicks;
     }
 
     private boolean prepareBlend(CoreGeoModel<T> model, double tick) {
@@ -212,18 +219,24 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         return true;
     }
 
-    private void playBlendedWingbeat(float partialTick, float entryWeight) {
+    protected FlightBlend poseWeights(float partialTick) {
+        return sampleWeights(partialTick);
+    }
+
+    protected final FlightBlend sampleWeights(float partialTick) {
         DragonFlightBlend blend = animatable.getFlightBlend();
-        float flapWeight = blend.flap(partialTick);
-        float sprintWeight = blend.sprint(partialTick);
-        float idleWeight = blend.idle(partialTick);
-        float poweredWeight = Mth.clamp(flapWeight + sprintWeight, 0.0F, 1.0F);
-        float sprintShare = poweredWeight > 0.0001F ? sprintWeight / poweredWeight : 0.0F;
-        double phase = blend.phase(partialTick);
-        float audibleWeight = poweredWeight * (1.0F - idleWeight) + idleWeight;
-        float idleSoundShare = audibleWeight > 0.0001F ? idleWeight / audibleWeight : 0.0F;
-        audibleWeight *= 1.0F - getAuthoredDiveWeight(partialTick) * entryWeight;
-        playWingbeat(phase, audibleWeight * entryWeight, sprintShare, idleSoundShare);
+        return new FlightBlend(blend.flap(partialTick), blend.sprint(partialTick), blend.idle(partialTick),
+                getAuthoredDiveWeight(partialTick));
+    }
+
+    private void playBlendedWingbeat(float partialTick, float entryWeight) {
+        // Keep sound markers on the synchronized stroke, independent of render history
+        FlightBlend weights = sampleWeights(partialTick);
+        float audibleWeight = weights.powered() * (1.0F - weights.idle()) + weights.idle();
+        float idleSoundShare = audibleWeight > 0.0001F ? weights.idle() / audibleWeight : 0.0F;
+        audibleWeight *= 1.0F - weights.dive() * entryWeight;
+        playWingbeat(animatable.getFlightBlend().phase(partialTick), audibleWeight * entryWeight,
+                weights.sprintShare(), idleSoundShare);
     }
 
     private float getAuthoredDiveWeight(float partialTick) {
@@ -270,71 +283,21 @@ public final class DragonFlightAnimationController<T extends RideableFlyingDrago
         }
     }
 
-    private static int channels(BoneAnimation track) {
-        return (track.rotationKeyFrames().xKeyframes().isEmpty() ? 0 : ROTATION)
-                | (track.positionKeyFrames().xKeyframes().isEmpty() ? 0 : POSITION)
-                | (track.scaleKeyFrames().xKeyframes().isEmpty() ? 0 : SCALE);
-    }
-
     private void captureEntryPose(Map<String, CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots) {
         for (String name : entryChannels.keySet()) {
             CoreGeoBone bone = bones.get(name);
             if (bone == null) continue;
             BoneSnapshot initial = bone.getInitialSnapshot();
             BoneSnapshot pose = snapshots.getOrDefault(name, initial);
-            entryPose.put(name, new float[] {
-                    pose.getRotX() - initial.getRotX(), pose.getRotY() - initial.getRotY(), pose.getRotZ() - initial.getRotZ(),
-                    pose.getOffsetX(), pose.getOffsetY(), pose.getOffsetZ(), pose.getScaleX(), pose.getScaleY(), pose.getScaleZ()});
+            entryPose.put(name, capture(pose, initial));
         }
-    }
-
-    private void mix(float[] from, float[] to, float weight, float[] result, BoneSnapshot initial) {
-        if (weight <= 0.0F || weight >= 1.0F) {
-            System.arraycopy(weight <= 0.0F ? from : to, 0, result, 0, result.length);
-            return;
-        }
-        // Z/Y/X matches GeckoLib's bone transform order. Slerp avoids Euler wrap and twisting artifacts.
-        rotation.rotationZYX(from[2] + initial.getRotZ(), from[1] + initial.getRotY(), from[0] + initial.getRotX());
-        otherRotation.rotationZYX(to[2] + initial.getRotZ(), to[1] + initial.getRotY(), to[0] + initial.getRotX());
-        rotation.slerp(otherRotation, weight).getEulerAnglesZYX(angles);
-        result[0] = angles.x - initial.getRotX();
-        result[1] = angles.y - initial.getRotY();
-        result[2] = angles.z - initial.getRotZ();
-        for (int i = 3; i < result.length; i++) result[i] = Mth.lerp(weight, from[i], to[i]);
     }
 
     private void mixDivePose(float[] pose, float[] divePose, float weight, BoneSnapshot initial, int channels) {
         if ((channels & ROTATION) == 0) System.arraycopy(pose, 0, divePose, 0, 3);
         if ((channels & POSITION) == 0) System.arraycopy(pose, 3, divePose, 3, 3);
         if ((channels & SCALE) == 0) System.arraycopy(pose, 6, divePose, 6, 3);
-        mix(pose, divePose, weight, pose, initial);
-    }
-
-    private static void writePose(BoneAnimationQueue queue, float[] pose, int channels) {
-        queue.rotationXQueue().clear();
-        queue.rotationYQueue().clear();
-        queue.rotationZQueue().clear();
-        queue.positionXQueue().clear();
-        queue.positionYQueue().clear();
-        queue.positionZQueue().clear();
-        queue.scaleXQueue().clear();
-        queue.scaleYQueue().clear();
-        queue.scaleZQueue().clear();
-        if ((channels & ROTATION) != 0) {
-            queue.addRotationXPoint(null, 1, 1, pose[0], pose[0]);
-            queue.addRotationYPoint(null, 1, 1, pose[1], pose[1]);
-            queue.addRotationZPoint(null, 1, 1, pose[2], pose[2]);
-        }
-        if ((channels & POSITION) != 0) {
-            queue.addPosXPoint(null, 1, 1, pose[3], pose[3]);
-            queue.addPosYPoint(null, 1, 1, pose[4], pose[4]);
-            queue.addPosZPoint(null, 1, 1, pose[5], pose[5]);
-        }
-        if ((channels & SCALE) != 0) {
-            queue.addScaleXPoint(null, 1, 1, pose[6], pose[6]);
-            queue.addScaleYPoint(null, 1, 1, pose[7], pose[7]);
-            queue.addScaleZPoint(null, 1, 1, pose[8], pose[8]);
-        }
+        mixer.mix(pose, divePose, weight, pose, initial);
     }
 
     private void playWingbeat(double phase, float weight, float sprintShare, float idleShare) {

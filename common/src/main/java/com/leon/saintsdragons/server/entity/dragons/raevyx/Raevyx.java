@@ -41,7 +41,6 @@ import com.leon.saintsdragons.server.entity.interfaces.*;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxAnimationHandler;
-import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxTamingHandler;
 import com.leon.saintsdragons.server.entity.controller.raevyx.RaevyxRiderController;
@@ -70,6 +69,8 @@ import java.util.Map;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -623,7 +624,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         this.animationHandler = new RaevyxAnimationHandler(this);
         this.riderController = new RaevyxRiderController(this);
         this.diveImpactAbility = new RaevyxThunderfallAbility(this);
-        this.movementController = new EntityAnimationController<>(this, "movement", 2, animationHandler::movementPredicate);
+        this.movementController = new ChimeraGroundController<>(this, 2, animationHandler::movementPredicate);
         this.actionController = new EntityAnimationController<>(this, RaevyxAnimationHandler.ACTION_CONTROLLER, 3, state -> {
             if (isTamingStunned()) {
                 return PlayState.STOP;
@@ -631,7 +632,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return animationHandler.raevyxActionPredicate(state);
         });
         this.fastActionController = new EntityAnimationController<>(this, RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, 1, animationHandler::raevyxFastActionPredicate);
-        this.flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(), animationHandler::flightPredicate);
+        this.flightController = new ChimeraFlightController<>(this, getFlightAnimationTransitionTicks(),
+                animationHandler::flightPredicate, RaevyxStatProfile.FlightAnimation.MOMENTUM_BONES);
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);
         setupAnimationControllers();
