@@ -34,6 +34,8 @@ public final class SaintsDragonEntityLootProvider extends EntityLootSubProvider 
                 .withPool(meatPool(ModItems.RAW_ATROXIIA_FLESH.get(), 3, 6, true)));
         add(ModEntities.CINDERVANE.get(), LootTable.lootTable()
                 .withPool(meatPool(ModItems.RAW_CINDERVANE_MEAT.get(), 2, 5, true)));
+        add(ModEntities.HAKUGUMA.get(), LootTable.lootTable()
+                .withPool(meatPool(ModItems.RAW_HAKUGUMA_MEAT.get(), 4, 8, true)));
         add(ModEntities.NULLJAW.get(), LootTable.lootTable()
                 .withPool(meatPool(ModItems.RAW_NULLJAW_MEAT.get(), 1, 3, true)));
         add(ModEntities.RAEVYX.get(), LootTable.lootTable()
@@ -42,6 +44,8 @@ public final class SaintsDragonEntityLootProvider extends EntityLootSubProvider 
                 .withPool(meatPool(ModItems.RAW_RAEVYX_MEAT.get(), 4, 8, true)));
         add(ModEntities.STEGONAUT.get(), LootTable.lootTable()
                 .withPool(meatPool(ModItems.RAW_STEGONAUT_MEAT.get(), 4, 8, true)));
+        add(ModEntities.SYLVESTRIA.get(), LootTable.lootTable()
+                .withPool(meatPool(ModItems.RAW_SYLVESTRIA_MEAT.get(), 3, 6, true)));
         add(ModEntities.VARASUCHUS.get(), LootTable.lootTable()
                 .withPool(meatPool(ModItems.RAW_VARASUCHUS_RIBS.get(), 5, 10, true)));
         add(ModEntities.IGNIVORUS.get(), LootTable.lootTable()
@@ -125,10 +129,12 @@ public final class SaintsDragonEntityLootProvider extends EntityLootSubProvider 
         return Stream.of(
                 ModEntities.ATROXIIA.get(),
                 ModEntities.CINDERVANE.get(),
+                ModEntities.HAKUGUMA.get(),
                 ModEntities.IGNIVORUS.get(),
                 ModEntities.NULLJAW.get(),
                 ModEntities.RAEVYX.get(),
                 ModEntities.STEGONAUT.get(),
+                ModEntities.SYLVESTRIA.get(),
                 ModEntities.VARASUCHUS.get(),
                 ModEntities.VOLITANS.get()
         );

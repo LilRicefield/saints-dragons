@@ -696,6 +696,7 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     private void backfillNormalEggTimerTuning(Path path, ResourceLocation id, DragonAttributeConfig mergedConfig) {
         boolean applies = id.equals(CINDERVANE_ID)
                 || id.equals(ATROXIIA_ID)
+                || id.equals(HAKUGUMA_ID)
                 || id.equals(VARASUCHUS_ID)
                 || id.equals(IGNIVORUS_ID)
                 || id.equals(STEGONAUT_ID)

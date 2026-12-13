@@ -40,6 +40,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
     protected void addTags(@NotNull HolderLookup.Provider provider) {
         copy(ModTags.Blocks.ATROXIIA_EGGS, ModTags.Items.ATROXIIA_EGGS);
         copy(ModTags.Blocks.SYLVESTRIA_EGGS, ModTags.Items.SYLVESTRIA_EGGS);
+        copy(ModTags.Blocks.HAKUGUMA_EGGS, ModTags.Items.HAKUGUMA_EGGS);
         copy(ModTags.Blocks.CINDERVANE_EGGS, ModTags.Items.CINDERVANE_EGGS);
         copy(ModTags.Blocks.IGNIVORUS_EGGS, ModTags.Items.IGNIVORUS_EGGS);
         copy(ModTags.Blocks.RAEVYX_EGGS, ModTags.Items.RAEVYX_EGGS);
@@ -50,6 +51,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.DRAGON_EGGS)
                 .addTag(ModTags.Items.ATROXIIA_EGGS)
                 .addTag(ModTags.Items.SYLVESTRIA_EGGS)
+                .addTag(ModTags.Items.HAKUGUMA_EGGS)
                 .addTag(ModTags.Items.CINDERVANE_EGGS)
                 .addTag(ModTags.Items.IGNIVORUS_EGGS)
                 .addTag(ModTags.Items.RAEVYX_EGGS)
@@ -112,10 +114,12 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.DRAGON_DROPS)
                 .add(ModItems.RAW_ATROXIIA_FLESH.get())
                 .add(ModItems.RAW_CINDERVANE_MEAT.get())
+                .add(ModItems.RAW_HAKUGUMA_MEAT.get())
                 .add(ModItems.RAW_IGNIVORUS_MEAT.get())
                 .add(ModItems.RAW_NULLJAW_MEAT.get())
                 .add(ModItems.RAW_RAEVYX_MEAT.get())
                 .add(ModItems.RAW_STEGONAUT_MEAT.get())
+                .add(ModItems.RAW_SYLVESTRIA_MEAT.get())
                 .add(ModItems.RAW_VARASUCHUS_RIBS.get())
                 .add(ModItems.RAW_VOLITANS_MEAT.get())
                 .addTag(ModTags.Items.DRAGON_PARTS)

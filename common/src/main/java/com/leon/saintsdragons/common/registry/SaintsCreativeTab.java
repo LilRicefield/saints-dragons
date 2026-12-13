@@ -55,6 +55,8 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.COOKED_ATROXIIA_FLESH.get());
                                 output.accept(ModItems.RAW_CINDERVANE_MEAT.get());
                                 output.accept(ModItems.COOKED_CINDERVANE_MEAT.get());
+                                output.accept(ModItems.RAW_HAKUGUMA_MEAT.get());
+                                output.accept(ModItems.COOKED_HAKUGUMA_MEAT.get());
                                 output.accept(ModItems.RAW_IGNIVORUS_MEAT.get());
                                 output.accept(ModItems.COOKED_IGNIVORUS_MEAT.get());
                                 output.accept(ModItems.RAW_NULLJAW_MEAT.get());
@@ -63,6 +65,8 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.COOKED_RAEVYX_MEAT.get());
                                 output.accept(ModItems.RAW_STEGONAUT_MEAT.get());
                                 output.accept(ModItems.COOKED_STEGONAUT_MEAT.get());
+                                output.accept(ModItems.RAW_SYLVESTRIA_MEAT.get());
+                                output.accept(ModItems.COOKED_SYLVESTRIA_MEAT.get());
                                 output.accept(ModItems.RAW_VARASUCHUS_RIBS.get());
                                 output.accept(ModItems.COOKED_VARASUCHUS_RIBS.get());
                                 output.accept(ModItems.RAW_VOLITANS_MEAT.get());
@@ -93,6 +97,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.VOLITANS_EGG.get());
                                 output.accept(ModItems.ATROXIIA_EGG.get());
                                 output.accept(ModItems.SYLVESTRIA_EGG.get());
+                                output.accept(ModItems.HAKUGUMA_EGG.get());
                                 output.accept(ModItems.IVY_OCTOPUS_PLUSHIE.get());
                                 output.accept(ModItems.SEARING_COAL.get());
                                 output.accept(ModItems.ANCIENT_DRAGONITE_FRAGMENT.get());

@@ -940,8 +940,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         if (!(otherAnimal instanceof DragonEntity otherDragon)) {
             return false;
         }
-        return this.isVariantBreedable()
-                && otherDragon.isVariantBreedable()
+        return this.canBreedHere()
+                && otherDragon.canBreedHere()
                 && !this.isBaby()
                 && !otherDragon.isBaby()
                 && this.isTame()
@@ -1024,8 +1024,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected <T extends DragonEntity> T createBreedOffspring(ServerLevel level, AgeableMob otherParent, EntityType<T> babyType, Consumer<T> configureBaby) {
-        if (isBaby() || !isVariantBreedable()
-                || otherParent instanceof DragonEntity otherDragon && !otherDragon.isVariantBreedable()) return null;
+        if (isBaby() || !canBreedHere()
+                || otherParent instanceof DragonEntity otherDragon && !otherDragon.canBreedHere()) return null;
         T baby = babyType.create(level);
         if (baby == null) {
             return null;
@@ -2531,14 +2531,22 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return definition == null || definition.breedable();
     }
 
+    public boolean isValidBreedingLocation(BlockPos pos) {
+        return true;
+    }
+
+    public boolean canBreedHere() {
+        return isVariantBreedable() && isValidBreedingLocation(blockPosition());
+    }
+
     @Override
     public boolean canFallInLove() {
-        return isVariantBreedable() && super.canFallInLove();
+        return canBreedHere() && super.canFallInLove();
     }
 
     @Override
     public void setInLove(@Nullable Player player) {
-        if (isVariantBreedable()) {
+        if (canBreedHere()) {
             super.setInLove(player);
         }
     }

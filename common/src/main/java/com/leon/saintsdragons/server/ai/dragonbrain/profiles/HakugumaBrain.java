@@ -3,6 +3,8 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowParentBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.SetWalkTargetToAttackTargetBehaviour;
@@ -25,6 +27,9 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
                                 (dragon, target) -> HakugumaGroundCombatBehaviour.isMovementCommitted(dragon)),
                         new HakugumaGroundCombatBehaviour()),
                 idleGroup(
+                        new DragonFollowParentBehaviour<>(Hakuguma.class),
+                        new DragonBreedBehaviour<>(HakugumaStatProfile.Brain.BREED_SPEED, Hakuguma.class,
+                                HakugumaStatProfile.Brain.BREED_PARTNER_RANGE, HakugumaStatProfile.Brain.BREED_DISTANCE_SQR),
                         new DragonGroundFollowOwnerBehaviour<>(DragonGroundFollowOwnerBehaviour.Config.standardAdult()),
                         new DragonGroundWanderBehaviour<>(HakugumaStatProfile.Brain.WANDER_INTERVAL_TICKS)));
     }

@@ -35,6 +35,7 @@ public final class HakugumaRenderer extends DragonGeoEntityRenderer<Hakuguma> {
 
     @Override
     protected void afterDragonRender(Hakuguma dragon, PoseStack poses, MultiBufferSource buffers, float partialTick) {
+        if (dragon.isBaby()) return;
         Vec3 mouth = getBoneWorldPosition(BREATH_BONE);
         HakugumaIceChargeRenderer.render(dragon, mouth, poses, buffers, partialTick);
         HakugumaIceBurstParticles.render(dragon, mouth, poses, buffers, partialTick);

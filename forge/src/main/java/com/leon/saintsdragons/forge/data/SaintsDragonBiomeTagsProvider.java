@@ -134,6 +134,10 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
                 .addOptionalTag(rl("forge", "is_cold"))
                 .addOptionalTag(rl("forge", "is_cold/overworld"));
 
+        tag(ModTags.Biomes.COLD_DRAGON_BREEDING_BIOMES)
+                .addTag(ModTags.Biomes.COLD_DRAGON_SPAWN_BIOMES)
+                .addOptionalTag(rl("c", "climate_cold"));
+
         var cindervaneBiomes = tag(ModTags.Biomes.HAS_CINDERVANE)
                 .addTag(BiomeTags.IS_MOUNTAIN)
                 .addTag(BiomeTags.IS_HILL)

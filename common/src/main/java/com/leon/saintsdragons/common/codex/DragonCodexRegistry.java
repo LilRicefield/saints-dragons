@@ -99,7 +99,8 @@ public final class DragonCodexRegistry {
                 ModTags.Items.SYLVESTRIA_FOODS, List.of(
                     new ResourceLocation("saintsdragons", "sylvestria_horn"),
                     new ResourceLocation("saintsdragons", "sylvestria_moss"),
-                    new ResourceLocation("saintsdragons", "sylvestria_egg")
+                    new ResourceLocation("saintsdragons", "sylvestria_egg"),
+                    new ResourceLocation("saintsdragons", "raw_sylvestria_meat")
                 ),
                 new Care(true, true, false), () -> ModSounds.SYLVESTRIA_GRUMBLE_1.get()));
         register(new ResourceLocation("saintsdragons", "hakuguma"), new Definition(
@@ -107,7 +108,9 @@ public final class DragonCodexRegistry {
                 "saintsdragons.gui.draconic_codex.ecology.hakuguma.page1",
                 ModTags.Items.HAKUGUMA_FOODS, List.of(
                     new ResourceLocation("saintsdragons", "hakuguma_scale"),
-                    new ResourceLocation("saintsdragons", "hakuguma_tuft")
+                    new ResourceLocation("saintsdragons", "hakuguma_tuft"),
+                    new ResourceLocation("saintsdragons", "hakuguma_egg"),
+                    new ResourceLocation("saintsdragons", "raw_hakuguma_meat")
                 ),
                 new Care(true, true, true), null));
         register(new ResourceLocation("saintsdragons", "nulljaw"), new Definition(

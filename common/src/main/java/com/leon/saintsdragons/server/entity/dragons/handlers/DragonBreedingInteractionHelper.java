@@ -47,6 +47,11 @@ public final class DragonBreedingInteractionHelper {
             return InteractionResult.sidedSuccess(client);
         }
 
+        if (!dragon.isValidBreedingLocation(dragon.blockPosition())) {
+            sendStatus(player, PREFIX + ".breeding_cold", dragon);
+            return InteractionResult.sidedSuccess(client);
+        }
+
         if (dragon.getAge() != 0) {
             sendStatus(player, PREFIX + ".breeding_cooling_down", dragon);
             return InteractionResult.sidedSuccess(client);

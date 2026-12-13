@@ -9,6 +9,7 @@ import com.leon.saintsdragons.common.block.StegonautEggBlockEntity;
 import com.leon.saintsdragons.common.block.VolitansEggBlockEntity;
 import com.leon.saintsdragons.common.block.AtroxiiaEggBlockEntity;
 import com.leon.saintsdragons.common.block.SylvestriaEggBlockEntity;
+import com.leon.saintsdragons.common.block.HakugumaEggBlockEntity;
 import com.leon.saintsdragons.common.block.DraconianNucleusBlockEntity;
 import com.leon.saintsdragons.common.block.DraconicCrucibleBlockEntity;
 import com.leon.saintsdragons.common.block.DragonFeedingBowlBlockEntity;
@@ -70,6 +71,12 @@ public final class ModBlockEntities {
             REGISTER.register("sylvestria_egg", () -> BlockEntityType.Builder.of(
                     SylvestriaEggBlockEntity::new,
                     ModBlocks.SYLVESTRIA_EGG.get()
+            ).build(null));
+
+    public static final Supplier<BlockEntityType<HakugumaEggBlockEntity>> HAKUGUMA_EGG =
+            REGISTER.register("hakuguma_egg", () -> BlockEntityType.Builder.of(
+                    HakugumaEggBlockEntity::new,
+                    ModBlocks.HAKUGUMA_EGG.get()
             ).build(null));
 
     public static final Supplier<BlockEntityType<AtroxiiaEggBlockEntity>> ATROXIIA_EGG =

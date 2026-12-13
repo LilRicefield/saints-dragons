@@ -33,6 +33,7 @@ import com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers.AtroxiiaAn
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers.AtroxiiaInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers.AtroxiiaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers.AtroxiiaTamingHandler;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
@@ -1375,8 +1376,13 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     }
 
     @Override
+    public boolean isValidBreedingLocation(BlockPos pos) {
+        return DragonBreedingRules.isColdOverworld(level(), pos);
+    }
+
+    @Override
     public boolean canBreed() {
-        return isTame() && !isBaby() && getHealth() >= getMaxHealth() && isInLove();
+        return isTame() && !isBaby() && getHealth() >= getMaxHealth() && isInLove() && canBreedHere();
     }
 
     public boolean canBeBound() {

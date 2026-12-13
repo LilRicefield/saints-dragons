@@ -45,6 +45,7 @@ public final class ModTags {
         public static final TagKey<Item> DRAGON_EGGS = tag("dragon_eggs");
         public static final TagKey<Item> ATROXIIA_EGGS = tag("eggs/atroxiia");
         public static final TagKey<Item> SYLVESTRIA_EGGS = tag("eggs/sylvestria");
+        public static final TagKey<Item> HAKUGUMA_EGGS = tag("eggs/hakuguma");
         public static final TagKey<Item> CINDERVANE_EGGS = tag("eggs/cindervane");
         public static final TagKey<Item> IGNIVORUS_EGGS = tag("eggs/ignivorus");
         public static final TagKey<Item> RAEVYX_EGGS = tag("eggs/raevyx");
@@ -88,6 +89,7 @@ public final class ModTags {
         public static final TagKey<Block> DRAGON_EGGS = tag("dragon_eggs");
         public static final TagKey<Block> ATROXIIA_EGGS = tag("eggs/atroxiia");
         public static final TagKey<Block> SYLVESTRIA_EGGS = tag("eggs/sylvestria");
+        public static final TagKey<Block> HAKUGUMA_EGGS = tag("eggs/hakuguma");
         public static final TagKey<Block> CINDERVANE_EGGS = tag("eggs/cindervane");
         public static final TagKey<Block> IGNIVORUS_EGGS = tag("eggs/ignivorus");
         public static final TagKey<Block> RAEVYX_EGGS = tag("eggs/raevyx");
@@ -109,6 +111,7 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_SYLVESTRIA = tag("has_sylvestria");
         public static final TagKey<Biome> SYLVESTRIA_COLD_BIOMES = tag("sylvestria_cold_biomes");
         public static final TagKey<Biome> COLD_DRAGON_SPAWN_BIOMES = tag("cold_dragon_spawn_biomes");
+        public static final TagKey<Biome> COLD_DRAGON_BREEDING_BIOMES = tag("cold_dragon_breeding_biomes");
         public static final TagKey<Biome> HAS_IVY_HOUSE = tag("has_ivy_house");
         public static final TagKey<Biome> HAS_NULLJAW = tag("has_nulljaw");
         public static final TagKey<Biome> HAS_RAEVYX = tag("has_raevyx");

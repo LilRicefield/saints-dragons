@@ -5,6 +5,7 @@ import com.leon.saintsdragons.client.model.DragonModelPoseHelper;
 import com.leon.saintsdragons.client.model.DragonModelPoseHelper.WeightedBoneChain;
 import com.leon.saintsdragons.client.ui.DraconicCodexScreen;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -18,8 +19,20 @@ public final class HakugumaModel extends DragonGeoModel<Hakuguma> {
             new String[] {"tail1", "tail2", "tail3", "tail4", "tail5"},
             0.25F, 0.35F, 0.50F, 0.65F, 0.80F);
 
+    private static final WeightedBoneChain BABY_NECK = WeightedBoneChain.of(
+            new String[] {"neck1Controller", "headController"},
+            0.35F, 0.65F);
+    private static final WeightedBoneChain BABY_TAIL = WeightedBoneChain.of(
+            new String[] {"tail1", "tail2", "tail4"},
+            0.25F, 0.50F, 0.80F);
+
     public HakugumaModel() {
-        super("hakuguma", false);
+        super("hakuguma");
+    }
+
+    @Override
+    protected ResourceLocation getBabyTexture(Hakuguma dragon) {
+        return babyMaleTexture;
     }
 
     @Override
@@ -29,16 +42,18 @@ public final class HakugumaModel extends DragonGeoModel<Hakuguma> {
             return;
         }
 
+        WeightedBoneChain neck = dragon.isBaby() ? BABY_NECK : NECK;
+        WeightedBoneChain tail = dragon.isBaby() ? BABY_TAIL : TAIL;
         if (!dragon.isVehicle() && !dragon.isInWaterOrBubble()) {
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
             if (look != null) {
-                DragonModelPoseHelper.applyWeightedNeckFollow(this, dragon, state.getPartialTick(), NECK,
+                DragonModelPoseHelper.applyWeightedNeckFollow(this, dragon, state.getPartialTick(), neck,
                         look.headPitch() * Mth.DEG_TO_RAD, look.netHeadYaw() * Mth.DEG_TO_RAD);
             }
         }
 
         float partialTick = state.getPartialTick();
-        DragonModelPoseHelper.applyGroundNeckTurn(this, dragon, partialTick, NECK, 25.0D);
-        DragonModelPoseHelper.applyTailDrag(this, dragon, partialTick, TAIL, 30.0D);
+        DragonModelPoseHelper.applyGroundNeckTurn(this, dragon, partialTick, neck, 25.0D);
+        DragonModelPoseHelper.applyTailDrag(this, dragon, partialTick, tail, 30.0D);
     }
 }

@@ -20,6 +20,8 @@ public final class HakugumaStatProfile {
         public static final float HITBOX_WIDTH = 2.5F;
         public static final float HITBOX_HEIGHT = 2.75F;
         public static final float MAX_UP_STEP = 1.25F;
+        public static final double BABY_HEALTH_MULTIPLIER = 0.7D;
+        public static final double BABY_ARMOR = 0.0D;
         public static final double MAX_HEALTH = 100.0D;
         public static final double ARMOR = 0.0D;
         public static final double GROUND_WALK_SPEED = 0.055D;
@@ -30,6 +32,13 @@ public final class HakugumaStatProfile {
         public static final boolean AGGRESSIVE_WILD = false;
 
         private Entity() {
+        }
+    }
+
+    public static final class Egg {
+        public static final int HATCH_TICKS = 20 * 60 * 15;
+
+        private Egg() {
         }
     }
 
@@ -94,6 +103,9 @@ public final class HakugumaStatProfile {
 
     public static final class Brain {
         public static final float LOOK_TURN_SPEED = 30.0F;
+        public static final double BREED_SPEED = 1.0D;
+        public static final double BREED_PARTNER_RANGE = 20.0D;
+        public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final int WANDER_INTERVAL_TICKS = 120;
         public static final double MIN_AGGRO_RANGE = 16.0D;
         public static final double MIN_RETAIN_RANGE = 32.0D;
@@ -149,6 +161,7 @@ public final class HakugumaStatProfile {
         double jumpStrength = RiderController.JUMP_STRENGTH;
         double jumpForwardBoost = RiderController.JUMP_FORWARD_BOOST;
         double tamingStunHealth = Entity.TAMING_STUN_HEALTH;
+        double eggHatchTicks = Egg.HATCH_TICKS;
         boolean aggressiveWild = Entity.AGGRESSIVE_WILD;
         if (forge) {
             try {
@@ -162,6 +175,7 @@ public final class HakugumaStatProfile {
                 jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_STRENGTH");
                 jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_FORWARD_BOOST");
                 tamingStunHealth = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_TAMING_STUN_HEALTH");
+                eggHatchTicks = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL");
                 aggressiveWild = StatProfileConfigSupport.forgeBoolean(configClass, "HAKUGUMA_AGGRESSIVE_WILD");
             } catch (ReflectiveOperationException | RuntimeException ignored) {
             }
@@ -172,6 +186,7 @@ public final class HakugumaStatProfile {
                 Map.of("ground_walk_speed", walkSpeed, "ground_run_speed", runSpeed,
                         DragonAttributeConfig.JUMP_STRENGTH, jumpStrength,
                         DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost,
+                        "egg_hatch_time_ticks_normal", eggHatchTicks,
                         "taming_stun_health", tamingStunHealth,
                         "taming_chance_base", Taming.CHANCE_BASE,
                         "taming_chance_hearty", Taming.CHANCE_HEARTY),

@@ -189,6 +189,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         hakugumaBuffer.jumpStrength = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, HakugumaStatProfile.RiderController.JUMP_STRENGTH);
         hakugumaBuffer.jumpForwardBoost = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST);
         hakugumaBuffer.tamingStunHealth = hakugumaCurrent.extraDouble("taming_stun_health", HakugumaStatProfile.Entity.TAMING_STUN_HEALTH);
+        hakugumaBuffer.eggHatchTicks = (int) Math.round(hakugumaCurrent.extraDouble("egg_hatch_time_ticks_normal", HakugumaStatProfile.Egg.HATCH_TICKS));
         hakugumaBuffer.aggressiveWild = hakugumaCurrent.extraBoolean("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD);
 
         CindervaneAttributeBuffer cindervaneBuffer = new CindervaneAttributeBuffer();
@@ -1274,6 +1275,12 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMin(0.0D)
                 .setMax(DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST)
                 .setSaveConsumer(value -> buffer.jumpForwardBoost = value)
+                .build());
+        entries.add(entryBuilder.startIntField(Component.translatable("config.saintsdragons.attributes.hakuguma.egg_hatch_time_ticks_normal"), buffer.eggHatchTicks)
+                .setDefaultValue((int) Math.round(defaults.extraDouble("egg_hatch_time_ticks_normal", HakugumaStatProfile.Egg.HATCH_TICKS)))
+                .setMin(20)
+                .setMax(72000)
+                .setSaveConsumer(value -> buffer.eggHatchTicks = value)
                 .build());
         entries.add(entryBuilder.startBooleanToggle(Component.translatable("config.saintsdragons.attributes.hakuguma.aggressive_wild"), buffer.aggressiveWild)
                 .setDefaultValue(defaults.extraBoolean("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD))
@@ -2630,6 +2637,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         hakugumaExtras.put(DragonAttributeConfig.JUMP_STRENGTH, hakugumaBuffer.jumpStrength);
         hakugumaExtras.put(DragonAttributeConfig.JUMP_FORWARD_BOOST, hakugumaBuffer.jumpForwardBoost);
         hakugumaExtras.put("taming_stun_health", hakugumaBuffer.tamingStunHealth);
+        hakugumaExtras.put("egg_hatch_time_ticks_normal", (double) hakugumaBuffer.eggHatchTicks);
         Map<String, Boolean> hakugumaBooleans = new HashMap<>(hakugumaCurrent.extraBooleans());
         hakugumaBooleans.put("aggressive_wild", hakugumaBuffer.aggressiveWild);
         loader.overwriteConfig(DragonAttributeConfigLoader.HAKUGUMA_ID,
@@ -2924,6 +2932,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double jumpStrength;
         double jumpForwardBoost;
         double tamingStunHealth;
+        int eggHatchTicks;
         boolean aggressiveWild;
     }
 

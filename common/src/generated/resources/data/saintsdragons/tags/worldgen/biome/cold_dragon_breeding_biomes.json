@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#saintsdragons:cold_dragon_spawn_biomes",
+    {
+      "id": "#c:climate_cold",
+      "required": false
+    }
+  ]
+}

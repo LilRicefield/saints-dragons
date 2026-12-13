@@ -116,6 +116,14 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()));
 
+    public static final Supplier<Block> HAKUGUMA_EGG =
+            REGISTER.register("hakuguma_egg",
+                    () -> new HakugumaEggBlock(BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.ICE)
+                            .strength(0.5F)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()));
+
     public static final Supplier<Block> ATROXIIA_EGG =
             REGISTER.register("atroxiia_egg",
                     () -> new AtroxiiaEggBlock(BlockBehaviour.Properties.of()

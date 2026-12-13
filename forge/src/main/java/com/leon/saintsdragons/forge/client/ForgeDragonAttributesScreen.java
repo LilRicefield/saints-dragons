@@ -231,6 +231,10 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 0.0D, 100000.0D));
         addGroundJumpEntries(entries, "hakuguma", ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
                 ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST);
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.attributes.hakuguma.egg_hatch_time_ticks_normal"),
+                ForgeDragonAttributesConfig.HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL::get,
+                ForgeDragonAttributesConfig.HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL::set,
+                null));
         entries.add(new BooleanEntry(Component.translatable("config.saintsdragons.attributes.hakuguma.aggressive_wild"),
                 ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD::get,
                 ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD::set,
@@ -1094,6 +1098,7 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                         ForgeDragonAttributesConfig.HAKUGUMA_JUMP_STRENGTH,
                         ForgeDragonAttributesConfig.HAKUGUMA_JUMP_FORWARD_BOOST
                 ).forEach(value -> value.set(value.getDefault()));
+                ForgeDragonAttributesConfig.HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL.set(ForgeDragonAttributesConfig.HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL.getDefault());
                 ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.HAKUGUMA_AGGRESSIVE_WILD.getDefault());
             }
             case SYLVESTRIA -> {

@@ -5,6 +5,8 @@ import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModAbilities;
+import com.leon.saintsdragons.common.registry.ModBlocks;
+import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
@@ -18,10 +20,12 @@ import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaHa
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaTamingHandler;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.serialization.Dynamic;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -45,6 +49,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -54,6 +59,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public final class Hakuguma extends RideableGroundDragon {
     private static final HakugumaBrain BRAIN = new HakugumaBrain();
@@ -121,10 +127,18 @@ public final class Hakuguma extends RideableGroundDragon {
     public void applyConfiguredAttributes() {
         if (level().isClientSide) return;
         DragonAttributeConfig config = getConfiguredDragonAttributes();
-        applyConfiguredHealthAndArmor(config, config.maxHealth(), config.armor());
+        applyConfiguredHealthAndArmor(config, config.maxHealth() * HakugumaStatProfile.Entity.BABY_HEALTH_MULTIPLIER,
+                HakugumaStatProfile.Entity.BABY_ARMOR);
         applyConfiguredGroundSpeeds(config,
                 HakugumaStatProfile.Entity.GROUND_WALK_SPEED, HakugumaStatProfile.Entity.GROUND_RUN_SPEED);
         clampHealthToMax();
+    }
+
+    @Override
+    public void ageBoundaryReached() {
+        super.ageBoundaryReached();
+        applyConfiguredAttributes();
+        refreshDimensions();
     }
 
     @Override
@@ -592,7 +606,22 @@ public final class Hakuguma extends RideableGroundDragon {
     }
 
     @Override
+    public boolean isValidBreedingLocation(BlockPos pos) {
+        return DragonBreedingRules.isColdOverworld(level(), pos);
+    }
+
+    @Override
+    public boolean canBreed() {
+        return isTame() && !isBaby() && getHealth() >= getMaxHealth() && isInLove() && canBreedHere();
+    }
+
+    @Override
+    protected Supplier<? extends Block> getEggBlock() {
+        return ModBlocks.HAKUGUMA_EGG;
+    }
+
+    @Override
     public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) {
-        return null;
+        return createBreedOffspring(level, mate, ModEntities.HAKUGUMA.get(), Hakuguma::applyConfiguredAttributes);
     }
 }

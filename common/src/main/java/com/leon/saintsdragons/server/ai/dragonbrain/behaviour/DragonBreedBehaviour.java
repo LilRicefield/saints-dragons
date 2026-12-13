@@ -17,9 +17,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -219,6 +221,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
         if (!dragon.isVariantBreedable()) return "variant_not_breedable";
         if (!dragon.isTame()) return "not_tamed";
         if (!dragon.isInLove()) return "not_in_love";
+        if (!dragon.isValidBreedingLocation(dragon.blockPosition())) return "wrong_location";
         return dragon.isInWaterOrBubble() && !canBreedInWater(dragon) ? "wrong_medium" : null;
     }
 
@@ -358,7 +361,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
     }
 
     protected void breed(ServerLevel level, T dragon) {
-        if (partner == null || !dragon.isVariantBreedable() || !partner.isVariantBreedable()) {
+        if (partner == null || !dragon.canBreedHere() || !partner.canBreedHere()) {
             return;
         }
         if (!DragonBreedingRules.isEnabled()) {
@@ -408,23 +411,23 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
                 (female.getX() + partner.getX()) * 0.5D,
                 Math.min(female.getY(), partner.getY()),
                 (female.getZ() + partner.getZ()) * 0.5D);
-        BlockPos result = findNearestEggPosition(level, midpoint);
-        return result != null ? result : findNearestEggPosition(level, female.blockPosition());
+        BlockPos result = findNearestEggPosition(level, female, midpoint);
+        return result != null ? result : findNearestEggPosition(level, female, female.blockPosition());
     }
 
     @Nullable
-    private BlockPos findNearestEggPosition(ServerLevel level, BlockPos center) {
+    private BlockPos findNearestEggPosition(ServerLevel level, T female, BlockPos center) {
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
         for (int radius = 0; radius <= EGG_SEARCH_RADIUS; radius++) {
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
                     if (radius > 0 && Math.max(Math.abs(x), Math.abs(z)) != radius) continue;
-                    BlockPos ground = findGroundBelow(level, center.offset(x, 0, z));
-                    if (ground == null || !validEggPosition(level, ground)) continue;
-                    double distance = ground.distSqr(center);
+                    BlockPos egg = findEggPositionInColumn(level, center.offset(x, 0, z));
+                    if (egg == null || !female.isValidBreedingLocation(egg)) continue;
+                    double distance = egg.distSqr(center);
                     if (distance < bestDistance) {
-                        best = ground;
+                        best = egg;
                         bestDistance = distance;
                     }
                 }
@@ -434,19 +437,18 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
     }
 
     @Nullable
-    private BlockPos findGroundBelow(ServerLevel level, BlockPos position) {
+    private BlockPos findEggPositionInColumn(ServerLevel level, BlockPos position) {
         for (int depth = 0; depth <= EGG_SEARCH_DEPTH; depth++) {
             BlockPos check = position.below(depth);
             BlockState ground = level.getBlockState(check);
-            if (!ground.isAir() && ground.isSolidRender(level, check) && level.getBlockState(check.above()).isAir()) {
-                return check.above();
-            }
+            if (ground.isAir() || ground.is(Blocks.SNOW)) continue;
+            if (!ground.isSolidRender(level, check) && !ground.is(BlockTags.ICE)) continue;
+
+            BlockPos egg = check.above();
+            BlockState space = level.getBlockState(egg);
+            if (space.isAir() || space.is(Blocks.SNOW)) return egg;
         }
         return null;
-    }
-
-    private boolean validEggPosition(ServerLevel level, BlockPos position) {
-        return level.getBlockState(position).isAir() && !level.getBlockState(position.below()).isAir();
     }
 
     protected void stopMovement(DragonEntity dragon) {
