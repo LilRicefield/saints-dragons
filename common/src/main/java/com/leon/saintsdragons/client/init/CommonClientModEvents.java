@@ -21,6 +21,7 @@ import com.leon.saintsdragons.client.renderer.varasuchus.VarasuchusRenderer;
 import com.leon.saintsdragons.client.renderer.raevyx.RaevyxGroundRendTrailRenderer;
 import com.leon.saintsdragons.client.renderer.raevyx.RaevyxLightningChainRenderer;
 import com.leon.saintsdragons.client.renderer.raevyx.RaevyxRenderer;
+import com.leon.saintsdragons.client.renderer.raevyx.RaevyxArmorPalette;
 import com.leon.saintsdragons.client.renderer.stegonaut.StegonautAmethystPillarRenderer;
 import com.leon.saintsdragons.client.renderer.stegonaut.StegonautGroundChunkRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.GroundFissureRenderer;
@@ -44,6 +45,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import com.leon.saintsdragons.common.registry.ModMenus;
 
 public final class CommonClientModEvents {
@@ -94,6 +96,11 @@ public final class CommonClientModEvents {
         MenuScreens.register(ModMenus.DRAGON_INVENTORY.get(), DragonInventoryScreen::new);
         MenuScreens.register(ModMenus.IVY_INVENTORY.get(), IvyInventoryScreen::new);
         MenuScreens.register(ModMenus.DRACONIC_CRUCIBLE.get(), DraconicCrucibleScreen::new);
+    }
+
+    public static int raevyxArmorItemColor(ItemStack stack, int layer) {
+        return layer >= 1 && layer <= RaevyxArmorPalette.SHADE_COUNT
+                ? RaevyxArmorPalette.color(layer - 1, RaevyxArmorPalette.dyeColor(stack)) : -1;
     }
 
     @FunctionalInterface

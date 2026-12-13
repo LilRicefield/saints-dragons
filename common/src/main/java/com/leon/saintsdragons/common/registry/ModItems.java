@@ -28,6 +28,9 @@ public class ModItems {
             Services.PLATFORM.getRegistryHelper()
                     .create(Registries.ITEM, () -> BuiltInRegistries.ITEM, SaintsDragonsCommon.MOD_ID);
 
+    public static final Supplier<Item> RAEVYX_ARMOR = REGISTER.register("raevyx_armor",
+            () -> new DragonArmorItem(new Item.Properties(), 20));
+
     public static final Supplier<Item> RAEVYX_SPAWN_EGG =
             REGISTER.register("raevyx_spawn_egg",
                     () -> Services.PLATFORM.createSpawnEgg(

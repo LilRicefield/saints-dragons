@@ -66,7 +66,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -83,7 +82,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.function.Supplier;
 
-public class Atroxiia extends RideableGroundDragon implements ShakesScreen, PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier {
+public class Atroxiia extends RideableGroundDragon implements ShakesScreen, PassiveTreeDestroyer, ScentAssessingDragon,
+        DragonSaddleCarrier, DragonChestCarrier {
     public static final byte QUAKE_TAIL_FLASH_EVENT = 85;
     private int clientQuakeTailFlashTick = -100;
 
@@ -347,11 +347,12 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     @Override
     protected void onRiderOpenInventory(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            openAtroxiiaInventory(serverPlayer);
+            openEquipmentInventory(serverPlayer);
         }
     }
 
-    private void openAtroxiiaInventory(ServerPlayer player) {
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
         if (!this.isAlive() || player.distanceToSqr(this) > 64.0D) {
             return;
         }
@@ -891,24 +892,16 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     @Override
     protected void dropAdditionalDeathLootAfterBase(@NotNull DamageSource source) {
         if (!level().isClientSide) {
-            dropEquipmentOnDeath();
             if (getGender() == DragonGender.FEMALE) {
                 DragonLootTables.dropEntityLoot(this, DragonLootTables.ATROXIIA_FEMALE_DEATH, source);
             }
         }
     }
 
-    private void dropEquipmentOnDeath() {
+    @Override
+    protected void dropDragonEquipmentOnDeath() {
+        super.dropDragonEquipmentOnDeath();
         dropPendingChestOverflow();
-        if (hasAtroxiiaChest()) {
-            dropAtroxiiaChestContent();
-            spawnAtLocation(Items.CHEST);
-            setAtroxiiaChest(false);
-        }
-        if (hasSaddle()) {
-            spawnAtLocation(Items.SADDLE);
-            setSaddle(false);
-        }
     }
 
     @Override

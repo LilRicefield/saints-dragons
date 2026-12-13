@@ -22,6 +22,7 @@ public class SaintsCreativeTab {
                             .icon(() -> new ItemStack(ModItems.RAEVYX_BINDER.get()))
                             .displayItems((itemDisplayParameters, output) -> {
                                 output.accept(ModItems.RAEVYX_BINDER.get());
+                                output.accept(ModItems.RAEVYX_ARMOR.get());
                                 output.accept(ModItems.CINDERVANE_BINDER.get());
                                 output.accept(ModItems.STEGONAUT_BINDER.get());
                                 output.accept(ModItems.VARASUCHUS_BINDER.get());

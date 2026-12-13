@@ -44,6 +44,7 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonGriefingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
@@ -104,7 +105,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -128,7 +128,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import javax.annotation.Nonnull;
 
 public class Cindervane extends RideableFlyingDragon implements ShakesScreen, PackMember<Cindervane>,
-        DragonSaddleCarrier, DragonAirCombatSettingsProvider {
+        DragonSaddleCarrier, DragonChestCarrier, DragonAirCombatSettingsProvider {
     private static final CindervaneBrain DRAGON_BRAIN = new CindervaneBrain();
     public static final byte FIRE_BODY_START_EVENT = 79;
     private int fireBodyStartTick = -1;
@@ -512,9 +512,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     private void tickGroundedFlightState() {
         if (!level().isClientSide) {
-            if (!isOrderedToSit() && getSitProgress() != 0f) {
-                clearSitProgress();
-            }
             if (isLanding() && onGround() && !isInWater()) {
                 handleAiLandingComplete();
             }
@@ -1606,11 +1603,12 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     protected void onRiderOpenInventory(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            openCindervaneInventory(serverPlayer);
+            openEquipmentInventory(serverPlayer);
         }
     }
 
-    private void openCindervaneInventory(ServerPlayer player) {
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
         if (!this.isAlive() || player.distanceToSqr(this) > 64.0D) {
             return;
         }
@@ -1696,22 +1694,9 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     protected void dropAdditionalDeathLootAfterBase(@NotNull DamageSource source) {
         if (!level().isClientSide) {
-            dropEquipmentOnDeath();
             if (getGender() == DragonGender.FEMALE) {
                 DragonLootTables.dropEntityLoot(this, DragonLootTables.CINDERVANE_FEMALE_DEATH, source);
             }
-        }
-    }
-
-    private void dropEquipmentOnDeath() {
-        if (hasCindervaneChest()) {
-            dropCindervaneChestContents();
-            spawnAtLocation(Items.CHEST);
-            setCindervaneChest(false);
-        }
-        if (hasSaddle()) {
-            spawnAtLocation(Items.SADDLE);
-            setSaddle(false);
         }
     }
 

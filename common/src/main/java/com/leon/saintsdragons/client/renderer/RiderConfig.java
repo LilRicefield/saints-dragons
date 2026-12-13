@@ -25,7 +25,7 @@ public final class RiderConfig {
     public static final String RAEVYX_BONE = "passengerBone";
     public static final float RAEVYX_SEAT_X = 0.0f;
     public static final float RAEVYX_SEAT_Y = -0.595f;
-    public static final float RAEVYX_SEAT_Z = 0.59375f;
+    public static final float RAEVYX_SEAT_Z = 0.55f;
     public static final float RAEVYX_YAW_OFFSET_DEG = -180.0f;
 
     // ===== IGNIVORUS TUNING =====

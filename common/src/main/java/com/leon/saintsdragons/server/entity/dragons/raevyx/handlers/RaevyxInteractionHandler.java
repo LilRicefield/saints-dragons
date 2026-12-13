@@ -11,6 +11,7 @@ import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -182,18 +183,10 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
         }
 
         if (isOwner) {
-            boolean isSleeping = dragon.isSleeping() || dragon.isSleepTransitioning();
+            InteractionResult equipment = DragonSaddleInteractionHelper.handle(dragon, dragon, player, hand, itemstack);
+            if (equipment != InteractionResult.PASS) return equipment;
 
             if (canOwnerCommand(player) && !dragon.isFood(itemstack) && hand == InteractionHand.MAIN_HAND) {
-                if (isSleeping) {
-                    if (!dragon.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.displayClientMessage(
-                            Component.translatable("entity.saintsdragons.raevyx.sleeping", dragon.getName()),
-                            true
-                        );
-                    }
-                    return InteractionResult.sidedSuccess(dragon.level().isClientSide);
-                }
                 return handleCommandCycling(player);
             }
             else if (!player.isCrouching() && !dragon.isFood(itemstack) && hand == InteractionHand.MAIN_HAND && canOwnerMount(player)) {

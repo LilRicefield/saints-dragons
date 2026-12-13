@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.entity.dragons.handlers;
 
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,8 +10,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+
+import java.util.List;
 
 public final class DragonSaddleInteractionHelper {
     private DragonSaddleInteractionHelper() {
@@ -26,6 +32,19 @@ public final class DragonSaddleInteractionHelper {
             return InteractionResult.PASS;
         }
 
+        if (dragon instanceof DragonArmorCarrier armorCarrier && heldItem.getItem() instanceof DyeItem dye) {
+            ItemStack armor = armorCarrier.getDragonArmor();
+            if (armor.getItem() instanceof DyeableLeatherItem) {
+                if (!dragon.level().isClientSide) {
+                    ItemStack dyed = DyeableLeatherItem.dyeArmor(armor, List.of(dye));
+                    armorCarrier.getDragonArmorInventory().setItem(0, dyed);
+                    consumeOne(player, heldItem);
+                    dragon.playSound(SoundEvents.DYE_USE, 1.0F, 1.0F);
+                }
+                return InteractionResult.sidedSuccess(dragon.level().isClientSide);
+            }
+        }
+
         if (heldItem.is(Items.SADDLE) && !carrier.hasSaddle()) {
             if (!dragon.level().isClientSide) {
                 carrier.setSaddle(true);
@@ -35,13 +54,22 @@ public final class DragonSaddleInteractionHelper {
             return InteractionResult.sidedSuccess(dragon.level().isClientSide);
         }
 
-        if (heldItem.is(Items.CHEST) && !carrier.hasAttachedChest()) {
+        if (dragon instanceof DragonArmorCarrier armorCarrier && armorCarrier.canEquipDragonArmor(heldItem)) {
+            if (!dragon.level().isClientSide && !armorCarrier.hasDragonArmor()) {
+                armorCarrier.getDragonArmorInventory().setItem(0, heldItem.copyWithCount(1));
+                consumeOne(player, heldItem);
+                dragon.playSound(SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 1.0F);
+            }
+            return InteractionResult.sidedSuccess(dragon.level().isClientSide);
+        }
+
+        if (dragon instanceof DragonChestCarrier chestCarrier && heldItem.is(Items.CHEST) && !chestCarrier.hasAttachedChest()) {
             if (!carrier.hasSaddle()) {
                 sendMessage(player, "entity.saintsdragons.all.chest_requires_saddle", dragon.getName());
                 return InteractionResult.sidedSuccess(dragon.level().isClientSide);
             }
             if (!dragon.level().isClientSide) {
-                carrier.setAttachedChest(true);
+                chestCarrier.setAttachedChest(true);
                 consumeOne(player, heldItem);
                 dragon.playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
             }
@@ -49,7 +77,7 @@ public final class DragonSaddleInteractionHelper {
         }
 
         if (!player.isCrouching() && !carrier.hasSaddle()) {
-            sendMessage(player, "entity.saintsdragons.all.mount_requires_saddle", dragon.getName());
+            if (player instanceof ServerPlayer serverPlayer) carrier.openEquipmentInventory(serverPlayer);
             return InteractionResult.sidedSuccess(dragon.level().isClientSide);
         }
 

@@ -1,15 +1,15 @@
 package com.leon.saintsdragons.server.entity.interfaces;
 
-public interface DragonSaddleCarrier extends DragonChestCarrier {
+import net.minecraft.server.level.ServerPlayer;
+
+public interface DragonSaddleCarrier {
     boolean hasSaddle();
 
     void setSaddle(boolean saddled);
 
-    default boolean canAttachChest() {
-        return hasSaddle() && !hasAttachedChest();
-    }
+    void openEquipmentInventory(ServerPlayer player);
 
     default boolean canRemoveSaddle() {
-        return !hasAttachedChest();
+        return !(this instanceof DragonChestCarrier chestCarrier) || !chestCarrier.hasAttachedChest();
     }
 }

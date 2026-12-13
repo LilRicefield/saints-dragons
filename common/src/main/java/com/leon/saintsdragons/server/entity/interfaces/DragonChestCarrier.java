@@ -10,4 +10,8 @@ public interface DragonChestCarrier {
     Container getAttachedChestInventory();
 
     void removeAttachedChestAndDropContents();
+
+    default boolean canAttachChest() {
+        return !hasAttachedChest() && (!(this instanceof DragonSaddleCarrier saddleCarrier) || saddleCarrier.hasSaddle());
+    }
 }

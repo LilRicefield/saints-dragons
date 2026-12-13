@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": ["saintsdragons:item/raevyx/raevyx_armor_set"],
+      "palette_key": "saintsdragons:colormap/raevyx_armor/key",
+      "permutations": {
+        "base": "saintsdragons:colormap/raevyx_armor/base",
+        "shade_0": "saintsdragons:colormap/raevyx_armor/dye",
+        "shade_1": "saintsdragons:colormap/raevyx_armor/shade_1",
+        "shade_2": "saintsdragons:colormap/raevyx_armor/shade_2",
+        "shade_3": "saintsdragons:colormap/raevyx_armor/shade_3"
+      }
+    }
+  ]
+}

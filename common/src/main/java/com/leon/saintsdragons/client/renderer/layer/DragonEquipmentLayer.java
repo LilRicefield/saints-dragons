@@ -13,15 +13,23 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 public final class DragonEquipmentLayer<T extends DragonEntity> extends GeoRenderLayer<T> {
     private final Predicate<T> visible;
     private final ResourceLocation texture;
+    private final ToIntFunction<T> tint;
 
     public DragonEquipmentLayer(GeoRenderer<T> renderer, Predicate<T> visible, ResourceLocation texture) {
+        this(renderer, visible, texture, ignored -> 0xffffff);
+    }
+
+    public DragonEquipmentLayer(GeoRenderer<T> renderer, Predicate<T> visible, ResourceLocation texture,
+                                ToIntFunction<T> tint) {
         super(renderer);
         this.visible = visible;
         this.texture = texture;
+        this.tint = tint;
     }
 
     @Override
@@ -42,6 +50,7 @@ public final class DragonEquipmentLayer<T extends DragonEntity> extends GeoRende
 
         RenderType equipmentRenderType = RenderType.entityCutoutNoCull(texture);
         VertexConsumer equipmentBuffer = bufferSource.getBuffer(equipmentRenderType);
+        int rgb = tint.applyAsInt(animatable);
         getRenderer().reRender(
                 bakedModel,
                 poseStack,
@@ -52,9 +61,9 @@ public final class DragonEquipmentLayer<T extends DragonEntity> extends GeoRende
                 partialTick,
                 packedLight,
                 OverlayTexture.NO_OVERLAY,
-                1.0F,
-                1.0F,
-                1.0F,
+                ((rgb >> 16) & 0xff) / 255.0F,
+                ((rgb >> 8) & 0xff) / 255.0F,
+                (rgb & 0xff) / 255.0F,
                 1.0F
         );
     }

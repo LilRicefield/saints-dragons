@@ -12,6 +12,7 @@ import java.util.function.Predicate;
 
 public final class DragonEquipmentAttachmentSlot extends Slot {
     private final int containerIndex;
+    private final BooleanSupplier active;
     private final BooleanSupplier installed;
     private final BooleanSupplier canInstall;
     private final Predicate<Player> canRemove;
@@ -25,6 +26,7 @@ public final class DragonEquipmentAttachmentSlot extends Slot {
             int index,
             int x,
             int y,
+            BooleanSupplier active,
             BooleanSupplier installed,
             BooleanSupplier canInstall,
             Predicate<Player> canRemove,
@@ -35,6 +37,7 @@ public final class DragonEquipmentAttachmentSlot extends Slot {
     ) {
         super(container, index, x, y);
         this.containerIndex = index;
+        this.active = active;
         this.installed = installed;
         this.canInstall = canInstall;
         this.canRemove = canRemove;
@@ -45,13 +48,18 @@ public final class DragonEquipmentAttachmentSlot extends Slot {
     }
 
     @Override
+    public boolean isActive() {
+        return active.getAsBoolean();
+    }
+
+    @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        return !installed.getAsBoolean() && canInstall.getAsBoolean() && acceptedItem.test(stack);
+        return isActive() && !installed.getAsBoolean() && canInstall.getAsBoolean() && acceptedItem.test(stack);
     }
 
     @Override
     public boolean mayPickup(@NotNull Player player) {
-        return installed.getAsBoolean() && canRemove.test(player);
+        return isActive() && installed.getAsBoolean() && canRemove.test(player);
     }
 
     @Override
@@ -67,9 +75,7 @@ public final class DragonEquipmentAttachmentSlot extends Slot {
     @Override
     public void setChanged() {
         super.setChanged();
-        if (!installed.getAsBoolean()
-                && canInstall.getAsBoolean()
-                && acceptedItem.test(getItem())) {
+        if (mayPlace(getItem())) {
             install.run();
             container.setItem(containerIndex, ItemStack.EMPTY);
         }

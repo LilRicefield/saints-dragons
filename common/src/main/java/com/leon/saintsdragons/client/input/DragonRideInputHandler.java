@@ -13,7 +13,6 @@ import com.leon.saintsdragons.server.entity.base.RideableDragonBase.RiderDualAbi
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase.RiderAbilityBinding.Activation;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
-import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -377,7 +376,7 @@ public final class DragonRideInputHandler {
     }
 
     private static boolean tryOpenDragonInventory(Minecraft mc, RideableDragonBase dragon, float forward, float strafe) {
-        if (!(dragon instanceof DragonChestCarrier)) {
+        if (!dragon.isRiderInputEnabled(DragonRiderAction.OPEN_INVENTORY)) {
             return false;
         }
         if (mc.screen instanceof InventoryScreen || mc.screen instanceof CreativeModeInventoryScreen) {

@@ -58,9 +58,12 @@ import com.leon.saintsdragons.server.entity.ability.abilities.raevyx.RaevyxThund
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
+import com.leon.saintsdragons.server.entity.component.DragonArmorInventory;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
+import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.common.registry.ModEntities;
+import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import java.util.Map;
@@ -80,6 +83,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -118,7 +123,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class Raevyx extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider, DragonCombatLearner,
-        PassiveTreeDestroyer, ScentAssessingDragon {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier {
     private static final RaevyxBrain DRAGON_BRAIN = new RaevyxBrain();
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -177,6 +182,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private static final double MOVE_CLIMB_BODY_SHARE = RaevyxStatProfile.Entity.MOVE_CLIMB_BODY_SHARE;
     private static final float REACTIVE_HIT_DODGE_CHANCE = RaevyxStatProfile.Entity.REACTIVE_HIT_DODGE_CHANCE;
     public static final EntityDataAccessor<Boolean> DATA_LANDED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_ARMOR = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonArmorInventory armorInventory = new DragonArmorInventory(this, this::canEquipDragonArmor, armor -> {
+        if (!ItemStack.matches(this.entityData.get(DATA_DRAGON_ARMOR), armor)) {
+            this.entityData.set(DATA_DRAGON_ARMOR, armor.copy());
+        }
+    });
     public static final EntityDataAccessor<Float> DATA_SCREEN_SHAKE_AMOUNT = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Boolean> DATA_BEAMING = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_BEAM_GLOW = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
@@ -402,9 +414,62 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         }
         return switch (action) {
             case DOUBLE_TAP_A, DOUBLE_TAP_D, DOUBLE_TAP_W, DOUBLE_TAP_S,
-                 ABILITY_USE, ABILITY_STOP -> true;
+                 ABILITY_USE, ABILITY_STOP, OPEN_INVENTORY -> true;
             default -> super.supportsRiderAction(action);
         };
+    }
+
+    @Override
+    protected void onRiderOpenInventory(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) openEquipmentInventory(serverPlayer);
+    }
+
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
+        if (!isAlive() || isBaby() || !isOwnedBy(player) || player.distanceToSqr(this) >= 64.0D) return;
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, ignored) -> new DragonInventoryMenu(containerId, inventory, this), getDisplayName()));
+    }
+
+    @Override
+    public boolean hasSaddle() {
+        return this.entityData.get(DATA_SADDLED);
+    }
+
+    @Override
+    public void setSaddle(boolean saddled) {
+        this.entityData.set(DATA_SADDLED, saddled);
+        if (!saddled && !level().isClientSide && isVehicle()) ejectPassengers();
+    }
+
+    @Override
+    public boolean canRemoveSaddle() {
+        return !isVehicle() || onGround() && !isAerial() && !isInWaterOrBubble();
+    }
+
+    @Override
+    protected boolean canAddPassenger(@NotNull Entity passenger) {
+        return hasSaddle() && super.canAddPassenger(passenger);
+    }
+
+    @Override
+    public boolean canBeControlledBy(Player player) {
+        return hasSaddle() && super.canBeControlledBy(player);
+    }
+
+    @Override
+    public Container getDragonArmorInventory() {
+        return armorInventory;
+    }
+
+    @Override
+    public boolean canEquipDragonArmor(ItemStack stack) {
+        return stack.is(ModItems.RAEVYX_ARMOR.get());
+    }
+
+    @Override
+    public ItemStack getDragonArmor() {
+        return level().isClientSide ? this.entityData.get(DATA_DRAGON_ARMOR) : armorInventory.getItem(0);
     }
 
     public boolean canFeed() {
@@ -516,6 +581,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     protected void customServerAiStep() {
+        if (isVehicle() && !hasSaddle()) ejectPassengers();
         DragonBrain.tick(DRAGON_BRAIN, this);
         super.customServerAiStep();
     }
@@ -626,6 +692,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_SADDLED, false);
+        this.entityData.define(DATA_DRAGON_ARMOR, ItemStack.EMPTY);
         this.entityData.define(DATA_STORM_AURA, false);
         this.entityData.define(DATA_STORMS_WRATH_ROAR, false);
         this.entityData.define(DATA_VFX_COLOR, RaevyxVfxColor.DEFAULT);
@@ -3202,6 +3270,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("RaevyxSaddled", hasSaddle());
+        ItemStack armor = armorInventory.getItem(0);
+        if (!armor.isEmpty()) tag.put("RaevyxArmor", armor.save(new CompoundTag()));
         tag.putInt("TimeFlying", timeFlying);
         tag.putBoolean("UsingAirNav", isUsingAirNavigation());
         tag.putLong("LastLandingGameTime", lastLandingGameTime);
@@ -3222,6 +3293,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setSaddle(tag.getBoolean("RaevyxSaddled"));
+        ItemStack armor = ItemStack.of(tag.getCompound("RaevyxArmor"));
+        armorInventory.setItem(0, canEquipDragonArmor(armor) ? armor : ItemStack.EMPTY);
         boolean savedFlying = tag.getBoolean("Flying");
         this.timeFlying = tag.getInt("TimeFlying");
         boolean savedUsingAirNav = tag.getBoolean("UsingAirNav");

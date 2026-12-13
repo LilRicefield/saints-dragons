@@ -1,7 +1,9 @@
 package com.leon.saintsdragons.server.menu;
 
 import com.leon.saintsdragons.common.registry.ModMenus;
-import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,11 +26,22 @@ import javax.annotation.Nullable;
 public class DragonInventoryMenu extends AbstractContainerMenu {
     private static final int SADDLE_SLOT_INDEX = 0;
     private static final int CHEST_SLOT_INDEX = 1;
+    private static final int ARMOR_SLOT_INDEX = 2;
     private static final int ATTACHMENT_CONTAINER_SLOT = 0;
     private static final int SADDLE_DATA_INDEX = 0;
     private static final int CHEST_DATA_INDEX = 1;
     private static final int CARGO_SIZE_DATA_INDEX = 2;
-    private static final int CARGO_SLOT_START = 2;
+    private static final int CAPABILITIES_DATA_INDEX = 3;
+    private static final int ENTITY_ID_LOW_DATA_INDEX = 4;
+    private static final int ENTITY_ID_HIGH_DATA_INDEX = 5;
+    private static final int DATA_COUNT = 6;
+    private static final int SADDLE_CAPABILITY = 1;
+    private static final int CHEST_CAPABILITY = 2;
+    private static final int ARMOR_CAPABILITY = 4;
+    private static final int CARGO_SLOT_START = 3;
+    public static final int SADDLE_SLOT_Y = 18;
+    public static final int CHEST_SLOT_Y = 36;
+    private static final int ARMOR_SLOT_Y = 54;
     private static final int CARGO_COLUMNS = 5;
     private static final int CARGO_ROWS = 3;
     private static final int CARGO_SLOT_COUNT = CARGO_COLUMNS * CARGO_ROWS;
@@ -42,48 +55,48 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     private final Container saddleSlotInventory;
     private final Container chestSlotInventory;
     private final ContainerData data;
+    private final Player viewer;
     @Nullable
-    private final DragonSaddleCarrier equipmentCarrier;
+    private final DragonSaddleCarrier saddleCarrier;
     @Nullable
-    private final Entity carrierEntity;
+    private final DragonChestCarrier chestCarrier;
+    @Nullable
+    private final DragonEntity carrierEntity;
 
     public DragonInventoryMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, null, new SimpleContainer(CARGO_SLOT_COUNT), new SimpleContainerData(3));
+        this(containerId, playerInventory, null);
     }
 
-    public DragonInventoryMenu(int containerId, Inventory playerInventory, Stegonaut stegonaut) {
-        this(containerId, playerInventory, (DragonSaddleCarrier) stegonaut);
-    }
-
-    public DragonInventoryMenu(int containerId, Inventory playerInventory, DragonSaddleCarrier equipmentCarrier) {
-        this(containerId, playerInventory, equipmentCarrier, equipmentCarrier.getAttachedChestInventory(), new SimpleContainerData(3));
-        this.data.set(SADDLE_DATA_INDEX, equipmentCarrier.hasSaddle() ? 1 : 0);
-        this.data.set(CHEST_DATA_INDEX, equipmentCarrier.hasAttachedChest() ? 1 : 0);
-        syncEquipmentIndicators();
-    }
-
-    private DragonInventoryMenu(int containerId,
-                                Inventory playerInventory,
-                                @Nullable DragonSaddleCarrier equipmentCarrier,
-                                Container cargoInventory,
-                                ContainerData data) {
+    public DragonInventoryMenu(int containerId, Inventory playerInventory, @Nullable DragonEntity carrierEntity) {
         super(ModMenus.DRAGON_INVENTORY.get(), containerId);
-        this.equipmentCarrier = equipmentCarrier;
-        this.carrierEntity = equipmentCarrier instanceof Entity entity ? entity : null;
-        this.cargoInventory = cargoInventory;
-        this.data = data;
-        this.data.set(CARGO_SIZE_DATA_INDEX, cargoInventory.getContainerSize());
+        this.viewer = playerInventory.player;
+        this.carrierEntity = carrierEntity;
+        this.saddleCarrier = carrierEntity instanceof DragonSaddleCarrier saddle ? saddle : null;
+        this.chestCarrier = carrierEntity instanceof DragonChestCarrier chest ? chest : null;
+        DragonArmorCarrier armorCarrier = carrierEntity instanceof DragonArmorCarrier armor ? armor : null;
+        this.cargoInventory = chestCarrier != null ? chestCarrier.getAttachedChestInventory()
+                : new SimpleContainer(carrierEntity == null ? CARGO_SLOT_COUNT : 0);
+        this.data = new SimpleContainerData(DATA_COUNT);
+        if (carrierEntity != null) {
+            int capabilities = (saddleCarrier != null ? SADDLE_CAPABILITY : 0)
+                    | (chestCarrier != null ? CHEST_CAPABILITY : 0) | (armorCarrier != null ? ARMOR_CAPABILITY : 0);
+            this.data.set(CAPABILITIES_DATA_INDEX, capabilities);
+            this.data.set(CARGO_SIZE_DATA_INDEX, cargoInventory.getContainerSize());
+            this.data.set(ENTITY_ID_LOW_DATA_INDEX, carrierEntity.getId() & 0xffff);
+            this.data.set(ENTITY_ID_HIGH_DATA_INDEX, carrierEntity.getId() >>> 16);
+        }
         this.saddleSlotInventory = new SimpleContainer(1);
         this.chestSlotInventory = new SimpleContainer(1);
         this.cargoInventory.startOpen(playerInventory.player);
         addDataSlots(data);
-        syncEquipmentIndicators();
+        readAttachments();
 
         this.addSlot(new DragonEquipmentAttachmentSlot(
                 this.saddleSlotInventory,
                 ATTACHMENT_CONTAINER_SLOT,
                 8,
-                18,
+                SADDLE_SLOT_Y,
+                this::hasSaddleSlot,
                 this::hasSaddleInstalled,
                 () -> !hasSaddleInstalled(),
                 this::canRemoveSaddle,
@@ -97,7 +110,8 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
                 this.chestSlotInventory,
                 ATTACHMENT_CONTAINER_SLOT,
                 8,
-                40,
+                CHEST_SLOT_Y,
+                this::hasChestSlot,
                 this::hasChestInstalled,
                 this::canInstallChest,
                 player -> true,
@@ -106,6 +120,9 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
                 (player, stack) -> removeChest(),
                 this::syncEquipmentIndicators
         ));
+
+        Container armorInventory = armorCarrier != null ? armorCarrier.getDragonArmorInventory() : new SimpleContainer(1);
+        this.addSlot(new ArmorSlot(armorInventory, armorSlotY()));
 
         // Keep network slot IDs stable; smaller inventories get inaccessible empty placeholders.
         Container unusedSlots = new SimpleContainer(CARGO_SLOT_COUNT);
@@ -130,6 +147,34 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
         }
     }
 
+    @Nullable
+    public DragonEntity getDragon() {
+        if (carrierEntity != null) return carrierEntity;
+        int id = (data.get(ENTITY_ID_HIGH_DATA_INDEX) << 16) | (data.get(ENTITY_ID_LOW_DATA_INDEX) & 0xffff);
+        Entity entity = viewer.level().getEntity(id);
+        return entity instanceof DragonEntity dragon ? dragon : null;
+    }
+
+    public boolean hasSaddleSlot() {
+        return (data.get(CAPABILITIES_DATA_INDEX) & SADDLE_CAPABILITY) != 0;
+    }
+
+    public boolean hasChestSlot() {
+        return (data.get(CAPABILITIES_DATA_INDEX) & CHEST_CAPABILITY) != 0;
+    }
+
+    public boolean hasArmorSlot() {
+        return (data.get(CAPABILITIES_DATA_INDEX) & ARMOR_CAPABILITY) != 0;
+    }
+
+    private int armorSlotY() {
+        return hasChestSlot() ? ARMOR_SLOT_Y : CHEST_SLOT_Y;
+    }
+
+    public int getArmorSlotY() {
+        return slots.get(ARMOR_SLOT_INDEX).y;
+    }
+
     public boolean hasSaddleInstalled() {
         return this.data.get(SADDLE_DATA_INDEX) != 0;
     }
@@ -149,6 +194,12 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     @Override
     public void setData(int id, int data) {
         super.setData(id, data);
+        if (id == CAPABILITIES_DATA_INDEX && getArmorSlotY() != armorSlotY()) {
+            Slot previous = slots.get(ARMOR_SLOT_INDEX);
+            Slot armorSlot = new ArmorSlot(previous.container, armorSlotY());
+            armorSlot.index = previous.index;
+            slots.set(ARMOR_SLOT_INDEX, armorSlot);
+        }
         if (id == SADDLE_DATA_INDEX || id == CHEST_DATA_INDEX) {
             syncEquipmentIndicators();
         }
@@ -156,12 +207,14 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        if (this.equipmentCarrier != null) {
-            this.data.set(SADDLE_DATA_INDEX, this.equipmentCarrier.hasSaddle() ? 1 : 0);
-            this.data.set(CHEST_DATA_INDEX, this.equipmentCarrier.hasAttachedChest() ? 1 : 0);
-            syncEquipmentIndicators();
-        }
+        if (carrierEntity != null) readAttachments();
         super.broadcastChanges();
+    }
+
+    private void readAttachments() {
+        data.set(SADDLE_DATA_INDEX, saddleCarrier != null && saddleCarrier.hasSaddle() ? 1 : 0);
+        data.set(CHEST_DATA_INDEX, chestCarrier != null && chestCarrier.hasAttachedChest() ? 1 : 0);
+        syncEquipmentIndicators();
     }
 
     @Override
@@ -169,7 +222,9 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
         if (this.carrierEntity == null) {
             return true;
         }
-        return this.carrierEntity.isAlive() && this.carrierEntity.distanceTo(player) < 8.0F;
+        return carrierEntity.isAlive() && carrierEntity.distanceToSqr(player) < 64.0D
+                && (carrierEntity.isOwnedBy(player) || !carrierEntity.isTame() && player.isCreative()
+                && player.getVehicle() == carrierEntity);
     }
 
     @Override
@@ -189,11 +244,11 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else if (index < CARGO_SLOT_END) {
-                if (!this.moveItemStackTo(stack, PLAYER_INV_START, HOTBAR_END, true)) {
+                if (!slot.mayPickup(player) || !this.moveItemStackTo(stack, PLAYER_INV_START, HOTBAR_END, true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (!hasSaddleInstalled() && stack.is(Items.SADDLE)) {
+                if (hasSaddleSlot() && !hasSaddleInstalled() && stack.is(Items.SADDLE)) {
                     if (!quickMovePlayerSaddleIntoAttachment(stack)) {
                         return ItemStack.EMPTY;
                     }
@@ -201,6 +256,8 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
                     if (!quickMovePlayerChestIntoAttachment(stack)) {
                         return ItemStack.EMPTY;
                     }
+                } else if (slots.get(ARMOR_SLOT_INDEX).mayPlace(stack) && !slots.get(ARMOR_SLOT_INDEX).hasItem()) {
+                    if (!this.moveItemStackTo(stack, ARMOR_SLOT_INDEX, ARMOR_SLOT_INDEX + 1, false)) return ItemStack.EMPTY;
                 } else if (hasChestInstalled()) {
                     if (!this.moveItemStackTo(stack, CARGO_SLOT_START,
                             CARGO_SLOT_START + this.data.get(CARGO_SIZE_DATA_INDEX), false)) {
@@ -251,12 +308,12 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private boolean canInstallChest() {
-        return hasSaddleInstalled() && !hasChestInstalled();
+        return hasChestSlot() && (!hasSaddleSlot() || hasSaddleInstalled()) && !hasChestInstalled();
     }
 
     private boolean canRemoveSaddle(Player player) {
         if (!hasChestInstalled()) {
-            return true;
+            return !(getDragon() instanceof DragonSaddleCarrier carrier) || carrier.canRemoveSaddle();
         }
         if (player instanceof ServerPlayer serverPlayer && this.carrierEntity != null) {
             serverPlayer.displayClientMessage(
@@ -268,10 +325,10 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private void installSaddle() {
-        if (this.equipmentCarrier == null || this.equipmentCarrier.hasSaddle()) {
+        if (this.saddleCarrier == null || this.saddleCarrier.hasSaddle()) {
             return;
         }
-        this.equipmentCarrier.setSaddle(true);
+        this.saddleCarrier.setSaddle(true);
         this.data.set(SADDLE_DATA_INDEX, 1);
         if (this.carrierEntity != null) {
             this.carrierEntity.playSound(SoundEvents.HORSE_SADDLE, 1.0F, 1.0F);
@@ -280,19 +337,19 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private void removeSaddle() {
-        if (this.equipmentCarrier == null || !this.equipmentCarrier.canRemoveSaddle()) {
+        if (this.saddleCarrier == null || !this.saddleCarrier.canRemoveSaddle()) {
             return;
         }
-        this.equipmentCarrier.setSaddle(false);
+        this.saddleCarrier.setSaddle(false);
         this.data.set(SADDLE_DATA_INDEX, 0);
         syncEquipmentIndicators();
     }
 
     private void installChest() {
-        if (this.equipmentCarrier == null || !this.equipmentCarrier.canAttachChest()) {
+        if (this.chestCarrier == null || !this.chestCarrier.canAttachChest()) {
             return;
         }
-        this.equipmentCarrier.setAttachedChest(true);
+        this.chestCarrier.setAttachedChest(true);
         this.data.set(CHEST_DATA_INDEX, 1);
         if (this.carrierEntity != null) {
             this.carrierEntity.playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
@@ -301,16 +358,16 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private void removeChest() {
-        if (this.equipmentCarrier == null || !this.equipmentCarrier.hasAttachedChest()) {
+        if (this.chestCarrier == null || !this.chestCarrier.hasAttachedChest()) {
             return;
         }
-        this.equipmentCarrier.removeAttachedChestAndDropContents();
+        this.chestCarrier.removeAttachedChestAndDropContents();
         this.data.set(CHEST_DATA_INDEX, 0);
         syncEquipmentIndicators();
     }
 
     private boolean quickMovePlayerChestIntoAttachment(ItemStack stack) {
-        if (this.equipmentCarrier == null || !canInstallChest() || !stack.is(Items.CHEST)) {
+        if (this.chestCarrier == null || !canInstallChest() || !stack.is(Items.CHEST)) {
             return false;
         }
         installChest();
@@ -322,7 +379,7 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private boolean quickMovePlayerSaddleIntoAttachment(ItemStack stack) {
-        if (this.equipmentCarrier == null || hasSaddleInstalled() || !stack.is(Items.SADDLE)) {
+        if (this.saddleCarrier == null || hasSaddleInstalled() || !stack.is(Items.SADDLE)) {
             return false;
         }
         installSaddle();
@@ -334,7 +391,7 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private boolean quickMoveAttachedSaddleToPlayer(Player player) {
-        if (this.equipmentCarrier == null || !hasSaddleInstalled() || !canRemoveSaddle(player)) {
+        if (this.saddleCarrier == null || !hasSaddleInstalled() || !canRemoveSaddle(player)) {
             return false;
         }
         ItemStack saddle = new ItemStack(Items.SADDLE);
@@ -346,7 +403,7 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     }
 
     private boolean quickMoveAttachedChestToPlayer() {
-        if (this.equipmentCarrier == null || !hasChestInstalled()) {
+        if (this.chestCarrier == null || !hasChestInstalled()) {
             return false;
         }
         ItemStack chest = new ItemStack(Items.CHEST);
@@ -355,6 +412,32 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
         }
         removeChest();
         return true;
+    }
+
+    private final class ArmorSlot extends Slot {
+        private ArmorSlot(Container inventory, int y) {
+            super(inventory, 0, 8, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return hasArmorSlot();
+        }
+
+        @Override
+        public boolean mayPlace(@NotNull ItemStack stack) {
+            return isActive() && getDragon() instanceof DragonArmorCarrier carrier && carrier.canEquipDragonArmor(stack);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return isActive();
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
     }
 
     private final class CargoSlot extends Slot {

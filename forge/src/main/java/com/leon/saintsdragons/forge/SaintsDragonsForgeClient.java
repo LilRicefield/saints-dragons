@@ -6,6 +6,7 @@ import com.leon.saintsdragons.client.compat.RealCameraCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
+import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModRecipes;
 import com.leon.saintsdragons.forge.compat.EpicFightRenderCompatibility;
 import com.leon.saintsdragons.client.model.block.DraconianNucleusModel;
@@ -21,6 +22,7 @@ import net.minecraft.client.RecipeBookCategories;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
@@ -63,6 +65,11 @@ public final class SaintsDragonsForgeClient {
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(DragonFeedingBowlRenderer.FOOD_MODEL);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(CommonClientModEvents::raevyxArmorItemColor, ModItems.RAEVYX_ARMOR.get());
     }
 
     @SubscribeEvent

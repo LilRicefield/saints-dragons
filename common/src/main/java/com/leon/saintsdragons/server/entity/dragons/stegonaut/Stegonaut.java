@@ -23,6 +23,7 @@ import com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers.Stegonaut
 import com.leon.saintsdragons.server.entity.controller.stegonaut.StegonautRiderController;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
@@ -68,7 +69,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -81,7 +81,8 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class Stegonaut extends RideableGroundDragon implements PackMember<Stegonaut>, ShakesScreen, DragonSaddleCarrier {
+public class Stegonaut extends RideableGroundDragon implements PackMember<Stegonaut>, ShakesScreen,
+        DragonSaddleCarrier, DragonChestCarrier {
     private static final StegonautBrain DRAGON_BRAIN = new StegonautBrain();
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -306,7 +307,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     @Override
     protected void onRiderOpenInventory(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            openStegonautInventory(serverPlayer);
+            openEquipmentInventory(serverPlayer);
         }
     }
 
@@ -436,7 +437,6 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
                 seedSpitPending = false;
                 spawnAtLocation(ModItems.RAW_DRAGONBLOOM.get());
             }
-            dropEquipmentOnDeath();
             if (getGender() == DragonGender.FEMALE) {
                 DragonLootTables.dropEntityLoot(this, DragonLootTables.STEGONAUT_FEMALE_DEATH, source);
             }
@@ -915,7 +915,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         removeStegonautChestAndDropContents();
     }
 
-    private void openStegonautInventory(ServerPlayer player) {
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
         if (!this.isAlive() || player.distanceToSqr(this) > 64.0D) {
             return;
         }
@@ -992,18 +993,6 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     @Override
     protected boolean canAddPassenger(@NotNull Entity passenger) {
         return hasSaddle() && super.canAddPassenger(passenger);
-    }
-
-    private void dropEquipmentOnDeath() {
-        if (hasStegonautChest()) {
-            dropStegonautChestContents();
-            spawnAtLocation(Items.CHEST);
-            setStegonautChest(false);
-        }
-        if (hasSaddle()) {
-            spawnAtLocation(Items.SADDLE);
-            setSaddle(false);
-        }
     }
 
     @Override
