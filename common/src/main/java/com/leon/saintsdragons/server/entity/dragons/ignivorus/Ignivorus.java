@@ -17,6 +17,7 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManage
 
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
@@ -489,7 +490,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
 
         this.riderController = new IgnivorusRiderController(this);
-        this.movementController = new EntityAnimationController<>(this, "movement", 2, animationHandler::movementPredicate);
+        this.movementController = new ChimeraGroundController<>(this, 2, animationHandler::movementPredicate);
         this.actionController = new EntityAnimationController<>(this, IgnivorusAnimationHandler.ACTION_CONTROLLER, 4, state -> {
             if (isTamingStunned()) {
                 return PlayState.STOP;

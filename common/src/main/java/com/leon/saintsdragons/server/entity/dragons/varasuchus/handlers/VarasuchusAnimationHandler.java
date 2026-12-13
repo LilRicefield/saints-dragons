@@ -4,10 +4,14 @@ import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+
+import java.util.List;
 
 public record VarasuchusAnimationHandler(Varasuchus drake) {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
@@ -16,6 +20,12 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     public static final String SELF_GROOM_TRIGGER = "sit_self_groom";
     public static final int REST_BLEND_TICKS = 6;
 
+    private static final GroundPoseMatcher PHASE_ONE_POSES = new GroundPoseMatcher(List.of(
+            "heightController", "bodypart", "body1",
+            "leftfrontleg", "leftfrontthigh", "leftfrontfeet",
+            "rightfrontleg", "rightfrontthigh", "rightfrontfeet",
+            "leftbackleg", "leftbackthigh", "leftbackankle", "leftbackfeet",
+            "rightbackleg", "rightbackthigh", "rightbackankle", "rightbackfeet"));
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.varasuchus.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.varasuchus.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("animation.varasuchus.run");
@@ -170,19 +180,19 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             if (groundState > 0 && drake.isVehicle()) {
                 groundState = drake.isAccelerating() ? 2 : 1;
             }
-            boolean phaseTwo = drake.isPhaseTwoActive();
             boolean isAggressive = drake.shouldUseRunAnimation() && isMovingLand;
-
-            if (groundState == 2 || isAggressive) {
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
-                AnimationHelper.setAndContinue(state, phaseTwo ? RUN2 : RUN);
-            } else if (groundState == 1 || isMovingLand) {
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
-                AnimationHelper.setAndContinue(state, phaseTwo ? WALK2 : WALK);
-            } else {
-                controller.transitionLength(GROUND_TRANSITIONS.idle());
-                AnimationHelper.setAndContinue(state, phaseTwo ? IDLE2 : IDLE);
+            boolean phaseTwo = drake.isPhaseTwoActive();
+            RawAnimation idle = phaseTwo ? IDLE2 : IDLE;
+            RawAnimation walk = phaseTwo ? WALK2 : WALK;
+            RawAnimation run = phaseTwo ? RUN2 : RUN;
+            RawAnimation selected = groundState == 2 || isAggressive ? run
+                    : groundState == 1 || isMovingLand ? walk : idle;
+            controller.transitionLength(selected == idle ? GROUND_TRANSITIONS.idle() : GROUND_TRANSITIONS.moving());
+            if (controller instanceof ChimeraGroundController<?> chimera && !drake.isBaby()) {
+                // Phase one changes footfall order at a gallop. Phase two shares one stride clock.
+                selected = chimera.selectGait(selected, idle, walk, run, phaseTwo ? null : PHASE_ONE_POSES);
             }
+            AnimationHelper.setAndContinue(state, selected);
         }
         return PlayState.CONTINUE;
     }

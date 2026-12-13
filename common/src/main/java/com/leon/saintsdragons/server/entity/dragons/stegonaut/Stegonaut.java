@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.StegonautBrain;
@@ -146,7 +147,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     public Stegonaut(EntityType<? extends Stegonaut> entityType, Level level) {
         super(entityType, level);
         this.setMaxUpStep(MAX_UP_STEP);
-        this.movementController = new EntityAnimationController<>(this, "movement", 2, animationController::handleMovementAnimation);
+        this.movementController = new ChimeraGroundController<>(this, 2, animationController::handleMovementAnimation,
+                StegonautAnimationHandler.GROUND_POSES);
         this.actionController = new EntityAnimationController<>(this, StegonautAnimationHandler.ACTION_CONTROLLER, 5, animationController::actionPredicate);
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);

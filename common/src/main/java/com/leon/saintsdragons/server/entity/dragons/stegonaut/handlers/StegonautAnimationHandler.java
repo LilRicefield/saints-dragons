@@ -2,15 +2,23 @@ package com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers;
 
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 
+import java.util.List;
 
 public class StegonautAnimationHandler {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
     public static final String ACTION_CONTROLLER = "stegonautAction";
+    public static final GroundPoseMatcher GROUND_POSES = new GroundPoseMatcher(List.of(
+            "heightController", "waist",
+            "leftfrontleg", "leftfrontfemur", "leftfrontlegankle",
+            "rightfrontleg", "rightfrontfemur", "rightfrontlegankle",
+            "leftbackleg", "leftbackfemur", "leftbackknee", "leftbackfeet",
+            "rightbackleg", "rightbackfemur", "rightbackknee", "rightbackfeet"));
 
     private final Stegonaut drake;
 

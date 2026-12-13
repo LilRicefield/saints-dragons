@@ -5,12 +5,15 @@ import com.leon.saintsdragons.server.entity.ability.abilities.hakuguma.HakugumaC
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 public final class HakugumaAnimationHandler {
@@ -19,6 +22,12 @@ public final class HakugumaAnimationHandler {
     private static final String JUMP_LANDED = "jump_landed";
     private static final int GROUND_BLEND_TICKS = AnimationHelper.GROUND_LOCOMOTION_TRANSITION_TICKS;
     private static final int POSE_BLEND_TICKS = HakugumaStatProfile.Animation.POSE_BLEND_TICKS;
+    private static final GroundPoseMatcher GROUND_POSES = new GroundPoseMatcher(List.of(
+            "heightController", "lowerBody",
+            "leftfrontleg", "leftfrontknee", "leftfrontfoot",
+            "rightfrontleg", "rightfrontknee", "rightfrontfoot",
+            "leftbackleg", "leftbackknee", "leftbackankle", "leftbackfoot",
+            "rightbackleg", "rightbackknee", "rightbackankle", "rightbackfoot"));
     private static final RawAnimation JUMP_ANIMATION = RawAnimation.begin().thenPlayAndHold("animation.hakuguma.jump");
     private static final RawAnimation JUMP_LANDED_ANIMATION = RawAnimation.begin().thenPlay("animation.hakuguma.jump_landed");
     private static final RawAnimation ICE_BREATH_ANIMATION = RawAnimation.begin().thenPlay("animation.hakuguma.ice_breath");
@@ -56,8 +65,8 @@ public final class HakugumaAnimationHandler {
     }
 
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        var movement = new EntityAnimationController<>(dragon, AnimationHelper.MOVEMENT_CONTROLLER,
-                GROUND_BLEND_TICKS, this::handleMovementAnimation);
+        var movement = new ChimeraGroundController<>(dragon, GROUND_BLEND_TICKS,
+                this::handleMovementAnimation, GROUND_POSES);
         movement.receiveTriggeredAnimations();
         AnimationHelper.registerRestAnimations(movement, GROUND_ANIMATIONS);
         movement.triggerableAnim(JUMP, JUMP_ANIMATION);

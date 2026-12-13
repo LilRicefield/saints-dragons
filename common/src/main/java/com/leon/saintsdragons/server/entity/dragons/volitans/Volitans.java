@@ -67,6 +67,7 @@ import com.leon.saintsdragons.server.entity.dragons.volitans.handlers.VolitansSo
 import com.leon.saintsdragons.server.entity.dragons.volitans.handlers.VolitansTamingHandler;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapability;
@@ -417,8 +418,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         this.riderController = new VolitansRiderController(this);
         this.swimSteering = new GenericSwimSteeringController(this);
         this.asyncSwimController = new AsyncSwimController(this, this.swimSteering);
-        this.movementController = new EntityAnimationController<>(this, "movement",
-                VolitansAnimationHandler.MOVEMENT_TRIGGER_TRANSITION_TICKS, animationHandler::movementPredicate);
+        this.movementController = new ChimeraGroundController<>(this,
+                VolitansAnimationHandler.MOVEMENT_TRIGGER_TRANSITION_TICKS, animationHandler::movementPredicate,
+                VolitansAnimationHandler.GROUND_POSES);
         this.actionController = new EntityAnimationController<>(this, VolitansAnimationHandler.ACTION_CONTROLLER,
                 VolitansStatProfile.Entity.ACTION_TRANSITION_TICKS, animationHandler::actionPredicate);
         this.fastActionController = new EntityAnimationController<>(this, VolitansAnimationHandler.FAST_ACTION_CONTROLLER, 1, animationHandler::fastActionPredicate);

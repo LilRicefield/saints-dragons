@@ -5,9 +5,12 @@ import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
 
+import java.util.List;
 
 public record IgnivorusAnimationHandler(Ignivorus dragon) {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
@@ -17,6 +20,12 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
     public static final String SIT_YAWNING = "sit_yawning";
     public static final String SELF_GROOM = "sit_self_groom";
 
+    private static final GroundPoseMatcher PHASE_ONE_POSES = new GroundPoseMatcher(List.of(
+            "heightController", "middlebody", "hip",
+            "leftfrontleg", "leftfrontknee", "leftfrontfeet",
+            "rightfrontleg", "rightfrontknee", "rightfrontfeet",
+            "leftbackleg", "leftbackknee", "leftbackankle", "leftbackfeet",
+            "rightbackleg", "rightbackknee", "rightbackankle", "rightbackfeet"));
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.ignivorus.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.ignivorus.walk");
@@ -292,103 +301,64 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             return PlayState.CONTINUE;
         }
 
-        if (!aerialState && dragon.getEntityData().get(Ignivorus.DATA_BULLDOZING)) {
-            float riderForward = dragon.getEntityData().get(Ignivorus.DATA_RIDER_FORWARD);
-            float riderStrafe = dragon.getEntityData().get(Ignivorus.DATA_RIDER_STRAFE);
-            boolean isMoving = dragon.isVehicle() ? Math.abs(riderForward) > 0.01f || Math.abs(riderStrafe) > 0.01f
-                    : dragon.getGroundMoveState() != 0;
+        if (aerialState) {
+            return PlayState.STOP;
+        }
+
+        var data = dragon.getEntityData();
+        boolean ridden = dragon.isVehicle();
+        boolean riderMoving = ridden && (Math.abs(data.get(Ignivorus.DATA_RIDER_FORWARD)) > 0.01F
+                || Math.abs(data.get(Ignivorus.DATA_RIDER_STRAFE)) > 0.01F);
+        if (data.get(Ignivorus.DATA_BULLDOZING)) {
+            boolean isMoving = ridden ? riderMoving : dragon.getGroundMoveState() != 0;
             controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
             AnimationHelper.setAndContinue(state, isMoving ? BULLDOZING : BULLDOZER_IDLE);
             return PlayState.CONTINUE;
         }
 
-        if (!aerialState && dragon.isInWaterOrBubble()) {
+        if (dragon.isInWaterOrBubble()) {
             controller.transitionLength(GROUND_TRANSITIONS.water());
             AnimationHelper.setAndContinue(state, SWIM);
             return PlayState.CONTINUE;
         }
 
-        if (!aerialState && dragon.getEntityData().get(Ignivorus.DATA_PHASE2)) {
-            if (dragon.isVehicle()) {
-                float riderForward = dragon.getEntityData().get(Ignivorus.DATA_RIDER_FORWARD);
-                float riderStrafe = dragon.getEntityData().get(Ignivorus.DATA_RIDER_STRAFE);
-                boolean isMoving = Math.abs(riderForward) > 0.01f || Math.abs(riderStrafe) > 0.01f;
-
-                if (isMoving) {
-                    boolean isRunning = dragon.getEntityData().get(Ignivorus.DATA_ACCELERATING);
-                    controller.transitionLength(GROUND_TRANSITIONS.moving());
-                    AnimationHelper.setAndContinue(state, isRunning ? PHASE2_RUN : PHASE2_WALK);
-                } else {
-                    controller.transitionLength(GROUND_TRANSITIONS.idle());
-                    AnimationHelper.setAndContinue(state, PHASE2_IDLE);
-                }
-            } else {
-                int groundState = dragon.getEntityData().get(Ignivorus.DATA_GROUND_MOVE_STATE);
-                switch (groundState) {
-                    case 2 -> {
-                        controller.transitionLength(GROUND_TRANSITIONS.moving());
-                        AnimationHelper.setAndContinue(state, PHASE2_RUN);
-                    }
-                    case 1 -> {
-                        controller.transitionLength(GROUND_TRANSITIONS.moving());
-                        AnimationHelper.setAndContinue(state, PHASE2_WALK);
-                    }
-                    default -> {
-                        controller.transitionLength(GROUND_TRANSITIONS.idle());
-                        AnimationHelper.setAndContinue(state, PHASE2_IDLE);
-                    }
-                }
+        boolean phaseTwo = data.get(Ignivorus.DATA_PHASE2);
+        if (!phaseTwo && !ridden) {
+            if (dragon.isFallingForAnimation()) {
+                controller.transitionLength(GROUND_TRANSITIONS.falling());
+                AnimationHelper.setAndContinue(state, FALLING);
+                return PlayState.CONTINUE;
             }
-            return PlayState.CONTINUE;
-        }
 
-        if (!aerialState && dragon.isVehicle()) {
-            float riderForward = dragon.getEntityData().get(Ignivorus.DATA_RIDER_FORWARD);
-            float riderStrafe = dragon.getEntityData().get(Ignivorus.DATA_RIDER_STRAFE);
-            boolean isMoving = Math.abs(riderForward) > 0.01f || Math.abs(riderStrafe) > 0.01f;
-            if (isMoving) {
-                boolean isRunning = dragon.getEntityData().get(Ignivorus.DATA_ACCELERATING);
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
-                AnimationHelper.setAndContinue(state, isRunning ? RUN : WALK);
-            } else {
-                controller.transitionLength(GROUND_TRANSITIONS.idle());
-                AnimationHelper.setAndContinue(state, IDLE);
-            }
-            return PlayState.CONTINUE;
-        }
-
-        if (!aerialState && dragon.isFallingForAnimation()) {
-            controller.transitionLength(GROUND_TRANSITIONS.falling());
-            AnimationHelper.setAndContinue(state, FALLING);
-            return PlayState.CONTINUE;
-        }
-
-        if (aerialState) {
-            return PlayState.STOP;
-        }
-
-        PlayState dance = AnimationHelper.tryHandleDance(state, dragon, GROUND_TRANSITIONS.idle());
-        if (dance != null) {
-            return dance;
-        }
-
-        int groundState = dragon.getEntityData().get(Ignivorus.DATA_GROUND_MOVE_STATE);
-        switch (groundState) {
-            case 2 -> {
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
-                AnimationHelper.setAndContinue(state, RUN);
-            }
-            case 1 -> {
-                controller.transitionLength(GROUND_TRANSITIONS.moving());
-                AnimationHelper.setAndContinue(state, WALK);
-            }
-            default -> {
-                controller.transitionLength(GROUND_TRANSITIONS.idle());
-                AnimationHelper.setAndContinue(state, IDLE);
+            PlayState dance = AnimationHelper.tryHandleDance(state, dragon, GROUND_TRANSITIONS.idle());
+            if (dance != null) {
+                return dance;
             }
         }
+
+        RawAnimation idle = phaseTwo ? PHASE2_IDLE : IDLE;
+        RawAnimation walk = phaseTwo ? PHASE2_WALK : WALK;
+        RawAnimation run = phaseTwo ? PHASE2_RUN : RUN;
+        RawAnimation selected;
+        if (ridden) {
+            selected = !riderMoving ? idle : data.get(Ignivorus.DATA_ACCELERATING) ? run : walk;
+        } else {
+            selected = switch (data.get(Ignivorus.DATA_GROUND_MOVE_STATE)) {
+                case 2 -> run;
+                case 1 -> walk;
+                default -> idle;
+            };
+        }
+
+        controller.transitionLength(selected == idle ? GROUND_TRANSITIONS.idle() : GROUND_TRANSITIONS.moving());
+        if (controller instanceof ChimeraGroundController<?> chimera && !dragon.isBaby()) {
+            // Phase one starts the run on the opposite hind leg. Phase two keeps the same stride.
+            selected = chimera.selectGait(selected, idle, walk, run, phaseTwo ? null : PHASE_ONE_POSES);
+        }
+        AnimationHelper.setAndContinue(state, selected);
         return PlayState.CONTINUE;
     }
+
     public PlayState flightPredicate(AnimationState<Ignivorus> state) {
         int transitionTicks = state.getController().getTriggeredAnimation() == SKYFALL_AIR
                 ? 1 : FLIGHT_TRANSITIONS.takeoff();

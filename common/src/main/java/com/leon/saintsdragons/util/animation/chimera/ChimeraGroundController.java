@@ -19,23 +19,32 @@ import java.util.Map;
 
 public final class ChimeraGroundController<T extends RideableDragonBase> extends EntityAnimationController<T> {
     private final GroundBlend blend = new GroundBlend();
+    private final GroundPoseMatcher defaultMatcher;
+    private GroundPoseMatcher matcher;
     private final ChimeraPoseMixer mixer = new ChimeraPoseMixer();
     private final Map<String, Tracks> tracks = new HashMap<>();
+    // Changing a live walk variant can rebuild the tracks during an action's return blend.
+    private final Map<String, float[]> entryPose = new HashMap<>();
     private final float[] idlePose = new float[9];
     private final float[] walkPose = new float[9];
     private final float[] runPose = new float[9];
     private final float[] pose = new float[9];
-    private Animation idle, walk, run;
-    private GroundBlend.Gait requested;
+    private Animation idle, walk, run, requested;
     private double entryTime = Double.NaN;
-    private boolean captureEntry;
+    private double entryTicks;
 
     public ChimeraGroundController(T dragon, int transitionTicks, AnimationStateHandler<T> predicate) {
+        this(dragon, transitionTicks, predicate, null);
+    }
+
+    public ChimeraGroundController(T dragon, int transitionTicks, AnimationStateHandler<T> predicate,
+                                   GroundPoseMatcher matcher) {
         super(dragon, AnimationHelper.MOVEMENT_CONTROLLER, transitionTicks, predicate);
+        this.defaultMatcher = matcher;
     }
 
     public boolean isMovingGait() {
-        return requested == GroundBlend.Gait.WALK || requested == GroundBlend.Gait.RUN;
+        return requested != null && requested != idle;
     }
 
     @Override
@@ -46,19 +55,28 @@ public final class ChimeraGroundController<T extends RideableDragonBase> extends
     }
 
     public RawAnimation selectGait(RawAnimation selected, RawAnimation idleClip, RawAnimation walkClip, RawAnimation runClip) {
+        return selectGait(selected, idleClip, walkClip, runClip, defaultMatcher);
+    }
+
+    /** A new set of loops can have a different stride pattern on the same movement controller. */
+    public RawAnimation selectGait(RawAnimation selected, RawAnimation idleClip, RawAnimation walkClip,
+                                   RawAnimation runClip, GroundPoseMatcher nextMatcher) {
         Animation nextIdle = clip(idleClip);
         Animation nextWalk = clip(walkClip);
         Animation nextRun = clip(runClip);
         if (nextIdle == null || nextWalk == null || nextRun == null) return selected;
-        if (idle != nextIdle || walk != nextWalk || run != nextRun) {
+        // A matched gait can change its walk variant while the existing stride is still playing.
+        // Keep the two live clips until the next playback tick so render passes cannot seek them.
+        boolean keepPair = nextMatcher != null && !Double.isNaN(entryTime);
+        if (idle != nextIdle || matcher != nextMatcher || (!keepPair && (walk != nextWalk || run != nextRun))) {
             idle = nextIdle;
             walk = nextWalk;
             run = nextRun;
+            matcher = nextMatcher;
             tracks.clear();
             entryTime = Double.NaN;
         }
-        requested = selected == runClip ? GroundBlend.Gait.RUN
-                : selected == walkClip ? GroundBlend.Gait.WALK : GroundBlend.Gait.IDLE;
+        requested = selected == runClip ? nextRun : selected == walkClip ? nextWalk : nextIdle;
         // One stable base keeps GeckoLib from restarting the layer or firing both loops' sounds
         return idleClip;
     }
@@ -75,23 +93,52 @@ public final class ChimeraGroundController<T extends RideableDragonBase> extends
             return false;
         }
         if (Double.isNaN(entryTime) || tick < entryTime) {
-            blend.reset(requested);
-            entryTime = tick;
-            captureEntry = true;
+            blend.reset(requestedGait(tick));
+            beginEntry(tick);
         }
         return true;
+    }
+
+    private void beginEntry(double tick) {
+        entryTime = tick;
+        // A short action return must stay finished when the predicate restores the normal gait duration.
+        entryTicks = transitionLength;
+        entryPose.clear();
     }
 
     @Override
     protected void onPlaybackTick(CoreGeoModel<T> model, AnimationState<T> state) {
         if (!active(state.animationTick)) return;
-        blend.tick(requested, (int) transitionLength, walk.length(), run.length());
-        // Use one canonical event track so a gait change near a marker cannot double a step
-        for (var sound : walk.keyFrames().sounds()) {
-            if (blend.crossed(sound.getStartTick() / walk.length())) {
+        GroundBlend.Gait gait = requestedGait(state.animationTick);
+        if (matcher == null) blend.tick(gait, (int) transitionLength, walk.length(), run.length());
+        else blend.tickMatched(gait, (int) transitionLength, walk, run, matcher);
+        // One track owns each tick. Seeking an incoming gait never replays earlier footsteps.
+        Animation events = blend.runSounds() ? run : walk;
+        for (var sound : events.keyFrames().sounds()) {
+            if (blend.crossed(sound.getStartTick() / events.length())) {
                 animatable.playAnimationKeyframeSound(sound.getSound());
             }
         }
+    }
+
+    private GroundBlend.Gait requestedGait(double tick) {
+        if (requested == idle) return GroundBlend.Gait.IDLE;
+        if (requested == walk) return GroundBlend.Gait.WALK;
+        if (requested == run) return GroundBlend.Gait.RUN;
+
+        // Walk, prowl and run can use any pair of the two independently timed loops.
+        // Keep the dominant loop advancing and match the incoming clip against it.
+        float share = blend.runShare(1);
+        boolean keepRun = share >= 0.5F;
+        if (share > 0 && share < 1) {
+            // A third gait interrupted the fade. Start from the last rendered mixture.
+            blend.retainStride(keepRun);
+            beginEntry(tick);
+        }
+        if (keepRun) walk = requested;
+        else run = requested;
+        tracks.clear();
+        return keepRun ? GroundBlend.Gait.WALK : GroundBlend.Gait.RUN;
     }
 
     @Override
@@ -108,12 +155,10 @@ public final class ChimeraGroundController<T extends RideableDragonBase> extends
         float partial = state.getPartialTick();
         float moving = blend.moving(partial);
         float runShare = blend.runShare(partial);
-        double phase = blend.phase(partial);
-        double cycle = phase - Math.floor(phase);
         double idleTick = seekTime % idle.length();
-        double walkTick = cycle * walk.length();
-        double runTick = cycle * run.length();
-        float entry = transitionLength <= 0 ? 1 : Mth.clamp((float) ((seekTime - entryTime) / transitionLength), 0, 1);
+        double walkTick = (blend.phase(partial) % 1) * walk.length();
+        double runTick = (blend.runPhase(partial) % 1) * run.length();
+        float entry = entryTicks <= 0 ? 1 : Mth.clamp((float) ((seekTime - entryTime) / entryTicks), 0, 1);
         for (var row : tracks.entrySet()) {
             String name = row.getKey();
             var queue = getBoneAnimationQueues().get(name);
@@ -128,14 +173,15 @@ public final class ChimeraGroundController<T extends RideableDragonBase> extends
             }
             mixer.mix(idlePose, pose, moving, pose, initial);
             if (entry < 1) {
-                if (captureEntry || bone.entry == null) {
-                    bone.entry = ChimeraPoseMixer.capture(snapshots.getOrDefault(name, initial), initial);
+                float[] start = entryPose.get(name);
+                if (start == null) {
+                    start = ChimeraPoseMixer.capture(snapshots.getOrDefault(name, initial), initial);
+                    entryPose.put(name, start);
                 }
-                mixer.mix(bone.entry, pose, entry, pose, initial);
+                mixer.mix(start, pose, entry, pose, initial);
             }
             ChimeraPoseMixer.writePose(queue, pose, bone.channels);
         }
-        captureEntry = false;
     }
 
     private void index(Animation animation, GroundBlend.Gait gait) {
@@ -153,6 +199,5 @@ public final class ChimeraGroundController<T extends RideableDragonBase> extends
     private static final class Tracks {
         BoneAnimation idle, walk, run;
         int channels;
-        float[] entry;
     }
 }

@@ -5,11 +5,14 @@ import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+
+import java.util.List;
 
 public final class VolitansAnimationHandler {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
@@ -17,6 +20,12 @@ public final class VolitansAnimationHandler {
     public static final String ACTION_CONTROLLER = "volitansAction";
     public static final String AIR_ACTION_CONTROLLER = "volitansAirAction";
     public static final int MOVEMENT_TRIGGER_TRANSITION_TICKS = 2;
+    public static final GroundPoseMatcher GROUND_POSES = new GroundPoseMatcher(List.of(
+            "heightController", "secondbody", "thirdbody",
+            "leftouterleg", "leftfrontknee", "leftfrontfeet",
+            "rightouterleg", "rightfrontknee", "rightfrontfeet",
+            "leftbackleg", "leftknee", "leftankle", "leftfoot",
+            "rightbackleg", "rightknee", "rightankle", "rightfoot"));
     public static final String SIT_IDLE_TRIGGER = "sit_idle";
     public static final String SIT_YAWN_TRIGGER = "sit_yawn";
     public static final String SELF_GROOM_TRIGGER = "sit_self_groom";

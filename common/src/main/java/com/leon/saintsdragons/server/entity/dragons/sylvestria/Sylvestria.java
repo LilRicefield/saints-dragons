@@ -32,6 +32,7 @@ import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
@@ -119,8 +120,8 @@ public class Sylvestria extends RideableFlyingDragon {
     public Sylvestria(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
         setMaxUpStep(SylvestriaStatProfile.Entity.STEP_HEIGHT);
-        movementController = new EntityAnimationController<>(this, AnimationHelper.MOVEMENT_CONTROLLER,
-                4, animationHandler::movementPredicate);
+        movementController = new ChimeraGroundController<>(this, 4, animationHandler::movementPredicate,
+                SylvestriaAnimationHandler.GROUND_POSES);
         flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(),
                 animationHandler::flightPredicate);
         vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER,

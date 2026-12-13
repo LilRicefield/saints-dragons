@@ -3,10 +3,13 @@ package com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+
+import java.util.List;
 
 public final class SylvestriaAnimationHandler {
     public static final String CLAW_TRIGGER = "clawing";
@@ -15,6 +18,12 @@ public final class SylvestriaAnimationHandler {
     public static final String AIR_FLARE_TRIGGER = "feather_flare_air";
     public static final String WARNING_TRIGGER = "warning";
     public static final String TONGUE_FLICK_TRIGGER = "tongue_flick";
+    public static final GroundPoseMatcher GROUND_POSES = new GroundPoseMatcher(List.of(
+            "heightController",
+            "leftleg", "leftfemur", "leftknee", "leftfoot",
+            "rightleg", "rightfemur", "rightknee", "rightfoot",
+            "leftwing", "leftwingarm", "leftwingtip", "leftwingclaw",
+            "rightwing", "rightwingarm", "rightwingtip", "rightwingclaw"));
     private static final RawAnimation WARNING = RawAnimation.begin().thenPlayAndHold("animation.sylvestria.warning");
     private static final RawAnimation FLARE = RawAnimation.begin().thenPlay("animation.sylvestria.feather_flare");
     private static final RawAnimation AIR_FLARE = RawAnimation.begin().thenPlay("animation.sylvestria.feather_flare_air");

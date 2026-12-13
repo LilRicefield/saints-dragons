@@ -38,6 +38,7 @@ import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.ListTag;
@@ -275,8 +276,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        var movementController = new EntityAnimationController<>(this, AnimationHelper.MOVEMENT_CONTROLLER, MOVEMENT_TRANSITION_TICKS,
-                animationHandler::movementPredicate);
+        var movementController = new ChimeraGroundController<>(this, MOVEMENT_TRANSITION_TICKS, animationHandler::movementPredicate);
         var interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1,
                 AnimationHelper::interactionIdle);
         var fastActionController = new EntityAnimationController<>(this, AtroxiiaAnimationHandler.FAST_ACTION_CONTROLLER, 1,
