@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.cindervane;
 
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
@@ -8,7 +9,8 @@ import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
-import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
@@ -43,6 +45,7 @@ import com.leon.saintsdragons.server.entity.dragons.cindervane.handlers.Cinderva
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonGriefingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
@@ -262,6 +265,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     private final float[] tailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
     private final float[] previousTailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     @Override
     public boolean supportsRiderPitchLock() {
         return true;
@@ -307,7 +312,28 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
+        setRoarVisualsActive(true);
         getSoundHandler().playVocal("cindervane_flex");
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        return isBaby() ? null : CindervaneStatProfile.Entity.FLEX_ROAR_VISUALS;
+    }
+
+    private void tickFlexRoar() {
+        long startedAt = getRoarVisualStartTick();
+        if (startedAt < 0L) return;
+
+        long elapsed = level().getGameTime() - startedAt;
+        RoarVfxProfile visuals = CindervaneStatProfile.Entity.FLEX_ROAR_VISUALS;
+        if (!isRiderLookLocked() || elapsed >= visuals.endTick()) {
+            if (flexShakeId != 0L) shakeEmitter.cancel(flexShakeId);
+            flexShakeId = 0L;
+            setRoarVisualsActive(false);
+        } else if (flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            flexShakeId = shakeEmitter.playFollowing(CindervaneStatProfile.Entity.FLEX_SHAKE, (int) (visuals.endTick() - elapsed));
+        }
     }
 
     @Override
@@ -386,10 +412,12 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         this.screenShakeComponent = new ScreenShakeComponent(this, DATA_SCREEN_SHAKE_AMOUNT, 0.12F);
         this.setMaxUpStep(1.1F);
         this.riderController = new CindervaneRiderController(this);
-        this.movementController = new EntityAnimationController<>(this, "movement", 2, animationHandler::movementPredicate);
+        this.movementController = new ChimeraGroundController<>(this, 2, animationHandler::movementPredicate,
+                CindervaneAnimationHandler.GROUND_POSES);
         this.actionController = new EntityAnimationController<>(this, CindervaneAnimationHandler.ACTION_CONTROLLER, 5, animationHandler::actionPredicate);
         this.fastActionController = new EntityAnimationController<>(this, CindervaneAnimationHandler.FAST_ACTION_CONTROLLER, 1, animationHandler::fastActionPredicate);
-        this.flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(), animationHandler::flightPredicate);
+        this.flightController = new ChimeraFlightController<>(this, getFlightAnimationTransitionTicks(),
+                animationHandler::flightPredicate, CindervaneStatProfile.FlightAnimation.MOMENTUM_BONES);
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);
         setupAnimationControllers();
@@ -557,6 +585,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         if (level().isClientSide) {
             return;
         }
+        tickFlexRoar();
+        shakeEmitter.tick();
         tickFireBodyDiveRing();
         if (fireBodySuppressionTicks > 0) {
             fireBodySuppressionTicks--;

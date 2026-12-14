@@ -59,7 +59,7 @@ import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelp
 import com.leon.saintsdragons.server.flight.DragonFlightVisuals;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
-import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
 import com.leon.saintsdragons.server.entity.controller.volitans.VolitansRiderController;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansSpineEntity;
 import com.leon.saintsdragons.server.entity.dragons.volitans.handlers.VolitansAnimationHandler;
@@ -426,7 +426,8 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         this.actionController = new EntityAnimationController<>(this, VolitansAnimationHandler.ACTION_CONTROLLER,
                 VolitansStatProfile.Entity.ACTION_TRANSITION_TICKS, animationHandler::actionPredicate);
         this.fastActionController = new EntityAnimationController<>(this, VolitansAnimationHandler.FAST_ACTION_CONTROLLER, 1, animationHandler::fastActionPredicate);
-        this.flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(), animationHandler::flightPredicate);
+        this.flightController = new ChimeraFlightController<>(this, getFlightAnimationTransitionTicks(),
+                animationHandler::flightPredicate, VolitansStatProfile.FlightAnimation.MOMENTUM_BONES);
         this.airActionController = new EntityAnimationController<>(this, VolitansAnimationHandler.AIR_ACTION_CONTROLLER, 1, animationHandler::airActionPredicate);
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);

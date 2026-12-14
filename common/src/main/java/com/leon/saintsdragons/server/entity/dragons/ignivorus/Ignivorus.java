@@ -55,6 +55,7 @@ import com.leon.saintsdragons.server.entity.controller.ignivorus.IgnivorusRiderC
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusPyroclastAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusInfernalBreathAbility;
@@ -499,7 +500,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             return animationHandler.actionPredicate(state);
         });
         this.fastActionController = new EntityAnimationController<>(this, IgnivorusAnimationHandler.FAST_ACTION_CONTROLLER, 1, animationHandler::fastActionPredicate);
-        this.flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(), animationHandler::flightPredicate);
+        this.flightController = new ChimeraFlightController<>(this, getFlightAnimationTransitionTicks(),
+                animationHandler::flightPredicate, IgnivorusStatProfile.FlightAnimation.MOMENTUM_BONES);
         this.vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER, 2, AnimationHelper::vocalIdle);
         this.interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER, 1, AnimationHelper::interactionIdle);
         setupAnimationControllers();

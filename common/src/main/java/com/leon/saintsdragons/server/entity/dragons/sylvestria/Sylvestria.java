@@ -30,7 +30,7 @@ import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
-import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import com.mojang.serialization.Dynamic;
@@ -122,8 +122,8 @@ public class Sylvestria extends RideableFlyingDragon {
         setMaxUpStep(SylvestriaStatProfile.Entity.STEP_HEIGHT);
         movementController = new ChimeraGroundController<>(this, 4, animationHandler::movementPredicate,
                 SylvestriaAnimationHandler.GROUND_POSES);
-        flightController = new DragonFlightAnimationController<>(this, getFlightAnimationTransitionTicks(),
-                animationHandler::flightPredicate);
+        flightController = new ChimeraFlightController<>(this, getFlightAnimationTransitionTicks(),
+                animationHandler::flightPredicate, SylvestriaStatProfile.FlightAnimation.MOMENTUM_BONES);
         vocalController = new EntityAnimationController<>(this, AnimationHelper.VOCAL_CONTROLLER,
                 2, AnimationHelper::vocalIdle);
         interactionController = new EntityAnimationController<>(this, AnimationHelper.INTERACTION_CONTROLLER,

@@ -49,6 +49,12 @@ public final class CindervaneStatProfile {
         public static final float FLAP_CYCLE_TICKS = (float) (FLAP_CYCLE_SECONDS * 20.0D);
         public static final float SPRINT_CYCLE_TICKS = (float) (SPRINT_CYCLE_SECONDS * 20.0D);
         public static final int BLEND_ENTRY_TICKS = 6;
+        public static final List<String> MOMENTUM_BONES = List.of(
+                "heightController",
+                "leftwing", "leftforearm", "lefthand",
+                "leftmostinnerphalanges", "leftmostouterphalanges", "leftfinger",
+                "rightwing", "rightforearm", "righthand",
+                "rightmostinnerphalanges", "rightmostouterphalanges", "rightfinger");
         public static final float MIN_AUDIBLE_WINGBEAT_WEIGHT = 0.25F;
         public static final DragonFlightBlend.Profile BLEND_PROFILE = new DragonFlightBlend.Profile(
                 GLIDE_ENTER, FULL_FLAP_EFFORT, SPRINT_EFFORT, POSE_BLEND_RESPONSE,
@@ -64,7 +70,7 @@ public final class CindervaneStatProfile {
                         DragonFlightAnimationProfile.Clip.keyframed("animation.cindervane.sprint_flap", 0.8333D / SPRINT_CYCLE_SECONDS),
                         // Idle's arm sine has the opposite sign; shift half a cycle to align the upper wing pose
                         DragonFlightAnimationProfile.Clip.procedural("animation.cindervane.fly_idle", 360.0D / 120.0D * 20.0D, 270.0D / 120.0D * 20.0D),
-                        "cindervane_flap"),
+                        "cindervane_flap", "animation.cindervane.glide_down"),
                 new DragonFlightAnimationProfile.Speeds(RiderController.BASE_FLIGHT_SPEED_MULT,
                         RiderController.SPRINT_FLIGHT_SPEED_MULT, AutonomousFlightBehaviour.CRUISE_SPEED),
                 DIVE_POSE_PRIORITY_THRESHOLD, BLEND_ENTRY_TICKS, MIN_AUDIBLE_WINGBEAT_WEIGHT);
@@ -236,6 +242,13 @@ public final class CindervaneStatProfile {
         public static final double PACK_SEARCH_RADIUS = 48.0D;
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_SOUND_TICKS = 83;
+        public static final int FLEX_ROAR_START_TICK = (int) Math.round(1.26D * 20.0D);
+        public static final int FLEX_ROAR_END_TICK = 3 * 20;
+        public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
+                48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
+        private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(1.5F, 0.62F, 4.0F);
+        public static final RoarVfxProfile FLEX_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK, ROAR_RING);
         public static final double GROUND_WALK_SPEED = 0.12D;
         public static final double GROUND_RUN_SPEED = 0.23D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;

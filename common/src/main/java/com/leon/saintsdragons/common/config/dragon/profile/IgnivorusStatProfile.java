@@ -152,6 +152,12 @@ public final class IgnivorusStatProfile {
         public static final float FLAP_CYCLE_TICKS = 360.0F / 150.0F * 20.0F;
         public static final float SPRINT_CYCLE_TICKS = 360.0F / 300.0F * 20.0F;
         public static final int BLEND_ENTRY_TICKS = 6;
+        public static final List<String> MOMENTUM_BONES = List.of(
+                "heightController", "middlebody", "hip",
+                "leftwing", "leftwingjoint", "leftinnerphalanges", "leftphalanges",
+                "leftmiddlephalanges", "leftouterphalanges",
+                "rightwing", "rightwingjoint", "rightinnerphalanges", "rightphalanges",
+                "rightmiddlephalanges", "rightouterphalanges");
         public static final float MIN_AUDIBLE_WINGBEAT_WEIGHT = 0.25F;
         public static final DragonFlightBlend.Profile BLEND_PROFILE = new DragonFlightBlend.Profile(
                 GLIDE_ENTER, FULL_FLAP_EFFORT, SPRINT_EFFORT, POSE_BLEND_RESPONSE,

@@ -1,16 +1,24 @@
 package com.leon.saintsdragons.server.entity.dragons.cindervane.handlers;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
+import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+
+import java.util.List;
 
 
 public class CindervaneAnimationHandler {
     public static final String MOVEMENT_CONTROLLER = AnimationHelper.MOVEMENT_CONTROLLER;
     public static final String FAST_ACTION_CONTROLLER = "cindervaneFastAction";
     public static final String ACTION_CONTROLLER = "cindervaneAction";
+    public static final GroundPoseMatcher GROUND_POSES = new GroundPoseMatcher(List.of(
+            "heightController", "bone",
+            "leftwing", "leftforearm", "lefthand",
+            "rightwing", "rightforearm", "righthand"));
 
     private final Cindervane amphithere;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.cindervane.idle");
@@ -161,16 +169,12 @@ public class CindervaneAnimationHandler {
 
         if (amphithere.isVehicle()) {
             int groundState = amphithere.getEffectiveGroundState();
-            if (groundState == 2) {
-                state.getController().transitionLength(GROUND_TRANSITIONS.moving());
-                state.setAndContinue(RUN);
-            } else if (groundState == 1) {
-                state.getController().transitionLength(GROUND_TRANSITIONS.moving());
-                state.setAndContinue(WALK);
-            } else {
-                state.getController().transitionLength(GROUND_TRANSITIONS.idle());
-                state.setAndContinue(IDLE);
+            RawAnimation selected = groundState == 2 ? RUN : groundState == 1 ? WALK : IDLE;
+            state.getController().transitionLength(selected == IDLE ? GROUND_TRANSITIONS.idle() : GROUND_TRANSITIONS.moving());
+            if (state.getController() instanceof ChimeraGroundController<?> chimera && !amphithere.isBaby()) {
+                selected = chimera.selectGait(selected, IDLE, WALK, RUN);
             }
+            state.setAndContinue(selected);
             state.getController().setAnimationSpeed(1.0f);
             return PlayState.CONTINUE;
         }

@@ -140,8 +140,8 @@ public final class StegonautStatProfile {
         public static final int FLEX_ROAR_START_TICK = (int) Math.round(1.60D * 20.0D);
         public static final int FLEX_ROAR_END_TICK = (int) Math.round(6.67D * 20.0D);
         public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
-                48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
-        private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(3.5F, 0.62F, 4.0F);
+                48.0F, 1.0F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
+        private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(1.5F, 0.62F, 4.0F);
         public static final RoarVfxProfile FLEX_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
                 "headController", null, FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK, ROAR_RING);
         public static final double GROUND_WALK_SPEED = 0.055D;

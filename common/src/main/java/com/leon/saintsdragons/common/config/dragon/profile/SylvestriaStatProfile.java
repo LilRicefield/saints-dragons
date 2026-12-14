@@ -381,6 +381,10 @@ public final class SylvestriaStatProfile {
         public static final float SPRINT_CYCLE_TICKS = 15.038F;
         public static final float IDLE_CYCLE_TICKS = 20.0F;
         private static final float DIVE_WING_MAX_WEIGHT = 0.85F;
+        public static final List<String> MOMENTUM_BONES = List.of(
+                "heightController", "frontbody",
+                "leftwing", "leftwingarm", "leftwingtip",
+                "rightwing", "rightwingarm", "rightwingtip");
         public static final DragonFlightEffort.Profile EFFORT = new DragonFlightEffort.Profile(
                 0.14F, 0.90F, 0.18F, 0.22F, 0.80F, 0.68F, 0.20F, 6,
                 85, 60, 40, 0.50F);
