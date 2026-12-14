@@ -1275,7 +1275,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     private void enterSwimState() {
         swimming = true;
-        this.getNavigation().stop();
+        if (!getAIMovement().hasSurfaceTravelRoute()) this.getNavigation().stop();
         this.swimSteering.resetFromMob();
         this.entityData.set(DATA_SWIMMING, true);
     }
@@ -1283,7 +1283,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private void exitSwimState() {
         swimming = false;
         this.asyncSwimController.clear();
-        this.getNavigation().stop();
+        if (!getAIMovement().hasSurfaceTravelRoute()) this.getNavigation().stop();
         this.navigation = this.groundNavigation;
         this.moveControl = this.landMoveControl;
         this.lookControl = this.landLookControl;

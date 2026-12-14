@@ -187,7 +187,8 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         if (!(context.dragon() instanceof RideableDragonBase dragon)) {
             return;
         }
-        if (dragon.isInWaterOrBubble() && DragonWaterCombatProfile.avoidsSwimming(dragon)) return;
+        if (dragon.isInWaterOrBubble() && DragonWaterCombatProfile.avoidsSwimming(dragon)
+                && !dragon.getAIMovement().hasSurfaceTravelRoute()) return;
         if (hasCommittedAction(dragon)) {
             if (!actionPaused) {
                 dragon.combatManager.recordAiDecision("investigation", "paused:committed-action");
@@ -260,6 +261,14 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
             finish(context, dragon, Phase.SUPERSEDED, "movement-replaced", 0);
             return;
         }
+        if (issuedMovement && phase == Phase.TRAVELLING && movement.hasTravelFlight()) {
+            var arrival = combatPursuit ? DragonGroundRequest.Arrival.atPosition(GROUND_PURSUIT_ARRIVAL_DISTANCE)
+                    : DragonGroundRequest.Arrival.within(profile.arrivalDistance());
+            boolean accepted = movement.requestTravelMovement(DragonGroundRequest.travel(destination, combatPursuit, arrival));
+            movementGeneration = movement.getMovementCommandGeneration();
+            if (!accepted) retryMovement(context, dragon, "travel-flight-failed");
+            return;
+        }
         if (issuedMovement && movement.hasFailed()) {
             if (phase == Phase.SEARCHING && (airborneSearch || canSearchGround(dragon) || canSearchWater(dragon))) {
                 stopOwnedMovement(dragon);
@@ -294,7 +303,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         boolean movementArrived = issuedMovement && movement.hasArrived();
         boolean closeEnough = groundApproach ? groundArrival.reached(dragon.position(), destination)
                 : dragon.position().distanceToSqr(destination) <= arrivalDistance * arrivalDistance;
-        if (!movementArrived && !closeEnough) {
+        if (!movementArrived && (!closeEnough || issuedMovement && movement.hasTravelCrossing())) {
             searchTicks = 0;
             if (!issuedMovement) {
                 if (context.gameTime() < nextMovementAttemptAt) return;
@@ -302,7 +311,7 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
                 if (airborneSearch) {
                     accepted = movement.setAsyncAirWaypoint(destination, Math.max(3.0D, pursuitSpeed));
                 } else if (groundApproach) {
-                    accepted = movement.requestGroundMovement(DragonGroundRequest.travel(
+                    accepted = movement.requestTravelMovement(DragonGroundRequest.travel(
                             destination, combatPursuit, groundArrival));
                 } else {
                     accepted = movement.setWaypoint(destination, pursuitSpeed, combatPursuit);

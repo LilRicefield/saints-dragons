@@ -100,6 +100,7 @@ public class DragonAIMovementController {
         if (!travel.tickSurface()) {
             recordGroundPathFailure(currentWaypoint == null ? null : currentWaypoint.target(), "water-crossing-stalled");
         }
+        if (travel.approachingShore()) return;
         if (groundPathFailureRetryTicks > 0) {
             groundPathFailureRetryTicks--;
         }
@@ -174,7 +175,10 @@ public class DragonAIMovementController {
         } else if (currentWaypoint != null && hasArrived()) {
             currentWaypoint = null;
         }
-        if (!shouldUseAirMovement() && !canUseGroundNavigation()) {
+        // Releasing a failed surface route makes ground navigation unavailable while still in water.
+        // Leave the failure visible to the Brain until the next movement handoff.
+        if (groundPathState != GroundPathState.FAILED && groundPathState != GroundPathState.ARRIVED
+                && !shouldUseAirMovement() && !canUseGroundNavigation()) {
             currentWaypoint = null;
             resetGroundPathState();
             dragon.getNavigation().stop();
@@ -260,6 +264,16 @@ public class DragonAIMovementController {
                 && groundPathState != GroundPathState.FAILED && groundPathState != GroundPathState.ARRIVED;
     }
 
+    public boolean hasWaterTravelRoute() {
+        return hasSurfaceTravelRoute() || hasTravelFlight()
+                || currentWaypoint != null && currentWaypoint.mode().usesWater()
+                && !dragon.getAiSwimController().isRejectedTarget(currentWaypoint.target()) && !hasArrived();
+    }
+
+    public boolean canResumeWaterTravel() {
+        return travel.canResumeWaterTravel();
+    }
+
     /** Hand off to a swim behaviour without leaving a ground search or an old auto waypoint active. */
     public boolean beginSwimMovement() {
         if (dragon.isMovementInputRestricted() || dragon.level().isClientSide
@@ -304,6 +318,16 @@ public class DragonAIMovementController {
         currentWaypoint = null;
         resetGroundPathState();
         dragon.getNavigation().stop();
+        pushAcrossShore(target, horizontal, enteringWater);
+    }
+
+    // Planned exits retain their Brain command and final destination while using the same bank climb.
+    void steerOntoShore(Vec3 target) {
+        Vec3 horizontal = target.subtract(dragon.position()).multiply(1, 0, 1);
+        if (horizontal.lengthSqr() >= 1.0E-4D) pushAcrossShore(target, horizontal, false);
+    }
+
+    private void pushAcrossShore(Vec3 target, Vec3 horizontal, boolean enteringWater) {
         Vec3 direction = horizontal.normalize();
         Vec3 velocity = dragon.getDeltaMovement();
         double drag = enteringWater ? 0.4D : 0.45D;
@@ -939,6 +963,11 @@ public class DragonAIMovementController {
         }
         if (waypoint.mode().usesGroundPath()) {
             if (!canUseGroundNavigation()) return false;
+            if (issuingTravel && travel.approachingShore()) {
+                currentWaypoint = waypoint;
+                brainMovement.commanded(movementCommandGeneration, dragon.level().getGameTime(), "travel-shore", false);
+                return true;
+            }
             if (travel.canArrive() && groundArrival(waypoint).reached(dragon.position(), waypoint.target())) {
                 invalidateMovementCommand();
                 completeGroundArrival();
@@ -1291,6 +1320,7 @@ public class DragonAIMovementController {
     }
 
     private void completeGroundArrival() {
+        travel.clear();
         if (currentWaypoint != null) dragon.combatManager.recordAiDecision("move-ground", "arrived");
         groundSearchRetry.reset();
         resetGroundPathState();
@@ -1361,9 +1391,20 @@ public class DragonAIMovementController {
     }
 
     private void recordGroundPathFailure(@Nullable Vec3 target, String reason) {
+        if (target != null && currentWaypoint != null && currentWaypoint.mode().usesGroundPath()
+                && !"invalid-start-body".equals(reason)
+                && travel.tryShoreExit(target)) {
+            resetGroundPathState();
+            dragon.getNavigation().stop();
+            groundPathState = GroundPathState.WAITING;
+            groundPathDebugReason = "swim-to-shore";
+            groundPathFailureRetryTicks = 0;
+            return;
+        }
         if (tryRecoveryJump(target, reason)) {
             return;
         }
+        travel.failedGroundRoute();
         dragon.combatManager.recordAiDecision("move-ground", "failed:" + reason);
         resetGroundPathState();
         groundFailureSequence++;

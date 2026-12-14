@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.navigation;
 import com.leon.saintsdragons.server.ai.pathfinding.DragonWalkNodeEvaluator;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapable;
 import net.minecraft.core.BlockPos;
@@ -78,6 +79,10 @@ public class PathNavigateGround extends GroundPathNavigation {
 
     public boolean isSurfaceTravelAllowed() {
         return surfaceTravelAllowed;
+    }
+
+    public double surfaceWaterCost() {
+        return mob instanceof RideableDragonBase dragon ? DragonTraversalProfile.of(dragon).waterCost : 0.0D;
     }
 
     public void setDryTravelArrival(boolean required) {

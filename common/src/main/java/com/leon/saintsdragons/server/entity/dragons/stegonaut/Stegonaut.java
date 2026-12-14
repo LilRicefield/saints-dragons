@@ -1091,6 +1091,16 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     }
 
     @Override
+    protected boolean usesGroundRiderSwim() {
+        return true;
+    }
+
+    @Override
+    protected double getRiderWaterSwimSpeed() {
+        return StegonautStatProfile.Entity.RIDER_SWIM_SPEED;
+    }
+
+    @Override
     protected void positionRider(@Nonnull @NotNull Entity passenger,
                                  @Nonnull @NotNull Entity.MoveFunction moveFunction) {
         riderController.positionRider(passenger, moveFunction);

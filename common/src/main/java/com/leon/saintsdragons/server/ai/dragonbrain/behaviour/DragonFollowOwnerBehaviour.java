@@ -183,7 +183,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         Vec3 lookTarget = DragonOwnerFollowTarget.visualTarget(owner);
         dragon.getLookControl().setLookAt(lookTarget.x, lookTarget.y, lookTarget.z, 10.0F, 10.0F);
         if (dragon.getAIMovement().hasTravelFlight()) {
-            mode = "water-crossing";
+            mode = "travel-flight";
             dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
                     DragonOwnerFollowTarget.groundTarget(dragon, owner), false,
                     DragonGroundRequest.Arrival.within(config.stopDistance)));
@@ -249,6 +249,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
             decision = "takeoff:owner-airborne";
             return true;
         }
+        if (dragon.getAIMovement().hasTravelCrossing()) return false;
         double stopDistance = DragonOwnerFollowTarget.groundStopDistance(dragon, owner, config.stopDistance);
         if (distance <= stopDistance + 2 || now - groundSince < GROUND_TRIAL_TICKS) return false;
         if (stalledTicks >= GROUND_STALL_TICKS || groundFailures >= 2 && stalledTicks >= GROUND_TRIAL_TICKS) {

@@ -264,15 +264,17 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         }
 
         if (dragon.getAIMovement().hasTravelFlight()
-                || dragon.isInWaterOrBubble() && dragon.getAIMovement().hasSurfaceTravelRoute()) {
+                || dragon.isInWaterOrBubble() && (dragon.getAIMovement().hasSurfaceTravelRoute()
+                || !dragon.canSwim() && dragon.getAIMovement().canResumeWaterTravel())) {
             context.memories().erase(DragonMemories.MOVEMENT_INTENT);
             context.memories().erase(DragonMemories.WALK_TARGET);
-            dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
+            if (dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
                     Vec3.atBottomCenterOf(destination.pos()), false,
-                    DragonGroundRequest.Arrival.atPosition(1.0D)));
-            setReturnPhase(context, dragon.isAerial() ? ReturnPhase.AIR_ROUTE : ReturnPhase.WATER_ROUTE,
-                    "travel-crossing", returningForSleep, destination);
-            return;
+                    DragonGroundRequest.Arrival.atPosition(1.0D)))) {
+                setReturnPhase(context, dragon.isAerial() ? ReturnPhase.AIR_ROUTE : ReturnPhase.WATER_ROUTE,
+                        "travel-crossing", returningForSleep, destination);
+                return;
+            }
         }
 
         if (dragon.isInWaterOrBubble()) {

@@ -3,10 +3,12 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowParentBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonWaterEscapeBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.SetWalkTargetToAttackTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.hakuguma.HakugumaGroundCombatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.hakuguma.HakugumaTargetingBehaviour;
@@ -25,8 +27,12 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
                 fightGroup(
                         new SetWalkTargetToAttackTargetBehaviour<>(HakugumaGroundCombatBehaviour::meleeStopRange,
                                 (dragon, target) -> HakugumaGroundCombatBehaviour.isMovementCommitted(dragon)),
+                        new AsyncWaterChaseTargetBehaviour<>(HakugumaStatProfile.Brain.WATER_CHASE_SPEED,
+                                HakugumaStatProfile.Brain.WATER_CHASE_TURN_DEGREES),
                         new HakugumaGroundCombatBehaviour()),
                 idleGroup(
+                        new DragonWaterEscapeBehaviour<>(HakugumaStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES,
+                                HakugumaStatProfile.Brain.WATER_ESCAPE_SPEED),
                         new DragonFollowParentBehaviour<>(Hakuguma.class),
                         new DragonBreedBehaviour<>(HakugumaStatProfile.Brain.BREED_SPEED, Hakuguma.class,
                                 HakugumaStatProfile.Brain.BREED_PARTNER_RANGE, HakugumaStatProfile.Brain.BREED_DISTANCE_SQR),

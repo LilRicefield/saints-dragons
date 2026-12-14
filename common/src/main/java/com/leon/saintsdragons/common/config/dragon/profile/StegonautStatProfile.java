@@ -121,6 +121,7 @@ public final class StegonautStatProfile {
         public static final double BABY_ARMOR = 5.0D;
         public static final double RIDER_JUMP_STRENGTH = 0.75D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.7D;
+        public static final double RIDER_SWIM_SPEED = 0.32D;
         public static final int FLEX_COOLDOWN_TICKS = 160;
         public static final int FLEX_SOUND_TICKS = 126;
         public static final double GROUND_WALK_SPEED = 0.055D;

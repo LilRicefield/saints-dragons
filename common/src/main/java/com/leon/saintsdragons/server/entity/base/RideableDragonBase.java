@@ -179,6 +179,10 @@ public abstract class RideableDragonBase extends DragonEntity {
         return 0.0D;
     }
 
+    protected boolean usesGroundRiderSwim() {
+        return false;
+    }
+
     private double climbLift(Vec3 movement) {
         bankClimb.observe(getY(), onGround());
         if (!horizontalCollision || !isControlledByLocalInstance() || isInLava() || isAerial() || isPassenger()
@@ -187,13 +191,101 @@ public abstract class RideableDragonBase extends DragonEntity {
         }
         double step = maxUpStep();
         double reach = movementClimbReach() - bankClimb.heightAboveFloor(getY());
-        if (isInWater() && !isVehicle() && aiMovement.wantsShoreClimb()) {
+        if (isInWater() && (isVehicle() ? usesGroundRiderSwim() : aiMovement.wantsShoreClimb())) {
             reach = Math.max(reach, getFluidHeight(FluidTags.WATER) + step);
         }
         if (reach <= 0.0D) {
             return 0.0D;
         }
         return bankClimb.lift(level().getGameTime(), getBoundingBox(), movement, reach, step, BankClimb.space(this));
+    }
+
+    protected void handleRiderWaterSwimming(Vec3 input) {
+        Vec3 velocity = getDeltaMovement();
+        double swimSpeed = getRiderWaterSwimSpeed();
+        if (isAccelerating()) {
+            swimSpeed *= getRiderWaterSwimAccelerationMultiplier();
+        }
+
+        Vec3 desired = getRiderWaterSwimVector(input, swimSpeed);
+        Vec3 blended = velocity.add(desired.subtract(velocity).scale(getRiderWaterSwimBlend()));
+        blended = blended.multiply(getRiderWaterSwimHorizontalDrag(), getRiderWaterSwimVerticalDrag(), getRiderWaterSwimHorizontalDrag());
+
+        boolean breachingTakeoff = shouldPreserveRiderWaterBreachLift();
+        double dy = blended.y;
+        if (isGoingUp()) {
+            dy = breachingTakeoff
+                    ? Math.max(velocity.y, dy + getRiderWaterSwimAscendImpulse())
+                    : Math.min(swimSpeed * getRiderWaterSwimAscendCapFactor(), dy + getRiderWaterSwimAscendImpulse());
+        } else if (isGoingDown()) {
+            dy = Math.max(-swimSpeed * getRiderWaterSwimDescendCapFactor(), dy - getRiderWaterSwimDescendImpulse());
+        } else {
+            dy -= getRiderWaterSwimIdleSink();
+        }
+
+        Vec3 movement = new Vec3(blended.x, dy, blended.z);
+        setDeltaMovement(movement);
+        move(MoverType.SELF, getDeltaMovement());
+    }
+
+    protected Vec3 getRiderWaterSwimVector(Vec3 input, double swimSpeed) {
+        double strafe = input.x;
+        double forward = input.z;
+        float yawRad = getYRot() * Mth.DEG_TO_RAD;
+        double sin = Math.sin(yawRad);
+        double cos = Math.cos(yawRad);
+        double worldX = strafe * cos - forward * sin;
+        double worldZ = forward * cos + strafe * sin;
+        double scale = getRiderWaterSwimDirectionScale() * swimSpeed;
+        return new Vec3(worldX * scale, 0.0D, worldZ * scale);
+    }
+
+    protected boolean shouldPreserveRiderWaterBreachLift() {
+        return (isFlying() || isTakeoff()) && isGoingUp();
+    }
+
+    protected double getRiderWaterSwimSpeed() {
+        return 0.4D;
+    }
+
+    protected double getRiderWaterSwimAccelerationMultiplier() {
+        return 1.3D;
+    }
+
+    protected double getRiderWaterSwimDirectionScale() {
+        return 0.6D;
+    }
+
+    protected double getRiderWaterSwimBlend() {
+        return 0.15D;
+    }
+
+    protected double getRiderWaterSwimHorizontalDrag() {
+        return 0.88D;
+    }
+
+    protected double getRiderWaterSwimVerticalDrag() {
+        return 0.92D;
+    }
+
+    protected double getRiderWaterSwimAscendImpulse() {
+        return 0.08D;
+    }
+
+    protected double getRiderWaterSwimAscendCapFactor() {
+        return 0.6D;
+    }
+
+    protected double getRiderWaterSwimDescendImpulse() {
+        return 0.12D;
+    }
+
+    protected double getRiderWaterSwimDescendCapFactor() {
+        return 0.8D;
+    }
+
+    protected double getRiderWaterSwimIdleSink() {
+        return 0.03D;
     }
 
     @Override

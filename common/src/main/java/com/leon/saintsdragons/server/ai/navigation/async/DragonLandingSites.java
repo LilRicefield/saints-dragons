@@ -37,11 +37,17 @@ public final class DragonLandingSites {
     }
 
     public static @Nullable Vec3 findDryTravelSite(Mob dragon, Vec3 target) {
+        return findDryTravelSite(dragon, target, 0.0D, null);
+    }
+
+    public static @Nullable Vec3 findDryTravelSite(Mob dragon, Vec3 target, double minimumProgress,
+                                                    @Nullable Vec3 rejected) {
         Vec3 origin = dragon.position();
         Vec3 direction = target.subtract(origin).multiply(1, 0, 1).normalize();
-        double progress = Math.min(8.0D, horizontalDistance(origin, target) * 0.5D);
+        double progress = Math.max(minimumProgress, Math.min(8.0D, horizontalDistance(origin, target) * 0.5D));
         return findNear(dragon, target, 12, 0.0D,
-                position -> hasDrySupport(dragon, position)
+                position -> (rejected == null || horizontalDistance(position, rejected) >= Math.max(3.0D, dragon.getBbWidth()))
+                        && hasDrySupport(dragon, position)
                         && position.subtract(origin).dot(direction) >= progress);
     }
 

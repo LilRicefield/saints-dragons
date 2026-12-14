@@ -262,13 +262,11 @@ public final class AsyncDragonPathfinder {
             boolean canPassThroughTrees = dragon instanceof DragonEntity dragonEntity
                     && DragonDestructionManager.canApplyPassiveTreeDestruction(serverLevel, dragonEntity);
             float configuredWaterMalus = dragon.getPathfindingMalus(BlockPathTypes.WATER);
-            boolean surfaceTravel = dragon.getNavigation() instanceof PathNavigateGround ground
-                    && ground.isSurfaceTravelAllowed();
-            boolean dryTravelArrival = dragon.getNavigation() instanceof PathNavigateGround ground
-                    && ground.isDryTravelArrival();
-            boolean waterEntryAllowed = dragon.isInWaterOrBubble()
-                    || dragon.getNavigation() instanceof PathNavigateGround navigation
-                    && navigation.isWaterEntryAllowed();
+            PathNavigateGround ground = dragon.getNavigation() instanceof PathNavigateGround nav ? nav : null;
+            boolean surfaceTravel = ground != null && ground.isSurfaceTravelAllowed();
+            double waterCost = surfaceTravel ? ground.surfaceWaterCost() : configuredWaterMalus;
+            boolean dryTravelArrival = ground != null && ground.isDryTravelArrival();
+            boolean waterEntryAllowed = dragon.isInWaterOrBubble() || ground != null && ground.isWaterEntryAllowed();
             boolean allowWater = !avoidWater
                     && waterEntryAllowed
                     && (surfaceTravel || configuredWaterMalus >= 0.0F || dragon.isInWaterOrBubble());
@@ -300,7 +298,7 @@ public final class AsyncDragonPathfinder {
                             arrival,
                             searchRange,
                             allowWater,
-                            surfaceTravel ? 0.0D : configuredWaterMalus,
+                            waterCost,
                             canPassThroughTrees,
                             pathMalus,
                             cancelled

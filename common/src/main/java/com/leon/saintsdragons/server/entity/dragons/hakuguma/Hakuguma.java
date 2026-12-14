@@ -371,6 +371,21 @@ public final class Hakuguma extends RideableGroundDragon {
     }
 
     @Override
+    protected boolean usesGroundRiderSwim() {
+        return true;
+    }
+
+    @Override
+    protected double getRiderWaterSwimSpeed() {
+        return HakugumaStatProfile.RiderController.SWIM_SPEED;
+    }
+
+    @Override
+    protected double getRiderWaterSwimIdleSink() {
+        return HakugumaStatProfile.RiderController.SWIM_IDLE_SINK;
+    }
+
+    @Override
     protected double getRiderJumpStrength() {
         return HakugumaStatProfile.RiderController.JUMP_STRENGTH;
     }

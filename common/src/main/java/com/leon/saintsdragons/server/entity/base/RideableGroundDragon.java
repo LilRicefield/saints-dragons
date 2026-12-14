@@ -209,6 +209,10 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
 
     @Override
     protected void applyRiderVerticalInput(Player player, boolean goingUp, boolean goingDown, boolean locked) {
+        if (usesGroundRiderSwim()) {
+            super.applyRiderVerticalInput(player, goingUp, goingDown, locked);
+            return;
+        }
         setGoingUp(false);
         setGoingDown(false);
     }
@@ -380,6 +384,13 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
     protected abstract double getRiderJumpForwardBoost();
 
     protected void travelStandardRiddenGround(Vec3 riderInput, float riddenSpeed) {
+        if (usesGroundRiderSwim() && isInWaterOrBubble()) {
+            if (getNavigation().getPath() != null) {
+                getNavigation().stop();
+            }
+            handleRiderWaterSwimming(areRiderControlsLocked() ? Vec3.ZERO : riderInput);
+            return;
+        }
         if (areRiderControlsLocked()) {
             setDeltaMovement(DragonMotionMath.stopInPlace(getDeltaMovement(), !isNoGravity()));
             travelGroundMovement(Vec3.ZERO, 0.0F);
@@ -388,8 +399,10 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         if (getNavigation().getPath() != null) {
             getNavigation().stop();
         }
-        setGoingUp(false);
-        setGoingDown(false);
+        if (!usesGroundRiderSwim()) {
+            setGoingUp(false);
+            setGoingDown(false);
+        }
         travelGroundMovement(riderInput, riddenSpeed);
     }
 

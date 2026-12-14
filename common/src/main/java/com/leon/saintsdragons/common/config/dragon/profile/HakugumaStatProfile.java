@@ -93,6 +93,8 @@ public final class HakugumaStatProfile {
     public static final class RiderController {
         public static final double JUMP_STRENGTH = 0.60D;
         public static final double JUMP_FORWARD_BOOST = 0.30D;
+        public static final double SWIM_SPEED = 0.36D;
+        public static final double SWIM_IDLE_SINK = 0.02D;
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
                 "passengerBone", "passengerSeat0", new Vec3(0.0D, 44.0D, -3.0D),
                 new Vec3(0.0D, -0.60D, 0.0D)));
@@ -110,6 +112,10 @@ public final class HakugumaStatProfile {
         public static final double MIN_AGGRO_RANGE = 16.0D;
         public static final double MIN_RETAIN_RANGE = 32.0D;
         public static final int PLAYER_POLL_INTERVAL_TICKS = 10;
+        public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
+        public static final double WATER_ESCAPE_SPEED = 0.12D;
+        public static final double WATER_CHASE_SPEED = 0.12D;
+        public static final float WATER_CHASE_TURN_DEGREES = 8.0F;
 
         private Brain() {
         }

@@ -7,7 +7,6 @@ import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
-import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -16,9 +15,13 @@ import org.jetbrains.annotations.Nullable;
 
 final class DragonTravelController {
     private static final int GROUND_ESCAPE_RETRY_TICKS = 100;
+    private static final int SURFACE_STALL_TICKS = 100;
+    private static final int SHORE_EXIT_TICKS = 240;
+    private static final int SURFACE_RETRY_TICKS = 100;
 
     private final RideableDragonBase dragon;
     private final DragonAIMovementController movement;
+    private final DragonTraversalPlanner planner;
     private @Nullable PathNavigateGround navigation;
     private boolean previousWaterEntry;
     private boolean surface;
@@ -32,53 +35,51 @@ final class DragonTravelController {
     private long surfaceRetryAt;
     private long flightRetryAt;
     private long groundEscapeRetryAt;
-    private long nextWaterCheck;
-    private boolean waterAhead;
+    private @Nullable DragonTraversalPlanner.ShoreExit shoreExit;
+    private long shoreDeadline;
+    private boolean climbingShore;
+    private boolean steeringSwim;
     private long flightStarted;
     private boolean landing;
+    private boolean triedAlternate;
+    private long nextLandingSearch;
 
     DragonTravelController(RideableDragonBase dragon, DragonAIMovementController movement) {
         this.dragon = dragon;
         this.movement = movement;
+        this.planner = new DragonTraversalPlanner(dragon);
     }
 
     boolean request(DragonGroundRequest request) {
         long now = dragon.level().getGameTime();
-        if (!dragon.isInWaterOrBubble()) surfaceRetryAt = 0;
-        if (now < surfaceRetryAt) return false;
-        if (touchdown != null) return continueFlight(request, now);
-        if (tryGroundEscape(request, now)) return continueFlight(request, now);
-        boolean swimmer = dragon instanceof SemiAquaticDragon && dragon.canSwim();
-        if (swimmer && dragon.isInWaterOrBubble() && waterAt(request.target())) {
+        boolean wet = dragon.isInWaterOrBubble();
+        if (!wet) surfaceRetryAt = 0;
+        if (touchdown != null && wet && !dragon.isAerial()) {
+            // An unplanned splashdown ends the flight leg, even in water too deep to be onGround().
+            flightRetryAt = now + 40;
             clear();
-            return movement.setWaypoint(request.target(), 1.0D, request.running());
         }
-        if (now >= nextWaterCheck) {
-            nextWaterCheck = now + 20;
-            waterAhead = crossesWater(request.target());
-        }
-        boolean flyAcross = dragon instanceof RideableFlyingDragon && dragon.canFly() && !dragon.isBaby() && !swimmer;
-        if (flyAcross) {
-            if (now < flightRetryAt) return movement.requestGroundMovement(request);
-            if (waterAhead && !dragon.isAerial() && dragon.canTakeoff()
-                    && DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
-                Vec3 site = DragonLandingSites.findDryTravelSite(dragon, request.target());
-                if (site != null) {
-                    movement.clearAllWaypoints();
-                    DragonAirCombatHelper.startOrResumeFlight(dragon, 20);
-                    if (dragon.isAerial()) {
-                        touchdown = site;
-                        flightDestination = request.target();
-                        flightStarted = now;
-                        landing = false;
-                        return continueFlight(request, now);
-                    }
-                }
-                flightRetryAt = now + 40;
-            }
-            return movement.requestGroundMovement(request);
+        if (touchdown != null) return continueFlight(request, now);
+        if (wet && !canResumeWaterTravel()) return false;
+        if (tryGroundEscape(request, now)) return continueFlight(request, now);
+        DragonTraversalProfile profile = DragonTraversalProfile.of(dragon);
+        boolean wetTarget = waterAt(request.target());
+        if (profile.aquatic && wet && wetTarget) {
+            clear();
+            return movement.setWaypoint(request.target(), profile.swimSpeed, request.running());
         }
         if (dragon.isAerial()) return false;
+        DragonTraversalPlanner.Terrain terrain = wet ? DragonTraversalPlanner.Terrain.CLEAR
+                : planner.terrain(request.target(), now);
+        boolean waterAhead = terrain.waterSpan() > 0;
+        if (!wet && profile.prefersFlight(terrain, wetTarget) && now >= flightRetryAt
+                && !request.arrival().reached(dragon.position(), request.target())
+                && tryCrossingFlight(request, terrain, now)) {
+            return continueFlight(request, now);
+        }
+        if (profile == DragonTraversalProfile.FLYER && !wet && !waterAhead && !surface) {
+            return movement.requestGroundMovement(request);
+        }
         if (dragon instanceof RideableFlyingDragon flying) flying.switchToGroundNavigation();
         if (!(dragon.getNavigation() instanceof PathNavigateGround ground)) return false;
         if (navigation != ground) {
@@ -88,20 +89,43 @@ final class DragonTravelController {
         }
         if (!surface) dragon.getAiSwimController().clear();
         surface = true;
-        dryArrival = !waterAt(request.target());
+        dryArrival = !wetTarget;
         ground.setSurfaceTravelAllowed(true);
         ground.setDryTravelArrival(dryArrival);
         ground.setWaterEntryAllowed(true);
-        if (progressPosition == null) {
+        if (wet && progressPosition == null) {
             progressPosition = dragon.position();
             progressAt = now;
         }
         DragonGroundRequest.Arrival arrival = request.arrival();
-        if (dragon.isInWaterOrBubble() || waterAhead) {
+        if (wet || waterAhead) {
             arrival = DragonGroundRequest.Arrival.atPosition(Math.min(1.0D, arrival.radius()));
         }
         return movement.requestGroundMovement(new DragonGroundRequest(
                 request.target(), request.running(), arrival, request.route()));
+    }
+
+    private boolean tryCrossingFlight(DragonGroundRequest request, DragonTraversalPlanner.Terrain terrain, long now) {
+        if (!dragon.onGround() || !dragon.canTakeoff() || !DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+            flightRetryAt = now + 10;
+            return false;
+        }
+        Vec3 site = DragonLandingSites.findDryTravelSite(dragon, request.target(), terrain.minimumProgress(), null);
+        flightRetryAt = now + 40;
+        return site != null && startFlight(request.target(), site, now);
+    }
+
+    private boolean startFlight(Vec3 destination, Vec3 site, long now) {
+        movement.clearAllWaypoints();
+        int takeoffTicks = dragon instanceof DragonAirCombatSettingsProvider settings
+                ? settings.getAiAirCombatSettings().takeoffAnimationTicks() : 20;
+        DragonAirCombatHelper.startOrResumeFlight(dragon, takeoffTicks);
+        if (!dragon.isAerial()) return false;
+        touchdown = site;
+        flightDestination = destination;
+        flightStarted = now;
+        landing = false;
+        return true;
     }
 
     private boolean tryGroundEscape(DragonGroundRequest request, long now) {
@@ -123,17 +147,9 @@ final class DragonTravelController {
             return false;
         }
 
-        movement.clearAllWaypoints();
-        int takeoffTicks = flying instanceof DragonAirCombatSettingsProvider settings
-                ? settings.getAiAirCombatSettings().takeoffAnimationTicks() : 20;
-        DragonAirCombatHelper.startOrResumeFlight(dragon, takeoffTicks);
-        if (!dragon.isAerial()) return false;
+        if (!startFlight(request.target(), escape.touchdown(), now)) return false;
         groundEscape = escape;
         climbingOut = true;
-        touchdown = escape.touchdown();
-        flightDestination = request.target();
-        flightStarted = now;
-        landing = false;
         dragon.combatManager.recordAiDecision("move-travel", "ground-escape:climb");
         return true;
     }
@@ -143,22 +159,26 @@ final class DragonTravelController {
             boolean escaped = groundEscape != null
                     && DragonGroundRequest.Arrival.near(dragon).reached(dragon.position(), touchdown);
             if (escaped) movement.clearGroundPathFailureHistory();
+            flightRetryAt = now + 40;
             clear();
             if (escaped && request.route() == DragonGroundRequest.Route.COMPLETE) return true;
             return request(request);
         }
-        if (now - flightStarted > 600
-                || dragon instanceof RideableFlyingDragon flying && flying.isFlightControllerFailed()) {
+        boolean failed = dragon instanceof RideableFlyingDragon flying && flying.isFlightControllerFailed();
+        if (now - flightStarted > 600 || failed && !tryAlternateLanding(request.target())) {
             if (groundEscape != null) groundEscapeRetryAt = now + GROUND_ESCAPE_RETRY_TICKS;
             else flightRetryAt = now + 100;
             clear();
             return false;
         }
-        if (groundEscape == null && !landing && flightDestination.distanceToSqr(request.target()) > 256.0D) {
+        if (groundEscape == null && !landing && now >= nextLandingSearch
+                && flightDestination.distanceToSqr(request.target()) > 256.0D) {
+            nextLandingSearch = now + 20;
             Vec3 replacement = DragonLandingSites.findDryTravelSite(dragon, request.target());
             if (replacement != null) {
                 touchdown = replacement;
                 flightDestination = request.target();
+                triedAlternate = false;
             }
         }
         double speed = Math.max(1.0D, ((RideableFlyingDragon) dragon).getFlightSpeed());
@@ -177,8 +197,76 @@ final class DragonTravelController {
         }
         if (landing && movement.hasActiveLandingTransition()) return true;
         landing = false;
-        Vec3 approach = touchdown.add(0, Math.max(8.0D, dragon.getBbHeight() + 4.0D), 0);
-        return movement.requestFlight(DragonFlightRequest.cruise(approach, speed));
+        double clearance = Math.max(8.0D, dragon.getBbHeight() + 4.0D);
+        if (movement.requestFlight(DragonFlightRequest.cruise(touchdown.add(0, clearance, 0), speed))) return true;
+        if (tryAlternateLanding(request.target())
+                && movement.requestFlight(DragonFlightRequest.cruise(touchdown.add(0, clearance, 0), speed))) return true;
+        flightRetryAt = now + 100;
+        clear();
+        return false;
+    }
+
+    private boolean tryAlternateLanding(Vec3 destination) {
+        if (groundEscape != null || triedAlternate) return false;
+        triedAlternate = true;
+        Vec3 alternate = DragonLandingSites.findDryTravelSite(dragon, destination, 0, touchdown);
+        if (alternate == null) return false;
+        touchdown = alternate;
+        flightDestination = destination;
+        landing = false;
+        return true;
+    }
+
+    boolean canResumeWaterTravel() {
+        return !dragon.isInWaterOrBubble() || (dragon.level().getGameTime() >= surfaceRetryAt && !needsAir());
+    }
+
+    private boolean needsAir() {
+        return !dragon.canSwim() && dragon.isEyeInFluid(FluidTags.WATER)
+                && dragon.getAirSupply() < dragon.getMaxAirSupply() / 4;
+    }
+
+    boolean approachingShore() {
+        return shoreExit != null;
+    }
+
+    boolean tryShoreExit(Vec3 destination) {
+        if (!surface || !dryArrival || navigation == null || shoreExit != null || !dragon.isInWaterOrBubble()
+                || dragon.isVehicle() || dragon.isPassenger() || dragon.isMovementInputRestricted() || needsAir()) return false;
+        shoreExit = planner.findExit(destination, navigation.surfaceTravelY(dragon.position()));
+        if (shoreExit == null) return false;
+        progressPosition = dragon.position();
+        progressAt = dragon.level().getGameTime();
+        shoreDeadline = progressAt + SHORE_EXIT_TICKS;
+        return true;
+    }
+
+    void failedGroundRoute() {
+        if (surface && dragon.isInWaterOrBubble()) surfaceRetryAt = dragon.level().getGameTime() + SURFACE_RETRY_TICKS;
+        clear();
+    }
+
+    private boolean tickShoreExit(long now, DragonTraversalProfile profile) {
+        if (now >= shoreDeadline) return false;
+        double reach = Math.max(2.5D, dragon.getBbWidth() * 0.75D + 1.0D);
+        if (!climbingShore && dragon.position().distanceToSqr(shoreExit.water()) > reach * reach) {
+            var controller = dragon.getAiSwimController();
+            if (!controller.trackTarget(shoreExit.water(), profile.swimSpeed, 8.0F)) return false;
+            steeringSwim = true;
+            controller.serverTick();
+            return true;
+        }
+        if (!climbingShore) {
+            stopSwimSteering();
+            climbingShore = true;
+        }
+        movement.steerOntoShore(shoreExit.land());
+        return true;
+    }
+
+    private void stopSwimSteering() {
+        if (steeringSwim) dragon.getAiSwimController().stop();
+        steeringSwim = false;
     }
 
     boolean tickSurface() {
@@ -188,23 +276,40 @@ final class DragonTravelController {
             return true;
         }
         long now = dragon.level().getGameTime();
+        if (!dragon.isInWaterOrBubble()) {
+            stopSwimSteering();
+            shoreExit = null;
+            climbingShore = false;
+            progressPosition = null;
+            return true;
+        }
+        if (needsAir()) return false;
         if (progressPosition == null || dragon.position().distanceToSqr(progressPosition) >= 1.0D) {
             progressPosition = dragon.position();
             progressAt = now;
-        } else if (dragon.isInWaterOrBubble() && now - progressAt >= 100) {
-            clear();
-            surfaceRetryAt = now + 200;
+        } else if (now - progressAt >= SURFACE_STALL_TICKS) {
             return false;
         }
-        if (!dragon.isInWaterOrBubble()) return true;
+        DragonTraversalProfile profile = DragonTraversalProfile.of(dragon);
+        if (shoreExit != null) return tickShoreExit(now, profile);
         if (navigation == null) return true;
         double desiredY = navigation.surfaceTravelY(dragon.position());
-        Vec3 velocity = dragon.getDeltaMovement();
         Vec3 target = navigation.surfaceTravelTarget();
-        if (target != null && movement.isFollowingGroundPath()) {
+        boolean following = target != null && movement.isFollowingGroundPath();
+        if (following && profile.aquatic) {
+            // The surface path already selected the channel. Use native swim steering between its nodes.
+            var controller = dragon.getAiSwimController();
+            controller.trackMovingTarget(target, profile.swimSpeed, 8.0F, 0.5D);
+            steeringSwim = true;
+            controller.serverTick();
+        } else {
+            stopSwimSteering();
+        }
+        Vec3 velocity = dragon.getDeltaMovement();
+        if (following && !profile.aquatic) {
             Vec3 direction = target.subtract(dragon.position()).multiply(1, 0, 1);
             double speed = Mth.clamp(dragon.getGroundSpeed(dragon.isRunning())
-                    * dragon.getGroundForwardInput() * 0.75D, 0.0D, 0.35D);
+                    * dragon.getGroundForwardInput() * 0.75D, profile.swimSpeed, 0.35D);
             Vec3 desired = direction.lengthSqr() < 0.01D ? Vec3.ZERO : direction.normalize().scale(speed);
             velocity = new Vec3(velocity.x + (desired.x - velocity.x) * 0.4D,
                     velocity.y, velocity.z + (desired.z - velocity.z) * 0.4D);
@@ -212,7 +317,7 @@ final class DragonTravelController {
         double lift = Double.isFinite(desiredY)
                 ? Mth.clamp((desiredY - dragon.getY()) * 0.18D + 0.035D, -0.04D, 0.16D) : velocity.y;
         dragon.setDeltaMovement(velocity.x, Math.max(velocity.y, lift), velocity.z);
-        if (dragon.horizontalCollision) dragon.getJumpControl().jump();
+        if (following && dragon.horizontalCollision) movement.requestShoreClimb();
         return true;
     }
 
@@ -221,7 +326,7 @@ final class DragonTravelController {
     }
 
     boolean canArrive() {
-        return !surface || !dryArrival || !dragon.isInWaterOrBubble();
+        return shoreExit == null && (!surface || !dryArrival || !dragon.isInWaterOrBubble());
     }
 
     boolean flightActive() {
@@ -233,12 +338,18 @@ final class DragonTravelController {
     }
 
     void clear() {
+        stopSwimSteering();
+        shoreExit = null;
+        climbingShore = false;
+        planner.reset();
         releaseNavigation();
         surface = false;
         touchdown = null;
         flightDestination = null;
         groundEscape = null;
         climbingOut = false;
+        triedAlternate = false;
+        nextLandingSearch = 0;
         progressPosition = null;
         landing = false;
     }
@@ -250,23 +361,6 @@ final class DragonTravelController {
             navigation.setWaterEntryAllowed(previousWaterEntry);
             navigation = null;
         }
-    }
-
-    private boolean crossesWater(Vec3 target) {
-        Vec3 offset = target.subtract(dragon.position()).multiply(1, 0, 1);
-        double distance = Math.min(16.0D, offset.length());
-        if (distance < 1.0D) return dragon.isInWaterOrBubble();
-        Vec3 direction = offset.normalize();
-        for (double step = 1.0D; step <= distance; step += 2.0D) {
-            BlockPos column = BlockPos.containing(dragon.position().add(direction.scale(step)));
-            for (int depth = 0; depth <= 2; depth++) {
-                BlockPos sample = column.below(depth);
-                if (!dragon.level().hasChunkAt(sample)) return false;
-                if (dragon.level().getFluidState(sample).is(FluidTags.WATER)) return true;
-                if (!dragon.level().getBlockState(sample).getCollisionShape(dragon.level(), sample).isEmpty()) break;
-            }
-        }
-        return false;
     }
 
     private boolean waterAt(Vec3 position) {
