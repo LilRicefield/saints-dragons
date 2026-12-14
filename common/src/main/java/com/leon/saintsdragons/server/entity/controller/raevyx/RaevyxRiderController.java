@@ -6,9 +6,7 @@ import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelp
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightSettings;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -97,20 +95,6 @@ public record RaevyxRiderController(Raevyx wyvern) {
 
     private double getMountedFlightBaseSpeed() {
         return wyvern.getFlightSpeed();
-    }
-    
-    public double getPassengersRidingOffset() {
-        return DragonRiderSeatOffsets.RAEVYX.y;
-    }
-    
-    public void positionRider(@NotNull Entity passenger, Entity.@NotNull MoveFunction moveFunction) {
-        DragonRiderSeat.positionAnimatedRider(
-                wyvern,
-                passenger,
-                moveFunction,
-                DragonRiderSeatOffsets.RAEVYX,
-                wyvern.level().isClientSide ? wyvern.getClientLocatorPosition("passengerLocator") : null
-        );
     }
     
     public @NotNull Vec3 getDismountLocationForPassenger(@NotNull LivingEntity passenger) {

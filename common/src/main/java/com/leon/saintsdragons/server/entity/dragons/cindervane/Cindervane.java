@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -864,7 +865,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     }
 
     protected int getMaxPassengers() {
-        return 2;
+        return getRiderSeats().size();
     }
 
     @Override
@@ -905,13 +906,18 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         return slashGrabPassengerUuid != null && slashGrabPassengerUuid.equals(passenger.getUUID());
     }
 
-    public double getPassengersRidingOffset() {
-        return riderController.getPassengersRidingOffset();
+    @Override
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return CindervaneStatProfile.RiderController.SEATS;
     }
 
     @Override
     protected void positionRider(@Nonnull Entity passenger, @Nonnull Entity.MoveFunction moveFunction) {
-        riderController.positionRider(passenger, moveFunction);
+        if (isSlashGrabPassenger(passenger)) {
+            riderController.positionGrabPassenger(passenger, moveFunction);
+        } else {
+            super.positionRider(passenger, moveFunction);
+        }
     }
 
     @Override

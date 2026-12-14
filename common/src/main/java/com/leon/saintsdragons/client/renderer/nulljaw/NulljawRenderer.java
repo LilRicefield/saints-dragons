@@ -10,11 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 @Environment(EnvType.CLIENT)
 public final class NulljawRenderer extends DragonGeoEntityRenderer<Nulljaw> {
-    private static final String PASSENGER_BONE = "passengerBone";
-    private static final float PASSENGER_X = -0.5f;
-    private static final float PASSENGER_Y = 1.0f;
-    private static final float PASSENGER_Z = 0.0f;
-
     public NulljawRenderer(EntityRendererProvider.Context context) {
         super(context, new NulljawModel());
         addRenderLayer(new NightEmissiveLayer<>(this));
@@ -29,18 +24,5 @@ public final class NulljawRenderer extends DragonGeoEntityRenderer<Nulljaw> {
     @Override
     protected float getAdultShadowRadius(Nulljaw entity) {
         return 1.3F;
-    }
-
-    @Override
-    protected String[] trackedBoneNames() {
-        return new String[] {PASSENGER_BONE};
-    }
-
-    @Override
-    protected LocatorSpec[] locatorSpecs(Nulljaw entity) {
-        return new LocatorSpec[] {
-                new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z,
-                        "passengerLocator", "passengerSeat0")
-        };
     }
 }

@@ -6,7 +6,6 @@ import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelp
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightSettings;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,8 +18,6 @@ import org.jetbrains.annotations.Nullable;
 public record CindervaneRiderController(Cindervane dragon) {
 
     private static final double AUTO_GRAB_BASE_FACTOR = 0.05D;
-    private static final double SEAT0_HEIGHT_ADJUST = 0.00D;
-    private static final double SEAT1_HEIGHT_ADJUST = 0.00D;
     private static final double AUTO_GRAB_HEIGHT_ADJUST = 0.00D;
     private static final double BASE_FLIGHT_SPEED_MULT = CindervaneStatProfile.RiderController.BASE_FLIGHT_SPEED_MULT;
     private static final double SPRINT_FLIGHT_SPEED_MULT = CindervaneStatProfile.RiderController.SPRINT_FLIGHT_SPEED_MULT;
@@ -99,69 +96,39 @@ public record CindervaneRiderController(Cindervane dragon) {
         );
     }
 
-    public double getPassengersRidingOffset() {
-        return DragonRiderSeatOffsets.cindervane(0).y;
-    }
-
     private double getAutoGrabRidingOffset() {
         return (double) dragon.getBbHeight() * AUTO_GRAB_BASE_FACTOR;
     }
     
-    public void positionRider(@NotNull Entity passenger, Entity.@NotNull MoveFunction moveFunction) {
+    public void positionGrabPassenger(@NotNull Entity passenger, Entity.@NotNull MoveFunction moveFunction) {
         if (!dragon.hasPassenger(passenger)) return;
 
-        if (dragon.isSlashGrabPassenger(passenger)) {
-            final String locatorName = "automountBoneRight";
-            Vec3 passengerLoc = dragon.getBonePositionForPassenger(locatorName);
+        final String locatorName = "automountBoneRight";
+        Vec3 passengerLoc = dragon.getBonePositionForPassenger(locatorName);
 
-            if (passengerLoc != null) {
-                DragonRiderSeat.positionLocatorRider(
-                        dragon,
-                        passenger,
-                        moveFunction,
-                        getAutoGrabRidingOffset() + AUTO_GRAB_HEIGHT_ADJUST,
-                        passengerLoc,
-                        AUTO_GRAB_HEIGHT_ADJUST
-                );
-            } else {
-                float yawRad = (float) Math.toRadians(dragon.getYRot());
-                double localX = 0.95D;
-                double localZ = -0.15D;
-                double worldX = localX * Math.cos(yawRad) - localZ * Math.sin(yawRad);
-                double worldZ = localX * Math.sin(yawRad) + localZ * Math.cos(yawRad);
+        if (passengerLoc != null) {
+            DragonRiderSeat.positionLocatorRider(
+                    dragon,
+                    passenger,
+                    moveFunction,
+                    getAutoGrabRidingOffset() + AUTO_GRAB_HEIGHT_ADJUST,
+                    passengerLoc,
+                    AUTO_GRAB_HEIGHT_ADJUST
+            );
+        } else {
+            float yawRad = (float) Math.toRadians(dragon.getYRot());
+            double localX = 0.95D;
+            double localZ = -0.15D;
+            double worldX = localX * Math.cos(yawRad) - localZ * Math.sin(yawRad);
+            double worldZ = localX * Math.sin(yawRad) + localZ * Math.cos(yawRad);
 
-                double x = dragon.getX() + worldX;
-                double y = dragon.getY() + getAutoGrabRidingOffset() + AUTO_GRAB_HEIGHT_ADJUST + passenger.getMyRidingOffset();
-                double z = dragon.getZ() + worldZ;
-                moveFunction.accept(passenger, x, y, z);
-            }
-            return;
+            double x = dragon.getX() + worldX;
+            double y = dragon.getY() + getAutoGrabRidingOffset() + AUTO_GRAB_HEIGHT_ADJUST + passenger.getMyRidingOffset();
+            double z = dragon.getZ() + worldZ;
+            moveFunction.accept(passenger, x, y, z);
         }
-
-        var passengers = dragon.getPassengers();
-        int seatIndex = passengers.indexOf(passenger);
-
-        if (seatIndex == -1) return; // Passenger not found
-        final double seatHeightAdjust = seatIndex == 0 ? SEAT0_HEIGHT_ADJUST : SEAT1_HEIGHT_ADJUST;
-        Vec3 passengerLoc = null;
-        if (dragon.level().isClientSide) {
-            passengerLoc = dragon.getClientLocatorPosition(seatIndex == 0 ? "passengerSeat0" : "passengerSeat1");
-            if (passengerLoc == null && seatIndex == 0) {
-                passengerLoc = dragon.getClientLocatorPosition("passengerLocator");
-            }
-            if (passengerLoc != null && seatHeightAdjust != 0.0D) {
-                passengerLoc = passengerLoc.add(0.0D, seatHeightAdjust, 0.0D);
-            }
-        }
-        DragonRiderSeat.positionAnimatedRider(
-                dragon,
-                passenger,
-                moveFunction,
-                DragonRiderSeatOffsets.cindervane(seatIndex).add(0.0D, seatHeightAdjust, 0.0D),
-                passengerLoc
-        );
     }
-    
+
     public @NotNull Vec3 getDismountLocationForPassenger(@NotNull LivingEntity passenger) {
         Vec3 base = dragon.position();
 

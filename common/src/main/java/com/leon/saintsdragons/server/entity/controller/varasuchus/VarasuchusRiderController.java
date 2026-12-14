@@ -4,8 +4,6 @@ import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile
 
 import com.leon.saintsdragons.server.entity.controller.GroundDragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -44,15 +42,6 @@ public record VarasuchusRiderController(Varasuchus drake) {
             return drake.getGroundSpeed(drake.isAccelerating());
         }
     }
-    public double getPassengersRidingOffset() {
-        return DragonRiderSeatOffsets.VARASUCHUS.y;
-    }
-
-    public void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
-        GroundDragonRiderControllerHelper.positionAnimatedRider(
-                drake, passenger, moveFunction, DragonRiderSeatOffsets.VARASUCHUS);
-    }
-
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         return GroundDragonRiderControllerHelper.getDismountLocationForPassenger(drake, passenger);
     }

@@ -21,10 +21,6 @@ import org.joml.Vector3f;
 
 public class AtroxiiaRenderer extends DragonGeoEntityRenderer<Atroxiia> {
     private Vec3 tailTipPosition;
-    private static final String PASSENGER_BONE = "passengerBone";
-    private static final float PASSENGER_X = 0.0f;
-    private static final float PASSENGER_Y = -3.0f;
-    private static final float PASSENGER_Z = 0.0f;
 
     public AtroxiiaRenderer(EntityRendererProvider.Context context) {
         super(context, new AtroxiiaModel());
@@ -87,14 +83,7 @@ public class AtroxiiaRenderer extends DragonGeoEntityRenderer<Atroxiia> {
 
     @Override
     protected String[] trackedBoneNames() {
-        return new String[] {PASSENGER_BONE, "tailtip"};
-    }
-
-    @Override
-    protected LocatorSpec[] locatorSpecs(Atroxiia entity) {
-        return new LocatorSpec[] {
-                new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z, "passengerLocator")
-        };
+        return new String[] {"tailtip"};
     }
     @Override
     protected void afterDragonRender(Atroxiia entity, PoseStack poses, MultiBufferSource buffers, float partialTick) {

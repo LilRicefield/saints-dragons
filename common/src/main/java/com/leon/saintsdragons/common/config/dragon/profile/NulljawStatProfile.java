@@ -3,7 +3,10 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Map;
 
 public final class NulljawStatProfile {
@@ -58,6 +61,17 @@ public final class NulljawStatProfile {
         public static final double BREED_FLIGHT_SPEED = 0.22D;
 
         private BreedBehaviour() {
+        }
+    }
+
+    public static final class RiderController {
+        // The suspended passenger shares the extended hitbox and uses the normal player camera.
+        public static final List<DragonSeatDefinition> SEATS = List.of(new DragonSeatDefinition(
+                new Vec3(0.0D, -Entity.CARRIED_HITBOX_DOWNWARD_EXTENSION, 0.0D), "passengerSeat0",
+                new DragonSeatDefinition.ModelAttachment("passengerBone", new Vec3(0.0D, -0.9D, 0.14375D),
+                        -180.0F, new Vec3(-0.5D, 1.0D, 0.0D), false)));
+
+        private RiderController() {
         }
     }
 

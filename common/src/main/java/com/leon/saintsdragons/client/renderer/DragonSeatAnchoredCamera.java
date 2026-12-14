@@ -2,7 +2,6 @@ package com.leon.saintsdragons.client.renderer;
 
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -27,8 +26,11 @@ public final class DragonSeatAnchoredCamera {
         float detachedWeight = VolitansActionCamera.poseWeight(dragon);
         DragonRiderAttachments.SeatPose stable = VolitansActionCamera.reattachPose(dragon);
         if (stable == null && detachedWeight > 0.0F) {
-            stable = DragonRiderAttachments.SeatPose.stable(DragonRiderSeatOffsets.VOLITANS,
-                    Mth.rotLerp(partialTick, dragon.yRotO, dragon.getYRot()));
+            var seats = dragon.getRiderSeats();
+            if (!seats.isEmpty()) {
+                Vec3 anchor = seats.get(0).scaledOffset(dragon.getModelScale());
+                stable = DragonRiderAttachments.SeatPose.stable(anchor, Mth.rotLerp(partialTick, dragon.yRotO, dragon.getYRot()));
+            }
         }
         DragonRiderAttachments.SeatPose pose;
         if (detachedWeight >= 1.0F) {

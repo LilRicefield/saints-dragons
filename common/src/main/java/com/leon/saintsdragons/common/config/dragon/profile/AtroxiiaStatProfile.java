@@ -5,7 +5,10 @@ import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Map;
 
 public final class AtroxiiaStatProfile {
@@ -261,6 +264,12 @@ public final class AtroxiiaStatProfile {
     }
 
     public static final class RiderController {
+        public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
+                "passengerBone", "passengerSeat0", new Vec3(0.0D, 72.5D, -13.0D),
+                new Vec3(0.0D, -0.66875D, 0.2625D))
+                .withAnchorAdjustment(0.0D, -0.0625D, 0.0D)
+                .withBoneLocator(0.0D, -3.0D, 0.0D));
+
         public static final double SWIM_SPEED = 0.30D;
         public static final double SPRINT_SWIM_SPEED = 0.42D;
         public static final double SWIM_RESPONSE = 0.28D;

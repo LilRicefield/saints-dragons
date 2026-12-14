@@ -127,6 +127,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                 } else if (!isReRender && RenderPassContext.isExtractionAllowed(entity.getId())) {
                     if (seat.locatorName() != null) {
                         entity.clearClientLocatorPosition(seat.locatorName());
+                        if (seat.usesBoneLocator() && index == 0) entity.clearClientLocatorPosition("passengerLocator");
                     }
                 }
             });
@@ -293,9 +294,17 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         }
         RiderConfig.RiderSpec riderSpec = RiderConfig.getSpec(entity);
         if (riderSpec != null) {
-            for (RiderConfig.SeatSpec seat : riderSpec.seats().values()) {
+            for (var entry : riderSpec.seats().entrySet()) {
+                RiderConfig.SeatSpec seat = entry.getValue();
                 if (seat.locatorName() != null) {
                     Vector3f offset = seat.locatorOffset();
+                    if (seat.usesBoneLocator()) {
+                        // Entity locators follow the full bone transform. The visible rider keeps its own scale.
+                        String[] names = entry.getKey() == 0 ? new String[]{seat.locatorName(), "passengerLocator"}
+                                : new String[]{seat.locatorName()};
+                        trackBoneToLocators(entity, seat.boneName(), offset.x, offset.y, offset.z, names);
+                        continue;
+                    }
                     this.lastBakedModel.getBone(seat.boneName()).ifPresent(bone -> {
                         Matrix4f transform = new Matrix4f(bone.getWorldSpaceMatrix());
                         float addedIdentity = transform.m33() - 1.0F;

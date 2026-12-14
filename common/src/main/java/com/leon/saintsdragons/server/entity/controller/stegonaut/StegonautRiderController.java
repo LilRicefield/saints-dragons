@@ -2,8 +2,6 @@ package com.leon.saintsdragons.server.entity.controller.stegonaut;
 
 import com.leon.saintsdragons.server.entity.controller.GroundDragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -25,15 +23,6 @@ public record StegonautRiderController(Stegonaut drake) {
 
     public float getRiddenSpeed(Player player) {
         return drake.getGroundSpeed(drake.isAccelerating());
-    }
-
-    public double getPassengersRidingOffset() {
-        return DragonRiderSeatOffsets.STEGONAUT.y;
-    }
-
-    public void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
-        GroundDragonRiderControllerHelper.positionAnimatedRider(
-                drake, passenger, moveFunction, DragonRiderSeatOffsets.STEGONAUT);
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {

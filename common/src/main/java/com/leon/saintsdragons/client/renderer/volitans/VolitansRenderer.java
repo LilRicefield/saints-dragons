@@ -35,10 +35,6 @@ import org.joml.Vector3f;
 public class VolitansRenderer extends MembraneGeoEntityRenderer<Volitans> {
     private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/volitans.json");
     private Vec3 renderedMouthOffset;
-    private static final float PASSENGER_X = 0.0f;
-    private static final float PASSENGER_Y = -3.0f;
-    private static final float PASSENGER_Z = 0.0f;
-    private static final String PASSENGER_BONE = "passengerBone";
     private static final String BREATH_BONE = "breathBone";
     private static final int SYNC_INTERVAL_TICKS = 2;
     private final Map<Volitans, Integer> lastBreathSnapshotHashes = new WeakHashMap<>();
@@ -103,15 +99,13 @@ public class VolitansRenderer extends MembraneGeoEntityRenderer<Volitans> {
 
     @Override
     protected String[] trackedBoneNames() {
-        return new String[] {PASSENGER_BONE, BREATH_BONE, DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
+        return new String[] {BREATH_BONE, DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
                 DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE, DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE};
     }
 
     @Override
     protected LocatorSpec[] locatorSpecs(Volitans entity) {
         return new LocatorSpec[] {
-                new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z,
-                        "passengerLocator", "passengerSeat0"),
                 new LocatorSpec(BREATH_BONE, 0.0f, 0.0f, 0.0f, "breathBoneOrigin")
         };
     }

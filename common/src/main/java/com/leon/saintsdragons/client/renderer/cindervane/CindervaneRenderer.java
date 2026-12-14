@@ -30,8 +30,6 @@ import java.util.WeakHashMap;
 
 public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
     private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/cindervane.json");
-    private static final float PASSENGER_SEAT0_X = 0.0f, PASSENGER_SEAT0_Y = -3.0f, PASSENGER_SEAT0_Z = 0.0f;
-    private static final float PASSENGER_SEAT1_X = 0.0f, PASSENGER_SEAT1_Y = -3.0f, PASSENGER_SEAT1_Z = 0.0f;
     private static final String AUTO_MOUNT_BONE = "automountBoneRight";
     private static final String AUTO_MOUNT_LOCATOR = "automountBoneRight";
     private static final float AUTO_MOUNT_OFFSET_X = 0.0f;
@@ -79,7 +77,7 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
 
     @Override
     protected String[] trackedBoneNames() {
-        return new String[] {"headController", "passengerBone1", "passengerBone2", AUTO_MOUNT_BONE,
+        return new String[] {"headController", AUTO_MOUNT_BONE,
                 DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
                 DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE,
                 DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE};
@@ -121,10 +119,6 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
     @Override
     protected LocatorSpec[] locatorSpecs(Cindervane entity) {
         return new LocatorSpec[] {
-                new LocatorSpec("passengerBone1", PASSENGER_SEAT0_X, PASSENGER_SEAT0_Y, PASSENGER_SEAT0_Z,
-                        "passengerSeat0", "passengerLocator"),
-                new LocatorSpec("passengerBone2", PASSENGER_SEAT1_X, PASSENGER_SEAT1_Y, PASSENGER_SEAT1_Z,
-                        "passengerSeat1"),
                 new LocatorSpec(AUTO_MOUNT_BONE, AUTO_MOUNT_OFFSET_X, AUTO_MOUNT_OFFSET_Y, AUTO_MOUNT_OFFSET_Z,
                         AUTO_MOUNT_LOCATOR)
         };

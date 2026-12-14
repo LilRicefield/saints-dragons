@@ -29,9 +29,7 @@ import java.util.Map;
 
 public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/ignivorus.json");
-    private static final float PASSENGER_X = 0.0f, PASSENGER_Y = -3.0f, PASSENGER_Z = 0.0f;
     private static final String FIRE_BONE = "fireBone";
-    private static final String PASSENGER_BONE = "passengerBone";
     private static final String HEAD_BONE = "headController";
     private static final String NECK_BONE = "neck3Controller";
     private static final String BODY_BONE = "middlebody";
@@ -49,7 +47,7 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     private static final String LEFT_BACK_LEG_BONE = "leftbackleg";
     private static final String RIGHT_BACK_LEG_BONE = "rightbackleg";
     private static final String[] TRACKED_BONES = {
-            PASSENGER_BONE, FIRE_BONE, HEAD_BONE, NECK_BONE, HIP_BONE, BODY_BONE,
+            FIRE_BONE, HEAD_BONE, NECK_BONE, HIP_BONE, BODY_BONE,
             LEFT_WING_BONE, RIGHT_WING_BONE, LEFT_WING_JOINT_BONE, RIGHT_WING_JOINT_BONE,
             TAIL1_BONE, TAIL2_BONE, TAIL3_BONE, TAIL4_BONE,
             LEFT_FRONT_LEG_BONE, RIGHT_FRONT_LEG_BONE, LEFT_BACK_LEG_BONE, RIGHT_BACK_LEG_BONE,
@@ -103,13 +101,10 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     @Override
     protected LocatorSpec[] locatorSpecs(Ignivorus entity) {
         if (entity.isBaby()) {
-            return new LocatorSpec[] {
-                    new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z, "passengerLocator")
-            };
+            return new LocatorSpec[0];
         }
 
         return new LocatorSpec[] {
-                new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z, "passengerLocator"),
                 new LocatorSpec(FIRE_BONE, 0.0f, 0.0f, 0.0f, "fireBoneOrigin"),
                 new LocatorSpec(HEAD_BONE, 0.0f, 0.0f, 0.0f, "headController"),
                 new LocatorSpec(NECK_BONE, 0.0f, 0.0f, 0.0f, "neck3Controller"),

@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
 import com.leon.saintsdragons.server.entity.interfaces.*;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
@@ -614,8 +615,8 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     }
 
     @Override
-    protected void positionRider(@NotNull Entity passenger, @NotNull Entity.MoveFunction moveFunction) {
-        riderController.positionRider(passenger, moveFunction);
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return AtroxiiaStatProfile.RiderController.SEATS;
     }
 
     @Override

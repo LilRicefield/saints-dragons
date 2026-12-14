@@ -6,12 +6,10 @@ import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelp
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightSettings;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -176,21 +174,6 @@ public record IgnivorusRiderController(Ignivorus dragon) {
                 DESCEND_THRUST,
                 TERMINAL_VELOCITY,
                 ASCEND_THRUST * 0.65D
-        );
-    }
-
-    public double getPassengersRidingOffset() {
-        return DragonRiderSeatOffsets.IGNIVORUS.y;
-    }
-
-    public void positionRider(@NotNull Entity passenger, Entity.@NotNull MoveFunction moveFunction) {
-        if (!dragon.hasPassenger(passenger)) return;
-        DragonRiderSeat.positionAnimatedRider(
-                dragon,
-                passenger,
-                moveFunction,
-                DragonRiderSeatOffsets.IGNIVORUS,
-                dragon.level().isClientSide ? dragon.getClientLocatorPosition("passengerLocator") : null
         );
     }
 

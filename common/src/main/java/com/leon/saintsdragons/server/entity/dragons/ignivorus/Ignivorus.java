@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatPr
 import com.leon.saintsdragons.server.entity.part.IgnivorusCollisionState;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.ScreenShakeProfile;
@@ -2337,13 +2338,13 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     @Override
-    public void positionRider(@NotNull Entity passenger, @NotNull Entity.MoveFunction moveFunction) {
-        riderController.positionRider(passenger, moveFunction);
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return IgnivorusStatProfile.RiderController.SEATS;
     }
 
     @Override
-    public double getPassengersRidingOffset() {
-        return riderController.getPassengersRidingOffset();
+    public void positionRider(@NotNull Entity passenger, @NotNull Entity.MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
     }
 
     @Override

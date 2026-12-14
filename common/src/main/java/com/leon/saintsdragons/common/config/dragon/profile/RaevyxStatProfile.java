@@ -10,6 +10,8 @@ import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
@@ -511,6 +513,12 @@ public final class RaevyxStatProfile {
     }
 
     public static final class RiderController {
+        public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
+                "passengerBone", "passengerSeat0", new Vec3(0.0D, 66.0D, -18.5D),
+                new Vec3(0.0D, -0.595D, 0.55D))
+                .withAnchorAdjustment(0.0D, 0.0D, -0.23125D)
+                .withBoneLocator(0.0D, -3.0D, 0.0D));
+
         public static final double BASE_FLIGHT_SPEED_MULT = 4.0;
         public static final double SPRINT_FLIGHT_SPEED_MULT = 6.0;
         public static final double DRAG_NO_INPUT = 0.5;

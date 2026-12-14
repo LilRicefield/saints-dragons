@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.dragons.stegonaut;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -53,6 +54,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -1101,9 +1103,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     }
 
     @Override
-    protected void positionRider(@Nonnull @NotNull Entity passenger,
-                                 @Nonnull @NotNull Entity.MoveFunction moveFunction) {
-        riderController.positionRider(passenger, moveFunction);
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return StegonautStatProfile.RiderController.SEATS;
     }
 
     @Override

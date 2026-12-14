@@ -3,7 +3,10 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Map;
 
 public final class StegonautStatProfile {
@@ -111,6 +114,16 @@ public final class StegonautStatProfile {
         public static final int SOUND_TICKS = 51;
 
         private ChinSlamAbility() {
+        }
+    }
+
+    public static final class RiderController {
+        public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
+                "passengerBone", "passengerSeat0", new Vec3(0.0D, 34.0D, -29.0D),
+                new Vec3(0.0D, -0.575D, 0.0625D))
+                .withBoneLocator(0.0D, -3.0D, 0.0D));
+
+        private RiderController() {
         }
     }
 

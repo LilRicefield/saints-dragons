@@ -4,6 +4,8 @@ import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -347,6 +349,11 @@ public final class VarasuchusStatProfile {
     }
 
     public static final class RiderController {
+        public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
+                "passengerBone", "passengerSeat0", new Vec3(0.0D, 53.56904D, -55.70184D),
+                new Vec3(0.0D, -0.568065D, 0.231365D))
+                .withBoneLocator(0.0D, -3.0D, 0.0D));
+
         public static final double SWIM_SPRINT_MULTIPLIER = 1.3D;
 
         private RiderController() {

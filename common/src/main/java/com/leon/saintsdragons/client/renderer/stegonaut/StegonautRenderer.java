@@ -9,11 +9,6 @@ import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 public class StegonautRenderer extends DragonGeoEntityRenderer<Stegonaut> {
-    private static final String PASSENGER_BONE = "passengerBone";
-    private static final float PASSENGER_X = 0.0f;
-    private static final float PASSENGER_Y = -3.0f;
-    private static final float PASSENGER_Z = 0.0f;
-    
     public StegonautRenderer(EntityRendererProvider.Context context) {
         super(context, new StegonautModel());
         addRenderLayer(new NightEmissiveLayer<>(this));
@@ -37,17 +32,5 @@ public class StegonautRenderer extends DragonGeoEntityRenderer<Stegonaut> {
     @Override
     protected float getAdultShadowRadius(Stegonaut entity) {
         return 2.25f;
-    }
-
-    @Override
-    protected String[] trackedBoneNames() {
-        return new String[] {PASSENGER_BONE};
-    }
-
-    @Override
-    protected LocatorSpec[] locatorSpecs(Stegonaut entity) {
-        return new LocatorSpec[] {
-                new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z, "passengerLocator")
-        };
     }
 }

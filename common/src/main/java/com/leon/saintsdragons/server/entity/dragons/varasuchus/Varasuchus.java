@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
 import com.leon.saintsdragons.server.ai.navigation.GenericSwimSteeringController;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 
@@ -1130,13 +1131,17 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
-    public double getPassengersRidingOffset() {
-        return riderController.getPassengersRidingOffset();
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return VarasuchusStatProfile.RiderController.SEATS;
     }
 
     @Override
-    protected void positionRider(@Nonnull @NotNull Entity passenger, @Nonnull @NotNull Entity.MoveFunction moveFunction) {
-        riderController.positionRider(passenger, moveFunction);
+    public boolean canOccupyRiderSeat(Entity passenger, int seatIndex) {
+        // The bucking sequence starts before the player has earned control.
+        if (!isTame()) {
+            return seatIndex == 0 && passenger instanceof Player && isAlive() && !isDying() && !isBaby();
+        }
+        return super.canOccupyRiderSeat(passenger, seatIndex);
     }
 
     @Override

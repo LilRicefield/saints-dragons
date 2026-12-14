@@ -12,6 +12,8 @@ import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
@@ -488,6 +490,11 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class RiderController {
+        public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
+                "passengerBone", "passengerSeat0", new Vec3(-0.06603D, 94.45D, -211.05D),
+                new Vec3(-0.004126875D, -0.703125D, 0.690625D))
+                .withBoneLocator(0.0D, -3.0D, 0.0D));
+
         public static final double BASE_FLIGHT_SPEED_MULT = 3.95;
         public static final double SPRINT_FLIGHT_SPEED_MULT = 4.75;
         public static final double DRAG_NO_INPUT = 0.5;

@@ -39,14 +39,10 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     private final Map<String, Matrix4f> stormTransforms = new HashMap<>();
     private static final double BEAM_CULL_PADDING = 2.0D;
     private static final double BEAM_RENDER_DISTANCE = 256.0D;
-    private static final String PASSENGER_BONE = "passengerBone";
     private static final String BEAM_BONE = "beamBone";
     private static final Set<String> ARMOR_BONES = Set.of("upperbodyArmor", "neck1Armor", "neck2Armor2",
             "neck3Armor", "headArmor", "leftwingArmor", "rightwingArmor", "hipArmor",
             "leftlegArmor", "rightlegArmor", "tail1Armor", "tail2Armor", "tail3Armor");
-    private static final float PASSENGER_X = 0.0f;
-    private static final float PASSENGER_Y = -3.0f;
-    private static final float PASSENGER_Z = 0.0f;
     private EquipmentPass equipmentPass = EquipmentPass.BODY;
 
     private enum EquipmentPass { BODY, SADDLE, ARMOR }
@@ -167,15 +163,13 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
 
     @Override
     protected String[] trackedBoneNames() {
-        return new String[] {PASSENGER_BONE, BEAM_BONE, "body", DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
+        return new String[] {BEAM_BONE, "body", DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE,
                 DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE, DragonDiveTrailRenderer.TIP_WING_TRAIL_BONE};
     }
 
     @Override
     protected LocatorSpec[] locatorSpecs(Raevyx entity) {
         return new LocatorSpec[] {
-                new LocatorSpec(PASSENGER_BONE, PASSENGER_X, PASSENGER_Y, PASSENGER_Z,
-                        "passengerLocator", "passengerSeat0"),
                 new LocatorSpec(BEAM_BONE, 0.0f, 0.0f, 0.0f, "beamBoneOrigin")
         };
     }

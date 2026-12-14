@@ -5,8 +5,6 @@ import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.controller.GroundDragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
-import com.leon.saintsdragons.server.flight.DragonRiderSeatOffsets;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -96,15 +94,6 @@ public record AtroxiiaRiderController(Atroxiia dragon) {
         dragon.setDeltaMovement(blended);
         dragon.move(MoverType.SELF, blended);
         dragon.hasImpulse = true;
-    }
-
-    public double getPassengersRidingOffset() {
-        return DragonRiderSeatOffsets.ATROXIIA.y;
-    }
-
-    public void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
-        GroundDragonRiderControllerHelper.positionAnimatedRider(
-                dragon, passenger, moveFunction, DragonRiderSeatOffsets.ATROXIIA);
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {

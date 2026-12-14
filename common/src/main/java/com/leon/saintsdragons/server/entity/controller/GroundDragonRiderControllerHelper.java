@@ -1,11 +1,9 @@
 package com.leon.saintsdragons.server.entity.controller;
 
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
-import com.leon.saintsdragons.server.flight.DragonRiderSeat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -48,26 +46,6 @@ public final class GroundDragonRiderControllerHelper {
         dragon.yBodyRot = newYaw;
         dragon.yHeadRot = newYaw;
         dragon.setXRot(0.0F);
-    }
-
-    public static void positionAnimatedRider(RideableDragonBase dragon, Entity passenger,
-                                             Entity.MoveFunction moveFunction, Vec3 logicalSeatOffset) {
-        positionAnimatedRider(dragon, passenger, moveFunction, logicalSeatOffset, "passengerLocator");
-    }
-
-    public static void positionAnimatedRider(RideableDragonBase dragon, Entity passenger,
-                                             Entity.MoveFunction moveFunction, Vec3 logicalSeatOffset,
-                                             String locatorName) {
-        if (passenger == null) {
-            return;
-        }
-        DragonRiderSeat.positionAnimatedRider(
-                dragon,
-                passenger,
-                moveFunction,
-                logicalSeatOffset,
-                dragon.level().isClientSide ? dragon.getFreshClientLocatorPosition(locatorName, 2) : null
-        );
     }
 
     public static Vec3 getDismountLocationForPassenger(RideableDragonBase dragon, LivingEntity passenger) {

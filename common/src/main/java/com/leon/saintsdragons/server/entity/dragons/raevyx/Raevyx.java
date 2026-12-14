@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 
@@ -1377,13 +1378,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     // ===== RIDING SUPPORT =====
     @Override
-    public double getPassengersRidingOffset() {
-        return riderController.getPassengersRidingOffset();
-    }
-
-    @Override
-    protected void positionRider(@Nonnull Entity passenger, @Nonnull Entity.MoveFunction moveFunction) {
-        riderController.positionRider(passenger, moveFunction);
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return RaevyxStatProfile.RiderController.SEATS;
     }
 
     @Override

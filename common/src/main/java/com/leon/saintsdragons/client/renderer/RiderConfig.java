@@ -1,13 +1,6 @@
 package com.leon.saintsdragons.client.renderer;
 
-import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
-import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
-import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
-import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
-import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
-import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
-import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
@@ -17,128 +10,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 
 public final class RiderConfig {
 
-    // ===== RAEVYX TUNING =====
-    public static final String RAEVYX_BONE = "passengerBone";
-    public static final float RAEVYX_SEAT_X = 0.0f;
-    public static final float RAEVYX_SEAT_Y = -0.595f;
-    public static final float RAEVYX_SEAT_Z = 0.55f;
-    public static final float RAEVYX_YAW_OFFSET_DEG = -180.0f;
-
-    // ===== IGNIVORUS TUNING =====
-    public static final String IGNIVORUS_BONE = "passengerBone";
-    public static final float IGNIVORUS_SEAT_X = -0.004126875f;
-    public static final float IGNIVORUS_SEAT_Y = -0.703125f;
-    public static final float IGNIVORUS_SEAT_Z = 0.690625f;
-    public static final float IGNIVORUS_YAW_OFFSET_DEG = -180;
-
-    // ===== CINDERVANE TUNING =====
-    public static final String CINDERVANE_SEAT0_BONE = "passengerBone1";
-    public static final String CINDERVANE_SEAT1_BONE = "passengerBone2";
-    public static final float CINDERVANE_SEAT0_X = 0.0f;
-    public static final float CINDERVANE_SEAT0_Y = -0.5194225f;
-    public static final float CINDERVANE_SEAT0_Z = 0.45941937f;
-    public static final float CINDERVANE_SEAT1_X = 0.0f;
-    public static final float CINDERVANE_SEAT1_Y = -0.5194225f;
-    public static final float CINDERVANE_SEAT1_Z = 0.9131694f;
-    public static final float CINDERVANE_SEAT0_YAW_OFFSET_DEG = -180.0f;
-    public static final float CINDERVANE_SEAT1_YAW_OFFSET_DEG = -180.0f;
-
-    // ===== STEGONAUT TUNING =====
-    public static final String STEGONAUT_BONE = "passengerBone";
-    public static final float STEGONAUT_SEAT_X = 0.0f;
-    public static final float STEGONAUT_SEAT_Y = -0.575f;
-    public static final float STEGONAUT_SEAT_Z = 0.0625f;
-    public static final float STEGONAUT_YAW_OFFSET_DEG = -180.0f;
-
-    // ===== VOLITANS TUNING =====
-    public static final String VOLITANS_BONE = "passengerBone";
-    public static final float VOLITANS_SEAT_X = 0.0f;
-    public static final float VOLITANS_SEAT_Y = -0.5375f;
-    public static final float VOLITANS_SEAT_Z = 0.725f;
-    public static final float VOLITANS_YAW_OFFSET_DEG = -180.0f;
-
-    // ===== NULLJAW TUNING =====
-    public static final String NULLJAW_BONE = "passengerBone";
-    public static final float NULLJAW_SEAT_X = 0.0f;
-    public static final float NULLJAW_SEAT_Y = -0.9f;
-    public static final float NULLJAW_SEAT_Z = 0.14375f;
-    public static final float NULLJAW_YAW_OFFSET_DEG = -180.0f;
-
-    // ===== VARASUCHUS TUNING =====
-    public static final String VARASUCHUS_BONE = "passengerBone";
-    public static final float VARASUCHUS_SEAT_X = 0.0f;
-    public static final float VARASUCHUS_SEAT_Y = -0.568065f;
-    public static final float VARASUCHUS_SEAT_Z = 0.231365f;
-    public static final float VARASUCHUS_YAW_OFFSET_DEG = -180.0f;
-
-    // ===== ATROXIIA TUNING =====
-    public static final String ATROXIIA_BONE = "passengerBone";
-    public static final float ATROXIIA_SEAT_X = 0.0f;
-    public static final float ATROXIIA_SEAT_Y = -0.66875f;
-    public static final float ATROXIIA_SEAT_Z = 0.2625f;
-    public static final float ATROXIIA_YAW_OFFSET_DEG = -180.0f;
-
-    private static final Map<Class<?>, RiderSpec> RIDER_CONFIGS = new ConcurrentHashMap<>(createConfigs());
+    private static final Map<Class<?>, RiderSpec> RIDER_CONFIGS = new ConcurrentHashMap<>();
     private static final Map<List<DragonSeatDefinition>, RiderSpec> MODEL_SEAT_CONFIGS = new ConcurrentHashMap<>();
 
     private RiderConfig() {
-    }
-
-    private static Map<Class<?>, RiderSpec> createConfigs() {
-        Map<Class<?>, RiderSpec> riderConfigs = new HashMap<>();
-        riderConfigs.put(Raevyx.class, new RiderSpec(
-                RAEVYX_BONE,
-                new Vector3f(RAEVYX_SEAT_X, RAEVYX_SEAT_Y, RAEVYX_SEAT_Z),
-                RAEVYX_YAW_OFFSET_DEG
-        ));
-        riderConfigs.put(Ignivorus.class, new RiderSpec(
-                IGNIVORUS_BONE,
-                new Vector3f(IGNIVORUS_SEAT_X, IGNIVORUS_SEAT_Y, IGNIVORUS_SEAT_Z),
-                IGNIVORUS_YAW_OFFSET_DEG
-        ));
-        RiderSpec cindervaneSpec = new RiderSpec(
-                CINDERVANE_SEAT0_BONE,
-                new Vector3f(CINDERVANE_SEAT0_X, CINDERVANE_SEAT0_Y, CINDERVANE_SEAT0_Z),
-                CINDERVANE_SEAT0_YAW_OFFSET_DEG
-        );
-        cindervaneSpec.setSeat(1, new SeatSpec(
-                CINDERVANE_SEAT1_BONE,
-                new Vector3f(CINDERVANE_SEAT1_X, CINDERVANE_SEAT1_Y, CINDERVANE_SEAT1_Z),
-                CINDERVANE_SEAT1_YAW_OFFSET_DEG
-        ));
-        riderConfigs.put(Cindervane.class, cindervaneSpec);
-        riderConfigs.put(Stegonaut.class, new RiderSpec(
-                STEGONAUT_BONE,
-                new Vector3f(STEGONAUT_SEAT_X, STEGONAUT_SEAT_Y, STEGONAUT_SEAT_Z),
-                STEGONAUT_YAW_OFFSET_DEG
-        ));
-        riderConfigs.put(Volitans.class, new RiderSpec(
-                VOLITANS_BONE,
-                new Vector3f(VOLITANS_SEAT_X, VOLITANS_SEAT_Y, VOLITANS_SEAT_Z),
-                VOLITANS_YAW_OFFSET_DEG
-        ));
-        riderConfigs.put(Nulljaw.class, new RiderSpec(
-                NULLJAW_BONE,
-                new Vector3f(NULLJAW_SEAT_X, NULLJAW_SEAT_Y, NULLJAW_SEAT_Z),
-                NULLJAW_YAW_OFFSET_DEG
-        ));
-        riderConfigs.put(Varasuchus.class, new RiderSpec(
-                VARASUCHUS_BONE,
-                new Vector3f(VARASUCHUS_SEAT_X, VARASUCHUS_SEAT_Y, VARASUCHUS_SEAT_Z),
-                VARASUCHUS_YAW_OFFSET_DEG
-        ));
-        riderConfigs.put(Atroxiia.class, new RiderSpec(
-                ATROXIIA_BONE,
-                new Vector3f(ATROXIIA_SEAT_X, ATROXIIA_SEAT_Y, ATROXIIA_SEAT_Z),
-                ATROXIIA_YAW_OFFSET_DEG
-        ));
-        riderConfigs.get(Nulljaw.class).withCamera(false);
-        riderConfigs.replaceAll((type, spec) -> spec.snapshot());
-        return riderConfigs;
     }
 
     public static void register(Class<? extends RideableDragonBase> dragonClass, RiderSpec spec) {
@@ -154,10 +32,12 @@ public final class RiderConfig {
         if (dragon == null) {
             return null;
         }
-        for (Class<?> type = dragon.getClass(); type != null; type = type.getSuperclass()) {
-            RiderSpec spec = RIDER_CONFIGS.get(type);
-            if (spec != null) {
-                return spec;
+        if (!RIDER_CONFIGS.isEmpty()) {
+            for (Class<?> type = dragon.getClass(); type != null; type = type.getSuperclass()) {
+                RiderSpec spec = RIDER_CONFIGS.get(type);
+                if (spec != null) {
+                    return spec;
+                }
             }
         }
         if (dragon instanceof RideableDragonBase rideable) {
@@ -180,11 +60,14 @@ public final class RiderConfig {
             }
             Vector3f offset = attachment.offset().toVector3f();
             if (index == 0) {
-                spec = new RiderSpec(attachment.boneName(), offset, attachment.yawOffsetDegrees());
+                spec = new RiderSpec(attachment.boneName(), offset, attachment.yawOffsetDegrees())
+                        .withCamera(attachment.cameraEnabled());
             } else {
                 spec.setSeat(index, new SeatSpec(attachment.boneName(), offset, attachment.yawOffsetDegrees()));
             }
-            spec.withLocator(index, seat.locatorName(), new Vector3f(offset).mul(16.0F));
+            boolean boneLocator = attachment.boneLocatorPixels() != null;
+            Vector3f pixels = boneLocator ? attachment.boneLocatorPixels().toVector3f() : new Vector3f(offset).mul(16.0F);
+            spec.withLocator(index, seat.locatorName(), pixels, boneLocator);
         }
         return spec == null ? null : spec.snapshot();
     }
@@ -273,13 +156,17 @@ public final class RiderConfig {
         }
 
         public RiderSpec withLocator(int seatIndex, String locatorName, Vector3f modelPixelOffset) {
+            return withLocator(seatIndex, locatorName, modelPixelOffset, false);
+        }
+
+        private RiderSpec withLocator(int seatIndex, String locatorName, Vector3f modelPixelOffset, boolean boneLocator) {
             checkMutable();
             SeatSpec seat = seatSpecs.get(seatIndex);
             if (seat == null) {
                 throw new IllegalArgumentException("Unknown seat " + seatIndex);
             }
             seatSpecs.put(seatIndex, new SeatSpec(seat.boneName, seat.offset, seat.yawOffsetDeg,
-                    seat.firstPersonOffset, locatorName, modelPixelOffset));
+                    seat.firstPersonOffset, locatorName, modelPixelOffset, boneLocator));
             return this;
         }
 
@@ -363,7 +250,7 @@ public final class RiderConfig {
         private final Vector3f firstPersonOffset;
         private final String locatorName;
         private final Vector3f locatorOffset;
-
+        private final boolean boneLocator;
 
         public SeatSpec(String boneName, Vector3f offset, float yawOffsetDeg) {
             this(boneName, offset, yawOffsetDeg, new Vector3f());
@@ -375,6 +262,11 @@ public final class RiderConfig {
 
         public SeatSpec(String boneName, Vector3f offset, float yawOffsetDeg, Vector3f firstPersonOffset,
                         @Nullable String locatorName, Vector3f modelPixelOffset) {
+            this(boneName, offset, yawOffsetDeg, firstPersonOffset, locatorName, modelPixelOffset, false);
+        }
+
+        private SeatSpec(String boneName, Vector3f offset, float yawOffsetDeg, Vector3f firstPersonOffset,
+                         @Nullable String locatorName, Vector3f modelPixelOffset, boolean boneLocator) {
             if (Objects.requireNonNull(boneName, "boneName").isBlank()
                     || !Float.isFinite(yawOffsetDeg) || (locatorName != null && locatorName.isBlank())) {
                 throw new IllegalArgumentException("Invalid seat bone, locator, or yaw");
@@ -385,6 +277,11 @@ public final class RiderConfig {
             this.firstPersonOffset = finiteCopy(firstPersonOffset);
             this.locatorName = locatorName;
             this.locatorOffset = finiteCopy(modelPixelOffset);
+            this.boneLocator = boneLocator;
+        }
+
+        boolean usesBoneLocator() {
+            return boneLocator;
         }
 
         public String boneName() {

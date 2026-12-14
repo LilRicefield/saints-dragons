@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.dragons.nulljaw;
 import com.leon.saintsdragons.common.config.dragon.profile.NulljawStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
+import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -606,8 +607,8 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     @Override
-    public double getPassengersRidingOffset() {
-        return -CARRIED_HITBOX_DOWNWARD_EXTENSION;
+    public List<DragonSeatDefinition> getRiderSeats() {
+        return NulljawStatProfile.RiderController.SEATS;
     }
 
     @Override
@@ -617,7 +618,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                 passenger,
                 moveFunction,
                 getPassengersRidingOffset(),
-                this.level().isClientSide ? this.getClientLocatorPosition("passengerLocator") : null,
+                this.level().isClientSide ? this.getClientLocatorPosition(getRiderSeats().get(0).locatorName()) : null,
                 getPassengersRidingOffset()
         );
     }
