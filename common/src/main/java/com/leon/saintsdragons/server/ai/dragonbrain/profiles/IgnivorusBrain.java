@@ -70,6 +70,8 @@ public class IgnivorusBrain extends FlyingDragonBrain<Ignivorus> {
                     ),
                     new DragonFollowParentBehaviour<>(Ignivorus.class),
                     explorationFlight,
+                    new DragonExploreBehaviour<>(IgnivorusStatProfile.Brain.EXPLORATION,
+                            dragon -> !dragon.shouldSuspendRoostWandering(), Ignivorus::isWithinRoostWanderArea),
                     new DragonGroundWanderBehaviour<>(120,
                             10,
                             IgnivorusStatProfile.Brain.GROUND_WANDER_HORIZONTAL_RANGE,

@@ -30,6 +30,11 @@ public final class NulljawFloatWanderBehaviour extends DragonBehaviour<Nulljaw> 
     private Vec3 target;
 
     @Override
+    public float idleDesire(DragonBrainContext<Nulljaw> context) {
+        return 0.2F;
+    }
+
+    @Override
     protected boolean canStart(DragonBrainContext<Nulljaw> context) {
         Nulljaw dragon = context.dragon();
         if (!dragon.canFloatWander()

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.config.dragon.profile;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
@@ -268,6 +269,8 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 26, 26, 46, 96, 3, 35);
         public static final int GROUND_WANDER_HORIZONTAL_RANGE = 48;
         public static final int GROUND_WANDER_VERTICAL_RANGE = 8;
         public static final double GROUND_WANDER_MIN_DISTANCE = 24.0D;

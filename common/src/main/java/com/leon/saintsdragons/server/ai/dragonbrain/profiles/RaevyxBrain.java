@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
@@ -75,6 +76,7 @@ public class RaevyxBrain extends FlyingDragonBrain<Raevyx> {
                             )
                     ),
                     explorationFlight,
+                    new DragonExploreBehaviour<>(RaevyxStatProfile.Brain.EXPLORATION),
                     new DragonGroundWanderBehaviour<>(60)
                 )
         );

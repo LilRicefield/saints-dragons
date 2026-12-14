@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
@@ -44,6 +45,7 @@ public final class AtroxiiaBrain extends GroundDragonBrain<Atroxiia> {
                             Atroxiia.BREED_PARTNER_RANGE, Atroxiia.BREED_DISTANCE_SQR),
                     new DragonGroundFollowOwnerBehaviour<>(
                             DragonGroundFollowOwnerBehaviour.Config.standardAdult()),
+                    new DragonExploreBehaviour<>(AtroxiiaStatProfile.Brain.EXPLORATION),
                     new DragonGroundWanderBehaviour<>(100)
                 )
         );

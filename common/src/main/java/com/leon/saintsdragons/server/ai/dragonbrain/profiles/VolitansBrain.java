@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindWaterBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
@@ -96,6 +97,7 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                             dragon -> !dragon.isSleepLocked()
                     ),
                     explorationFlight,
+                    new DragonExploreBehaviour<>(VolitansStatProfile.Brain.EXPLORATION),
                     new DragonGroundWanderBehaviour<>(70,
                             10,
                             dragon -> !dragon.isInWaterOrBubble(),

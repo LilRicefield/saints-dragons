@@ -2,6 +2,7 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import net.minecraft.world.phys.Vec3;
@@ -71,6 +72,8 @@ public final class StegonautStatProfile {
     }
 
     public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 36, 9, 17, 28, 2, 47);
         public static final double BREED_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;

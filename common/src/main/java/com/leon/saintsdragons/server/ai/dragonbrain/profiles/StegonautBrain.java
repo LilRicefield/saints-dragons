@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowParentBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundPackFollowBehaviour;
@@ -46,6 +47,7 @@ public class StegonautBrain extends GroundDragonBrain<Stegonaut> {
                             DragonGroundFollowOwnerBehaviour.Config.standardAdult()),
                     new DragonGroundPackFollowBehaviour<>(
                             Stegonaut.class, 16.0D, 8.0D),
+                    new DragonExploreBehaviour<>(StegonautStatProfile.Brain.EXPLORATION),
                     new DragonGroundWanderBehaviour<>(120)
                 )
         );

@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
@@ -309,6 +310,8 @@ public final class RaevyxStatProfile {
     }
 
     public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 16, 20, 36, 84, 4, 21);
         public static final double BREED_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;

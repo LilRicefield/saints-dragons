@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
@@ -231,6 +232,8 @@ public final class VolitansStatProfile {
     }
 
     public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 12, 18, 34, 76, 5, 16);
         public static final double OWNER_WATER_EXIT_START_DISTANCE = 20.0D;
         public static final double OWNER_WATER_EXIT_STOP_DISTANCE = 12.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;

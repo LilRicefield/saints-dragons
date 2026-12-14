@@ -2,6 +2,7 @@ package com.leon.saintsdragons.common.config.dragon.profile;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import net.minecraft.world.phys.Vec3;
@@ -103,6 +104,13 @@ public final class NulljawStatProfile {
 
         private Entity() {
         }
+    }
+
+    public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 15, 14, 27, 58, 4, 22);
+
+        private Brain() {}
     }
 
     public static final class FloatWanderBehaviour {

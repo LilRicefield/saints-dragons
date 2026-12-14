@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.config.dragon.profile;
 
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
@@ -103,6 +104,8 @@ public final class VarasuchusStatProfile {
     }
 
     public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 18, 12, 26, 52, 4, 25);
         public static final double BREED_SPEED = 1.0D;
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.30D;

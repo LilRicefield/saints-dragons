@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
@@ -80,6 +81,7 @@ public class CindervaneBrain extends FlyingDragonBrain<Cindervane> {
                             )
                     ),
                     explorationFlight,
+                    new DragonExploreBehaviour<>(CindervaneStatProfile.Brain.EXPLORATION),
                     new DragonGroundWanderBehaviour<>(160)
                 )
         );

@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import net.minecraft.world.phys.Vec3;
 
@@ -104,6 +105,8 @@ public final class HakugumaStatProfile {
     }
 
     public static final class Brain {
+        public static final DragonExplorationProfile EXPLORATION =
+                new DragonExplorationProfile(20 * 28, 12, 23, 46, 3, 36);
         public static final float LOOK_TURN_SPEED = 30.0F;
         public static final double BREED_SPEED = 1.0D;
         public static final double BREED_PARTNER_RANGE = 20.0D;

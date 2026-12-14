@@ -1,9 +1,11 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
+import com.leon.saintsdragons.common.config.dragon.profile.NulljawStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ApplyMovementIntentBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonIdleLookBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.nulljaw.NulljawBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.nulljaw.NulljawFloatWanderBehaviour;
@@ -59,6 +61,10 @@ public final class NulljawBrain extends DragonBrainProfile<Nulljaw> {
                             Nulljaw.BREED_DISTANCE_SQR
                     ),
                     new NulljawPackFollowBehaviour(),
+                    DragonExploreBehaviour.floating(NulljawStatProfile.Brain.EXPLORATION,
+                            dragon -> dragon.canFloatWander() && ((dragon.tickCount & 3) != 0
+                                    || !NulljawTemptBehaviour.hasTemptingPlayer(dragon)),
+                            NulljawStatProfile.FloatWanderBehaviour.SPEED),
                     new NulljawFloatWanderBehaviour()
                 )
         );

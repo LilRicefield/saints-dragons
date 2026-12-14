@@ -178,11 +178,8 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
     }
 
     @Nullable
-    private Vec3 findWaterTargetInColumn(T dragon,
-                                         BlockPos.MutableBlockPos cursor,
-                                         int x,
-                                         int z,
-                                         int startY) {
+    static Vec3 findWaterTargetInColumn(RideableDragonBase dragon, BlockPos.MutableBlockPos cursor,
+                                        int x, int z, int startY) {
         int footprint = Math.max(0, Mth.ceil(dragon.getBbWidth() * 0.5F - 0.5F));
         if (!areaLoaded(dragon, x - footprint, z - footprint, x + footprint, z + footprint)) {
             return null;
@@ -216,7 +213,7 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
                 ? new Vec3(x + 0.5D, targetY + 0.5D, z + 0.5D) : null;
     }
 
-    private boolean fitsBody(T dragon, BlockPos.MutableBlockPos cursor, int x, int y, int z, int footprint) {
+    private static boolean fitsBody(RideableDragonBase dragon, BlockPos.MutableBlockPos cursor, int x, int y, int z, int footprint) {
         int height = Math.max(1, Mth.ceil(dragon.getBbHeight() + 0.5F));
         for (int dx = -footprint; dx <= footprint; dx++) {
             for (int dz = -footprint; dz <= footprint; dz++) {
@@ -246,7 +243,7 @@ public final class DragonSwimWanderBehaviour<T extends RideableDragonBase & Semi
         return hit.getType() != HitResult.Type.MISS;
     }
 
-    private boolean areaLoaded(T dragon, int minX, int minZ, int maxX, int maxZ) {
+    private static boolean areaLoaded(RideableDragonBase dragon, int minX, int minZ, int maxX, int maxZ) {
         int minChunkX = SectionPos.blockToSectionCoord(Math.min(minX, maxX));
         int maxChunkX = SectionPos.blockToSectionCoord(Math.max(minX, maxX));
         int minChunkZ = SectionPos.blockToSectionCoord(Math.min(minZ, maxZ));

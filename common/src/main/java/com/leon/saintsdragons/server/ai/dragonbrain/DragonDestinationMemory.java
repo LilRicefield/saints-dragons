@@ -32,6 +32,20 @@ public final class DragonDestinationMemory {
         return entry != null && entry.outcome == Outcome.FAILED;
     }
 
+    /** Scores proximity to a memory without touching the remembered chunk or changing its expiry. */
+    public double nearestDistanceSqr(ResourceLocation purpose, ServerLevel level, BlockPos position, Outcome outcome) {
+        prune(level.getGameTime());
+        double nearest = Double.POSITIVE_INFINITY;
+        for (var remembered : entries.entrySet()) {
+            Key key = remembered.getKey();
+            if (key.purpose.equals(purpose) && key.position.dimension() == level.dimension()
+                    && remembered.getValue().outcome == outcome) {
+                nearest = Math.min(nearest, position.distSqr(key.position.pos()));
+            }
+        }
+        return nearest;
+    }
+
     public List<BlockPos> known(ResourceLocation purpose, ServerLevel level, BlockPos origin, double range,
                                 Predicate<BlockPos> validator) {
         prune(level.getGameTime());

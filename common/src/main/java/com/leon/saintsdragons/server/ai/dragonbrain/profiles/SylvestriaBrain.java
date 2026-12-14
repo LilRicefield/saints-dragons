@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonWaterEscapeBehaviour;
@@ -50,6 +51,9 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
                         new DragonFollowOwnerBehaviour<>(SylvestriaStatProfile.Brain.OWNER_FOLLOW,
                                 dragon -> dragon.startTakeoffSequence(0.12D,
                                         SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS)),
+                        new DragonExploreBehaviour<>(SylvestriaStatProfile.Brain.EXPLORATION,
+                                dragon -> dragon.isTame() || DragonImpressionKeeper.watched(dragon) == null,
+                                (dragon, position) -> true),
                         new DragonGroundWanderBehaviour<>(SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_INTERVAL,
                                 SylvestriaStatProfile.Brain.WILD_GROUND_WANDER_ATTEMPTS,
                                 dragon -> !dragon.isTame() && DragonImpressionKeeper.watched(dragon) == null,

@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindWaterBehaviour;
@@ -119,6 +120,8 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                             Varasuchus::isWithinRoostWanderArea
                     ),
                     new DragonFollowParentBehaviour<>(Varasuchus.class),
+                    new DragonExploreBehaviour<>(VarasuchusStatProfile.Brain.EXPLORATION,
+                            dragon -> !dragon.shouldSuspendRoostWandering(), Varasuchus::isWithinRoostWanderArea),
                     new DragonGroundWanderBehaviour<>(100,
                             10,
                             dragon -> !dragon.isInWaterOrBubble()
