@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric.mixin.fabric;
 
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class NameTagItemMixin {
     @Inject(method = "interactLivingEntity", at = @At("HEAD"), cancellable = true)
     private void saintsdragons$refuseIvyRename(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResult> cir) {
-        if (!(livingEntity instanceof IvyTheDragonMerchant ivy) || !itemStack.hasCustomHoverName()) {
+        if (!(livingEntity instanceof IvyTheDragonMerchant ivy) || !ItemData.hasCustomName(itemStack)) {
             return;
         }
 

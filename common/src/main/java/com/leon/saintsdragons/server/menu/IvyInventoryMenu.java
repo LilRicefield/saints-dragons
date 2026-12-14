@@ -2,12 +2,11 @@ package com.leon.saintsdragons.server.menu;
 
 import com.leon.saintsdragons.common.registry.ModMenus;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,7 +31,7 @@ public class IvyInventoryMenu extends AbstractContainerMenu {
     public static final int STORAGE_ROWS = 3;
     public static final int STORAGE_COUNT = STORAGE_COLUMNS * STORAGE_ROWS;
     public static final int IVY_SLOT_COUNT = STORAGE_START + STORAGE_COUNT;
-    private static final ResourceLocation EMPTY_SWORD_SLOT = new ResourceLocation("item/empty_slot_sword");
+    private static final ResourceLocation EMPTY_SWORD_SLOT = Ids.parse("item/empty_slot_sword");
     private static final int PLAYER_INV_START = IVY_SLOT_COUNT;
     private static final int PLAYER_INV_END = PLAYER_INV_START + 27;
     private static final int HOTBAR_START = PLAYER_INV_END;
@@ -158,15 +157,10 @@ public class IvyInventoryMenu extends AbstractContainerMenu {
                 case BOOTS -> BOOTS_SLOT;
             };
         }
-        if (isWeaponStack(stack)) {
+        if (IvyTheDragonMerchant.isWeaponStack(stack)) {
             return SWORD_SLOT;
         }
         return -1;
-    }
-
-    private static boolean isWeaponStack(ItemStack stack) {
-        return !stack.isEmpty()
-                && !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).isEmpty();
     }
 
     private static final class ArmorSlot extends Slot {
@@ -207,7 +201,7 @@ public class IvyInventoryMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(@NotNull ItemStack stack) {
-            return isWeaponStack(stack);
+            return IvyTheDragonMerchant.isWeaponStack(stack);
         }
 
         @Override

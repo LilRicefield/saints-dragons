@@ -10,6 +10,7 @@ import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.server.menu.DraconicCrucibleMenu;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -374,7 +375,7 @@ public class DraconicCrucibleBlockEntity extends RandomizableContainerBlockEntit
         if (output.isEmpty()) {
             return true;
         }
-        return ItemStack.isSameItemSameTags(output, result)
+        return ItemData.sameItemAndData(output, result)
                 && output.getCount() + result.getCount() <= output.getMaxStackSize();
     }
 
@@ -442,7 +443,7 @@ public class DraconicCrucibleBlockEntity extends RandomizableContainerBlockEntit
             grid.setItem(slot, remainder);
             return;
         }
-        if (ItemStack.isSameItemSameTags(existing, remainder)) {
+        if (ItemData.sameItemAndData(existing, remainder)) {
             int transfer = Math.min(remainder.getCount(), existing.getMaxStackSize() - existing.getCount());
             if (transfer > 0) {
                 existing.grow(transfer);

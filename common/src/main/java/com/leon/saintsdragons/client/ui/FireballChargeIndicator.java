@@ -1,16 +1,17 @@
 package com.leon.saintsdragons.client.ui;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 public class FireballChargeIndicator {
-    private static final ResourceLocation CHARGE_BAR = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_charge_bar.png");
-    private static final ResourceLocation CHARGE_BAR_FLASH = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_charge_bar_flashes.png");
-    private static final ResourceLocation CHARGE_LEVEL_1 = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_first_charge.png");
-    private static final ResourceLocation CHARGE_LEVEL_2 = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_second_charge.png");
-    private static final ResourceLocation CHARGE_LEVEL_3 = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_third_charge.png");
+    private static final ResourceLocation CHARGE_BAR = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_charge_bar.png");
+    private static final ResourceLocation CHARGE_BAR_FLASH = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_charge_bar_flashes.png");
+    private static final ResourceLocation CHARGE_LEVEL_1 = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_first_charge.png");
+    private static final ResourceLocation CHARGE_LEVEL_2 = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_second_charge.png");
+    private static final ResourceLocation CHARGE_LEVEL_3 = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/fireball_third_charge.png");
     private static final int BAR_WIDTH = 128;
     private static final int BAR_HEIGHT = 32;
     private static final int FLASH_WIDTH = 130;

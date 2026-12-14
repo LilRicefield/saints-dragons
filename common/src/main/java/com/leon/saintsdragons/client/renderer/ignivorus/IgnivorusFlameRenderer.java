@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.renderer.ignivorus;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.effect.ignivorus.IgnivorusFlameEntity;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -70,13 +71,13 @@ public class IgnivorusFlameRenderer extends EntityRenderer<IgnivorusFlameEntity>
 
     private void addVertex(VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f,
                           float x, float y, float z, float u, float v, float alpha) {
-        consumer.vertex(matrix4f, x, y, z)
+        VertexWriter.of(consumer).vertex(matrix4f, x, y, z)
                 .color(1.0F, 1.0F, 1.0F, alpha)
                 .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(240)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(240)
                 .normal(matrix3f, 0.0F, 0.0F, 1.0F)
-                .endVertex();
+                .end();
     }
 
     @Override

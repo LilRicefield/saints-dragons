@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.data;
 
 import com.leon.saintsdragons.common.item.IvyOctopusPlushieItem;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -78,7 +79,7 @@ public final class IvyHouseSavedData extends SavedData {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (!(stack.getItem() instanceof IvyOctopusPlushieItem)) continue;
-            CompoundTag tag = stack.getTag();
+            CompoundTag tag = ItemData.read(stack);
             if (tag != null && tag.hasUUID("BoundOwnerUUID") && tag.hasUUID("BoundIvyUUID")
                     && player.getUUID().equals(tag.getUUID("BoundOwnerUUID"))) {
                 markRecruited(player.getUUID(), tag.getUUID("BoundIvyUUID"));

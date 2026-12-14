@@ -15,6 +15,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Fortitude;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.util.RandomSource;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
@@ -175,7 +176,7 @@ public final class DragonTraitRegistry {
     public static List<Integer> rollableTiers(ResourceLocation family) {
         List<Integer> tiers = new ArrayList<>();
         for (int tier = 1; tier <= 5; tier++) {
-            DragonTraitDefinition trait = get(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier));
+            DragonTraitDefinition trait = get(Ids.of(family.getNamespace(), family.getPath() + "_" + tier));
             if (trait != null && trait.roll() != null && trait.roll().family().equals(family)) {
                 tiers.add(tier);
             }
@@ -185,7 +186,7 @@ public final class DragonTraitRegistry {
 
     public static List<Integer> rollableTiers(ResourceLocation family, DragonElementalDamage.Profile profile) {
         return rollableTiers(family).stream().filter(tier -> canRoll(
-                get(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier)), profile)).toList();
+                get(Ids.of(family.getNamespace(), family.getPath() + "_" + tier)), profile)).toList();
     }
 
     private static boolean canRoll(@Nullable DragonTraitDefinition trait, DragonElementalDamage.Profile profile) {
@@ -231,7 +232,7 @@ public final class DragonTraitRegistry {
         }
         ResourceLocation family = trait.roll().family();
         for (int tier : rollableTiers(family)) {
-            if (id.equals(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier))) {
+            if (id.equals(Ids.of(family.getNamespace(), family.getPath() + "_" + tier))) {
                 return tier;
             }
         }

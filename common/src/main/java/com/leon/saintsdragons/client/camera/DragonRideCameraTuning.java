@@ -19,6 +19,7 @@ import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.resources.ResourceLocation;
@@ -219,7 +220,7 @@ public final class DragonRideCameraTuning {
         if (!key.contains(":")) {
             return Component.translatable("config.saintsdragons.attributes." + key);
         }
-        ResourceLocation id = new ResourceLocation(key);
+        ResourceLocation id = Ids.parse(key);
         String translation = "entity." + id.getNamespace() + "." + id.getPath().replace('/', '.');
         return I18n.exists(translation) ? Component.translatable(translation) : Component.literal(key);
     }

@@ -5,12 +5,12 @@ import com.leon.saintsdragons.common.registry.ConventionalTags;
 import com.leon.saintsdragons.common.registry.ModArmors;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModTags;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -24,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
 public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
     private static final TagKey<Item> MINECRAFT_EGGS = TagKey.create(
             Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath("minecraft", "eggs")
+            Ids.of("minecraft", "eggs")
     );
 
     public SaintsDragonItemTagsProvider(

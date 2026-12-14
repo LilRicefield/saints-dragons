@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.particle;
 
 import com.leon.saintsdragons.common.particle.raevyx.RaevyxLightningChainData;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -145,10 +146,10 @@ public class RaevyxLightningChainParticle extends TextureSheetParticle {
         float v1 = this.getV1();
         int light = this.getLightColor(0.0F);
 
-        buffer.vertex((float) v0Pos.x, (float) v0Pos.y, (float) v0Pos.z).uv(u1, v1).color(this.rCol, this.gCol, this.bCol, alpha).uv2(light).endVertex();
-        buffer.vertex((float) v1Pos.x, (float) v1Pos.y, (float) v1Pos.z).uv(u1, v0).color(this.rCol, this.gCol, this.bCol, alpha).uv2(light).endVertex();
-        buffer.vertex((float) v2Pos.x, (float) v2Pos.y, (float) v2Pos.z).uv(u0, v0).color(this.rCol, this.gCol, this.bCol, alpha).uv2(light).endVertex();
-        buffer.vertex((float) v3Pos.x, (float) v3Pos.y, (float) v3Pos.z).uv(u0, v1).color(this.rCol, this.gCol, this.bCol, alpha).uv2(light).endVertex();
+        VertexWriter.of(buffer).vertex((float) v0Pos.x, (float) v0Pos.y, (float) v0Pos.z).uv(u1, v1).color(this.rCol, this.gCol, this.bCol, alpha).light(light).end();
+        VertexWriter.of(buffer).vertex((float) v1Pos.x, (float) v1Pos.y, (float) v1Pos.z).uv(u1, v0).color(this.rCol, this.gCol, this.bCol, alpha).light(light).end();
+        VertexWriter.of(buffer).vertex((float) v2Pos.x, (float) v2Pos.y, (float) v2Pos.z).uv(u0, v0).color(this.rCol, this.gCol, this.bCol, alpha).light(light).end();
+        VertexWriter.of(buffer).vertex((float) v3Pos.x, (float) v3Pos.y, (float) v3Pos.z).uv(u0, v1).color(this.rCol, this.gCol, this.bCol, alpha).light(light).end();
     }
 
     @Override

@@ -2,6 +2,8 @@ package com.leon.saintsdragons.client.renderer.item;
 
 import com.leon.saintsdragons.client.model.item.MossbackItemModel;
 import com.leon.saintsdragons.common.item.MossbackItem;
+import com.leon.saintsdragons.util.version.Ids;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -21,7 +23,7 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class MossbackItemRenderer extends GeoItemRenderer<MossbackItem> {
     private static final ResourceLocation GUI_TEXTURE =
-            new ResourceLocation("saintsdragons", "item/mossback/mossback");
+            Ids.of("saintsdragons", "item/mossback/mossback");
     private static final RenderType GUI_RENDER_TYPE = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
     private final MossbackItemModel babyModel = new MossbackItemModel(true);
 
@@ -71,12 +73,12 @@ public class MossbackItemRenderer extends GeoItemRenderer<MossbackItem> {
 
     private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal,
                                float x, float y, float u, float v, int packedLight, int packedOverlay) {
-        consumer.vertex(pose, x, y, 0.5F)
+        VertexWriter.of(consumer).vertex(pose, x, y, 0.5F)
                 .color(255, 255, 255, 255)
                 .uv(u, v)
-                .overlayCoords(packedOverlay)
-                .uv2(packedLight)
+                .overlay(packedOverlay)
+                .light(packedLight)
                 .normal(normal, 0.0F, 0.0F, 1.0F)
-                .endVertex();
+                .end();
     }
 }

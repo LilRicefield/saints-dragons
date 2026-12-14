@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -311,7 +312,7 @@ public class CodexDragonRenderer {
 
     private ResourceLocation parseVariantId(String id) {
         try {
-            return new ResourceLocation(id);
+            return Ids.parse(id);
         } catch (Exception ignored) {
             return SaintsDragonVariantRegistry.DEFAULT_VARIANT_ID;
         }

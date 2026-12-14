@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -96,10 +97,10 @@ public final class BillboardFlashRenderer {
     private static void vertex(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal,
                                float x, float y, float u, float v,
                                float red, float green, float blue, float alpha) {
-        consumer.vertex(matrix, x, y, 0.0F)
+        VertexWriter.of(consumer).vertex(matrix, x, y, 0.0F)
                 .color(red, green, blue, alpha).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                .normal(normal, 0.0F, 0.0F, -1.0F).endVertex();
+                .overlay(OverlayTexture.NO_OVERLAY).light(LightTexture.FULL_BRIGHT)
+                .normal(normal, 0.0F, 0.0F, -1.0F).end();
     }
 
     private static float smoothStep(float value) {

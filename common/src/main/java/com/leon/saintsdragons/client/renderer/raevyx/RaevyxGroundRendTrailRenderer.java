@@ -6,6 +6,7 @@ import com.leon.saintsdragons.client.renderer.vfx.RaevyxThunderlanceLightningRen
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxTempestAscendantRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
@@ -263,13 +264,13 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
 
     private void addSlashVertex(VertexConsumer consumer, Matrix4f matrix, Vector3f normal,
                                 Vec3 position, float u, float v, float alpha) {
-        consumer.vertex(matrix, (float)position.x, (float)position.y, (float)position.z)
+        VertexWriter.of(consumer).vertex(matrix, (float)position.x, (float)position.y, (float)position.z)
                 .color(1.0F, 1.0F, 1.0F, alpha)
                 .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_BRIGHT)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(LightTexture.FULL_BRIGHT)
                 .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
+                .end();
     }
 
     private void renderLayer(Matrix4f matrix, VertexConsumer consumer, Vec3 start, Vec3 end, float scale, float alpha,
@@ -373,9 +374,9 @@ public class RaevyxGroundRendTrailRenderer extends EntityRenderer<LightningVisua
     }
 
     private void addVertex(Matrix4f matrix, VertexConsumer consumer, Vec3 pos, float red, float green, float blue, float alpha) {
-        consumer.vertex(matrix, (float)pos.x, (float)pos.y, (float)pos.z)
+        VertexWriter.of(consumer).vertex(matrix, (float)pos.x, (float)pos.y, (float)pos.z)
                 .color(red, green, blue, alpha)
-                .endVertex();
+                .end();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -258,13 +259,13 @@ public final class BeamStarFlashRenderer {
     private static void vertex(VertexConsumer consumer, Matrix4f matrix, Vector3f normal,
                                float x, float y, float z, float u, float v,
                                float red, float green, float blue, float alpha) {
-        consumer.vertex(matrix, x, y, z)
+        VertexWriter.of(consumer).vertex(matrix, x, y, z)
                 .color(red, green, blue, alpha)
                 .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_BRIGHT)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(LightTexture.FULL_BRIGHT)
                 .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
+                .end();
     }
 
     private static float smoothStep(float value) {

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.renderer.membrane;
 
 import com.leon.saintsdragons.client.renderer.FastVertexWriter;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
@@ -308,7 +309,8 @@ final class MembraneMesh {
                     uvs[vertex * 2], uvs[vertex * 2 + 1], overlay, light, fastNormal);
             return;
         }
-        buffer.vertex(plane.posed[offset], plane.posed[offset + 1], plane.posed[offset + 2], red, green, blue, alpha,
+        VertexWriter.writeVertex(buffer, plane.posed[offset], plane.posed[offset + 1], plane.posed[offset + 2],
+                red, green, blue, alpha,
                 uvs[vertex * 2], uvs[vertex * 2 + 1], overlay, light, normal.x, normal.y, normal.z);
     }
 

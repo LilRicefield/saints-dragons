@@ -69,6 +69,8 @@ import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.version.Ids;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.minecraft.sounds.SoundEvents;
 import java.util.Collections;
 import java.util.HashMap;
@@ -152,7 +154,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return brainUtilities;
     }
 
-    private static final UUID TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID = UUID.fromString("76d0f211-71c8-4d47-9c62-8f874a28f9be");
+    private static final Modifiers.Key TRAIT_ARMOR_TOUGHNESS_KEY = Modifiers.key("dragon_trait_armor_toughness", UUID.fromString("76d0f211-71c8-4d47-9c62-8f874a28f9be"));
     protected static final int DAMAGE_SLEEP_SUPPRESSION_TICKS = 20 * 30;
     private static final int MIN_PATH_DROP_HEIGHT = 3;
     private static final DragonVariantSet DEFAULT_VARIANTS = DragonVariantSet.of(
@@ -1264,7 +1266,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             return fallback;
         }
         try {
-            return new ResourceLocation(value);
+            return Ids.parse(value);
         } catch (Exception ignored) {
             return fallback;
         }
@@ -2588,16 +2590,15 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             return;
         }
         double bonus = getStatModifiers().armorToughnessBonus();
-        AttributeModifier existing = toughness.getModifier(TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID);
-        if (existing != null && existing.getAmount() == bonus) {
+        AttributeModifier existing = Modifiers.get(toughness, TRAIT_ARMOR_TOUGHNESS_KEY);
+        if (existing != null && Modifiers.amount(existing) == bonus) {
             return;
         }
         if (existing != null) {
-            toughness.removeModifier(TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID);
+            Modifiers.remove(toughness, TRAIT_ARMOR_TOUGHNESS_KEY);
         }
         if (bonus > 0.0D) {
-            toughness.addTransientModifier(new AttributeModifier(TRAIT_ARMOR_TOUGHNESS_MODIFIER_ID,
-                    "Dragon trait armor toughness", bonus, AttributeModifier.Operation.ADDITION));
+            toughness.addTransientModifier(Modifiers.create(TRAIT_ARMOR_TOUGHNESS_KEY, bonus, Modifiers.ADD));
         }
     }
 

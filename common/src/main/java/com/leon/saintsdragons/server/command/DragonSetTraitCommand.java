@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.base.DragonPartEntity;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -102,7 +103,7 @@ public final class DragonSetTraitCommand {
         if (!DragonTraitRegistry.rollableFamilies().contains(family)) {
             throw error("invalid_trait");
         }
-        ResourceLocation traitId = new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier);
+        ResourceLocation traitId = Ids.of(family.getNamespace(), family.getPath() + "_" + tier);
         DragonTraitDefinition trait = DragonTraitRegistry.get(traitId);
         if (trait == null || trait.roll() == null || !trait.roll().family().equals(family)) {
             throw error("unsupported_tier");

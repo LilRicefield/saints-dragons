@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -71,9 +72,9 @@ public abstract class CindervaneFireBodyActivationRenderer extends RenderType {
         float nx = Mth.cos(latitude) * Mth.cos(longitude);
         float ny = Mth.sin(latitude);
         float nz = Mth.cos(latitude) * Mth.sin(longitude);
-        buffer.vertex(pose.pose(), nx * radius, ny * radius, nz * radius)
+        VertexWriter.of(buffer).vertex(pose.pose(), nx * radius, ny * radius, nz * radius)
                 .color(red, 0.65F, blue, alpha).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
-                .normal(pose.normal(), nx, ny, nz).endVertex();
+                .overlay(OverlayTexture.NO_OVERLAY).light(0xF000F0)
+                .normal(pose.normal(), nx, ny, nz).end();
     }
 }

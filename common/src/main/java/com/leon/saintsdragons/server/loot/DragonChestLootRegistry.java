@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -16,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class DragonChestLootRegistry {
-    public static final ResourceLocation DEFAULTS_FILE = new ResourceLocation("saintsdragons", "defaults");
+    public static final ResourceLocation DEFAULTS_FILE = Ids.of("saintsdragons", "defaults");
 
     private static volatile List<Entry> entries = List.of();
 
@@ -55,8 +56,8 @@ public final class DragonChestLootRegistry {
     }
 
     private static Entry parseEntry(ResourceLocation fileId, JsonObject entry) {
-        ResourceLocation lootTable = new ResourceLocation(GsonHelper.getAsString(entry, "loot_table"));
-        ResourceLocation itemId = new ResourceLocation(GsonHelper.getAsString(entry, "item"));
+        ResourceLocation lootTable = Ids.parse(GsonHelper.getAsString(entry, "loot_table"));
+        ResourceLocation itemId = Ids.parse(GsonHelper.getAsString(entry, "item"));
         Optional<Item> item = BuiltInRegistries.ITEM.getOptional(itemId);
         if (item.isEmpty()) {
             throw new IllegalArgumentException("Unknown item " + itemId + " in " + fileId);
@@ -64,7 +65,7 @@ public final class DragonChestLootRegistry {
         int count = Math.max(1, GsonHelper.getAsInt(entry, "count", 1));
         double chance = Mth.clamp(GsonHelper.getAsDouble(entry, "chance", 1.0D), 0.0D, 1.0D);
         ResourceLocation dragonId = entry.has("dragon_id")
-                ? new ResourceLocation(GsonHelper.getAsString(entry, "dragon_id"))
+                ? Ids.parse(GsonHelper.getAsString(entry, "dragon_id"))
                 : null;
         String configKey = GsonHelper.getAsString(entry, "config_key", null);
         return new Entry(lootTable, item.get(), count, chance, dragonId, configKey);

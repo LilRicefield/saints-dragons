@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonRetryState;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
@@ -25,7 +26,7 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
         extends DragonBehaviour<T> {
     private static final int EXECUTION_CHANCE = 30;
     private static final int TARGET_ATTEMPTS = 15;
-    private static final ResourceLocation WATER_ENTRY = new ResourceLocation("saintsdragons", "water_entry");
+    private static final ResourceLocation WATER_ENTRY = Ids.of("saintsdragons", "water_entry");
 
     private final DragonMovementProgress progress = new DragonMovementProgress();
     private final DragonRetryState retries = new DragonRetryState(3, 10, 40);

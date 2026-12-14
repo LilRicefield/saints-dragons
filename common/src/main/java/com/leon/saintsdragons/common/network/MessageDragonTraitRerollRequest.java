@@ -4,6 +4,7 @@ import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitReroll;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,7 +59,7 @@ public record MessageDragonTraitRerollRequest(UUID requestId, UUID dragonId, int
                     choices = options.families().stream().map(family -> {
                         List<Integer> tiers = DragonTraitRegistry.rollableTiers(family, dragon.getElementalDamageProfile());
                         return new MessageDragonTraitRerollState.Choice(family, tiers, tiers.stream()
-                                .map(tier -> DragonTraitRegistry.get(new ResourceLocation(family.getNamespace(),
+                                .map(tier -> DragonTraitRegistry.get(Ids.of(family.getNamespace(),
                                         family.getPath() + "_" + tier))).toList());
                     }).toList();
                 }

@@ -2,12 +2,12 @@ package com.leon.saintsdragons.common.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-import java.util.UUID;
 
 public final class ConfiguredItemAttributes {
     public static Multimap<Attribute, AttributeModifier> weapon(
@@ -20,24 +20,14 @@ public final class ConfiguredItemAttributes {
             return base;
         }
 
-        UUID damageUuid = modifierUuid(base, Attributes.ATTACK_DAMAGE, "attack damage");
-        UUID speedUuid = modifierUuid(base, Attributes.ATTACK_SPEED, "attack speed");
+        Modifiers.Key damageKey = modifierKey(base, Attributes.ATTACK_DAMAGE, "attack damage");
+        Modifiers.Key speedKey = modifierKey(base, Attributes.ATTACK_SPEED, "attack speed");
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
         base.entries().stream()
                 .filter(entry -> entry.getKey() != Attributes.ATTACK_DAMAGE && entry.getKey() != Attributes.ATTACK_SPEED)
                 .forEach(entry -> builder.put(entry.getKey(), entry.getValue()));
-        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(
-                damageUuid,
-                "Configured weapon damage",
-                attackDamage - 1.0D,
-                AttributeModifier.Operation.ADDITION
-        ));
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(
-                speedUuid,
-                "Configured weapon speed",
-                attackSpeed - 4.0D,
-                AttributeModifier.Operation.ADDITION
-        ));
+        builder.put(Attributes.ATTACK_DAMAGE, Modifiers.create(damageKey, attackDamage - 1.0D, Modifiers.ADD));
+        builder.put(Attributes.ATTACK_SPEED, Modifiers.create(speedKey, attackSpeed - 4.0D, Modifiers.ADD));
         return builder.build();
     }
 
@@ -47,9 +37,9 @@ public final class ConfiguredItemAttributes {
             double toughness,
             double knockbackResistance
     ) {
-        UUID slotUuid = base.get(Attributes.ARMOR).stream()
+        Modifiers.Key slotKey = base.get(Attributes.ARMOR).stream()
                 .findFirst()
-                .map(AttributeModifier::getId)
+                .map(Modifiers::keyOf)
                 .orElseThrow(() -> new IllegalStateException("Armor item is missing its slot modifier"));
 
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
@@ -58,24 +48,20 @@ public final class ConfiguredItemAttributes {
                         && entry.getKey() != Attributes.ARMOR_TOUGHNESS
                         && entry.getKey() != Attributes.KNOCKBACK_RESISTANCE)
                 .forEach(entry -> builder.put(entry.getKey(), entry.getValue()));
-        builder.put(Attributes.ARMOR, new AttributeModifier(
-                slotUuid, "Configured armor", armor, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
-                slotUuid, "Configured armor toughness", toughness, AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ARMOR, Modifiers.create(slotKey, armor, Modifiers.ADD));
+        builder.put(Attributes.ARMOR_TOUGHNESS, Modifiers.create(slotKey, toughness, Modifiers.ADD));
         if (knockbackResistance != 0.0D) {
-            builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(
-                    slotUuid, "Configured armor knockback resistance", knockbackResistance,
-                    AttributeModifier.Operation.ADDITION));
+            builder.put(Attributes.KNOCKBACK_RESISTANCE, Modifiers.create(slotKey, knockbackResistance, Modifiers.ADD));
         }
         return builder.build();
     }
 
-    private static UUID modifierUuid(Multimap<Attribute, AttributeModifier> base,
-                                     Attribute attribute,
-                                     String description) {
+    private static Modifiers.Key modifierKey(Multimap<Attribute, AttributeModifier> base,
+                                             Attribute attribute,
+                                             String description) {
         return base.get(attribute).stream()
                 .findFirst()
-                .map(AttributeModifier::getId)
+                .map(Modifiers::keyOf)
                 .orElseThrow(() -> new IllegalStateException("Weapon is missing its " + description + " modifier"));
     }
 

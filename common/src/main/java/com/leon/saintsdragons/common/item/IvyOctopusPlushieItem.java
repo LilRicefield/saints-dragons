@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.common.item;
 
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -63,9 +64,10 @@ public final class IvyOctopusPlushieItem extends Item {
     }
 
     public static void bindTo(ItemStack stack, IvyTheDragonMerchant ivy, ServerPlayer owner) {
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putUUID(BOUND_IVY_UUID_TAG, ivy.getUUID());
-        tag.putUUID(BOUND_OWNER_UUID_TAG, owner.getUUID());
+        ItemData.edit(stack, tag -> {
+            tag.putUUID(BOUND_IVY_UUID_TAG, ivy.getUUID());
+            tag.putUUID(BOUND_OWNER_UUID_TAG, owner.getUUID());
+        });
     }
 
     public static boolean canRepresent(ItemStack stack, IvyTheDragonMerchant ivy, ServerPlayer owner) {
@@ -82,13 +84,13 @@ public final class IvyOctopusPlushieItem extends Item {
 
     @Nullable
     private static UUID getBoundIvyUuid(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemData.read(stack);
         return tag != null && tag.hasUUID(BOUND_IVY_UUID_TAG) ? tag.getUUID(BOUND_IVY_UUID_TAG) : null;
     }
 
     @Nullable
     private static UUID getBoundOwnerUuid(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemData.read(stack);
         return tag != null && tag.hasUUID(BOUND_OWNER_UUID_TAG) ? tag.getUUID(BOUND_OWNER_UUID_TAG) : null;
     }
 

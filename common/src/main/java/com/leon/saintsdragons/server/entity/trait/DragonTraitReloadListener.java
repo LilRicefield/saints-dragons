@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -37,7 +38,7 @@ public final class DragonTraitReloadListener extends SimpleJsonResourceReloadLis
                 if (root.has("roll")) {
                     JsonObject settings = GsonHelper.getAsJsonObject(root, "roll");
                     roll = new DragonTraitDefinition.Roll(
-                            new ResourceLocation(GsonHelper.getAsString(settings, "family")),
+                            Ids.parse(GsonHelper.getAsString(settings, "family")),
                             GsonHelper.getAsInt(settings, "weight"),
                             GsonHelper.getAsBoolean(settings, "stackable", false));
                 }

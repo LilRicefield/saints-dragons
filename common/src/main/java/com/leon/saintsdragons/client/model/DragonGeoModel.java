@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.client.renderer.DragonRiderAttachments;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -120,7 +121,7 @@ public abstract class DragonGeoModel<T extends DragonEntity> extends DefaultedEn
         }
 
         private static ResourceLocation resource(ResourceLocation id, String path) {
-            return new ResourceLocation(id.getNamespace(), path);
+            return Ids.of(id.getNamespace(), path);
         }
     }
 

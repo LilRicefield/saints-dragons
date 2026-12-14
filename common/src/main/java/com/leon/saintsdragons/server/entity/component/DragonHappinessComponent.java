@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.component;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.util.version.Modifiers;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -28,8 +29,8 @@ public final class DragonHappinessComponent {
     private static final int HAPPINESS_SLOW_THRESHOLD = 60;
     private static final int HAPPINESS_SPEED_MIN_THRESHOLD = 30;
     private static final float HAPPINESS_SPEED_MIN_MULTIPLIER = 0.5f;
-    private static final UUID HAPPINESS_SLOW_GROUND_UUID = UUID.fromString("e4a2e52c-f311-4c35-9cf2-7dd0b6c0c4a8");
-    private static final UUID HAPPINESS_SLOW_FLY_UUID = UUID.fromString("b51a7bd2-8c8a-4ea9-9a6f-7f40e1b7b7af");
+    private static final Modifiers.Key HAPPINESS_SLOW_GROUND_KEY = Modifiers.key("happiness_slow_ground", UUID.fromString("e4a2e52c-f311-4c35-9cf2-7dd0b6c0c4a8"));
+    private static final Modifiers.Key HAPPINESS_SLOW_FLY_KEY = Modifiers.key("happiness_slow_fly", UUID.fromString("b51a7bd2-8c8a-4ea9-9a6f-7f40e1b7b7af"));
 
     private final DragonEntity dragon;
     private final EntityDataAccessor<Integer> dataAccessor;
@@ -149,46 +150,36 @@ public final class DragonHappinessComponent {
         float mult = getSpeedMultiplier();
         AttributeInstance move = dragon.getAttribute(Attributes.MOVEMENT_SPEED);
         if (move != null) {
-            AttributeModifier existing = move.getModifier(HAPPINESS_SLOW_GROUND_UUID);
+            AttributeModifier existing = Modifiers.get(move, HAPPINESS_SLOW_GROUND_KEY);
             if (mult >= 0.999f) {
                 if (existing != null) {
-                    move.removeModifier(HAPPINESS_SLOW_GROUND_UUID);
+                    Modifiers.remove(move, HAPPINESS_SLOW_GROUND_KEY);
                 }
             } else {
                 double amount = mult - 1.0;
-                if (existing == null || Math.abs(existing.getAmount() - amount) > MODIFIER_EPSILON) {
+                if (existing == null || Math.abs(Modifiers.amount(existing) - amount) > MODIFIER_EPSILON) {
                     if (existing != null) {
-                        move.removeModifier(HAPPINESS_SLOW_GROUND_UUID);
+                        Modifiers.remove(move, HAPPINESS_SLOW_GROUND_KEY);
                     }
-                    move.addPermanentModifier(new AttributeModifier(
-                            HAPPINESS_SLOW_GROUND_UUID,
-                            "Happiness slow (ground)",
-                            amount,
-                            AttributeModifier.Operation.MULTIPLY_TOTAL
-                    ));
+                    move.addPermanentModifier(Modifiers.create(HAPPINESS_SLOW_GROUND_KEY, amount, Modifiers.MULTIPLY_TOTAL));
                 }
             }
         }
 
         AttributeInstance fly = dragon.getAttribute(Attributes.FLYING_SPEED);
         if (fly != null) {
-            AttributeModifier existing = fly.getModifier(HAPPINESS_SLOW_FLY_UUID);
+            AttributeModifier existing = Modifiers.get(fly, HAPPINESS_SLOW_FLY_KEY);
             if (mult >= 0.999f) {
                 if (existing != null) {
-                    fly.removeModifier(HAPPINESS_SLOW_FLY_UUID);
+                    Modifiers.remove(fly, HAPPINESS_SLOW_FLY_KEY);
                 }
             } else {
                 double amount = mult - 1.0;
-                if (existing == null || Math.abs(existing.getAmount() - amount) > MODIFIER_EPSILON) {
+                if (existing == null || Math.abs(Modifiers.amount(existing) - amount) > MODIFIER_EPSILON) {
                     if (existing != null) {
-                        fly.removeModifier(HAPPINESS_SLOW_FLY_UUID);
+                        Modifiers.remove(fly, HAPPINESS_SLOW_FLY_KEY);
                     }
-                    fly.addPermanentModifier(new AttributeModifier(
-                            HAPPINESS_SLOW_FLY_UUID,
-                            "Happiness slow (fly)",
-                            amount,
-                            AttributeModifier.Operation.MULTIPLY_TOTAL
-                    ));
+                    fly.addPermanentModifier(Modifiers.create(HAPPINESS_SLOW_FLY_KEY, amount, Modifiers.MULTIPLY_TOTAL));
                 }
             }
         }
@@ -196,12 +187,12 @@ public final class DragonHappinessComponent {
 
     public void clearSpeedModifiers() {
         AttributeInstance move = dragon.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (move != null && move.getModifier(HAPPINESS_SLOW_GROUND_UUID) != null) {
-            move.removeModifier(HAPPINESS_SLOW_GROUND_UUID);
+        if (move != null && Modifiers.get(move, HAPPINESS_SLOW_GROUND_KEY) != null) {
+            Modifiers.remove(move, HAPPINESS_SLOW_GROUND_KEY);
         }
         AttributeInstance fly = dragon.getAttribute(Attributes.FLYING_SPEED);
-        if (fly != null && fly.getModifier(HAPPINESS_SLOW_FLY_UUID) != null) {
-            fly.removeModifier(HAPPINESS_SLOW_FLY_UUID);
+        if (fly != null && Modifiers.get(fly, HAPPINESS_SLOW_FLY_KEY) != null) {
+            Modifiers.remove(fly, HAPPINESS_SLOW_FLY_KEY);
         }
     }
 

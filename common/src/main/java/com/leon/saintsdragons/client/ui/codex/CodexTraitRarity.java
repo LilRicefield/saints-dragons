@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -48,7 +49,7 @@ public enum CodexTraitRarity {
         if (trait.roll() != null) {
             ResourceLocation family = trait.roll().family();
             for (int tier = 1; tier <= 5; tier++) {
-                if (trait.id().equals(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier))) {
+                if (trait.id().equals(Ids.of(family.getNamespace(), family.getPath() + "_" + tier))) {
                     return forTier(tier);
                 }
             }

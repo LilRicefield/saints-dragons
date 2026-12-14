@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -56,7 +57,7 @@ public class IgnivorusMagmaPillarsImpactParticles extends TextureSheetParticle {
     }
 
     private void vertex(VertexConsumer buffer, float x, float y, float z, float u, float v) {
-        buffer.vertex(x, y, z).uv(u, v).color(rCol, gCol, bCol, alpha).uv2(0xF000F0).endVertex();
+        VertexWriter.of(buffer).vertex(x, y, z).uv(u, v).color(rCol, gCol, bCol, alpha).light(0xF000F0).end();
     }
 
     @Override

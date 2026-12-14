@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.item.tools;
 import com.google.common.collect.Multimap;
 import com.leon.saintsdragons.common.config.ToolsArmorConfig;
 import com.leon.saintsdragons.common.item.ConfiguredItemAttributes;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -21,8 +22,8 @@ import java.util.UUID;
 
 public class DragonheartSwordItem extends SwordItem {
     private static final int DRAGONLORD_FIRE_ASPECT_SECONDS = 8;
-    public static final UUID ENTITY_REACH_MODIFIER_UUID = UUID.fromString("513fc6ee-03f7-4aa7-8f3b-6f8f7fd57d60");
-    public static final UUID TARGETING_REACH_MODIFIER_UUID = UUID.fromString("f614ef20-d69e-4c41-8363-c7e9c9b106ec");
+    public static final Modifiers.Key ENTITY_REACH_KEY = Modifiers.key("dragonheart_entity_reach", UUID.fromString("513fc6ee-03f7-4aa7-8f3b-6f8f7fd57d60"));
+    public static final Modifiers.Key TARGETING_REACH_KEY = Modifiers.key("dragonheart_targeting_reach", UUID.fromString("f614ef20-d69e-4c41-8363-c7e9c9b106ec"));
     public static final double VANILLA_ENTITY_REACH = 3.0D;
     public static final double VANILLA_BLOCK_REACH = 4.5D;
 

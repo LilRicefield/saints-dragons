@@ -3,6 +3,8 @@ package com.leon.saintsdragons.client.renderer.vfx;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile.IceBreath;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
+import com.leon.saintsdragons.util.version.Ids;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -22,7 +24,7 @@ public abstract class HakugumaIceChargeRenderer extends RenderType {
     private static final ResourceLocation STAR = SaintsDragonsCommon.rl("textures/particle/shared/stars/star.png");
     private static final ResourceLocation GLOW = SaintsDragonsCommon.rl("textures/particle/shared/emitters/glowing_emitter.png");
     // This sprite is part of the vanilla snowflake particle's animation.
-    private static final ResourceLocation SNOW = new ResourceLocation("minecraft", "textures/particle/generic_7.png");
+    private static final ResourceLocation SNOW = Ids.of("minecraft", "textures/particle/generic_7.png");
     private static final int SHATTER_LAST_FRAME = 26;
     private static final ResourceLocation[] SHATTER = shatterFrames();
     private static final InwardParticle[] SNOWFLAKES = inwardParticles(128, 0x48414B55L, 0.036F, 0.076F);
@@ -112,8 +114,8 @@ public abstract class HakugumaIceChargeRenderer extends RenderType {
             float[] color = ICE_COLORS[face];
             for (int index : CUBE_FACES[face]) {
                 float[] point = CUBE_CORNERS[index];
-                vertices.vertex(matrix, point[0] * halfSize, point[1] * halfSize, point[2] * halfSize)
-                        .color(color[0] * brightness, color[1] * brightness, color[2] * brightness, alpha).endVertex();
+                VertexWriter.of(vertices).vertex(matrix, point[0] * halfSize, point[1] * halfSize, point[2] * halfSize)
+                        .color(color[0] * brightness, color[1] * brightness, color[2] * brightness, alpha).end();
             }
         }
     }

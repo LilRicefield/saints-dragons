@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.particle;
 
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -105,9 +106,9 @@ public final class DragonlordJumpParticle extends TextureSheetParticle {
                 center.add(right).add(up), center.add(right).subtract(up)};
         for (int i : new int[] {0, 1, 2, 3, 3, 2, 1, 0}) {
             Vec3 point = corners[i];
-            buffer.vertex(point.x, point.y, point.z)
+            VertexWriter.of(buffer).vertex(point.x, point.y, point.z)
                     .uv(i < 2 ? getU0() : getU1(), i == 0 || i == 3 ? getV1() : getV0())
-                    .color(1.0F, 1.0F, 1.0F, alpha).uv2(0xF000F0).endVertex();
+                    .color(1.0F, 1.0F, 1.0F, alpha).light(0xF000F0).end();
         }
     }
 

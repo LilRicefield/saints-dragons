@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
@@ -91,10 +92,10 @@ public final class AttachedPlaneFlipbookRenderer {
     private static void vertex(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal,
                                float x, float y, float z, float cos, float sin, float u, float v,
                                float red, float green, float blue, float alpha) {
-        consumer.vertex(matrix, x * cos - y * sin, x * sin + y * cos, z)
+        VertexWriter.of(consumer).vertex(matrix, x * cos - y * sin, x * sin + y * cos, z)
                 .color(red, green, blue, alpha).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                .normal(normal, 0.0F, 0.0F, 1.0F).endVertex();
+                .overlay(OverlayTexture.NO_OVERLAY).light(LightTexture.FULL_BRIGHT)
+                .normal(normal, 0.0F, 0.0F, 1.0F).end();
     }
 
     public record Style(float halfSize, float alpha, float frameTicks,

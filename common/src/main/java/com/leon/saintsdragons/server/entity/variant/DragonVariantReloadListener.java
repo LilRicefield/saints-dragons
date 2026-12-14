@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.DragonSpeciesRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -70,7 +71,7 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
                                                        JsonObject input) {
         String name = GsonHelper.getAsString(input, "name");
         ResourceLocation variantId = input.has("id")
-                ? new ResourceLocation(GsonHelper.getAsString(input, "id"))
+                ? Ids.parse(GsonHelper.getAsString(input, "id"))
                 : parseVariantId(fileId.getNamespace(), name);
         int weight = GsonHelper.getAsInt(input, "weight");
         DragonVariantDefinition.BiomeRestrictions allowedBiomes = parseBiomes(input, "allowed_biomes");
@@ -106,9 +107,9 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
 
     private static ResourceLocation parseVariantId(String namespace, String name) {
         if (name.indexOf(':') >= 0) {
-            return new ResourceLocation(name);
+            return Ids.parse(name);
         }
-        return new ResourceLocation(namespace, name);
+        return Ids.of(namespace, name);
     }
 
     private static DragonVariantDefinition.StatMultipliers parseMultipliers(JsonObject input) {
@@ -132,7 +133,7 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
         }
         JsonObject object = GsonHelper.getAsJsonObject(input, "structure_spawn");
         return new DragonVariantDefinition.StructureSpawn(
-                new ResourceLocation(GsonHelper.getAsString(object, "structure")),
+                Ids.parse(GsonHelper.getAsString(object, "structure")),
                 GsonHelper.getAsDouble(object, "chance"));
     }
 
@@ -153,7 +154,7 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
         }
         JsonArray array = GsonHelper.getAsJsonArray(object, key);
         for (JsonElement element : array) {
-            result.add(new ResourceLocation(element.getAsString()));
+            result.add(Ids.parse(element.getAsString()));
         }
         return result;
     }

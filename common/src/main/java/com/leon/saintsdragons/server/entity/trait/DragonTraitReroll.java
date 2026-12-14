@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfil
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -121,7 +122,7 @@ public final class DragonTraitReroll {
         int desiredTier = Math.max(DragonTraitRegistry.tier(currentTrait), rollTier(random));
         int tier = DragonTraitRegistry.rollableTiers(family, profile).stream()
                 .filter(candidate -> candidate <= desiredTier).mapToInt(Integer::intValue).max().orElseThrow();
-        return DragonTraitRegistry.get(new ResourceLocation(family.getNamespace(), family.getPath() + "_" + tier));
+        return DragonTraitRegistry.get(Ids.of(family.getNamespace(), family.getPath() + "_" + tier));
     }
 
     private static int rollTier(RandomSource random) {

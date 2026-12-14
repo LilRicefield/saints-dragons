@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.ui;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,7 +13,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public final class SwarmWaveBarOverlay {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(
+    private static final ResourceLocation TEXTURE = Ids.of(
             SaintsDragonsCommon.MOD_ID,
             "textures/gui/draconian_swarm/draconian_swarm_wave_bar.png"
     );

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -122,8 +123,8 @@ public final class FireBreathBurstParticle extends TextureSheetParticle {
     }
 
     private static void ringVertex(VertexConsumer buffer, Vec3 point, float u, float v, float opacity) {
-        buffer.vertex(point.x, point.y, point.z).uv(u, v)
-                .color(1.0F, 0.65F, 0.08F, opacity).uv2(0xF000F0).endVertex();
+        VertexWriter.of(buffer).vertex(point.x, point.y, point.z).uv(u, v)
+                .color(1.0F, 0.65F, 0.08F, opacity).light(0xF000F0).end();
     }
 
     private void anchorToMouth(float partialTicks) {

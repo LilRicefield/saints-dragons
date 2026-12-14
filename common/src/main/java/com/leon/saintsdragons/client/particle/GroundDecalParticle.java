@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.particle;
 
 import com.leon.saintsdragons.common.particle.GroundDecalParticleData;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -103,11 +104,11 @@ public final class GroundDecalParticle extends TextureSheetParticle {
     }
 
     private void vertex(VertexConsumer buffer, Vector3f vertex, float u, float v, int light) {
-        buffer.vertex(vertex.x(), vertex.y(), vertex.z())
+        VertexWriter.of(buffer).vertex(vertex.x(), vertex.y(), vertex.z())
                 .uv(u, v)
                 .color(1.0F, 1.0F, 1.0F, this.alpha)
-                .uv2(light)
-                .endVertex();
+                .light(light)
+                .end();
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.particle;
 
 import com.leon.saintsdragons.common.registry.ModParticles;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -87,8 +88,8 @@ public final class AtroxiiaIceBurstParticle extends TextureSheetParticle {
     private void corner(VertexConsumer buffer, Vec3 center, float dx, float dz, float u, float v) {
         double px = (dx * Math.cos(angle) - dz * Math.sin(angle)) * quadSize;
         double pz = (dx * Math.sin(angle) + dz * Math.cos(angle)) * quadSize;
-        buffer.vertex(center.x + px, center.y, center.z + pz).uv(u, v)
-                .color(rCol, gCol, bCol, alpha).uv2(0xF000F0).endVertex();
+        VertexWriter.of(buffer).vertex(center.x + px, center.y, center.z + pz).uv(u, v)
+                .color(rCol, gCol, bCol, alpha).light(0xF000F0).end();
     }
 
     @Override

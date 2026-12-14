@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -1769,7 +1770,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         tag.putBoolean("CindervaneHasChest", hasCindervaneChest());
         tag.putBoolean("CindervaneSaddled", hasSaddle());
         if (hasCindervaneChest()) {
-            tag.put("CindervaneChestItems", cindervaneChestInventory.createTag());
+            tag.put("CindervaneChestItems", ItemData.saveContainer(cindervaneChestInventory, level().registryAccess()));
         }
     }
 
@@ -1800,7 +1801,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         setSaddle(restoredSaddle);
         setCindervaneChest(restoredChest);
         if (hasCindervaneChest() && tag.contains("CindervaneChestItems", Tag.TAG_LIST)) {
-            cindervaneChestInventory.fromTag(tag.getList("CindervaneChestItems", Tag.TAG_COMPOUND));
+            ItemData.loadContainer(cindervaneChestInventory, tag.getList("CindervaneChestItems", Tag.TAG_COMPOUND), level().registryAccess());
         }
         if (!level().isClientSide) {
             this.tickCount = 0;

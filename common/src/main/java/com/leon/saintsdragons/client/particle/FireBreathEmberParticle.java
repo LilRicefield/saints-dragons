@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -83,8 +84,8 @@ public final class FireBreathEmberParticle extends TextureSheetParticle {
     private void vertex(VertexConsumer buffer, Quaternionf rotation, Vec3 center,
                         float localX, float localY, float u, float v) {
         Vector3f corner = new Vector3f(localX, localY, 0).mul(quadSize).rotate(rotation);
-        buffer.vertex(center.x + corner.x, center.y + corner.y, center.z + corner.z)
-                .uv(u, v).color(rCol, gCol, bCol, alpha).uv2(0xF000F0).endVertex();
+        VertexWriter.of(buffer).vertex(center.x + corner.x, center.y + corner.y, center.z + corner.z)
+                .uv(u, v).color(rCol, gCol, bCol, alpha).light(0xF000F0).end();
     }
 
     private static float smooth(float value) {

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.debug;
 
 import com.leon.saintsdragons.common.network.MessageDragonPathDebug;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -187,14 +188,14 @@ public final class DragonPathDebugRenderer {
         PoseStack.Pose pose = poseStack.last();
         Matrix4f positionMatrix = pose.pose();
         Matrix3f normalMatrix = pose.normal();
-        consumer.vertex(positionMatrix, (float) from.x, (float) from.y, (float) from.z)
+        VertexWriter.of(consumer).vertex(positionMatrix, (float) from.x, (float) from.y, (float) from.z)
                 .color(color.red, color.green, color.blue, 1.0F)
                 .normal(normalMatrix, (float) direction.x, (float) direction.y, (float) direction.z)
-                .endVertex();
-        consumer.vertex(positionMatrix, (float) to.x, (float) to.y, (float) to.z)
+                .end();
+        VertexWriter.of(consumer).vertex(positionMatrix, (float) to.x, (float) to.y, (float) to.z)
                 .color(color.red, color.green, color.blue, 1.0F)
                 .normal(normalMatrix, (float) direction.x, (float) direction.y, (float) direction.z)
-                .endVertex();
+                .end();
     }
 
     private record Color(float red, float green, float blue) {

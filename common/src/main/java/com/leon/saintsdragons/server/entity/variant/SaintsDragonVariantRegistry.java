@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -292,7 +293,7 @@ public final class SaintsDragonVariantRegistry {
         String dragonPath = dragonId.getPath();
         String variantPath = variantId.getPath();
         String suffix = female ? "_female" : "";
-        return new ResourceLocation(variantId.getNamespace(), "textures/entity/" + dragonPath + "/" + variantPath + suffix + ".png");
+        return Ids.of(variantId.getNamespace(), "textures/entity/" + dragonPath + "/" + variantPath + suffix + ".png");
     }
 
     private static ResourceLocation roll(RandomSource random, List<DragonVariantDefinition> variants, ResourceLocation fallback) {

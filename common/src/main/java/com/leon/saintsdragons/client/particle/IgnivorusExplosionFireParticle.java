@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -121,11 +122,11 @@ public final class IgnivorusExplosionFireParticle extends TextureSheetParticle {
     private void corner(VertexConsumer buffer, Quaternionf rotation, Vec3 center, float half,
                         float unitX, float unitY, float u, float v) {
         Vector3f offset = new Vector3f(unitX, unitY, 0.0F).mul(half).rotate(rotation);
-        buffer.vertex(center.x + offset.x, center.y + offset.y, center.z + offset.z)
+        VertexWriter.of(buffer).vertex(center.x + offset.x, center.y + offset.y, center.z + offset.z)
                 .uv(u, v)
                 .color(this.rCol, this.gCol, this.bCol, this.alpha)
-                .uv2(0xF000F0)
-                .endVertex();
+                .light(0xF000F0)
+                .end();
     }
 
     private static float smooth(float value) {

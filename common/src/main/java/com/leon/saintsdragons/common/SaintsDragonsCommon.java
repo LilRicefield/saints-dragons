@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.registry.*;
 import com.leon.saintsdragons.server.entity.part.IgnivorusHitboxes;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,7 @@ public final class SaintsDragonsCommon {
     }
 
     public static ResourceLocation rl(String path) {
-        return new ResourceLocation(MOD_ID, path);
+        return Ids.of(MOD_ID, path);
     }
 
     public static synchronized void init() {

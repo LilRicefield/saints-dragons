@@ -8,6 +8,7 @@ import com.leon.saintsdragons.platform.ConfigHelper;
 import com.leon.saintsdragons.platform.NetworkHelper;
 import com.leon.saintsdragons.platform.PlatformHelper;
 import com.leon.saintsdragons.platform.RegistryHelper;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
@@ -193,12 +194,7 @@ public final class ForgePlatformHelper implements PlatformHelper {
             builder.putAll(modifiers);
             builder.put(
                     ForgeMod.ENTITY_REACH.get(),
-                    new AttributeModifier(
-                            ENTITY_REACH_MODIFIER_UUID,
-                            "Dragonheart weapon reach",
-                            this.getEntityReachBonus(),
-                            AttributeModifier.Operation.ADDITION
-                    )
+                    Modifiers.create(ENTITY_REACH_KEY, this.getEntityReachBonus(), Modifiers.ADD)
             );
             return builder.build();
         }

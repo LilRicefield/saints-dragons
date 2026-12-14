@@ -10,6 +10,7 @@ import com.leon.saintsdragons.platform.NetworkHelper;
 import com.leon.saintsdragons.platform.PlatformHelper;
 import com.leon.saintsdragons.platform.RegistryHelper;
 import com.leon.saintsdragons.fabric.config.FabricClientConfigAccess;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -182,21 +183,11 @@ public final class FabricPlatformHelper implements PlatformHelper {
             builder.putAll(modifiers);
             builder.put(
                     ReachEntityAttributes.REACH,
-                    new AttributeModifier(
-                            TARGETING_REACH_MODIFIER_UUID,
-                            "Dragonheart weapon targeting reach",
-                            this.getTargetingReachBonus() + REACH_ALIGNMENT,
-                            AttributeModifier.Operation.ADDITION
-                    )
+                    Modifiers.create(TARGETING_REACH_KEY, this.getTargetingReachBonus() + REACH_ALIGNMENT, Modifiers.ADD)
             );
             builder.put(
                     ReachEntityAttributes.ATTACK_RANGE,
-                    new AttributeModifier(
-                            ENTITY_REACH_MODIFIER_UUID,
-                            "Dragonheart weapon reach",
-                            this.getEntityReachBonus() + REACH_ALIGNMENT,
-                            AttributeModifier.Operation.ADDITION
-                    )
+                    Modifiers.create(ENTITY_REACH_KEY, this.getEntityReachBonus() + REACH_ALIGNMENT, Modifiers.ADD)
             );
             return builder.build();
         }

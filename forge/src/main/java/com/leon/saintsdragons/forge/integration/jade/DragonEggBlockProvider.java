@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.forge.integration.jade;
 
 import com.leon.saintsdragons.common.integration.JadeEggTooltipHelper;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +41,6 @@ public enum DragonEggBlockProvider implements IBlockComponentProvider, IServerDa
 
     @Override
     public ResourceLocation getUid() {
-        return new ResourceLocation("saintsdragons", "egg_timer");
+        return Ids.of("saintsdragons", "egg_timer");
     }
 }

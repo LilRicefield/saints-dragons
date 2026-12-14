@@ -2,6 +2,7 @@ package com.leon.saintsdragons.forge.platform;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.platform.NetworkHelper;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +27,7 @@ public final class ForgeNetworkHelper implements NetworkHelper {
     private SimpleChannel getChannel() {
         if (channel == null) {
             channel = NetworkRegistry.newSimpleChannel(
-                    new ResourceLocation(SaintsDragonsCommon.MOD_ID, "main"),
+                    Ids.of(SaintsDragonsCommon.MOD_ID, "main"),
                     () -> PROTOCOL_VERSION,
                     PROTOCOL_VERSION::equals,
                     PROTOCOL_VERSION::equals

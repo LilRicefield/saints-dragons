@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.renderer.volitans;
 
 import com.leon.saintsdragons.client.model.volitans.VolitansGroundChunkModel;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansGroundChunkEntity;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -21,7 +22,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.RenderUtils;
 
 public class VolitansGroundChunkRenderer extends GeoEntityRenderer<VolitansGroundChunkEntity> {
-    private static final ResourceLocation DIRT_TEXTURE = new ResourceLocation("minecraft", "textures/block/dirt.png");
+    private static final ResourceLocation DIRT_TEXTURE = Ids.of("minecraft", "textures/block/dirt.png");
     private static final float MODEL_FORWARD_YAW_OFFSET = 0.0F;
     private MultiBufferSource currentBufferSource;
 

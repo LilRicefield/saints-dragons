@@ -2,6 +2,7 @@ package com.leon.saintsdragons.common.item.util;
 
 import com.leon.saintsdragons.common.item.AbstractDragonBinderItem;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -24,7 +25,7 @@ public final class BinderComponentUtil {
         if (!isBinderStack(stack) || !isBound(stack)) {
             return null;
         }
-        var tag = stack.getTag();
+        var tag = ItemData.read(stack);
         if (tag == null || !tag.hasUUID(BOUND_DRAGON_UUID)) {
             return null;
         }
@@ -35,7 +36,7 @@ public final class BinderComponentUtil {
         if (!isBinderStack(stack) || !isBound(stack)) {
             return null;
         }
-        var tag = stack.getTag();
+        var tag = ItemData.read(stack);
         if (tag == null || !tag.contains(BOUND_DRAGON_NAME)) {
             return null;
         }
@@ -46,7 +47,7 @@ public final class BinderComponentUtil {
         if (!isBinderStack(stack)) {
             return false;
         }
-        var tag = stack.getTag();
+        var tag = ItemData.read(stack);
         return tag != null && tag.getBoolean(IS_BOUND);
     }
 
@@ -94,10 +95,10 @@ public final class BinderComponentUtil {
     }
 
     public static UUID getBoundOwnerUuid(ItemStack stack) {
-        if (!isBinderStack(stack) || !stack.hasTag()) {
+        if (!isBinderStack(stack)) {
             return null;
         }
-        var tag = stack.getTag();
+        var tag = ItemData.read(stack);
         if (tag == null || !tag.hasUUID(BOUND_OWNER_UUID)) {
             return null;
         }

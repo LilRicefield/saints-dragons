@@ -3,6 +3,7 @@ package com.leon.saintsdragons.forge.data;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ConventionalTags;
 import com.leon.saintsdragons.common.registry.ModTags;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.BiomeTagsProvider;
@@ -317,6 +318,6 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
     }
 
     private static ResourceLocation rl(String namespace, String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+        return Ids.of(namespace, path);
     }
 }

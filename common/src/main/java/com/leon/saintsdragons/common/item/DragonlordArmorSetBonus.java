@@ -14,6 +14,7 @@ import com.leon.saintsdragons.server.data.DragonlordPlayerSavedData;
 import com.leon.saintsdragons.server.entity.effect.GroundFissureEntity;
 import com.leon.saintsdragons.server.entity.effect.ImpactRingEntity;
 import com.leon.saintsdragons.server.entity.effect.VisualFallingBlockEntity;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -57,13 +58,8 @@ public final class DragonlordArmorSetBonus {
     private static final int DOUBLE_JUMP_SMOKE_COUNT = 14;
     private static final float FALL_DAMAGE_BLOCK_THRESHOLD = 16.0F;
     private static final float VANILLA_PLAYER_MAX_HEALTH = 20.0F;
-    private static final UUID DOUBLE_JUMP_MODIFIER_UUID = UUID.fromString("8e8d7d4f-14b7-4df2-aeaf-4b47e6c4f617");
-    private static final AttributeModifier DOUBLE_JUMP_MODIFIER = new AttributeModifier(
-            DOUBLE_JUMP_MODIFIER_UUID,
-            "Dragonlord double jump",
-            1.0D,
-            AttributeModifier.Operation.ADDITION
-    );
+    private static final Modifiers.Key DOUBLE_JUMP_KEY = Modifiers.key("dragonlord_double_jump", UUID.fromString("8e8d7d4f-14b7-4df2-aeaf-4b47e6c4f617"));
+    private static final AttributeModifier DOUBLE_JUMP_MODIFIER = Modifiers.create(DOUBLE_JUMP_KEY, 1.0D, Modifiers.ADD);
     private static final Set<UUID> USED_MIDAIR_JUMP = new HashSet<>();
     private static final Set<UUID> ACTIVE_FLIGHT = new HashSet<>();
     private static final Map<UUID, Long> FLIGHT_BOOST_COOLDOWN_UNTIL = new HashMap<>();
@@ -83,11 +79,11 @@ public final class DragonlordArmorSetBonus {
         AttributeInstance doubleJump = player.getAttribute(ModAttributes.DOUBLE_JUMP.get());
         if (doubleJump != null) {
             if (fullSet) {
-                if (doubleJump.getModifier(DOUBLE_JUMP_MODIFIER_UUID) == null) {
+                if (Modifiers.get(doubleJump, DOUBLE_JUMP_KEY) == null) {
                     doubleJump.addTransientModifier(DOUBLE_JUMP_MODIFIER);
                 }
             } else {
-                doubleJump.removeModifier(DOUBLE_JUMP_MODIFIER_UUID);
+                Modifiers.remove(doubleJump, DOUBLE_JUMP_KEY);
             }
         }
 

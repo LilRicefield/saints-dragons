@@ -10,6 +10,7 @@ import com.leon.saintsdragons.server.entity.part.IgnivorusCollisionState;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.util.version.Modifiers;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.profile.ScreenShakeProfile;
@@ -183,14 +184,8 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final int WILD_PHASE2_IDLE_TICKS = 10;
     private static final int PHASE2_EXIT_LOCK_TICKS = 13;
     private static final int PHASE2_LANDED_RECOVERY_TICKS = 20;
-    private static final UUID PHASE2_FOLLOW_RANGE_MODIFIER_UUID =
-            UUID.fromString("9bc2f319-58d7-47b7-84e8-bb0ed524030f");
-    private static final AttributeModifier PHASE2_FOLLOW_RANGE_MODIFIER = new AttributeModifier(
-            PHASE2_FOLLOW_RANGE_MODIFIER_UUID,
-            "Ignivorus phase 2 follow range",
-            32.0D,
-            AttributeModifier.Operation.ADDITION
-    );
+    private static final Modifiers.Key PHASE2_FOLLOW_RANGE_KEY = Modifiers.key("ignivorus_phase2_follow_range", UUID.fromString("9bc2f319-58d7-47b7-84e8-bb0ed524030f"));
+    private static final AttributeModifier PHASE2_FOLLOW_RANGE_MODIFIER = Modifiers.create(PHASE2_FOLLOW_RANGE_KEY, 32.0D, Modifiers.ADD);
     public static final EntityDataAccessor<Boolean> DATA_RIDER_LANDING_BLEND =
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_BULLDOZING =
@@ -1259,12 +1254,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 && isAbilityActive(ModAbilities.IGNIVORUS_SKYFALL);
         boolean shouldExtendRange = !isTame() && (phase2Active || wildTransitionUltimate
                 || wildPhase2PendingLanding || wildPhase2IdleTicks > 0);
-        boolean hasModifier = followRange.getModifier(PHASE2_FOLLOW_RANGE_MODIFIER_UUID) != null;
+        boolean hasModifier = Modifiers.get(followRange, PHASE2_FOLLOW_RANGE_KEY) != null;
 
         if (shouldExtendRange && !hasModifier) {
             followRange.addTransientModifier(PHASE2_FOLLOW_RANGE_MODIFIER);
         } else if (!shouldExtendRange && hasModifier) {
-            followRange.removeModifier(PHASE2_FOLLOW_RANGE_MODIFIER_UUID);
+            Modifiers.remove(followRange, PHASE2_FOLLOW_RANGE_KEY);
         }
     }
 

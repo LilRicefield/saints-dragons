@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.debug;
 
 import com.leon.saintsdragons.common.network.MessageDragonVisionDebug;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -143,9 +144,9 @@ public final class DragonVisionDebugRenderer {
         if (direction.lengthSqr() < 1.0E-8) return;
         var pose = stack.last();
         for (Vec3 p : new Vec3[]{from, to}) {
-            lines.vertex(pose.pose(), (float)p.x, (float)p.y, (float)p.z)
+            VertexWriter.of(lines).vertex(pose.pose(), (float)p.x, (float)p.y, (float)p.z)
                     .color(color >> 16 & 255, color >> 8 & 255, color & 255, 255)
-                    .normal(pose.normal(), (float)direction.x, (float)direction.y, (float)direction.z).endVertex();
+                    .normal(pose.normal(), (float)direction.x, (float)direction.y, (float)direction.z).end();
         }
     }
 }

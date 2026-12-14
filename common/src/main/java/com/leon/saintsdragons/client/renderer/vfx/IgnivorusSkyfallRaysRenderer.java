@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -77,10 +78,10 @@ public final class IgnivorusSkyfallRaysRenderer {
 
     private static void face(VertexConsumer buffer, Matrix4f matrix, float length,
                              float x1, float z1, float x2, float z2, float alpha) {
-        buffer.vertex(matrix, 0.0F, 0.0F, 0.0F).color(1.0F, 0.88F, 0.55F, alpha).endVertex();
-        buffer.vertex(matrix, x1, length, z1).color(1.0F, 0.32F, 0.025F, 0.0F).endVertex();
-        buffer.vertex(matrix, x2, length, z2).color(1.0F, 0.32F, 0.025F, 0.0F).endVertex();
-        buffer.vertex(matrix, 0.0F, 0.0F, 0.0F).color(1.0F, 0.88F, 0.55F, alpha).endVertex();
+        VertexWriter.of(buffer).vertex(matrix, 0.0F, 0.0F, 0.0F).color(1.0F, 0.88F, 0.55F, alpha).end();
+        VertexWriter.of(buffer).vertex(matrix, x1, length, z1).color(1.0F, 0.32F, 0.025F, 0.0F).end();
+        VertexWriter.of(buffer).vertex(matrix, x2, length, z2).color(1.0F, 0.32F, 0.025F, 0.0F).end();
+        VertexWriter.of(buffer).vertex(matrix, 0.0F, 0.0F, 0.0F).color(1.0F, 0.88F, 0.55F, alpha).end();
     }
 
     public record Origin(String bone, int rayCount, float scale) {}

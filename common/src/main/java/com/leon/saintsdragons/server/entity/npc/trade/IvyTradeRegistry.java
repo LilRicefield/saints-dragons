@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.npc.trade;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -136,7 +137,7 @@ public final class IvyTradeRegistry {
     }
 
     private static StackFactory parseStack(JsonObject object, ResourceLocation fileId) {
-        ResourceLocation itemId = new ResourceLocation(GsonHelper.getAsString(object, "item"));
+        ResourceLocation itemId = Ids.parse(GsonHelper.getAsString(object, "item"));
         Optional<Item> item = BuiltInRegistries.ITEM.getOptional(itemId);
         if (item.isEmpty()) {
             throw new IllegalArgumentException("Unknown item " + itemId + " in " + fileId);
@@ -177,7 +178,7 @@ public final class IvyTradeRegistry {
         JsonArray array = GsonHelper.getAsJsonArray(object, "enchantments");
         for (JsonElement element : array) {
             JsonObject enchantmentJson = GsonHelper.convertToJsonObject(element, fileId + " enchantment");
-            ResourceLocation id = new ResourceLocation(GsonHelper.getAsString(enchantmentJson, "id"));
+            ResourceLocation id = Ids.parse(GsonHelper.getAsString(enchantmentJson, "id"));
             Enchantment enchantment = BuiltInRegistries.ENCHANTMENT.getOptional(id)
                     .orElseThrow(() -> new IllegalArgumentException("Unknown enchantment " + id + " in " + fileId));
             int level = GsonHelper.getAsInt(enchantmentJson, "level", 1);

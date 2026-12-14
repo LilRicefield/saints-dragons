@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
@@ -981,7 +982,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         tag.putBoolean("StegonautHasChest", hasStegonautChest());
         tag.putBoolean("StegonautSaddled", hasSaddle());
         if (hasStegonautChest()) {
-            tag.put("StegonautChestItems", stegonautChestInventory.createTag());
+            tag.put("StegonautChestItems", ItemData.saveContainer(stegonautChestInventory, level().registryAccess()));
         }
     }
 
@@ -1018,7 +1019,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         setSaddle(restoredSaddle);
         setStegonautChest(restoredChest);
         if (hasStegonautChest() && tag.contains("StegonautChestItems", Tag.TAG_LIST)) {
-            stegonautChestInventory.fromTag(tag.getList("StegonautChestItems", Tag.TAG_COMPOUND));
+            ItemData.loadContainer(stegonautChestInventory, tag.getList("StegonautChestItems", Tag.TAG_COMPOUND), level().registryAccess());
         }
         refreshCommandState();
         this.setOrderedToSit(restoredOrderedSit);

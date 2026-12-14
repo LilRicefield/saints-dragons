@@ -3,6 +3,7 @@ package com.leon.saintsdragons.client.renderer.vfx;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.ability.abilities.ignivorus.IgnivorusSkyfallAbility;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -62,9 +63,9 @@ public abstract class IgnivorusSkyfallSphereRenderer extends RenderType {
         float nx = Mth.cos(latitude) * Mth.cos(longitude);
         float ny = Mth.sin(latitude);
         float nz = Mth.cos(latitude) * Mth.sin(longitude);
-        buffer.vertex(pose.pose(), nx * radius, ny * radius, nz * radius)
+        VertexWriter.of(buffer).vertex(pose.pose(), nx * radius, ny * radius, nz * radius)
                 .color(1.0F, 0.65F, 0.18F, alpha).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
-                .normal(pose.normal(), nx, ny, nz).endVertex();
+                .overlay(OverlayTexture.NO_OVERLAY).light(0xF000F0)
+                .normal(pose.normal(), nx, ny, nz).end();
     }
 }

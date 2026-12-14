@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.item.util.BinderComponentUtil;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -112,7 +113,7 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
 
     private ItemStack captureDragon(ItemStack stack, T dragon, Player player) {
         ItemStack copied = stack.copy();
-        CompoundTag tag = copied.getOrCreateTag();
+        CompoundTag tag = ItemData.copy(copied);
 
         tag.putUUID(BinderComponentUtil.BOUND_DRAGON_UUID, dragon.getUUID());
         tag.putString(BinderComponentUtil.BOUND_DRAGON_NAME, dragon.getName().getString());
@@ -143,7 +144,7 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
         dragon.setBoundInBinder(true);
         dragon.saveWithoutId(dragonData);
         tag.put(getDragonDataKey(), dragonData);
-        copied.setTag(tag);
+        ItemData.replace(copied, tag);
 
         if (player.level() instanceof ServerLevel serverLevel) {
             DragonCodexSavedData.get(serverLevel).updateDragonBoundState(player.getUUID(), dragon.getUUID(), true);
@@ -172,7 +173,7 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
     }
 
     protected final boolean releaseDragon(ItemStack stack, Player player, Vec3 position, boolean airborne) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemData.read(stack);
         if (tag == null || !tag.contains(BinderComponentUtil.BOUND_DRAGON_UUID)) {
             return false;
         }
@@ -247,7 +248,7 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
         DragonCodexSavedData codexData = DragonCodexSavedData.get(serverLevel);
         codexData.addDragon(resolvedOwnerUUID, newDragon);
         codexData.updateDragonBoundState(resolvedOwnerUUID, originalUUID, false);
-        clearBinderData(tag);
+        ItemData.edit(stack, this::clearBinderData);
         onDragonReleased(newDragon, player, stack);
         player.displayClientMessage(Component.translatable(getReleasedMessageKey(), dragonName), true);
         return true;

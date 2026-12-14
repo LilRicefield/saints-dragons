@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.network.MessageDragonTraitRerollRequest;
 import com.leon.saintsdragons.common.network.MessageDragonTraitRerollState;
 import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitReroll;
@@ -302,7 +303,7 @@ public final class CodexTraitRerollPanel {
                 contains(mouseX, mouseY, 157 + FIELDS_OFFSET_X, 8, 14, 14) ? 0xAA5522 : COLOR, false);
         for (int i = listOffset; i < Math.min(choices.size(), listOffset + 6); i++) {
             MessageDragonTraitRerollState.Choice choice = choices.get(i);
-            ResourceLocation firstTier = new ResourceLocation(choice.family().getNamespace(),
+            ResourceLocation firstTier = Ids.of(choice.family().getNamespace(),
                     choice.family().getPath() + "_" + choice.tiers().get(0));
             fitted(graphics, font, traitName(firstTier), x + 9, y + 36 + (i - listOffset) * 8, 44, 0.7F);
         }

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -238,7 +239,7 @@ public class CodexEcologyPanel {
     }
 
     private String readCodexText(ResourceLocation path, String lang) {
-        ResourceLocation resource = new ResourceLocation(path.getNamespace(), "codex/" + lang + "/" + path.getPath());
+        ResourceLocation resource = Ids.of(path.getNamespace(), "codex/" + lang + "/" + path.getPath());
         try (BufferedReader reader = Minecraft.getInstance().getResourceManager().openAsReader(resource)) {
             StringBuilder text = new StringBuilder();
             String line;

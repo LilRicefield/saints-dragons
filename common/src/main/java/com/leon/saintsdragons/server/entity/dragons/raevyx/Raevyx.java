@@ -12,6 +12,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatPr
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.util.version.ItemData;
+import com.leon.saintsdragons.util.version.Modifiers;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 
@@ -98,7 +100,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.player.Player;
@@ -2860,19 +2861,18 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public boolean isStormAuraActive() { return this.entityData.get(DATA_STORM_AURA); }
 
     private int superchargeTicks = 0;
-    private static final UUID SUPERCHARGE_HEALTH_ID = UUID.fromString("08ca1020-8765-44d7-aeba-715454638a25");
+    private static final Modifiers.Key SUPERCHARGE_HEALTH_KEY = Modifiers.key("raevyx_supercharge_health", UUID.fromString("08ca1020-8765-44d7-aeba-715454638a25"));
 
     private void syncSuperchargeHealthModifier() {
         if (level().isClientSide) return;
         var health = getAttribute(Attributes.MAX_HEALTH);
         if (health == null) return;
         if (isSupercharged()) {
-            if (health.getModifier(SUPERCHARGE_HEALTH_ID) == null) {
-                health.addTransientModifier(new AttributeModifier(SUPERCHARGE_HEALTH_ID,
-                        "Raevyx supercharge health", 1.0D, AttributeModifier.Operation.MULTIPLY_BASE));
+            if (Modifiers.get(health, SUPERCHARGE_HEALTH_KEY) == null) {
+                health.addTransientModifier(Modifiers.create(SUPERCHARGE_HEALTH_KEY, 1.0D, Modifiers.MULTIPLY_BASE));
             }
         } else {
-            health.removeModifier(SUPERCHARGE_HEALTH_ID);
+            Modifiers.remove(health, SUPERCHARGE_HEALTH_KEY);
         }
     }
 
@@ -3270,7 +3270,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         super.addAdditionalSaveData(tag);
         tag.putBoolean("RaevyxSaddled", hasSaddle());
         ItemStack armor = armorInventory.getItem(0);
-        if (!armor.isEmpty()) tag.put("RaevyxArmor", armor.save(new CompoundTag()));
+        if (!armor.isEmpty()) tag.put("RaevyxArmor", ItemData.save(armor, level().registryAccess()));
         tag.putInt("TimeFlying", timeFlying);
         tag.putBoolean("UsingAirNav", isUsingAirNavigation());
         tag.putLong("LastLandingGameTime", lastLandingGameTime);
@@ -3292,7 +3292,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setSaddle(tag.getBoolean("RaevyxSaddled"));
-        ItemStack armor = ItemStack.of(tag.getCompound("RaevyxArmor"));
+        ItemStack armor = ItemData.load(tag.getCompound("RaevyxArmor"), level().registryAccess());
         armorInventory.setItem(0, canEquipDragonArmor(armor) ? armor : ItemStack.EMPTY);
         boolean savedFlying = tag.getBoolean("Flying");
         this.timeFlying = tag.getInt("TimeFlying");

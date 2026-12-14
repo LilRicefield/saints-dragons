@@ -1,17 +1,18 @@
 package com.leon.saintsdragons.client.ui;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 
 public class IgnivorusFireBreathMeterIndicator {
-    private static final ResourceLocation FIRE_BASE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_base.png");
-    private static final ResourceLocation FIRE_OVERLAY = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_overlay.png");
-    private static final ResourceLocation FIRE_FLASH_RED = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_overlay_flashes_red.png");
-    private static final ResourceLocation FIRE_FLASH_WHITE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_overlay_flashes_white.png");
-    private static final ResourceLocation FIRE_ICON = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/red_flame.png");
+    private static final ResourceLocation FIRE_BASE = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_base.png");
+    private static final ResourceLocation FIRE_OVERLAY = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_overlay.png");
+    private static final ResourceLocation FIRE_FLASH_RED = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_overlay_flashes_red.png");
+    private static final ResourceLocation FIRE_FLASH_WHITE = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/ignivorus_fire_overlay_flashes_white.png");
+    private static final ResourceLocation FIRE_ICON = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/ignivorus/red_flame.png");
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 30;
     private static final int ICON_SIZE = 16;

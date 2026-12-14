@@ -3,6 +3,7 @@ package com.leon.saintsdragons.client.renderer.vfx;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.particle.VolitansBreathMotion;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
@@ -76,9 +77,9 @@ public final class VolitansWaterRingRenderer {
 
     private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 point, Vec3 normal,
                                float u, float v, float alpha) {
-        buffer.vertex(pose.pose(), (float) point.x, (float) point.y, (float) point.z)
-                .color(0.55F, 0.90F, 1.0F, alpha).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(LightTexture.FULL_BRIGHT)
-                .normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
+        VertexWriter.of(buffer).vertex(pose.pose(), (float) point.x, (float) point.y, (float) point.z)
+                .color(0.55F, 0.90F, 1.0F, alpha).uv(u, v).overlay(OverlayTexture.NO_OVERLAY)
+                .light(LightTexture.FULL_BRIGHT)
+                .normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z).end();
     }
 }

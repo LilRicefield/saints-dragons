@@ -26,6 +26,8 @@ import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.IvyLocomotionAnimationController;
 import com.leon.saintsdragons.util.animation.TickingGeoEntity;
+import com.leon.saintsdragons.util.version.ItemData;
+import com.leon.saintsdragons.util.version.Modifiers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -52,7 +54,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.RelativeMovement;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -102,7 +103,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import com.google.common.collect.Multimap;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -929,20 +929,19 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
 
     float getEquippedSwordDamageAgainst(LivingEntity target) {
         ItemStack sword = getEquippedSword();
-        if (!isWeaponStack(sword)) {
+        var modifiers = Modifiers.mainHandAttackDamage(sword);
+        if (modifiers.isEmpty()) {
             return (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
         }
 
         double damage = 1.0D;
-        Multimap<Attribute, AttributeModifier> modifiers =
-                sword.getAttributeModifiers(EquipmentSlot.MAINHAND);
-        for (AttributeModifier modifier : modifiers.get(Attributes.ATTACK_DAMAGE)) {
-            if (modifier.getOperation() == AttributeModifier.Operation.ADDITION) {
-                damage += modifier.getAmount();
-            } else if (modifier.getOperation() == AttributeModifier.Operation.MULTIPLY_BASE) {
-                damage += 1.0D * modifier.getAmount();
-            } else if (modifier.getOperation() == AttributeModifier.Operation.MULTIPLY_TOTAL) {
-                damage *= 1.0D + modifier.getAmount();
+        for (AttributeModifier modifier : modifiers) {
+            var operation = Modifiers.operation(modifier);
+            // The base damage is one, so multiplying the base adds this amount directly.
+            if (operation == Modifiers.ADD || operation == Modifiers.MULTIPLY_BASE) {
+                damage += Modifiers.amount(modifier);
+            } else if (operation == Modifiers.MULTIPLY_TOTAL) {
+                damage *= 1.0D + Modifiers.amount(modifier);
             }
         }
         damage += EnchantmentHelper.getDamageBonus(sword, target.getMobType());
@@ -1230,7 +1229,7 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
         if (stack.is(ModItems.IVY_THE_MERCHANT_SPAWN_EGG.get())) {
             return super.mobInteract(player, hand);
         }
-        if (stack.is(Items.NAME_TAG) && stack.hasCustomHoverName()) {
+        if (stack.is(Items.NAME_TAG) && ItemData.hasCustomName(stack)) {
             if (!level().isClientSide) {
                 refuseRenameAttempt();
             }
@@ -2308,7 +2307,7 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
                 ivyInventory.setChanged();
                 return;
             }
-            if (ItemStack.isSameItemSameTags(stack, remainder) && stack.getCount() < stack.getMaxStackSize()) {
+            if (ItemData.sameItemAndData(stack, remainder) && stack.getCount() < stack.getMaxStackSize()) {
                 int moved = Math.min(remainder.getCount(), stack.getMaxStackSize() - stack.getCount());
                 stack.grow(moved);
                 remainder.shrink(moved);
@@ -2520,7 +2519,7 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
             if (stack.isEmpty()) {
                 continue;
             }
-            CompoundTag itemTag = stack.save(new CompoundTag());
+            CompoundTag itemTag = ItemData.save(stack, level().registryAccess());
             itemTag.putByte(IVY_INVENTORY_SLOT_TAG, (byte) slot);
             items.add(itemTag);
         }
@@ -2537,7 +2536,7 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
                     ? Byte.toUnsignedInt(itemTag.getByte(IVY_INVENTORY_SLOT_TAG))
                     : index;
             if (slot >= 0 && slot < IvyInventoryMenu.IVY_SLOT_COUNT) {
-                ivyInventory.setItem(slot, ItemStack.of(itemTag));
+                ivyInventory.setItem(slot, ItemData.load(itemTag, level().registryAccess()));
             }
         }
         ivyInventory.setChanged();
@@ -2572,9 +2571,8 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
         };
     }
 
-    private static boolean isWeaponStack(ItemStack stack) {
-        return !stack.isEmpty()
-                && !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).isEmpty();
+    public static boolean isWeaponStack(ItemStack stack) {
+        return !Modifiers.mainHandAttackDamage(stack).isEmpty();
     }
 
     private boolean isArmorOfType(ItemStack stack, ArmorItem.Type type) {

@@ -7,6 +7,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.leon.saintsdragons.server.entity.interfaces.*;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
+import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
@@ -1367,10 +1368,10 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         tag.putBoolean("AtroxiiaHasChest", hasAtroxiiaChest());
         tag.putBoolean("AtroxiiaSaddled", hasSaddle());
         if (hasAtroxiiaChest()) {
-            tag.put("AtroxiiiaChestsItems", atroxiiaChestInventory.createTag());
+            tag.put("AtroxiiiaChestsItems", ItemData.saveContainer(atroxiiaChestInventory, level().registryAccess()));
         }
         ListTag overflow = new ListTag();
-        for (ItemStack stack : pendingChestOverflow) overflow.add(stack.save(new CompoundTag()));
+        for (ItemStack stack : pendingChestOverflow) overflow.add(ItemData.save(stack, level().registryAccess()));
         tag.put("AtroxiiaChestOverflow", overflow);
     }
 
@@ -1390,13 +1391,13 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         if (hasAtroxiiaChest() && tag.contains("AtroxiiiaChestsItems", Tag.TAG_LIST)) {
             ListTag items = tag.getList("AtroxiiiaChestsItems", Tag.TAG_COMPOUND);
             for (int i = 0; i < items.size(); i++) {
-                ItemStack remainder = atroxiiaChestInventory.addItem(ItemStack.of(items.getCompound(i)));
+                ItemStack remainder = atroxiiaChestInventory.addItem(ItemData.load(items.getCompound(i), level().registryAccess()));
                 if (!remainder.isEmpty()) pendingChestOverflow.add(remainder);
             }
         }
         ListTag overflow = tag.getList("AtroxiiaChestOverflow", Tag.TAG_COMPOUND);
         for (int i = 0; i < overflow.size(); i++) {
-            ItemStack stack = ItemStack.of(overflow.getCompound(i));
+            ItemStack stack = ItemData.load(overflow.getCompound(i), level().registryAccess());
             if (!stack.isEmpty()) pendingChestOverflow.add(stack);
         }
         tamingController.load(tag);

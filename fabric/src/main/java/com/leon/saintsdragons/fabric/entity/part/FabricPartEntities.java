@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric.entity.part;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -20,7 +21,7 @@ public final class FabricPartEntities {
     }
 
     public static void register() {
-        ResourceLocation id = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "dragon_part");
+        ResourceLocation id = Ids.of(SaintsDragonsCommon.MOD_ID, "dragon_part");
         Registry.register(BuiltInRegistries.ENTITY_TYPE, id, DRAGON_PART);
     }
 }

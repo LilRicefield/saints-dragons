@@ -1,16 +1,17 @@
 package com.leon.saintsdragons.client.ui;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 public class RaevyxBeamMeterIndicator {
-    private static final ResourceLocation BEAM_BASE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_base.png");
-    private static final ResourceLocation BEAM_OVERLAY = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_overlay.png");
-    private static final ResourceLocation BEAM_FLASH_RED = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_overlay_flashes_red.png");
-    private static final ResourceLocation BEAM_FLASH_WHITE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_overlay_flashes_white.png");
-    private static final ResourceLocation BEAM_ICON = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/red_lightning.png");
+    private static final ResourceLocation BEAM_BASE = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_base.png");
+    private static final ResourceLocation BEAM_OVERLAY = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_overlay.png");
+    private static final ResourceLocation BEAM_FLASH_RED = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_overlay_flashes_red.png");
+    private static final ResourceLocation BEAM_FLASH_WHITE = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/raevyx_beam_overlay_flashes_white.png");
+    private static final ResourceLocation BEAM_ICON = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/raevyx/red_lightning.png");
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 30;
     private static final int ICON_SIZE = 16;

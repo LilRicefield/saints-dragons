@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.effect.ImpactRingEntity;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -57,34 +58,34 @@ public class ImpactRingRenderer extends EntityRenderer<ImpactRingEntity> {
         normalMatrix.transform(normal);
         float y = ImpactRingEntity.RENDER_PLANE_Y;
 
-        consumer.vertex(matrix, -size, y, -size)
+        VertexWriter.of(consumer).vertex(matrix, -size, y, -size)
                 .color(1.0F, 1.0F, 1.0F, opacity)
                 .uv(0.0F, 0.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(240)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(240)
                 .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
-        consumer.vertex(matrix, -size, y, size)
+                .end();
+        VertexWriter.of(consumer).vertex(matrix, -size, y, size)
                 .color(1.0F, 1.0F, 1.0F, opacity)
                 .uv(0.0F, 1.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(240)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(240)
                 .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
-        consumer.vertex(matrix, size, y, size)
+                .end();
+        VertexWriter.of(consumer).vertex(matrix, size, y, size)
                 .color(1.0F, 1.0F, 1.0F, opacity)
                 .uv(1.0F, 1.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(240)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(240)
                 .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
-        consumer.vertex(matrix, size, y, -size)
+                .end();
+        VertexWriter.of(consumer).vertex(matrix, size, y, -size)
                 .color(1.0F, 1.0F, 1.0F, opacity)
                 .uv(1.0F, 0.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(240)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(240)
                 .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
+                .end();
     }
 
     @Override

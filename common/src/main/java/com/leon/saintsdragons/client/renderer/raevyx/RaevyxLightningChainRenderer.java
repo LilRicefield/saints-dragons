@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.renderer.raevyx;
 
 import com.leon.saintsdragons.server.entity.effect.raevyx.RaevyxLightningChainEntity;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +24,6 @@ public class RaevyxLightningChainRenderer extends EntityRenderer<RaevyxLightning
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull RaevyxLightningChainEntity entity) {
         // Return a dummy texture since we don't actually render the entity
-        return new ResourceLocation("minecraft", "textures/entity/lightning_bolt.png");
+        return Ids.of("minecraft", "textures/entity/lightning_bolt.png");
     }
 }

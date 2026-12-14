@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.registry;
 
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -52,6 +53,6 @@ public final class ConventionalTags {
     }
 
     private static ResourceLocation id(String path) {
-        return new ResourceLocation(COMMON_NAMESPACE, path);
+        return Ids.of(COMMON_NAMESPACE, path);
     }
 }

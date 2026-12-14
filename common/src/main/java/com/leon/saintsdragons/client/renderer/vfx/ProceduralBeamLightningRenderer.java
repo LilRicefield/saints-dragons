@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -96,6 +97,6 @@ public final class ProceduralBeamLightningRenderer {
     private static void vertex(VertexConsumer vertices, Matrix4f matrix,
                                float x, float y, float z,
                                float red, float green, float blue, float alpha) {
-        vertices.vertex(matrix, x, y, z).color(red, green, blue, alpha).endVertex();
+        VertexWriter.of(vertices).vertex(matrix, x, y, z).color(red, green, blue, alpha).end();
     }
 }

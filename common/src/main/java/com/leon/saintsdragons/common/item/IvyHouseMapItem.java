@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.item;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.data.IvyHouseSavedData;
 import com.leon.saintsdragons.server.world.IvyHouseGenerator;
+import com.leon.saintsdragons.util.version.ItemData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -86,14 +87,14 @@ public final class IvyHouseMapItem extends Item {
         IvyHouseSavedData data = IvyHouseSavedData.get(level);
         BlockPos house = Objects.requireNonNull(data.house(player));
         ItemStack stack = new ItemStack(Items.FILLED_MAP);
-        stack.getOrCreateTag().putInt("map", data.mapId(player));
+        ItemData.setMapId(stack, data.mapId(player));
         if (data.mapId(player) < 0 || MapItem.getSavedData(stack, level) == null) {
             stack = MapItem.create(level, house.getX(), house.getZ(), (byte) 2, true, true);
-            Integer id = MapItem.getMapId(stack);
+            Integer id = ItemData.mapId(stack);
             if (id != null) data.setMapId(player, id);
         }
         MapItemSavedData.addTargetDecoration(stack, house, "ivy_house", MapDecoration.Type.MANSION);
-        stack.setHoverName(Component.translatable("item.saintsdragons.ivy_house_map"));
+        ItemData.setCustomName(stack, Component.translatable("item.saintsdragons.ivy_house_map"));
         return stack;
     }
 

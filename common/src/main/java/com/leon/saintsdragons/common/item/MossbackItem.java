@@ -3,6 +3,8 @@ package com.leon.saintsdragons.common.item;
 import com.leon.saintsdragons.client.renderer.item.MossbackItemRenderer;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.Mossback;
+import com.leon.saintsdragons.util.version.ItemData;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -69,7 +71,8 @@ public class MossbackItem extends Item implements GeoItem {
     }
 
     public static boolean isBaby(ItemStack stack) {
-        return stack != null && stack.hasTag() && stack.getTag().getBoolean(BABY_TAG);
+        CompoundTag tag = stack == null ? null : ItemData.read(stack);
+        return tag != null && tag.getBoolean(BABY_TAG);
     }
 
     public static void setBaby(ItemStack stack, boolean baby) {
@@ -77,12 +80,9 @@ public class MossbackItem extends Item implements GeoItem {
             return;
         }
         if (baby) {
-            stack.getOrCreateTag().putBoolean(BABY_TAG, true);
-        } else if (stack.hasTag()) {
-            stack.getTag().remove(BABY_TAG);
-            if (stack.getTag().isEmpty()) {
-                stack.setTag(null);
-            }
+            ItemData.edit(stack, tag -> tag.putBoolean(BABY_TAG, true));
+        } else if (ItemData.read(stack) != null) {
+            ItemData.edit(stack, tag -> tag.remove(BABY_TAG));
         }
     }
 

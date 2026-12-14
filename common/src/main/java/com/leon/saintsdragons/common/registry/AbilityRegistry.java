@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.registry;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -53,6 +54,6 @@ public final class AbilityRegistry {
         if (name.indexOf(':') >= 0) {
             return ResourceLocation.tryParse(name);
         }
-        return new ResourceLocation(SaintsDragonsCommon.MOD_ID, name);
+        return Ids.of(SaintsDragonsCommon.MOD_ID, name);
     }
 }

@@ -2,6 +2,7 @@ package com.leon.saintsdragons.forge.integration.jade;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -61,7 +62,7 @@ public enum DragonEntityProvider implements IEntityComponentProvider, IServerDat
 
     @Override
     public ResourceLocation getUid() {
-        return new ResourceLocation("saintsdragons", "dragon_info");
+        return Ids.of("saintsdragons", "dragon_info");
     }
 
     private static String formatFallbackName(String name) {

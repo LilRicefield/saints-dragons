@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.renderer.cindervane;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.leon.saintsdragons.client.model.cindervane.CindervaneFireballModel;
@@ -111,9 +112,9 @@ public class CindervaneFireballRenderer extends GeoEntityRenderer<CindervaneFire
 
     private static void vertex(VertexConsumer vertices, PoseStack.Pose pose, float x, float y, float z,
                                float u, float v, float green, float blue, float alpha) {
-        vertices.vertex(pose.pose(), x, y, z).color(1.0F, green, blue, alpha).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                .normal(pose.normal(), 0.0F, 0.0F, 1.0F).endVertex();
+        VertexWriter.of(vertices).vertex(pose.pose(), x, y, z).color(1.0F, green, blue, alpha).uv(u, v)
+                .overlay(OverlayTexture.NO_OVERLAY).light(LightTexture.FULL_BRIGHT)
+                .normal(pose.normal(), 0.0F, 0.0F, 1.0F).end();
     }
 
     public CindervaneFireballRenderer(EntityRendererProvider.Context context) {

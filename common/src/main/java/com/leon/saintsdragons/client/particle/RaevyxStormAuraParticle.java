@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -84,8 +85,8 @@ public final class RaevyxStormAuraParticle extends TextureSheetParticle {
     }
 
     private void vertex(VertexConsumer buffer, Vec3 position, float u, float v) {
-        buffer.vertex(position.x, position.y, position.z).uv(u, v)
-                .color(rCol, gCol, bCol, alpha).uv2(0xF000F0).endVertex();
+        VertexWriter.of(buffer).vertex(position.x, position.y, position.z).uv(u, v)
+                .color(rCol, gCol, bCol, alpha).light(0xF000F0).end();
     }
 
     @Override

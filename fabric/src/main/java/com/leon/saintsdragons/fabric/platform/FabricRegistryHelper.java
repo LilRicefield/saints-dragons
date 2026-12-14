@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.fabric.platform;
 
 import com.leon.saintsdragons.platform.RegistryHelper;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +28,7 @@ public final class FabricRegistryHelper implements RegistryHelper {
 
         @Override
         public <I extends T> Supplier<I> register(String name, Supplier<I> supplier) {
-            ResourceLocation id = new ResourceLocation(modId, name);
+            ResourceLocation id = Ids.of(modId, name);
             I value = supplier.get();
             Registry.register(registry, id, value);
             return () -> value;

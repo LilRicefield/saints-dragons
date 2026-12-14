@@ -1,15 +1,16 @@
 package com.leon.saintsdragons.client.ui;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 public class VolitansBreathMeterIndicator {
-    private static final ResourceLocation WATER_GAUGE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_water_gauge.png");
-    private static final ResourceLocation POISON_GAUGE = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_poison_gauge.png");
-    private static final ResourceLocation GAUGE_OVERLAY = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_gauge_overlay.png");
-    private static final ResourceLocation GAUGE_OVERLAY_RED = new ResourceLocation(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_gauge_overlay_red.png");
+    private static final ResourceLocation WATER_GAUGE = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_water_gauge.png");
+    private static final ResourceLocation POISON_GAUGE = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_poison_gauge.png");
+    private static final ResourceLocation GAUGE_OVERLAY = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_gauge_overlay.png");
+    private static final ResourceLocation GAUGE_OVERLAY_RED = Ids.of(SaintsDragonsCommon.MOD_ID, "textures/gui/volitans/volitans_gauge_overlay_red.png");
 
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 30;

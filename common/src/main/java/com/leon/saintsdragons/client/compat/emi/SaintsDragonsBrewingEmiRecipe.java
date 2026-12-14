@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.compat.emi;
 
+import com.leon.saintsdragons.util.version.Ids;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
@@ -14,7 +15,7 @@ import java.util.List;
 
 final class SaintsDragonsBrewingEmiRecipe implements EmiRecipe {
     private static final ResourceLocation BACKGROUND =
-            new ResourceLocation("minecraft", "textures/gui/container/brewing_stand.png");
+            Ids.of("minecraft", "textures/gui/container/brewing_stand.png");
     private static final EmiStack BLAZE_POWDER = EmiStack.of(Items.BLAZE_POWDER);
 
     private final EmiStack input;

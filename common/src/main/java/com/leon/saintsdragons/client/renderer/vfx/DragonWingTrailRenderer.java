@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -112,13 +113,13 @@ public final class DragonWingTrailRenderer {
     private static void vertex(VertexConsumer consumer, Matrix3f normal, Vector3f pos,
                                float u, float v, float alpha, int light) {
         normal.transform(pos);
-        consumer.vertex(pos.x(), pos.y(), pos.z())
+        VertexWriter.of(consumer).vertex(pos.x(), pos.y(), pos.z())
                 .color(1.0F, 1.0F, 1.0F, alpha)
                 .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light)
+                .overlay(OverlayTexture.NO_OVERLAY)
+                .light(light)
                 .normal(normal, 1.0F, 0.0F, 0.0F)
-                .endVertex();
+                .end();
     }
 
     private static void addNormalized(Vector3f target, Vector3f from, Vector3f to) {

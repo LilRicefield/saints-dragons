@@ -2,6 +2,7 @@ package com.leon.saintsdragons.client.particle;
 
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -215,14 +216,14 @@ public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle 
 
     private void auraCorner(VertexConsumer buffer, Vec3 center, Vec3 right,
                             float horizontal, float vertical, float u, float v) {
-        buffer.vertex(center.x + right.x * horizontal * quadSize, center.y + vertical * quadSize,
+        VertexWriter.of(buffer).vertex(center.x + right.x * horizontal * quadSize, center.y + vertical * quadSize,
                         center.z + right.z * horizontal * quadSize)
-                .uv(u, v).color(rCol, gCol, bCol, alpha).uv2(0xF000F0).endVertex();
+                .uv(u, v).color(rCol, gCol, bCol, alpha).light(0xF000F0).end();
     }
 
     private void corner(VertexConsumer buffer, Vec3 center, float dx, float dz, float u, float v) {
-        buffer.vertex(center.x + dx, center.y, center.z + dz)
-                .uv(u, v).color(rCol, gCol, bCol, alpha).uv2(0xF000F0).endVertex();
+        VertexWriter.of(buffer).vertex(center.x + dx, center.y, center.z + dz)
+                .uv(u, v).color(rCol, gCol, bCol, alpha).light(0xF000F0).end();
     }
 
     private static float smooth(float value) {

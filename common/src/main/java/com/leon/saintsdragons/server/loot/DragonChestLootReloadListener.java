@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -79,7 +80,7 @@ public final class DragonChestLootReloadListener extends SimpleJsonResourceReloa
     private static ResourceLocation fileToReloadId(ResourceLocation file) {
         String path = file.getPath();
         path = path.substring("dragon_chest_loot/".length(), path.length() - ".json".length());
-        return new ResourceLocation(file.getNamespace(), path);
+        return Ids.of(file.getNamespace(), path);
     }
 
     private static boolean requestsReplace(Map.Entry<ResourceLocation, JsonElement> entry) {
