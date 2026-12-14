@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.ai.navigation.BankClimb;
+import com.leon.saintsdragons.server.ai.navigation.DragonGroundMoveControl;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.flight.DragonRiderSeat;
 import com.leon.saintsdragons.server.entity.controller.GroundDragonRiderControllerHelper;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -100,9 +102,16 @@ public abstract class RideableDragonBase extends DragonEntity {
     private double riderFlightThrottle = 0.0D;
     private final DragonAIMovementController aiMovement = new DragonAIMovementController(this);
     private final BankClimb.Tracker bankClimb = new BankClimb.Tracker();
+    protected final MoveControl groundMoveControl;
 
     protected RideableDragonBase(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
+        this.groundMoveControl = createGroundMoveControl();
+        this.moveControl = this.groundMoveControl;
+    }
+
+    protected MoveControl createGroundMoveControl() {
+        return new DragonGroundMoveControl(this);
     }
 
     protected double getBaseGroundSpeed(boolean running) {
@@ -145,13 +154,18 @@ public abstract class RideableDragonBase extends DragonEntity {
         return true;
     }
 
-    @Override
-    public void travel(Vec3 input) {
-        if (!level().isClientSide && !isVehicle() && !isPassenger() && !isAerial()
+    public final boolean isFollowingAiGroundPath() {
+        return !level().isClientSide && !isVehicle() && !isPassenger() && !isAerial()
                 && !isInWaterOrBubble() && !isInLava() && !isOrderedToSit() && !isSleepLocked()
                 && !areRiderControlsLocked() && usesSharedGroundTravel()
-                && aiMovement.isFollowingGroundPath() && input.horizontalDistanceSqr() > 1.0E-7D) {
-            Vec3 horizontal = new Vec3(input.x, 0.0D, input.z).normalize().scale(getGroundForwardInput());
+                && aiMovement.isFollowingGroundPath();
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (isFollowingAiGroundPath() && input.horizontalDistanceSqr() > 1.0E-7D) {
+            double turnScale = moveControl instanceof DragonGroundMoveControl control ? control.forwardScale() : 1.0D;
+            Vec3 horizontal = new Vec3(input.x, 0.0D, input.z).normalize().scale(getGroundForwardInput() * turnScale);
             travelGroundMovement(new Vec3(horizontal.x, input.y, horizontal.z), getGroundSpeed(isRunning()));
             return;
         }

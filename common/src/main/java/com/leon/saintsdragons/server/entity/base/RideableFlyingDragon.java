@@ -118,7 +118,6 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     protected final FlyingPathNavigation airNav;
     protected final AsyncFlightController asyncAirController;
     protected final AsyncFlightMoveControl asyncAirMoveControl;
-    protected final MoveControl groundMoveControl;
     protected final DragonNavigationModeController navigationModeController;
     protected final DragonTakeoff takeoffComponent;
     protected final DragonRiderFlight riderFlightComponent;
@@ -184,7 +183,6 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         this.asyncAirController = new AsyncFlightController(this);
         this.asyncAirMoveControl = new AsyncFlightMoveControl(this, this.asyncAirController);
         this.groundNav = createGroundNavigation(level);
-        this.groundMoveControl = createGroundMoveControl();
         this.airNav = createAirNavigation(level, this.asyncAirController);
         configureAirNavigation(this.airNav);
         this.navigationModeController = new DragonNavigationModeController(
@@ -210,7 +208,6 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                 this.asyncAirMoveControl
         );
         this.navigation = this.groundNav;
-        this.moveControl = this.groundMoveControl;
         this.takeoffComponent = createTakeoffComponent();
         this.riderFlightComponent = createRiderFlightComponent();
     }
@@ -313,10 +310,6 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
 
     protected PathNavigateGround createGroundNavigation(Level level) {
         return new PathNavigateGround(this, level);
-    }
-
-    protected MoveControl createGroundMoveControl() {
-        return new MoveControl(this);
     }
 
     @Override

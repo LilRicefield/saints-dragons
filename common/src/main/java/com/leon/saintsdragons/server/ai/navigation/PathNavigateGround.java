@@ -349,14 +349,23 @@ public class PathNavigateGround extends GroundPathNavigation {
             if (vec.lengthSqr() > MAX_SHORTCUT_DISTANCE * MAX_SHORTCUT_DISTANCE) {
                 continue;
             }
-            if (GroundPathGeometry.canShortcut(this.mob.getBoundingBox(), vec,
-                    (body, movement) -> VoxelAabbSweeper.isClear(this.level, this.mob, body, movement),
-                    this::hasSafeShortcutSupport)) {
+            if (hasClearGroundPath(vec, true)) {
                 path.setNextNodeIndex(i);
                 return false; // Found a shortcut
             }
         }
         return true; // No shortcut found, continue normally
+    }
+
+    boolean canCurveToward(Vec3 movement) {
+        // Only a planned route may overhang a drop. Keep the whole turning arc on safe ground.
+        return hasClearGroundPath(movement, false);
+    }
+
+    private boolean hasClearGroundPath(Vec3 movement, boolean allowOverhang) {
+        return GroundPathGeometry.canShortcut(this.mob.getBoundingBox(), movement,
+                (body, delta) -> VoxelAabbSweeper.isClear(this.level, this.mob, body, delta),
+                body -> hasSafeShortcutSupport(body, allowOverhang));
     }
 
     private Vec3 getNextGroundedPathPosition(Path path) {
@@ -389,7 +398,7 @@ public class PathNavigateGround extends GroundPathNavigation {
         return highestSurfaceY;
     }
 
-    private boolean hasSafeShortcutSupport(AABB body) {
+    private boolean hasSafeShortcutSupport(AABB body, boolean allowOverhang) {
         double support = findSupportHeight(body);
         if (!Double.isFinite(support) || Math.abs(support - body.minY) > GroundPathGeometry.SUPPORT_EPSILON) {
             return false;
@@ -400,7 +409,8 @@ public class PathNavigateGround extends GroundPathNavigation {
             for (int z = Mth.floor(body.minZ); z <= Mth.floor(body.maxZ - GroundPathGeometry.SUPPORT_EPSILON); z++) {
                 cursor.set(x, y, z);
                 BlockPathTypes type = WalkNodeEvaluator.getBlockPathTypeStatic(this.level, cursor);
-                if (type == BlockPathTypes.LAVA || type == BlockPathTypes.WATER
+                if ((!allowOverhang && type == BlockPathTypes.OPEN)
+                        || type == BlockPathTypes.LAVA || type == BlockPathTypes.WATER
                         || type == BlockPathTypes.WATER_BORDER || this.mob.getPathfindingMalus(type) != 0.0F) {
                     return false;
                 }

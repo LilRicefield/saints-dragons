@@ -71,7 +71,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Mth;
@@ -121,12 +120,10 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         this.setPathfindingMalus(BlockPathTypes.WATER_BORDER, 0.0F);
         this.setMaxUpStep(VarasuchusStatProfile.Entity.MAX_UP_STEP);
         this.groundNavigation = new PathNavigateGround(this, level);
-        this.landMoveControl = new MoveControl(this);
         this.landLookControl = new VarasuchusLookController(this);
         this.swimSteering = new GenericSwimSteeringController(this);
         this.asyncSwimController = new AsyncSwimController(this, this.swimSteering);
         this.navigation = this.groundNavigation;
-        this.moveControl = this.landMoveControl;
         this.lookControl = this.landLookControl;
         this.riderController = new VarasuchusRiderController(this);
         this.movementController = new ChimeraGroundController<>(this, 2, animationHandler::movementPredicate);
@@ -244,7 +241,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private final AnimationController<Varasuchus> vocalController;
     private final AnimationController<Varasuchus> interactionController;
     private final PathNavigation groundNavigation;
-    private final MoveControl landMoveControl;
     private final VarasuchusLookController landLookControl;
     private final GenericSwimSteeringController swimSteering;
     private final AsyncSwimController asyncSwimController;
@@ -1290,7 +1286,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         this.asyncSwimController.clear();
         if (!getAIMovement().hasSurfaceTravelRoute()) this.getNavigation().stop();
         this.navigation = this.groundNavigation;
-        this.moveControl = this.landMoveControl;
+        this.moveControl = this.groundMoveControl;
         this.lookControl = this.landLookControl;
         Vec3 delta = this.getDeltaMovement();
         this.setDeltaMovement(new Vec3(delta.x, 0.0D, delta.z));
