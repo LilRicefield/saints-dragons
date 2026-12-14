@@ -482,11 +482,26 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
                                        MobSpawnType spawnType,
                                        BlockPos pos,
                                        RandomSource random) {
-        return !level.getBiome(pos).is(Biomes.SNOWY_SLOPES)
+        return passesWildHabitatCheck(level, spawnType, pos)
                 && DragonSpawnRules.hasEstablishedCreaturePool(level, spawnType, pos)
                 && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
                 && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Cindervane.class)
-                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE.get());
+                && DragonSpawnRules.isFarFromPlayerHomes(level, spawnType, pos, CindervaneStatProfile.Spawn.HOME_GUARD_RADIUS)
+                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE.get())
+                && passesMeadowThinning(level, spawnType, pos, random);
+    }
+
+    private static boolean passesMeadowThinning(LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return !DragonSpawnRules.isNaturalWildSpawn(spawnType)
+                || !level.getBiome(pos).is(Biomes.MEADOW)
+                || random.nextFloat() < CindervaneStatProfile.Spawn.MEADOW_CHANCE_SCALE;
+    }
+
+    private static boolean passesWildHabitatCheck(LevelAccessor level, MobSpawnType spawnType, BlockPos pos) {
+        if (!DragonSpawnRules.isNaturalWildSpawn(spawnType)) return true;
+        return !level.getBiome(pos).value().coldEnoughToSnow(pos)
+                && DragonSpawnRules.hasOpenSky(level, pos)
+                && (spawnType != MobSpawnType.NATURAL || DragonSpawnRules.isDaytime(level));
     }
 
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =

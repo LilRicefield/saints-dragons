@@ -10,6 +10,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +35,8 @@ public final class DragonSpawnRules {
     private static final int CINDERVANE_TOTAL_DRAGON_LIMIT = 4;
     private static final int SHORE_SAMPLE_STEP = 16;
     private static final int SHORE_SAMPLE_REACH = 32;
+    private static final long DAY_LENGTH_TICKS = 24000L;
+    private static final long DAYLIGHT_TICKS = 12000L;
 
     private DragonSpawnRules() {
     }
@@ -156,6 +161,33 @@ public final class DragonSpawnRules {
 
     public static boolean isNaturalWildSpawn(MobSpawnType spawnType) {
         return spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION;
+    }
+
+    public static boolean hasOpenSky(LevelAccessor level, BlockPos pos) {
+        return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+    }
+
+    public static boolean isDaytime(LevelAccessor level) {
+        return Math.floorMod(level.dayTime(), DAY_LENGTH_TICKS) < DAYLIGHT_TICKS;
+    }
+
+    public static boolean isFarFromPlayerHomes(LevelAccessor level, MobSpawnType spawnType, BlockPos pos, double radius) {
+        if (!isNaturalWildSpawn(spawnType) || !(level instanceof ServerLevelAccessor serverLevelAccessor)) {
+            return true;
+        }
+        ServerLevel serverLevel = serverLevelAccessor.getLevel();
+        if (!serverLevel.getServer().isSameThread()) {
+            return true;
+        }
+        double radiusSqr = radius * radius;
+        for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers()) {
+            BlockPos home = player.getRespawnPosition();
+            if (home == null || !player.getRespawnDimension().equals(serverLevel.dimension())) continue;
+            double dx = home.getX() - pos.getX();
+            double dz = home.getZ() - pos.getZ();
+            if (dx * dx + dz * dz < radiusSqr) return false;
+        }
+        return true;
     }
 
     public static boolean passesNaturalSpawnChance(MobSpawnType spawnType, RandomSource random, int percent) {

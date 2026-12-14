@@ -135,8 +135,15 @@ public final class StegonautStatProfile {
         public static final double RIDER_JUMP_STRENGTH = 0.75D;
         public static final double RIDER_JUMP_FORWARD_BOOST = 0.7D;
         public static final double RIDER_SWIM_SPEED = 0.32D;
-        public static final int FLEX_COOLDOWN_TICKS = 160;
-        public static final int FLEX_SOUND_TICKS = 126;
+        public static final int FLEX_COOLDOWN_TICKS = 210;
+        public static final int FLEX_SOUND_TICKS = 160;
+        public static final int FLEX_ROAR_START_TICK = (int) Math.round(1.60D * 20.0D);
+        public static final int FLEX_ROAR_END_TICK = (int) Math.round(6.67D * 20.0D);
+        public static final ScreenShakeProfile FLEX_SHAKE = new ScreenShakeProfile(
+                48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
+        private static final RoarVfxProfile.Ring ROAR_RING = new RoarVfxProfile.Ring(3.5F, 0.62F, 4.0F);
+        public static final RoarVfxProfile FLEX_ROAR_VISUALS = RoarVfxProfile.withStandardSpray(
+                "headController", null, FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK, ROAR_RING);
         public static final double GROUND_WALK_SPEED = 0.055D;
         public static final double GROUND_RUN_SPEED = 0.25D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;
@@ -148,7 +155,7 @@ public final class StegonautStatProfile {
         public static final int MAX_AMBIENT_DELAY = 600;
         public static final float BABY_HITBOX_SCALE = 0.65F;
         public static final float MAX_UP_STEP = 1.25F;
-        public static final int FLEX_CONTROL_LOCK_TICKS = 100;
+        public static final int FLEX_CONTROL_LOCK_TICKS = 150;
         public static final int MAX_PACK_SIZE = 4;
 
         private Entity() {

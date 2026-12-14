@@ -156,14 +156,24 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
                 .addOptionalTag(rl("forge", "is_peak"))
                 .addOptionalTag(rl("forge", "is_slope"))
                 .add(Biomes.STONY_PEAKS)
-                .add(Biomes.JAGGED_PEAKS)
-                .add(Biomes.FROZEN_PEAKS)
-                .add(Biomes.GROVE)
                 .add(Biomes.CHERRY_GROVE)
                 .add(Biomes.MEADOW);
         for (ResourceLocation biome : CINDERVANE_COMPAT_BIOMES) {
             cindervaneBiomes.addOptional(biome);
         }
+        tag(ModTags.Biomes.CINDERVANE_COLD_BIOMES)
+                .addOptionalTag(rl("c", "climate_cold"))
+                .addOptionalTag(rl("c", "icy"))
+                .addOptionalTag(rl("c", "snowy"))
+                .addOptionalTag(rl("c", "is_cold/overworld"))
+                .addOptionalTag(rl("c", "is_snowy"))
+                .addOptionalTag(rl("c", "is_icy"))
+                .addOptionalTag(rl("forge", "is_cold/overworld"))
+                .addOptionalTag(rl("forge", "is_snowy"))
+                .add(Biomes.FROZEN_PEAKS)
+                .add(Biomes.JAGGED_PEAKS)
+                .add(Biomes.SNOWY_SLOPES)
+                .add(Biomes.GROVE);
 
         tag(ModTags.Biomes.HAS_IVY_HOUSE)
                 .addOptionalTag(rl("c", "forest"))

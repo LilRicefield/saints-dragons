@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.stegonaut;
 
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
@@ -18,6 +19,7 @@ import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.Stegonau
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers.StegonautAnimationHandler;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers.StegonautInteractionHandler;
@@ -138,6 +140,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     private final StegonautInteractionHandler interactionHandler = new StegonautInteractionHandler(this);
     private final StegonautRiderController riderController = new StegonautRiderController(this);
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     private final AnimationController<Stegonaut> movementController;
     private final AnimationController<Stegonaut> actionController;
     private final AnimationController<Stegonaut> vocalController;
@@ -262,7 +266,28 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
+        setRoarVisualsActive(true);
         getSoundHandler().playVocal("stegonaut_flex");
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        return isBaby() ? null : StegonautStatProfile.Entity.FLEX_ROAR_VISUALS;
+    }
+
+    private void tickFlexRoar() {
+        long startedAt = getRoarVisualStartTick();
+        if (startedAt < 0L) return;
+
+        long elapsed = level().getGameTime() - startedAt;
+        RoarVfxProfile visuals = StegonautStatProfile.Entity.FLEX_ROAR_VISUALS;
+        if (!isRiderLookLocked() || elapsed >= visuals.endTick()) {
+            if (flexShakeId != 0L) shakeEmitter.cancel(flexShakeId);
+            flexShakeId = 0L;
+            setRoarVisualsActive(false);
+        } else if (flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            flexShakeId = shakeEmitter.playFollowing(StegonautStatProfile.Entity.FLEX_SHAKE, (int) (visuals.endTick() - elapsed));
+        }
     }
 
     @Override
@@ -282,6 +307,11 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             }
         }
         return false;
+    }
+
+    @Override
+    protected boolean isRiderInputLocked(Player player) {
+        return areRiderControlsLocked();
     }
 
     @Override
@@ -625,6 +655,8 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         }
         tickRiderControlLock();
         if (!level().isClientSide) {
+            tickFlexRoar();
+            shakeEmitter.tick();
             tickAnimationStates();
         }
     }

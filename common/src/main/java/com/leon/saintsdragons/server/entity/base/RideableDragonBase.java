@@ -611,6 +611,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         }
         if (spec.controlLockTicks() > 0) {
             lockRiderControls(spec.controlLockTicks());
+            setAccelerating(false);
         }
         riderFlexLookLockTicks = Math.max(0, spec.controlLockTicks());
         entityData.set(DATA_RIDER_FLEX_LOOK_LOCKED, riderFlexLookLockTicks > 0);

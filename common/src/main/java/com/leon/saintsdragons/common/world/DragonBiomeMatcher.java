@@ -18,6 +18,7 @@ public final class DragonBiomeMatcher {
 
     public static boolean isAllowed(Predicate<TagKey<Biome>> hasTag, TagKey<Biome> biomeTag) {
         if (hasTag == null || biomeTag == null || !hasTag.test(biomeTag)) return false;
+        if (ModTags.Biomes.HAS_CINDERVANE.equals(biomeTag)) return !hasTag.test(ModTags.Biomes.CINDERVANE_COLD_BIOMES);
         return !ModTags.Biomes.HAS_SYLVESTRIA.equals(biomeTag)
                 || hasTag.test(BiomeTags.IS_OVERWORLD) && !hasTag.test(ModTags.Biomes.SYLVESTRIA_COLD_BIOMES);
     }

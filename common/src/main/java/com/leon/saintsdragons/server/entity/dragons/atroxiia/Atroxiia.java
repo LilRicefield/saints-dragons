@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.atroxiia;
 
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
+import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
 import com.leon.saintsdragons.server.entity.interfaces.*;
@@ -27,6 +28,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
+import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
 import com.leon.saintsdragons.server.entity.controller.atroxiia.AtroxiiaRiderController;
@@ -186,6 +188,8 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     private final AtroxiiaInteractionHandler interactionHandler = new AtroxiiaInteractionHandler(this);
     private final AtroxiiaTamingHandler tamingController = new AtroxiiaTamingHandler(this);
     private final ScreenShakeComponent screenShakeComponent;
+    private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
+    private long flexShakeId;
     private final SimpleContainer atroxiiaChestInventory = new SimpleContainer(ATROXIIA_CHEST_SLOTS);
     private final List<ItemStack> pendingChestOverflow = new ArrayList<>();
     private final DragonForwardMovementComponent slitherMovement = new DragonForwardMovementComponent(
@@ -489,7 +493,28 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     protected void playRiderFlex(ServerPlayer player, RiderFlexSpec spec) {
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
+        setRoarVisualsActive(true);
         getSoundHandler().playVocal("atroxiia_flex");
+    }
+
+    @Override
+    public @Nullable RoarVfxProfile getRoarVfxProfile() {
+        return isBaby() ? null : AtroxiiaStatProfile.Entity.FLEX_ROAR_VISUALS;
+    }
+
+    private void tickFlexRoar() {
+        long startedAt = getRoarVisualStartTick();
+        if (startedAt < 0L) return;
+
+        long elapsed = level().getGameTime() - startedAt;
+        RoarVfxProfile visuals = AtroxiiaStatProfile.Entity.FLEX_ROAR_VISUALS;
+        if (!isRiderLookLocked() || elapsed >= visuals.endTick()) {
+            if (flexShakeId != 0L) shakeEmitter.cancel(flexShakeId);
+            flexShakeId = 0L;
+            setRoarVisualsActive(false);
+        } else if (flexShakeId == 0L && elapsed >= visuals.startTick()) {
+            flexShakeId = shakeEmitter.playFollowing(AtroxiiaStatProfile.Entity.FLEX_SHAKE, (int) (visuals.endTick() - elapsed));
+        }
     }
 
     @Override
@@ -780,6 +805,11 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     }
 
     @Override
+    protected boolean isRiderInputLocked(Player player) {
+        return areRiderControlsLocked();
+    }
+
+    @Override
     protected boolean handleCustomRiderAction(ServerPlayer player, DragonRiderAction action,
                                               String abilityName, boolean locked) {
         if (action == DragonRiderAction.DOUBLE_TAP_W) {
@@ -851,6 +881,8 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         tickPreciseStrikeNudge();
         tickSwimPitchVisual();
         if (!level().isClientSide) {
+            tickFlexRoar();
+            shakeEmitter.tick();
             slitherMovement.tickServerState();
             dropPendingChestOverflow();
             tamingController.tickServer();
