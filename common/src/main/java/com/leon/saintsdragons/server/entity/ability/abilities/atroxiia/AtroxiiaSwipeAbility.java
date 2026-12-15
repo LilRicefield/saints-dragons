@@ -53,7 +53,7 @@ public class AtroxiiaSwipeAbility extends DragonAbility<Atroxiia> {
     protected void beginSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
-            dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, rightSide ? "swipe_right" : "swipe_left");
+            dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, rightSide ? "swipe_right" : "swipe_left");
             dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_SWIPE.get(), 1.0f, 1.0f, AtroxiiaStatProfile.SwipeAbility.SOUND_TICKS);
             appliedHit = false;
         }

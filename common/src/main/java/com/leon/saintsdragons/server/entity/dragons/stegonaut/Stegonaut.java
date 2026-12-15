@@ -31,6 +31,8 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.leon.saintsdragons.server.entity.part.StegonautCollisionState;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
@@ -88,7 +90,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class Stegonaut extends RideableGroundDragon implements PackMember<Stegonaut>, ShakesScreen,
-        DragonSaddleCarrier, DragonChestCarrier {
+        DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
     private static final StegonautBrain DRAGON_BRAIN = new StegonautBrain();
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -138,6 +140,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     private UUID packLeaderUuid;
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final StegonautAnimationHandler animationController = new StegonautAnimationHandler(this);
+    private final StegonautCollisionState collisionState = new StegonautCollisionState(this);
     private final StegonautInteractionHandler interactionHandler = new StegonautInteractionHandler(this);
     private final StegonautRiderController riderController = new StegonautRiderController(this);
     private final ScreenShakeComponent screenShakeComponent;
@@ -394,12 +397,23 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         this.entityData.set(DATA_FEEDING_COOLDOWN, Math.max(0, ticks));
     }
 
+    @Override
+    public StegonautCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
+    }
+
     public boolean tryStartSeedChewing() {
         if (level().isClientSide || isBaby() || !isAlive() || isDying() || entityData.get(DATA_SEED_CHEW_END_TICK) != 0L) {
             return false;
         }
         seedSpitPending = true;
         entityData.set(DATA_SEED_CHEW_END_TICK, level().getGameTime() + SEED_CHEW_DURATION_TICKS);
+        collisionState.trigger(StegonautCollisionState.SEED_CHEW_CONTROLLER, "chew_and_spit");
         getSoundHandler().playMovingEntityClip(ModSounds.STEGONAUT_CHEW_AND_SPIT.get(), 1.0F, 1.0F, SEED_CHEW_SOUND_TICKS);
         return true;
     }

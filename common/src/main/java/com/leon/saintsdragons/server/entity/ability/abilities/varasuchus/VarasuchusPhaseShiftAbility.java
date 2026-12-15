@@ -68,7 +68,7 @@ public class VarasuchusPhaseShiftAbility extends DragonAbility<Varasuchus> {
         phaseToggleApplied = true;
 
         String trigger = resolveAnimationTrigger();
-        dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, trigger);
+        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, trigger);
 
         if (enteringPhaseTwo && !dragon.level().isClientSide) {
             dragon.startPhaseShiftScreenShake(transitionTicks, 1.5F);

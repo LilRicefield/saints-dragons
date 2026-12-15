@@ -76,7 +76,7 @@ public class CindervaneRakingTalonsAbility extends DragonAbility<Cindervane> {
         }
         if (section.sectionType == STARTUP) {
             Cindervane dragon = getUser();
-            dragon.triggerAnim(CindervaneAnimationHandler.MOVEMENT_CONTROLLER, "slash_left");
+            dragon.triggerHitboxAnimation(CindervaneAnimationHandler.MOVEMENT_CONTROLLER, "slash_left");
             if (!dragon.level().isClientSide) {
                 dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_SLASH.get(), 1.0f, 1.0f, CindervaneStatProfile.RakingTalonsAbility.SOUND_TICKS);
             }

@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.server.entity.part;
 
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonPartEntity;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 
@@ -10,12 +10,14 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 public final class DragonPartManager<P extends Entity & DragonPartEntity> {
-    private final Ignivorus dragon;
+    private final DragonEntity dragon;
+    private final MultipartDragon multipart;
     private final IntFunction<P> factory;
     private final List<P> parts = new ArrayList<>();
 
-    public DragonPartManager(Ignivorus dragon, IntFunction<P> factory) {
+    public DragonPartManager(DragonEntity dragon, IntFunction<P> factory) {
         this.dragon = dragon;
+        this.multipart = (MultipartDragon) dragon;
         this.factory = factory;
     }
 
@@ -27,7 +29,7 @@ public final class DragonPartManager<P extends Entity & DragonPartEntity> {
         // structure templates can construct dragons on a worldgen worker
         // pose selection checks terrain so defer it until update()
         AABB initialBounds = new AABB(dragon.position(), dragon.position());
-        for (int i = 0; i < IgnivorusHitboxes.REGIONS.size(); i++) {
+        for (int i = 0; i < multipart.getCollisionState().regions().size(); i++) {
             P part = factory.apply(i);
             part.updateBounds(initialBounds);
             parts.add(part);
@@ -41,10 +43,10 @@ public final class DragonPartManager<P extends Entity & DragonPartEntity> {
         }
         initializeParts();
         // Abilities may have sampled a pose before this tick's movement and flight updates finished.
-        dragon.getCollisionState().invalidate();
+        multipart.getCollisionState().invalidate();
         for (int i = 0; i < parts.size(); i++) parts.get(i).updateBounds(dragon.isBaby()
                 ? new AABB(dragon.position(), dragon.position())
-                : dragon.getCollisionState().bounds(i));
+                : multipart.getCollisionState().bounds(i));
     }
 
     public void remove() {

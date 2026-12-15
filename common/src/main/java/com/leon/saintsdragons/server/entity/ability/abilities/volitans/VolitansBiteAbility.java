@@ -48,7 +48,7 @@ public class VolitansBiteAbility extends DragonAbility<Volitans> {
             return;
         }
         if (section.sectionType == STARTUP) {
-            getUser().triggerAnim(VolitansAnimationHandler.FAST_ACTION_CONTROLLER, "bite");
+            getUser().triggerHitboxAnimation(VolitansAnimationHandler.FAST_ACTION_CONTROLLER, "bite");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(
                         ModSounds.VOLITANS_BITE.get(),

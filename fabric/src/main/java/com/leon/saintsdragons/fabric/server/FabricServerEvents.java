@@ -11,7 +11,6 @@ import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -39,7 +38,8 @@ public final class FabricServerEvents {
             }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
-            if (entity instanceof Ignivorus dragon && level instanceof FabricDragonPartIndex.Access access) {
+            if (entity instanceof DragonPartProvider && entity instanceof DragonEntity dragon
+                    && level instanceof FabricDragonPartIndex.Access access) {
                 access.saintsdragons$partIndex().remove(dragon);
             }
         });

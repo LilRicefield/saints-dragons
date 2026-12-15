@@ -54,7 +54,7 @@ public class AtroxiiaSlamAbility extends DragonAbility<Atroxiia> {
     protected void beginSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
-            dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, rightSide ? "slam_right" : "slam_left");
+            dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, rightSide ? "slam_right" : "slam_left");
             dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_SLAM.get(), 1.0f, 1.0f, AtroxiiaStatProfile.SlamAbility.SOUND_TICKS);
             appliedHit = false;
         }

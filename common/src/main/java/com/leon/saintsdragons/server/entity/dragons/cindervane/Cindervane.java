@@ -54,6 +54,8 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
+import com.leon.saintsdragons.server.entity.part.CindervaneCollisionState;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.network.MessageDragonMeleeMode;
@@ -133,7 +135,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import javax.annotation.Nonnull;
 
 public class Cindervane extends RideableFlyingDragon implements ShakesScreen, PackMember<Cindervane>,
-        DragonSaddleCarrier, DragonChestCarrier, DragonAirCombatSettingsProvider {
+        DragonSaddleCarrier, DragonChestCarrier, DragonAirCombatSettingsProvider, MultipartDragon {
     private static final CindervaneBrain DRAGON_BRAIN = new CindervaneBrain();
     public static final byte FIRE_BODY_START_EVENT = 79;
     private int fireBodyStartTick = -1;
@@ -240,6 +242,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final CindervaneAnimationHandler animationHandler = new CindervaneAnimationHandler(this);
+    private final CindervaneCollisionState collisionState = new CindervaneCollisionState(this);
     private final CindervaneInteractionHandler interactionHandler = new CindervaneInteractionHandler(this);
     private final CindervaneRiderController riderController;
     private final AnimationController<Cindervane> movementController;
@@ -779,7 +782,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
             @Override
             public void onRiderLanded() {
-                triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
                 getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_LANDED.get(), 1.0f, 1.0f, 59);
                 completeTouchdownLanding(LandingSource.RIDER);
                 lockRiderControls(34);
@@ -860,6 +863,16 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     protected void customServerAiStep() {
         DragonBrain.tick(DRAGON_BRAIN, this);
         super.customServerAiStep();
+    }
+
+    @Override
+    public CindervaneCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
     }
 
     @Override
@@ -1879,7 +1892,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     protected void onTakeoffStateStarted() {
         enforcePrimaryMeleeForFlight(getControllingPassenger() instanceof Player player ? player : null);
-        triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
+        triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
         getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_TAKEOFF.get(), 1.2f, 1.0f, 55);
     }
 
@@ -1920,7 +1933,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
             return;
         }
         if (!level().isClientSide) {
-            triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+            triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
             getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_LANDED.get(), 1.0f, 1.0f, 59);
             suppressSleep(60);
         }

@@ -52,7 +52,7 @@ public final class HakugumaIceBreathAbility extends DragonAbility<Hakuguma> {
         burstHit = false;
         Hakuguma dragon = getUser();
         dragon.setIceBreathActive(true);
-        dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, HakugumaAnimationHandler.ICE_BREATH);
+        dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, HakugumaAnimationHandler.ICE_BREATH);
         dragon.getSoundHandler().playMovingEntityClip(ModSounds.HAKUGUMA_ICE_BREATH.get(), 1.0F, 1.0F, IceBreath.SOUND_TICKS);
     }
 
@@ -110,7 +110,7 @@ public final class HakugumaIceBreathAbility extends DragonAbility<Hakuguma> {
     public void end() {
         Hakuguma dragon = getUser();
         dragon.setIceBreathActive(false);
-        dragon.stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, HakugumaAnimationHandler.ICE_BREATH);
+        dragon.stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, HakugumaAnimationHandler.ICE_BREATH);
         super.end();
     }
 

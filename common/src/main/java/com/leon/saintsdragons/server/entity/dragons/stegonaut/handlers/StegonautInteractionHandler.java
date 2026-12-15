@@ -57,7 +57,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                     22,
                     hearty,
                     () -> {
-                        dragon.triggerAnim("interaction", "eat");
+                        dragon.triggerHitboxAnimation("interaction", "eat");
                         dragon.playEatMovingSound();
                     },
                     ticks -> {
@@ -82,7 +82,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                 heldItem.shrink(1);
             }
 
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             dragon.playEatMovingSound();
 
             DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance()
@@ -124,7 +124,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                 dragon.canFeed(),
                 44,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
@@ -186,7 +186,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                 "entity.saintsdragons.dragon.still_eating",
                 0,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
@@ -200,7 +200,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                 heldItem.shrink(1);
             }
 
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             dragon.playEatMovingSound();
 
             boolean hearty = heldItem.is(ModItems.HEARTY_DRAGON_MEAL.get());

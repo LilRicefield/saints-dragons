@@ -111,14 +111,14 @@ public class RaevyxTempestAscendantAbility extends DragonAbility<Raevyx> {
             clearCastShake();
 
             if (isGroundCast) {
-                getUser().triggerAnim(RaevyxAnimationHandler.ACTION_CONTROLLER, "summon_storm");
+                getUser().triggerHitboxAnimation(RaevyxAnimationHandler.ACTION_CONTROLLER, "summon_storm");
                 if (!getUser().level().isClientSide) {
                     getUser().getSoundHandler().playMovingEntityClip(ModSounds.RAEVYX_SUMMON_STORM.get(), 1.6f, 1.0f, timing.soundTicks());
                 }
             } else {
                 getUser().setDeltaMovement(Vec3.ZERO);
                 getUser().resetRiderFlightThrottle();
-                getUser().triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, "summon_storm_air");
+                getUser().triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, "summon_storm_air");
                 if (!getUser().level().isClientSide) {
                     getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_SUMMON_STORM_AIR.get(), 1.6f, 1.0f, timing.soundTicks());
                 }

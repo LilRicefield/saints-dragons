@@ -240,17 +240,17 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         AnimationHelper.triggerRestAnimation(drake, AnimationHelper.WAKE_UP);
     }
     public void triggerFlexAnimation() {
-        drake.triggerAnim(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "flex2" : "flex");
+        drake.triggerHitboxAnimation(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "flex2" : "flex");
     }
     public void triggerJumpAnimation() {
-        drake.triggerAnim(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "jump2" : "jump");
+        drake.triggerHitboxAnimation(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "jump2" : "jump");
     }
     public void triggerJumpLandedAnimation() {
-        drake.triggerAnim(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "jump_landed2" : "jump_landed");
+        drake.triggerHitboxAnimation(MOVEMENT_CONTROLLER, drake.isPhaseTwoActive() ? "jump_landed2" : "jump_landed");
     }
     public void stopJumpAnimation() {
-        drake.stopTriggeredAnimation(MOVEMENT_CONTROLLER, "jump");
-        drake.stopTriggeredAnimation(MOVEMENT_CONTROLLER, "jump2");
+        drake.stopHitboxAnimation(MOVEMENT_CONTROLLER, "jump");
+        drake.stopHitboxAnimation(MOVEMENT_CONTROLLER, "jump2");
     }
     public void setupFastActionController(AnimationController<Varasuchus> controller) {
         controller.triggerableAnim("claw_left",

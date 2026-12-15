@@ -4,10 +4,11 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "BlockCollisionsMixin",
+    "ProjectileDragonPartMixin",
     "IvyWanderingTraderOffersMixin",
     "ChunkGeneratorStructureStateMixin",
     "FeatherFlareMobMixin",
-    "IgnivorusMultipartMixin",
+    "DragonMultipartMixin",
     "LivingEntityMixin",
     "NameTagItemMixin",
     "PathfinderMobMixin",

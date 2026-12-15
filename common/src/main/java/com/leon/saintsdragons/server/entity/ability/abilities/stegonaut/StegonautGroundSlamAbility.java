@@ -93,7 +93,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
         pillarsSpawned = false;
         Stegonaut dragon = getUser();
         dragon.lockRiderControls(StegonautStatProfile.GroundSlamAbility.CONTROL_LOCK_REFRESH_TICKS);
-        dragon.triggerAnim(StegonautAnimationHandler.MOVEMENT_CONTROLLER, "ground_slam");
+        dragon.triggerHitboxAnimation(StegonautAnimationHandler.MOVEMENT_CONTROLLER, "ground_slam");
         playSlamSound(false);
     }
 
@@ -138,7 +138,7 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
         phase = Phase.SECOND_SLAM;
         phaseTicks = 0;
         pillarsSpawned = false;
-        getUser().triggerAnim(StegonautAnimationHandler.MOVEMENT_CONTROLLER, "ground_slam2");
+        getUser().triggerHitboxAnimation(StegonautAnimationHandler.MOVEMENT_CONTROLLER, "ground_slam2");
         playSlamSound(true);
     }
 

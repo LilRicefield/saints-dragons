@@ -5,7 +5,15 @@ import com.leon.saintsdragons.common.config.ToolsArmorConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.registry.*;
+import com.leon.saintsdragons.server.entity.part.AtroxiiaHitboxes;
+import com.leon.saintsdragons.server.entity.part.HakugumaHitboxes;
 import com.leon.saintsdragons.server.entity.part.IgnivorusHitboxes;
+import com.leon.saintsdragons.server.entity.part.StegonautHitboxes;
+import com.leon.saintsdragons.server.entity.part.CindervaneHitboxes;
+import com.leon.saintsdragons.server.entity.part.RaevyxHitboxes;
+import com.leon.saintsdragons.server.entity.part.SylvestriaHitboxes;
+import com.leon.saintsdragons.server.entity.part.VarasuchusHitboxes;
+import com.leon.saintsdragons.server.entity.part.VolitansHitboxes;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.resources.ResourceLocation;
@@ -45,5 +53,13 @@ public final class SaintsDragonsCommon {
         SaintsCreativeTab.register();
         NetworkHandler.register();
         IgnivorusHitboxes.rig();
+        RaevyxHitboxes.rig();
+        CindervaneHitboxes.rig();
+        VolitansHitboxes.rig();
+        VarasuchusHitboxes.rig();
+        AtroxiiaHitboxes.rig();
+        StegonautHitboxes.rig();
+        HakugumaHitboxes.rig();
+        SylvestriaHitboxes.rig();
     }
 }

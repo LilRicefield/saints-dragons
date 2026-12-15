@@ -54,7 +54,7 @@ public class VolitansClawAbility extends DragonAbility<Volitans> {
             String controller = isAerial(dragon)
                     ? VolitansAnimationHandler.AIR_ACTION_CONTROLLER
                     : VolitansAnimationHandler.ACTION_CONTROLLER;
-            dragon.triggerAnim(controller, useLeftClaw ? "swipe_left" : "swipe_right");
+            dragon.triggerHitboxAnimation(controller, useLeftClaw ? "swipe_left" : "swipe_right");
             if (!dragon.level().isClientSide) {
                 float pitch = 0.96f + dragon.getRandom().nextFloat() * 0.08f;
                 dragon.getSoundHandler().playMovingEntitySound(

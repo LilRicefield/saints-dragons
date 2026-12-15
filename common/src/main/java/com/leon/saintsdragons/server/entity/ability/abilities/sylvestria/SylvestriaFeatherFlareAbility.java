@@ -52,7 +52,7 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
         revealed = false;
         visualsStarted = false;
         if (!aerial) getUser().setGroundFeatherFlareLocked(true);
-        getUser().triggerAnim(controller(), animation());
+        getUser().triggerHitboxAnimation(controller(), animation());
         if (!getUser().level().isClientSide) {
             getUser().getSoundHandler().playMovingEntitySound(
                     (aerial ? ModSounds.SYLVESTRIA_FEATHER_FLARE_AIR : ModSounds.SYLVESTRIA_FEATHER_FLARE).get(),
@@ -135,7 +135,7 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
     @Override
     public void end() {
         if (!aerial) getUser().setGroundFeatherFlareLocked(false);
-        getUser().stopTriggeredAnimation(controller(), animation());
+        getUser().stopHitboxAnimation(controller(), animation());
         super.end();
     }
 

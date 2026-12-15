@@ -7,6 +7,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
 import com.leon.saintsdragons.server.entity.part.IgnivorusCollisionState;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
@@ -138,7 +139,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider,
-        PassiveTreeDestroyer, ScentAssessingDragon, DragonCombatLearner {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonCombatLearner, MultipartDragon {
     private static final IgnivorusBrain DRAGON_BRAIN = new IgnivorusBrain();
     private static final ResourceKey<Structure> IGNIVORUS_ROOST_STRUCTURE = ResourceKey.create(
             Registries.STRUCTURE,
@@ -952,16 +953,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     protected boolean blocksSeatedIdle() {
         return isSkyfallIdlePause() || isBreathingFire() || isBulldozing() || isLeaping();
-    }
-
-    @Override
-    public void triggerSeatedIdleAnimation(String controller, String trigger) {
-        triggerHitboxAnimation(controller, trigger);
-    }
-
-    @Override
-    public void stopSeatedIdleAnimation(String controller, String trigger) {
-        stopHitboxAnimation(controller, trigger);
     }
 
 
@@ -3477,6 +3468,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private final IgnivorusCollisionState collisionState =
             new IgnivorusCollisionState(this);
 
+    @Override
     public IgnivorusCollisionState getCollisionState() {
         return collisionState;
     }
@@ -3487,25 +3479,10 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     @Override
-    protected void triggerEatingAnimation() {
-        triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
-    }
-
-    @Override
     public void playEatMovingSound() {
         if (!level().isClientSide) {
             getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_EAT.get(), 1.0F, isBaby() ? 1.6F : 1.0F, 75);
         }
-    }
-
-    public void triggerHitboxAnimation(String controller, String animation) {
-        if (!level().isClientSide) collisionState.trigger(controller, animation);
-        triggerAnim(controller, animation);
-    }
-
-    public void stopHitboxAnimation(String controller, String animation) {
-        if (!level().isClientSide) collisionState.stop(controller, animation);
-        stopTriggeredAnimation(controller, animation);
     }
 
     public Vec3 getBonePositionForHitbox(String boneName) {

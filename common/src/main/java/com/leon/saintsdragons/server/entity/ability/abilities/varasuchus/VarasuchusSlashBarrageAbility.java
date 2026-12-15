@@ -53,7 +53,7 @@ public class VarasuchusSlashBarrageAbility extends DragonAbility<Varasuchus> {
 
         if (section.sectionType == ACTIVE) {
             Varasuchus dragon = getUser();
-            dragon.triggerAnim(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, "slash_barrage");
+            dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, "slash_barrage");
             dragon.lockAbilities(TOTAL_TICKS);
             if (!dragon.level().isClientSide) {
                 dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_SLASH_BARRAGE.get(), 1.0f, 1.0f, SOUND_TICKS);

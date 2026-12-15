@@ -111,7 +111,7 @@ public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
         }
         Volitans dragon = getUser();
         if (section.sectionType == STARTUP) {
-            dragon.triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "enter_burrow");
+            dragon.triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "enter_burrow");
             playEnterBurrowSound(dragon);
             dragon.setBurrowing(false);
             exitRequested = false;
@@ -131,7 +131,7 @@ public class VolitansEarthbreachAbility extends DragonAbility<Volitans> {
         }
         if (section.sectionType == RECOVERY) {
             dragon.setBurrowing(false);
-            dragon.triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "burrow_exit");
+            dragon.triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "burrow_exit");
             playExitBurrowSound(dragon);
             dragon.grantTemporaryInvulnerability(EXIT_INVULNERABILITY_TICKS);
             dragon.lockRiderControls(EXIT_TICKS);

@@ -73,7 +73,7 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
 
         if (!client) {
             consumeItem(player, itemstack);
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             dragon.playEatMovingSound();
             dragon.setFeedingCooldown(61);
 
@@ -175,7 +175,7 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
                 61,
                 hearty,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown,
@@ -249,7 +249,7 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
     }
 
     private void playEatFeedback(ItemStack food) {
-        dragon.triggerAnim("interaction", "eat");
+        dragon.triggerHitboxAnimation("interaction", "eat");
         dragon.playEatMovingSound();
         dragon.level().broadcastEntityEvent(dragon, (byte) 6);
         if (food.is(ModItems.HEARTY_DRAGON_MEAL.get())) {

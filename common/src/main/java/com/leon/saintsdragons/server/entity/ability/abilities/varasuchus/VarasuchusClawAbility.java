@@ -72,7 +72,7 @@ public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
         if (section.sectionType == STARTUP) {
             Varasuchus dragon = getUser();
             String animName = getAnimationName(dragon);
-            dragon.triggerAnim(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, animName);
+            dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, animName);
             if (!dragon.level().isClientSide) {
                 dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUSCLAW.get(), 1.0f, 1.0f, VarasuchusStatProfile.ClawAbility.SOUND_TICKS);
             }

@@ -78,7 +78,7 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
 
         if (!client) {
             consumeHeldItem(player, heldItem);
-            dragon.triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+            dragon.triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
             dragon.playEatMovingSound();
             dragon.setFeedingCooldown(Atroxiia.EAT_ANIMATION_TICKS);
 
@@ -147,7 +147,7 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
                 Atroxiia.EAT_ANIMATION_TICKS,
                 heartyMeal,
                 () -> {
-                    dragon.triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+                    dragon.triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown,
@@ -183,7 +183,7 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
                 dragon.canFeed(),
                 Atroxiia.EAT_ANIMATION_TICKS,
                 () -> {
-                    dragon.triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+                    dragon.triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
@@ -241,7 +241,7 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
                 "entity.saintsdragons.dragon.still_eating",
                 Atroxiia.EAT_ANIMATION_TICKS,
                 () -> {
-                    dragon.triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+                    dragon.triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
@@ -259,7 +259,7 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
             boolean wasHungry = dragon.isHungry();
             consumeHeldItem(player, heldItem);
 
-            dragon.triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+            dragon.triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
             dragon.playEatMovingSound();
             dragon.setFeedingCooldown(Atroxiia.EAT_ANIMATION_TICKS);
 

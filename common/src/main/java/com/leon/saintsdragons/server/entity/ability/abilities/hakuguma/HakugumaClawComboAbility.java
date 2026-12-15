@@ -97,7 +97,7 @@ public final class HakugumaClawComboAbility extends DragonAbility<Hakuguma> {
         Hakuguma dragon = getUser();
         Stage stage = stage();
         if (stage.isSwipe()) swipesStarted++;
-        dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, stage.clip());
+        dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, stage.clip());
         dragon.getSoundHandler().playMovingEntityClip(stage.sound.get(), 1.0F, 1.0F, stage.soundTicks);
     }
 
@@ -135,7 +135,7 @@ public final class HakugumaClawComboAbility extends DragonAbility<Hakuguma> {
 
     @Override
     public void end() {
-        getUser().stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, stage().clip());
+        getUser().stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, stage().clip());
         nextClickQueued = false;
         super.end();
     }

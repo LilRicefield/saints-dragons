@@ -11,6 +11,14 @@ public interface DragonPartEntity {
     float getDamageMultiplier();
     void updateBounds(AABB bounds);
 
+    static boolean sameMount(@Nullable Entity entity, @Nullable Entity dragon) {
+        return entity != null && dragon != null && entity.getRootVehicle() == dragon.getRootVehicle();
+    }
+
+    default boolean ridesWith(@Nullable Entity entity) {
+        return sameMount(entity, getDragonParent());
+    }
+
     default boolean hurtParent(DamageSource source, float amount) {
         Entity parent = getDragonParent();
         Entity part = (Entity) this;

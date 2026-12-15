@@ -52,7 +52,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
         if (section.sectionType == STARTUP) {
             Cindervane dragon = getUser();
             String animation = dragon.isFlying() ? "bite_air" : "bite";
-            dragon.triggerAnim(CindervaneAnimationHandler.ACTION_CONTROLLER, animation);
+            dragon.triggerHitboxAnimation(CindervaneAnimationHandler.ACTION_CONTROLLER, animation);
             if (!dragon.level().isClientSide) {
                 dragon.getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_BITE.get(), 1.0f, 0.95f, CindervaneStatProfile.BiteAbility.SOUND_TICKS);
             }

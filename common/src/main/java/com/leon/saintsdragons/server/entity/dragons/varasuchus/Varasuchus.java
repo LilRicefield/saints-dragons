@@ -47,6 +47,8 @@ import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.Varasuc
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.interfaces.*;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapability;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.leon.saintsdragons.server.entity.part.VarasuchusCollisionState;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
@@ -100,7 +102,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public class Varasuchus extends RideableGroundDragon implements SemiAquaticDragon, ShakesScreen,
-        PassiveTreeDestroyer, ScentAssessingDragon {
+        PassiveTreeDestroyer, ScentAssessingDragon, MultipartDragon {
     private static final VarasuchusBrain DRAGON_BRAIN = new VarasuchusBrain();
     private static final ResourceKey<Structure> VARASUCHUS_ROOST_STRUCTURE = ResourceKey.create(
             Registries.STRUCTURE,
@@ -233,6 +235,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final VarasuchusAnimationHandler animationHandler = new VarasuchusAnimationHandler(this);
+    private final VarasuchusCollisionState collisionState = new VarasuchusCollisionState(this);
     private final VarasuchusInteractionHandler interactionHandler = new VarasuchusInteractionHandler(this);
     private final VarasuchusRiderController riderController;
     private final AnimationController<Varasuchus> movementController;
@@ -507,7 +510,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
         if (!isPhaseTwoActive()) {
             groundDashWindupTicks = VarasuchusStatProfile.DashAbility.PHASE_ONE_WINDUP_TICKS;
-            triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "dash_tail_swipe");
+            triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "dash_tail_swipe");
             if (!this.level().isClientSide) {
                 this.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_DASH_TAIL_SWIPE.get(), 1.0f, 1.0f, 100);
             }
@@ -519,7 +522,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             return;
         }
         lastDashWasRight = !lastDashWasRight;
-        triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER,
+        triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER,
                 lastDashWasRight ? "phase2_dash_right" : "phase2_dash_left");
         if (!this.level().isClientSide) {
             this.getSoundHandler().playMovingEntitySound(
@@ -736,6 +739,16 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     protected boolean blocksSeatedIdle() {
         return isBasking();
+    }
+
+    @Override
+    public VarasuchusCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
     }
 
     public VarasuchusBaskingHandler.Phase getBaskingPhase() {
@@ -1680,7 +1693,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     private void startWildRideSequence() {
         this.prepareForMounting();
-        this.stopTriggeredAnimation(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, "slash_barrage");
+        this.stopHitboxAnimation(VarasuchusAnimationHandler.FAST_ACTION_CONTROLLER, "slash_barrage");
         // The barrage sound can still be playing after the ability has ended.
         this.getSoundHandler().stopMovingEntitySound(ModSounds.VARASUCHUS_SLASH_BARRAGE.get());
         this.entityData.set(DATA_WILD_RIDE_ACTIVE, true);

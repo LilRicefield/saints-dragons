@@ -44,8 +44,11 @@ public final class DragonPartInteractionTargeting {
     }
 
     public static Predicate<Entity> filter(Predicate<Entity> predicate) {
-        return pickingInteraction
-                ? predicate.and(entity -> !(entity instanceof DragonPartEntity))
-                : predicate;
+        return filter(predicate, Minecraft.getInstance().getCameraEntity(), pickingInteraction);
+    }
+
+    public static Predicate<Entity> filter(Predicate<Entity> predicate, @Nullable Entity viewer, boolean interaction) {
+        return predicate.and(entity -> !(entity instanceof DragonPartEntity part)
+                || !interaction && !part.ridesWith(viewer));
     }
 }

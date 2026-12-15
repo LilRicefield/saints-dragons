@@ -58,7 +58,7 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
         }
         nextHit = 0;
         firstHitTargets.clear();
-        getUser().triggerAnim(controller(), animation());
+        getUser().triggerHitboxAnimation(controller(), animation());
     }
 
     @Override
@@ -129,7 +129,7 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
 
     @Override
     public void end() {
-        getUser().stopTriggeredAnimation(controller(), animation());
+        getUser().stopHitboxAnimation(controller(), animation());
         firstHitTargets.clear();
         super.end();
     }

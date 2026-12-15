@@ -65,7 +65,7 @@ public class AtroxiiaPreciseStrikeAbility extends DragonAbility<Atroxiia> {
     protected void beginSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
-            dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, "precise_strike");
+            dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, "precise_strike");
             dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_PRECISE_STRIKE.get(), 1.0f, 1.0f, AtroxiiaStatProfile.PreciseStrikeAbility.SOUND_TICKS);
         }
     }

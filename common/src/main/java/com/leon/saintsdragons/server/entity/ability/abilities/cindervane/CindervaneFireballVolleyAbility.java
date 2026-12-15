@@ -66,7 +66,7 @@ public class CindervaneFireballVolleyAbility extends DragonAbility<Cindervane> {
         if (section.sectionType == STARTUP) {
             ticksSinceVolley = VOLLEY_INTERVAL_TICKS;
             volleysFired = 0;
-            getUser().triggerAnim(CindervaneAnimationHandler.ACTION_CONTROLLER, "magma_volley");
+            getUser().triggerHitboxAnimation(CindervaneAnimationHandler.ACTION_CONTROLLER, "magma_volley");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_MAGMA_VOLLEY.get(), 2.0f, 1.0f, CindervaneStatProfile.FireballVolleyAbility.SOUND_TICKS);
             }

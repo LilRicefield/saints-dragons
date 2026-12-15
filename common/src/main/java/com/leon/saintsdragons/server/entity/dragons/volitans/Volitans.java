@@ -77,6 +77,8 @@ import com.leon.saintsdragons.server.entity.interfaces.PassiveTreeDestroyer;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import com.leon.saintsdragons.server.entity.interfaces.ScentAssessingDragon;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.leon.saintsdragons.server.entity.part.VolitansCollisionState;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -127,7 +129,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class Volitans extends RideableFlyingDragon implements DragonCombatLearner, SemiAquaticDragon, ShakesScreen, DragonAirCombatSettingsProvider, PassiveTreeDestroyer, ScentAssessingDragon {
+public class Volitans extends RideableFlyingDragon implements DragonCombatLearner, SemiAquaticDragon, ShakesScreen, DragonAirCombatSettingsProvider, PassiveTreeDestroyer, ScentAssessingDragon, MultipartDragon {
     private static final VolitansBrain DRAGON_BRAIN = new VolitansBrain();
     @Override
     protected boolean usesSharedGroundTravel() {
@@ -310,6 +312,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final DragonBreathPose breathPose = new DragonBreathPose(VolitansStatProfile.BreathPose.PROFILE);
+    private final VolitansCollisionState collisionState = new VolitansCollisionState(this);
     private static final DragonCombatAim.Profile BREATH_AIM = new DragonCombatAim.Profile(
             VolitansStatProfile.TorrentMiasmaAbility.MAX_AIM_YAW_DEGREES,
             VolitansStatProfile.TorrentMiasmaAbility.MAX_AIM_PITCH_DEGREES,
@@ -583,7 +586,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     public void playRoarAnimation(boolean airOrWater) {
-        triggerAnim(airOrWater ? VolitansAnimationHandler.FAST_ACTION_CONTROLLER : VolitansAnimationHandler.MOVEMENT_CONTROLLER,
+        triggerHitboxAnimation(airOrWater ? VolitansAnimationHandler.FAST_ACTION_CONTROLLER : VolitansAnimationHandler.MOVEMENT_CONTROLLER,
                 airOrWater ? "roar_air_water" : "roar");
         if (!level().isClientSide && !isBaby()) {
             stopRoarVisuals();
@@ -676,6 +679,16 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     @Override
+    public VolitansCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
+    }
+
+    @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return VolitansStatProfile.FlightAnimation.ANIMATION_PROFILE;
     }
@@ -743,7 +756,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     protected void onTakeoffStateStarted() {
-        triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
+        triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
         if (!isBaby()) {
             getSoundHandler().playMovingEntitySound(ModSounds.VOLITANS_TAKEOFF.get(), 2.0f, 1.0f, 50);
         }
@@ -974,7 +987,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
         beginRiderBackDash(launch);
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
-        triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_backwards");
+        triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_backwards");
         playBackwardDashSound();
     }
 
@@ -1005,7 +1018,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         Vec3 dashVec = new Vec3(forwardX * perTickSpeed, 0.0D, forwardZ * perTickSpeed);
         beginRiderForwardDash(dashVec);
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
-        triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_forward");
+        triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_forward");
         playForwardDashSound();
         return true;
     }
@@ -1034,7 +1047,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         beginRiderSideDodge(dodgeVector);
         setRiderNudgeSteerOffset(isLeft ? -90.0F : 90.0F);
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
-        triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, isLeft ? "dodge_left" : "dodge_right");
+        triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, isLeft ? "dodge_left" : "dodge_right");
         playDodgeSound();
     }
 
@@ -2241,7 +2254,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             return;
         }
         if (!level().isClientSide) {
-            triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+            triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
             if (!isBaby()) {
                 getSoundHandler().playMovingEntitySound(ModSounds.VOLITANS_LANDED.get(), 2.0f, 1.0f, 32);
             }
@@ -2384,7 +2397,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         beginRiderSideDodge(new Vec3(dodgeDirX * perTickSpeed, 0.0D, dodgeDirZ * perTickSpeed));
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
         aiGroundMobilityCooldownTicks = 20;
-        triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, isLeft ? "dodge_left" : "dodge_right");
+        triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, isLeft ? "dodge_left" : "dodge_right");
         playDodgeSound();
         return true;
     }
@@ -2419,7 +2432,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         beginRiderBackDash(launch);
         riderBackDashCooldownTicks = RIDER_BACK_DASH_COOLDOWN_TICKS;
         aiGroundMobilityCooldownTicks = 26;
-        triggerAnim(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_backwards");
+        triggerHitboxAnimation(VolitansAnimationHandler.MOVEMENT_CONTROLLER, "dash_backwards");
         playBackwardDashSound();
         return true;
     }
@@ -2981,7 +2994,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
             @Override
             public void onRiderLanded() {
-                triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
                 if (!isBaby()) {
                     getSoundHandler().playMovingEntitySound(ModSounds.VOLITANS_LANDED.get(), 2.0f, 1.0f, 32);
                 }

@@ -1,8 +1,8 @@
 package com.leon.saintsdragons.fabric.entity.part;
 
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonPartEntity;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
-import com.leon.saintsdragons.server.entity.part.IgnivorusHitboxes;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -34,7 +34,7 @@ public class FabricDragonPart extends Entity implements DragonPartEntity {
         super(FabricPartEntities.DRAGON_PART, parent.level());
         this.parent = parent;
         this.partIndex = index;
-        var region = IgnivorusHitboxes.REGIONS.get(index);
+        var region = ((MultipartDragon) parent).getCollisionState().regions().get(index);
         this.partName = region.name();
         this.damageMultiplier = region.damage();
         this.size = EntityDimensions.scalable(1.0F, 1.0F);
@@ -77,7 +77,7 @@ public class FabricDragonPart extends Entity implements DragonPartEntity {
 
     @Override
     public boolean isPickable() {
-        return !isRemoved() && getDragonParent() instanceof Ignivorus dragon
+        return !isRemoved() && getDragonParent() instanceof DragonEntity dragon
                 && dragon.isAlive() && !dragon.isBaby();
     }
 

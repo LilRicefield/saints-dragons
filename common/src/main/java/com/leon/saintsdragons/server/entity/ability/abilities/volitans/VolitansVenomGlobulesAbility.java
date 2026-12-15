@@ -62,7 +62,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
         releaseTicks = 0;
         resolved = false;
         committedAim = null;
-        getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_ready");
+        getUser().triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_ready");
         getUser().setPoisonBallCharging(true);
         if (!getUser().level().isClientSide) {
             getUser().getSoundHandler().playMovingEntitySound(
@@ -90,7 +90,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
             chargeTicks++;
             if (!holdLoopActive && chargeTicks >= READY_TICKS) {
                 holdLoopActive = true;
-                getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_hold");
+                getUser().triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_hold");
             }
             return;
         }
@@ -113,7 +113,7 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
             }
             shootAnimTriggered = true;
             releaseTicks = 0;
-            getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_shoot");
+            getUser().triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_shoot");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(
                         ModSounds.VOLITANS_POISON_BALL_SHOOT.get(),
@@ -204,9 +204,9 @@ public class VolitansVenomGlobulesAbility extends DragonAbility<Volitans> {
     private void resetState() {
         Volitans dragon = getUser();
         if (!dragon.level().isClientSide) {
-            dragon.stopTriggeredAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_ready");
-            dragon.stopTriggeredAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_hold");
-            if (!resolved) dragon.stopTriggeredAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_shoot");
+            dragon.stopHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_ready");
+            dragon.stopHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_hold");
+            if (!resolved) dragon.stopHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "poison_ball_shoot");
         }
         committedAim = null;
         getUser().setPoisonBallCharging(false);

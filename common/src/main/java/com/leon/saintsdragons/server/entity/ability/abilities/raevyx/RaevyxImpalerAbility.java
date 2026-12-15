@@ -48,7 +48,7 @@ public class RaevyxImpalerAbility extends DragonAbility<Raevyx> {
     protected void beginSection(DragonAbilitySection section) {
         if (section == null) return;
         if (section.sectionType == AbilitySectionType.STARTUP) {
-            getUser().triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "horn_gore");
+            getUser().triggerHitboxAnimation(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "horn_gore");
             if (!getUser().level().isClientSide) {
                 float pitch = 0.9f + getUser().getRandom().nextFloat() * 0.2f;
                 getUser().getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_HORNGORE.get(), 1.3f, pitch, RaevyxStatProfile.ImpalerAbility.SOUND_TICKS);

@@ -67,7 +67,7 @@ public final class AtroxiiaUnderwaterBiteAbility extends DragonAbility<Atroxiia>
     protected void beginSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
-            dragon.triggerAnim(AtroxiiaAnimationHandler.FAST_ACTION_CONTROLLER, "underwater_bite");
+            dragon.triggerHitboxAnimation(AtroxiiaAnimationHandler.FAST_ACTION_CONTROLLER, "underwater_bite");
             dragon.getSoundHandler().playMovingEntitySound(
                     ModSounds.ATROXIIA_UNDERWATER_BITE.get(), 1.0F, 1.0F, 20);
             appliedHit = false;

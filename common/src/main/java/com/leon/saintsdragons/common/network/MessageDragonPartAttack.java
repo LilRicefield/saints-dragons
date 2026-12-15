@@ -1,9 +1,10 @@
 package com.leon.saintsdragons.common.network;
 
 import com.leon.saintsdragons.platform.Services;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonPartEntity;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -30,8 +31,10 @@ public record MessageDragonPartAttack(int dragonId, UUID dragonUuid, int partInd
     public static void handle(MessageDragonPartAttack message, ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator()) return;
         Entity parent = player.serverLevel().getEntity(message.dragonId);
-        if (!(parent instanceof Ignivorus dragon) || !parent.getUUID().equals(message.dragonUuid)
+        if (!(parent instanceof DragonEntity dragon) || !(parent instanceof MultipartDragon multipart)
+                || !parent.getUUID().equals(message.dragonUuid)
                 || !dragon.isAlive() || dragon.isRemoved() || dragon.isBaby()
+                || DragonPartEntity.sameMount(player, dragon)
                 || !(parent instanceof DragonPartProvider provider)) return;
         Entity[] parts = provider.dragonParts();
         if (message.partIndex < 0 || message.partIndex >= parts.length) return;
@@ -45,7 +48,7 @@ public record MessageDragonPartAttack(int dragonId, UUID dragonUuid, int partInd
         Entity selected = null;
         for (Entity part : parts) {
             if (!(part instanceof DragonPartEntity region) || !part.isPickable()) continue;
-            var box = dragon.getCollisionState().bounds(region.getPartIndex()).inflate(0.15D);
+            var box = multipart.getCollisionState().bounds(region.getPartIndex()).inflate(0.15D);
             Vec3 hit = box.contains(eye) ? eye : box.clip(eye, end).orElse(null);
             if (hit == null) continue;
             double distance = eye.distanceToSqr(hit);

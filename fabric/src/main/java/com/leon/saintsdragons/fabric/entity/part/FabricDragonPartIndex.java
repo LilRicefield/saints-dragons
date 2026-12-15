@@ -1,6 +1,6 @@
 package com.leon.saintsdragons.fabric.entity.part;
 
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -22,7 +22,7 @@ public final class FabricDragonPartIndex {
 
     private static final int MAX_COLUMNS_PER_DRAGON = 256;
     private final Level level;
-    private final Map<Ignivorus, Entry> entries = new IdentityHashMap<>();
+    private final Map<DragonEntity, Entry> entries = new IdentityHashMap<>();
     private final Map<Long, Set<Entry>> columns = new HashMap<>();
     private final Set<Entry> oversized = new HashSet<>();
 
@@ -30,7 +30,7 @@ public final class FabricDragonPartIndex {
         this.level = level;
     }
 
-    public void update(Ignivorus dragon, FabricDragonPart[] parts) {
+    public void update(DragonEntity dragon, FabricDragonPart[] parts) {
         if (dragon.level() != level || dragon.isRemoved() || !dragon.isAlive() || dragon.isBaby() || parts.length == 0) {
             remove(dragon);
             return;
@@ -71,7 +71,7 @@ public final class FabricDragonPartIndex {
         }
     }
 
-    public void remove(Ignivorus dragon) {
+    public void remove(DragonEntity dragon) {
         Entry entry = entries.remove(dragon);
         if (entry != null) removeColumns(entry);
     }
@@ -110,7 +110,7 @@ public final class FabricDragonPartIndex {
             }
         }
         for (Entry entry : candidates) {
-            Ignivorus dragon = entry.dragon;
+            DragonEntity dragon = entry.dragon;
             if (dragon == except || dragon.level() != level || dragon.isRemoved() || !dragon.isAlive()
                     || dragon.isBaby() || !entry.bounds.intersects(area)) continue;
             for (FabricDragonPart part : entry.parts) {
@@ -122,12 +122,12 @@ public final class FabricDragonPartIndex {
     }
 
     private static final class Entry {
-        final Ignivorus dragon;
+        final DragonEntity dragon;
         FabricDragonPart[] parts;
         AABB bounds;
         final int minX, maxX, minZ, maxZ;
 
-        Entry(Ignivorus dragon, FabricDragonPart[] parts, AABB bounds, int minX, int maxX, int minZ, int maxZ) {
+        Entry(DragonEntity dragon, FabricDragonPart[] parts, AABB bounds, int minX, int maxX, int minZ, int maxZ) {
             this.dragon = dragon;
             this.parts = parts;
             this.bounds = bounds;

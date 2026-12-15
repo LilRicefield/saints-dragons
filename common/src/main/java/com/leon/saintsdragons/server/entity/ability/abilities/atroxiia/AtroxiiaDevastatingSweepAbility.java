@@ -52,7 +52,7 @@ public class AtroxiiaDevastatingSweepAbility extends DragonAbility<Atroxiia> {
     protected void beginSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == STARTUP) {
             Atroxiia dragon = getUser();
-            dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, "devastating_sweep");
+            dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, "devastating_sweep");
             dragon.getSoundHandler().playMovingEntitySound(ModSounds.ATROXIIA_DEVASTATING_SWEEP.get(), 1.4f, 1.0f, AtroxiiaStatProfile.DevastatingSweepAbility.SOUND_TICKS);
             appliedHit = false;
         }

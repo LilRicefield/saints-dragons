@@ -60,7 +60,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
             resolved = false;
             releaseTicks = 0;
             shootAnimTriggered = false;
-            getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating");
+            getUser().triggerHitboxAnimation(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.GroundEatingAbility.GROUND_EATING_SOUND_TICKS);
             }
@@ -81,7 +81,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
 
         if (releaseRequested) {
             if (cancelRequested) {
-                getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_cancel");
+                getUser().triggerHitboxAnimation(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_cancel");
                 if (!getUser().level().isClientSide) {
                     getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING_CANCEL.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.GroundEatingAbility.GROUND_EATING_CANCEL_SOUND_TICKS);
                 }
@@ -91,7 +91,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
             }
 
             if (!shootAnimTriggered) {
-                getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_shoot");
+                getUser().triggerHitboxAnimation(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_shoot");
                 if (!getUser().level().isClientSide) {
                     getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_GROUND_EATING_SHOOT.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.GroundEatingAbility.GROUND_EATING_SHOOT_SOUND_TICKS);
                 }
@@ -110,7 +110,7 @@ public class StegonautGroundEatingAbility extends DragonAbility<Stegonaut> {
 
         chargeTicks++;
         if (!holdLoopActive && chargeTicks >= HOLD_LOOP_TRIGGER_TICKS) {
-            getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_hold");
+            getUser().triggerHitboxAnimation(StegonautAnimationHandler.ACTION_CONTROLLER, "ground_eating_hold");
             holdLoopActive = true;
         }
     }

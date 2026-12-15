@@ -1,7 +1,16 @@
 package com.leon.saintsdragons.forge.mixin;
 
-import com.leon.saintsdragons.forge.entity.part.ForgeIgnivorusPartManager;
+import com.leon.saintsdragons.forge.entity.part.ForgeDragonPartManager;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
+import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
+import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
+import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -14,15 +23,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Ignivorus.class)
-public abstract class IgnivorusMultipartMixin implements IForgeEntity, DragonPartProvider {
+@Mixin({Ignivorus.class, Raevyx.class, Cindervane.class, Volitans.class, Varasuchus.class, Atroxiia.class,
+        Stegonaut.class, Hakuguma.class, Sylvestria.class})
+public abstract class DragonMultipartMixin implements IForgeEntity, DragonPartProvider {
 
     @Unique
-    private ForgeIgnivorusPartManager saintsdragons$forgePartManager;
+    private ForgeDragonPartManager saintsdragons$forgePartManager;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void onConstruct(EntityType<?> type, Level level, CallbackInfo ci) {
-        this.saintsdragons$forgePartManager = new ForgeIgnivorusPartManager((Ignivorus) (Object) this);
+        this.saintsdragons$forgePartManager = new ForgeDragonPartManager((DragonEntity) (Object) this);
     }
 
     @Override

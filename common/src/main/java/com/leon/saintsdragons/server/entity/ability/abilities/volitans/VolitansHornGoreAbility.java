@@ -51,7 +51,7 @@ public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
             return;
         }
         if (section.sectionType == STARTUP) {
-            getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "horn_gore");
+            getUser().triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "horn_gore");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(
                         ModSounds.VOLITANS_HORN_GORE.get(),

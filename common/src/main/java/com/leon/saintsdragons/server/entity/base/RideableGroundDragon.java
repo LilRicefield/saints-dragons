@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.server.ai.navigation.GroundLedgeJump;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
+import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -79,6 +80,9 @@ public abstract class RideableGroundDragon extends RideableDragonBase {
         riderJumpRequested = false;
         if (!level().isClientSide) {
             tickGroundJumpState();
+        }
+        if (this instanceof DragonPartProvider parts) {
+            parts.updateDragonParts();
         }
     }
 

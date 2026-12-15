@@ -25,6 +25,8 @@ import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.Sylvestr
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaWildHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.leon.saintsdragons.server.entity.part.SylvestriaCollisionState;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
@@ -80,7 +82,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class Sylvestria extends RideableFlyingDragon {
+public class Sylvestria extends RideableFlyingDragon implements MultipartDragon {
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.sylvestria.grumble1",
                     ModSounds.SYLVESTRIA_GRUMBLE_1, 1.0F, 1.0F, 0.0F, false, false, false)
@@ -109,6 +111,7 @@ public class Sylvestria extends RideableFlyingDragon {
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final SylvestriaAnimationHandler animationHandler = new SylvestriaAnimationHandler(this);
+    private final SylvestriaCollisionState collisionState = new SylvestriaCollisionState(this);
     private final SylvestriaWildHandler wildHandler = new SylvestriaWildHandler(this);
     private final SylvestriaHarvestHandler harvestHandler = new SylvestriaHarvestHandler(this);
     private final AnimationController<Sylvestria> movementController;
@@ -179,9 +182,9 @@ public class Sylvestria extends RideableFlyingDragon {
     @Override
     public void onDeathAbilityStarted() {
         getAIMovement().stopAndClearAllMovement();
-        stopTriggeredAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
-        stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
-        stopTriggeredAnimation(AnimationHelper.FLIGHT_CONTROLLER, null);
+        stopHitboxAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
+        stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
+        stopHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, null);
     }
 
     @Override
@@ -189,7 +192,7 @@ public class Sylvestria extends RideableFlyingDragon {
         if (level().isClientSide || isDeadOrDying() || tickCount < eatingUntil) return;
         eatingUntil = tickCount + (isBaby() ? SylvestriaStatProfile.Entity.BABY_EAT_ANIMATION_TICKS
                 : SylvestriaStatProfile.Entity.EAT_ANIMATION_TICKS);
-        stopTriggeredAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
+        stopHitboxAnimation(AnimationHelper.VOCAL_CONTROLLER, null);
         getSoundHandler().playVocal("eat");
     }
 
@@ -545,7 +548,7 @@ public class Sylvestria extends RideableFlyingDragon {
                         if (!isBaby()) return "grumble1";
                         if (!isInWaterOrBubble() && !isStayOrSitMuted()
                                 && getDeltaMovement().horizontalDistanceSqr() < 0.0001D) {
-                            triggerAnim(AnimationHelper.VOCAL_CONTROLLER, SylvestriaAnimationHandler.TONGUE_FLICK_TRIGGER);
+                            triggerHitboxAnimation(AnimationHelper.VOCAL_CONTROLLER, SylvestriaAnimationHandler.TONGUE_FLICK_TRIGGER);
                         }
                         return null;
                     });
@@ -725,7 +728,7 @@ public class Sylvestria extends RideableFlyingDragon {
     @Override
     protected void onSleepWakeUpImmediate() {
         super.onSleepWakeUpImmediate();
-        stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
+        stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
         clearSitTransitionState();
     }
 
@@ -784,7 +787,7 @@ public class Sylvestria extends RideableFlyingDragon {
 
     @Override
     protected void onTakeoffStateStarted() {
-        triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
+        triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, AnimationHelper.TAKEOFF);
         getSoundHandler().playMovingEntitySound(ModSounds.SYLVESTRIA_TAKEOFF.get(),
                 SylvestriaStatProfile.Sounds.TAKEOFF_VOLUME, 1.0F,
                 SylvestriaStatProfile.Sounds.TAKEOFF_TICKS + SylvestriaStatProfile.Sounds.TAIL_TICKS);
@@ -800,12 +803,22 @@ public class Sylvestria extends RideableFlyingDragon {
         if (!onGround() || isInWaterOrBubble() || isInLava()) {
             return;
         }
-        triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+        triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
         getSoundHandler().playMovingEntitySound(ModSounds.SYLVESTRIA_LANDED.get(),
                 SylvestriaStatProfile.Sounds.LANDED_VOLUME, 1.0F,
                 SylvestriaStatProfile.Sounds.LANDED_TICKS + SylvestriaStatProfile.Sounds.TAIL_TICKS);
         startStandardLandedRecovery(SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
         lockRiderControls(SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
+    }
+
+    @Override
+    public SylvestriaCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
     }
 
     @Override

@@ -39,7 +39,7 @@ public final class SylvestriaWarningAbility extends DragonAbility<Sylvestria> {
     protected void beginSection(DragonAbilitySection section) {
         if (section == null || section.sectionType != STARTUP) return;
         getUser().setGroundFeatherFlareLocked(true);
-        getUser().triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, SylvestriaAnimationHandler.WARNING_TRIGGER);
+        getUser().triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, SylvestriaAnimationHandler.WARNING_TRIGGER);
         if (!getUser().level().isClientSide) {
             getUser().getSoundHandler().playMovingEntitySound(ModSounds.SYLVESTRIA_WARNING.get(),
                     Wild.WARN_SOUND_VOLUME, 1.0F, Wild.WARN_ANIMATION_TICKS);
@@ -59,7 +59,7 @@ public final class SylvestriaWarningAbility extends DragonAbility<Sylvestria> {
     @Override
     public void end() {
         getUser().setGroundFeatherFlareLocked(false);
-        getUser().stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, SylvestriaAnimationHandler.WARNING_TRIGGER);
+        getUser().stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, SylvestriaAnimationHandler.WARNING_TRIGGER);
         super.end();
     }
 }

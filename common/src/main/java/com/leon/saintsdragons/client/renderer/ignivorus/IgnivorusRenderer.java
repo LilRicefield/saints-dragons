@@ -4,28 +4,18 @@ import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import net.minecraft.resources.ResourceLocation;
 import com.leon.saintsdragons.client.model.ignivorus.IgnivorusModel;
-import com.leon.saintsdragons.client.renderer.RenderPassContext;
 import com.leon.saintsdragons.client.renderer.vfx.*;
 import com.leon.saintsdragons.client.renderer.layer.ignivorus.IgnivorusGlowLayer;
 import com.leon.saintsdragons.client.renderer.layer.ignivorus.IgnivorusNightEmissiveLayer;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
-import com.leon.saintsdragons.server.entity.part.IgnivorusHitboxes;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.RenderUtils;
 
-import java.util.HashMap;
-import java.util.Map;
 
 public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/ignivorus.json");
@@ -139,7 +129,6 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
             IgnivorusSkyfallChargeRenderer.render(entity, TRACKED_BONES, this::getBoneWorldPosition,
                     poseStack, bufferSource, partialTick);
             IgnivorusFireballMouthRenderer.render(entity, mouth, poseStack, bufferSource, partialTick);
-            captureCollisionPose(entity);
             DragonDiveTrailRenderer.render(entity,
                     getBoneWorldPosition(DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE),
                     getBoneWorldPosition(DragonDiveTrailRenderer.RIGHT_WING_TRAIL_BONE),
@@ -154,47 +143,5 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
         if (super.shouldRender(entity, frustum, camX, camY, camZ)) return true;
         return entity.isBreathingFire() && entity.distanceToSqr(camX, camY, camZ) <= 512.0D * 512.0D
                 && frustum.isVisible(entity.getBoundingBox().inflate(ExpandingBreathSection.DEFAULT_RANGE + 32.0D));
-    }
-
-    private final Map<String, Matrix4f> collisionTransforms = new HashMap<>();
-
-    @Override
-    public void render(Ignivorus entity, float yaw, float partialTick, PoseStack poses,
-                       MultiBufferSource buffers, int light) {
-        collisionTransforms.clear();
-        try {
-            super.render(entity, yaw, partialTick, poses, buffers, light);
-        } finally {
-            collisionTransforms.clear();
-        }
-    }
-
-    @Override
-    public void renderRecursively(PoseStack poses, Ignivorus entity, GeoBone bone, RenderType type, MultiBufferSource buffers, VertexConsumer vertices, boolean reRender,
-                                  float partialTick, int light, int overlay, float red, float green, float blue, float alpha) {
-        super.renderRecursively(poses, entity, bone, type, buffers, vertices, reRender, partialTick,
-                light, overlay, red, green, blue, alpha);
-        if (reRender || entity.isBaby()
-                || !RenderPassContext.isExtractionAllowed(entity.getId())
-                || !IgnivorusHitboxes.BONES.contains(bone.getName())) return;
-        poses.pushPose();
-        try {
-            RenderUtils.prepMatrixForBone(poses, bone);
-            collisionTransforms.put(bone.getName(), RenderUtils.invertAndMultiplyMatrices(
-                    poses.last().pose(), this.entityRenderTranslations));
-        } finally {
-            poses.popPose();
-        }
-    }
-
-    private void captureCollisionPose(Ignivorus entity) {
-        if (lastBakedModel == null || collisionTransforms.isEmpty()) return;
-        var regions = IgnivorusHitboxes.REGIONS;
-        AABB[] snapshot = new AABB[regions.size()];
-        for (int i = 0; i < snapshot.length; i++) {
-            snapshot[i] = DragonBoneSurfaceSampler.bounds(
-                    lastBakedModel, collisionTransforms, regions.get(i).bones());
-        }
-        entity.getCollisionState().captureClientBounds(snapshot);
     }
 }

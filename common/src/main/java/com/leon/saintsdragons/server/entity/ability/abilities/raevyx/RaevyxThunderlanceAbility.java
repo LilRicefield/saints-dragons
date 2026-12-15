@@ -94,7 +94,7 @@ public class RaevyxThunderlanceAbility extends DragonAbility<Raevyx> {
             wyvern.setBeamGlowActive(true);
             wyvern.setBeaming(false);
             releaseEnergizedRedstone(wyvern);
-            wyvern.triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beam_start");
+            wyvern.triggerHitboxAnimation(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beam_start");
             if (!wyvern.level().isClientSide) {
                 float pitch = 0.9f + wyvern.getRandom().nextFloat() * 0.2f;
                 wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LIGHTNING_BEAM_START.get(), 1.8f, pitch, RaevyxStatProfile.ThunderlanceAbility.LIGHTNING_BEAM_START_SOUND_TICKS);
@@ -108,7 +108,7 @@ public class RaevyxThunderlanceAbility extends DragonAbility<Raevyx> {
             wyvern.setBeaming(true);
             if (learningTrial != 0) wyvern.getCombatLearning().releaseAttack(learningTrial);
             if (aiControlled) wyvern.setAiBeamDecision("firing");
-            wyvern.triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beaming");
+            wyvern.triggerHitboxAnimation(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beaming");
             beamLoopActive = true;
             if (!hasBeamFired) {
                 fireBeamOnce();
@@ -263,7 +263,7 @@ public class RaevyxThunderlanceAbility extends DragonAbility<Raevyx> {
 
     private void triggerBeamStop(Raevyx wyvern) {
         if (beamLoopActive || beamStartPlayed) {
-            wyvern.triggerAnim(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beam_stop");
+            wyvern.triggerHitboxAnimation(RaevyxAnimationHandler.FAST_ACTION_CONTROLLER, "lightning_beam_stop");
             if (!wyvern.level().isClientSide) {
                 float pitch = 0.95f + wyvern.getRandom().nextFloat() * 0.15f;
                 wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LIGHTNING_BEAM_STOP.get(), 1.6f, pitch, RaevyxStatProfile.ThunderlanceAbility.LIGHTNING_BEAM_STOP_SOUND_TICKS);

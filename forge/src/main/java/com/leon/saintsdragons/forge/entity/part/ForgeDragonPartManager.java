@@ -1,14 +1,14 @@
 package com.leon.saintsdragons.forge.entity.part;
 
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.part.DragonPartManager;
 
-public final class ForgeIgnivorusPartManager {
-    private final Ignivorus dragon;
+public final class ForgeDragonPartManager {
+    private final DragonEntity dragon;
     private final DragonPartManager<ForgeDragonPart> manager;
     private final ForgeDragonPart[] parts;
 
-    public ForgeIgnivorusPartManager(Ignivorus dragon) {
+    public ForgeDragonPartManager(DragonEntity dragon) {
         this.dragon = dragon;
         manager = new DragonPartManager<>(dragon, index -> new ForgeDragonPart(dragon, index));
         manager.initializeParts();

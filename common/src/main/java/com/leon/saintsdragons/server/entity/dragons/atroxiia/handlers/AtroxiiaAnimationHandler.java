@@ -114,11 +114,11 @@ public record AtroxiiaAnimationHandler(Atroxiia dragon) {
     }
 
     public void triggerJumpAnimation() {
-        dragon.triggerAnim(MOVEMENT_CONTROLLER, "jump");
+        dragon.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "jump");
     }
 
     public void triggerJumpLandedAnimation() {
-        dragon.triggerAnim(MOVEMENT_CONTROLLER, "jump_landed");
+        dragon.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "jump_landed");
     }
 
     public void setupInteractionController(AnimationController<Atroxiia> controller) {

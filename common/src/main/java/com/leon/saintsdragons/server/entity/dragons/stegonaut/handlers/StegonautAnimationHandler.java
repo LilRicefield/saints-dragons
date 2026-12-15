@@ -123,11 +123,11 @@ public class StegonautAnimationHandler {
     }
 
     public void triggerJumpAnimation() {
-        drake.triggerAnim(MOVEMENT_CONTROLLER, "jump");
+        drake.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "jump");
     }
 
     public void triggerJumpLandedAnimation() {
-        drake.triggerAnim(MOVEMENT_CONTROLLER, "jump_landed");
+        drake.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "jump_landed");
     }
 
     public void setupInteractionController(AnimationController<Stegonaut> controller) {

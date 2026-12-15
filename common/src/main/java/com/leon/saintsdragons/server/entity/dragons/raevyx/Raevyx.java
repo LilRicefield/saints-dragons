@@ -42,6 +42,8 @@ import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.entity.interfaces.*;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.leon.saintsdragons.server.entity.part.RaevyxCollisionState;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxAnimationHandler;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxSoundProfile;
@@ -126,7 +128,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class Raevyx extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider, DragonCombatLearner,
-        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier, MultipartDragon {
     private static final RaevyxBrain DRAGON_BRAIN = new RaevyxBrain();
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -249,6 +251,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private long flexShakeId;
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final DragonBreathPose breathPose = new DragonBreathPose(RaevyxStatProfile.BreathPose.PROFILE);
+    private final RaevyxCollisionState collisionState = new RaevyxCollisionState(this);
     public boolean landingFlag = false;
     public boolean landedFlag = false;
     public int landingTimer = 0;
@@ -563,7 +566,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return;
         }
         if (!level().isClientSide) {
-            triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+            triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
             getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LANDED.get(), 1.0f, 1.0f, 72);
             suppressSleep(60);
         }
@@ -890,6 +893,16 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     public DragonBreathPose getBreathPose() { return breathPose; }
 
+    @Override
+    public RaevyxCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
+    }
+
     public boolean isBeaming() { return getBooleanData(DATA_BEAMING); }
     public void setBeaming(boolean beaming) {
         boolean wasBeaming = getBooleanData(DATA_BEAMING);
@@ -1214,7 +1227,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     protected void onTakeoffStateStarted() {
         setLanded(false);
-        triggerAnim(AnimationHelper.FLIGHT_CONTROLLER,
+        triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER,
                 getControllingPassenger() != null ? AnimationHelper.RIDER_TAKEOFF : AnimationHelper.TAKEOFF);
         float pitch = 0.94f + getRandom().nextFloat() * 0.12f;
         getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_TAKEOFF.get(), 1.2f, pitch, 56);
@@ -1896,6 +1909,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             tickBreathPose();
             return;
         }
+        tickBreathPose();
         tickSittingState();
         tickFlightTakeoff();
         tickHurtSoundCooldown();
@@ -2439,7 +2453,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
             @Override
             public void onRiderLanded() {
-                triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
+                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
                 getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LANDED.get(), 1.0f, 1.0f, 72);
                 completeTouchdownLanding(LandingSource.RIDER);
                 lockRiderControls(30);

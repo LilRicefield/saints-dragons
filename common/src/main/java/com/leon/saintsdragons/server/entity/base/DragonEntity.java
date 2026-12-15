@@ -60,6 +60,8 @@ import com.leon.saintsdragons.server.entity.interfaces.DancingEntity;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapable;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapability;
 import com.leon.saintsdragons.server.entity.interfaces.SoundHandledDragon;
+import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.entity.handler.DragonAllyManager;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
@@ -847,7 +849,21 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected void triggerEatingAnimation() {
-        triggerAnim(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+        triggerHitboxAnimation(AnimationHelper.INTERACTION_CONTROLLER, AnimationHelper.EAT);
+    }
+
+    public void triggerHitboxAnimation(String controller, String animation) {
+        if (!level().isClientSide && this instanceof MultipartDragon multipart) {
+            multipart.getCollisionState().trigger(controller, animation);
+        }
+        triggerAnim(controller, animation);
+    }
+
+    public void stopHitboxAnimation(String controller, String animation) {
+        if (!level().isClientSide && this instanceof MultipartDragon multipart) {
+            multipart.getCollisionState().stop(controller, animation);
+        }
+        stopTriggeredAnimation(controller, animation);
     }
 
     public void playEatMovingSound() {
@@ -1729,6 +1745,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     public void remove(@NotNull Entity.RemovalReason reason) {
+        if (this instanceof DragonPartProvider parts) parts.removeDragonParts();
         if (brainUtilities != null) brainUtilities.clear();
         removeCodexEntryForTerminalRemoval(reason);
         if (shouldLogDragonRemoval(reason)) {
@@ -2326,11 +2343,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public void triggerSeatedIdleAnimation(String controller, String trigger) {
-        triggerAnim(controller, trigger);
+        triggerHitboxAnimation(controller, trigger);
     }
 
     public void stopSeatedIdleAnimation(String controller, String trigger) {
-        stopTriggeredAnimation(controller, trigger);
+        stopHitboxAnimation(controller, trigger);
     }
 
     public final void onRestStartled() {

@@ -48,7 +48,7 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
     protected void beginSection(DragonAbilitySection section) {
         if (section == null) return;
         if (section.sectionType == AbilitySectionType.STARTUP) {
-            getUser().triggerAnim(VarasuchusAnimationHandler.ACTION_CONTROLLER, "horn_gore");
+            getUser().triggerHitboxAnimation(VarasuchusAnimationHandler.ACTION_CONTROLLER, "horn_gore");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_HORNGORE.get(), 1.0f, 1.0f, VarasuchusStatProfile.HornGoreAbility.SOUND_TICKS);
             }

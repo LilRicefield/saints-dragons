@@ -47,7 +47,7 @@ public class StegonautChinSlamAbility extends DragonAbility<Stegonaut> {
             return;
         }
         if (section.sectionType == STARTUP) {
-            getUser().triggerAnim(StegonautAnimationHandler.ACTION_CONTROLLER, "chin_slam");
+            getUser().triggerHitboxAnimation(StegonautAnimationHandler.ACTION_CONTROLLER, "chin_slam");
             if (!getUser().level().isClientSide) {
                 getUser().getSoundHandler().playMovingEntitySound(ModSounds.STEGONAUT_CHIN_SLAM.get(), 1.0f, getUser().isBaby() ? 1.6f : 1.0f, StegonautStatProfile.ChinSlamAbility.SOUND_TICKS);
             }

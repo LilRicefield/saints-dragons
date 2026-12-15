@@ -6,4 +6,7 @@ public interface DragonPartProvider {
     Entity[] dragonParts();
 
     void updateDragonParts();
+
+    default void removeDragonParts() {
+    }
 }

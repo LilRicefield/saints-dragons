@@ -129,10 +129,10 @@ public final class HakugumaAnimationHandler {
     }
 
     public void triggerJumpAnimation() {
-        dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, JUMP);
+        dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, JUMP);
     }
 
     public void triggerJumpLandedAnimation() {
-        dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, JUMP_LANDED);
+        dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, JUMP_LANDED);
     }
 }

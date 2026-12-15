@@ -238,49 +238,14 @@
 				{
 					"name": "leftwingarmwebbing",
 					"parent": "leftwingarm",
-					"pivot": [23, 52, -27]
-				},
-				{
-					"name": "leftwingarmwebbing1",
-					"parent": "leftwingarmwebbing",
-					"pivot": [37, 42, -24],
+					"pivot": [23, 52, -27],
 					"cubes": [
-						{
-							"origin": [39, 52, -27],
-							"size": [16, 0, 56],
-							"uv": {
-								"north": {"uv": [16, 132], "uv_size": [16, 0]},
-								"east": {"uv": [-56, 132], "uv_size": [56, 0]},
-								"south": {"uv": [88, 132], "uv_size": [16, 0]},
-								"west": {"uv": [32, 132], "uv_size": [56, 0]},
-								"up": {"uv": [16, 76], "uv_size": [16, 56]},
-								"down": {"uv": [48, 132], "uv_size": [16, -56]}
-							}
-						}
-					]
-				},
-				{
-					"name": "leftwingarmwebbing2",
-					"parent": "leftwingarmwebbing",
-					"pivot": [37, 42, -24],
-					"cubes": [
-						{
-							"origin": [23, 52, -27],
-							"size": [16, 0, 56],
-							"uv": {
-								"north": {"uv": [0, 132], "uv_size": [16, 0]},
-								"east": {"uv": [-56, 132], "uv_size": [56, 0]},
-								"south": {"uv": [104, 132], "uv_size": [16, 0]},
-								"west": {"uv": [32, 132], "uv_size": [56, 0]},
-								"up": {"uv": [0, 76], "uv_size": [16, 56]},
-								"down": {"uv": [32, 132], "uv_size": [16, -56]}
-							}
-						}
+						{"origin": [23, 52, -27], "size": [32, 0, 56], "uv": [-56, 76]}
 					]
 				},
 				{
 					"name": "leftInnerEyespot",
-					"parent": "leftwingarmwebbing2",
+					"parent": "leftwingarmwebbing",
 					"pivot": [36.5, 52, -4.5]
 				},
 				{
@@ -302,49 +267,14 @@
 				{
 					"name": "leftwingtipwebbing",
 					"parent": "leftwingtip",
-					"pivot": [55, 52, -28]
-				},
-				{
-					"name": "leftwingtipwebbing1",
-					"parent": "leftwingtipwebbing",
-					"pivot": [69, 42, -24],
+					"pivot": [55, 52, -28],
 					"cubes": [
-						{
-							"origin": [83, 52, -28],
-							"size": [49, 0, 104],
-							"uv": {
-								"north": {"uv": [124, 104], "uv_size": [49, 0]},
-								"east": {"uv": [-8, 104], "uv_size": [104, 0]},
-								"south": {"uv": [277, 104], "uv_size": [49, 0]},
-								"west": {"uv": [173, 104], "uv_size": [104, 0]},
-								"up": {"uv": [124, 0], "uv_size": [49, 104]},
-								"down": {"uv": [201, 104], "uv_size": [49, -104]}
-							}
-						}
-					]
-				},
-				{
-					"name": "leftwingtipwebbing2",
-					"parent": "leftwingtipwebbing",
-					"pivot": [69, 42, -24],
-					"cubes": [
-						{
-							"origin": [55, 52, -28],
-							"size": [28, 0, 104],
-							"uv": {
-								"north": {"uv": [96, 104], "uv_size": [28, 0]},
-								"east": {"uv": [-8, 104], "uv_size": [104, 0]},
-								"south": {"uv": [326, 104], "uv_size": [28, 0]},
-								"west": {"uv": [173, 104], "uv_size": [104, 0]},
-								"up": {"uv": [96, 0], "uv_size": [28, 104]},
-								"down": {"uv": [173, 104], "uv_size": [28, -104]}
-							}
-						}
+						{"origin": [55, 52, -28], "size": [77, 0, 104], "uv": [-8, 0]}
 					]
 				},
 				{
 					"name": "leftOuterEyespot",
-					"parent": "leftwingtipwebbing2",
+					"parent": "leftwingtipwebbing",
 					"pivot": [65, 52, -7]
 				},
 				{
@@ -379,49 +309,14 @@
 				{
 					"name": "rightwingarmwebbing",
 					"parent": "rightwingarm",
-					"pivot": [-23, 52, -27]
-				},
-				{
-					"name": "rightwingarmwebbing1",
-					"parent": "rightwingarmwebbing",
-					"pivot": [-37, 42, -24],
+					"pivot": [-23, 52, -27],
 					"cubes": [
-						{
-							"origin": [-55, 52, -27],
-							"size": [16, 0, 56],
-							"uv": {
-								"north": {"uv": [32, 132], "uv_size": [-16, 0]},
-								"east": {"uv": [88, 132], "uv_size": [-56, 0]},
-								"south": {"uv": [104, 132], "uv_size": [-16, 0]},
-								"west": {"uv": [0, 132], "uv_size": [-56, 0]},
-								"up": {"uv": [32, 76], "uv_size": [-16, 56]},
-								"down": {"uv": [64, 132], "uv_size": [-16, -56]}
-							}
-						}
-					]
-				},
-				{
-					"name": "rightwingarmwebbing2",
-					"parent": "rightwingarmwebbing",
-					"pivot": [-37, 42, -24],
-					"cubes": [
-						{
-							"origin": [-39, 52, -27],
-							"size": [16, 0, 56],
-							"uv": {
-								"north": {"uv": [16, 132], "uv_size": [-16, 0]},
-								"east": {"uv": [88, 132], "uv_size": [-56, 0]},
-								"south": {"uv": [120, 132], "uv_size": [-16, 0]},
-								"west": {"uv": [0, 132], "uv_size": [-56, 0]},
-								"up": {"uv": [16, 76], "uv_size": [-16, 56]},
-								"down": {"uv": [48, 132], "uv_size": [-16, -56]}
-							}
-						}
+						{"origin": [-55, 52, -27], "size": [32, 0, 56], "uv": [-56, 76], "mirror": true}
 					]
 				},
 				{
 					"name": "rightInnerEyespot",
-					"parent": "rightwingarmwebbing2",
+					"parent": "rightwingarmwebbing",
 					"pivot": [-36.5, 52, -4.5]
 				},
 				{
@@ -435,49 +330,14 @@
 				{
 					"name": "rightwingtipwebbing",
 					"parent": "rightwingtip",
-					"pivot": [-55, 52, -28]
-				},
-				{
-					"name": "rightwingtipwebbing1",
-					"parent": "rightwingtipwebbing",
-					"pivot": [-69, 42, -24],
+					"pivot": [-55, 52, -28],
 					"cubes": [
-						{
-							"origin": [-132, 52, -28],
-							"size": [49, 0, 104],
-							"uv": {
-								"north": {"uv": [173, 104], "uv_size": [-49, 0]},
-								"east": {"uv": [277, 104], "uv_size": [-104, 0]},
-								"south": {"uv": [326, 104], "uv_size": [-49, 0]},
-								"west": {"uv": [96, 104], "uv_size": [-104, 0]},
-								"up": {"uv": [173, 0], "uv_size": [-49, 104]},
-								"down": {"uv": [250, 104], "uv_size": [-49, -104]}
-							}
-						}
-					]
-				},
-				{
-					"name": "rightwingtipwebbing2",
-					"parent": "rightwingtipwebbing",
-					"pivot": [-69, 42, -24],
-					"cubes": [
-						{
-							"origin": [-83, 52, -28],
-							"size": [28, 0, 104],
-							"uv": {
-								"north": {"uv": [124, 104], "uv_size": [-28, 0]},
-								"east": {"uv": [277, 104], "uv_size": [-104, 0]},
-								"south": {"uv": [354, 104], "uv_size": [-28, 0]},
-								"west": {"uv": [96, 104], "uv_size": [-104, 0]},
-								"up": {"uv": [124, 0], "uv_size": [-28, 104]},
-								"down": {"uv": [201, 104], "uv_size": [-28, -104]}
-							}
-						}
+						{"origin": [-132, 52, -28], "size": [77, 0, 104], "uv": [-8, 0], "mirror": true}
 					]
 				},
 				{
 					"name": "rightOuterEyespot",
-					"parent": "rightwingtipwebbing2",
+					"parent": "rightwingtipwebbing",
 					"pivot": [-65, 52, -7]
 				},
 				{

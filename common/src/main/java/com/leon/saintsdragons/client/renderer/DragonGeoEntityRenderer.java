@@ -1,10 +1,12 @@
 package com.leon.saintsdragons.client.renderer;
 
 import com.leon.saintsdragons.client.renderer.layer.VariantGlowLayer;
+import com.leon.saintsdragons.client.renderer.vfx.DragonBoneSurfaceSampler;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonRoarVfxRenderer;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -39,6 +41,9 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.RenderUtils;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> extends GeoEntityRenderer<T> {
     private static final double DIVE_TRAIL_RENDER_DISTANCE = 256.0D;
     private static final double DIVE_TRAIL_CULL_PADDING = 48.0D;
@@ -46,6 +51,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     private boolean renderedModelThisPass;
     private final Vector3f cubeNormal = new Vector3f();
     private final Vector4f cubePoint = new Vector4f();
+    private final Map<String, Matrix4f> hitboxTransforms = new HashMap<>();
 
     protected DragonGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
@@ -148,6 +154,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                        @NotNull PoseStack poseStack, @NotNull MultiBufferSource bufferSource, int packedLight) {
         this.lastBakedModel = null;
         this.renderedModelThisPass = false;
+        this.hitboxTransforms.clear();
         boolean extractWorldRenderData = !EntityPreviewRenderContext.isRendering()
                 && !ShaderPassCompatibility.isIrisShadowPass();
         try {
@@ -168,10 +175,12 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                 sampleLocators(entity);
                 renderRoarEffects(entity, poseStack, bufferSource, partialTick);
                 afterDragonRender(entity, poseStack, bufferSource, partialTick);
+                captureHitboxes(entity);
             }
         } finally {
             this.lastBakedModel = null;
             this.renderedModelThisPass = false;
+            this.hitboxTransforms.clear();
         }
     }
 
@@ -194,6 +203,31 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         }
 
         this.renderedModelThisPass = true;
+        if (animatable instanceof MultipartDragon multipart && !animatable.isBaby()
+                && RenderPassContext.isExtractionAllowed(animatable.getId())
+                && multipart.getCollisionState().capturesBone(bone.getName())) {
+            poseStack.pushPose();
+            try {
+                RenderUtils.prepMatrixForBone(poseStack, bone);
+                hitboxTransforms.put(bone.getName(), RenderUtils.invertAndMultiplyMatrices(
+                        poseStack.last().pose(), this.entityRenderTranslations));
+            } finally {
+                poseStack.popPose();
+            }
+        }
+    }
+
+    private void captureHitboxes(T entity) {
+        if (!(entity instanceof MultipartDragon multipart) || entity.isBaby()
+                || lastBakedModel == null || hitboxTransforms.isEmpty()) return;
+        float scale = getRenderScale(entity);
+        if (scale != 1.0F) hitboxTransforms.values().forEach(transform -> transform.scaleLocal(scale));
+        var regions = multipart.getCollisionState().regions();
+        AABB[] snapshot = new AABB[regions.size()];
+        for (int i = 0; i < snapshot.length; i++) {
+            snapshot[i] = DragonBoneSurfaceSampler.bounds(lastBakedModel, hitboxTransforms, regions.get(i).bones());
+        }
+        multipart.getCollisionState().captureClientBounds(snapshot);
     }
 
     @Override

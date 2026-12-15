@@ -67,7 +67,7 @@ public class AtroxiiaGungnirStabAbility extends DragonAbility<Atroxiia> {
         farNudgeApplied = false;
         Atroxiia dragon = getUser();
         committedAiYaw = dragon.getYRot();
-        dragon.triggerAnim(AnimationHelper.MOVEMENT_CONTROLLER, "gungnir_stab");
+        dragon.triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, "gungnir_stab");
         if (!dragon.level().isClientSide) {
             dragon.getSoundHandler().playMovingEntitySound(
                     ModSounds.ATROXIIA_GUNGNIR_STAB.get(), 1.0F, 1.0F, 60

@@ -83,7 +83,7 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
         appliedQuakeOneImpact = false;
         appliedQuakeTwoImpact = false;
         getUser().lockRiderControls(AtroxiiaStatProfile.HelheimQuakeAbility.CONTROL_LOCK_REFRESH_TICKS);
-        getUser().triggerAnim(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "helheim_quake1");
+        getUser().triggerHitboxAnimation(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "helheim_quake1");
         getUser().getSoundHandler().playMovingEntitySound(
                 ModSounds.ATROXIIA_HELHEIM_QUAKE_1.get(), 1.5F, 1.0F, 90
         );
@@ -134,7 +134,7 @@ public class AtroxiiaHelheimQuakeAbility extends DragonAbility<Atroxiia> {
     private void beginQuakeTwo() {
         phase = Phase.QUAKE_TWO;
         phaseTicks = 0;
-        getUser().triggerAnim(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "helheim_quake2");
+        getUser().triggerHitboxAnimation(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "helheim_quake2");
         getUser().getSoundHandler().playMovingEntitySound(
                 ModSounds.ATROXIIA_HELHEIM_QUAKE_2.get(), 1.5F, 1.0F, 70
         );

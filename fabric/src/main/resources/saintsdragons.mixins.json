@@ -30,6 +30,7 @@
   ],
   "mixins": [
     "BlockCollisionsMixin",
+    "ProjectileDragonPartMixin",
     "IvyWanderingTraderOffersMixin",
     "ChunkGeneratorStructureStateMixin",
     "FeatherFlareMobMixin",

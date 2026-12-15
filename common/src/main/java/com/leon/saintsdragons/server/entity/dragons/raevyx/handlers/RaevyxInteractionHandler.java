@@ -75,7 +75,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 consumeHeldItem(player, itemstack);
             }
 
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             dragon.playEatMovingSound();
             dragon.setFeedingCooldown(61);
             boolean hearty = itemstack.is(ModItems.HEARTY_DRAGON_MEAL.get());
@@ -141,7 +141,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 61,
                 hearty,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown,
@@ -165,7 +165,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 dragon.canFeed(),
                 22,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
@@ -211,7 +211,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
                 "entity.saintsdragons.raevyx.still_eating",
                 61,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     dragon.playEatMovingSound();
                 },
                 dragon::setFeedingCooldown
@@ -228,7 +228,7 @@ public class RaevyxInteractionHandler extends AbstractDragonInteractionHandler<R
             if (!player.getAbilities().instabuild) {
                 consumeHeldItem(player, itemstack);
             }
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             dragon.playEatMovingSound();
             dragon.setFeedingCooldown(22);
 

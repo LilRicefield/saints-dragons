@@ -109,8 +109,12 @@ public final class CollisionRig {
     }
 
     public Map<String, Matrix4f> matrices(float[] pose, float bodyYaw) {
+        return matrices(pose, bodyYaw, 1.0F);
+    }
+
+    public Map<String, Matrix4f> matrices(float[] pose, float bodyYaw, float scale) {
         Map<String, Matrix4f> result = new HashMap<>(bones.size());
-        Matrix4f root = new Matrix4f().rotateY((float) Math.toRadians(180.0F - bodyYaw));
+        Matrix4f root = new Matrix4f().scale(scale).rotateY((float) Math.toRadians(180.0F - bodyYaw));
         for (int i = 0; i < bones.size(); i++) matrix(i, pose, root, result);
         return result;
     }

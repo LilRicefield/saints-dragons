@@ -60,7 +60,7 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
         if (section.sectionType == STARTUP) {
             Varasuchus dragon = getUser();
             dragon.lockRiderControls(CONTROL_LOCK_TICKS);
-            dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tail_attack");
+            dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tail_attack");
             if (!dragon.level().isClientSide) {
                 dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_TAIL_ATTACK.get(), 1.0f, 1.0f, TAIL_ATTACK_SOUND_TICKS);
             }

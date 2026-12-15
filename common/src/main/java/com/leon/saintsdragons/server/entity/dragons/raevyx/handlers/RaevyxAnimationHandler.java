@@ -102,35 +102,35 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     }
 
     public void triggerDodgeLeftAnimation() {
-        wyvern.triggerAnim(MOVEMENT_CONTROLLER, "dodge_left");
+        wyvern.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "dodge_left");
         if (!wyvern.level().isClientSide) {
             wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
         }
     }
 
     public void triggerDodgeRightAnimation() {
-        wyvern.triggerAnim(MOVEMENT_CONTROLLER, "dodge_right");
+        wyvern.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "dodge_right");
         if (!wyvern.level().isClientSide) {
             wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
         }
     }
 
     public void triggerDodgeBackwardAnimation() {
-        wyvern.triggerAnim(MOVEMENT_CONTROLLER, "dash_backward");
+        wyvern.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "dash_backward");
         if (!wyvern.level().isClientSide) {
             wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
         }
     }
 
     public void triggerDodgeAirLeftAnimation() {
-        wyvern.triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, DODGE_AIR_LEFT);
+        wyvern.triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, DODGE_AIR_LEFT);
         if (!wyvern.level().isClientSide) {
             wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
         }
     }
 
     public void triggerDodgeAirRightAnimation() {
-        wyvern.triggerAnim(AnimationHelper.FLIGHT_CONTROLLER, DODGE_AIR_RIGHT);
+        wyvern.triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, DODGE_AIR_RIGHT);
         if (!wyvern.level().isClientSide) {
             wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
         }

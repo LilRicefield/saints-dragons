@@ -14,7 +14,6 @@ import java.util.List;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.network.MessageDragonRideInput;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import net.minecraft.nbt.CompoundTag;
@@ -1483,11 +1482,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         setLastRiderForward(0f);
         setLastRiderStrafe(0f);
         setGroundMoveStateFromAI(0);
-        if (this instanceof Ignivorus ignivorus) {
-            ignivorus.stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
-        } else {
-            stopTriggeredAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
-        }
+        stopHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, null);
         forceEndActiveAbility();
         setAggressive(false);
         setTarget(null);

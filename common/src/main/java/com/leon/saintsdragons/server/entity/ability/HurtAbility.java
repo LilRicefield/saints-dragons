@@ -67,7 +67,7 @@ public class HurtAbility<T extends DragonEntity> extends DragonAbility<T> {
         }
 
         if (animationTrigger != null) {
-            getUser().triggerAnim(controllerId, animationTrigger);
+            getUser().triggerHitboxAnimation(controllerId, animationTrigger);
         }
 
         if ("raevyx_hurt".equals(animationTrigger) && !getUser().level().isClientSide

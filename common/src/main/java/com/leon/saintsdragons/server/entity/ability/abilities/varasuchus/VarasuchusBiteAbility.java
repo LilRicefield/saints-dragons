@@ -97,7 +97,7 @@ public class VarasuchusBiteAbility extends DragonAbility<Varasuchus> {
                             1.0F, 1.0F, VarasuchusStatProfile.Basking.BITE_SOUND_TICKS);
                 }
             } else {
-                dragon.triggerAnim(VarasuchusAnimationHandler.ACTION_CONTROLLER, "bite");
+                dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.ACTION_CONTROLLER, "bite");
                 if (!dragon.level().isClientSide) {
                     dragon.getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_BITE1.get(), 1.0f, 1.0f, SOUND_TICKS);
                 }

@@ -3,7 +3,6 @@ package com.leon.saintsdragons.util.animation;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.interfaces.DancingEntity;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
@@ -101,19 +100,11 @@ public final class AnimationHelper {
     }
 
     public static void triggerRestAnimation(RideableDragonBase dragon, String animation) {
-        if (dragon instanceof Ignivorus ignivorus) {
-            ignivorus.triggerHitboxAnimation(MOVEMENT_CONTROLLER, animation);
-        } else {
-            dragon.triggerAnim(MOVEMENT_CONTROLLER, animation);
-        }
+        dragon.triggerHitboxAnimation(MOVEMENT_CONTROLLER, animation);
     }
 
     public static void stopRestAnimation(DragonEntity dragon) {
-        if (dragon instanceof Ignivorus ignivorus) {
-            ignivorus.stopHitboxAnimation(MOVEMENT_CONTROLLER, null);
-        } else {
-            dragon.stopTriggeredAnimation(MOVEMENT_CONTROLLER, null);
-        }
+        dragon.stopHitboxAnimation(MOVEMENT_CONTROLLER, null);
     }
 
     public static PlayState idle(AnimationState<?> state) {

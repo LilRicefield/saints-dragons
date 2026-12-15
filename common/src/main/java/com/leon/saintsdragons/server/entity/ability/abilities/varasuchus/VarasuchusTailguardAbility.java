@@ -75,7 +75,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             phase = Phase.STARTUP;
             phaseTicks = 0;
             dragon.lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
-            dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
+            dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
             dragon.getSoundHandler().playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_GUARDING.get(), 1.2f, 1.0f);
         }
     }
@@ -133,7 +133,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         phaseTicks = 0;
         Varasuchus dragon = getUser();
         dragon.lockRiderControls(PARRY_TICKS + BLEND_TICKS);
-        dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_parry");
+        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_parry");
         dragon.getSoundHandler().playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_PARRY.get(), 1.4f, 1.0f);
         applyParryHit();
         return true;
@@ -148,7 +148,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         phaseTicks = 0;
         Varasuchus dragon = getUser();
         dragon.lockRiderControls(CANCEL_TICKS + BLEND_TICKS);
-        dragon.triggerAnim(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_cancel");
+        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_cancel");
     }
 
     private void applyParryHit() {
@@ -202,7 +202,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
     @Override
     public void end() {
         if (isUsing() && (phase == Phase.STARTUP || phase == Phase.HOLD)) {
-            getUser().stopTriggeredAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
+            getUser().stopHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
         }
         super.end();
         resetState();

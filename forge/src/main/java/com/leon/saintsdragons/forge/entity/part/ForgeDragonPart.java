@@ -1,8 +1,8 @@
 package com.leon.saintsdragons.forge.entity.part;
 
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonPartEntity;
-import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
-import com.leon.saintsdragons.server.entity.part.IgnivorusHitboxes;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +26,7 @@ public class ForgeDragonPart extends PartEntity<Entity> implements DragonPartEnt
         super(parent);
 
         this.partIndex = index;
-        var region = IgnivorusHitboxes.REGIONS.get(index);
+        var region = ((MultipartDragon) parent).getCollisionState().regions().get(index);
         this.partName = region.name();
         this.damageMultiplier = region.damage();
         this.size = EntityDimensions.scalable(1.0F, 1.0F);
@@ -59,7 +59,7 @@ public class ForgeDragonPart extends PartEntity<Entity> implements DragonPartEnt
 
     @Override
     public boolean isPickable() {
-        return !isRemoved() && getDragonParent() instanceof Ignivorus dragon
+        return !isRemoved() && getDragonParent() instanceof DragonEntity dragon
                 && dragon.isAlive() && !dragon.isBaby();
     }
 

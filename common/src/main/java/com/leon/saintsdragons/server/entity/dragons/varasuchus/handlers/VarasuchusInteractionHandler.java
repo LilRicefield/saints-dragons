@@ -76,7 +76,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 food.shrink(1);
             }
 
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             playEatSound();
             dragon.setFeedingCooldown(40);
 
@@ -119,7 +119,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 dragon.canFeed(),
                 50,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     playEatSound();
                 },
                 dragon::setFeedingCooldown
@@ -165,7 +165,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 "entity.saintsdragons.varasuchus.still_eating",
                 61,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     playEatSound();
                 },
                 dragon::setFeedingCooldown
@@ -183,7 +183,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 food.shrink(1);
             }
 
-            dragon.triggerAnim("interaction", "eat");
+            dragon.triggerHitboxAnimation("interaction", "eat");
             playEatSound();
             dragon.setFeedingCooldown(50);
 
@@ -251,7 +251,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 50,
                 heartyMeal,
                 () -> {
-                    dragon.triggerAnim("interaction", "eat");
+                    dragon.triggerHitboxAnimation("interaction", "eat");
                     playEatSound();
                 },
                 dragon::setFeedingCooldown,

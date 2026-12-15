@@ -79,7 +79,7 @@ public class DragonSoundHandler {
             String controllerId = entry.controllerId() != null && !entry.controllerId().isEmpty() 
                 ? entry.controllerId() 
                 : "action";
-            dragon.triggerAnim(controllerId, vocalKey);
+            dragon.triggerHitboxAnimation(controllerId, vocalKey);
         }
 
         DragonSoundSpec vocalSpec = profile != null ? profile.getVocalSpec(this, dragon, vocalKey, entry) : null;

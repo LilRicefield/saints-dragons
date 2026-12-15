@@ -41,7 +41,7 @@ public class VolitansTorrentMiasmaAbility extends DragonAbility<Volitans> {
     @Override
     protected void endSection(DragonAbilitySection section) {
         if (section != null && section.sectionType == ACTIVE) {
-            getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "breath_end");
+            getUser().triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "breath_end");
             getUser().setBreathing(false);
             playBreathEndSound();
             getUser().setBreathMode(0); // always revert to water when breath stops
@@ -61,14 +61,14 @@ public class VolitansTorrentMiasmaAbility extends DragonAbility<Volitans> {
                 interrupt();
                 return;
             }
-            dragon.triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "breath_start");
+            dragon.triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "breath_start");
             dragon.setBreathing(false);
             dragon.startBreathIntro();
             playBreathStartSound();
             return;
         }
         if (section.sectionType == ACTIVE) {
-            dragon.triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "breathing");
+            dragon.triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "breathing");
             dragon.setBreathing(true);
             if (aiControlled) dragon.getBreathCombat().startedBreathing();
         }
@@ -129,7 +129,7 @@ public class VolitansTorrentMiasmaAbility extends DragonAbility<Volitans> {
 
     @Override
     public void interrupt() {
-        getUser().triggerAnim(VolitansAnimationHandler.ACTION_CONTROLLER, "breath_end");
+        getUser().triggerHitboxAnimation(VolitansAnimationHandler.ACTION_CONTROLLER, "breath_end");
         getUser().setBreathing(false);
         playBreathEndSound();
         getUser().setBreathMode(0); // always revert to water when breath is interrupted/released

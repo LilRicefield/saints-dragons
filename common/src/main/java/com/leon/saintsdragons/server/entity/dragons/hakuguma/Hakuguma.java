@@ -22,6 +22,8 @@ import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaSo
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaTamingHandler;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
+import com.leon.saintsdragons.server.entity.part.HakugumaCollisionState;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.serialization.Dynamic;
@@ -61,7 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public final class Hakuguma extends RideableGroundDragon {
+public final class Hakuguma extends RideableGroundDragon implements MultipartDragon {
     private static final HakugumaBrain BRAIN = new HakugumaBrain();
     private static final EntityDataAccessor<Long> ICE_BREATH_START =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.LONG);
@@ -75,6 +77,7 @@ public final class Hakuguma extends RideableGroundDragon {
             .build();
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final HakugumaAnimationHandler animationHandler = new HakugumaAnimationHandler(this);
+    private final HakugumaCollisionState collisionState = new HakugumaCollisionState(this);
     private final HakugumaRiderController riderController = new HakugumaRiderController(this);
     private final HakugumaInteractionHandler interactionHandler = new HakugumaInteractionHandler(this);
     private final HakugumaTamingHandler tamingController = new HakugumaTamingHandler(this);
@@ -546,6 +549,16 @@ public final class Hakuguma extends RideableGroundDragon {
             tickAnimationStates();
             harvestHandler.tick();
         }
+    }
+
+    @Override
+    public HakugumaCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
     }
 
     @Override

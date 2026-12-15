@@ -39,6 +39,8 @@ import com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers.AtroxiiaSo
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers.AtroxiiaTamingHandler;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
+import com.leon.saintsdragons.server.entity.part.AtroxiiaCollisionState;
+import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
@@ -89,7 +91,7 @@ import java.util.ArrayList;
 import java.util.function.Supplier;
 
 public class Atroxiia extends RideableGroundDragon implements ShakesScreen, PassiveTreeDestroyer, ScentAssessingDragon,
-        DragonSaddleCarrier, DragonChestCarrier {
+        DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
     public static final byte QUAKE_TAIL_FLASH_EVENT = 85;
     private int clientQuakeTailFlashTick = -100;
 
@@ -186,6 +188,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final AtroxiiaRiderController riderController = new AtroxiiaRiderController(this);
     private final AtroxiiaAnimationHandler animationHandler = new AtroxiiaAnimationHandler(this);
+    private final AtroxiiaCollisionState collisionState = new AtroxiiaCollisionState(this);
     private final AtroxiiaInteractionHandler interactionHandler = new AtroxiiaInteractionHandler(this);
     private final AtroxiiaTamingHandler tamingController = new AtroxiiaTamingHandler(this);
     private final ScreenShakeComponent screenShakeComponent;
@@ -684,6 +687,16 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         useRidingAbility(ModAbilities.ATROXIIA_SLITHER.getName());
     }
 
+    @Override
+    public AtroxiiaCollisionState getCollisionState() {
+        return collisionState;
+    }
+
+    @Override
+    protected boolean updatesModelPoseOnServer() {
+        return true;
+    }
+
     public boolean isSlithering() {
         return this.entityData.get(DATA_SLITHERING);
     }
@@ -693,7 +706,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         this.getNavigation().stop();
         setLastRiderForward(0.0F);
         setLastRiderStrafe(0.0F);
-        triggerAnim(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "slither");
+        triggerHitboxAnimation(AtroxiiaAnimationHandler.MOVEMENT_CONTROLLER, "slither");
     }
 
     public void startSlitherNudge(int durationTicks) {
