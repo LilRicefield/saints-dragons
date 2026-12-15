@@ -307,7 +307,7 @@ public final class IgnivorusStatProfile {
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double GROUND_WALK_SPEED = 0.13D;
-        public static final double GROUND_RUN_SPEED = 0.275D;
+        public static final double GROUND_RUN_SPEED = 0.4D;
         public static final int LEAP_STATE_NONE = 0;
         public static final int LEAP_STATE_TAKEOFF = 1;
         public static final int FLEX_COOLDOWN_TICKS = 200;

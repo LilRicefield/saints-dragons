@@ -181,7 +181,7 @@ final class DragonTravelController {
                 triedAlternate = false;
             }
         }
-        double speed = Math.max(1.0D, ((RideableFlyingDragon) dragon).getFlightSpeed());
+        double speed = cruiseSpeed();
         if (climbingOut) {
             if (dragon.getY() < groundEscape.climb().y - 0.5D) {
                 return movement.requestFlight(DragonFlightRequest.maneuver(
@@ -192,7 +192,7 @@ final class DragonTravelController {
         double approachRadius = Math.max(6.0D, dragon.getBbWidth() * 1.5D);
         if (!dragon.isTakeoff() && touchdown.subtract(dragon.position()).multiply(1, 0, 1).lengthSqr()
                 <= approachRadius * approachRadius) {
-            landing = movement.requestGroundTransition(touchdown, speed);
+            landing = movement.requestGroundTransition(touchdown, landingSpeed(speed));
             if (landing) return true;
         }
         if (landing && movement.hasActiveLandingTransition()) return true;
@@ -204,6 +204,17 @@ final class DragonTravelController {
         flightRetryAt = now + 100;
         clear();
         return false;
+    }
+
+    private double cruiseSpeed() {
+        RideableFlyingDragon flying = (RideableFlyingDragon) dragon;
+        var profile = flying.getFlightAnimationProfile();
+        return profile != null ? profile.speeds().aiCruise() : Math.max(1.0D, flying.getFlightSpeed());
+    }
+
+    private double landingSpeed(double cruise) {
+        return dragon instanceof DragonAirCombatSettingsProvider settings
+                ? settings.getAiAirCombatSettings().landingSpeed() : cruise;
     }
 
     private boolean tryAlternateLanding(Vec3 destination) {

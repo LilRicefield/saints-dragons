@@ -328,7 +328,8 @@ public final class SylvestriaWildHandler {
             return;
         }
 
-        if (phase == Phase.IDLE && dragon.isAerial() && !dragon.isHuntFoodPursuitActive()) {
+        if (phase == Phase.IDLE && dragon.isAerial() && !dragon.isHuntFoodPursuitActive()
+                && !dragon.getAIMovement().hasTravelFlight()) {
             setPhase(Phase.SETTLE, "landing-after-retreat");
         }
         if ((phase == Phase.IDLE || phase == Phase.FORAGE || phase == Phase.PERCH) && tryWarn(now)) return;
