@@ -1,0 +1,32 @@
+# Bite (Grounded/Underwater)
+Press [{attack}] to perform a crushing bite.
+
+# Horn Thrust (Grounded/Underwater)
+Press [{attack}] when swapped with [{melee}]. Rams the target with its horns, piercing armor. Pierces even deeper while Unshackled.
+
+# Tailguard (Grounded/Underwater)
+Hold [{primary}] to brace behind its tail. An attack from close range gets parried and punished with a counterstrike.
+
+# Tail Lash (Grounded)
+Press [{channel}]. A tail swipe that knocks the target away.
+
+# Unshackled (Grounded/Underwater)
+Press [{secondary}] to become Unshackled, changing its attacks. Press again to return.
+
+# Tailrush (Grounded)
+Double-tap [{forward}]. Lunges forward with a tail swipe.
+
+# Savage Bite (Grounded/Underwater/Unshackled)
+Press [{attack}]. A harder bite that replaces the regular one.
+
+# Onslaught (Grounded/Underwater/Unshackled)
+Press [{primary}]. A rapid flurry of slashes.
+
+# Claw (Grounded/Underwater/Unshackled)
+Press [{channel}]. A claw strike.
+
+# Savage Rush (Grounded/Unshackled)
+Double-tap [{forward}]. A clawing dash that replaces Tailrush.
+
+# Flex (Grounded)
+Press [{flex}]. A roar to show off, with its own version while Unshackled.

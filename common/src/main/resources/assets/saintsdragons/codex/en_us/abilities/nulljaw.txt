@@ -1,0 +1,8 @@
+# Bite (Grounded/Aerial)
+Press [{attack}]. A quick bite.
+
+# Teleport (Grounded/Aerial)
+Press [{primary}]. Teleports up to 16 blocks where you're looking, stopping short of anything in the way.
+
+# Invisibility (Grounded/Aerial)
+Press [{secondary}]. Turns Nulljaw and its rider invisible for 5 minutes. Press again to drop it. Dismounting ends it early.

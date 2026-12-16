@@ -22,28 +22,28 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.RECOVERY;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
-public class VarasuchusBite2Ability extends DragonAbility<Varasuchus> {
-    private static final int SOUND_TICKS = VarasuchusStatProfile.Bite2Ability.SOUND_TICKS;
-    private static final float BASE_DAMAGE = VarasuchusStatProfile.Bite2Ability.BASE_DAMAGE;
-    private static final float DEFAULT_ATTACK_DAMAGE = VarasuchusStatProfile.Bite2Ability.DEFAULT_ATTACK_DAMAGE;
-    private static final double RANGE = VarasuchusStatProfile.Bite2Ability.RANGE;
-    private static final double HITBOX_HALF_WIDTH = VarasuchusStatProfile.Bite2Ability.HITBOX_HALF_WIDTH;
-    private static final double HITBOX_HALF_HEIGHT = VarasuchusStatProfile.Bite2Ability.HITBOX_HALF_HEIGHT;
-    private static final double CLOSE_HIT_RANGE = VarasuchusStatProfile.Bite2Ability.CLOSE_HIT_RANGE;
-    private static final double ANGLE_DEGREES = VarasuchusStatProfile.Bite2Ability.ANGLE_DEGREES;
+public class VarasuchusSavageBiteAbility extends DragonAbility<Varasuchus> {
+    private static final int SOUND_TICKS = VarasuchusStatProfile.SavageBiteAbility.SOUND_TICKS;
+    private static final float BASE_DAMAGE = VarasuchusStatProfile.SavageBiteAbility.BASE_DAMAGE;
+    private static final float DEFAULT_ATTACK_DAMAGE = VarasuchusStatProfile.SavageBiteAbility.DEFAULT_ATTACK_DAMAGE;
+    private static final double RANGE = VarasuchusStatProfile.SavageBiteAbility.RANGE;
+    private static final double HITBOX_HALF_WIDTH = VarasuchusStatProfile.SavageBiteAbility.HITBOX_HALF_WIDTH;
+    private static final double HITBOX_HALF_HEIGHT = VarasuchusStatProfile.SavageBiteAbility.HITBOX_HALF_HEIGHT;
+    private static final double CLOSE_HIT_RANGE = VarasuchusStatProfile.SavageBiteAbility.CLOSE_HIT_RANGE;
+    private static final double ANGLE_DEGREES = VarasuchusStatProfile.SavageBiteAbility.ANGLE_DEGREES;
 
 
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.Bite2Ability.STARTUP_TICKS),
-            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.Bite2Ability.ACTIVE_TICKS),
-            new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.Bite2Ability.RECOVERY_TICKS)
+            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.SavageBiteAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.SavageBiteAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.SavageBiteAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
-    public VarasuchusBite2Ability(DragonAbilityType<Varasuchus, VarasuchusBite2Ability> type,
+    public VarasuchusSavageBiteAbility(DragonAbilityType<Varasuchus, VarasuchusSavageBiteAbility> type,
                                   Varasuchus user) {
-        super(type, user, TRACK, VarasuchusStatProfile.Bite2Ability.COOLDOWN_TICKS);
+        super(type, user, TRACK, VarasuchusStatProfile.SavageBiteAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -99,8 +99,8 @@ public class VarasuchusBite2Ability extends DragonAbility<Varasuchus> {
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         attack().hurtPhysical(dragon, target, source, damage);
-        Vec3 push = dragon.getLookAngle().scale(VarasuchusStatProfile.Bite2Ability.PUSH_STRENGTH);
-        target.push(push.x, dragon.isSwimming() ? VarasuchusStatProfile.Bite2Ability.AERIAL_OR_SWIM_LIFT : VarasuchusStatProfile.Bite2Ability.GROUND_LIFT, push.z);
+        Vec3 push = dragon.getLookAngle().scale(VarasuchusStatProfile.SavageBiteAbility.PUSH_STRENGTH);
+        target.push(push.x, dragon.isSwimming() ? VarasuchusStatProfile.SavageBiteAbility.AERIAL_OR_SWIM_LIFT : VarasuchusStatProfile.SavageBiteAbility.GROUND_LIFT, push.z);
     }
 
     private List<LivingEntity> findAllTargetsInCone() {
@@ -127,6 +127,6 @@ public class VarasuchusBite2Ability extends DragonAbility<Varasuchus> {
     }
 
     private float resolveBaseDamage() {
-        return getUser().getConfiguredAbilityDamage("bite_phase2", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("savage_bite", BASE_DAMAGE);
     }
 }

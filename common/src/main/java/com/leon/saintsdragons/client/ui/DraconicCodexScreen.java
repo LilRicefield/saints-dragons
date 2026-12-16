@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.network.MessageGlobalAllyManagement;
 import com.leon.saintsdragons.common.network.MessageGlobalAllyRequest;
 import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.client.ui.codex.CodexAbilitiesPanel;
 import com.leon.saintsdragons.client.ui.codex.CodexAllyPanel;
 import com.leon.saintsdragons.client.ui.codex.CodexPhysiologyPanel;
 import com.leon.saintsdragons.client.ui.codex.CodexDragonEntry;
@@ -55,6 +56,10 @@ public class DraconicCodexScreen extends Screen {
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/ecology_tab_closed.png");
     private static final ResourceLocation TAB_ALLY_CLOSED =
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/ally_tab_closed.png");
+    private static final ResourceLocation TAB_ABILITIES =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/abilities_tab.png");
+    private static final ResourceLocation TAB_ABILITIES_CLOSED =
+            SaintsDragonsCommon.rl("textures/gui/draconiccodex/abilities_tab_closed.png");
     private static final ResourceLocation HEALTH_ICON =
             SaintsDragonsCommon.rl("textures/gui/draconiccodex/icons/health_icon.png");
     private static final ResourceLocation ARMOR_ICON =
@@ -101,6 +106,7 @@ public class DraconicCodexScreen extends Screen {
     private final CodexDragonRenderer dragonRenderer = new CodexDragonRenderer();
     private final CodexEcologyPanel ecologyPanel = new CodexEcologyPanel();
     private final CodexAllyPanel allyPanel = new CodexAllyPanel(CODEX_EDIT_BOX, ADD_ICON, REMOVE_ICON);
+    private final CodexAbilitiesPanel abilitiesPanel = new CodexAbilitiesPanel();
     private final CodexPhysiologyPanel detailPanel = new CodexPhysiologyPanel(
             HEALTH_ICON, ARMOR_ICON, GENDER_ICON, HUNGER_ICON, HAPPINESS_ICON, VARIANT_ICON,
             BRUSHING_AVAILABLE_1, BRUSHING_AVAILABLE_2, BRUSHING_UNAVAILABLE, TRAITS_FRAME
@@ -227,9 +233,10 @@ public class DraconicCodexScreen extends Screen {
         tabPanel.drawTabs(guiGraphics, leftPos, topPos, activeTab,
                 TAB_PHYSIOLOGY, TAB_PHYSIOLOGY_CLOSED,
                 TAB_ECOLOGY, TAB_ECOLOGY_CLOSED,
-                TAB_ALLY, TAB_ALLY_CLOSED);
+                TAB_ALLY, TAB_ALLY_CLOSED,
+                TAB_ABILITIES, TAB_ABILITIES_CLOSED);
         detailPanel.draw(guiGraphics, this.font, activeTab, getSelectedEntry(),
-                leftPos, topPos, mouseX, mouseY, ecologyPage, ecologyPanel, allyPanel,
+                leftPos, topPos, mouseX, mouseY, ecologyPage, ecologyPanel, allyPanel, abilitiesPanel,
                 allyList, allyScrollOffset,
                 rerollPanel == null && rerollDragonId != null && rerollDragonId.equals(selectedDragonId));
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -321,6 +328,7 @@ public class DraconicCodexScreen extends Screen {
             ecologyPage = 1;
             ecologyPanel.resetLinkScroll();
         }
+        abilitiesPanel.resetScroll();
         updateAllyWidgetVisibility();
         updateEcologyWidgetVisibility();
         playCodexFlipSound();
@@ -338,6 +346,9 @@ public class DraconicCodexScreen extends Screen {
                     || ecologyPanel.handleItemScroll(mouseX, mouseY, delta)) {
                 return true;
             }
+        }
+        if (activeTab == CodexTab.ABILITIES && abilitiesPanel.handleScroll(mouseX, mouseY, delta)) {
+            return true;
         }
         if (activeTab == CodexTab.ALLY) {
             if (allyList.size() > CodexLayout.MAX_VISIBLE_ALLIES) {

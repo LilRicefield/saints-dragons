@@ -1,0 +1,26 @@
+# Slam (Grounded)
+Press [{attack}] to perform a slam.
+
+# Swipe (Grounded)
+Press [{attack}] when swapped with [{melee}] to perform a sweeping strike.
+
+# Underwater Bite (Underwater)
+Press [{attack}] while swimming. The only attack Atroxiia can use in water.
+
+# Devastating Sweep (Grounded)
+Press [{primary}]. A wide sweep that throws back everything around Atroxiia.
+
+# Helheim Quake (Grounded)
+Press [{secondary}]. A freezing quake that also turns nearby water to ice. Keep holding to follow with a second quake.
+
+# Gungnir Stab (Grounded)
+Tap [{channel}]. A leaping forward and piercing stab that freezes what it hits.
+
+# Precise Strike (Grounded)
+Hold [{channel}]. A focused triple-strike that freezes the target and drives it back.
+
+# Slither (Grounded)
+Double-tap [{forward}]. Atroxiia surges forward, knocking aside anything in its path.
+
+# Flex (Grounded)
+Press [{flex}]. Atroxiia shows off with a roar.

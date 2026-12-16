@@ -1,0 +1,35 @@
+# Flaming Bite (Grounded/Aerial)
+Press [{attack}]. A searing bite that sets the target ablaze and shoves it back.
+
+# Body Slam (Grounded)
+Press [{attack}] when swapped with [{melee}]. Ignivorus throws its whole weight down, hurling everything nearby away.
+
+# Magma Upheaval (Grounded)
+Tap [{primary}]. Waves of magma pillars erupt ahead.
+
+# Pyroclast (Grounded/Aerial)
+Hold [{primary}] to charge a fireball, then let go to launch it. The longer it charges, the bigger and harder it hits.
+
+# Infernal Breath (Grounded/Aerial)
+Hold [{channel}]. A torrent of fire that burns until the breath meter runs dry. The meter refills over time.
+
+# Skyfall (Grounded/Aerial)
+Press [{secondary}] at full health. Ignivorus sacrifices its vitality to unleash a devastating nova, dropping to low health.
+
+# Cataclysmic Charge (Grounded)
+Double-tap [{forward}]. Ignivorus barrels forward, trampling enemies and tunnelling through terrain when griefing is allowed. Double-tap again to stop.
+
+# Titan's Ascension (Grounded)
+Double-tap [{back}]. Ignivorus rises into its Titan form, changing its attacks. Double-tap again to return.
+
+# Wing Swipe (Grounded/In Titan's Ascension)
+Titan form, bite mode. Press [{attack}]. A sweeping wing strike that knocks back everything around it.
+
+# Stomp (Grounded/In Titan's Ascension)
+Press [{attack}] to perform a stomp. A quake that launches nearby enemies into the air.
+
+# Leaping Body Slam (Grounded/In Titan's Ascension)
+Double-tap [{forward}] to perform a forward leap and crashes down, flinging enemies away.
+
+# Flex (Grounded)
+Press [{flex}]. A roar to show off, with its own version in Titan form. Just for show.

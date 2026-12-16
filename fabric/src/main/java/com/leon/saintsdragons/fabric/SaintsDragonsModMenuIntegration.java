@@ -271,20 +271,21 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         varasuchusBuffer.maxHealth = varasuchusCurrent.maxHealth();
         varasuchusBuffer.armor = varasuchusCurrent.armor();
         varasuchusBuffer.swimSpeed = varasuchusCurrent.extraDouble("swim_speed", 1.45D);
-        varasuchusBuffer.bitePhase1 = varasuchusCurrent.abilityDamage("bite_phase1", 15.0D);
-        varasuchusBuffer.bitePhase2 = varasuchusCurrent.abilityDamage("bite_phase2", 25.0D);
-        varasuchusBuffer.tailAttack = varasuchusCurrent.abilityDamage("tail_attack", 7.0D);
-        varasuchusBuffer.tailguardParry = varasuchusCurrent.abilityDamage("tailguard_parry", 10.0D);
-        varasuchusBuffer.dashTailSwipe = varasuchusCurrent.abilityDamage("dash_tail_swipe", 10.0D);
-        varasuchusBuffer.dashClaw = varasuchusCurrent.abilityDamage("dash_claw", 15.0D);
-        varasuchusBuffer.clawAttack = varasuchusCurrent.abilityDamage("claw_attack", 8.0D);
-        varasuchusBuffer.hornPhase1 = varasuchusCurrent.abilityDamage("horn_gore_phase1", 8.0D);
-        varasuchusBuffer.hornPhase2 = varasuchusCurrent.abilityDamage("horn_gore_phase2", 15.8D);
+        varasuchusBuffer.biteDamage = varasuchusCurrent.abilityDamage("bite", 15.0D);
+        varasuchusBuffer.savageBiteDamage = varasuchusCurrent.abilityDamage("savage_bite", 25.0D);
+        varasuchusBuffer.tailLashDamage = varasuchusCurrent.abilityDamage("tail_lash", 7.0D);
+        varasuchusBuffer.tailguardParryDamage = varasuchusCurrent.abilityDamage("tailguard_parry", 10.0D);
+        varasuchusBuffer.tailrushDamage = varasuchusCurrent.abilityDamage("tailrush", 10.0D);
+        varasuchusBuffer.savageRushDamage = varasuchusCurrent.abilityDamage("savage_rush", 15.0D);
+        varasuchusBuffer.clawDamage = varasuchusCurrent.abilityDamage("claw", 12.0D);
+        varasuchusBuffer.hornThrustDamage = varasuchusCurrent.abilityDamage("horn_thrust", 8.0D);
+        varasuchusBuffer.hornThrustUnshackledDamage = varasuchusCurrent.abilityDamage("horn_thrust_unshackled", 15.8D);
+        varasuchusBuffer.onslaughtDamage = varasuchusCurrent.abilityDamage("onslaught", 15.0D);
         varasuchusBuffer.tamingChance = varasuchusCurrent.extraDouble("taming_chance", 16.6667D);
         varasuchusBuffer.tamingChanceBeef = varasuchusCurrent.extraDouble("taming_chance_beef", 16.6667D);
         varasuchusBuffer.tamingChanceTropical = varasuchusCurrent.extraDouble("taming_chance_tropical", 25.0D);
         varasuchusBuffer.legacyTaming = varasuchusCurrent.extraBoolean("legacy_taming", false);
-        varasuchusBuffer.eggHatchChanceNormal = varasuchusCurrent.extraDouble("egg_hatch_time_ticks_normal", 24000.0D);
+        varasuchusBuffer.eggHatchTimeTicksNormal = varasuchusCurrent.extraDouble("egg_hatch_time_ticks_normal", 24000.0D);
         varasuchusBuffer.aggressiveWild = varasuchusCurrent.extraBoolean("aggressive_wild", true);
 
         DragonAttributeConfig stegonautCurrent = loader.getConfig(DragonAttributeConfigLoader.STEGONAUT_ID);
@@ -1819,59 +1820,65 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(5.0D)
                 .setSaveConsumer(value -> buffer.swimSpeed = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.bite_phase1"), buffer.bitePhase1)
-                .setDefaultValue(defaults.abilityDamage("bite_phase1", 15.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.bite_damage"), buffer.biteDamage)
+                .setDefaultValue(defaults.abilityDamage("bite", 15.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.bitePhase1 = value)
+                .setSaveConsumer(value -> buffer.biteDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.bite_phase2"), buffer.bitePhase2)
-                .setDefaultValue(defaults.abilityDamage("bite_phase2", 25.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.savage_bite_damage"), buffer.savageBiteDamage)
+                .setDefaultValue(defaults.abilityDamage("savage_bite", 25.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.bitePhase2 = value)
+                .setSaveConsumer(value -> buffer.savageBiteDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.tail_attack"), buffer.tailAttack)
-                .setDefaultValue(defaults.abilityDamage("tail_attack", 7.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.tail_lash_damage"), buffer.tailLashDamage)
+                .setDefaultValue(defaults.abilityDamage("tail_lash", 7.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.tailAttack = value)
+                .setSaveConsumer(value -> buffer.tailLashDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.tailguard_parry"), buffer.tailguardParry)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.tailguard_parry_damage"), buffer.tailguardParryDamage)
                 .setDefaultValue(defaults.abilityDamage("tailguard_parry", 10.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.tailguardParry = value)
+                .setSaveConsumer(value -> buffer.tailguardParryDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.dash_tail_swipe"), buffer.dashTailSwipe)
-                .setDefaultValue(defaults.abilityDamage("dash_tail_swipe", 10.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.tailrush_damage"), buffer.tailrushDamage)
+                .setDefaultValue(defaults.abilityDamage("tailrush", 10.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.dashTailSwipe = value)
+                .setSaveConsumer(value -> buffer.tailrushDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.dash_claw"), buffer.dashClaw)
-                .setDefaultValue(defaults.abilityDamage("dash_claw", 15.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.savage_rush_damage"), buffer.savageRushDamage)
+                .setDefaultValue(defaults.abilityDamage("savage_rush", 15.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.dashClaw = value)
+                .setSaveConsumer(value -> buffer.savageRushDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.claw_attack"), buffer.clawAttack)
-                .setDefaultValue(defaults.abilityDamage("claw_attack", 8.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.claw_damage"), buffer.clawDamage)
+                .setDefaultValue(defaults.abilityDamage("claw", 12.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.clawAttack = value)
+                .setSaveConsumer(value -> buffer.clawDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_phase1"), buffer.hornPhase1)
-                .setDefaultValue(defaults.abilityDamage("horn_gore_phase1", 8.0D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_thrust_damage"), buffer.hornThrustDamage)
+                .setDefaultValue(defaults.abilityDamage("horn_thrust", 8.0D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.hornPhase1 = value)
+                .setSaveConsumer(value -> buffer.hornThrustDamage = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_phase2"), buffer.hornPhase2)
-                .setDefaultValue(defaults.abilityDamage("horn_gore_phase2", 15.8D))
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_thrust_unshackled_damage"), buffer.hornThrustUnshackledDamage)
+                .setDefaultValue(defaults.abilityDamage("horn_thrust_unshackled", 15.8D))
                 .setMin(0.0D)
                 .setMax(100000.0D)
-                .setSaveConsumer(value -> buffer.hornPhase2 = value)
+                .setSaveConsumer(value -> buffer.hornThrustUnshackledDamage = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.onslaught_damage"), buffer.onslaughtDamage)
+                .setDefaultValue(defaults.abilityDamage("onslaught", 15.0D))
+                .setMin(0.0D)
+                .setMax(100000.0D)
+                .setSaveConsumer(value -> buffer.onslaughtDamage = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_chance"), buffer.tamingChance)
                 .setDefaultValue(defaults.extraDouble("taming_chance", 16.6667D))
@@ -1879,23 +1886,23 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100.0D)
                 .setSaveConsumer(value -> buffer.tamingChance = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_beef"), buffer.tamingChanceBeef)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_chance_beef"), buffer.tamingChanceBeef)
                 .setDefaultValue(defaults.extraDouble("taming_chance_beef", 16.6667D))
                 .setMin(0.0D)
                 .setMax(100.0D)
                 .setSaveConsumer(value -> buffer.tamingChanceBeef = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_tropical"), buffer.tamingChanceTropical)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_chance_tropical"), buffer.tamingChanceTropical)
                 .setDefaultValue(defaults.extraDouble("taming_chance_tropical", 25.0D))
                 .setMin(0.0D)
                 .setMax(100.0D)
                 .setSaveConsumer(value -> buffer.tamingChanceTropical = value)
                 .build());
-        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.egg_hatch_time_ticks_normal"), buffer.eggHatchChanceNormal)
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.varasuchus.egg_hatch_time_ticks_normal"), buffer.eggHatchTimeTicksNormal)
                 .setDefaultValue(defaults.extraDouble("egg_hatch_time_ticks_normal", 24000.0D))
                 .setMin(20.0D)
                 .setMax(72000.0D)
-                .setSaveConsumer(value -> buffer.eggHatchChanceNormal = value)
+                .setSaveConsumer(value -> buffer.eggHatchTimeTicksNormal = value)
                 .build());
         entries.add(entryBuilder.startBooleanToggle(Component.translatable("config.saintsdragons.attributes.varasuchus.legacy_taming"), buffer.legacyTaming)
                 .setDefaultValue(defaults.extraBoolean("legacy_taming", false))
@@ -2740,15 +2747,16 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
 
         DragonAttributeConfig varasuchusCurrent = loader.getConfig(DragonAttributeConfigLoader.VARASUCHUS_ID);
         Map<String, DragonAbilityOverride> varasuchusAbilities = new HashMap<>(varasuchusCurrent.abilities());
-        setAbilityDamage(varasuchusAbilities, "bite_phase1", varasuchusBuffer.bitePhase1);
-        setAbilityDamage(varasuchusAbilities, "bite_phase2", varasuchusBuffer.bitePhase2);
-        setAbilityDamage(varasuchusAbilities, "tail_attack", varasuchusBuffer.tailAttack);
-        setAbilityDamage(varasuchusAbilities, "tailguard_parry", varasuchusBuffer.tailguardParry);
-        setAbilityDamage(varasuchusAbilities, "dash_tail_swipe", varasuchusBuffer.dashTailSwipe);
-        setAbilityDamage(varasuchusAbilities, "dash_claw", varasuchusBuffer.dashClaw);
-        setAbilityDamage(varasuchusAbilities, "claw_attack", varasuchusBuffer.clawAttack);
-        setAbilityDamage(varasuchusAbilities, "horn_gore_phase1", varasuchusBuffer.hornPhase1);
-        setAbilityDamage(varasuchusAbilities, "horn_gore_phase2", varasuchusBuffer.hornPhase2);
+        setAbilityDamage(varasuchusAbilities, "bite", varasuchusBuffer.biteDamage);
+        setAbilityDamage(varasuchusAbilities, "savage_bite", varasuchusBuffer.savageBiteDamage);
+        setAbilityDamage(varasuchusAbilities, "tail_lash", varasuchusBuffer.tailLashDamage);
+        setAbilityDamage(varasuchusAbilities, "tailguard_parry", varasuchusBuffer.tailguardParryDamage);
+        setAbilityDamage(varasuchusAbilities, "tailrush", varasuchusBuffer.tailrushDamage);
+        setAbilityDamage(varasuchusAbilities, "savage_rush", varasuchusBuffer.savageRushDamage);
+        setAbilityDamage(varasuchusAbilities, "claw", varasuchusBuffer.clawDamage);
+        setAbilityDamage(varasuchusAbilities, "horn_thrust", varasuchusBuffer.hornThrustDamage);
+        setAbilityDamage(varasuchusAbilities, "horn_thrust_unshackled", varasuchusBuffer.hornThrustUnshackledDamage);
+        setAbilityDamage(varasuchusAbilities, "onslaught", varasuchusBuffer.onslaughtDamage);
         DragonAttributeConfig updatedVarasuchus = new DragonAttributeConfig(
                 varasuchusBuffer.maxHealth,
                 varasuchusBuffer.armor,
@@ -2761,7 +2769,7 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                         "taming_chance", varasuchusBuffer.tamingChance,
                         "taming_chance_beef", varasuchusBuffer.tamingChanceBeef,
                         "taming_chance_tropical", varasuchusBuffer.tamingChanceTropical,
-                        "egg_hatch_time_ticks_normal", varasuchusBuffer.eggHatchChanceNormal
+                        "egg_hatch_time_ticks_normal", varasuchusBuffer.eggHatchTimeTicksNormal
                 ), varasuchusBuffer.walkSpeed, varasuchusBuffer.runSpeed)),
                 mergeConfigValues(varasuchusCurrent.extraBooleans(), Map.of(
                         "legacy_taming", varasuchusBuffer.legacyTaming,
@@ -3044,20 +3052,21 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double maxHealth;
         double armor;
         double swimSpeed;
-        double bitePhase1;
-        double bitePhase2;
-        double tailAttack;
-        double tailguardParry;
-        double dashTailSwipe;
-        double dashClaw;
-        double clawAttack;
-        double hornPhase1;
-        double hornPhase2;
+        double biteDamage;
+        double savageBiteDamage;
+        double tailLashDamage;
+        double tailguardParryDamage;
+        double tailrushDamage;
+        double savageRushDamage;
+        double clawDamage;
+        double hornThrustDamage;
+        double hornThrustUnshackledDamage;
+        double onslaughtDamage;
         double tamingChance;
         double tamingChanceBeef;
         double tamingChanceTropical;
         boolean legacyTaming;
-        double eggHatchChanceNormal;
+        double eggHatchTimeTicksNormal;
         boolean aggressiveWild;
     }
 

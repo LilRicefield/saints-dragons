@@ -1,0 +1,5 @@
+# Claw (Grounded/Aerial)
+Press [{attack}] to perform a claw strike.
+
+# Feather Flare (Grounded/Aerial)
+Press [{secondary}]. Sylvestria flares its feathers, blinding players and stunning creatures that are looking at it.

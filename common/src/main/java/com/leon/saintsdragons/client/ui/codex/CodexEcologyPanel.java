@@ -1,7 +1,6 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
-import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -18,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.io.BufferedReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -246,34 +244,11 @@ public class CodexEcologyPanel {
         if (definition == null) {
             return "";
         }
-        String text = readCodexText(definition.ecologyText());
+        String text = CodexTextReader.read(definition.ecologyText());
         if (!text.isBlank()) {
             return text;
         }
         return Component.translatable(definition.ecologyTranslationKey()).getString();
-    }
-
-    private String readCodexText(ResourceLocation path) {
-        String lang = Minecraft.getInstance().getLanguageManager().getSelected().toLowerCase(java.util.Locale.ROOT);
-        String localized = readCodexText(path, lang);
-        return localized.isBlank() ? readCodexText(path, "en_us") : localized;
-    }
-
-    private String readCodexText(ResourceLocation path, String lang) {
-        ResourceLocation resource = Ids.of(path.getNamespace(), "codex/" + lang + "/" + path.getPath());
-        try (BufferedReader reader = Minecraft.getInstance().getResourceManager().openAsReader(resource)) {
-            StringBuilder text = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (text.length() > 0) {
-                    text.append('\n');
-                }
-                text.append(line);
-            }
-            return text.toString();
-        } catch (Exception ignored) {
-            return "";
-        }
     }
 
     private void drawFavoriteFoods(GuiGraphics guiGraphics, Font font, int contentX, int startY,

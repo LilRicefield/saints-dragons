@@ -1,0 +1,20 @@
+# Bite (Grounded/Aerial)
+Press [{attack}] in bite mode. Just your regular bite
+
+# Raking Talons (Grounded)
+Press [{attack}] in talon mode, swapped with [{melee}]. Slashes with its talons and seizes the target. Taking off switches back to biting.
+
+# Twin Fang (Grounded/Aerial)
+Press [{primary}]. Two rapid bites in a row.
+
+# Magma Volley (Grounded/Aerial)
+Press [{secondary}]. Hurls volleys of molten fireballs ahead.
+
+# Kindle (Grounded/Aerial)
+Hold [{channel}]. Cindervane's body bursts into flame, burning anything close. Water and frost snuff it out.
+
+# Martyrfall (Aerial)
+With Kindle lit, crash into the ground from a height. The blast scorches everything nearby, but Cindervane gets hurt too.
+
+# Flex (Grounded)
+Press [{flex}]. Cindervane shows off with a roar.

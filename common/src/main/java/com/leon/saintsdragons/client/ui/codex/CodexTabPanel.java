@@ -7,15 +7,18 @@ public class CodexTabPanel {
     public void drawTabs(GuiGraphics guiGraphics, int leftPos, int topPos, CodexTab activeTab,
                          ResourceLocation physiology, ResourceLocation physiologyClosed,
                          ResourceLocation ecology, ResourceLocation ecologyClosed,
-                         ResourceLocation ally, ResourceLocation allyClosed) {
+                         ResourceLocation ally, ResourceLocation allyClosed,
+                         ResourceLocation abilities, ResourceLocation abilitiesClosed) {
         drawTab(guiGraphics, leftPos, topPos, CodexTab.PHYSIOLOGY, activeTab, physiology, physiologyClosed, 0);
         drawTab(guiGraphics, leftPos, topPos, CodexTab.ECOLOGY, activeTab, ecology, ecologyClosed, 1);
         drawTab(guiGraphics, leftPos, topPos, CodexTab.ALLY, activeTab, ally, allyClosed, 2);
+        drawTab(guiGraphics, leftPos, topPos, CodexTab.ABILITIES, activeTab, abilities, abilitiesClosed,
+                CodexLayout.ABILITIES_TAB_INDEX);
     }
 
     public CodexTab handleClick(double mouseX, double mouseY, int leftPos, int topPos) {
         if (mouseY < CodexLayout.getTabY(topPos, 0)
-                || mouseY > CodexLayout.getTabY(topPos, 2) + CodexLayout.TAB_HEIGHT) {
+                || mouseY > CodexLayout.getTabY(topPos, CodexLayout.ABILITIES_TAB_INDEX) + CodexLayout.TAB_HEIGHT) {
             return null;
         }
         if (isWithinTab(mouseX, mouseY, leftPos, topPos, 0)) {
@@ -26,6 +29,9 @@ public class CodexTabPanel {
         }
         if (isWithinTab(mouseX, mouseY, leftPos, topPos, 2)) {
             return CodexTab.ALLY;
+        }
+        if (isWithinTab(mouseX, mouseY, leftPos, topPos, CodexLayout.ABILITIES_TAB_INDEX)) {
+            return CodexTab.ABILITIES;
         }
         return null;
     }

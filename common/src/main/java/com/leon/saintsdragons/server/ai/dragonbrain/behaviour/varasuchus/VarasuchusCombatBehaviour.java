@@ -101,14 +101,14 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
             return;
         }
 
-        if (drake.isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT)) {
+        if (drake.isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED)) {
             decision("phase-shift");
             return;
         }
 
         if (shouldEnterPhaseTwo()) {
-            drake.combatManager.tryUseAbility(ModAbilities.VARASUCHUS_PHASE_SHIFT);
-            if (drake.isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT)) {
+            drake.combatManager.tryUseAbility(ModAbilities.VARASUCHUS_UNSHACKLED);
+            if (drake.isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED)) {
                 decision("phase-shift");
                 return;
             }
@@ -162,53 +162,53 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
         if (DragonTargetingHelper.isBiteOnlyPreyTarget(drake, target)) {
             double biteRange = getMeleeStopRange(target);
             DragonAbilityType<Varasuchus, ?> bite = phaseTwo
-                    ? ModAbilities.VARASUCHUS_BITE2 : ModAbilities.VARASUCHUS_BITE;
+                    ? ModAbilities.VARASUCHUS_SAVAGE_BITE : ModAbilities.VARASUCHUS_BITE;
             if (gap <= biteRange && canUse(bite)) {
                 return bite;
             }
             return null;
         }
 
-        if (gap <= CLAW_RANGE && canUse(ModAbilities.VARASUCHUS_HORN_GORE)) {
-            return ModAbilities.VARASUCHUS_HORN_GORE;
+        if (gap <= CLAW_RANGE && canUse(ModAbilities.VARASUCHUS_HORN_THRUST)) {
+            return ModAbilities.VARASUCHUS_HORN_THRUST;
         }
 
-        if (phaseTwo && gap <= BITE_RANGE && canUse(ModAbilities.VARASUCHUS_SLASH_BARRAGE)
+        if (phaseTwo && gap <= BITE_RANGE && canUse(ModAbilities.VARASUCHUS_ONSLAUGHT)
                 && drake.getRandom().nextFloat() < 0.30F) {
-            return ModAbilities.VARASUCHUS_SLASH_BARRAGE;
+            return ModAbilities.VARASUCHUS_ONSLAUGHT;
         }
 
         if (phaseTwo && gap <= HORN_RANGE) {
-            boolean biteReady = gap <= BITE_RANGE && canUse(ModAbilities.VARASUCHUS_BITE2);
+            boolean biteReady = gap <= BITE_RANGE && canUse(ModAbilities.VARASUCHUS_SAVAGE_BITE);
             boolean clawReady = canUse(ModAbilities.VARASUCHUS_CLAW);
             if (biteReady && clawReady) {
                 return drake.getRandom().nextBoolean()
-                        ? ModAbilities.VARASUCHUS_BITE2 : ModAbilities.VARASUCHUS_CLAW;
+                        ? ModAbilities.VARASUCHUS_SAVAGE_BITE : ModAbilities.VARASUCHUS_CLAW;
             }
-            if (biteReady) return ModAbilities.VARASUCHUS_BITE2;
+            if (biteReady) return ModAbilities.VARASUCHUS_SAVAGE_BITE;
             if (clawReady) return ModAbilities.VARASUCHUS_CLAW;
         }
 
         if (!phaseTwo && gap > CLAW_RANGE && gap <= HORN_RANGE
-                && canUse(ModAbilities.VARASUCHUS_TAIL_ATTACK) && drake.getRandom().nextFloat() < 0.35f) {
-            return ModAbilities.VARASUCHUS_TAIL_ATTACK;
+                && canUse(ModAbilities.VARASUCHUS_TAIL_LASH) && drake.getRandom().nextFloat() < 0.35f) {
+            return ModAbilities.VARASUCHUS_TAIL_LASH;
         }
 
         DragonAbilityType<Varasuchus, ?> bite = phaseTwo
-                ? ModAbilities.VARASUCHUS_BITE2 : ModAbilities.VARASUCHUS_BITE;
+                ? ModAbilities.VARASUCHUS_SAVAGE_BITE : ModAbilities.VARASUCHUS_BITE;
         if (gap <= BITE_RANGE && canUse(bite)) {
             return bite;
         }
 
-        if (gap <= HORN_RANGE && canUse(ModAbilities.VARASUCHUS_HORN_GORE)) {
-            return ModAbilities.VARASUCHUS_HORN_GORE;
+        if (gap <= HORN_RANGE && canUse(ModAbilities.VARASUCHUS_HORN_THRUST)) {
+            return ModAbilities.VARASUCHUS_HORN_THRUST;
         }
 
-        if (phaseTwo && gap <= BITE_RANGE && canUse(ModAbilities.VARASUCHUS_SLASH_BARRAGE)) {
-            return ModAbilities.VARASUCHUS_SLASH_BARRAGE;
+        if (phaseTwo && gap <= BITE_RANGE && canUse(ModAbilities.VARASUCHUS_ONSLAUGHT)) {
+            return ModAbilities.VARASUCHUS_ONSLAUGHT;
         }
-        if (!phaseTwo && gap > CLAW_RANGE && gap <= HORN_RANGE && canUse(ModAbilities.VARASUCHUS_TAIL_ATTACK)) {
-            return ModAbilities.VARASUCHUS_TAIL_ATTACK;
+        if (!phaseTwo && gap > CLAW_RANGE && gap <= HORN_RANGE && canUse(ModAbilities.VARASUCHUS_TAIL_LASH)) {
+            return ModAbilities.VARASUCHUS_TAIL_LASH;
         }
 
         return null;
@@ -230,11 +230,11 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
 
     private boolean isPerformingAttack() {
         return drake.isAbilityActive(ModAbilities.VARASUCHUS_BITE)
-            || drake.isAbilityActive(ModAbilities.VARASUCHUS_BITE2)
-            || drake.isAbilityActive(ModAbilities.VARASUCHUS_SLASH_BARRAGE)
+            || drake.isAbilityActive(ModAbilities.VARASUCHUS_SAVAGE_BITE)
+            || drake.isAbilityActive(ModAbilities.VARASUCHUS_ONSLAUGHT)
             || drake.isAbilityActive(ModAbilities.VARASUCHUS_CLAW)
-            || drake.isAbilityActive(ModAbilities.VARASUCHUS_HORN_GORE)
-            || drake.isAbilityActive(ModAbilities.VARASUCHUS_TAIL_ATTACK)
+            || drake.isAbilityActive(ModAbilities.VARASUCHUS_HORN_THRUST)
+            || drake.isAbilityActive(ModAbilities.VARASUCHUS_TAIL_LASH)
             || drake.isAbilityActive(ModAbilities.VARASUCHUS_TAILGUARD);
     }
 
@@ -266,7 +266,7 @@ public class VarasuchusCombatBehaviour extends DragonBehaviour<Varasuchus> {
 
     public boolean isMovementLocked() {
         return drake != null && (drake.isBasking() || isPerformingAttack()
-                || drake.isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT));
+                || drake.isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED));
     }
 
     private void stopMovement(String reason) {

@@ -14,12 +14,12 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 
-public class VarasuchusPhaseShiftAbility extends DragonAbility<Varasuchus> {
-    private static final int GROUND_TRANSITION_TICKS = VarasuchusStatProfile.PhaseShiftAbility.GROUND_TRANSITION_TICKS;      // 1.0417s
-    private static final int UNDERWATER_TRANSITION_TICKS = VarasuchusStatProfile.PhaseShiftAbility.UNDERWATER_TRANSITION_TICKS;  // 1.6667s
-    private static final int PHASE_TWO_SOUND_TICKS = VarasuchusStatProfile.PhaseShiftAbility.PHASE_TWO_SOUND_TICKS;        // 3.0s
-    private static final int PHASE_TWO_UNDERWATER_SOUND_TICKS = VarasuchusStatProfile.PhaseShiftAbility.PHASE_TWO_UNDERWATER_SOUND_TICKS;
-    private static final int PHASE_ONE_UNDERWATER_SOUND_TICKS = VarasuchusStatProfile.PhaseShiftAbility.PHASE_ONE_UNDERWATER_SOUND_TICKS;
+public class VarasuchusUnshackledAbility extends DragonAbility<Varasuchus> {
+    private static final int GROUND_TRANSITION_TICKS = VarasuchusStatProfile.UnshackledAbility.GROUND_TRANSITION_TICKS;      // 1.0417s
+    private static final int UNDERWATER_TRANSITION_TICKS = VarasuchusStatProfile.UnshackledAbility.UNDERWATER_TRANSITION_TICKS;  // 1.6667s
+    private static final int PHASE_TWO_SOUND_TICKS = VarasuchusStatProfile.UnshackledAbility.PHASE_TWO_SOUND_TICKS;        // 3.0s
+    private static final int PHASE_TWO_UNDERWATER_SOUND_TICKS = VarasuchusStatProfile.UnshackledAbility.PHASE_TWO_UNDERWATER_SOUND_TICKS;
+    private static final int PHASE_ONE_UNDERWATER_SOUND_TICKS = VarasuchusStatProfile.UnshackledAbility.PHASE_ONE_UNDERWATER_SOUND_TICKS;
     private static final DragonAbilitySection[] TRACK_GROUND = new DragonAbilitySection[] {
             new AbilitySectionDuration(STARTUP, GROUND_TRANSITION_TICKS),
             new AbilitySectionInstant(ACTIVE)
@@ -33,8 +33,8 @@ public class VarasuchusPhaseShiftAbility extends DragonAbility<Varasuchus> {
     private final boolean underwaterTransition;
     private boolean phaseToggleApplied;
 
-    public VarasuchusPhaseShiftAbility(DragonAbilityType<Varasuchus, VarasuchusPhaseShiftAbility> type, Varasuchus user) {
-        super(type, user, user.isInWaterOrBubble() ? TRACK_UNDERWATER : TRACK_GROUND, VarasuchusStatProfile.PhaseShiftAbility.COOLDOWN_TICKS);
+    public VarasuchusUnshackledAbility(DragonAbilityType<Varasuchus, VarasuchusUnshackledAbility> type, Varasuchus user) {
+        super(type, user, user.isInWaterOrBubble() ? TRACK_UNDERWATER : TRACK_GROUND, VarasuchusStatProfile.UnshackledAbility.COOLDOWN_TICKS);
         this.enteringPhaseTwo = !user.isPhaseTwoActive();
         this.underwaterTransition = user.isInWaterOrBubble();
         this.phaseToggleApplied = false;

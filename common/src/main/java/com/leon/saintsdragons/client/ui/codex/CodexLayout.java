@@ -7,6 +7,8 @@ public final class CodexLayout {
     public static final int TAB_WIDTH = 26;
     public static final int TAB_CLOSED_WIDTH = 10;
     public static final int TAB_CLOSED_HEIGHT = 22;
+    public static final int ABILITIES_TAB_INDEX = 3;
+    public static final int ABILITIES_TAB_DROP_Y = 22;
     public static final int MAX_VISIBLE_DRAGONS = 10;
     public static final int LIST_WIDTH = 120;
     public static final int TEXT_COLOR = 0x5B3A12;
@@ -84,6 +86,6 @@ public final class CodexLayout {
     }
 
     public static int getTabY(int topPos, int index) {
-        return topPos + 24 + (TAB_HEIGHT + 2) * index;
+        return topPos + 24 + (TAB_HEIGHT + 2) * index + (index >= ABILITIES_TAB_INDEX ? ABILITIES_TAB_DROP_Y : 0);
     }
 }

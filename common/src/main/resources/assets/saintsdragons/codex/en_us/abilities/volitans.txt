@@ -1,0 +1,32 @@
+# Bite (Grounded/Aerial)
+Press [{attack}] to perform a regular bite.
+
+# Horn Gore (Grounded/Aerial)
+Press [{attack}] when swapped with [{melee}]. Rams the target with its horns, knocking it back.
+
+# Roar (Grounded/Aerial)
+Tap [{primary}]. A roar that shoots poisonous quills around the Volitans.
+
+# Venom Globules (Grounded/Aerial)
+Hold [{primary}] to ready a venom globule, then let go to spit it.
+
+# Claw (Grounded/Aerial)
+Tap [{channel}]. A claw swipe.
+
+# Torrent / Miasma (Grounded/Aerial)
+Hold [{channel}]. Breathes a water torrent or a poison miasma. Press [{melee}] while breathing to switch between them.
+
+# Earthbreach (Grounded)
+Press [{secondary}]. Volitans burrows and tunnels beneath the surface, then bursts out, hitting everything nearby. Entering water will force it back up.
+
+# Venomfall (Aerial)
+Press [{secondary}]. Volitans plunges straight down and crashes into the ground, poisoning everything around the impact with its spraying quills.
+
+# Dash (Grounded)
+Double-tap [{forward}]. A quick lunge that strikes anything in its path.
+
+# Dodge (Grounded)
+Double-tap [{left}], [{right}] or [{back}]. Sidesteps or hops back out of harm's way. Dodging back can also shoot out three poisonous quills.
+
+# Flex (Grounded)
+Press [{flex}]. Volitans shows off with a roar.

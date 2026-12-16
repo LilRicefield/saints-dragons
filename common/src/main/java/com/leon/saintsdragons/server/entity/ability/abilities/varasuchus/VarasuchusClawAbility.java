@@ -29,6 +29,7 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
     private static final float BASE_DAMAGE = VarasuchusStatProfile.ClawAbility.BASE_DAMAGE;
+    private static final float DEFAULT_ATTACK_DAMAGE = VarasuchusStatProfile.ClawAbility.DEFAULT_ATTACK_DAMAGE;
     private static final double RANGE = VarasuchusStatProfile.ClawAbility.RANGE;
     private static final double CLAW_ANGLE_DEG = VarasuchusStatProfile.ClawAbility.CLAW_ANGLE_DEG;
     private static final double CLAW_SWIPE_HORIZONTAL = VarasuchusStatProfile.ClawAbility.CLAW_SWIPE_HORIZONTAL;
@@ -122,16 +123,15 @@ public class VarasuchusClawAbility extends DragonAbility<Varasuchus> {
     }
 
     private void applyHit(Varasuchus dragon, LivingEntity target) {
-        float damage = BASE_DAMAGE;
+        float damage = dragon.getConfiguredAbilityDamage("claw", BASE_DAMAGE);
         AttributeInstance attackAttr = dragon.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attackAttr != null) {
             double value = attackAttr.getValue();
             if (value > 0) {
-                damage = (float) (value * 1.2);
+                damage *= (float) (value / DEFAULT_ATTACK_DAMAGE);
             }
         }
 
-        damage = dragon.scaleAbilityDamage("claw_attack", damage);
         damage *= dragon.getHungerMeleeDamageMultiplier();
         DamageSource source = dragon.level().damageSources().mobAttack(dragon);
         attack().hurtPhysical(dragon, target, source, damage);

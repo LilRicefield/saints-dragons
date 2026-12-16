@@ -171,6 +171,6 @@ public class VarasuchusBiteAbility extends DragonAbility<Varasuchus> {
     }
 
     private float resolveBaseDamage() {
-        return getUser().getConfiguredAbilityDamage("bite_phase1", BASE_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("bite", BASE_DAMAGE);
     }
 }

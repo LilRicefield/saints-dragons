@@ -23,26 +23,26 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.STARTUP;
 
 
-public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
-    private static final float DEFAULT_DAMAGE = VarasuchusStatProfile.TailAttackAbility.DEFAULT_DAMAGE;
-    private static final double RANGE = VarasuchusStatProfile.TailAttackAbility.RANGE;
-    private static final double TAIL_ANGLE_DEG = VarasuchusStatProfile.TailAttackAbility.TAIL_ANGLE_DEG;
-    private static final double TAIL_SWIPE_HORIZONTAL = VarasuchusStatProfile.TailAttackAbility.TAIL_SWIPE_HORIZONTAL;
-    private static final double TAIL_SWIPE_VERTICAL = VarasuchusStatProfile.TailAttackAbility.TAIL_SWIPE_VERTICAL;
-    private static final double KNOCKBACK_STRENGTH = VarasuchusStatProfile.TailAttackAbility.KNOCKBACK_STRENGTH;
-    private static final int CONTROL_LOCK_TICKS = VarasuchusStatProfile.TailAttackAbility.CONTROL_LOCK_TICKS;
-    private static final int TAIL_ATTACK_SOUND_TICKS = VarasuchusStatProfile.TailAttackAbility.TAIL_ATTACK_SOUND_TICKS;
+public class VarasuchusTailLashAbility extends DragonAbility<Varasuchus> {
+    private static final float DEFAULT_DAMAGE = VarasuchusStatProfile.TailLashAbility.DEFAULT_DAMAGE;
+    private static final double RANGE = VarasuchusStatProfile.TailLashAbility.RANGE;
+    private static final double TAIL_ANGLE_DEG = VarasuchusStatProfile.TailLashAbility.TAIL_ANGLE_DEG;
+    private static final double TAIL_SWIPE_HORIZONTAL = VarasuchusStatProfile.TailLashAbility.TAIL_SWIPE_HORIZONTAL;
+    private static final double TAIL_SWIPE_VERTICAL = VarasuchusStatProfile.TailLashAbility.TAIL_SWIPE_VERTICAL;
+    private static final double KNOCKBACK_STRENGTH = VarasuchusStatProfile.TailLashAbility.KNOCKBACK_STRENGTH;
+    private static final int CONTROL_LOCK_TICKS = VarasuchusStatProfile.TailLashAbility.CONTROL_LOCK_TICKS;
+    private static final int TAIL_ATTACK_SOUND_TICKS = VarasuchusStatProfile.TailLashAbility.TAIL_ATTACK_SOUND_TICKS;
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.TailAttackAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.TailAttackAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.TailAttackAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(STARTUP, VarasuchusStatProfile.TailLashAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(ACTIVE, VarasuchusStatProfile.TailLashAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(RECOVERY, VarasuchusStatProfile.TailLashAbility.RECOVERY_TICKS)
     };
 
     private boolean appliedHit;
 
-    public VarasuchusTailAttackAbility(DragonAbilityType<Varasuchus, VarasuchusTailAttackAbility> type,
+    public VarasuchusTailLashAbility(DragonAbilityType<Varasuchus, VarasuchusTailLashAbility> type,
                                        Varasuchus user) {
-        super(type, user, TRACK, VarasuchusStatProfile.TailAttackAbility.COOLDOWN_TICKS);
+        super(type, user, TRACK, VarasuchusStatProfile.TailLashAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -96,12 +96,12 @@ public class VarasuchusTailAttackAbility extends DragonAbility<Varasuchus> {
 
         Vec3 knockbackDir = target.position().subtract(dragon.position()).normalize();
         Vec3 push = knockbackDir.scale(KNOCKBACK_STRENGTH);
-        target.push(push.x, VarasuchusStatProfile.TailAttackAbility.LIFT_FORCE, push.z);
+        target.push(push.x, VarasuchusStatProfile.TailLashAbility.LIFT_FORCE, push.z);
         target.hurtMarked = true;
     }
 
     private float resolveBaseDamage() {
-        return getUser().getConfiguredAbilityDamage("tail_attack", DEFAULT_DAMAGE);
+        return getUser().getConfiguredAbilityDamage("tail_lash", DEFAULT_DAMAGE);
     }
 
     private List<LivingEntity> findAllTargetsInCone() {

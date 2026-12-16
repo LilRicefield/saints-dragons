@@ -122,21 +122,22 @@ public final class ForgeDragonAttributesConfig {
     // Varasuchus
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_MAX_HEALTH;
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_ARMOR;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_BITE_PHASE1_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_BITE_PHASE2_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAIL_ATTACK_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_BITE_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_SAVAGE_BITE_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAIL_LASH_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAILGUARD_PARRY_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_DASH_CLAW_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_CLAW_ATTACK_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_HORN_GORE_PHASE1_DAMAGE;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_HORN_GORE_PHASE2_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAILRUSH_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_SAVAGE_RUSH_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_CLAW_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_HORN_THRUST_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_ONSLAUGHT_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_SWIM_SPEED;
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAMING_CHANCE;
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAMING_CHANCE_BEEF;
     public static ForgeConfigSpec.DoubleValue VARASUCHUS_TAMING_CHANCE_TROPICAL;
     public static ForgeConfigSpec.BooleanValue VARASUCHUS_LEGACY_TAMING;
-    public static ForgeConfigSpec.DoubleValue VARASUCHUS_EGG_HATCH_CHANCE_NORMAL;
+    public static ForgeConfigSpec.DoubleValue VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL;
     public static ForgeConfigSpec.BooleanValue VARASUCHUS_AGGRESSIVE_WILD;
 
     // Ignivorus
@@ -362,22 +363,23 @@ public final class ForgeDragonAttributesConfig {
         VARASUCHUS_MAX_HEALTH = builder.defineInRange("max_health", VarasuchusStatProfile.Config.MAX_HEALTH, 1.0, 100000.0);
         VARASUCHUS_ARMOR = builder.defineInRange("armor", VarasuchusStatProfile.Config.ARMOR, 0.0, 100000.0);
         VARASUCHUS_SWIM_SPEED = builder.defineInRange("swim_speed", VarasuchusStatProfile.Config.SWIM_SPEED, 0.1, 5.0);
-        VARASUCHUS_BITE_PHASE1_DAMAGE = builder.defineInRange("bite_phase1_damage", VarasuchusStatProfile.Config.BITE_PHASE1_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_BITE_PHASE2_DAMAGE = builder.defineInRange("bite_phase2_damage", VarasuchusStatProfile.Config.BITE_PHASE2_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_TAIL_ATTACK_DAMAGE = builder.defineInRange("tail_attack_damage", VarasuchusStatProfile.Config.TAIL_ATTACK_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_BITE_DAMAGE = builder.defineInRange("bite_damage", VarasuchusStatProfile.Config.BITE_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_SAVAGE_BITE_DAMAGE = builder.defineInRange("savage_bite_damage", VarasuchusStatProfile.Config.SAVAGE_BITE_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_TAIL_LASH_DAMAGE = builder.defineInRange("tail_lash_damage", VarasuchusStatProfile.Config.TAIL_LASH_DAMAGE, 0.0, 100000.0);
         VARASUCHUS_TAILGUARD_PARRY_DAMAGE = builder.defineInRange("tailguard_parry_damage", VarasuchusStatProfile.Config.TAILGUARD_PARRY_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE = builder.defineInRange("dash_tail_swipe_damage", VarasuchusStatProfile.Config.DASH_TAIL_SWIPE_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_DASH_CLAW_DAMAGE = builder.defineInRange("dash_claw_damage", VarasuchusStatProfile.Config.DASH_CLAW_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_CLAW_ATTACK_DAMAGE = builder.defineInRange("claw_attack_damage", VarasuchusStatProfile.Config.CLAW_ATTACK_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_HORN_GORE_PHASE1_DAMAGE = builder.defineInRange("horn_gore_phase1_damage", VarasuchusStatProfile.Config.HORN_PHASE1_DAMAGE, 0.0, 100000.0);
-        VARASUCHUS_HORN_GORE_PHASE2_DAMAGE = builder.defineInRange("horn_gore_phase2_damage", VarasuchusStatProfile.Config.HORN_PHASE2_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_TAILRUSH_DAMAGE = builder.defineInRange("tailrush_damage", VarasuchusStatProfile.Config.TAILRUSH_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_SAVAGE_RUSH_DAMAGE = builder.defineInRange("savage_rush_damage", VarasuchusStatProfile.Config.SAVAGE_RUSH_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_CLAW_DAMAGE = builder.defineInRange("claw_damage", VarasuchusStatProfile.Config.CLAW_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_HORN_THRUST_DAMAGE = builder.defineInRange("horn_thrust_damage", VarasuchusStatProfile.Config.HORN_THRUST_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE = builder.defineInRange("horn_thrust_unshackled_damage", VarasuchusStatProfile.Config.HORN_THRUST_UNSHACKLED_DAMAGE, 0.0, 100000.0);
+        VARASUCHUS_ONSLAUGHT_DAMAGE = builder.defineInRange("onslaught_damage", VarasuchusStatProfile.Config.ONSLAUGHT_DAMAGE, 0.0, 100000.0);
         VARASUCHUS_TAMING_CHANCE = builder
                 .comment("Taming chance in percent per completed wild bucking sequence. 100 guarantees success; 0 disables success.",
                         "Also used as the fallback food taming chance when legacy_taming is enabled.")
                 .defineInRange("taming_chance", VarasuchusStatProfile.Config.TAMING_CHANCE, 0.0, 100.0);
         VARASUCHUS_TAMING_CHANCE_BEEF = builder.defineInRange("taming_chance_beef", VarasuchusStatProfile.Config.TAMING_CHANCE_BEEF, 0.0, 100.0);
         VARASUCHUS_TAMING_CHANCE_TROPICAL = builder.defineInRange("taming_chance_tropical", VarasuchusStatProfile.Config.TAMING_CHANCE_TROPICAL, 0.0, 100.0);
-        VARASUCHUS_EGG_HATCH_CHANCE_NORMAL = builder.defineInRange("egg_hatch_time_ticks_normal", VarasuchusStatProfile.Config.EGG_HATCH_TIME_TICKS_NORMAL, 20.0, 72000.0);
+        VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL = builder.defineInRange("egg_hatch_time_ticks_normal", VarasuchusStatProfile.Config.EGG_HATCH_TIME_TICKS_NORMAL, 20.0, 72000.0);
         VARASUCHUS_LEGACY_TAMING = builder.define("legacy_taming", VarasuchusStatProfile.Config.LEGACY_TAMING);
         VARASUCHUS_AGGRESSIVE_WILD = builder.define("aggressive_wild", VarasuchusStatProfile.Config.AGGRESSIVE_WILD);
         builder.pop();
@@ -578,7 +580,15 @@ public final class ForgeDragonAttributesConfig {
                         "poison_breath_poison_duration_ticks", "miasma_poison_duration_ticks",
                         "poison_breath_poison_level", "miasma_poison_level",
                         "poison_ball_poison_duration_ticks", "venom_globules_poison_duration_ticks",
-                        "poison_ball_poison_level", "venom_globules_poison_level"));
+                        "poison_ball_poison_level", "venom_globules_poison_level"),
+                "varasuchus", Map.of(
+                        "bite_phase1_damage", "bite_damage",
+                        "bite_phase2_damage", "savage_bite_damage",
+                        "tail_attack_damage", "tail_lash_damage",
+                        "dash_tail_swipe_damage", "tailrush_damage",
+                        "dash_claw_damage", "savage_rush_damage",
+                        "horn_gore_phase1_damage", "horn_thrust_damage",
+                        "horn_gore_phase2_damage", "horn_thrust_unshackled_damage"));
         try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
             config.load();
             boolean changed = false;

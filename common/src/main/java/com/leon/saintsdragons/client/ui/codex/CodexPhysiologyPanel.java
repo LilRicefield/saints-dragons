@@ -56,7 +56,7 @@ public class CodexPhysiologyPanel {
 
     public void draw(GuiGraphics guiGraphics, Font font, CodexTab activeTab, CodexDragonEntry selected,
                      int leftPos, int topPos, int mouseX, int mouseY, int ecologyPage,
-                     CodexEcologyPanel ecologyPanel, CodexAllyPanel allyPanel,
+                     CodexEcologyPanel ecologyPanel, CodexAllyPanel allyPanel, CodexAbilitiesPanel abilitiesPanel,
                      List<String> allyList, int allyScrollOffset, boolean rerollSelectionActive) {
         int left = CodexLayout.getDetailLeft(leftPos);
         int top = CodexLayout.getDetailTop(topPos);
@@ -107,6 +107,8 @@ public class CodexPhysiologyPanel {
             drawTraits(guiGraphics, font, selected, leftPos, topPos, mouseX, mouseY, rerollSelectionActive);
         } else if (activeTab == CodexTab.ECOLOGY) {
             ecologyPanel.draw(guiGraphics, font, selected, ecologyPage, contentX, contentY, mouseX, mouseY);
+        } else if (activeTab == CodexTab.ABILITIES) {
+            abilitiesPanel.draw(guiGraphics, font, selected, contentX, contentY);
         } else {
             guiGraphics.drawString(font, activeTab.description(), contentX, contentY + 16, CodexLayout.TEXT_COLOR, false);
         }

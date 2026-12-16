@@ -14,6 +14,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.NulljawStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansAbilityNames;
+import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusAbilityNames;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
@@ -845,7 +846,10 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         if (id.equals(CINDERVANE_ID)) {
             return CindervaneAbilityNames.migrateConfig(json);
         }
-        return id.equals(VOLITANS_ID) && VolitansAbilityNames.migrateConfig(json);
+        if (id.equals(VOLITANS_ID)) {
+            return VolitansAbilityNames.migrateConfig(json);
+        }
+        return id.equals(VARASUCHUS_ID) && VarasuchusAbilityNames.migrateConfig(json);
     }
 
     private void migrateVolitansExtras(Path path, ResourceLocation id, DragonAttributeConfig defaults) {

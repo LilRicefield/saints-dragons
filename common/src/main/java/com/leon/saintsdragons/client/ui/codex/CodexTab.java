@@ -8,7 +8,9 @@ public enum CodexTab {
     ECOLOGY("saintsdragons.gui.draconic_codex.tab.ecology",
             "saintsdragons.gui.draconic_codex.placeholder.ecology"),
     ALLY("saintsdragons.gui.draconic_codex.tab.ally",
-            "saintsdragons.gui.draconic_codex.placeholder.ally");
+            "saintsdragons.gui.draconic_codex.placeholder.ally"),
+    ABILITIES("saintsdragons.gui.draconic_codex.tab.abilities",
+            "saintsdragons.gui.draconic_codex.placeholder.abilities");
 
     private final String labelKey;
     private final String descKey;

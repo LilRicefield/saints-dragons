@@ -44,14 +44,14 @@ import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.Stegonau
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautChinSlamAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautGroundEatingAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautGroundSlamAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusBite2Ability;
+import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusSavageBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusClawAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusHornGoreAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusPhaseShiftAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusHornThrustAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusUnshackledAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusTailguardAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusSlashBarrageAbility;
-import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusTailAttackAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusOnslaughtAbility;
+import com.leon.saintsdragons.server.entity.ability.abilities.varasuchus.VarasuchusTailLashAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansBiteAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansTorrentMiasmaAbility;
 import com.leon.saintsdragons.server.entity.ability.abilities.volitans.VolitansEarthbreachAbility;
@@ -117,13 +117,13 @@ public final class ModAbilities {
 
     public static final DragonAbilityType<Varasuchus, VarasuchusBiteAbility> VARASUCHUS_BITE = register("varasuchus_bite", VarasuchusBiteAbility::new);
     public static final DragonAbilityType<Varasuchus, VarasuchusBiteAbility> VARASUCHUS_BASKING_BITE = register("varasuchus_basking_bite", VarasuchusBiteAbility::baskingBite);
-    public static final DragonAbilityType<Varasuchus, VarasuchusBite2Ability> VARASUCHUS_BITE2 = register("varasuchus_bite2", VarasuchusBite2Ability::new);
+    public static final DragonAbilityType<Varasuchus, VarasuchusSavageBiteAbility> VARASUCHUS_SAVAGE_BITE = register("varasuchus_savage_bite", "varasuchus_bite2", VarasuchusSavageBiteAbility::new);
     public static final DragonAbilityType<Varasuchus, VarasuchusClawAbility> VARASUCHUS_CLAW = register("varasuchus_claw", VarasuchusClawAbility::new);
-    public static final DragonAbilityType<Varasuchus, VarasuchusHornGoreAbility> VARASUCHUS_HORN_GORE = register("varasuchus_horn_gore", VarasuchusHornGoreAbility::new);
-    public static final DragonAbilityType<Varasuchus, VarasuchusTailAttackAbility> VARASUCHUS_TAIL_ATTACK = register("varasuchus_tail_attack", VarasuchusTailAttackAbility::new);
+    public static final DragonAbilityType<Varasuchus, VarasuchusHornThrustAbility> VARASUCHUS_HORN_THRUST = register("varasuchus_horn_thrust", "varasuchus_horn_gore", VarasuchusHornThrustAbility::new);
+    public static final DragonAbilityType<Varasuchus, VarasuchusTailLashAbility> VARASUCHUS_TAIL_LASH = register("varasuchus_tail_lash", "varasuchus_tail_attack", VarasuchusTailLashAbility::new);
     public static final DragonAbilityType<Varasuchus, VarasuchusTailguardAbility> VARASUCHUS_TAILGUARD = register("varasuchus_tailguard", VarasuchusTailguardAbility::new);
-    public static final DragonAbilityType<Varasuchus, VarasuchusSlashBarrageAbility> VARASUCHUS_SLASH_BARRAGE = register("varasuchus_slash_barrage", VarasuchusSlashBarrageAbility::new);
-    public static final DragonAbilityType<Varasuchus, VarasuchusPhaseShiftAbility> VARASUCHUS_PHASE_SHIFT = register("varasuchus_phase_shift", VarasuchusPhaseShiftAbility::new);
+    public static final DragonAbilityType<Varasuchus, VarasuchusOnslaughtAbility> VARASUCHUS_ONSLAUGHT = register("varasuchus_onslaught", "varasuchus_slash_barrage", VarasuchusOnslaughtAbility::new);
+    public static final DragonAbilityType<Varasuchus, VarasuchusUnshackledAbility> VARASUCHUS_UNSHACKLED = register("varasuchus_unshackled", "varasuchus_phase_shift", VarasuchusUnshackledAbility::new);
     public static final DragonAbilityType<Varasuchus, HurtAbility<Varasuchus>> VARASUCHUS_HURT = register("varasuchus_hurt", HurtAbility::new);
     public static final DragonAbilityType<Varasuchus, DieAbility<Varasuchus>> VARASUCHUS_DIE = register("varasuchus_die", DieAbility::new);
 

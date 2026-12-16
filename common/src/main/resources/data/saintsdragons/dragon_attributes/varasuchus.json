@@ -2,32 +2,35 @@
   "max_health": 200.0,
   "armor": 8.0,
   "abilities": {
-    "bite_phase1": {
+    "bite": {
       "damage": 15.0
     },
-    "bite_phase2": {
+    "savage_bite": {
       "damage": 25.0
     },
-    "tail_attack": {
+    "tail_lash": {
       "damage": 7.0
     },
     "tailguard_parry": {
       "damage": 10.0
     },
-    "dash_tail_swipe": {
+    "tailrush": {
       "damage": 10.0
     },
-    "dash_claw": {
+    "savage_rush": {
       "damage": 15.0
     },
-    "claw_attack": {
+    "claw": {
+      "damage": 12.0
+    },
+    "horn_thrust": {
       "damage": 8.0
     },
-    "horn_gore_phase1": {
-      "damage": 8.0
-    },
-    "horn_gore_phase2": {
+    "horn_thrust_unshackled": {
       "damage": 15.8
+    },
+    "onslaught": {
+      "damage": 15.0
     }
   },
   "extra": {

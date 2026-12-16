@@ -1,0 +1,14 @@
+# Bite (Grounded)
+Press [{attack}] to perform a bite.
+
+# Chin Slam (Grounded)
+Press [{attack}] when swapped with [{melee}]. Slams its chin down, cutting through armor.
+
+# Ground Eating (Grounded)
+Hold [{channel}] to scoop up a mouthful of earth, then let go to spit it out. Letting go too early cancels it.
+
+# Ground Slam (Grounded)
+Hold [{secondary}]. A heavy slam that throws back everything nearby. Keep holding to follow with a second slam that raises amethyst pillars.
+
+# Flex (Grounded)
+Press [{flex}]. Stegonaut shows off with a roar that shakes the ground.

@@ -217,13 +217,13 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private static final double BABY_ARMOR = VarasuchusStatProfile.Entity.BABY_ARMOR;
     private static final float BABY_HITBOX_SCALE = VarasuchusStatProfile.Entity.BABY_HITBOX_SCALE;
     private static final double LEAP_HORIZONTAL_DRAG = VarasuchusStatProfile.Entity.LEAP_HORIZONTAL_DRAG;
-    private static final float DEFAULT_DASH_TAIL_SWIPE_DAMAGE = VarasuchusStatProfile.DashAbility.TAIL_SWIPE_DAMAGE;
-    private static final float DEFAULT_DASH_CLAW_DAMAGE = VarasuchusStatProfile.DashAbility.CLAW_DAMAGE;
+    private static final float DEFAULT_TAILRUSH_DAMAGE = VarasuchusStatProfile.DashAbility.TAILRUSH_DAMAGE;
+    private static final float DEFAULT_SAVAGE_RUSH_DAMAGE = VarasuchusStatProfile.DashAbility.SAVAGE_RUSH_DAMAGE;
     private static final int WILD_RIDE_BUCK_COOLDOWN_TICKS = VarasuchusStatProfile.Entity.WILD_RIDE_BUCK_COOLDOWN_TICKS;
     private static final int WILD_RIDE_BUCK_DURATION_TICKS = VarasuchusStatProfile.Entity.WILD_RIDE_BUCK_DURATION_TICKS;
     public static final double BREED_PARTNER_RANGE = VarasuchusStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = VarasuchusStatProfile.Entity.BREED_DISTANCE_SQR;
-    private static final int PHASE_TWO_LINGER_TICKS = VarasuchusStatProfile.PhaseShiftAbility.LINGER_TICKS;
+    private static final int PHASE_TWO_LINGER_TICKS = VarasuchusStatProfile.UnshackledAbility.LINGER_TICKS;
     private static final int FLEX_CONTROL_LOCK_TICKS = VarasuchusStatProfile.Entity.FLEX_CONTROL_LOCK_TICKS;
     private static final int FLEX2_CONTROL_LOCK_TICKS = VarasuchusStatProfile.Entity.FLEX2_CONTROL_LOCK_TICKS;
     private static final int FLEX_COOLDOWN_TICKS = VarasuchusStatProfile.Entity.FLEX_COOLDOWN_TICKS;
@@ -449,7 +449,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
                 && !isGroundDashInProgress()
                 && !isWildRideActive()
                 && getActiveAbility() == null
-                && !isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT);
+                && !isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED);
     }
 
     @Override
@@ -598,7 +598,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             );
 
             for (LivingEntity target : entities) {
-                float damage = phaseTwo ? resolveDashClawDamage() : resolveDashTailSwipeDamage();
+                float damage = phaseTwo ? resolveSavageRushDamage() : resolveTailrushDamage();
                 dashAttack.hurtPhysical(this, target, this.damageSources().mobAttack(this), damage);
 
                 if (!phaseTwo) {
@@ -611,12 +611,12 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
     }
 
-    private float resolveDashTailSwipeDamage() {
-        return getConfiguredAbilityDamage("dash_tail_swipe", DEFAULT_DASH_TAIL_SWIPE_DAMAGE);
+    private float resolveTailrushDamage() {
+        return getConfiguredAbilityDamage("tailrush", DEFAULT_TAILRUSH_DAMAGE);
     }
 
-    private float resolveDashClawDamage() {
-        return getConfiguredAbilityDamage("dash_claw", DEFAULT_DASH_CLAW_DAMAGE);
+    private float resolveSavageRushDamage() {
+        return getConfiguredAbilityDamage("savage_rush", DEFAULT_SAVAGE_RUSH_DAMAGE);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -1021,7 +1021,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     protected boolean canRiderGroundRun() {
-        if (this.isAbilityActive(ModAbilities.VARASUCHUS_SLASH_BARRAGE)) {
+        if (this.isAbilityActive(ModAbilities.VARASUCHUS_ONSLAUGHT)) {
             this.setAccelerating(false);
             return false;
         }
@@ -1270,9 +1270,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     public DragonAbilityType<?, ?> getPrimaryAttackAbility() {
         boolean useHornGore = getMeleeMode() == 1;
         if (isPhaseTwoActive()) {
-            return useHornGore ? ModAbilities.VARASUCHUS_HORN_GORE : ModAbilities.VARASUCHUS_BITE2;
+            return useHornGore ? ModAbilities.VARASUCHUS_HORN_THRUST : ModAbilities.VARASUCHUS_SAVAGE_BITE;
         }
-        return useHornGore ? ModAbilities.VARASUCHUS_HORN_GORE : ModAbilities.VARASUCHUS_BITE;
+        return useHornGore ? ModAbilities.VARASUCHUS_HORN_THRUST : ModAbilities.VARASUCHUS_BITE;
     }
 
     public static boolean canSpawnHere(EntityType<? extends Varasuchus> type,
@@ -1500,10 +1500,10 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public RiderAbilityBinding getAttackRiderAbility() {
         if (getMeleeMode() == 1) {
-            return new RiderAbilityBinding(ModAbilities.VARASUCHUS_HORN_GORE.getName(), RiderAbilityBinding.Activation.PRESS);
+            return new RiderAbilityBinding(ModAbilities.VARASUCHUS_HORN_THRUST.getName(), RiderAbilityBinding.Activation.PRESS);
         } else {
             if (isPhaseTwoActive()) {
-                return new RiderAbilityBinding(ModAbilities.VARASUCHUS_BITE2.getName(), RiderAbilityBinding.Activation.PRESS);
+                return new RiderAbilityBinding(ModAbilities.VARASUCHUS_SAVAGE_BITE.getName(), RiderAbilityBinding.Activation.PRESS);
             }
             return new RiderAbilityBinding(ModAbilities.VARASUCHUS_BITE.getName(), RiderAbilityBinding.Activation.PRESS);
         }
@@ -1512,7 +1512,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public RiderAbilityBinding getPrimaryRiderAbility() {
         if (isPhaseTwoActive()) {
-            return new RiderAbilityBinding(ModAbilities.VARASUCHUS_SLASH_BARRAGE.getName(), RiderAbilityBinding.Activation.PRESS);
+            return new RiderAbilityBinding(ModAbilities.VARASUCHUS_ONSLAUGHT.getName(), RiderAbilityBinding.Activation.PRESS);
         }
         return new RiderAbilityBinding(ModAbilities.VARASUCHUS_TAILGUARD.getName(), RiderAbilityBinding.Activation.HOLD);
     }
@@ -1531,7 +1531,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public RiderAbilityBinding getSecondaryRiderAbility() {
-        return new RiderAbilityBinding(ModAbilities.VARASUCHUS_PHASE_SHIFT.getName(), RiderAbilityBinding.Activation.PRESS);
+        return new RiderAbilityBinding(ModAbilities.VARASUCHUS_UNSHACKLED.getName(), RiderAbilityBinding.Activation.PRESS);
     }
 
     @Override
@@ -1539,12 +1539,12 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         if (isPhaseTwoActive()) {
             return new RiderAbilityBinding(ModAbilities.VARASUCHUS_CLAW.getName(), RiderAbilityBinding.Activation.PRESS);
         }
-        return new RiderAbilityBinding(ModAbilities.VARASUCHUS_TAIL_ATTACK.getName(), RiderAbilityBinding.Activation.PRESS);
+        return new RiderAbilityBinding(ModAbilities.VARASUCHUS_TAIL_LASH.getName(), RiderAbilityBinding.Activation.PRESS);
     }
 
     @Override
     public DragonAbilityType<?, ?> getChannelingAbility() {
-        return ModAbilities.VARASUCHUS_PHASE_SHIFT;
+        return ModAbilities.VARASUCHUS_UNSHACKLED;
     }
 
     private void handleRiddenSwimming(Vec3 input) {
@@ -1839,12 +1839,12 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
                 if (isAlive() && !isDying()) {
                     clearSitTransitionState();
                     phaseTwoLingerTicks = 0;
-                    combatManager.forceUseAbility(ModAbilities.VARASUCHUS_PHASE_SHIFT);
+                    combatManager.forceUseAbility(ModAbilities.VARASUCHUS_UNSHACKLED);
                 }
                 return;
             }
             // The phase shift and sit-down are triggered on the same controller.
-            if (isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT)) {
+            if (isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED)) {
                 return;
             }
         }
@@ -1893,7 +1893,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             return;
         }
 
-        if (this.isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT)) {
+        if (this.isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED)) {
             return;
         }
 
@@ -1908,7 +1908,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             }
 
             if (phaseTwoLingerTicks <= 0) {
-                this.combatManager.tryUseAbility(ModAbilities.VARASUCHUS_PHASE_SHIFT);
+                this.combatManager.tryUseAbility(ModAbilities.VARASUCHUS_UNSHACKLED);
             }
         } else {
             phaseTwoLingerTicks = 0;
@@ -2203,7 +2203,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return !isDying()
                 && !isAccelerating()
                 && !areRiderControlsLocked()
-                && !isAbilityActive(ModAbilities.VARASUCHUS_PHASE_SHIFT);
+                && !isAbilityActive(ModAbilities.VARASUCHUS_UNSHACKLED);
     }
 
 

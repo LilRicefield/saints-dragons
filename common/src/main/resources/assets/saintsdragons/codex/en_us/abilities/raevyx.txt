@@ -1,0 +1,29 @@
+# Voltfang (Grounded/Aerial)
+Press [{attack}] in bite mode. A shocking bite that arcs chain lightning into nearby enemies.
+
+# Impaler (Grounded/Aerial)
+Press [{attack}] in horn mode, swapped with [{melee}]. Gores the target with its horns, piercing armor and tossing it up and away.
+
+# Storm's Wrath (Grounded/Aerial)
+Press [{primary}]. A thunderous roar that calls lightning down on everything hunting Raevyx or its rider, leaving them slowed, weakened and blinded.
+
+# Tempest Ascendant (Grounded/Aerial)
+Tap [{secondary}]. Summons a thunderstorm and supercharges Raevyx, making its attacks hit harder. Interrupted before the charge lands, it grants nothing.
+
+# Earth Splitter (Grounded)
+Hold [{secondary}]. Tears a rift through the earth ahead, throwing enemies aside.
+
+# Thunderlance (Grounded/Aerial)
+Hold [{channel}]. Fires a lightning beam for as long as it is held.
+
+# Flashstep (Grounded)
+Double-tap [{forward}]. A dash that strikes anything in its path. You can immediately cancel with Dodge.
+
+# Dodge (Grounded/Aerial)
+Double-tap [{left}], [{right}] or [{back}]. Snaps aside or hops back out of harm's way.
+
+# Thunderfall (Aerial)
+Dive into the ground at speed. The impact sends out a shockwave, and the faster the dive, the harder it hits.
+
+# Flex (Grounded)
+Press [{flex}]. Raevyx shows off with roar.

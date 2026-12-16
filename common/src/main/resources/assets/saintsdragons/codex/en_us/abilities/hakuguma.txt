@@ -1,0 +1,5 @@
+# Claw Combo (Grounded)
+Press [{attack}] to swipe. Keep pressing to chain left and right swipes into a combo.
+
+# Ice Breath (Grounded)
+Press [{secondary}]. A freezing breath that slows, weakens and freezes whatever it hits.

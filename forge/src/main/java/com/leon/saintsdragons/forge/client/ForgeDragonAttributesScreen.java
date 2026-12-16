@@ -574,57 +574,61 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.bite_phase1"),
-                ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE1_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE1_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.bite_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_BITE_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_BITE_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.bite_phase2"),
-                ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE2_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE2_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.savage_bite_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_BITE_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_BITE_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.tail_attack"),
-                ForgeDragonAttributesConfig.VARASUCHUS_TAIL_ATTACK_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_TAIL_ATTACK_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.tail_lash_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_TAIL_LASH_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_TAIL_LASH_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.tailguard_parry"),
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.tailguard_parry_damage"),
                 ForgeDragonAttributesConfig.VARASUCHUS_TAILGUARD_PARRY_DAMAGE::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_TAILGUARD_PARRY_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.dash_tail_swipe"),
-                ForgeDragonAttributesConfig.VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.tailrush_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_TAILRUSH_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_TAILRUSH_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.dash_claw"),
-                ForgeDragonAttributesConfig.VARASUCHUS_DASH_CLAW_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_DASH_CLAW_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.savage_rush_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_RUSH_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_RUSH_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.claw_attack"),
-                ForgeDragonAttributesConfig.VARASUCHUS_CLAW_ATTACK_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_CLAW_ATTACK_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.claw_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_CLAW_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_CLAW_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_phase1"),
-                ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE1_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE1_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_thrust_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_DAMAGE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_phase2"),
-                ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE2_DAMAGE::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE2_DAMAGE::set,
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.horn_thrust_unshackled_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE::set,
+                null));
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.onslaught_damage"),
+                ForgeDragonAttributesConfig.VARASUCHUS_ONSLAUGHT_DAMAGE::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_ONSLAUGHT_DAMAGE::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_chance"),
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_beef"),
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_chance_beef"),
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_BEEF::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_BEEF::set,
                 null));
-        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_tropical"),
+        entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.taming_chance_tropical"),
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_TROPICAL::get,
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_TROPICAL::set,
                 null));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.egg_hatch_time_ticks_normal"),
-                ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_CHANCE_NORMAL::get,
-                ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_CHANCE_NORMAL::set,
+                ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL::get,
+                ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL::set,
                 null));
         entries.add(new BooleanEntry(Component.translatable("config.saintsdragons.attributes.varasuchus.legacy_taming"),
                 () -> ForgeDragonAttributesConfig.VARASUCHUS_LEGACY_TAMING.get(),
@@ -1187,20 +1191,21 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH.set(ForgeDragonAttributesConfig.VARASUCHUS_MAX_HEALTH.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_ARMOR.set(ForgeDragonAttributesConfig.VARASUCHUS_ARMOR.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED.set(ForgeDragonAttributesConfig.VARASUCHUS_SWIM_SPEED.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE1_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE1_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE2_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_BITE_PHASE2_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_TAIL_ATTACK_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_TAIL_ATTACK_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_BITE_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_BITE_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_BITE_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_BITE_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_TAIL_LASH_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_TAIL_LASH_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_TAILGUARD_PARRY_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_TAILGUARD_PARRY_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_DASH_CLAW_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_DASH_CLAW_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_CLAW_ATTACK_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_CLAW_ATTACK_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE1_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE1_DAMAGE.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE2_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_HORN_GORE_PHASE2_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_TAILRUSH_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_TAILRUSH_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_RUSH_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_SAVAGE_RUSH_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_CLAW_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_CLAW_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_ONSLAUGHT_DAMAGE.set(ForgeDragonAttributesConfig.VARASUCHUS_ONSLAUGHT_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE.set(ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_BEEF.set(ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_BEEF.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_TROPICAL.set(ForgeDragonAttributesConfig.VARASUCHUS_TAMING_CHANCE_TROPICAL.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_LEGACY_TAMING.set(ForgeDragonAttributesConfig.VARASUCHUS_LEGACY_TAMING.getDefault());
-                ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_CHANCE_NORMAL.set(ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_CHANCE_NORMAL.getDefault());
+                ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL.set(ForgeDragonAttributesConfig.VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL.getDefault());
                 ForgeDragonAttributesConfig.VARASUCHUS_AGGRESSIVE_WILD.set(ForgeDragonAttributesConfig.VARASUCHUS_AGGRESSIVE_WILD.getDefault());
             }
             case IGNIVORUS -> {

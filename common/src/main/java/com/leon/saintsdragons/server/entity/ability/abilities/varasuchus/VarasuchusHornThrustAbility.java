@@ -25,23 +25,23 @@ import java.util.Set;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.*;
 
 
-public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
-    private static final float DEFAULT_PHASE1_DAMAGE = VarasuchusStatProfile.HornGoreAbility.DEFAULT_PHASE1_DAMAGE;
-    private static final float DEFAULT_PHASE2_DAMAGE = VarasuchusStatProfile.HornGoreAbility.DEFAULT_PHASE2_DAMAGE;
-    private static final float DEFAULT_ATTACK_DAMAGE = VarasuchusStatProfile.HornGoreAbility.DEFAULT_ATTACK_DAMAGE;
-    private static final double GORE_RANGE = VarasuchusStatProfile.HornGoreAbility.GORE_RANGE;
-    private static final double GORE_ANGLE_DEG = VarasuchusStatProfile.HornGoreAbility.GORE_ANGLE_DEG;
-    private static final double AI_DIRECT_EXTRA_REACH = VarasuchusStatProfile.HornGoreAbility.AI_DIRECT_EXTRA_REACH;
+public class VarasuchusHornThrustAbility extends DragonAbility<Varasuchus> {
+    private static final float DEFAULT_DAMAGE = VarasuchusStatProfile.HornThrustAbility.DEFAULT_DAMAGE;
+    private static final float DEFAULT_UNSHACKLED_DAMAGE = VarasuchusStatProfile.HornThrustAbility.DEFAULT_UNSHACKLED_DAMAGE;
+    private static final float DEFAULT_ATTACK_DAMAGE = VarasuchusStatProfile.HornThrustAbility.DEFAULT_ATTACK_DAMAGE;
+    private static final double GORE_RANGE = VarasuchusStatProfile.HornThrustAbility.GORE_RANGE;
+    private static final double GORE_ANGLE_DEG = VarasuchusStatProfile.HornThrustAbility.GORE_ANGLE_DEG;
+    private static final double AI_DIRECT_EXTRA_REACH = VarasuchusStatProfile.HornThrustAbility.AI_DIRECT_EXTRA_REACH;
     private static final DragonAbilitySection[] TRACK = new DragonAbilitySection[] {
-            new AbilitySectionDuration(AbilitySectionType.STARTUP, VarasuchusStatProfile.HornGoreAbility.STARTUP_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.ACTIVE, VarasuchusStatProfile.HornGoreAbility.ACTIVE_TICKS),
-            new AbilitySectionDuration(AbilitySectionType.RECOVERY, VarasuchusStatProfile.HornGoreAbility.RECOVERY_TICKS)
+            new AbilitySectionDuration(AbilitySectionType.STARTUP, VarasuchusStatProfile.HornThrustAbility.STARTUP_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.ACTIVE, VarasuchusStatProfile.HornThrustAbility.ACTIVE_TICKS),
+            new AbilitySectionDuration(AbilitySectionType.RECOVERY, VarasuchusStatProfile.HornThrustAbility.RECOVERY_TICKS)
     };
 
     private final Set<Integer> hitIdsThisUse = new HashSet<>();
 
-    public VarasuchusHornGoreAbility(DragonAbilityType<Varasuchus, VarasuchusHornGoreAbility> type, Varasuchus user) {
-        super(type, user, TRACK, VarasuchusStatProfile.HornGoreAbility.COOLDOWN_TICKS);
+    public VarasuchusHornThrustAbility(DragonAbilityType<Varasuchus, VarasuchusHornThrustAbility> type, Varasuchus user) {
+        super(type, user, TRACK, VarasuchusStatProfile.HornThrustAbility.COOLDOWN_TICKS);
     }
 
     @Override
@@ -50,7 +50,7 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
         if (section.sectionType == AbilitySectionType.STARTUP) {
             getUser().triggerHitboxAnimation(VarasuchusAnimationHandler.ACTION_CONTROLLER, "horn_gore");
             if (!getUser().level().isClientSide) {
-                getUser().getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_HORNGORE.get(), 1.0f, 1.0f, VarasuchusStatProfile.HornGoreAbility.SOUND_TICKS);
+                getUser().getSoundHandler().playMovingEntitySound(ModSounds.VARASUCHUS_HORNGORE.get(), 1.0f, 1.0f, VarasuchusStatProfile.HornThrustAbility.SOUND_TICKS);
             }
             hitIdsThisUse.clear();
         }
@@ -113,7 +113,7 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
                 configuredDamage *= value / DEFAULT_ATTACK_DAMAGE;
             }
         }
-        float armorPenetration = phaseTwo ? VarasuchusStatProfile.HornGoreAbility.BOOSTED_ARMOR_PENETRATION : VarasuchusStatProfile.HornGoreAbility.BASE_ARMOR_PENETRATION;
+        float armorPenetration = phaseTwo ? VarasuchusStatProfile.HornThrustAbility.BOOSTED_ARMOR_PENETRATION : VarasuchusStatProfile.HornThrustAbility.BASE_ARMOR_PENETRATION;
         float armor = (float) target.getAttributeValue(Attributes.ARMOR);
         float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float damage = dragon.scalePhysicalHitDamage(target, configuredDamage);
@@ -121,10 +121,10 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
         float rawToDeal = solveRawDamageForPostArmor(desiredPostArmor, armor, toughness);
         attack().hurt(dragon, target, src, rawToDeal);
         Vec3 look = dragon.getLookAngle().normalize();
-        double strength = phaseTwo ? VarasuchusStatProfile.HornGoreAbility.BOOSTED_KNOCKBACK : VarasuchusStatProfile.HornGoreAbility.BASE_KNOCKBACK;
+        double strength = phaseTwo ? VarasuchusStatProfile.HornThrustAbility.BOOSTED_KNOCKBACK : VarasuchusStatProfile.HornThrustAbility.BASE_KNOCKBACK;
         target.knockback((float) strength, -look.x, -look.z);
         Vec3 dv = target.getDeltaMovement();
-        float verticalLift = phaseTwo ? VarasuchusStatProfile.HornGoreAbility.BOOSTED_LIFT : VarasuchusStatProfile.HornGoreAbility.BASE_LIFT;
+        float verticalLift = phaseTwo ? VarasuchusStatProfile.HornThrustAbility.BOOSTED_LIFT : VarasuchusStatProfile.HornThrustAbility.BASE_LIFT;
         target.setDeltaMovement(dv.x, Math.max(dv.y, verticalLift), dv.z);
 
     }
@@ -154,8 +154,8 @@ public class VarasuchusHornGoreAbility extends DragonAbility<Varasuchus> {
     }
 
     private float resolveBaseDamage(boolean phaseTwo) {
-        String key = phaseTwo ? "horn_gore_phase2" : "horn_gore_phase1";
-        float fallback = phaseTwo ? DEFAULT_PHASE2_DAMAGE : DEFAULT_PHASE1_DAMAGE;
+        String key = phaseTwo ? "horn_thrust_unshackled" : "horn_thrust";
+        float fallback = phaseTwo ? DEFAULT_UNSHACKLED_DAMAGE : DEFAULT_DAMAGE;
         return getUser().getConfiguredAbilityDamage(key, fallback);
     }
 }

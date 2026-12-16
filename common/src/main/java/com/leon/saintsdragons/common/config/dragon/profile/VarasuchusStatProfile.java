@@ -33,15 +33,16 @@ public final class VarasuchusStatProfile {
     public static final class Config {
         public static final double MAX_HEALTH = 200.0D;
         public static final double ARMOR = 8.0D;
-        public static final double BITE_PHASE1_DAMAGE = 15.0D;
-        public static final double BITE_PHASE2_DAMAGE = 25.0D;
-        public static final double TAIL_ATTACK_DAMAGE = 7.0D;
+        public static final double BITE_DAMAGE = 15.0D;
+        public static final double SAVAGE_BITE_DAMAGE = 25.0D;
+        public static final double TAIL_LASH_DAMAGE = 7.0D;
         public static final double TAILGUARD_PARRY_DAMAGE = 10.0D;
-        public static final double DASH_TAIL_SWIPE_DAMAGE = 10.0D;
-        public static final double DASH_CLAW_DAMAGE = 15.0D;
-        public static final double CLAW_ATTACK_DAMAGE = 8.0D;
-        public static final double HORN_PHASE1_DAMAGE = 8.0D;
-        public static final double HORN_PHASE2_DAMAGE = 15.8D;
+        public static final double TAILRUSH_DAMAGE = 10.0D;
+        public static final double SAVAGE_RUSH_DAMAGE = 15.0D;
+        public static final double CLAW_DAMAGE = 12.0D;
+        public static final double HORN_THRUST_DAMAGE = 8.0D;
+        public static final double HORN_THRUST_UNSHACKLED_DAMAGE = 15.8D;
+        public static final double ONSLAUGHT_DAMAGE = 15.0D;
         public static final double SWIM_SPEED = 1.45D;
         public static final double TAMING_CHANCE = 16.6667D;
         public static final double TAMING_CHANCE_BEEF = 16.6667D;
@@ -54,8 +55,8 @@ public final class VarasuchusStatProfile {
         }
     }
 
-    public static final class Bite2Ability {
-        public static final float BASE_DAMAGE = (float) Config.BITE_PHASE2_DAMAGE;
+    public static final class SavageBiteAbility {
+        public static final float BASE_DAMAGE = (float) Config.SAVAGE_BITE_DAMAGE;
         public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double RANGE = 6.0;
         public static final double CLOSE_HIT_RANGE = 2.75;
@@ -74,12 +75,12 @@ public final class VarasuchusStatProfile {
         public static final double AERIAL_OR_SWIM_LIFT = 0.2;
         public static final double PUSH_STRENGTH = 0.35;
 
-        private Bite2Ability() {
+        private SavageBiteAbility() {
         }
     }
 
     public static final class BiteAbility {
-        public static final float BASE_DAMAGE = (float) Config.BITE_PHASE1_DAMAGE;
+        public static final float BASE_DAMAGE = (float) Config.BITE_DAMAGE;
         public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double RANGE = 5.0;
         public static final double CLOSE_HIT_RANGE = 2.5;
@@ -123,7 +124,8 @@ public final class VarasuchusStatProfile {
     }
 
     public static final class ClawAbility {
-        public static final float BASE_DAMAGE = (float) Config.CLAW_ATTACK_DAMAGE;
+        public static final float BASE_DAMAGE = (float) Config.CLAW_DAMAGE;
+        public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double RANGE = 6.5;
         public static final double BLOCK_BREAK_RANGE = 6.0;
 
@@ -241,14 +243,14 @@ public final class VarasuchusStatProfile {
         }
     }
 
-    public static final class HornGoreAbility {
-        public static final float DEFAULT_PHASE1_DAMAGE = (float) Config.HORN_PHASE1_DAMAGE;
-        public static final float DEFAULT_PHASE2_DAMAGE = (float) Config.HORN_PHASE2_DAMAGE;
+    public static final class HornThrustAbility {
+        public static final float DEFAULT_DAMAGE = (float) Config.HORN_THRUST_DAMAGE;
+        public static final float DEFAULT_UNSHACKLED_DAMAGE = (float) Config.HORN_THRUST_UNSHACKLED_DAMAGE;
         public static final float DEFAULT_ATTACK_DAMAGE = 10.0f;
         public static final double GORE_RANGE = 5.0;
 
         public static final double GORE_ANGLE_DEG = 90.0;
-        public static final double AI_DIRECT_EXTRA_REACH = VarasuchusStatProfile.HornGoreAbility.GORE_RANGE;
+        public static final double AI_DIRECT_EXTRA_REACH = VarasuchusStatProfile.HornThrustAbility.GORE_RANGE;
 
         public static final int STARTUP_TICKS = 5;
         public static final int ACTIVE_TICKS = 6;
@@ -263,7 +265,7 @@ public final class VarasuchusStatProfile {
         public static final float BASE_LIFT = 0.5f;
         public static final float BOOSTED_LIFT = 0.9f;
 
-        private HornGoreAbility() {
+        private HornThrustAbility() {
         }
     }
 
@@ -276,8 +278,8 @@ public final class VarasuchusStatProfile {
         }
     }
 
-    public static final class SlashBarrageAbility {
-        public static final float HIT_DAMAGE = 15.0F;
+    public static final class OnslaughtAbility {
+        public static final float HIT_DAMAGE = (float) Config.ONSLAUGHT_DAMAGE;
         public static final double CLAW_RANGE = 6.5;
 
         public static final int TOTAL_TICKS = 93;
@@ -293,12 +295,12 @@ public final class VarasuchusStatProfile {
         public static final double PUSH_DIRECTION_SCALE = 0.25D;
         public static final double PUSH_STRENGTH = 0.1D;
 
-        private SlashBarrageAbility() {
+        private OnslaughtAbility() {
         }
     }
 
-    public static final class TailAttackAbility {
-        public static final float DEFAULT_DAMAGE = (float) Config.TAIL_ATTACK_DAMAGE;
+    public static final class TailLashAbility {
+        public static final float DEFAULT_DAMAGE = (float) Config.TAIL_LASH_DAMAGE;
         public static final double RANGE = 9.8;
         public static final double KNOCKBACK_STRENGTH = 1.4;
 
@@ -315,7 +317,7 @@ public final class VarasuchusStatProfile {
 
         public static final double LIFT_FORCE = 0.2;
 
-        private TailAttackAbility() {
+        private TailLashAbility() {
         }
     }
 
@@ -363,7 +365,7 @@ public final class VarasuchusStatProfile {
         }
     }
 
-    public static final class PhaseShiftAbility {
+    public static final class UnshackledAbility {
         public static final int GROUND_TRANSITION_TICKS = 21;
         public static final int UNDERWATER_TRANSITION_TICKS = 33;
         public static final int PHASE_TWO_SOUND_TICKS = 60;
@@ -374,13 +376,13 @@ public final class VarasuchusStatProfile {
 
         public static final int LINGER_TICKS = 20 * 30;
 
-        private PhaseShiftAbility() {
+        private UnshackledAbility() {
         }
     }
 
     public static final class DashAbility {
-        public static final float TAIL_SWIPE_DAMAGE = (float) Config.DASH_TAIL_SWIPE_DAMAGE;
-        public static final float CLAW_DAMAGE = (float) Config.DASH_CLAW_DAMAGE;
+        public static final float TAILRUSH_DAMAGE = (float) Config.TAILRUSH_DAMAGE;
+        public static final float SAVAGE_RUSH_DAMAGE = (float) Config.SAVAGE_RUSH_DAMAGE;
 
         public static final int PHASE_ONE_WINDUP_TICKS = (int) Math.round(0.2917D * 20.0D);
         public static final int PHASE_ONE_STOP_TICK = (int) Math.round(1.125D * 20.0D);
@@ -401,15 +403,16 @@ public final class VarasuchusStatProfile {
         double jumpForwardBoost = Entity.RIDER_JUMP_FORWARD_BOOST;
         double maxHealth = Config.MAX_HEALTH;
         double armor = Config.ARMOR;
-        double bitePhase1Damage = Config.BITE_PHASE1_DAMAGE;
-        double bitePhase2Damage = Config.BITE_PHASE2_DAMAGE;
-        double tailAttackDamage = Config.TAIL_ATTACK_DAMAGE;
+        double biteDamage = Config.BITE_DAMAGE;
+        double savageBiteDamage = Config.SAVAGE_BITE_DAMAGE;
+        double tailLashDamage = Config.TAIL_LASH_DAMAGE;
         double tailguardParryDamage = Config.TAILGUARD_PARRY_DAMAGE;
-        double dashTailSwipeDamage = Config.DASH_TAIL_SWIPE_DAMAGE;
-        double dashClawDamage = Config.DASH_CLAW_DAMAGE;
-        double clawAttackDamage = Config.CLAW_ATTACK_DAMAGE;
-        double hornPhase1Damage = Config.HORN_PHASE1_DAMAGE;
-        double hornPhase2Damage = Config.HORN_PHASE2_DAMAGE;
+        double tailrushDamage = Config.TAILRUSH_DAMAGE;
+        double savageRushDamage = Config.SAVAGE_RUSH_DAMAGE;
+        double clawDamage = Config.CLAW_DAMAGE;
+        double hornThrustDamage = Config.HORN_THRUST_DAMAGE;
+        double hornThrustUnshackledDamage = Config.HORN_THRUST_UNSHACKLED_DAMAGE;
+        double onslaughtDamage = Config.ONSLAUGHT_DAMAGE;
         double swimSpeed = Config.SWIM_SPEED;
         double tamingChance = Config.TAMING_CHANCE;
         double tamingChanceBeef = Config.TAMING_CHANCE_BEEF;
@@ -427,21 +430,22 @@ public final class VarasuchusStatProfile {
                 jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "VARASUCHUS_JUMP_FORWARD_BOOST");
                 maxHealth = (double) configClass.getField("VARASUCHUS_MAX_HEALTH").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_MAX_HEALTH").get(null));
                 armor = (double) configClass.getField("VARASUCHUS_ARMOR").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_ARMOR").get(null));
-                bitePhase1Damage = (double) configClass.getField("VARASUCHUS_BITE_PHASE1_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_BITE_PHASE1_DAMAGE").get(null));
-                bitePhase2Damage = (double) configClass.getField("VARASUCHUS_BITE_PHASE2_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_BITE_PHASE2_DAMAGE").get(null));
-                tailAttackDamage = (double) configClass.getField("VARASUCHUS_TAIL_ATTACK_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAIL_ATTACK_DAMAGE").get(null));
+                biteDamage = (double) configClass.getField("VARASUCHUS_BITE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_BITE_DAMAGE").get(null));
+                savageBiteDamage = (double) configClass.getField("VARASUCHUS_SAVAGE_BITE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_SAVAGE_BITE_DAMAGE").get(null));
+                tailLashDamage = (double) configClass.getField("VARASUCHUS_TAIL_LASH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAIL_LASH_DAMAGE").get(null));
                 tailguardParryDamage = (double) configClass.getField("VARASUCHUS_TAILGUARD_PARRY_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAILGUARD_PARRY_DAMAGE").get(null));
-                dashTailSwipeDamage = (double) configClass.getField("VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_DASH_TAIL_SWIPE_DAMAGE").get(null));
-                dashClawDamage = (double) configClass.getField("VARASUCHUS_DASH_CLAW_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_DASH_CLAW_DAMAGE").get(null));
-                clawAttackDamage = (double) configClass.getField("VARASUCHUS_CLAW_ATTACK_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_CLAW_ATTACK_DAMAGE").get(null));
-                hornPhase1Damage = (double) configClass.getField("VARASUCHUS_HORN_GORE_PHASE1_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_HORN_GORE_PHASE1_DAMAGE").get(null));
-                hornPhase2Damage = (double) configClass.getField("VARASUCHUS_HORN_GORE_PHASE2_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_HORN_GORE_PHASE2_DAMAGE").get(null));
+                tailrushDamage = (double) configClass.getField("VARASUCHUS_TAILRUSH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAILRUSH_DAMAGE").get(null));
+                savageRushDamage = (double) configClass.getField("VARASUCHUS_SAVAGE_RUSH_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_SAVAGE_RUSH_DAMAGE").get(null));
+                clawDamage = (double) configClass.getField("VARASUCHUS_CLAW_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_CLAW_DAMAGE").get(null));
+                hornThrustDamage = (double) configClass.getField("VARASUCHUS_HORN_THRUST_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_HORN_THRUST_DAMAGE").get(null));
+                hornThrustUnshackledDamage = (double) configClass.getField("VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_HORN_THRUST_UNSHACKLED_DAMAGE").get(null));
+                onslaughtDamage = (double) configClass.getField("VARASUCHUS_ONSLAUGHT_DAMAGE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_ONSLAUGHT_DAMAGE").get(null));
                 swimSpeed = (double) configClass.getField("VARASUCHUS_SWIM_SPEED").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_SWIM_SPEED").get(null));
                 tamingChance = (double) configClass.getField("VARASUCHUS_TAMING_CHANCE").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAMING_CHANCE").get(null));
                 tamingChanceBeef = (double) configClass.getField("VARASUCHUS_TAMING_CHANCE_BEEF").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAMING_CHANCE_BEEF").get(null));
                 tamingChanceTropical = (double) configClass.getField("VARASUCHUS_TAMING_CHANCE_TROPICAL").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_TAMING_CHANCE_TROPICAL").get(null));
                 legacyTaming = (boolean) configClass.getField("VARASUCHUS_LEGACY_TAMING").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_LEGACY_TAMING").get(null));
-                eggHatchTimeTicksNormal = (double) configClass.getField("VARASUCHUS_EGG_HATCH_CHANCE_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_EGG_HATCH_CHANCE_NORMAL").get(null));
+                eggHatchTimeTicksNormal = (double) configClass.getField("VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_EGG_HATCH_TIME_TICKS_NORMAL").get(null));
                 aggressiveWild = (boolean) configClass.getField("VARASUCHUS_AGGRESSIVE_WILD").get(null).getClass().getMethod("get").invoke(configClass.getField("VARASUCHUS_AGGRESSIVE_WILD").get(null));
             } catch (Exception ignored) {
             }
@@ -452,15 +456,16 @@ public final class VarasuchusStatProfile {
                 armor,
                 0.0D,
                 Map.of(
-                        "bite_phase1", DragonAbilityOverride.ofDamage(bitePhase1Damage),
-                        "bite_phase2", DragonAbilityOverride.ofDamage(bitePhase2Damage),
-                        "tail_attack", DragonAbilityOverride.ofDamage(tailAttackDamage),
+                        "bite", DragonAbilityOverride.ofDamage(biteDamage),
+                        "savage_bite", DragonAbilityOverride.ofDamage(savageBiteDamage),
+                        "tail_lash", DragonAbilityOverride.ofDamage(tailLashDamage),
                         "tailguard_parry", DragonAbilityOverride.ofDamage(tailguardParryDamage),
-                        "dash_tail_swipe", DragonAbilityOverride.ofDamage(dashTailSwipeDamage),
-                        "dash_claw", DragonAbilityOverride.ofDamage(dashClawDamage),
-                        "claw_attack", DragonAbilityOverride.ofDamage(clawAttackDamage),
-                        "horn_gore_phase1", DragonAbilityOverride.ofDamage(hornPhase1Damage),
-                        "horn_gore_phase2", DragonAbilityOverride.ofDamage(hornPhase2Damage)
+                        "tailrush", DragonAbilityOverride.ofDamage(tailrushDamage),
+                        "savage_rush", DragonAbilityOverride.ofDamage(savageRushDamage),
+                        "claw", DragonAbilityOverride.ofDamage(clawDamage),
+                        "horn_thrust", DragonAbilityOverride.ofDamage(hornThrustDamage),
+                        "horn_thrust_unshackled", DragonAbilityOverride.ofDamage(hornThrustUnshackledDamage),
+                        "onslaught", DragonAbilityOverride.ofDamage(onslaughtDamage)
                 ),
                 Map.of(
                         "ground_walk_speed", walkSpeed,
