@@ -50,6 +50,7 @@ public final class SaintsDragonsCommon {
         ModPotions.register();
         ModSounds.register();
         ModParticles.register();
+        ModStructures.register();
         SaintsCreativeTab.register();
         NetworkHandler.register();
         IgnivorusHitboxes.rig();

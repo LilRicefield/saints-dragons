@@ -2822,6 +2822,16 @@
       }
     ]
   },
+  "hakuguma_grumble1": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_grumble",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_grumble1",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "stegonaut_step": {
     "sounds": [{
         "name": "saintsdragons:entity/stegonaut/stegonaut_step",

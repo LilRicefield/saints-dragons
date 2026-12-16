@@ -104,9 +104,11 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
         tag(ModTags.EntityTypes.IMMUNE_TO_POISON);
 
         tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)
-                .add(ModEntities.ATROXIIA.get());
+                .add(ModEntities.ATROXIIA.get())
+                .add(ModEntities.HAKUGUMA.get());
 
         tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
-                .add(ModEntities.ATROXIIA.get());
+                .add(ModEntities.ATROXIIA.get())
+                .add(ModEntities.HAKUGUMA.get());
     }
 }

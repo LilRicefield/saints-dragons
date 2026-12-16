@@ -583,6 +583,23 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                     () -> config.varasuchusSpawningEnabled, value -> config.varasuchusSpawningEnabled = value,
                     SaintsDragonsConfig.VARASUCHUS_SPAWNING_ENABLED_DEFAULT);
 
+            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.hakuguma"),
+                    () -> config.hakugumaSpawningEnabled, value -> config.hakugumaSpawningEnabled = value,
+                    SaintsDragonsConfig.HAKUGUMA_SPAWNING_ENABLED_DEFAULT,
+                    () -> config.hakugumaSpawnWeight, value -> config.hakugumaSpawnWeight = value,
+                    () -> config.hakugumaMinGroupSize, value -> config.hakugumaMinGroupSize = value,
+                    () -> config.hakugumaMaxGroupSize, value -> config.hakugumaMaxGroupSize = value,
+                    null, null, true,
+                    SaintsDragonsConfig.HAKUGUMA_SPAWN_WEIGHT_DEFAULT,
+                    SaintsDragonsConfig.HAKUGUMA_MIN_GROUP_SIZE_DEFAULT,
+                    SaintsDragonsConfig.HAKUGUMA_MAX_GROUP_SIZE_DEFAULT);
+
+            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.hakuguma_chance"), config.hakugumaSpawnChance)
+                    .setDefaultValue(SaintsDragonsConfig.HAKUGUMA_SPAWN_CHANCE_DEFAULT)
+                    .setMin(0).setMax(100)
+                    .setSaveConsumer(value -> config.hakugumaSpawnChance = value)
+                    .build());
+
             addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.atroxiia"),
                     () -> config.atroxiiaSpawningEnabled, value -> config.atroxiiaSpawningEnabled = value,
                     SaintsDragonsConfig.ATROXIIA_SPAWNING_ENABLED_DEFAULT,

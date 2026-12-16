@@ -16,8 +16,8 @@ import java.util.WeakHashMap;
 public final class CindervaneFireBodyParticles {
     private static final String[][] ANCHORS = {
             {"neck1Controller"}, {"neck2Controller"}, {"neck3Controller"}, {"neck4Controller"},
-            {"mainbodyBone", "heightController"}, {"secondbodybone", "bone"},
-            {"tail1"}, {"tail2"}, {"tail3"}, {"tail4"},
+            {"mainbodyBone", "heightController"}, {"secondbodybone", "tail1"},
+            {"tail2"}, {"tail3"}, {"tail4"}, {"tail5"},
             {"leftarm"}, {"leftforearm"}, {"lefthand"},
             {"rightarm"}, {"rightforearm"}, {"righthand"}
     };

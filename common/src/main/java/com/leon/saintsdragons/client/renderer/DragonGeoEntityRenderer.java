@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer;
 
+import com.leon.saintsdragons.client.renderer.layer.DragonStuckArrowLayer;
 import com.leon.saintsdragons.client.renderer.layer.VariantGlowLayer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonBoneSurfaceSampler;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
@@ -56,6 +57,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     protected DragonGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
         addRenderLayer(new VariantGlowLayer<>(this));
+        addRenderLayer(new DragonStuckArrowLayer<>(this));
     }
 
     @Override

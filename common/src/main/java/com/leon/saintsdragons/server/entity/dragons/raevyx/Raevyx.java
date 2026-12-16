@@ -51,6 +51,7 @@ import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxTaming
 import com.leon.saintsdragons.server.entity.controller.raevyx.RaevyxRiderController;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.entity.effect.LightningVisualEntity;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
@@ -1291,6 +1292,16 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return RaevyxStatProfile.FlightAnimation.ANIMATION_PROFILE;
+    }
+
+    @Override
+    public DragonTravelFlight getTravelFlight() {
+        return RaevyxStatProfile.TravelFlight.SETTINGS;
+    }
+
+    @Override
+    public boolean canStartTravelFlight() {
+        return !hasNearbyAssignedBabies(Raevyx.class);
     }
 
     @Override

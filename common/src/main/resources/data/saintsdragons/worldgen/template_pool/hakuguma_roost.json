@@ -1,0 +1,16 @@
+{
+  "name": "saintsdragons:hakuguma_roost",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "saintsdragons:dragon_roost",
+        "location": "saintsdragons:hakuguma_roost",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "dragon": "saintsdragons:hakuguma"
+      }
+    }
+  ]
+}

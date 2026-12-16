@@ -5,7 +5,6 @@ import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,7 +34,9 @@ public class CodexEcologyPanel {
     private static final int LINES_PER_TEXT_PAGE = TEXT_BOX_HEIGHT / TEXT_LINE_SPACING;
     private static final int FOOD_TOP_OFFSET_Y = 10;
     private static final int FOOD_ROW_HEIGHT = 18;
-    private static final int FOODS_PER_PAGE = (PAGE_NAV_OFFSET_Y - FOOD_TOP_OFFSET_Y) / FOOD_ROW_HEIGHT;
+    private static final int ITEM_ICON_SIZE = 16;
+    private static final int ITEM_NAME_OFFSET_X = 18;
+    private static final int ITEM_LIST_HEIGHT = PAGE_NAV_OFFSET_Y - FOOD_TOP_OFFSET_Y - 4;
     private static final int LINK_GAP = 2;
     private static final int VISIBLE_LINKS = 3;
     private static final int SCROLLBAR_WIDTH = 4;
@@ -49,6 +51,13 @@ public class CodexEcologyPanel {
     private int lastLinkHeight;
     private int lastLinkCount;
     private boolean linkAreaValid = false;
+    private String itemScrollKey = "";
+    private int itemScrollOffset;
+    private int itemMaxScroll;
+    private int itemListX;
+    private int itemListY;
+    private int itemListWidth;
+    private boolean itemListScrollable;
 
 
     public void initWidgets(Consumer<AbstractWidget> addWidget,
@@ -149,11 +158,23 @@ public class CodexEcologyPanel {
         linkScrollOffset = 0;
     }
 
+    public boolean handleItemScroll(double mouseX, double mouseY, double delta) {
+        if (!itemListScrollable || delta == 0.0D
+                || mouseX < itemListX || mouseX > itemListX + itemListWidth
+                || mouseY < itemListY || mouseY > itemListY + ITEM_LIST_HEIGHT) {
+            return false;
+        }
+        itemScrollOffset = Mth.clamp(itemScrollOffset - (delta > 0.0D ? FOOD_ROW_HEIGHT : -FOOD_ROW_HEIGHT),
+                0, itemMaxScroll);
+        return true;
+    }
+
     public void draw(GuiGraphics guiGraphics, Font font, CodexDragonEntry selected, int ecologyPage,
                      int contentX, int contentY, int mouseX, int mouseY) {
         int startY = contentY + 16;
         String dragonType = selected.dragonType();
         int totalPages = getTotalEcologyPages(selected.dragonType());
+        itemListScrollable = false;
 
         drawEcologyContent(guiGraphics, font, dragonType, ecologyPage, contentX, startY);
 
@@ -178,14 +199,14 @@ public class CodexEcologyPanel {
         if (favoriteFoods != null && foodPageIndex < foodPages) {
             drawPageHeader(guiGraphics, font, contentX, startY,
                     Component.translatable("saintsdragons.gui.draconic_codex.ecology.section.favorite_food"));
-            drawFavoriteFoods(guiGraphics, font, contentX, startY, favoriteFoods, foodPageIndex);
+            drawFavoriteFoods(guiGraphics, font, contentX, startY, favoriteFoods, dragonType + "#" + ecologyPage);
             return;
         }
 
         if (!drops.isEmpty() && ecologyPage == overviewPages + foodPages + 1) {
             drawPageHeader(guiGraphics, font, contentX, startY,
                     Component.translatable("saintsdragons.gui.draconic_codex.ecology.section.drops"));
-            drawDrops(guiGraphics, font, contentX, startY, drops);
+            drawDrops(guiGraphics, font, contentX, startY, drops, dragonType + "#" + ecologyPage);
         }
     }
 
@@ -256,50 +277,82 @@ public class CodexEcologyPanel {
     }
 
     private void drawFavoriteFoods(GuiGraphics guiGraphics, Font font, int contentX, int startY,
-                                   TagKey<Item> foods, int pageIndex) {
+                                   TagKey<Item> foods, String scrollKey) {
         var entries = BuiltInRegistries.ITEM.getTag(foods).orElse(null);
         if (entries == null) return;
 
-        int itemX = contentX + 2;
-        int firstItem = pageIndex * FOODS_PER_PAGE;
-        int endItem = Math.min(entries.size(), firstItem + FOODS_PER_PAGE);
-
-        for (int index = firstItem; index < endItem; index++) {
-            int itemY = startY + FOOD_TOP_OFFSET_Y + (index - firstItem) * FOOD_ROW_HEIGHT;
-            ItemStack stack = new ItemStack(entries.get(index).value());
-            guiGraphics.renderItem(stack, itemX, itemY);
-            guiGraphics.drawString(font, stack.getHoverName().getString(), itemX + 18, itemY + 4,
-                    CodexLayout.TEXT_COLOR, false);
+        List<ItemStack> stacks = new ArrayList<>();
+        for (var entry : entries) {
+            stacks.add(new ItemStack(entry.value()));
         }
+        drawItemList(guiGraphics, font, contentX, startY, stacks, scrollKey);
     }
 
     private int getFavoriteFoodPageCount(TagKey<Item> foods) {
-        if (foods == null) return 0;
-        int items = BuiltInRegistries.ITEM.getTag(foods).map(entries -> entries.size()).orElse(0);
-        return Math.max(1, (items + FOODS_PER_PAGE - 1) / FOODS_PER_PAGE);
+        return foods == null ? 0 : 1;
     }
 
     private void drawDrops(GuiGraphics guiGraphics, Font font, int contentX, int startY,
-                           List<ResourceLocation> drops) {
-        int itemX = contentX + 2;
-        int itemY = startY + 10;
-        int rowGap = 18;
-
-        Registry<Item> registry =
-                BuiltInRegistries.ITEM;
-
+                           List<ResourceLocation> drops, String scrollKey) {
+        List<ItemStack> stacks = new ArrayList<>();
         for (ResourceLocation id : drops) {
-            Item item = registry.get(id);
-            if (item == Items.AIR) {
-                itemY += rowGap;
-                continue;
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (item != Items.AIR) {
+                stacks.add(new ItemStack(item));
             }
-            ItemStack stack = new ItemStack(item);
-            guiGraphics.renderItem(stack, itemX, itemY);
-            guiGraphics.drawString(font, stack.getHoverName().getString(), itemX + 18, itemY + 4,
-                    CodexLayout.TEXT_COLOR, false);
-            itemY += rowGap;
         }
+        drawItemList(guiGraphics, font, contentX, startY, stacks, scrollKey);
+    }
+
+    private void drawItemList(GuiGraphics guiGraphics, Font font, int contentX, int startY,
+                              List<ItemStack> stacks, String scrollKey) {
+        int top = startY + FOOD_TOP_OFFSET_Y;
+        int itemX = contentX + 2;
+        int nameX = itemX + ITEM_NAME_OFFSET_X;
+        int nameWidth = contentX + TEXT_BOX_WIDTH - nameX;
+
+        List<List<FormattedCharSequence>> names = new ArrayList<>();
+        int contentHeight = 0;
+        for (ItemStack stack : stacks) {
+            List<FormattedCharSequence> lines = font.split(stack.getHoverName(), nameWidth);
+            names.add(lines);
+            contentHeight += itemRowHeight(lines.size());
+        }
+
+        if (!scrollKey.equals(itemScrollKey)) {
+            itemScrollKey = scrollKey;
+            itemScrollOffset = 0;
+        }
+        itemMaxScroll = Math.max(0, contentHeight - ITEM_LIST_HEIGHT);
+        itemScrollOffset = Mth.clamp(itemScrollOffset, 0, itemMaxScroll);
+
+        guiGraphics.enableScissor(contentX, top, contentX + TEXT_BOX_WIDTH, top + ITEM_LIST_HEIGHT);
+        int rowY = top - itemScrollOffset;
+        for (int index = 0; index < stacks.size(); index++) {
+            List<FormattedCharSequence> lines = names.get(index);
+            int rowHeight = itemRowHeight(lines.size());
+            if (rowY + rowHeight > top && rowY < top + ITEM_LIST_HEIGHT) {
+                int textHeight = lines.size() * TEXT_LINE_SPACING - 2;
+                int rowContent = Math.max(ITEM_ICON_SIZE, textHeight);
+                guiGraphics.renderItem(stacks.get(index), itemX, rowY + (rowContent - ITEM_ICON_SIZE) / 2);
+                int textY = rowY + (rowContent - textHeight) / 2;
+                for (FormattedCharSequence line : lines) {
+                    guiGraphics.drawString(font, line, nameX, textY, CodexLayout.TEXT_COLOR, false);
+                    textY += TEXT_LINE_SPACING;
+                }
+            }
+            rowY += rowHeight;
+        }
+        guiGraphics.disableScissor();
+
+        itemListX = contentX;
+        itemListY = top;
+        itemListWidth = TEXT_BOX_WIDTH;
+        itemListScrollable = itemMaxScroll > 0;
+    }
+
+    private static int itemRowHeight(int lines) {
+        return Math.max(ITEM_ICON_SIZE, lines * TEXT_LINE_SPACING - 2) + 2;
     }
 
     public int getTotalEcologyPages(String dragonType) {

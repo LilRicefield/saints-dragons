@@ -304,6 +304,17 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
             varasuchusRoostBiomes.addOptional(biome);
         }
 
+        tag(ModTags.Biomes.HAS_HAKUGUMA)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.ICE_SPIKES);
+
+        tag(ModTags.Biomes.HAS_HAKUGUMA_ROOST)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.ICE_SPIKES)
+                .add(Biomes.SNOWY_TAIGA)
+                .add(Biomes.GROVE)
+                .add(Biomes.SNOWY_SLOPES);
+
         tag(ModTags.Biomes.HAS_DRAGONHEART_ORE)
                 .add(Biomes.END_BARRENS)
                 .add(Biomes.END_MIDLANDS)

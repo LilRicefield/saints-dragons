@@ -16,7 +16,7 @@ public class CindervaneAnimationHandler {
     public static final String FAST_ACTION_CONTROLLER = "cindervaneFastAction";
     public static final String ACTION_CONTROLLER = "cindervaneAction";
     public static final GroundPoseMatcher GROUND_POSES = new GroundPoseMatcher(List.of(
-            "heightController", "bone",
+            "heightController", "tail1",
             "leftwing", "leftforearm", "lefthand",
             "rightwing", "rightforearm", "righthand"));
 

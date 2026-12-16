@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.entity.ability.abilities.hakuguma.HakugumaClawComboAbility;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -111,7 +112,9 @@ public final class HakugumaGroundCombatBehaviour extends DragonBehaviour<Hakugum
             return;
         }
 
-        boolean targetSlowed = target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        MobEffectInstance slowness = target.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        boolean targetSlowed = slowness != null && (slowness.isInfiniteDuration()
+                || slowness.getDuration() > GroundCombatBehaviour.ICE_BREATH_REFRESH_TICKS);
         boolean countThreats = !preferIceBreath && !targetSlowed && gap <= GroundCombatBehaviour.ICE_BREATH_REACH_GAP;
         int threats = countThreats ? countThreats(dragon, target) : 1;
         Action action = chooseAction(gap, targetSlowed, preferIceBreath, threats,

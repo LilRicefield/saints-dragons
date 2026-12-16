@@ -34,6 +34,7 @@ public abstract class StructureTemplateEntityMixin {
             case "saintsdragons:ignivorus" -> !SaintsDragonsConfig.isIgnivorusSpawningEnabled();
             case "saintsdragons:varasuchus" -> !SaintsDragonsConfig.isVarasuchusSpawningEnabled();
             case "saintsdragons:atroxiia" -> !SaintsDragonsConfig.isAtroxiiaSpawningEnabled();
+            case "saintsdragons:hakuguma" -> !SaintsDragonsConfig.isHakugumaSpawningEnabled();
             case "saintsdragons:volitans" -> !SaintsDragonsConfig.isVolitansSpawningEnabled();
             case "saintsdragons:nulljaw" -> !SaintsDragonsConfig.isNulljawSpawningEnabled();
             case "saintsdragons:moop" -> !SaintsDragonsConfig.isMoopSpawningEnabled();

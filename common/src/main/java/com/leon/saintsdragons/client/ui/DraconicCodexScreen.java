@@ -334,7 +334,8 @@ public class DraconicCodexScreen extends Screen {
             return true;
         }
         if (activeTab == CodexTab.ECOLOGY) {
-            if (ecologyPanel.handleLinkScroll(mouseX, mouseY, delta)) {
+            if (ecologyPanel.handleLinkScroll(mouseX, mouseY, delta)
+                    || ecologyPanel.handleItemScroll(mouseX, mouseY, delta)) {
                 return true;
             }
         }

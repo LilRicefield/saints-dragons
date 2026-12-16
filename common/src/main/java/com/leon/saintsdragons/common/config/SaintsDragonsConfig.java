@@ -33,6 +33,11 @@ public final class SaintsDragonsConfig {
     public static final int SYLVESTRIA_SPAWN_CHANCE_DEFAULT = 25;
     public static final boolean SYLVESTRIA_SPAWNING_ENABLED_DEFAULT = true;
 
+    public static final int HAKUGUMA_SPAWN_WEIGHT_DEFAULT = 6;
+    public static final int HAKUGUMA_MIN_GROUP_SIZE_DEFAULT = 1;
+    public static final int HAKUGUMA_MAX_GROUP_SIZE_DEFAULT = 1;
+    public static final int HAKUGUMA_SPAWN_CHANCE_DEFAULT = 25;
+
     public static final int ATROXIIA_SPAWN_WEIGHT_DEFAULT = 6;
     public static final int ATROXIIA_MIN_GROUP_SIZE_DEFAULT = 1;
     public static final int ATROXIIA_MAX_GROUP_SIZE_DEFAULT = 1;
@@ -58,6 +63,7 @@ public final class SaintsDragonsConfig {
     public static final boolean CINDERVANE_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean IGNIVORUS_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean VARASUCHUS_SPAWNING_ENABLED_DEFAULT = true;
+    public static final boolean HAKUGUMA_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean ATROXIIA_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean VOLITANS_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean NULLJAW_SPAWNING_ENABLED_DEFAULT = true;
@@ -95,6 +101,11 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.IntValue SYLVESTRIA_SPAWN_CHANCE;
     public static ConfigHelper.BooleanValue SYLVESTRIA_SPAWNING_ENABLED;
 
+    public static ConfigHelper.IntValue HAKUGUMA_SPAWN_WEIGHT;
+    public static ConfigHelper.IntValue HAKUGUMA_MIN_GROUP_SIZE;
+    public static ConfigHelper.IntValue HAKUGUMA_MAX_GROUP_SIZE;
+    public static ConfigHelper.IntValue HAKUGUMA_SPAWN_CHANCE;
+
     public static ConfigHelper.IntValue ATROXIIA_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue ATROXIIA_MIN_GROUP_SIZE;
     public static ConfigHelper.IntValue ATROXIIA_MAX_GROUP_SIZE;
@@ -121,6 +132,7 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.BooleanValue CINDERVANE_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue IGNIVORUS_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue VARASUCHUS_SPAWNING_ENABLED;
+    public static ConfigHelper.BooleanValue HAKUGUMA_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue ATROXIIA_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue VOLITANS_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue NULLJAW_SPAWNING_ENABLED;
@@ -165,7 +177,7 @@ public final class SaintsDragonsConfig {
         builder.comment("With custom spawning enabled, Raevyx spawns are driven by thunderstorms.");
         builder.comment("Disabling custom spawning restores vanilla biome spawning for Raevyx.");
         builder.comment("Each species has an automatic spawning toggle. Disabling it does not remove existing entities or block spawn eggs, commands, or breeding.");
-        builder.comment("Disabling Ignivorus, Varasuchus, or Ivy also stops their structures in newly generated chunks. Existing structures are not modified.");
+        builder.comment("Disabling Ignivorus, Varasuchus, Hakuguma, or Ivy also stops their structures in newly generated chunks. Existing structures are not modified.");
         builder.comment("Restart the client for singleplayer, or the server for multiplayer, after changing a spawning toggle.");
         builder.comment("Raevyx spawn settings");
         RAEVYX_SPAWNING_ENABLED = builder.defineBoolean("raevyxSpawningEnabled", RAEVYX_SPAWNING_ENABLED_DEFAULT);
@@ -198,6 +210,13 @@ public final class SaintsDragonsConfig {
 
         builder.comment("Varasuchus structure spawn settings");
         VARASUCHUS_SPAWNING_ENABLED = builder.defineBoolean("varasuchusSpawningEnabled", VARASUCHUS_SPAWNING_ENABLED_DEFAULT);
+
+        builder.comment("Hakuguma spawn settings (males spawn naturally, females only with their roost)");
+        HAKUGUMA_SPAWNING_ENABLED = builder.defineBoolean("hakugumaSpawningEnabled", HAKUGUMA_SPAWNING_ENABLED_DEFAULT);
+        HAKUGUMA_SPAWN_WEIGHT = builder.defineInt("hakugumaSpawnWeight", HAKUGUMA_SPAWN_WEIGHT_DEFAULT, 0, SPAWN_WEIGHT_MAX);
+        HAKUGUMA_MIN_GROUP_SIZE = builder.defineInt("hakugumaMinGroupSize", HAKUGUMA_MIN_GROUP_SIZE_DEFAULT, 1, 10);
+        HAKUGUMA_MAX_GROUP_SIZE = builder.defineInt("hakugumaMaxGroupSize", HAKUGUMA_MAX_GROUP_SIZE_DEFAULT, 1, 10);
+        HAKUGUMA_SPAWN_CHANCE = builder.defineInt("hakugumaSpawnChance", HAKUGUMA_SPAWN_CHANCE_DEFAULT, 0, 100);
 
         builder.comment("Atroxiia spawn settings");
         ATROXIIA_SPAWNING_ENABLED = builder.defineBoolean("atroxiiaSpawningEnabled", ATROXIIA_SPAWNING_ENABLED_DEFAULT);
@@ -305,6 +324,10 @@ public final class SaintsDragonsConfig {
 
     public static boolean isVarasuchusSpawningEnabled() {
         return VARASUCHUS_SPAWNING_ENABLED == null || VARASUCHUS_SPAWNING_ENABLED.get();
+    }
+
+    public static boolean isHakugumaSpawningEnabled() {
+        return HAKUGUMA_SPAWNING_ENABLED == null || HAKUGUMA_SPAWNING_ENABLED.get();
     }
 
     public static boolean isAtroxiiaSpawningEnabled() {

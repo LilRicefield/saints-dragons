@@ -126,6 +126,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_DRAGONBLOOM = tag("has_dragonbloom");
         public static final TagKey<Biome> HAS_IGNIVORUS_ROOST = tag("has_igni_roost");
         public static final TagKey<Biome> HAS_VARASUCHUS_ROOST = tag("has_varasuchus_roost");
+        public static final TagKey<Biome> HAS_HAKUGUMA = tag("has_hakuguma");
+        public static final TagKey<Biome> HAS_HAKUGUMA_ROOST = tag("has_hakuguma_roost");
 
         private Biomes() {
         }

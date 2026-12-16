@@ -23,7 +23,7 @@ public final class DragonRoostComponent {
     private static final int MAX_HOME_LOOKUP_ATTEMPTS = 10;
     private static final int SLEEP_ANCHOR_LOOKUP_INTERVAL_TICKS = 20;
     private static final int MAX_SLEEP_ANCHOR_LOOKUP_ATTEMPTS = 10;
-    private static final String SLEEP_ANCHOR_TAG = "saintsdragons.sleep_anchor";
+    public static final String SLEEP_ANCHOR_TAG = "saintsdragons.sleep_anchor";
 
     private final DragonEntity dragon;
     private final ResourceKey<Structure> roostStructure;

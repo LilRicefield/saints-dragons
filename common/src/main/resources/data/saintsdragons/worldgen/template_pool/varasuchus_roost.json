@@ -5,10 +5,11 @@
     {
       "weight": 1,
       "element": {
-        "element_type": "minecraft:single_pool_element",
+        "element_type": "saintsdragons:dragon_roost",
         "location": "saintsdragons:varasuchus_roost",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "minecraft:empty",
+        "dragon": "saintsdragons:varasuchus"
       }
     }
   ]

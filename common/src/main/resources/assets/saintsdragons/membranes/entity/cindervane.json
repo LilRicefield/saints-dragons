@@ -19,7 +19,7 @@
         "leftforearm",
         "leftwing",
         "heightController",
-        "bone"
+        "tail1"
       ],
       "rest_matrices": [
         [
@@ -3311,7 +3311,7 @@
         "rightforearm",
         "rightwing",
         "heightController",
-        "bone"
+        "tail1"
       ],
       "rest_matrices": [
         [

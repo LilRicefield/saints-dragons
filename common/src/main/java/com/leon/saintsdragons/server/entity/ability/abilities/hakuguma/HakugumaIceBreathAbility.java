@@ -5,7 +5,9 @@ import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
+import com.leon.saintsdragons.server.entity.ability.DragonFrostEffects;
 import com.leon.saintsdragons.server.entity.ability.DragonMeleeGeometry;
+import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaAnimationHandler;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
@@ -96,6 +98,11 @@ public final class HakugumaIceBreathAbility extends DragonAbility<Hakuguma> {
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, IceBreath.DEBUFF_DURATION_TICKS), dragon);
                 target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, IceBreath.DEBUFF_DURATION_TICKS), dragon);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, IceBreath.DEBUFF_DURATION_TICKS), dragon);
+                DragonFrostEffects.freeze(target, IceBreath.FREEZE_TICKS);
+                DragonFrostEffects.snowBurst(target, dragon.getRandom(), IceBreath.SNOW_BURST_PARTICLES);
+                if (target instanceof Cindervane cindervane) {
+                    cindervane.suppressFireBody(IceBreath.CINDERVANE_FIRE_BODY_SUPPRESSION_TICKS);
+                }
             }
         }
     }

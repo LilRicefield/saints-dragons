@@ -10,6 +10,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatPr
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
@@ -204,6 +205,16 @@ public final class VolitansStatProfile {
         public static final double APPROACH_SPEED = 2.65D;
 
         private Landing() {
+        }
+    }
+
+    public static final class TravelFlight {
+        public static final double MINIMUM_TRIP = 24.0D;
+        public static final double GLIDE_RATIO = 3.0D;
+        public static final DragonTravelFlight SETTINGS = new DragonTravelFlight(
+                FlightAnimation.ANIMATION_PROFILE.speeds().aiCruise(), Landing.APPROACH_SPEED, MINIMUM_TRIP, GLIDE_RATIO);
+
+        private TravelFlight() {
         }
     }
 

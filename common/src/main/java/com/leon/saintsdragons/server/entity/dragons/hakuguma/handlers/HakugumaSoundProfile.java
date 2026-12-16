@@ -47,7 +47,15 @@ public class HakugumaSoundProfile implements DragonSoundProfile {
     @Override
     public DragonSoundSpec getVocalSpec(DragonSoundHandler handler, DragonEntity dragon,
                                         String key, DragonEntity.VocalEntry entry) {
-        if (!"eat".equals(key) || entry == null || entry.soundSupplier() == null) {
+        if (entry == null || entry.soundSupplier() == null) {
+            return null;
+        }
+        if ("grumble1".equals(key)) {
+            float pitch = entry.basePitch() + dragon.getRandom().nextFloat() * entry.pitchVariance();
+            return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,
+                    entry.volume(), pitch, HakugumaStatProfile.Animation.GRUMBLE_SOUND_TICKS);
+        }
+        if (!"eat".equals(key)) {
             return null;
         }
         return DragonSoundSpec.movingClip(entry.soundSupplier().get(), SoundSource.NEUTRAL,

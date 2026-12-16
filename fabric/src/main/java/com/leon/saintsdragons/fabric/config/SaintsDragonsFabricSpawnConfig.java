@@ -52,6 +52,10 @@ public final class SaintsDragonsFabricSpawnConfig implements ConfigData {
 
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip
+    public boolean hakugumaSpawningEnabled = SaintsDragonsConfig.HAKUGUMA_SPAWNING_ENABLED_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
     public boolean atroxiiaSpawningEnabled = SaintsDragonsConfig.ATROXIIA_SPAWNING_ENABLED_DEFAULT;
 
     @ConfigEntry.Category("spawning")
@@ -123,6 +127,25 @@ public final class SaintsDragonsFabricSpawnConfig implements ConfigData {
     @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
     public int cindervaneMaxGroupSize = SaintsDragonsConfig.CINDERVANE_MAX_GROUP_SIZE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 0, max = 5000)
+    public int hakugumaSpawnWeight = SaintsDragonsConfig.HAKUGUMA_SPAWN_WEIGHT_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+    public int hakugumaSpawnChance = SaintsDragonsConfig.HAKUGUMA_SPAWN_CHANCE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+    public int hakugumaMinGroupSize = SaintsDragonsConfig.HAKUGUMA_MIN_GROUP_SIZE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+    public int hakugumaMaxGroupSize = SaintsDragonsConfig.HAKUGUMA_MAX_GROUP_SIZE_DEFAULT;
 
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip

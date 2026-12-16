@@ -75,7 +75,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
                     && !member.isLanding()) {
                 context.memories().set(
                         DragonMemories.MOVEMENT_INTENT,
-                        DragonMovementIntent.transitionToGround(member, airSpeed(member, false))
+                        DragonMovementIntent.transitionToGround(member, member.getTravelFlight().landingSpeed())
                 );
                 return true;
             }
@@ -171,7 +171,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
             if (!member.getAIMovement().isPathing()) {
                 context.memories().set(
                         DragonMemories.MOVEMENT_INTENT,
-                        DragonMovementIntent.transitionToGround(currentLeader, airSpeed(member, false))
+                        DragonMovementIntent.transitionToGround(currentLeader, member.getTravelFlight().landingSpeed())
                 );
             }
             return true;
@@ -197,7 +197,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
             if (member.isFlying() || member.isHovering()) {
                 context.memories().set(
                         DragonMemories.MOVEMENT_INTENT,
-                        DragonMovementIntent.transitionToGround(currentLeader, airSpeed(member, false))
+                        DragonMovementIntent.transitionToGround(currentLeader, member.getTravelFlight().landingSpeed())
                 );
             }
             return true;
@@ -243,7 +243,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
     }
 
     private double airSpeed(T member, boolean catchUp) {
-        double speed = Math.max(1.0D, member.getFlightSpeed() * 1.05D);
+        double speed = member.getTravelFlight().cruiseSpeed() * 1.05D;
         return catchUp ? speed * AIR_CATCH_UP_MULTIPLIER : speed;
     }
 

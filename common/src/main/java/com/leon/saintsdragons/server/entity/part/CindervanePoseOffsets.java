@@ -9,9 +9,11 @@ public final class CindervanePoseOffsets {
     private static final String[] NECK = {"neck1Controller", "neck2Controller", "neck3Controller", "neck4Controller", "headController"};
     private static final float[] NECK_WEIGHTS = {0.15F, 0.30F, 0.45F, 0.60F, 0.75F};
     private static final DragonNeckTurn.Joints SEATED_NECK = DragonNeckTurn.Joints.neckOf(NECK, NECK_WEIGHTS);
-    private static final String[] TAIL = {"tail1", "tail2", "tail3", "tail4"};
-    private static final String[] TAIL_DRAG = {"bone", "tail1", "tail2", "tail3", "tail4"};
+    private static final String[] TAIL = {"tail2", "tail3", "tail4", "tail5"};
+    private static final String[] TAIL_DRAG = {"tail1", "tail2", "tail3", "tail4", "tail5"};
     private static final float[] TAIL_DRAG_WEIGHTS = {0.25F, 0.50F, 0.75F, 0.80F, 0.95F};
+    private static final String[] BABY_TAIL = {"tail1", "tail2", "tail3"};
+    private static final float[] BABY_TAIL_DRAG_WEIGHTS = {0.50F, 0.75F, 0.80F};
     private static final float TAIL_BASE_COUNTER_BANK_DEGREES = 60.0F;
 
     private CindervanePoseOffsets() {}
@@ -40,9 +42,13 @@ public final class CindervanePoseOffsets {
         float bank = dragon.getBankAngleDegrees(partialTick);
         editor.rotate("body", 2, Mth.clamp(-bank * Mth.DEG_TO_RAD, -Mth.HALF_PI, Mth.HALF_PI)
                 + dragon.getSmoothedRoll(partialTick), true);
-        editor.rotate("bone", 2, Mth.clamp(bank / 90.0F, -1.0F, 1.0F) * TAIL_BASE_COUNTER_BANK_DEGREES * Mth.DEG_TO_RAD, false);
-        for (int i = 0; i < TAIL.length; i++) {
-            editor.rotate(TAIL[i], 2, dragon.getTailCounterBankRadians(i, partialTick), false);
+        boolean baby = dragon.isBaby();
+        if (!baby) {
+            editor.rotate("tail1", 2, Mth.clamp(bank / 90.0F, -1.0F, 1.0F) * TAIL_BASE_COUNTER_BANK_DEGREES * Mth.DEG_TO_RAD, false);
+        }
+        String[] tailBank = baby ? BABY_TAIL : TAIL;
+        for (int i = 0; i < tailBank.length; i++) {
+            editor.rotate(tailBank[i], 2, dragon.getTailCounterBankRadians(i, partialTick), false);
         }
         editor.rotate("root", 0, Mth.clamp(dragon.getFlightPitchRadians(partialTick), -Mth.HALF_PI, Mth.HALF_PI), true);
         float lean = dragon.isVehicle() && dragon.isFlying() ? -(bank / 45.0F) * 30.0F * Mth.DEG_TO_RAD : 0.0F;
@@ -52,8 +58,10 @@ public final class CindervanePoseOffsets {
             editor.rotate(NECK[i], 1, (lean + turn) * NECK_WEIGHTS[i], false);
         }
         float tail = dragon.getTickedTailDragVelocity(partialTick) * Mth.DEG_TO_RAD;
-        for (int i = 0; i < TAIL_DRAG.length; i++) {
-            editor.rotate(TAIL_DRAG[i], 1, tail * TAIL_DRAG_WEIGHTS[i], false);
+        String[] tailDrag = baby ? BABY_TAIL : TAIL_DRAG;
+        float[] tailDragWeights = baby ? BABY_TAIL_DRAG_WEIGHTS : TAIL_DRAG_WEIGHTS;
+        for (int i = 0; i < tailDrag.length; i++) {
+            editor.rotate(tailDrag[i], 1, tail * tailDragWeights[i], false);
         }
     }
 }

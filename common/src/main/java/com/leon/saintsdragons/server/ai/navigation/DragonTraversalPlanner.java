@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 final class DragonTraversalPlanner {
     private static final int LOOK_AHEAD = 24;
     private static final int RECHECK_TICKS = 20;
+    private static final int DEFAULT_WALKABLE_DROP = 2;
     private final RideableDragonBase dragon;
     private @Nullable Vec3 lastTarget;
     private @Nullable Vec3 lastOrigin;
@@ -35,12 +36,16 @@ final class DragonTraversalPlanner {
             lastTarget = target;
             lastOrigin = dragon.position();
             nextCheck = now + RECHECK_TICKS;
-            cached = scanTerrain(dragon.level(), lastOrigin, target);
+            cached = scanTerrain(dragon.level(), lastOrigin, target, dragon.getMaxFallDistance());
         }
         return cached;
     }
 
     static Terrain scanTerrain(Level level, Vec3 origin, Vec3 target) {
+        return scanTerrain(level, origin, target, DEFAULT_WALKABLE_DROP);
+    }
+
+    static Terrain scanTerrain(Level level, Vec3 origin, Vec3 target, int walkableDrop) {
         Vec3 offset = target.subtract(origin).multiply(1, 0, 1);
         int distance = (int) Math.min(LOOK_AHEAD, offset.length());
         Vec3 direction = offset.normalize();
@@ -56,7 +61,7 @@ final class DragonTraversalPlanner {
             if (!level.hasChunkAt(cursor)) break;
             boolean wet = false;
             boolean supported = false;
-            for (int depth = 0; depth <= 3; depth++) {
+            for (int depth = 0; depth <= walkableDrop + 1; depth++) {
                 var state = level.getBlockState(cursor);
                 if (!state.getCollisionShape(level, cursor).isEmpty()) {
                     if (depth == 0 && solid(level, cursor.above()) && solid(level, cursor.above(2))) break;

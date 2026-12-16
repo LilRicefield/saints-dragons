@@ -59,6 +59,7 @@ import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelp
 import com.leon.saintsdragons.server.flight.DragonFlightVisuals;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
 import com.leon.saintsdragons.server.entity.controller.volitans.VolitansRiderController;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansSpineEntity;
@@ -691,6 +692,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return VolitansStatProfile.FlightAnimation.ANIMATION_PROFILE;
+    }
+
+    @Override
+    public DragonTravelFlight getTravelFlight() {
+        return VolitansStatProfile.TravelFlight.SETTINGS;
     }
 
     @Override

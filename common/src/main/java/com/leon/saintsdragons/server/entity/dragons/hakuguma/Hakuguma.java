@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.hakuguma;
 
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
@@ -13,7 +15,9 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.profiles.HakugumaBrain;
 import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
+import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
+import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.controller.hakuguma.HakugumaRiderController;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaAnimationHandler;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaHarvestHandler;
@@ -25,15 +29,19 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.HakugumaCollisionState;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -50,8 +58,11 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -65,6 +76,8 @@ import java.util.function.Supplier;
 
 public final class Hakuguma extends RideableGroundDragon implements MultipartDragon {
     private static final HakugumaBrain BRAIN = new HakugumaBrain();
+    private static final ResourceKey<Structure> ROOST_STRUCTURE =
+            ResourceKey.create(Registries.STRUCTURE, SaintsDragonsCommon.rl("hakuguma_roost"));
     private static final EntityDataAccessor<Long> ICE_BREATH_START =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.LONG);
     public static final EntityDataAccessor<Boolean> DATA_TAMING_STUNNED =
@@ -72,6 +85,8 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.INT);
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
+            .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.hakuguma.grumble1",
+                    () -> ModSounds.HAKUGUMA_GRUMBLE_1.get(), 1.0F, 0.95F, 0.1F, false, false, true)
             .add("hakuguma_die", AnimationHelper.INTERACTION_CONTROLLER, "animation.hakuguma.die",
                     () -> ModSounds.HAKUGUMA_DIE.get(), 1.5F, 1.0F, 0.0F, false, true, true)
             .build();
@@ -82,10 +97,16 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
     private final HakugumaInteractionHandler interactionHandler = new HakugumaInteractionHandler(this);
     private final HakugumaTamingHandler tamingController = new HakugumaTamingHandler(this);
     private final HakugumaHarvestHandler harvestHandler = new HakugumaHarvestHandler(this);
+    private final DragonRoostComponent roostComponent = new DragonRoostComponent(this, ROOST_STRUCTURE,
+            HakugumaStatProfile.Roost.PROFILE, HakugumaStatProfile.Roost.SLEEP_SETTLE_TICKS);
 
     public Hakuguma(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
         setMaxUpStep(HakugumaStatProfile.Entity.MAX_UP_STEP);
+        setPathfindingMalus(BlockPathTypes.POWDER_SNOW, 0.0F);
+        setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, 0.0F);
+        seedAmbientSoundTimer(HakugumaStatProfile.Animation.MIN_AMBIENT_DELAY,
+                HakugumaStatProfile.Animation.MAX_AMBIENT_DELAY, 80);
     }
 
     @Override
@@ -149,9 +170,26 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
                                                  @NotNull MobSpawnType reason, @Nullable SpawnGroupData data,
                                                  @Nullable CompoundTag tag) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        roostComponent.initializeHomeFromSpawn(level, reason);
+        if (reason == MobSpawnType.STRUCTURE) {
+            setGender(DragonGender.FEMALE);
+            if (random.nextFloat() < HakugumaStatProfile.Spawn.ROOST_FAMILY_CHANCE) {
+                scheduleFamilyBabies(HakugumaStatProfile.Spawn.ROOST_FAMILY_BABIES);
+            }
+        } else if (DragonSpawnRules.isNaturalWildSpawn(reason)) {
+            setGender(DragonGender.MALE);
+        }
         applyConfiguredAttributes();
         setHealth(getMaxHealth());
         return result;
+    }
+
+    public static boolean canSpawnHere(EntityType<? extends Hakuguma> type, LevelAccessor level,
+                                       MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
+                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Hakuguma.class)
+                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random,
+                SaintsDragonsConfig.HAKUGUMA_SPAWN_CHANCE.get());
     }
 
     @Override
@@ -293,6 +331,9 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (!level().isClientSide) {
+            roostComponent.restoreMemories();
+        }
         setFeedingCooldown(tag.getInt("FeedingCooldownTicks"));
         tamingController.load(tag);
         harvestHandler.load(tag);
@@ -438,7 +479,36 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
 
     @Override
     public boolean canSleepNow() {
-        return !DragonSleepPreferences.isNaturalDay(level());
+        return !DragonSleepPreferences.isNaturalDay(level()) && roostComponent.canSleepAtRoost();
+    }
+
+    @Override
+    public boolean wantsToReturnToSleepSite() {
+        return roostComponent.wantsToReturnToSleepSite();
+    }
+
+    public boolean hasRoostTerritory() {
+        return roostComponent.hasTerritory();
+    }
+
+    public boolean isWithinRoostWanderArea(Vec3 position) {
+        return roostComponent.isWithinWanderArea(position);
+    }
+
+    public boolean isWithinRoostTerritory(Vec3 position) {
+        return roostComponent.isWithinTerritory(position);
+    }
+
+    public boolean isInsideRoostStructure(Vec3 position) {
+        return roostComponent.isInsideStructure(position);
+    }
+
+    public boolean isOutsideRoostTerritory() {
+        return roostComponent.isOutsideTerritory();
+    }
+
+    public boolean shouldSuspendRoostWandering() {
+        return roostComponent.shouldSuspendWandering();
     }
 
     @Override
@@ -548,7 +618,19 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
                     animationHandler::triggerSitDownAnimation, animationHandler::triggerSitUpAnimation);
             tickAnimationStates();
             harvestHandler.tick();
+            roostComponent.tick();
+            spawnPendingFamilyBabies(ModEntities.HAKUGUMA.get(), Hakuguma::applyConfiguredAttributes);
+            tickAmbientGrumble();
         }
+    }
+
+    private void tickAmbientGrumble() {
+        if (isBaby() || getTarget() != null || getActiveAbility() != null || isTamingStunned()
+                || isSleeping() || isSleepTransitioning() || isInSitTransition() || areRiderControlsLocked()) {
+            return;
+        }
+        tickAmbientVocalSounds(HakugumaStatProfile.Animation.MIN_AMBIENT_DELAY,
+                HakugumaStatProfile.Animation.MAX_AMBIENT_DELAY, () -> "grumble1");
     }
 
     @Override

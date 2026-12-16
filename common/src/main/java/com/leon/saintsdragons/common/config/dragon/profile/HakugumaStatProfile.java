@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElement;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
+import com.leon.saintsdragons.server.entity.component.DragonRoostProfile;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,6 +37,24 @@ public final class HakugumaStatProfile {
         }
     }
 
+    public static final class Roost {
+        public static final double TERRITORY_RADIUS = 48.0D;
+        public static final double SLEEP_RADIUS = 3.0D;
+        public static final int SLEEP_SETTLE_TICKS = 60;
+        public static final DragonRoostProfile PROFILE = new DragonRoostProfile(TERRITORY_RADIUS, SLEEP_RADIUS);
+
+        private Roost() {
+        }
+    }
+
+    public static final class Spawn {
+        public static final float ROOST_FAMILY_CHANCE = 0.05F;
+        public static final int ROOST_FAMILY_BABIES = 1;
+
+        private Spawn() {
+        }
+    }
+
     public static final class Egg {
         public static final int HATCH_TICKS = 20 * 60 * 15;
 
@@ -52,6 +71,9 @@ public final class HakugumaStatProfile {
         public static final int DEATH_TICKS = 40;
         public static final int HURT_SOUND_TICKS = 22;
         public static final int EAT_SOUND_TICKS = 27;
+        public static final int GRUMBLE_SOUND_TICKS = 41;
+        public static final int MIN_AMBIENT_DELAY = 200;
+        public static final int MAX_AMBIENT_DELAY = 600;
         public static final int POSE_BLEND_TICKS = 4;
 
         private Animation() {
@@ -81,6 +103,9 @@ public final class HakugumaStatProfile {
         public static final double BURST_RADIUS = 6.0D;
         public static final float BURST_DAMAGE = 12.0F;
         public static final int DEBUFF_DURATION_TICKS = 10 * 20;
+        public static final int FREEZE_TICKS = 10 * 20;
+        public static final int SNOW_BURST_PARTICLES = 28;
+        public static final int CINDERVANE_FIRE_BODY_SUPPRESSION_TICKS = 5 * 20;
         public static final double MUZZLE_HEIGHT = 1.95D;
         public static final double MUZZLE_FORWARD = 1.95D;
         public static final DragonElementalDamage.Profile DAMAGE_PROFILE =
@@ -119,6 +144,9 @@ public final class HakugumaStatProfile {
         public static final double WATER_ESCAPE_SPEED = 0.12D;
         public static final double WATER_CHASE_SPEED = 0.12D;
         public static final float WATER_CHASE_TURN_DEGREES = 8.0F;
+        public static final double ROOST_RETURN_SWIM_SPEED = 0.12D;
+        public static final float ROOST_RETURN_SWIM_TURN_DEGREES = 8.0F;
+        public static final int RECENT_ATTACKER_PRIORITY_TICKS = 20 * 30;
 
         private Brain() {
         }
@@ -135,8 +163,9 @@ public final class HakugumaStatProfile {
         public static final int POST_ATTACK_PAUSE_TICKS = 10;
         public static final int CLAW_CADENCE_TICKS = 20;
         public static final int ICE_BREATH_CADENCE_TICKS = 40;
-        public static final int ICE_BREATH_COOLDOWN_TICKS = 200;
-        public static final float ICE_BREATH_CHANCE = 0.3F;
+        public static final int ICE_BREATH_COOLDOWN_TICKS = 120;
+        public static final int ICE_BREATH_REFRESH_TICKS = 80;
+        public static final float ICE_BREATH_CHANCE = 0.6F;
         public static final int ICE_BREATH_CROWD_SIZE = 2;
 
         private GroundCombatBehaviour() {

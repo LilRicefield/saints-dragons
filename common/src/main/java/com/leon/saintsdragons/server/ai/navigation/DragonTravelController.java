@@ -7,6 +7,7 @@ import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -28,6 +29,7 @@ final class DragonTravelController {
     private boolean dryArrival;
     private @Nullable Vec3 touchdown;
     private @Nullable Vec3 flightDestination;
+    private @Nullable Vec3 flightOrigin;
     private @Nullable DragonLandingSites.GroundEscape groundEscape;
     private boolean climbingOut;
     private @Nullable Vec3 progressPosition;
@@ -74,7 +76,7 @@ final class DragonTravelController {
         boolean waterAhead = terrain.waterSpan() > 0;
         if (!wet && profile.prefersFlight(terrain, wetTarget) && now >= flightRetryAt
                 && !request.arrival().reached(dragon.position(), request.target())
-                && tryCrossingFlight(request, terrain, now)) {
+                && longTrip(request.target()) && tryCrossingFlight(request, terrain, now)) {
             return continueFlight(request, now);
         }
         if (profile == DragonTraversalProfile.FLYER && !wet && !waterAhead && !surface) {
@@ -106,7 +108,8 @@ final class DragonTravelController {
     }
 
     private boolean tryCrossingFlight(DragonGroundRequest request, DragonTraversalPlanner.Terrain terrain, long now) {
-        if (!dragon.onGround() || !dragon.canTakeoff() || !DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+        if (!dragon.onGround() || !dragon.canTakeoff() || !DragonAirCombatHelper.canTriggerAiFlight(dragon)
+                || !(dragon instanceof RideableFlyingDragon flying) || !flying.canStartTravelFlight()) {
             flightRetryAt = now + 10;
             return false;
         }
@@ -123,6 +126,7 @@ final class DragonTravelController {
         if (!dragon.isAerial()) return false;
         touchdown = site;
         flightDestination = destination;
+        flightOrigin = dragon.position();
         flightStarted = now;
         landing = false;
         return true;
@@ -137,7 +141,7 @@ final class DragonTravelController {
             return false;
         }
         groundEscapeRetryAt = now + GROUND_ESCAPE_RETRY_TICKS;
-        if (!flying.canTakeoff() || !DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+        if (!flying.canTakeoff() || !DragonAirCombatHelper.canTriggerAiFlight(dragon) || !flying.canStartTravelFlight()) {
             dragon.combatManager.recordAiDecision("move-travel", "ground-escape:takeoff-unavailable");
             return false;
         }
@@ -181,7 +185,8 @@ final class DragonTravelController {
                 triedAlternate = false;
             }
         }
-        double speed = cruiseSpeed();
+        DragonTravelFlight settings = ((RideableFlyingDragon) dragon).getTravelFlight();
+        double speed = settings.cruiseSpeed();
         if (climbingOut) {
             if (dragon.getY() < groundEscape.climb().y - 0.5D) {
                 return movement.requestFlight(DragonFlightRequest.maneuver(
@@ -189,32 +194,32 @@ final class DragonTravelController {
             }
             climbingOut = false;
         }
-        double approachRadius = Math.max(6.0D, dragon.getBbWidth() * 1.5D);
-        if (!dragon.isTakeoff() && touchdown.subtract(dragon.position()).multiply(1, 0, 1).lengthSqr()
-                <= approachRadius * approachRadius) {
-            landing = movement.requestGroundTransition(touchdown, landingSpeed(speed));
+        Vec3 offset = touchdown.subtract(dragon.position());
+        double approach = settings.approachDistance(-offset.y, dragon.getBbWidth());
+        if (!dragon.isTakeoff() && offset.horizontalDistanceSqr() <= approach * approach) {
+            landing = movement.requestGroundTransition(touchdown, settings.landingSpeed());
             if (landing) return true;
         }
         if (landing && movement.hasActiveLandingTransition()) return true;
         landing = false;
-        double clearance = Math.max(8.0D, dragon.getBbHeight() + 4.0D);
-        if (movement.requestFlight(DragonFlightRequest.cruise(touchdown.add(0, clearance, 0), speed))) return true;
+        if (movement.requestFlight(DragonFlightRequest.cruise(cruisePoint(settings), speed))) return true;
         if (tryAlternateLanding(request.target())
-                && movement.requestFlight(DragonFlightRequest.cruise(touchdown.add(0, clearance, 0), speed))) return true;
+                && movement.requestFlight(DragonFlightRequest.cruise(cruisePoint(settings), speed))) return true;
         flightRetryAt = now + 100;
         clear();
         return false;
     }
 
-    private double cruiseSpeed() {
-        RideableFlyingDragon flying = (RideableFlyingDragon) dragon;
-        var profile = flying.getFlightAnimationProfile();
-        return profile != null ? profile.speeds().aiCruise() : Math.max(1.0D, flying.getFlightSpeed());
+    private boolean longTrip(Vec3 target) {
+        if (!(dragon instanceof RideableFlyingDragon flying)) return false;
+        double minimum = flying.getTravelFlight().minimumTrip();
+        return dragon.position().subtract(target).horizontalDistanceSqr() >= minimum * minimum;
     }
 
-    private double landingSpeed(double cruise) {
-        return dragon instanceof DragonAirCombatSettingsProvider settings
-                ? settings.getAiAirCombatSettings().landingSpeed() : cruise;
+    private Vec3 cruisePoint(DragonTravelFlight settings) {
+        double height = groundEscape != null ? groundEscape.climb().y - touchdown.y
+                : settings.cruiseHeight(flightOrigin.subtract(touchdown).horizontalDistance(), dragon.getBbHeight());
+        return touchdown.add(0, height, 0);
     }
 
     private boolean tryAlternateLanding(Vec3 destination) {
@@ -357,6 +362,7 @@ final class DragonTravelController {
         surface = false;
         touchdown = null;
         flightDestination = null;
+        flightOrigin = null;
         groundEscape = null;
         climbingOut = false;
         triedAlternate = false;

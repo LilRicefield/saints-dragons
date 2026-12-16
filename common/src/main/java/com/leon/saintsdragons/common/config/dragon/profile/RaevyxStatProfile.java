@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import net.minecraft.world.phys.Vec3;
 
@@ -225,6 +226,16 @@ public final class RaevyxStatProfile {
         public static final double APPROACH_SPEED = 3.6D;
 
         private Landing() {
+        }
+    }
+
+    public static final class TravelFlight {
+        public static final double MINIMUM_TRIP = 24.0D;
+        public static final double GLIDE_RATIO = 3.0D;
+        public static final DragonTravelFlight SETTINGS = new DragonTravelFlight(
+                AutonomousFlightBehaviour.CRUISE_SPEED, Landing.APPROACH_SPEED, MINIMUM_TRIP, GLIDE_RATIO);
+
+        private TravelFlight() {
         }
     }
 

@@ -113,7 +113,7 @@ public final class DragonCodexRegistry {
                     Ids.of("saintsdragons", "hakuguma_egg"),
                     Ids.of("saintsdragons", "raw_hakuguma_meat")
                 ),
-                new Care(true, true, true), null));
+                new Care(true, true, true), () -> ModSounds.HAKUGUMA_GRUMBLE_1.get()));
         register(Ids.of("saintsdragons", "nulljaw"), new Definition(
                 Ids.of("saintsdragons", "ecology/nulljaw.txt"),
                 "saintsdragons.gui.draconic_codex.ecology.nulljaw.page1",

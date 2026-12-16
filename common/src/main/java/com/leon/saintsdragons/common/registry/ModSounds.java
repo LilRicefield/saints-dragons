@@ -342,6 +342,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HAKUGUMA_DIE = registerSound("hakuguma_die");
     public static final Supplier<SoundEvent> HAKUGUMA_HURT = registerSound("hakuguma_hurt");
     public static final Supplier<SoundEvent> HAKUGUMA_EAT = registerSound("hakuguma_eat");
+    public static final Supplier<SoundEvent> HAKUGUMA_GRUMBLE_1 = registerSound("hakuguma_grumble1");
 
     private static Supplier<SoundEvent> registerSound(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(SaintsDragonsCommon.rl(name)));

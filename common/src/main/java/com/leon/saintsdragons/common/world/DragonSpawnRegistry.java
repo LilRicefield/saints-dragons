@@ -83,6 +83,16 @@ public final class DragonSpawnRegistry {
                 () -> SaintsDragonsConfig.CINDERVANE_MAX_GROUP_SIZE.get());
 
         add(entries,
+                SaintsDragonsCommon.rl("hakuguma"),
+                ModEntities.HAKUGUMA,
+                ModTags.Biomes.HAS_HAKUGUMA,
+                MobCategory.CREATURE,
+                () -> SaintsDragonsConfig.isHakugumaSpawningEnabled()
+                        ? SaintsDragonsConfig.HAKUGUMA_SPAWN_WEIGHT.get() : 0,
+                () -> SaintsDragonsConfig.HAKUGUMA_MIN_GROUP_SIZE.get(),
+                () -> SaintsDragonsConfig.HAKUGUMA_MAX_GROUP_SIZE.get());
+
+        add(entries,
                 SaintsDragonsCommon.rl("atroxiia"),
                 ModEntities.ATROXIIA,
                 ModTags.Biomes.HAS_ATROXIIA,

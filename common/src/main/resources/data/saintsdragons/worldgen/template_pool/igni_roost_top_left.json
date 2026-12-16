@@ -5,10 +5,11 @@
     {
       "weight": 1,
       "element": {
-        "element_type": "minecraft:single_pool_element",
+        "element_type": "saintsdragons:dragon_roost",
         "location": "saintsdragons:igni_roost_top_left",
         "processors": "minecraft:empty",
-        "projection": "rigid"
+        "projection": "rigid",
+        "dragon": "saintsdragons:ignivorus"
       }
     }
   ]

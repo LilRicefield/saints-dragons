@@ -191,6 +191,10 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "sylvestriaMinGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMinGroupSize;
             case "cindervaneMaxGroupSize" -> () -> spawnHolder().getConfig().cindervaneMaxGroupSize;
             case "sylvestriaMaxGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMaxGroupSize;
+            case "hakugumaSpawnWeight" -> () -> spawnHolder().getConfig().hakugumaSpawnWeight;
+            case "hakugumaSpawnChance" -> () -> spawnHolder().getConfig().hakugumaSpawnChance;
+            case "hakugumaMinGroupSize" -> () -> spawnHolder().getConfig().hakugumaMinGroupSize;
+            case "hakugumaMaxGroupSize" -> () -> spawnHolder().getConfig().hakugumaMaxGroupSize;
             case "atroxiiaSpawnWeight" -> () -> spawnHolder().getConfig().atroxiiaSpawnWeight;
             case "atroxiiaMinGroupSize" -> () -> spawnHolder().getConfig().atroxiiaMinGroupSize;
             case "atroxiiaMaxGroupSize" -> () -> spawnHolder().getConfig().atroxiiaMaxGroupSize;
@@ -235,6 +239,10 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "sylvestriaMinGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMinGroupSize = value;
             case "cindervaneMaxGroupSize" -> value -> spawnHolder().getConfig().cindervaneMaxGroupSize = value;
             case "sylvestriaMaxGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMaxGroupSize = value;
+            case "hakugumaSpawnWeight" -> value -> spawnHolder().getConfig().hakugumaSpawnWeight = value;
+            case "hakugumaSpawnChance" -> value -> spawnHolder().getConfig().hakugumaSpawnChance = value;
+            case "hakugumaMinGroupSize" -> value -> spawnHolder().getConfig().hakugumaMinGroupSize = value;
+            case "hakugumaMaxGroupSize" -> value -> spawnHolder().getConfig().hakugumaMaxGroupSize = value;
             case "atroxiiaSpawnWeight" -> value -> spawnHolder().getConfig().atroxiiaSpawnWeight = value;
             case "atroxiiaMinGroupSize" -> value -> spawnHolder().getConfig().atroxiiaMinGroupSize = value;
             case "atroxiiaMaxGroupSize" -> value -> spawnHolder().getConfig().atroxiiaMaxGroupSize = value;
@@ -267,6 +275,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "sylvestriaSpawningEnabled" -> () -> spawnHolder().getConfig().sylvestriaSpawningEnabled;
             case "ignivorusSpawningEnabled" -> () -> spawnHolder().getConfig().ignivorusSpawningEnabled;
             case "varasuchusSpawningEnabled" -> () -> spawnHolder().getConfig().varasuchusSpawningEnabled;
+            case "hakugumaSpawningEnabled" -> () -> spawnHolder().getConfig().hakugumaSpawningEnabled;
             case "atroxiiaSpawningEnabled" -> () -> spawnHolder().getConfig().atroxiiaSpawningEnabled;
             case "volitansSpawningEnabled" -> () -> spawnHolder().getConfig().volitansSpawningEnabled;
             case "nulljawSpawningEnabled" -> () -> spawnHolder().getConfig().nulljawSpawningEnabled;
@@ -304,6 +313,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "sylvestriaSpawningEnabled" -> value -> spawnHolder().getConfig().sylvestriaSpawningEnabled = value;
             case "ignivorusSpawningEnabled" -> value -> spawnHolder().getConfig().ignivorusSpawningEnabled = value;
             case "varasuchusSpawningEnabled" -> value -> spawnHolder().getConfig().varasuchusSpawningEnabled = value;
+            case "hakugumaSpawningEnabled" -> value -> spawnHolder().getConfig().hakugumaSpawningEnabled = value;
             case "atroxiiaSpawningEnabled" -> value -> spawnHolder().getConfig().atroxiiaSpawningEnabled = value;
             case "volitansSpawningEnabled" -> value -> spawnHolder().getConfig().volitansSpawningEnabled = value;
             case "nulljawSpawningEnabled" -> value -> spawnHolder().getConfig().nulljawSpawningEnabled = value;

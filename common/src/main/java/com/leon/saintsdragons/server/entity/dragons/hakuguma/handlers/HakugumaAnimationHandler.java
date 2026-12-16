@@ -78,8 +78,11 @@ public final class HakugumaAnimationHandler {
         AnimationHelper.register(interaction, "hakuguma_hurt", HURT_ANIMATION);
         AnimationHelper.register(interaction, AnimationHelper.DIE, DIE_ANIMATION);
         AnimationHelper.register(interaction, AnimationHelper.EAT, EAT_ANIMATION);
-        AnimationHelper.registerSoundKeyframes(dragon, movement, interaction);
-        controllers.add(movement, interaction);
+        var vocal = new EntityAnimationController<>(dragon, AnimationHelper.VOCAL_CONTROLLER, 2,
+                AnimationHelper::vocalIdle);
+        AnimationHelper.registerGrumbles(vocal, dragon);
+        AnimationHelper.registerSoundKeyframes(dragon, movement, vocal, interaction);
+        controllers.add(movement, vocal, interaction);
     }
 
     private PlayState handleMovementAnimation(AnimationState<Hakuguma> state) {

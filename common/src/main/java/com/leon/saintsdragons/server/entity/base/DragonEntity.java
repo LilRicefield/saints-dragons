@@ -41,6 +41,7 @@ import com.leon.saintsdragons.server.entity.component.DragonHappinessComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHungerComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRecoveryComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRestComponent;
+import com.leon.saintsdragons.server.entity.component.DragonStuckArrows;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.component.DragonLookSmoother;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
@@ -144,6 +145,8 @@ import java.util.EnumSet;
 public abstract class DragonEntity extends TamableAnimal implements TickingGeoEntity, SoundHandledDragon, DragonMovementCapable, DancingEntity, DragonImpressionKeeper {
     private DragonBrainUtilities brainUtilities;
     private final DragonTraitComponent traitComponent = new DragonTraitComponent(this);
+    private final DragonStuckArrows stuckArrows = new DragonStuckArrows(this, DATA_STUCK_ARROWS);
+    private int damagedPart = -1;
     private List<ResourceLocation> cachedRolledTraits;
     private DragonVariantDefinition cachedTraitVariant;
     private long cachedTraitRevision = -1L;
@@ -198,6 +201,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Long> DATA_ROAR_VISUAL_START =
             SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<CompoundTag> DATA_STUCK_ARROWS =
+            SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.COMPOUND_TAG);
     public static final int HUNGER_MAX = DragonHungerComponent.HUNGER_MAX;
     public static final int HAPPINESS_MAX = DragonHappinessComponent.HAPPINESS_MAX;
     private DragonAbility<?> activeAbility = null;
@@ -590,6 +595,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         this.entityData.define(DATA_TEXTURE_VARIANT_ID, SaintsDragonVariantRegistry.DEFAULT_VARIANT_ID.toString());
         this.entityData.define(DATA_PENDING_ADULT_TEXTURE_VARIANT_ID, "");
         this.entityData.define(DATA_ROAR_VISUAL_START, -1L);
+        this.entityData.define(DATA_STUCK_ARROWS, new CompoundTag());
     }
 
     protected final void setRoarVisualsActive(boolean active) {
@@ -1042,8 +1048,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     protected <T extends DragonEntity> T createBreedOffspring(ServerLevel level, AgeableMob otherParent, EntityType<T> babyType, Consumer<T> configureBaby) {
-        if (isBaby() || !canBreedHere()
-                || otherParent instanceof DragonEntity otherDragon && !otherDragon.canBreedHere()) return null;
+        boolean fromSpawnEgg = otherParent == this;
+        if (isBaby() || !fromSpawnEgg && (!canBreedHere()
+                || otherParent instanceof DragonEntity otherDragon && !otherDragon.canBreedHere())) return null;
         T baby = babyType.create(level);
         if (baby == null) {
             return null;
@@ -1610,6 +1617,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 this.lastDamager = attacker;
                 this.lastDamagerTimestamp = this.tickCount;
             }
+            if (!level().isClientSide) stuckArrows.record(source, damagedPart);
             onSuccessfulDamage(source, amount);
         }
         if (result && !level().isClientSide && this.isTame() && this.getOwnerUUID() != null) {
@@ -1618,6 +1626,24 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             applyHappinessHitPenalty(serverLevel);
         }
         return result;
+    }
+
+    public boolean hurtFromPart(int part, DamageSource source, float amount) {
+        int previous = damagedPart;
+        damagedPart = part;
+        try {
+            return hurt(source, amount);
+        } finally {
+            damagedPart = previous;
+        }
+    }
+
+    public DragonStuckArrows getStuckArrows() {
+        return stuckArrows;
+    }
+
+    public boolean canCarryStuckArrows() {
+        return this instanceof MultipartDragon && !isBaby();
     }
 
     protected final void rememberIncomingProjectile(DamageSource source) {
@@ -2835,6 +2861,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             }
             tickLocomotionMode();
             aiCombatPacing.tick();
+            stuckArrows.tick();
             if (sleepComponent != null) {
                 sleepComponent.tick();
             }

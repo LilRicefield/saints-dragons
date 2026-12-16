@@ -13,6 +13,7 @@ public final class ConfiguredStructureSets {
     private static final ResourceKey<StructureSet> IVY_HOUSE = key("ivy_house");
     private static final ResourceKey<StructureSet> IGNIVORUS_ROOST = key("igni_roost_set");
     private static final ResourceKey<StructureSet> VARASUCHUS_ROOST = key("varasuchus_roost");
+    private static final ResourceKey<StructureSet> HAKUGUMA_ROOST = key("hakuguma_roost");
 
     private ConfiguredStructureSets() {
     }
@@ -32,6 +33,9 @@ public final class ConfiguredStructureSets {
         }
         if (structureSet.is(VARASUCHUS_ROOST)) {
             return SaintsDragonsConfig.isVarasuchusSpawningEnabled();
+        }
+        if (structureSet.is(HAKUGUMA_ROOST)) {
+            return SaintsDragonsConfig.isHakugumaSpawningEnabled();
         }
         return true;
     }

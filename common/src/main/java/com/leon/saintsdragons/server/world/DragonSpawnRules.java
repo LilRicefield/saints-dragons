@@ -13,6 +13,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
@@ -83,14 +84,22 @@ public final class DragonSpawnRules {
 
     public static boolean blocksColdStructureSpawn(LevelAccessor level, CompoundTag entityTag) {
         String id = entityTag.getString("id");
-        boolean varasuchus = id.equals("saintsdragons:varasuchus");
-        if (!varasuchus && !id.equals("saintsdragons:ignivorus")) return false;
+        if (!needsTemperateRoost(id)) return false;
 
         // StructureTemplate writes the transformed world position before creating the resident.
         var coordinates = entityTag.getList("Pos", Tag.TAG_DOUBLE);
         if (coordinates.size() != 3) return false;
         BlockPos pos = BlockPos.containing(coordinates.getDouble(0), coordinates.getDouble(1), coordinates.getDouble(2));
-        return !hasTemperateHabitat(level, pos, varasuchus);
+        return !hasTemperateHabitat(level, pos, id.equals("saintsdragons:varasuchus"));
+    }
+
+    public static boolean blocksColdRoostResident(LevelAccessor level, EntityType<?> type, BlockPos pos) {
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+        return needsTemperateRoost(id) && !hasTemperateHabitat(level, pos, id.equals("saintsdragons:varasuchus"));
+    }
+
+    private static boolean needsTemperateRoost(String id) {
+        return id.equals("saintsdragons:varasuchus") || id.equals("saintsdragons:ignivorus");
     }
 
     private static boolean hasTemperateHabitat(LevelAccessor level, BlockPos pos, boolean avoidColdShore) {

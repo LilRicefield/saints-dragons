@@ -28,6 +28,7 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.entity.part.SylvestriaCollisionState;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
@@ -735,6 +736,11 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
     @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return SylvestriaStatProfile.FlightAnimation.PROFILE;
+    }
+
+    @Override
+    public DragonTravelFlight getTravelFlight() {
+        return SylvestriaStatProfile.TravelFlight.SETTINGS;
     }
 
     @Override

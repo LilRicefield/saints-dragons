@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerB
 import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionProfile;
 import com.leon.saintsdragons.server.ai.DragonFlightBehaviorProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightSettings;
@@ -253,6 +254,16 @@ public final class SylvestriaStatProfile {
         public static final double APPROACH_SPEED = 2.2D;
 
         private Landing() {
+        }
+    }
+
+    public static final class TravelFlight {
+        public static final double MINIMUM_TRIP = 24.0D;
+        public static final double GLIDE_RATIO = 3.0D;
+        public static final DragonTravelFlight SETTINGS = new DragonTravelFlight(
+                AutonomousFlightBehaviour.CRUISE_SPEED, Landing.APPROACH_SPEED, MINIMUM_TRIP, GLIDE_RATIO);
+
+        private TravelFlight() {
         }
     }
 

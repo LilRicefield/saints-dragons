@@ -39,6 +39,7 @@ import com.leon.saintsdragons.server.entity.controller.cindervane.CindervaneRide
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.handlers.CindervaneAnimationHandler;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.handlers.CindervaneInteractionHandler;
@@ -878,6 +879,16 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return CindervaneStatProfile.FlightAnimation.ANIMATION_PROFILE;
+    }
+
+    @Override
+    public DragonTravelFlight getTravelFlight() {
+        return CindervaneStatProfile.TravelFlight.SETTINGS;
+    }
+
+    @Override
+    public boolean canStartTravelFlight() {
+        return !hasNearbyAssignedBabies(Cindervane.class);
     }
 
     public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {

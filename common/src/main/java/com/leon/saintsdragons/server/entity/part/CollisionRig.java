@@ -255,6 +255,38 @@ public final class CollisionRig {
         return new Vec3(array.get(0).getAsDouble(), array.get(1).getAsDouble(), array.get(2).getAsDouble());
     }
 
+    public static float intersect(Vector3f[] cube, Vector3f origin, Vector3f direction, float limit) {
+        float near = 0.0F, far = limit;
+        for (int axis = 0; axis < 3; axis++) {
+            Vector3f edge = new Vector3f(cube[1 << axis]).sub(cube[0]);
+            float length = edge.lengthSquared();
+            if (length < 1.0E-8F) return -1.0F;
+            float start = new Vector3f(origin).sub(cube[0]).dot(edge) / length;
+            float speed = direction.dot(edge) / length;
+            if (Math.abs(speed) < 1.0E-8F) {
+                if (start < 0.0F || start > 1.0F) return -1.0F;
+                continue;
+            }
+            float enter = -start / speed, exit = (1.0F - start) / speed;
+            near = Math.max(near, Math.min(enter, exit));
+            far = Math.min(far, Math.max(enter, exit));
+            if (near > far) return -1.0F;
+        }
+        return near;
+    }
+
+    public static Vector3f closest(Vector3f[] cube, Vector3f point) {
+        Vector3f result = new Vector3f(cube[0]);
+        for (int axis = 0; axis < 3; axis++) {
+            Vector3f edge = new Vector3f(cube[1 << axis]).sub(cube[0]);
+            float length = edge.lengthSquared();
+            if (length < 1.0E-8F) continue;
+            float along = new Vector3f(point).sub(cube[0]).dot(edge) / length;
+            result.add(edge.mul(Math.max(0.0F, Math.min(1.0F, along))));
+        }
+        return result;
+    }
+
     private static float radians(double degrees) { return (float) Math.toRadians(degrees); }
 
     private static JsonObject read(String path) {

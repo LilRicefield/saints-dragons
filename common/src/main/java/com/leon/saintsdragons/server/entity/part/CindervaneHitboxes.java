@@ -19,11 +19,11 @@ public final class CindervaneHitboxes {
             new DragonHitboxRegion("rightWingArm", 0.9F, "rightforearm", "righthand"),
             new DragonHitboxRegion("rightWingInner", 0.9F, "rightinnerphalanges", "rightmostinnerphalanges"),
             new DragonHitboxRegion("rightWingTip", 0.9F, "rightmostouterphalanges", "rightfinger", "rightouterphalangesBone"),
-            new DragonHitboxRegion("tailBase", 0.85F, "bone"),
-            new DragonHitboxRegion("tail1", 0.85F, "tail1"),
-            new DragonHitboxRegion("tail2", 0.8F, "tail2", "leftuppertailwing", "rightuppertailwing"),
-            new DragonHitboxRegion("tail3", 0.8F, "tail3", "lefttailwing", "righttailwing"),
-            new DragonHitboxRegion("tail4", 0.75F, "tail4", "leftlowertailwing", "rightlowertailwing")
+            new DragonHitboxRegion("tailBase", 0.85F, "tail1"),
+            new DragonHitboxRegion("tail1", 0.85F, "tail2"),
+            new DragonHitboxRegion("tail2", 0.8F, "tail3", "leftuppertailwing", "rightuppertailwing"),
+            new DragonHitboxRegion("tail3", 0.8F, "tail4", "lefttailwing", "righttailwing"),
+            new DragonHitboxRegion("tail4", 0.75F, "tail5", "leftlowertailwing", "rightlowertailwing")
     );
     public static final Set<String> BONES = DragonHitboxRegion.bones(REGIONS);
     private static final class RigHolder {

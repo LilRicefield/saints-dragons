@@ -25,6 +25,8 @@ import com.leon.saintsdragons.server.flight.DragonGroundedAerialRecovery;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonTakeoff;
+import com.leon.saintsdragons.server.flight.DragonTravelFlight;
+import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.entity.effect.DragonWaterSplashEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -1950,6 +1952,18 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     /** Return a species profile to opt into effort-driven flight and the shared pose mixer. */
     public @Nullable DragonFlightAnimationProfile getFlightAnimationProfile() {
         return null;
+    }
+
+    public DragonTravelFlight getTravelFlight() {
+        DragonFlightAnimationProfile profile = getFlightAnimationProfile();
+        double cruise = profile != null ? profile.speeds().aiCruise() : 1.0D;
+        double landing = this instanceof DragonAirCombatSettingsProvider settings
+                ? settings.getAiAirCombatSettings().landingSpeed() : cruise;
+        return new DragonTravelFlight(cruise, landing, DragonTravelFlight.MINIMUM_TRIP, DragonTravelFlight.GLIDE_RATIO);
+    }
+
+    public boolean canStartTravelFlight() {
+        return true;
     }
 
     protected boolean usesFlightEffortAnimation() {
