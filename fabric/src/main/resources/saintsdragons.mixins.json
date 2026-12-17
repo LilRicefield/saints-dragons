@@ -39,7 +39,6 @@
     "PathfinderMobMixin",
     "PlayerMixin",
     "RedStoneWireBlockMixin",
-    "StructureTemplateEntityMixin",
     "CommandSourceStackMixin",
     "SummonCommandMixin",
     "EntityDataAccessorMixin",

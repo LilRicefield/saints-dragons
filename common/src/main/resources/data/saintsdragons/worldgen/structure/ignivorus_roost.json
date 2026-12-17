@@ -11,6 +11,7 @@
   "start_jigsaw_name": "saintsdragons:igni_roost_top_left_east",
   "max_height_spread": 12,
   "site_search_offset": 24,
+  "avoid_cold_biomes": true,
   "biomes": "#saintsdragons:has_igni_roost",
   "step": "surface_structures",
   "spawn_overrides": {}

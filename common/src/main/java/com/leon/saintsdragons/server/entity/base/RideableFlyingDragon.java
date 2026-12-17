@@ -20,6 +20,7 @@ import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightVisuals;
 import com.leon.saintsdragons.server.flight.DragonGroundedAerialRecovery;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
@@ -1060,8 +1061,14 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         spawnNearGroundFlightDust(ground);
     }
 
+    /** A profile opts this species into local wave rendering instead of server splash entities. */
+    public @Nullable DragonFlightWakeProfile getFlightWakeProfile() {
+        return null;
+    }
+
     private void tickNearWaterFlightSplash() {
-        if (level().isClientSide || !shouldSpawnFlightDustEffects() || !isAerial() || isTakeoff() || isLanding() || isInWaterOrBubble() || isInLava()) {
+        if (level().isClientSide || getFlightWakeProfile() != null || !shouldSpawnFlightDustEffects()
+                || !isAerial() || isTakeoff() || isLanding() || isInWaterOrBubble() || isInLava()) {
             nearWaterSplashCooldown = 0;
             return;
         }

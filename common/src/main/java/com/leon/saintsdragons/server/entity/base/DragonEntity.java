@@ -325,8 +325,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private final AsyncSwimController waterPathController;
     private DragonLocomotionMode locomotionMode = DragonLocomotionMode.GROUND;
 
+    private static final String ACTIVATION_RANGE_EXEMPT_TAG = "exclude_ear";
+
     protected DragonEntity(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
+        this.addTag(ACTIVATION_RANGE_EXEMPT_TAG);
         this.combatManager = new DragonCombatHandler(this);
         this.allyManager = new DragonAllyManager(this);
         this.commandComponent = createCommandComponent();

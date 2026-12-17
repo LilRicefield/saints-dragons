@@ -15,7 +15,6 @@
     "PlayerMixin",
     "RangedAttributeAccessor",
     "RedStoneWireBlockMixin",
-    "StructureTemplateEntityMixin",
     "CommandSourceStackMixin",
     "SummonCommandMixin",
     "EntityDataAccessorMixin",

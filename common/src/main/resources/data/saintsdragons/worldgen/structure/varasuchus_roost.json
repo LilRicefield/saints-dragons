@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "saintsdragons:roost",
   "start_pool": "saintsdragons:varasuchus_roost",
   "biomes": "#saintsdragons:has_varasuchus_roost",
   "start_height": {
@@ -11,5 +11,6 @@
   "terrain_adaptation": "beard_thin",
   "size": 1,
   "max_distance_from_center": 32,
-  "use_expansion_hack": false
+  "survey_terrain": false,
+  "avoid_cold_biomes": true
 }

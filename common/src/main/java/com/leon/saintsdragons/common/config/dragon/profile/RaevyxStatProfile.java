@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import net.minecraft.world.phys.Vec3;
@@ -163,6 +164,7 @@ public final class RaevyxStatProfile {
     }
 
     public static final class FlightAnimation {
+        public static final DragonFlightWakeProfile WATER_WAKE = new DragonFlightWakeProfile(3.5D, 9.0D, 1.0F, 0.24F);
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;
         public static final float GLIDE_ENTER = 0.18F;

@@ -8,8 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -23,6 +21,8 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Function;
 
 public final class DragonSpawnRules {
     private static final double SAME_SPECIES_RADIUS = 96.0D;
@@ -79,31 +79,25 @@ public final class DragonSpawnRules {
 
     public static boolean passesTemperateSpawnCheck(LevelAccessor level, MobSpawnType spawnType, BlockPos pos,
                                                      boolean avoidColdShore) {
-        return !isNaturalWildSpawn(spawnType) || hasTemperateHabitat(level, pos, avoidColdShore);
-    }
-
-    public static boolean blocksColdStructureSpawn(LevelAccessor level, CompoundTag entityTag) {
-        String id = entityTag.getString("id");
-        if (!needsTemperateRoost(id)) return false;
-
-        // StructureTemplate writes the transformed world position before creating the resident.
-        var coordinates = entityTag.getList("Pos", Tag.TAG_DOUBLE);
-        if (coordinates.size() != 3) return false;
-        BlockPos pos = BlockPos.containing(coordinates.getDouble(0), coordinates.getDouble(1), coordinates.getDouble(2));
-        return !hasTemperateHabitat(level, pos, id.equals("saintsdragons:varasuchus"));
+        return !isNaturalWildSpawn(spawnType) || hasTemperateHabitat(level::getBiome, pos, avoidColdShore);
     }
 
     public static boolean blocksColdRoostResident(LevelAccessor level, EntityType<?> type, BlockPos pos) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
-        return needsTemperateRoost(id) && !hasTemperateHabitat(level, pos, id.equals("saintsdragons:varasuchus"));
+        return needsTemperateRoost(id) && !hasTemperateHabitat(level::getBiome, pos, id.equals("saintsdragons:varasuchus"));
+    }
+
+    public static boolean isColdRoostSite(Function<BlockPos, Holder<Biome>> biomes, BlockPos pos) {
+        return !hasTemperateHabitat(biomes, pos, true);
     }
 
     private static boolean needsTemperateRoost(String id) {
         return id.equals("saintsdragons:varasuchus") || id.equals("saintsdragons:ignivorus");
     }
 
-    private static boolean hasTemperateHabitat(LevelAccessor level, BlockPos pos, boolean avoidColdShore) {
-        Holder<Biome> biome = level.getBiome(pos);
+    private static boolean hasTemperateHabitat(Function<BlockPos, Holder<Biome>> biomes, BlockPos pos,
+                                               boolean avoidColdShore) {
+        Holder<Biome> biome = biomes.apply(pos);
         if (isCold(biome, pos)) return false;
         if (!avoidColdShore || !biome.is(Biomes.STONY_SHORE)) return true;
 
@@ -112,7 +106,7 @@ public final class DragonSpawnRules {
             for (int z = -SHORE_SAMPLE_REACH; z <= SHORE_SAMPLE_REACH; z += SHORE_SAMPLE_STEP) {
                 if (x == 0 && z == 0) continue;
                 BlockPos sample = pos.offset(x, 0, z);
-                if (isCold(level.getBiome(sample), sample)) return false;
+                if (isCold(biomes.apply(sample), sample)) return false;
             }
         }
         return true;
