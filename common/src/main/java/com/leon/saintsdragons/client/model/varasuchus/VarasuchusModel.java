@@ -16,6 +16,10 @@ public class VarasuchusModel extends DragonGeoModel<Varasuchus> {
             SaintsDragonsCommon.rl("textures/entity/varasuchus/varasuchus_void_kissed.png");
     private static final ResourceLocation VOID_KISSED_FEMALE_TEXTURE =
             SaintsDragonsCommon.rl("textures/entity/varasuchus/varasuchus_void_kissed_female.png");
+    private static final ResourceLocation BABY_VOID_KISSED_TEXTURE =
+            SaintsDragonsCommon.rl("textures/entity/varasuchus/baby_varasuchus_void_kissed.png");
+    private static final ResourceLocation BABY_VOID_KISSED_FEMALE_TEXTURE =
+            SaintsDragonsCommon.rl("textures/entity/varasuchus/baby_varasuchus_void_kissed_female.png");
     public VarasuchusModel() {
         super("varasuchus");
     }
@@ -26,6 +30,14 @@ public class VarasuchusModel extends DragonGeoModel<Varasuchus> {
             return entity.isFemale() ? VOID_KISSED_FEMALE_TEXTURE : VOID_KISSED_TEXTURE;
         }
         return super.getAdultTexture(entity);
+    }
+
+    @Override
+    protected ResourceLocation getBabyTexture(Varasuchus entity) {
+        if (Varasuchus.VOID_KISSED_VARIANT_ID.equals(entity.getCodexTextureVariantId())) {
+            return entity.isFemale() ? BABY_VOID_KISSED_FEMALE_TEXTURE : BABY_VOID_KISSED_TEXTURE;
+        }
+        return super.getBabyTexture(entity);
     }
 
     @Override

@@ -639,6 +639,7 @@ public final class IgnivorusStatProfile {
         public static final float STAGE_THREE_SCALE = PyroclastAbility.BASE_SCALE * PyroclastAbility.LEVEL_3_MULTIPLIER;
         public static final float STAGE_ONE_MAX_SCALE = 4.01F;
         public static final double COLLISION_INFLATE = 1.0D;
+        public static final float DIRECT_HIT_DAMAGE_FRACTION = 0.5F;
         public static final int FIRE_SECONDS_PER_SCALE = 4;
         public static final double STAGE_TWO_KNOCKBACK_PER_SCALE = 0.15D;
         public static final double STAGE_THREE_KNOCKBACK_PER_SCALE = 0.25D;

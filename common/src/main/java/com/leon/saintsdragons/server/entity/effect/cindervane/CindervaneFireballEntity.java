@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonGriefingRules;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.effect.DragonFireballHits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -70,6 +71,8 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
     private int lifetimeTicks;
     private int livedTicks;
     private boolean exploded;
+    @Nullable
+    private Entity struckEntity;
 
     public CindervaneFireballEntity(EntityType<? extends CindervaneFireballEntity> type, Level level) {
         super(type, level);
@@ -169,10 +172,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
         Vec3 start = position();
         Vec3 end = start.add(getDeltaMovement());
         HitResult blockHit = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            setPos(blockHit.getLocation());
-            return true;
-        }
+        boolean hitBlock = blockHit.getType() == HitResult.Type.BLOCK;
 
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
                 level(),
@@ -181,8 +181,14 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
                 end,
                 getBoundingBox().expandTowards(getDeltaMovement()).inflate(CindervaneStatProfile.FireballEffect.COLLISION_INFLATE),
                 this::canImpactEntity);
-        if (entityHit != null) {
+        if (entityHit != null && (!hitBlock
+                || entityHit.getLocation().distanceToSqr(start) <= blockHit.getLocation().distanceToSqr(start))) {
             setPos(entityHit.getLocation());
+            struckEntity = entityHit.getEntity();
+            return true;
+        }
+        if (hitBlock) {
+            setPos(blockHit.getLocation());
             return true;
         }
         return false;
@@ -192,7 +198,8 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
         if (entity == this) {
             return false;
         }
-        if (!(entity instanceof LivingEntity living)) {
+        LivingEntity living = DragonFireballHits.struckTarget(entity);
+        if (living == null) {
             return false;
         }
         if (!living.isAlive() || living.isRemoved()) {
@@ -218,9 +225,12 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
         spawnImpactEffects(server, impact);
         server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE, getSoundSource(), 0.7F, 1.1F);
 
+        DragonFireballHits.directHit(attackLink, owner, this, struckEntity,
+                impactDamage * CindervaneStatProfile.FireballEffect.DIRECT_HIT_DAMAGE_FRACTION);
+
         AABB area = new AABB(impact.x - impactRadius, impact.y - impactRadius, impact.z - impactRadius,
                 impact.x + impactRadius, impact.y + impactRadius, impact.z + impactRadius);
-        List<LivingEntity> hits = server.getEntitiesOfClass(LivingEntity.class, area,
+        List<LivingEntity> hits = DragonFireballHits.blastTargets(server, this, area,
                 target -> target.isAlive()
                         && target != owner
                         && (owner == null || !owner.isAlly(target))
@@ -236,8 +246,7 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
     }
 
     private void spawnImpactEffects(ServerLevel server, Vec3 impact) {
-        HitResult ground = server.clip(new ClipContext(impact.add(0, 0.5, 0), impact.add(0, -6, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        Vec3 ground = DragonFireballHits.impactGround(server, this, impact, 6.0D, struckEntity != null);
         for (var player : server.players()) {
             if (player.distanceToSqr(impact) > 256.0D * 256.0D) continue;
             server.sendParticles(player, ModParticles.CINDERVANE_IMPACT_EMITTER.get(), true,
@@ -246,8 +255,8 @@ public class CindervaneFireballEntity extends Entity implements GeoEntity {
                     impact.x, impact.y + 1.2D, impact.z, 1, 0, 0, 0, 0);
             server.sendParticles(player, ModParticles.CINDERVANE_SMALL_EXPLOSION.get(), true,
                     impact.x, impact.y + 0.6D, impact.z, 1, 0, 0, 0, 0);
-            if (ground.getType() == HitResult.Type.BLOCK) {
-                Vec3 point = ground.getLocation();
+            if (ground != null) {
+                Vec3 point = ground;
                 server.sendParticles(player, ModParticles.CINDERVANE_GROUND_IMPACT.get(), true,
                         point.x, point.y + 0.04D, point.z, 1, 0, 0, 0, 0);
             }

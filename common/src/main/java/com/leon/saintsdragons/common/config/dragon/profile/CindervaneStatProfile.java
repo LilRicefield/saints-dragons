@@ -461,6 +461,7 @@ public final class CindervaneStatProfile {
         public static final float HITBOX_WIDTH = 0.98F;
         public static final float HITBOX_HEIGHT = 0.98F;
         public static final int FIRE_SECONDS = 4;
+        public static final float DIRECT_HIT_DAMAGE_FRACTION = 0.5F;
 
         private FireballEffect() {
         }

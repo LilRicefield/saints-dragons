@@ -197,8 +197,7 @@ public class CodexDragonRenderer {
         } else {
             model = definition.model(selected.isBaby());
             texture = selected.isBaby() && definition.babyResources()
-                    ? dragonTexture(species.getPath(), "baby_" + species.getPath(),
-                            DragonGender.fromId(selected.genderId()) == DragonGender.FEMALE)
+                    ? resolveBabyTexture(selected, definition)
                     : resolveAdultTexture(selected, definition);
             frame = new CodexPortraitRegistry.Frame(definition.scale(selected.isBaby()),
                     definition.offsetX(selected.isBaby()), definition.offsetY(selected.isBaby()));
@@ -242,6 +241,15 @@ public class CodexDragonRenderer {
             Lighting.setupFor3DItems();
             guiGraphics.disableScissor();
         }
+    }
+
+    private ResourceLocation resolveBabyTexture(CodexDragonEntry selected, PortraitDefinition definition) {
+        String dragonType = definition.dragonId().getPath();
+        boolean female = DragonGender.fromId(selected.genderId()) == DragonGender.FEMALE;
+        if ("varasuchus".equals(dragonType) && "void_kissed".equals(parseVariantId(selected.variantResourceId()).getPath())) {
+            return dragonTexture(dragonType, "baby_varasuchus_void_kissed", female);
+        }
+        return dragonTexture(dragonType, "baby_" + dragonType, female);
     }
 
     private ResourceLocation resolveAdultTexture(CodexDragonEntry selected, PortraitDefinition definition) {

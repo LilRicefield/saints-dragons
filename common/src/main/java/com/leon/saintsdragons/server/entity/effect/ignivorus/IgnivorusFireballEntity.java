@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonGriefingRules;
+import com.leon.saintsdragons.server.entity.effect.DragonFireballHits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -69,6 +70,8 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     private int lifetimeTicks;
     private int livedTicks;
     private double distanceTravelled;
+    @Nullable
+    private Entity struckEntity;
     private long learningTrial;
     private double learningExpectedDistance;
 
@@ -162,11 +165,13 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
             double entityDist = entityHit.getLocation().distanceToSqr(currentPos);
             if (entityDist <= blockDist) {
                 this.setPos(entityHit.getLocation());
+                struckEntity = entityHit.getEntity();
             } else {
                 this.setPos(hitResult.getLocation());
             }
         } else if (hitEntity) {
             this.setPos(entityHit.getLocation());
+            struckEntity = entityHit.getEntity();
         } else if (hitBlock) {
             this.setPos(hitResult.getLocation());
         } else {
@@ -199,14 +204,12 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
         }
         AABB bounds = getBoundingBox().expandTowards(end.subtract(start)).inflate(FireballProjectile.COLLISION_INFLATE);
         return ProjectileUtil.getEntityHitResult(level(), this, start, end, bounds, target -> {
-            if (!(target instanceof LivingEntity living)) {
-                return false;
-            }
-            if (!living.isAlive()) {
+            LivingEntity living = DragonFireballHits.struckTarget(target);
+            if (living == null || !living.isAlive()) {
                 return false;
             }
             if (owner != null) {
-                if (target == owner || owner.isAlliedTo(target)) {
+                if (living == owner || owner.isAlliedTo(living)) {
                     return false;
                 }
             }
@@ -247,9 +250,12 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
         float pitch = Math.max(0.4F, 0.9F / scale);
         server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE, getSoundSource(), volume, pitch);
 
+        DragonFireballHits.directHit(attackLink, owner, this, struckEntity,
+                impactDamage * FireballProjectile.DIRECT_HIT_DAMAGE_FRACTION);
+
         AABB area = new AABB(impact.x - impactRadius, impact.y - impactRadius, impact.z - impactRadius,
                 impact.x + impactRadius, impact.y + impactRadius, impact.z + impactRadius);
-        List<LivingEntity> hits = server.getEntitiesOfClass(LivingEntity.class, area,
+        List<LivingEntity> hits = DragonFireballHits.blastTargets(server, this, area,
                 target -> target.isAlive()
                         && target != owner
                         && (owner == null || !owner.isAlly(target)));
@@ -290,8 +296,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     }
 
     private void spawnStageTwoImpact(ServerLevel server, Vec3 impact) {
-        HitResult ground = server.clip(new ClipContext(impact.add(0, 0.5, 0), impact.add(0, -12, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        Vec3 ground = DragonFireballHits.impactGround(server, this, impact, 12.0D, struckEntity != null);
         for (var player : server.players()) {
             if (player.distanceToSqr(impact) > 256.0D * 256.0D) continue;
             server.sendParticles(player, ModParticles.CINDERVANE_IMPACT_EMITTER.get(), true,
@@ -302,8 +307,8 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
                     impact.x, impact.y + 1.35D, impact.z, 1, 0, 0, 0, 0);
             server.sendParticles(player, ModParticles.IGNIVORUS_LEVEL_TWO_IMPACT_TOON.get(), true,
                     impact.x, impact.y + 2.0D, impact.z, 1, 0, 0, 0, 0);
-            if (ground.getType() == HitResult.Type.BLOCK) {
-                Vec3 point = ground.getLocation();
+            if (ground != null) {
+                Vec3 point = ground;
                 server.sendParticles(player, ModParticles.IGNIVORUS_LEVEL_TWO_IMPACT_GROUND.get(), true,
                         point.x, point.y + 0.04D, point.z, 1, 0, 0, 0, 0);
                 server.sendParticles(player, ModParticles.IGNIVORUS_LEVEL_TWO_IMPACT_CIRCLE.get(), true,
@@ -313,10 +318,8 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     }
 
     private void spawnStageThreeGroundImpact(ServerLevel server, Vec3 impact) {
-        HitResult ground = server.clip(new ClipContext(impact.add(0, 0.5D, 0), impact.add(0, -12, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (ground.getType() != HitResult.Type.BLOCK) return;
-        Vec3 point = ground.getLocation();
+        Vec3 point = DragonFireballHits.impactGround(server, this, impact, 12.0D, struckEntity != null);
+        if (point == null) return;
         for (var player : server.players()) {
             if (player.distanceToSqr(point) > 256.0D * 256.0D) continue;
             server.sendParticles(player, ModParticles.IGNIVORUS_LEVEL_THREE_GROUND_SMOKE.get(), true,
@@ -335,8 +338,7 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
     }
 
     private void spawnStageOneImpact(ServerLevel server, Vec3 impact) {
-        HitResult ground = server.clip(new ClipContext(impact.add(0, 0.5, 0), impact.add(0, -6, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        Vec3 ground = DragonFireballHits.impactGround(server, this, impact, 6.0D, struckEntity != null);
         for (var player : server.players()) {
             if (player.distanceToSqr(impact) > 256.0D * 256.0D) continue;
             server.sendParticles(player, ModParticles.CINDERVANE_IMPACT_EMITTER.get(), true,
@@ -345,8 +347,8 @@ public class IgnivorusFireballEntity extends Entity implements GeoEntity {
                     impact.x, impact.y + 1.8D, impact.z, 1, 0, 0, 0, 0);
             server.sendParticles(player, ModParticles.IGNIVORUS_FIREBALL_SMALL_EXPLOSION.get(), true,
                     impact.x, impact.y + 0.9D, impact.z, 1, 0, 0, 0, 0);
-            if (ground.getType() == HitResult.Type.BLOCK) {
-                Vec3 point = ground.getLocation();
+            if (ground != null) {
+                Vec3 point = ground;
                 server.sendParticles(player, ModParticles.IGNIVORUS_FIREBALL_GROUND_IMPACT.get(), true,
                         point.x, point.y + 0.04D, point.z, 1, 0, 0, 0, 0);
             }
