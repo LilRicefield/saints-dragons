@@ -45,6 +45,10 @@ public class GenericSwimSteeringController {
     }
 
     public void moveToward(Vec3 target, double speed, float turnSpeedDegrees) {
+        moveToward(target, speed, turnSpeedDegrees, 0.0D);
+    }
+
+    void moveToward(Vec3 target, double speed, float turnSpeedDegrees, double headingTolerance) {
         if (!initialized) {
             resetFromMob();
         }
@@ -57,7 +61,8 @@ public class GenericSwimSteeringController {
             return;
         }
 
-        double targetYaw = Mth.atan2(offset.z, offset.x) * Mth.RAD_TO_DEG - 90.0D;
+        boolean vertical = horizontalDist < headingTolerance;
+        double targetYaw = vertical ? currentYaw : Mth.atan2(offset.z, offset.x) * Mth.RAD_TO_DEG - 90.0D;
         double targetPitch = -(Mth.atan2(offset.y, horizontalDist) * Mth.RAD_TO_DEG);
         targetPitch = Mth.clamp(targetPitch, -85.0D, 85.0D);
 
@@ -77,7 +82,7 @@ public class GenericSwimSteeringController {
         double pitchRad = currentPitch * Mth.DEG_TO_RAD;
         double headingAlignment = (Math.cos(yawDelta * Mth.DEG_TO_RAD) + 1.0D) * 0.5D;
         double alignedSpeed = speed * Mth.clamp(0.18D + headingAlignment * 0.82D, 0.18D, 1.0D);
-        Vec3 targetVelocity = new Vec3(
+        Vec3 targetVelocity = vertical ? offset.normalize().scale(speed) : new Vec3(
                 -Math.sin(yawRad) * Math.cos(pitchRad) * alignedSpeed,
                 -Math.sin(pitchRad) * alignedSpeed,
                 Math.cos(yawRad) * Math.cos(pitchRad) * alignedSpeed

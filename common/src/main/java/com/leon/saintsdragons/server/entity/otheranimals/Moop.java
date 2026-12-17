@@ -1,7 +1,14 @@
 package com.leon.saintsdragons.server.entity.otheranimals;
 
 import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.ai.navigation.FishSwimMoveControl;
+import com.leon.saintsdragons.server.entity.component.SwimPose;
+import com.leon.saintsdragons.util.animation.TickingGeoEntity;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraLocomotionController;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -10,8 +17,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
-import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,26 +26,53 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class Moop extends AbstractFish implements GeoEntity {
-    private static final String MOVEMENT_CONTROLLER = "movement";
+public class Moop extends AbstractFish implements TickingGeoEntity {
+    private static final EntityDataAccessor<Boolean> FLEEING =
+            SynchedEntityData.defineId(Moop.class, EntityDataSerializers.BOOLEAN);
+    private static final int FAST_STROKES_PER_LOOP = 2;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.moop.idle");
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.moop.swim");
     private static final RawAnimation SWIM_FAST = RawAnimation.begin().thenLoop("animation.moop.swim_fast");
     private static final RawAnimation ON_LAND = RawAnimation.begin().thenLoop("animation.moop.on_land");
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+    private final SwimPose swimPose = new SwimPose();
 
     public Moop(EntityType<? extends AbstractFish> entityType, Level level) {
         super(entityType, level);
+        this.moveControl = new FishSwimMoveControl(this, 0.11D, 14.0F);
+        this.lookControl = new SmoothSwimmingLookControl(this, 15);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(FLEEING, false);
+    }
+
+    void setFleeing(boolean fleeing) {
+        entityData.set(FLEEING, fleeing);
+    }
+
+    boolean isFleeing() {
+        return entityData.get(FLEEING);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) swimPose.tick(this);
+    }
+
+    public SwimPose swimPose() {
+        return swimPose;
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
@@ -57,8 +91,9 @@ public class Moop extends AbstractFish implements GeoEntity {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new RandomSwimmingGoal(this, 1.0D, 30));
-        this.goalSelector.addGoal(2, new PanicGoal(this, 1.25F));
+        this.goalSelector.addGoal(0, new MoopFleePlayerGoal(this));
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.65D));
+        this.goalSelector.addGoal(2, new MoopSwimGoal(this));
     }
 
     @Override
@@ -81,7 +116,7 @@ public class Moop extends AbstractFish implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, MOVEMENT_CONTROLLER, 4, this::movementPredicate));
+        controllers.add(new ChimeraLocomotionController<>(this, 4, this::movementPredicate, FAST_STROKES_PER_LOOP));
     }
 
     @Override
@@ -91,19 +126,16 @@ public class Moop extends AbstractFish implements GeoEntity {
 
     private PlayState movementPredicate(AnimationState<Moop> state) {
         if (!isInWaterOrBubble()) {
-            state.setAndContinue(ON_LAND);
-            return PlayState.CONTINUE;
+            return state.setAndContinue(ON_LAND);
         }
 
-        double speed = getDeltaMovement().horizontalDistanceSqr();
-        if (speed > 0.01D) {
-            state.setAndContinue(SWIM_FAST);
-        } else if (speed > 0.0004D) {
-            state.setAndContinue(SWIM);
-        } else {
-            state.setAndContinue(IDLE);
+        float speed = swimPose.speed();
+        RawAnimation selected = speed > 0.02F ? SWIM : IDLE;
+        // Start the burst as soon as the server picks an escape, even before velocity catches up.
+        if (isFleeing() || speed > 0.115F) selected = SWIM_FAST;
+        if (state.getController() instanceof ChimeraLocomotionController<?> chimera) {
+            selected = chimera.selectGait(selected, IDLE, SWIM, SWIM_FAST);
         }
-
-        return PlayState.CONTINUE;
+        return state.setAndContinue(selected);
     }
 }
