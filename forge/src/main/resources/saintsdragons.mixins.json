@@ -19,7 +19,8 @@
     "SummonCommandMixin",
     "EntityDataAccessorMixin",
     "EntityStorageMixin",
-    "ChunkEntityLoadMixin"
+    "ChunkEntityLoadMixin",
+    "ServerGamePacketListenerMixin"
   ],
   "client": [
     "client.BlockElementRotationMixin",

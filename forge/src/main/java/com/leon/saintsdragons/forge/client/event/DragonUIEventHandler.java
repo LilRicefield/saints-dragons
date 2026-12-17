@@ -17,8 +17,10 @@ import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.forge.platform.ForgeClientConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -83,13 +85,21 @@ public class DragonUIEventHandler {
                 && ForgeClientConfig.DIVE_SPEED_LINES_ENABLED.get()) {
             diveSpeedLineOverlay.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
         }
+    }
+
+    public static void renderDragonHud(ForgeGui gui, GuiGraphics graphics, float partialTick,
+                                       int screenWidth, int screenHeight) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
 
         DragonEntity currentDragon = null;
         if (minecraft.player.getVehicle() instanceof DragonEntity dragon) {
             currentDragon = dragon;
             rideHealthBar.setDragon(dragon);
         }
-        meleeModeNotification.render(event.getGuiGraphics(), screenWidth, screenHeight);
+        meleeModeNotification.render(graphics, screenWidth, screenHeight);
 
         if (!DragonUIRegistry.isUIVisible()) {
             return;
@@ -97,24 +107,24 @@ public class DragonUIEventHandler {
 
         if (currentDragon instanceof Ignivorus ignivorus) {
             fireballChargeIndicator.setChargeLevel(ignivorus.getFireballChargeLevel());
-            fireballChargeIndicator.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
+            fireballChargeIndicator.render(graphics, screenWidth, screenHeight, partialTick);
             ignivorusFireBreathMeterIndicator.setBreathEnergy(ignivorus.getFireBreathEnergy());
             ignivorusFireBreathMeterIndicator.setBreathing(ignivorus.isBreathingFire());
-            ignivorusFireBreathMeterIndicator.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
+            ignivorusFireBreathMeterIndicator.render(graphics, screenWidth, screenHeight, partialTick);
         } else if (currentDragon instanceof Raevyx raevyx) {
             raevyxBeamMeterIndicator.setBeamEnergy(raevyx.getBeamEnergy());
             raevyxBeamMeterIndicator.setBeaming(raevyx.isBeaming());
-            raevyxBeamMeterIndicator.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
+            raevyxBeamMeterIndicator.render(graphics, screenWidth, screenHeight, partialTick);
         } else if (currentDragon instanceof Volitans volitans) {
             volitansBreathMeterIndicator.setWaterEnergy(volitans.getWaterBreathEnergy());
             volitansBreathMeterIndicator.setPoisonEnergy(volitans.getPoisonBreathEnergy());
             volitansBreathMeterIndicator.setBreathMode(volitans.getBreathMode());
             volitansBreathMeterIndicator.setBreathing(volitans.isBreathing());
-            volitansBreathMeterIndicator.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
+            volitansBreathMeterIndicator.render(graphics, screenWidth, screenHeight, partialTick);
         }
 
         if (currentDragon != null) {
-            rideHealthBar.render(event.getGuiGraphics(), screenWidth, screenHeight, event.getPartialTick());
+            rideHealthBar.render(graphics, screenWidth, screenHeight, partialTick);
         }
     }
 

@@ -54,6 +54,7 @@ public abstract class RideableDragonBase extends DragonEntity {
     private static final Logger LOGGER = LoggerFactory.getLogger(RideableDragonBase.class);
     private static final int MAX_PERSISTED_FLIGHT_MODE = 5;
     private static final int RIDER_YAW_UNITS_PER_DEGREE = 64;
+    private static final double RIDER_MOVE_TOLERANCE = 2.5D;
     private final Set<String> warnedMissingActions = new HashSet<>();
     protected final Map<String, Vec3> clientLocatorCache = new ConcurrentHashMap<>();
     private final Map<String, Integer> clientLocatorTicks = new ConcurrentHashMap<>();
@@ -186,6 +187,12 @@ public abstract class RideableDragonBase extends DragonEntity {
         super.move(type, new Vec3(movement.x, lift, movement.z));
         Vec3 settled = getDeltaMovement();
         setDeltaMovement(settled.x, 0.0D, settled.z);
+    }
+
+    public static double riderMoveToleranceSqr(Entity vehicle, double vanillaToleranceSqr) {
+        return vehicle instanceof RideableDragonBase
+                ? Math.max(vanillaToleranceSqr, RIDER_MOVE_TOLERANCE * RIDER_MOVE_TOLERANCE)
+                : vanillaToleranceSqr;
     }
 
     protected double movementClimbReach() {
