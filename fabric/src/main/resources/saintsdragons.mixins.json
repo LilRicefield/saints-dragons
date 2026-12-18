@@ -44,7 +44,8 @@
     "EntityDataAccessorMixin",
     "EntityStorageMixin",
     "ChunkEntityLoadMixin",
-    "ServerGamePacketListenerMixin"
+    "ServerGamePacketListenerMixin",
+    "BrushableBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

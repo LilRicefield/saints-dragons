@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,6 +19,7 @@ import java.util.Optional;
 
 public final class DragonChestLootRegistry {
     public static final ResourceLocation DEFAULTS_FILE = Ids.of("saintsdragons", "defaults");
+    private static final String SINGLE_ITEM_TABLE_PREFIX = "archaeology/";
 
     private static volatile List<Entry> entries = List.of();
 
@@ -35,6 +37,24 @@ public final class DragonChestLootRegistry {
             }
         }
         return result;
+    }
+
+    public static boolean isSingleItemTable(ResourceLocation lootTable) {
+        return lootTable != null && lootTable.getPath().startsWith(SINGLE_ITEM_TABLE_PREFIX);
+    }
+
+    public static void addRolledLoot(ResourceLocation lootTable, RandomSource random, List<ItemStack> loot) {
+        boolean singleItem = isSingleItemTable(lootTable);
+        for (Entry entry : entriesFor(lootTable)) {
+            double chance = entry.resolvedChance();
+            if (chance <= 0.0D || random.nextDouble() >= chance) {
+                continue;
+            }
+            if (singleItem) {
+                loot.clear();
+            }
+            loot.add(entry.createStack());
+        }
     }
 
     static void replaceEntries(List<Entry> parsed) {

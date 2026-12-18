@@ -13,6 +13,9 @@ public class FabricLootTableModifier {
     public static void register() {
         LootTableEvents.MODIFY.register((resourceManager, lootManager, id, tableBuilder, source) -> {
             DragonChestLootReloadListener.ensureLoaded(resourceManager);
+            if (DragonChestLootRegistry.isSingleItemTable(id)) {
+                return;
+            }
             for (DragonChestLootRegistry.Entry entry : DragonChestLootRegistry.entriesFor(id)) {
                 double chance = entry.resolvedChance();
                 if (chance <= 0.0D) {

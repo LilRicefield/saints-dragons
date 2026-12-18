@@ -6,6 +6,7 @@ import com.leon.saintsdragons.client.ui.DraconicCodexScreen;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import com.leon.saintsdragons.util.version.Ids;
 import com.mojang.blaze3d.platform.Lighting;
@@ -16,8 +17,10 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
@@ -111,6 +114,7 @@ public class CodexDragonRenderer {
     );
     private final CodexStaticPortraitRenderer staticPortraitRenderer = new CodexStaticPortraitRenderer();
     private final Map<UUID, CodexStaticPortraitRenderer.Portrait> staticPortraits = new HashMap<>();
+    private final Map<UUID, StandIn> standIns = new HashMap<>();
 
     public void drawDragonPortrait(GuiGraphics guiGraphics, Minecraft minecraft, CodexDragonEntry selected,
                                    int leftPos, int topPos, int mouseX, int mouseY) {
@@ -119,6 +123,9 @@ public class CodexDragonRenderer {
         }
 
         DragonEntity dragon = findDragonEntity(minecraft, selected.entityId());
+        if (dragon == null) {
+            dragon = standIn(minecraft, selected);
+        }
         if (dragon == null) {
             drawStaticPortrait(guiGraphics, minecraft, selected, leftPos, topPos, mouseX, mouseY);
             return;
@@ -175,6 +182,55 @@ public class CodexDragonRenderer {
             }
         }
         return null;
+    }
+
+    private DragonEntity standIn(Minecraft minecraft, CodexDragonEntry selected) {
+        ResourceLocation species = DragonCodexRegistry.speciesId(selected.dragonType());
+        if (!species.getNamespace().equals("saintsdragons")) {
+            return null;
+        }
+        String state = selected.variantResourceId() + "|" + selected.genderId() + "|" + selected.isBaby()
+                + "|" + hornsGrown(selected) + "|" + mossGrown(selected);
+        StandIn current = standIns.get(selected.entityId());
+        if (current == null || current.dragon().level() != minecraft.level || !current.state().equals(state)) {
+            DragonEntity created = createStandIn(minecraft, species, selected);
+            if (created == null) {
+                standIns.remove(selected.entityId());
+                return null;
+            }
+            current = new StandIn(created, state);
+            standIns.put(selected.entityId(), current);
+        }
+        DragonEntity dragon = current.dragon();
+        if (minecraft.player != null) {
+            dragon.tickCount = minecraft.player.tickCount;
+        }
+        return dragon;
+    }
+
+    private DragonEntity createStandIn(Minecraft minecraft, ResourceLocation species, CodexDragonEntry selected) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(species).orElse(null);
+        if (type == null || !(type.create(minecraft.level) instanceof DragonEntity dragon)) {
+            return null;
+        }
+        dragon.setPos(selected.posX(), selected.posY(), selected.posZ());
+        dragon.setOnGround(true);
+        dragon.setBaby(selected.isBaby());
+        dragon.setGender(DragonGender.fromId(selected.genderId()));
+        dragon.setTextureVariantId(parseVariantId(selected.variantResourceId()));
+        if (dragon instanceof Sylvestria sylvestria) {
+            sylvestria.setHasHorns(hornsGrown(selected));
+            sylvestria.setHasMoss(mossGrown(selected));
+        }
+        return dragon;
+    }
+
+    private static boolean hornsGrown(CodexDragonEntry selected) {
+        return selected.hornRegrowthPercent() >= 100;
+    }
+
+    private static boolean mossGrown(CodexDragonEntry selected) {
+        return selected.mossRegrowthPercent() >= 100;
     }
 
     private void drawStaticPortrait(GuiGraphics guiGraphics, Minecraft minecraft, CodexDragonEntry selected,
@@ -324,6 +380,9 @@ public class CodexDragonRenderer {
         } catch (Exception ignored) {
             return SaintsDragonVariantRegistry.DEFAULT_VARIANT_ID;
         }
+    }
+
+    private record StandIn(DragonEntity dragon, String state) {
     }
 
     private record PortraitDefinition(ResourceLocation dragonId, ResourceLocation adultModel, ResourceLocation babyModel,

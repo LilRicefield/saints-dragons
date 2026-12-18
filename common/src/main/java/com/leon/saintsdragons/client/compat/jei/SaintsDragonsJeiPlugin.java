@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.compat.jei;
 
+import com.leon.saintsdragons.client.compat.MaterialInfoPages;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.recipe.DraconicCrucibleShapedRecipe;
 import com.leon.saintsdragons.common.recipe.DraconicCrucibleSmeltingRecipe;
@@ -13,6 +14,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -44,6 +46,10 @@ public final class SaintsDragonsJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        for (MaterialInfoPages.Page page : MaterialInfoPages.pages()) {
+            registration.addItemStackInfo(page.stacks(), page.lines().toArray(Component[]::new));
+        }
+
         var level = Minecraft.getInstance().level;
         if (level == null) {
             return;

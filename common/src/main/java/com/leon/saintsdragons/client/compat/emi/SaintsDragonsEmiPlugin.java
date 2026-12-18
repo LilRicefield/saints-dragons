@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.compat.emi;
 
+import com.leon.saintsdragons.client.compat.MaterialInfoPages;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.recipe.DraconicCrucibleShapedRecipe;
 import com.leon.saintsdragons.common.recipe.DraconicCrucibleSmeltingRecipe;
@@ -11,6 +12,7 @@ import com.leon.saintsdragons.platform.Services;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -20,6 +22,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
+
+import java.util.List;
 
 @EmiEntrypoint
 public final class SaintsDragonsEmiPlugin implements EmiPlugin {
@@ -50,6 +54,12 @@ public final class SaintsDragonsEmiPlugin implements EmiPlugin {
         for (DraconicCrucibleSmeltingRecipe recipe : registry.getRecipeManager().getAllRecipesFor(
                 ModRecipes.DRACONIC_CRUCIBLE_SMELTING_TYPE.get())) {
             registry.addRecipe(DraconicCrucibleEmiRecipe.smelting(recipe));
+        }
+
+        for (MaterialInfoPages.Page page : MaterialInfoPages.pages()) {
+            List<EmiIngredient> stacks = page.stacks().stream().<EmiIngredient>map(EmiStack::of).toList();
+            registry.addRecipe(new EmiInfoRecipe(stacks, page.lines(),
+                    SaintsDragonsCommon.rl("emi/info/" + page.id())));
         }
     }
 
