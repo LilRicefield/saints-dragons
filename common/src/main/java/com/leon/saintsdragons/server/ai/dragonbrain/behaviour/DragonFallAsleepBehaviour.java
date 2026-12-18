@@ -37,7 +37,9 @@ public final class DragonFallAsleepBehaviour<T extends DragonEntity> extends Dra
     @Override
     protected void start(DragonBrainContext<T> context) {
         outcome = context.dragon().tryStartPressureSleep() ? "settling" : "refused";
-        context.dragon().combatManager.recordAiDecision("sleep", "idle-pick:" + outcome);
+        if (context.observingDecisions()) {
+            context.dragon().combatManager.recordAiDecision("sleep", "idle-pick:" + outcome);
+        }
     }
 
     @Override

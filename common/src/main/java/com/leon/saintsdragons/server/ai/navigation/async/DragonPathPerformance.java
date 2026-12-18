@@ -1,5 +1,7 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
+import net.minecraft.world.entity.Mob;
+import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +38,11 @@ public final class DragonPathPerformance {
         if (window != null) {
             log(window, server.getTickCount());
         }
+    }
+
+    static Window current(MinecraftServer server, Mob dragon) {
+        Window window = current(server);
+        return window != null && DragonPathSearchDebug.isActive(dragon.getUUID()) ? window : null;
     }
 
     static Window current(MinecraftServer server) {

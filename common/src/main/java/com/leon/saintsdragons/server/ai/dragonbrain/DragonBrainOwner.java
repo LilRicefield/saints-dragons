@@ -7,7 +7,6 @@ import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.mojang.datafixers.util.Pair;
 import com.leon.saintsdragons.common.registry.ModSensorTypes;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
-import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerception;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
@@ -55,7 +54,6 @@ public interface DragonBrainOwner<T extends DragonEntity> {
     default Brain<T> makeBrain(Brain<T> brain) {
         List<DragonBehaviourGroup<T>> groups = getDragonBrainBehaviourGroups();
         DragonBrainValidation.validate(this, groups);
-        List<DragonBrainDiagnostics.RegisteredBehaviour> registeredBehaviours = new ArrayList<>();
         for (DragonBehaviourGroup<T> group : groups) {
             ImmutableList.Builder<Pair<Integer, ? extends BehaviorControl<? super T>>> behaviours = ImmutableList.builder();
             int priority = group.activity() == Activity.CORE ? 0 : 10;
@@ -64,8 +62,6 @@ public interface DragonBrainOwner<T extends DragonEntity> {
             for (DragonBehaviour<T> behaviour : configuredBehaviours) {
                 behaviour.bindActivity(group.activity(), priority);
                 behaviours.add(Pair.of(priority++, behaviour));
-                registeredBehaviours.add(new DragonBrainDiagnostics.RegisteredBehaviour(
-                        group.activity(), priority - 1, behaviour));
             }
 
             Set<Pair<MemoryModuleType<?>, MemoryStatus>> requirements = new HashSet<>();
@@ -81,7 +77,6 @@ public interface DragonBrainOwner<T extends DragonEntity> {
         brain.setCoreActivities(Set.of(Activity.CORE));
         brain.setDefaultActivity(getDragonBrainFallbackActivity());
         brain.useDefaultActivity();
-        DragonBrainDiagnostics.attach(brain, registeredBehaviours);
         return brain;
     }
 

@@ -201,6 +201,7 @@ public abstract class AbstractTimedDragonEggBlock<E extends AbstractDragonEggBlo
             }
 
             if (eggEntity != null) {
+                baby.setAssignedParentUuid(eggEntity.getMotherUUID());
                 if (eggEntity.getOwnerUUID() != null) {
                     baby.setOwnerUUID(eggEntity.getOwnerUUID());
                     baby.setTame(true);

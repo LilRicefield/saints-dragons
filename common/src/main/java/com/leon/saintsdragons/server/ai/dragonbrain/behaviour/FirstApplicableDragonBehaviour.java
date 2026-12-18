@@ -32,6 +32,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     private String decision = "none";
     private String scores = "none";
     private String focus = "none";
+    private String runningSource;
     private float runningDesire;
     @Nullable
     private DragonBehaviour<T> running;
@@ -76,7 +77,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         for (var candidate : DragonIdleArbitration.rank(assessCandidates(context))) {
             if (candidate.behaviour().tryStart(context.level(), context.dragon(), gameTime)) {
                 acceptRunning(context, candidate.behaviour());
-                recordDecision(context, "started:" + running.getClass().getSimpleName());
+                if (context.observingDecisions()) recordDecision(context, "started:" + running.getClass().getSimpleName());
                 return true;
             }
         }
@@ -88,7 +89,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
             if (behaviour instanceof DragonRestBehaviour<?>
                     && behaviour.tryStart(context.level(), context.dragon(), context.gameTime())) {
                 acceptRunning(context, behaviour);
-                recordDecision(context, "started:resumed-rest");
+                if (context.observingDecisions()) recordDecision(context, "started:resumed-rest");
                 return true;
             }
         }
@@ -112,7 +113,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     }
 
     private void publishFocus(DragonBrainContext<T> context, float desire, String source, boolean allowsNapping) {
-        focus = String.format(Locale.ROOT, "%s=%.2f", source, desire);
+        if (context.observingBrain()) focus = String.format(Locale.ROOT, "%s=%.2f", source, desire);
         context.dragon().getBrain().setMemoryWithExpiry(DragonMemories.IDLE_FOCUS,
                 new DragonIdleFocus(desire, source, allowsNapping), FOCUS_TTL_TICKS);
     }
@@ -122,26 +123,29 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     }
 
     private List<DragonIdleArbitration.Candidate<DragonBehaviour<T>>> assessCandidates(DragonBrainContext<T> context) {
-        evaluatedAt = context.gameTime();
         var candidates = behaviours.stream()
                 .map(behaviour -> new DragonIdleArbitration.Candidate<>(behaviour,
                         behaviour == running ? DragonIdleAssessment.ready(behaviour.idleDesire(context))
                                 : behaviour.assessIdle(context)))
                 .toList();
-        scores = candidates.stream()
-                .map(candidate -> String.format(Locale.ROOT, "%s=%.2f[%s]", shortName(candidate.behaviour()),
-                        candidate.assessment().desire(), candidate.behaviour() == running ? "running" : candidate.assessment().reason()))
-                .collect(Collectors.joining(","));
+        if (context.observingBrain()) {
+            evaluatedAt = context.gameTime();
+            scores = candidates.stream()
+                    .map(candidate -> String.format(Locale.ROOT, "%s=%.2f[%s]", shortName(candidate.behaviour()),
+                            candidate.assessment().desire(), candidate.behaviour() == running ? "running" : candidate.assessment().reason()))
+                    .collect(Collectors.joining(","));
+        }
         return candidates;
     }
 
     private void acceptRunning(DragonBrainContext<T> context, DragonBehaviour<T> behaviour) {
         running = behaviour;
+        runningSource = shortName(behaviour);
         runningDesire = DragonIdleAssessment.ready(behaviour.idleDesire(context)).desire();
         committedUntil = context.gameTime() + Math.max(0, behaviour.idleCommitmentTicks());
         nextIdleEvaluationAt = context.gameTime() + DragonIdleArbitration.EVALUATION_INTERVAL_TICKS;
         arbitration = "selected";
-        publishFocus(context, runningDesire, shortName(running), running.allowsNapping(context));
+        publishFocus(context, runningDesire, runningSource, running.allowsNapping(context));
     }
 
     @Override
@@ -158,20 +162,20 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         }
         String reserved = reservationReason(context);
         if (reserved != null) {
-            recordDecision(context, "interrupted:" + reserved);
+            if (context.observingDecisions()) recordDecision(context, "interrupted:" + reserved);
             publishReservedFocus(context, reserved);
             relinquishControl(context);
             return;
         }
         runningDesire = DragonIdleAssessment.ready(running.idleDesire(context)).desire();
-        publishFocus(context, runningDesire, shortName(running), running.allowsNapping(context));
+        publishFocus(context, runningDesire, runningSource, running.allowsNapping(context));
         if (hasCommittedAction(context.dragon())) {
-            if (!"paused:committed-action".equals(decision)) {
+            if (context.observingDecisions() && !"paused:committed-action".equals(decision)) {
                 recordDecision(context, "paused:committed-action");
             }
             return;
         }
-        if ("paused:committed-action".equals(decision)) {
+        if (context.observingDecisions() && "paused:committed-action".equals(decision)) {
             recordDecision(context, "resumed:" + running.getClass().getSimpleName());
         }
         if (tryInterrupt(context) || tryIdleReplacement(context)) {
@@ -182,7 +186,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         }
         running.tickOrStop(context.level(), context.dragon(), context.gameTime());
         if (running.getStatus() == Behavior.Status.STOPPED) {
-            recordDecision(context, "ended:" + running.getClass().getSimpleName());
+            if (context.observingDecisions()) recordDecision(context, "ended:" + running.getClass().getSimpleName());
             running = null;
             doStop(context.level(), context.dragon(), context.gameTime());
         }
@@ -190,7 +194,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
 
     @Override
     protected void stop(DragonBrainContext<T> context) {
-        if (running != null) {
+        if (running != null && context.observingDecisions()) {
             String reason = reservationReason(context);
             if (reason == null) {
                 reason = activity() != null && !context.dragon().getBrain().getActiveActivities().contains(activity())
@@ -204,7 +208,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
     private boolean tryIdleReplacement(DragonBrainContext<T> context) {
         if (context.gameTime() < nextIdleEvaluationAt) return false;
         nextIdleEvaluationAt = context.gameTime() + DragonIdleArbitration.EVALUATION_INTERVAL_TICKS;
-        String previous = shortName(running);
+        String previous = runningSource;
         var result = DragonIdleArbitration.reconsider(running, runningDesire, context.gameTime(), committedUntil,
                 running.canYieldIdle(context), assessCandidates(context), new DragonIdleArbitration.Handoff<DragonBehaviour<T>>() {
                     @Override
@@ -227,9 +231,9 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         if (result.replacement() != null) {
             acceptRunning(context, result.replacement());
             arbitration = result.reason();
-            recordDecision(context, "handoff:desire:" + previous + "->" + shortName(running));
+            if (context.observingDecisions()) recordDecision(context, "handoff:desire:" + previous + "->" + runningSource);
         } else {
-            recordDecision(context, "handoff-unavailable:desire:from=" + previous);
+            if (context.observingDecisions()) recordDecision(context, "handoff-unavailable:desire:from=" + previous);
         }
         return true;
     }
@@ -258,10 +262,10 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         relinquishControl(context);
         if (replacement.tryStart(context.level(), context.dragon(), context.gameTime())) {
             acceptRunning(context, replacement);
-            recordDecision(context, "handoff:" + requested.reason() + ":" + previous
+            if (context.observingDecisions()) recordDecision(context, "handoff:" + requested.reason() + ":" + previous
                     + "->" + replacement.getClass().getSimpleName());
         } else {
-            recordDecision(context, "handoff-unavailable:" + requested.reason() + ":from=" + previous);
+            if (context.observingDecisions()) recordDecision(context, "handoff-unavailable:" + requested.reason() + ":from=" + previous);
         }
         return true;
     }
@@ -309,7 +313,7 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
             if (behaviour instanceof DragonBreedBehaviour<?>
                     && behaviour.tryStart(context.level(), context.dragon(), gameTime)) {
                 acceptRunning(context, behaviour);
-                recordDecision(context, "started:reserved-breeding");
+                if (context.observingDecisions()) recordDecision(context, "started:reserved-breeding");
                 return true;
             }
         }

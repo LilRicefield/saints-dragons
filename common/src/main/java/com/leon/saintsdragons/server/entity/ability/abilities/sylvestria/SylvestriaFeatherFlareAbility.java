@@ -101,9 +101,12 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
         Vec3[] samples = {center.add(side), center.subtract(side)};
         double coneCos = Math.cos(Math.toRadians(FeatherFlareAbility.CONE_DEGREES * 0.5D));
         double viewCos = Math.cos(Math.toRadians(FeatherFlareAbility.TARGET_VIEW_DEGREES * 0.5D));
-        for (Vec3 sample : samples) {
-            DragonAbilityDebug.sendBox(dragon, new AABB(sample, sample).inflate(0.2D),
-                    FeatherFlareAbility.DEBUG_COLOR, FeatherFlareAbility.DEBUG_TICKS);
+        boolean debug = DragonAbilityDebug.watching(dragon);
+        if (debug) {
+            for (Vec3 sample : samples) {
+                DragonAbilityDebug.sendBox(dragon, new AABB(sample, sample).inflate(0.2D),
+                        FeatherFlareAbility.DEBUG_COLOR, FeatherFlareAbility.DEBUG_TICKS);
+            }
         }
         for (LivingEntity target : dragon.level().getEntitiesOfClass(LivingEntity.class,
                 new AABB(center, center).inflate(FeatherFlareAbility.RANGE),
@@ -125,7 +128,7 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
                 } else if (target instanceof Mob mob) {
                     FeatherFlareStun.apply(mob, stunTicks);
                 }
-                DragonAbilityDebug.sendBox(dragon, target.getBoundingBox(),
+                if (debug) DragonAbilityDebug.sendBox(dragon, target.getBoundingBox(),
                         FeatherFlareAbility.DEBUG_COLOR, FeatherFlareAbility.DEBUG_TICKS);
                 break;
             }

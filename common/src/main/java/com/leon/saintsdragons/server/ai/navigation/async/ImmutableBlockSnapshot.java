@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
+import net.minecraft.world.entity.Mob;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.List;
@@ -69,11 +70,11 @@ final class ImmutableBlockSnapshot implements BlockGetter {
         this.height = height;
     }
 
-    static ImmutableBlockSnapshot capture(ServerLevel level, BlockPos requestedMin, BlockPos requestedMax) {
+    static ImmutableBlockSnapshot capture(ServerLevel level, Mob dragon, BlockPos requestedMin, BlockPos requestedMax) {
         if (!level.getServer().isSameThread()) {
             throw new IllegalStateException("Immutable block snapshots must be captured on the server thread");
         }
-        DragonPathPerformance.Window metrics = DragonPathPerformance.current(level.getServer());
+        DragonPathPerformance.Window metrics = DragonPathPerformance.current(level.getServer(), dragon);
         long captureStarted = metrics == null ? 0L : System.nanoTime();
 
         int minBuildHeight = level.getMinBuildHeight();

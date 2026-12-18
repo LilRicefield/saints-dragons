@@ -74,6 +74,12 @@ public class IgnivorusRenderer extends MembraneGeoEntityRenderer<Ignivorus> {
     }
 
     @Override
+    protected boolean drawsMembraneInLayers() {
+        // Stock glow masks leave the membranes transparent. Variant masks opt in explicitly.
+        return false;
+    }
+
+    @Override
     protected float getBabyShadowRadius(Ignivorus entity) {
         return 1.5F;
     }

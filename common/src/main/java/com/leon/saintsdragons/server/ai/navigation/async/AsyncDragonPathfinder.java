@@ -194,7 +194,7 @@ public final class AsyncDragonPathfinder {
         }
 
         String dragonId = dragon.getStringUUID();
-        PathRequest request = tryNewWorkerRequest(server);
+        PathRequest request = tryNewWorkerRequest(server, dragon);
         if (request == null) {
             LOGGER.debug("Rejected ground path calculation for {} because path capacity is full", dragonId);
             return rejectOnServer(server, dragon, "ground path calculation", callback);
@@ -257,7 +257,7 @@ public final class AsyncDragonPathfinder {
             int verticalClearance = Mth.ceil(dragon.getBbHeight()) + 2;
             BlockPos captureMin = minNode.offset(-2, -1, -2);
             BlockPos captureMax = maxNode.offset(horizontalClearance, verticalClearance, horizontalClearance);
-            ImmutableBlockSnapshot snapshot = ImmutableBlockSnapshot.capture(serverLevel, captureMin, captureMax);
+            ImmutableBlockSnapshot snapshot = ImmutableBlockSnapshot.capture(serverLevel, dragon, captureMin, captureMax);
             AABB relativeBounds = dragon.getBoundingBox().move(-origin.x, -origin.y, -origin.z);
             boolean canPassThroughTrees = dragon instanceof DragonEntity dragonEntity
                     && DragonDestructionManager.canApplyPassiveTreeDestruction(serverLevel, dragonEntity);
@@ -341,7 +341,7 @@ public final class AsyncDragonPathfinder {
         }
 
         String dragonId = dragon.getStringUUID();
-        PathRequest request = tryNewWorkerRequest(server);
+        PathRequest request = tryNewWorkerRequest(server, dragon);
         if (request == null) {
             LOGGER.debug("Rejected air path calculation for {} because path capacity is full", dragonId);
             return rejectOnServer(server, dragon, "air path calculation", callback);
@@ -377,7 +377,7 @@ public final class AsyncDragonPathfinder {
             int verticalClearance = Mth.ceil(dragon.getBbHeight()) + 2;
             BlockPos captureMin = minNode.offset(-horizontalClearance, -2, -horizontalClearance);
             BlockPos captureMax = maxNode.offset(horizontalClearance, verticalClearance, horizontalClearance);
-            ImmutableBlockSnapshot snapshot = ImmutableBlockSnapshot.capture(serverLevel, captureMin, captureMax);
+            ImmutableBlockSnapshot snapshot = ImmutableBlockSnapshot.capture(serverLevel, dragon, captureMin, captureMax);
             AABB relativeBounds = dragon.getBoundingBox().move(
                     -origin.x,
                     -origin.y,
@@ -428,7 +428,7 @@ public final class AsyncDragonPathfinder {
         }
 
         String dragonId = dragon.getStringUUID();
-        PathRequest request = tryNewWorkerRequest(server);
+        PathRequest request = tryNewWorkerRequest(server, dragon);
         if (request == null) {
             LOGGER.debug("Rejected swim path calculation for {} because path capacity is full", dragonId);
             return rejectOnServer(server, dragon, "swim path calculation", callback);
@@ -551,7 +551,7 @@ public final class AsyncDragonPathfinder {
                                                  Mob dragon,
                                                  String operation,
                                                  Consumer<T> callback) {
-        PathRequest request = newRequest(server);
+        PathRequest request = newRequest(server, dragon);
         if (request.isCancelled()) {
             return request;
         }
@@ -596,7 +596,7 @@ public final class AsyncDragonPathfinder {
                                                    Mob dragon,
                                                    Consumer<T> callback,
                                                    DragonPathResult<T> result) {
-        PathRequest request = newRequest(server);
+        PathRequest request = newRequest(server, dragon);
         return completeOnServer(request, server, dragon, callback, result);
     }
 
@@ -629,7 +629,7 @@ public final class AsyncDragonPathfinder {
                                                          String operation,
                                                          Consumer<T> callback) {
         LOGGER.error("Rejected {} because async path requests must originate on the server thread", operation);
-        PathRequest request = newRequest(server);
+        PathRequest request = newRequest(server, dragon);
         if (request.isCancelled()) {
             return request;
         }
@@ -641,17 +641,17 @@ public final class AsyncDragonPathfinder {
         return request;
     }
 
-    private static PathRequest newRequest(MinecraftServer server) {
-        return registerRequest(new PathRequest(server));
+    private static PathRequest newRequest(MinecraftServer server, Mob dragon) {
+        return registerRequest(new PathRequest(server, dragon, () -> {}));
     }
 
-    private static PathRequest tryNewWorkerRequest(MinecraftServer server) {
+    private static PathRequest tryNewWorkerRequest(MinecraftServer server, Mob dragon) {
         if (!WORKER_CAPACITY.tryAcquire()) {
-            DragonPathPerformance.Window metrics = DragonPathPerformance.current(server);
+            DragonPathPerformance.Window metrics = DragonPathPerformance.current(server, dragon);
             if (metrics != null) metrics.rejected();
             return null;
         }
-        return registerRequest(new PathRequest(server, WORKER_CAPACITY::release));
+        return registerRequest(new PathRequest(server, dragon, WORKER_CAPACITY::release));
     }
 
     private static PathRequest registerRequest(PathRequest request) {
@@ -727,15 +727,10 @@ public final class AsyncDragonPathfinder {
         private long workerStartedAt;
         private volatile long searchFinishedAt;
 
-        private PathRequest(MinecraftServer server) {
-            this(server, () -> {
-            });
-        }
-
-        private PathRequest(MinecraftServer server, Runnable releaseCapacity) {
+        private PathRequest(MinecraftServer server, Mob dragon, Runnable releaseCapacity) {
             this.server = server;
             this.releaseCapacity = releaseCapacity;
-            this.metricsWindow = DragonPathPerformance.current(server);
+            this.metricsWindow = DragonPathPerformance.current(server, dragon);
             this.requestedAt = metricsWindow == null ? 0L : System.nanoTime();
         }
 
@@ -967,7 +962,7 @@ public final class AsyncDragonPathfinder {
                     maxY + verticalClearance + 1,
                     maxZ + horizontalClearance + 1
             );
-            ImmutableBlockSnapshot blocks = ImmutableBlockSnapshot.capture(serverLevel, captureMin, captureMax);
+            ImmutableBlockSnapshot blocks = ImmutableBlockSnapshot.capture(serverLevel, dragon, captureMin, captureMax);
 
             return new SwimPathSnapshot(
                     blocks,

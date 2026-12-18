@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
@@ -88,7 +89,9 @@ public final class DragonRestBehaviour<T extends RideableDragonBase> extends Dra
         dragon.getNavigation().stop();
         rest.hold(now);
         outcome = rest.isLingering() ? "lingering" : "resting";
-        dragon.combatManager.recordAiDecision("rest", "start:" + outcome);
+        if (DragonPathDebugTracker.observingDecisions(dragon)) {
+            dragon.combatManager.recordAiDecision("rest", "start:" + outcome);
+        }
     }
 
     @Override
@@ -109,7 +112,9 @@ public final class DragonRestBehaviour<T extends RideableDragonBase> extends Dra
                 : disturbed(context) ? DragonRestComponent.DISTURBED
                 : DragonRestComponent.REPLACED;
         rest.end(now, outcome);
-        dragon.combatManager.recordAiDecision("rest", "end:" + outcome);
+        if (DragonPathDebugTracker.observingDecisions(dragon)) {
+            dragon.combatManager.recordAiDecision("rest", "end:" + outcome);
+        }
     }
 
     @Override

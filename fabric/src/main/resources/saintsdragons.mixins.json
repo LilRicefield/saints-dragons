@@ -29,6 +29,7 @@
     "DragonPartInteractionMixin"
   ],
   "mixins": [
+    "BrainDiagnosticsMixin",
     "BlockCollisionsMixin",
     "ProjectileDragonPartMixin",
     "IvyWanderingTraderOffersMixin",

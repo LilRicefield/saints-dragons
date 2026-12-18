@@ -1810,9 +1810,9 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
         boolean savedFlying = tag.getBoolean("Flying");
         this.timeFlying = tag.getInt("TimeFlying");
-        this.packLeaderUuid = tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null;
+        setPackLeaderUuid(tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null);
         if (this.isTame()) {
-            this.packLeaderUuid = null;
+            setPackLeaderUuid(null);
         }
         if (!savedFlying) {
             airTicks = 0;
@@ -1847,7 +1847,9 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     @Override
     public void setPackLeaderUuid(@Nullable UUID leaderUuid) {
+        if (java.util.Objects.equals(packLeaderUuid, leaderUuid)) return;
         this.packLeaderUuid = leaderUuid;
+        updatePackMembership(leaderUuid);
     }
 
     @Override

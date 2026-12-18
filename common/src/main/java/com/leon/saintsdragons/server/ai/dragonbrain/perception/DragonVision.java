@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.perception;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +48,10 @@ public final class DragonVision {
         eye = dragon.getEyePosition();
         forward = Vec3.directionFromRotation(dragon.getXRot(), dragon.getYHeadRot()).normalize();
         profile = dragon.getVisionProfile();
-        rays.removeIf(ray -> now - ray.tick() > 8 || now > debugUntil);
+        if (!rays.isEmpty()) {
+            if (now > debugUntil || !DragonPathDebugTracker.observingBrain(dragon)) rays.clear();
+            else rays.removeIf(ray -> now - ray.tick() > 8);
+        }
         projectiles.entrySet().removeIf(entry -> now - entry.getValue() > MEMORY_TICKS);
         if (projectileEvidence != null && now - projectileEvidence.tick() > MEMORY_TICKS) projectileEvidence = null;
         for (Contact contact : contacts.values()) {
@@ -160,7 +164,7 @@ public final class DragonVision {
         HitResult hit = dragon.level().clip(new ClipContext(eye, point, ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, dragon));
         boolean clear = hit.getType() == HitResult.Type.MISS;
-        if (now <= debugUntil) {
+        if (now <= debugUntil && DragonPathDebugTracker.observingBrain(dragon)) {
             if (rays.size() >= 64) rays.remove(0);
             rays.add(new Ray(eye, clear ? point : hit.getLocation(), clear, now));
         }

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.common.network;
 
+import com.leon.saintsdragons.client.debug.DragonDebugClient;
 import com.leon.saintsdragons.client.debug.DragonCombatDebugOverlay;
 import com.leon.saintsdragons.platform.Services;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,6 +38,8 @@ public record MessageDragonCombatDebug(int entityId, String target, String inten
     }
 
     public static void handle(MessageDragonCombatDebug msg) {
-        Services.PLATFORM.runOnClient(() -> DragonCombatDebugOverlay.apply(msg));
+        Services.PLATFORM.runOnClient(() -> {
+            if (DragonDebugClient.allowed()) DragonCombatDebugOverlay.apply(msg);
+        });
     }
 }

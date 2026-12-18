@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.debug;
 
+import net.minecraft.world.item.Items;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.network.MessageDragonBrainDebug;
 import com.leon.saintsdragons.common.network.MessageDragonCombatDebug;
@@ -79,16 +80,28 @@ public final class DragonPathDebugTracker {
     private DragonPathDebugTracker() {
     }
 
-    public static void toggle(ServerPlayer player, DragonEntity dragon) {
-        if (!DragonDebugAccess.canUse(player)) {
+    public static boolean observingBrain(DragonEntity dragon) {
+        return !GENERAL_HISTORY.isEmpty() && GENERAL_HISTORY.containsKey(dragon.getUUID());
+    }
+
+    public static boolean observingDecisions(DragonEntity dragon) {
+        return observingBrain(dragon) || (!TRACKED_DRAGONS.isEmpty() && DragonCombatDebug.get(dragon) != null);
+    }
+
+    public static @Nullable UUID selectedDragon(ServerPlayer player) {
+        TrackingEntry entry = TRACKED_DRAGONS.get(player.getUUID());
+        return entry == null ? null : entry.dragonId;
+    }
+
+    public static void toggleFromStick(ServerPlayer player, DragonEntity dragon) {
+        if (!DragonDebugAccess.canUse(player) || !player.isHolding(Items.DEBUG_STICK)
+                || dragon.level() != player.serverLevel() || !dragon.isAlive() || dragon.isRemoved()) {
             return;
         }
 
         TrackingEntry current = TRACKED_DRAGONS.get(player.getUUID());
         if (current != null && current.dragonId.equals(dragon.getUUID())) {
-            TRACKED_DRAGONS.remove(player.getUUID());
-            refreshActiveSearchDebug();
-            clearDisplay(player, current.mode);
+            stop(player);
             player.displayClientMessage(Component.literal("Dragon debug: OFF"), true);
             SaintsDragonsCommon.LOGGER.info(
                     "[Dragon {} Debug] event=unselected player={} id={} uuid={}",
@@ -99,6 +112,7 @@ public final class DragonPathDebugTracker {
             return;
         }
 
+        if (current != null) clearDisplay(player, current.mode);
         Mode mode = player.isCreative() ? MODES.getOrDefault(player.getUUID(), Mode.GENERAL) : Mode.COMBAT;
         TRACKED_DRAGONS.put(player.getUUID(), new TrackingEntry(dragon.getUUID(), mode));
         refreshActiveSearchDebug();
@@ -175,6 +189,7 @@ public final class DragonPathDebugTracker {
     }
 
     private static void clearDisplay(ServerPlayer player, Mode mode) {
+        DragonAbilityDebug.unsubscribe(player);
         if (mode == Mode.COMBAT) {
             NetworkHandler.sendToPlayer(player, MessageDragonCombatDebug.clear());
         } else {
@@ -518,7 +533,7 @@ public final class DragonPathDebugTracker {
             return "disabled";
         }
         for (DragonBrainDiagnostics.RegisteredBehaviour registered
-                : DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+                : DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
             if (registered.behaviour() instanceof DragonRescueFallingOwnerBehaviour<?> rescue) {
                 return rescue.getRescueDebugSummary(flyingDragon);
             }
@@ -567,7 +582,7 @@ public final class DragonPathDebugTracker {
 
     private static String investigationSummary(DragonEntity dragon) {
         for (DragonBrainDiagnostics.RegisteredBehaviour registered
-                : DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+                : DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
             if (registered.behaviour() instanceof DragonInvestigateTargetBehaviour<?> investigation) {
                 return investigationSummary(investigation);
             }
@@ -609,6 +624,7 @@ public final class DragonPathDebugTracker {
         for (TrackingEntry entry : TRACKED_DRAGONS.values()) {
             (entry.mode == Mode.GENERAL ? dragonIds : combatIds).add(entry.dragonId);
         }
+        if (TRACKED_DRAGONS.isEmpty()) DragonAbilityDebug.clear();
         GENERAL_HISTORY.keySet().retainAll(dragonIds);
         for (UUID id : dragonIds) GENERAL_HISTORY.computeIfAbsent(id, ignored -> new DragonDecisionHistory());
         DragonPathSearchDebug.setActiveDragons(dragonIds);
@@ -806,7 +822,7 @@ public final class DragonPathDebugTracker {
     private static String roostSummary(DragonEntity dragon) {
         ReturnToRoostBehaviour<?> roost = null;
         for (DragonBrainDiagnostics.RegisteredBehaviour registered
-                : DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+                : DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
             if (registered.behaviour() instanceof ReturnToRoostBehaviour<?> returnToRoost) {
                 roost = returnToRoost;
                 break;
@@ -859,7 +875,7 @@ public final class DragonPathDebugTracker {
     private static String foodSummary(DragonEntity dragon) {
         StringBuilder summary = new StringBuilder();
         for (DragonBrainDiagnostics.RegisteredBehaviour registered :
-                DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+                DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
             if (registered.behaviour() instanceof DragonHuntAndEatBehaviour<?> hunt) {
                 summary.append("hunt=").append(hunt.getDragonBrainDebugDetails());
             }
@@ -877,7 +893,7 @@ public final class DragonPathDebugTracker {
 
     private static String pursuitSummary(DragonEntity dragon) {
         for (DragonBrainDiagnostics.RegisteredBehaviour registered :
-                DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+                DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
             if (registered.behaviour() instanceof DragonTargetingBehaviour<?> targeting) {
                 return targeting.getPursuitDebugSummary();
             }
@@ -913,7 +929,7 @@ public final class DragonPathDebugTracker {
                     .append(",breathReady=").append(ignivorus.isAiAirBreathReady()).append('}');
         }
         for (DragonBrainDiagnostics.RegisteredBehaviour registered :
-                DragonBrainDiagnostics.getBehaviours(dragon, dragon.getBrain())) {
+                DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
             if (registered.behaviour() instanceof FirstApplicableDragonBehaviour<?> idle
                     && idle.runningBehaviour() instanceof IgnivorusAutonomousFlightBehaviour) {
                 summary.append(",idle_decision=").append(idle.getDragonBrainDebugDetails().get("decision"));

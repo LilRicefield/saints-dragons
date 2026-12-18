@@ -128,6 +128,7 @@ public class IgnivorusFlamingBiteAbility extends DragonAbility<Ignivorus> {
         if (dragon.level().isClientSide) {
             return;
         }
+        if (!DragonAbilityDebug.watching(dragon)) return;
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(FlamingBiteAbility.HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(dragon, attack.sweep(range, horizontalInflate(dragon), verticalInflate(dragon)), FlamingBiteAbility.DEBUG_COLOR, FlamingBiteAbility.DEBUG_TICKS);
     }

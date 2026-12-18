@@ -108,6 +108,7 @@ public class RaevyxImpalerAbility extends DragonAbility<Raevyx> {
         if (sentDebugThisUse || wyvern.level().isClientSide) {
             return;
         }
+        if (!DragonAbilityDebug.watching(wyvern)) return;
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(wyvern).offset(HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(wyvern, attack.sweep(range, RaevyxStatProfile.ImpalerAbility.HITBOX_HORIZONTAL_INFLATE, RaevyxStatProfile.ImpalerAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
         sentDebugThisUse = true;

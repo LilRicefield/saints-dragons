@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
@@ -193,8 +194,10 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
                 String retentionReason = candidate == current ? null : retentionReason(context, current, choice);
                 if (retentionReason != null) {
                     targetDecision = "retained:" + retentionReason;
-                    dragon.combatManager.recordAiDecision("target", targetDecision
-                            + ":candidate=" + candidate.getId());
+                    if (DragonPathDebugTracker.observingDecisions(dragon)) {
+                        dragon.combatManager.recordAiDecision("target", targetDecision
+                                + ":candidate=" + candidate.getId());
+                    }
                     syncTarget(context, current);
                     return;
                 }
@@ -221,7 +224,9 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         if (rememberedLead != null && !DragonTargetMemory.hasSearchable(dragon.getBrain(), context.gameTime())
                 && DragonInvestigation.remember(dragon, rememberedLead)) {
             DragonTargetMemory.observe(dragon.getBrain(), rememberedLead, true, context.gameTime());
-            dragon.combatManager.recordAiDecision("investigation", "resumed:" + rememberedLead.kind());
+            if (DragonPathDebugTracker.observingDecisions(dragon)) {
+                dragon.combatManager.recordAiDecision("investigation", "resumed:" + rememberedLead.kind());
+            }
         }
     }
 
@@ -387,7 +392,9 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
             cause = "remembered-enemy";
         }
         if (best == null) return null;
-        dragon.combatManager.recordAiDecision("target", "remembered:" + cause + ":" + best.getId());
+        if (DragonPathDebugTracker.observingDecisions(dragon)) {
+            dragon.combatManager.recordAiDecision("target", "remembered:" + cause + ":" + best.getId());
+        }
         return targetChoice(best, "retaliation", priority);
     }
 
@@ -577,8 +584,10 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         rememberChoiceEvidence(context, target, choice.observation());
         syncTarget(context, target);
         if (changed) {
-            dragon.combatManager.recordAiDecision("target", "selected:" + newSource
-                    + ":" + targetDecision + ":from=" + (oldTarget == null ? -1 : oldTarget.getId()));
+            if (DragonPathDebugTracker.observingDecisions(dragon)) {
+                dragon.combatManager.recordAiDecision("target", "selected:" + newSource
+                        + ":" + targetDecision + ":from=" + (oldTarget == null ? -1 : oldTarget.getId()));
+            }
             targetChanged(dragon, oldTarget, target, oldSource, newSource);
         }
     }
@@ -637,7 +646,9 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
                                String reason) {
         pursuitSafety.recordAbandonment(context.gameTime(), target, reason);
         DragonTargetMemory.finishSearch(context.dragon(), target.getUUID(), context.gameTime());
-        context.dragon().combatManager.recordAiDecision("target", "abandoned:" + reason);
+        if (context.observingDecisions()) {
+            context.dragon().combatManager.recordAiDecision("target", "abandoned:" + reason);
+        }
         clearTarget(context, false);
         targetDecision = "abandoned:" + reason;
         if (context.memories().get(DragonMemories.INVESTIGATION_TARGET)

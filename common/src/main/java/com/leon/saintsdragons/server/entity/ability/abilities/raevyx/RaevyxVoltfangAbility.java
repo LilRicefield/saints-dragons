@@ -98,6 +98,7 @@ public class RaevyxVoltfangAbility extends DragonAbility<Raevyx> {
         if (wyvern.level().isClientSide) {
             return;
         }
+        if (!DragonAbilityDebug.watching(wyvern)) return;
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(wyvern).offset(HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(wyvern, attack.sweep(RANGE, HITBOX_HALF_WIDTH, HITBOX_HALF_HEIGHT), DEBUG_COLOR, DEBUG_TICKS);
     }

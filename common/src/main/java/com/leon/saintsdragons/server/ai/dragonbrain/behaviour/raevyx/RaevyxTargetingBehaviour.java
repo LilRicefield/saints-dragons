@@ -18,10 +18,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 public final class RaevyxTargetingBehaviour extends DragonTargetingBehaviour<Raevyx> {
@@ -166,33 +164,8 @@ public final class RaevyxTargetingBehaviour extends DragonTargetingBehaviour<Rae
     }
 
     private List<Raevyx> protectableBabies(Raevyx dragon) {
-        if (dragon.isBaby() || !dragon.isFemale()) {
-            return List.of();
-        }
-        return dragon.level().getEntitiesOfClass(
-                Raevyx.class,
-                dragon.getBoundingBox().inflate(BABY_PROTECTION_RANGE),
-                baby -> baby.isBaby() && baby.isAlive() && assignedTo(dragon, baby)
-        );
-    }
-
-    private boolean assignedTo(Raevyx mother, Raevyx baby) {
-        UUID assigned = baby.getAssignedParentUuid();
-        if (assigned != null) {
-            return mother.getUUID().equals(assigned);
-        }
-        Raevyx nearest = baby.level().getEntitiesOfClass(
-                        Raevyx.class,
-                        baby.getBoundingBox().inflate(12.0D, 6.0D, 12.0D),
-                        adult -> !adult.isBaby() && adult.isAlive() && adult.isFemale()
-                )
-                .stream()
-                .min(Comparator.comparingDouble(baby::distanceToSqr))
-                .orElse(null);
-        if (nearest != null) {
-            baby.setAssignedParentUuid(nearest.getUUID());
-        }
-        return nearest == mother;
+        if (dragon.isBaby() || !dragon.isFemale()) return List.of();
+        return dragon.getNearbyAssignedBabies(Raevyx.class, BABY_PROTECTION_RANGE);
     }
 
     @Nullable

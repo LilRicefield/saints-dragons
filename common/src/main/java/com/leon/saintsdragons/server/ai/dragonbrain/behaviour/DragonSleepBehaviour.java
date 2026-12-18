@@ -47,15 +47,13 @@ public final class DragonSleepBehaviour<T extends DragonEntity> extends DragonBe
 
     private void update(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (context.memories().has(DragonMemories.RESCUE_TARGET)) {
-            dragon.wakeUpImmediately();
-            decision = "rescuing-owner";
-            disturbanceCause = "owner-falling";
-        } else {
-            dragon.tickBrainSleepBehaviour();
-            disturbanceCause = dragon.getSleepDisturbanceCause();
-            decision = dragon.getSleepDecision();
-        }
+        boolean rescuing = context.memories().has(DragonMemories.RESCUE_TARGET);
+        if (rescuing) dragon.wakeUpImmediately();
+        else dragon.tickBrainSleepBehaviour();
+
+        if (!context.observingBrain()) return;
+        decision = rescuing ? "rescuing-owner" : dragon.getSleepDecision();
+        disturbanceCause = rescuing ? "owner-falling" : dragon.getSleepDisturbanceCause();
         pressure = dragon.getSleepPressure();
         disturbance = dragon.getSleepDisturbance();
         wakeDisturbance = dragon.getSleepDisturbanceThreshold();

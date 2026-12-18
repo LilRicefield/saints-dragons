@@ -267,8 +267,7 @@ public class AsyncSwimController {
                     this.activePathRequest = null;
                     this.requestedPathTarget = null;
                     this.calculating = false;
-                    this.lastSearch = result.describe();
-                    DragonPathDiagnostics.record(this.host, "swim", result);
+                    this.lastSearch = DragonPathDiagnostics.record(this.host, "swim", result);
                     if (result.outcome() == DragonPathOutcome.REJECTED) {
                         this.recalcCooldown = Math.min(this.recalcCooldown, PATH_CAPACITY_RETRY_TICKS);
                         return;

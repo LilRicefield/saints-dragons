@@ -89,8 +89,7 @@ class AsyncFlightPathResolver {
             this.activePathRequest = null;
             this.awaitingResult = false;
             this.requestedTarget = null;
-            this.lastSearch = result.describe();
-            DragonPathDiagnostics.record(this.dragon, "flight", result);
+            this.lastSearch = DragonPathDiagnostics.record(this.dragon, "flight", result);
             if (result.outcome() == DragonPathOutcome.REJECTED) {
                 if (this.pendingTarget == null) this.pendingTarget = requestTarget;
                 return;

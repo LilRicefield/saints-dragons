@@ -42,7 +42,7 @@ public final class DragonKindMemory {
         Kind kind = kind(type, now);
         kind.familiarity = Math.min(1.0F, kind.familiarity + LESSON * (1.0F - kind.wariness));
         kind.wariness = Math.max(0.0F, kind.wariness - EXTINCTION);
-        trim(type);
+        trim(type, now);
     }
 
     public void harm(@Nullable EntityType<?> type, float severity, long now) {
@@ -50,7 +50,7 @@ public final class DragonKindMemory {
         Kind kind = kind(type, now);
         kind.wariness = Math.min(1.0F, kind.wariness + HARM_BASE + HARM_PER_SEVERITY * Mth.clamp(severity, 0.0F, 1.0F));
         kind.familiarity *= DISHABITUATION;
-        trim(type);
+        trim(type, now);
     }
 
     public boolean isFamiliar(@Nullable EntityType<?> type, long now) {
@@ -82,8 +82,8 @@ public final class DragonKindMemory {
 
     public String summary(long now, int limit) {
         if (kinds.isEmpty()) return "none";
-        kinds.values().forEach(kind -> kind.settle(now));
         return kinds.entrySet().stream()
+                .map(entry -> Map.<EntityType<?>, Kind>entry(entry.getKey(), entry.getValue().preview(now)))
                 .sorted(Comparator.comparingDouble((Map.Entry<EntityType<?>, Kind> entry) -> -entry.getValue().significance()))
                 .limit(limit)
                 .map(entry -> String.format(Locale.ROOT, "%s f=%.2f w=%.2f",
@@ -125,7 +125,7 @@ public final class DragonKindMemory {
             kind.settle(now);
             kinds.put(type, kind);
         }
-        trim(null);
+        trim(null, now);
     }
 
     private static float finite(float value) {
@@ -149,7 +149,9 @@ public final class DragonKindMemory {
         return kind;
     }
 
-    private void trim(@Nullable EntityType<?> keep) {
+    private void trim(@Nullable EntityType<?> keep, long now) {
+        // Eviction must use current values even when nobody is inspecting this dragon.
+        for (Kind kind : kinds.values()) kind.settle(now);
         kinds.entrySet().removeIf(entry -> entry.getKey() != keep && entry.getValue().forgotten());
         while (kinds.size() > CAPACITY) {
             EntityType<?> weakest = kinds.entrySet().stream()
@@ -174,6 +176,15 @@ public final class DragonKindMemory {
         private Kind(long now) {
             this.seenAt = now;
             this.decayedAt = now;
+        }
+
+        private Kind preview(long now) {
+            Kind copy = new Kind(decayedAt);
+            copy.seenAt = seenAt;
+            copy.familiarity = familiarity;
+            copy.wariness = wariness;
+            copy.settle(now);
+            return copy;
         }
 
         private void settle(long now) {

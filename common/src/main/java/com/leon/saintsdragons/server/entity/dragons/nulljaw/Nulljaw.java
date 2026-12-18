@@ -335,6 +335,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setPackLeaderUuid(!isTame() && tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null);
         this.cloakTicksRemaining = Math.max(0, tag.getInt(CLOAK_TICKS_TAG));
         this.cloakedRiderUuid = tag.hasUUID(CLOAK_RIDER_TAG) ? tag.getUUID(CLOAK_RIDER_TAG) : null;
         applyConfiguredAttributes();
@@ -343,6 +344,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (packLeaderUuid != null) tag.putUUID("PackLeaderUuid", packLeaderUuid);
         if (this.cloakTicksRemaining > 0) {
             tag.putInt(CLOAK_TICKS_TAG, this.cloakTicksRemaining);
             if (this.cloakedRiderUuid != null) {
@@ -1198,7 +1200,9 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
 
     @Override
     public void setPackLeaderUuid(@Nullable UUID leaderUuid) {
+        if (java.util.Objects.equals(packLeaderUuid, leaderUuid)) return;
         this.packLeaderUuid = leaderUuid;
+        updatePackMembership(leaderUuid);
     }
 
     @Override

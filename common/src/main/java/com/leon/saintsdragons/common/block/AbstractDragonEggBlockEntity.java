@@ -19,6 +19,8 @@ public abstract class AbstractDragonEggBlockEntity extends BlockEntity {
     @Nullable
     private UUID ownerUUID;
     @Nullable
+    private UUID motherUUID;
+    @Nullable
     private UUID hatchAdvancementOwnerUUID;
     @Nullable
     private DragonGender babyGender;
@@ -35,6 +37,16 @@ public abstract class AbstractDragonEggBlockEntity extends BlockEntity {
     public void setHatchProgress(double hatchProgress) {
         this.hatchProgress = Math.max(0.0D, Math.min(1.0D, hatchProgress));
         this.setChanged();
+    }
+
+    @Nullable
+    public UUID getMotherUUID() {
+        return motherUUID;
+    }
+
+    public void setMotherUUID(UUID motherUUID) {
+        this.motherUUID = motherUUID;
+        setChanged();
     }
 
     @Nullable
@@ -81,6 +93,7 @@ public abstract class AbstractDragonEggBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag) {
         super.saveAdditional(tag);
+        if (motherUUID != null) tag.putUUID("MotherUUID", motherUUID);
         tag.putDouble("HatchProgress", this.hatchProgress);
         if (this.ownerUUID != null) {
             tag.putUUID("OwnerUUID", this.ownerUUID);
@@ -97,6 +110,7 @@ public abstract class AbstractDragonEggBlockEntity extends BlockEntity {
     @Override
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
+        motherUUID = tag.hasUUID("MotherUUID") ? tag.getUUID("MotherUUID") : null;
         if (tag.contains("HatchProgress")) {
             this.hatchProgress = Math.max(0.0D, Math.min(1.0D, tag.getDouble("HatchProgress")));
         } else {

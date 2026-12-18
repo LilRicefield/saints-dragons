@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.server.level.ServerLevel;
 
@@ -28,6 +29,14 @@ public final class DragonBrainContext<T extends DragonEntity> {
 
     public DragonBrainUtilities utilities() {
         return dragon.getBrainUtilities();
+    }
+
+    public boolean observingBrain() {
+        return DragonPathDebugTracker.observingBrain(dragon);
+    }
+
+    public boolean observingDecisions() {
+        return DragonPathDebugTracker.observingDecisions(dragon);
     }
 
     public long gameTime() {

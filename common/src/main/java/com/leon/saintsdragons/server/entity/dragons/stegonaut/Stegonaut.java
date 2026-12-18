@@ -665,7 +665,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
         super.aiStep();
         if (!level().isClientSide) {
             if (this.isTame()) {
-                this.packLeaderUuid = null;
+                setPackLeaderUuid(null);
             }
         }
         tickRiderControlLock();
@@ -1022,9 +1022,9 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             seedSpitPending = tag.getBoolean("SeedSpitPending");
         }
         boundToBinder = tag.getBoolean("BoundToBinder");
-        this.packLeaderUuid = tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null;
+        setPackLeaderUuid(tag.hasUUID("PackLeaderUuid") ? tag.getUUID("PackLeaderUuid") : null);
         if (this.isTame()) {
-            this.packLeaderUuid = null;
+            setPackLeaderUuid(null);
         }
 
         boolean restoredChest = tag.getBoolean("StegonautHasChest");
@@ -1053,7 +1053,9 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
     @Override
     public void setPackLeaderUuid(@Nullable UUID leaderUuid) {
+        if (java.util.Objects.equals(packLeaderUuid, leaderUuid)) return;
         this.packLeaderUuid = leaderUuid;
+        updatePackMembership(leaderUuid);
     }
 
     @Override

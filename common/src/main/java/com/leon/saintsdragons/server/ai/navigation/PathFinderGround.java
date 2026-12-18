@@ -31,6 +31,10 @@ public class PathFinderGround extends PathFinder {
     @Nullable
     @Override
     public Path findPath(@Nonnull PathNavigationRegion regionIn, @Nonnull Mob mob, @Nonnull Set<BlockPos> targetPositions, float maxRange, int accuracy, float searchDepthMultiplier) {
+        if (!DragonPathSearchDebug.isActive(mob.getUUID())) {
+            Path path = super.findPath(regionIn, mob, targetPositions, maxRange, accuracy, searchDepthMultiplier);
+            return path == null ? null : new DragonPatchedPath(path);
+        }
         BlockPos target = targetPositions.stream().findFirst().orElse(mob.blockPosition());
         DragonPathSearchDebug.NodeCollector debugCollector = DragonPathSearchDebug.beginNodeSearch(
                 mob,

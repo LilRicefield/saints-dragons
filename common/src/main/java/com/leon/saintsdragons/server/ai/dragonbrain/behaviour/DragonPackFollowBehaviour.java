@@ -7,19 +7,13 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightSpace;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
 
 public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMember<T>>
         extends DragonBehaviour<T> {
@@ -29,14 +23,12 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
     private static final double AIR_CATCH_UP_MULTIPLIER = 1.35D;
 
     private final Class<T> memberClass;
+    private final DragonPackLeader<T> packLeader;
     private final double followSpeed;
     private final double startDistanceSq;
     private final double stopDistanceSq;
     @Nullable
     private T leader;
-    private long nextLeaderRefreshAt;
-    @Nullable
-    private UUID lastResolvedLeaderUuid;
     private int airRefreshCooldown;
     @Nullable
     private Vec3 lastAirTarget;
@@ -51,6 +43,7 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
                                      double stopDistance) {
         super(Map.of(DragonMemories.MOVEMENT_INTENT, MemoryStatus.REGISTERED));
         this.memberClass = memberClass;
+        this.packLeader = new DragonPackLeader<>(memberClass, this::usableLeader);
         this.followSpeed = followSpeed;
         this.startDistanceSq = startDistance * startDistance;
         this.stopDistanceSq = stopDistance * stopDistance;
@@ -261,56 +254,9 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
     }
 
     private void refreshLeader(DragonBrainContext<T> context) {
-        T member = context.dragon();
-        UUID stored = member.getPackLeaderUuid();
-        if (context.gameTime() < nextLeaderRefreshAt && Objects.equals(stored, lastResolvedLeaderUuid)) {
-            // cache unsuccessful searches
-            // this deadline advances even while the behavior is stopped
-            if (stored == null || stored.equals(member.getUUID())) return;
-            if (leader == null || !stored.equals(leader.getUUID())) {
-                Entity entity = context.level().getEntity(stored);
-                leader = memberClass.isInstance(entity) ? memberClass.cast(entity) : null;
-            }
-            if (usableLeader(member, leader)) return;
-        }
-
         T previous = leader;
-        leader = resolveLeader(context.level(), member);
-        lastResolvedLeaderUuid = member.getPackLeaderUuid();
-        int interval = leader == null ? 20 : Math.max(20, member.getPackLeaderRefreshIntervalTicks());
-        nextLeaderRefreshAt = context.gameTime() + interval + member.getRandom().nextInt(11);
-        if (leader != previous) resetTracking();
-    }
-
-    @Nullable
-    private T resolveLeader(ServerLevel level, T member) {
-        UUID stored = member.getPackLeaderUuid();
-        if (stored != null) {
-            Entity entity = level.getEntity(stored);
-            if (memberClass.isInstance(entity)) {
-                T storedLeader = memberClass.cast(entity);
-                if (usableLeader(member, storedLeader) && hasCapacity(level, member, storedLeader)) {
-                    return storedLeader;
-                }
-            }
-        }
-
-        double radius = Math.max(8.0D, member.getPackSearchRadius());
-        List<T> nearby = member.getBrainUtilities().nearby().find(level, memberClass, member.getBoundingBox().inflate(radius),
-                candidate -> candidate == member || usableLeader(member, candidate));
-        T best = member.canLeadPack() ? member : null;
-        for (T candidate : nearby) {
-            if (candidate != member && (best == null || betterLeader(candidate, best))
-                    && hasCapacity(level, member, candidate)) {
-                best = candidate;
-            }
-        }
-        if (best == null || best == member) {
-            member.setPackLeaderUuid(member.getUUID());
-            return null;
-        }
-        member.setPackLeaderUuid(best.getUUID());
-        return best;
+        leader = packLeader.resolve(context, leader);
+        if (previous != leader) resetTracking();
     }
 
     protected boolean usableLeader(T member, @Nullable T candidate) {
@@ -318,45 +264,6 @@ public class DragonPackFollowBehaviour<T extends RideableFlyingDragon & PackMemb
                 && candidate.canLeadPack() && candidate.canParticipateInPack()
                 && member.isTame() == candidate.isTame()
                 && (!member.isTame() || member.getOwner() != null && candidate.isOwnedBy(member.getOwner()));
-    }
-
-    private boolean betterLeader(T candidate, T current) {
-        int priority = Integer.compare(candidate.getPackLeadershipPriority(), current.getPackLeadershipPriority());
-        if (priority != 0) return priority > 0;
-        double health = candidate.getHealth() / Math.max(1.0F, candidate.getMaxHealth());
-        double currentHealth = current.getHealth() / Math.max(1.0F, current.getMaxHealth());
-        if (Math.abs(health - currentHealth) > 0.0001D) return health > currentHealth;
-        return compareUuid(candidate.getUUID(), current.getUUID()) < 0;
-    }
-
-    private boolean hasCapacity(ServerLevel level, T member, T candidate) {
-        int max = Math.max(1, candidate.getMaxPackSize());
-        if (max <= 1) return false;
-        AABB box = candidate.getBoundingBox().inflate(Math.max(8.0D, candidate.getPackSearchRadius()));
-        UUID leaderId = candidate.getUUID();
-        List<T> nearby = member.getBrainUtilities().nearby().find(level, memberClass, box,
-                other -> other != candidate && leaderId.equals(other.getPackLeaderUuid())
-                        && compatibleMember(member, other));
-        int followers = nearby.size();
-        if (!leaderId.equals(member.getPackLeaderUuid())) return followers < max - 1;
-        if (followers <= max - 1) return true;
-        long rank = nearby.stream()
-                .filter(other -> other != member)
-                .filter(other -> compareUuid(other.getUUID(), member.getUUID()) < 0)
-                .count();
-        return rank < max - 1;
-    }
-
-    private boolean compatibleMember(T member, T other) {
-        return other != null
-                && other.canParticipateInPack()
-                && member.isTame() == other.isTame()
-                && (!member.isTame() || member.getOwner() != null && other.isOwnedBy(member.getOwner()));
-    }
-
-    private int compareUuid(UUID first, UUID second) {
-        int most = Long.compareUnsigned(first.getMostSignificantBits(), second.getMostSignificantBits());
-        return most != 0 ? most : Long.compareUnsigned(first.getLeastSignificantBits(), second.getLeastSignificantBits());
     }
 
     private void resetTracking() {

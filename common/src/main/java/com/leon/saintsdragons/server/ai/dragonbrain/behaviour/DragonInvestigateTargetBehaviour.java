@@ -848,7 +848,9 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         }
         destination = null;
         actionPaused = false;
-        context.dragon().combatManager.recordAiDecision("investigation", "stopped:" + outcome);
+        if (context.observingDecisions()) {
+            context.dragon().combatManager.recordAiDecision("investigation", "stopped:" + outcome);
+        }
         activeObservation = null;
         airborneSearch = false;
         airChase = false;

@@ -20,6 +20,9 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainUtilities;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonSocialMemory;
+import com.leon.saintsdragons.server.entity.interfaces.PackMember;
+import net.minecraft.world.level.entity.EntityInLevelCallback;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.*;
 import com.leon.saintsdragons.server.ai.navigation.GenericSwimSteeringController;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
@@ -316,6 +319,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private boolean growthStunted = false;
     @Nullable
     private UUID assignedParentUuid;
+    @Nullable
+    private DragonSocialMemory socialMemory;
+    private long nextAdoptionCheck;
     @Nullable
     private UUID passiveHuntTargetUuid;
     private boolean huntFoodPursuitActive;
@@ -903,7 +909,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public void setAssignedParentUuid(@Nullable UUID assignedParentUuid) {
-        this.assignedParentUuid = assignedParentUuid;
+        this.assignedParentUuid = socialMemory == null ? assignedParentUuid
+                : socialMemory.joinFamily(getUUID(), assignedParentUuid);
     }
 
     public void markPassiveHuntTarget(@Nullable LivingEntity target) {
@@ -938,22 +945,60 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public void clearAssignedParentUuid() {
-        this.assignedParentUuid = null;
+        setAssignedParentUuid(null);
+    }
+
+    // Both loaders attach this callback after NBT is read and detach it on chunk unload.
+    // Never register temporary entities constructed for previews or failed spawns.
+    @Override
+    public void setLevelCallback(@NotNull EntityInLevelCallback callback) {
+        super.setLevelCallback(callback);
+        if (!(level() instanceof ServerLevel level)) return;
+        if (callback == EntityInLevelCallback.NULL) {
+            if (socialMemory != null) {
+                socialMemory.follow(getUUID(), null);
+                RemovalReason reason = getRemovalReason();
+                if (reason == RemovalReason.KILLED || reason == RemovalReason.DISCARDED && !isBoundInBinder()) {
+                    socialMemory.removeFamilyMember(getUUID());
+                }
+                socialMemory = null;
+            }
+            return;
+        }
+        socialMemory = DragonSocialMemory.get(level);
+        setAssignedParentUuid(isBaby() ? assignedParentUuid : null);
+        if (this instanceof PackMember<?> member) updatePackMembership(member.getPackLeaderUuid());
+    }
+
+    protected final void updatePackMembership(@Nullable UUID leader) {
+        if (socialMemory != null) socialMemory.follow(getUUID(), leader);
     }
 
     public <T extends DragonEntity> List<T> getNearbyAssignedBabies(Class<T> dragonClass) {
-        return this.level().getEntitiesOfClass(
-                dragonClass,
-                this.getBoundingBox().inflate(16.0D),
-                baby -> baby != null
-                        && baby.isBaby()
-                        && baby.isAlive()
-                        && this.getUUID().equals(baby.getAssignedParentUuid())
-        );
+        return getNearbyAssignedBabies(dragonClass, 16.0D);
+    }
+
+    public <T extends DragonEntity> List<T> getNearbyAssignedBabies(Class<T> dragonClass, double range) {
+        return socialMemory == null ? List.of() : socialMemory.nearbyBabies(this, dragonClass, range, false);
     }
 
     public <T extends DragonEntity> boolean hasNearbyAssignedBabies(Class<T> dragonClass) {
-        return !getNearbyAssignedBabies(dragonClass).isEmpty();
+        return socialMemory != null && !socialMemory.nearbyBabies(this, dragonClass, 16.0D, true).isEmpty();
+    }
+
+    private void tickFamily(ServerLevel level) {
+        if (socialMemory == null || isDying()) return;
+        if (assignedParentUuid != null) {
+            if (!socialMemory.lostParent(getUUID(), assignedParentUuid)) return;
+            clearAssignedParentUuid();
+        }
+        if (isTame() || isPassenger() || isVehicle() || level.getGameTime() < nextAdoptionCheck) return;
+        nextAdoptionCheck = level.getGameTime() + 60L + Math.floorMod(getId(), 20);
+        var adults = getBrainUtilities().nearby().find(level, getClass(),
+                getBoundingBox().inflate(20.0D, 8.0D, 20.0D),
+                adult -> !adult.isBaby() && adult.isAlive() && !adult.isDying() && adult.isFemale());
+        adults.stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr))
+                .ifPresent(mother -> setAssignedParentUuid(mother.getUUID()));
     }
 
     @Override
@@ -1897,6 +1942,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             return;
         }
 
+        if (isFemale()) eggEntity.setMotherUUID(getUUID());
+        else if (partner != null && partner.isFemale()) eggEntity.setMotherUUID(partner.getUUID());
         UUID ownerUUID = resolveEggOwnerUUID(partner);
         if (ownerUUID != null) {
             eggEntity.setOwnerUUID(ownerUUID);
@@ -2846,6 +2893,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Override
     public void tick() {
         if (!level().isClientSide) {
+            if (isBaby() && level() instanceof ServerLevel server) tickFamily(server);
             initializeTraits();
             refreshTraitAttributes();
         }
@@ -3319,7 +3367,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             setPendingAdultTextureVariantId(storedTextureVariant);
             setCurrentTextureVariantId(defaultVariant);
         }
-        this.assignedParentUuid = tag.hasUUID("AssignedParentUuid") ? tag.getUUID("AssignedParentUuid") : null;
+        setAssignedParentUuid(tag.hasUUID("AssignedParentUuid") ? tag.getUUID("AssignedParentUuid") : null);
         this.boundInBinder = tag.getBoolean("BoundInBinder");
         this.growthStunted = tag.getBoolean("GrowthStunted");
         if (this.growthStunted && !this.isBaby()) {
@@ -3440,6 +3488,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         boolean isNowBaby = this.isBaby();
 
         if (wasBaby && !isNowBaby && !level().isClientSide) {
+            clearAssignedParentUuid();
             applyPendingAdultTextureVariant();
         }
 

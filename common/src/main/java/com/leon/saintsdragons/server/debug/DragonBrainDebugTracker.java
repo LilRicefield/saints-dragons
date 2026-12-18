@@ -126,7 +126,7 @@ public final class DragonBrainDebugTracker {
                                                                                   Brain<?> brain,
                                                                                   long gameTime) {
         List<DragonBrainDiagnostics.RegisteredBehaviour> registered =
-                DragonBrainDiagnostics.getBehaviours(dragon, brain);
+                DragonBrainDiagnostics.getBehaviours(brain);
         List<MessageDragonBrainDebug.BehaviourState> result = new ArrayList<>();
 
         if (registered.isEmpty()) {

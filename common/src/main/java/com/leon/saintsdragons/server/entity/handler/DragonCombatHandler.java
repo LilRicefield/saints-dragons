@@ -140,9 +140,7 @@ public class DragonCombatHandler {
     }
 
     public void recordAiDecision(String subject, String reason) {
-        if (dragon.level().isClientSide || dragon.isVehicle()) {
-            return;
-        }
+        if (dragon.level().isClientSide || dragon.isVehicle() || !DragonPathDebugTracker.observingDecisions(dragon)) return;
         var trace = DragonCombatDebug.get(dragon);
         if (trace != null) trace.decision(dragon, subject, reason);
         DragonDecisionHistory history = DragonPathDebugTracker.decisionHistory(dragon);
@@ -157,6 +155,7 @@ public class DragonCombatHandler {
     }
 
     private void recordAbilityDecision(DragonAbilityType<?, ?> abilityType, String reason) {
+        if (!DragonPathDebugTracker.observingDecisions(dragon)) return;
         String name = abilityType == null ? null : AbilityRegistry.getName(abilityType);
         recordAiDecision(name == null ? "unknown-ability" : name, reason);
     }

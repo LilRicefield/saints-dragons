@@ -113,6 +113,7 @@ public class VolitansClawAbility extends DragonAbility<Volitans> {
         if (dragon.level().isClientSide) {
             return;
         }
+        if (!DragonAbilityDebug.watching(dragon)) return;
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(dragon, attack.sweep(range, VolitansStatProfile.ClawAbility.HITBOX_HORIZONTAL_INFLATE, VolitansStatProfile.ClawAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
     }

@@ -49,7 +49,7 @@ public final class DragonPathSearchDebug {
     }
 
     public static boolean isActive(UUID dragonId) {
-        return activeSearchSessions.containsKey(dragonId);
+        return dragonId != null && activeSearchSessions.containsKey(dragonId);
     }
 
     public static @Nullable SearchSession beginGridSearch(UUID dragonId) {

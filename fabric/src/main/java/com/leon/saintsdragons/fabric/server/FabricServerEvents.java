@@ -74,7 +74,7 @@ public final class FabricServerEvents {
                 return InteractionResult.PASS;
             }
             if (hit != null && player instanceof ServerPlayer observer && DragonDebugAccess.canUse(observer)) {
-                DragonPathDebugTracker.toggle(observer, dragon);
+                DragonPathDebugTracker.toggleFromStick(observer, dragon);
                 return InteractionResult.CONSUME;
             }
             return InteractionResult.PASS;

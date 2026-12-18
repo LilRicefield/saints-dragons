@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.common.registry.ModAbilities;
@@ -1338,7 +1339,9 @@ public final class SylvestriaWildHandler {
         phaseStartedAt = now();
         nextMoveAt = 0;
         decision = reason;
-        dragon.combatManager.recordAiDecision("wild", next.name().toLowerCase(Locale.ROOT) + ":" + reason);
+        if (DragonPathDebugTracker.observingDecisions(dragon)) {
+            dragon.combatManager.recordAiDecision("wild", next.name().toLowerCase(Locale.ROOT) + ":" + reason);
+        }
     }
 
     private void clearTask() {

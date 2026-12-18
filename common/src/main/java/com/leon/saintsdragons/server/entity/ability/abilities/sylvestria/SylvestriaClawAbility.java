@@ -91,11 +91,13 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
             return;
         }
         double range = ClawAbility.RANGE + (aerial ? ClawAbility.AIR_RANGE_BONUS : 0.0D);
-        DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon)
-                .offset(ClawAbility.HITBOX_FORWARD_OFFSET);
-        DragonAbilityDebug.sendBox(dragon,
-                attack.sweep(range, ClawAbility.HITBOX_HORIZONTAL_INFLATE, ClawAbility.HITBOX_VERTICAL_INFLATE),
-                ClawAbility.DEBUG_COLOR, ClawAbility.DEBUG_TICKS);
+        if (DragonAbilityDebug.watching(dragon)) {
+            DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon)
+                    .offset(ClawAbility.HITBOX_FORWARD_OFFSET);
+            DragonAbilityDebug.sendBox(dragon,
+                    attack.sweep(range, ClawAbility.HITBOX_HORIZONTAL_INFLATE, ClawAbility.HITBOX_VERTICAL_INFLATE),
+                    ClawAbility.DEBUG_COLOR, ClawAbility.DEBUG_TICKS);
+        }
         for (LivingEntity target : DragonMeleeGeometry.findBodySweepTargets(dragon, range,
                 ClawAbility.HITBOX_HORIZONTAL_INFLATE, ClawAbility.HITBOX_VERTICAL_INFLATE,
                 ClawAbility.HITBOX_FORWARD_OFFSET, entity -> !dragon.isAlly(entity) && !dragon.hasPassenger(entity))) {

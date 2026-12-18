@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
@@ -144,7 +145,9 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
                         : context.gameTime() > foodPursuitEndsAt ? "food-pursuit-expired"
                         : context.gameTime() - foodProgressAt >= profile.stallTicks() ? "food-route-stalled"
                         : "food-route-failed";
-                dragon.combatManager.recordAiDecision("food", foodDecision + ":item=" + foodTarget.getId());
+                if (DragonPathDebugTracker.observingDecisions(dragon)) {
+                    dragon.combatManager.recordAiDecision("food", foodDecision + ":item=" + foodTarget.getId());
+                }
                 senses.reject(dragon, foodTarget);
                 context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.stop("food-route-abandoned"));
                 context.memories().erase(DragonMemories.LOOK_TARGET);

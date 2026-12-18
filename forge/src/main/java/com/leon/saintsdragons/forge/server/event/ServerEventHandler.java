@@ -6,7 +6,6 @@ import com.leon.saintsdragons.common.init.CommonServerLifecycleEvents;
 import com.leon.saintsdragons.common.item.BloodTempestArmorSetBonus;
 import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
 import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
-import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonBrainDiagnostics;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
@@ -15,13 +14,10 @@ import com.leon.saintsdragons.forge.entity.part.ForgeDragonPart;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingMakeBrainEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -29,8 +25,6 @@ import net.minecraftforge.event.village.WandererTradesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
-import java.util.List;
 
 @Mod.EventBusSubscriber(modid = SaintsDragonsCommon.MOD_ID)
 public class ServerEventHandler {
@@ -45,25 +39,6 @@ public class ServerEventHandler {
         if (event.getEntity() instanceof ServerPlayer player) {
             FeatherFlareStun.syncToTrackingPlayer(event.getTarget(), player);
         }
-    }
-
-    @SubscribeEvent
-    public static void onLivingMakeBrain(LivingMakeBrainEvent event) {
-        if (!(event.getEntity() instanceof DragonEntity dragon)) {
-            return;
-        }
-
-        List<DragonBrainDiagnostics.RegisteredBehaviour> behaviours = new ArrayList<>();
-        event.getTypedBrainBuilder(dragon).getAvailableBehaviorsByPriority().forEach((priority, activities) ->
-                activities.forEach((activity, controls) -> controls.forEach(control -> {
-                    @SuppressWarnings("unchecked")
-                    BehaviorControl<? super LivingEntity>
-                            debugControl = (BehaviorControl<? super LivingEntity>)
-                            (BehaviorControl<?>)control;
-                    behaviours.add(new DragonBrainDiagnostics.RegisteredBehaviour(
-                            activity, priority, debugControl));
-                })));
-        DragonBrainDiagnostics.attach(dragon, behaviours);
     }
 
     @SubscribeEvent
@@ -133,7 +108,7 @@ public class ServerEventHandler {
             return;
         }
 
-        DragonPathDebugTracker.toggle(player, dragon);
+        DragonPathDebugTracker.toggleFromStick(player, dragon);
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
     }

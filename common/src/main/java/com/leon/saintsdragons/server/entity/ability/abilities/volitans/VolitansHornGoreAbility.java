@@ -107,6 +107,7 @@ public class VolitansHornGoreAbility extends DragonAbility<Volitans> {
         if (sentDebugThisUse || dragon.level().isClientSide) {
             return;
         }
+        if (!DragonAbilityDebug.watching(dragon)) return;
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(dragon, attack.sweep(range, VolitansStatProfile.HornGoreAbility.HITBOX_HORIZONTAL_INFLATE, VolitansStatProfile.HornGoreAbility.HITBOX_VERTICAL_INFLATE), DEBUG_COLOR, DEBUG_TICKS);
         sentDebugThisUse = true;

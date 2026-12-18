@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.navigation;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementOwnership;
@@ -1136,7 +1137,9 @@ public class DragonAIMovementController {
         }
         recoveryJumps++;
         lastRecoveryJumpTick = now;
-        dragon.combatManager.recordAiDecision("move-ground", "jump:" + reason);
+        if (DragonPathDebugTracker.observingDecisions(dragon)) {
+            dragon.combatManager.recordAiDecision("move-ground", "jump:" + reason);
+        }
         QueuedWaypoint waypoint = currentWaypoint;
         resetGroundPathState();
         currentWaypoint = waypoint;
@@ -1183,8 +1186,7 @@ public class DragonAIMovementController {
                 AsyncDragonPathfinder.<Path>withOutcome(result -> {
                     if (!isGroundPathRequestCurrent(requestGeneration)) return;
                     groundPathRequest = null;
-                    lastGroundSearch = result.describe();
-                    DragonPathDiagnostics.record(dragon, "ground", result);
+                    lastGroundSearch = DragonPathDiagnostics.record(dragon, "ground", result);
                     if (result.outcome() == DragonPathOutcome.REJECTED) {
                         deferGroundPathForCapacity();
                         return;
@@ -1405,7 +1407,9 @@ public class DragonAIMovementController {
             return;
         }
         travel.failedGroundRoute();
-        dragon.combatManager.recordAiDecision("move-ground", "failed:" + reason);
+        if (DragonPathDebugTracker.observingDecisions(dragon)) {
+            dragon.combatManager.recordAiDecision("move-ground", "failed:" + reason);
+        }
         resetGroundPathState();
         groundFailureSequence++;
         long now = dragon.level().getGameTime();

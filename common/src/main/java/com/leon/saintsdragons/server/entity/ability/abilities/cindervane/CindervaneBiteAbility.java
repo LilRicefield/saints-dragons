@@ -124,6 +124,7 @@ public class CindervaneBiteAbility extends DragonAbility<Cindervane> {
         if (dragon.level().isClientSide) {
             return;
         }
+        if (!DragonAbilityDebug.watching(dragon)) return;
         DragonMeleeGeometry.ForwardAttack attack = DragonMeleeGeometry.bodyForwardAttack(dragon).offset(HITBOX_FORWARD_OFFSET);
         DragonAbilityDebug.sendBox(dragon, attack.sweep(range, CindervaneStatProfile.BiteAbility.HITBOX_HORIZONTAL_INFLATE + (dragon.isFlying() ? AIR_RANGE_BONUS : 0.0D), CindervaneStatProfile.BiteAbility.HITBOX_VERTICAL_INFLATE + (dragon.isFlying() ? AIR_RANGE_BONUS : 0.0D)), DEBUG_COLOR, DEBUG_TICKS);
     }

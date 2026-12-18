@@ -111,7 +111,9 @@ public final class DragonTacticalPlannerBehaviour<T extends DragonEntity> extend
         context.memories().set(DragonMemories.TACTICAL_COMMITMENT, decided);
         if (current == null || current.tactic() != decided.tactic()
                 || !Objects.equals(current.targetUuid(), decided.targetUuid())) {
-            context.dragon().combatManager.recordAiDecision("plan", decided.tactic().name() + ":" + decided.reason());
+            if (context.observingDecisions()) {
+                context.dragon().combatManager.recordAiDecision("plan", decided.tactic().name() + ":" + decided.reason());
+            }
         }
         lastCommitment = decided;
     }

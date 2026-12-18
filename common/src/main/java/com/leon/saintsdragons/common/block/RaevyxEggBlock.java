@@ -93,6 +93,7 @@ public class RaevyxEggBlock extends BaseEntityBlock {
         Raevyx baby = ModEntities.RAEVYX.get().create(level);
         if (baby != null) {
             if (eggEntity != null) {
+                baby.setAssignedParentUuid(eggEntity.getMotherUUID());
                 if (eggEntity.getOwnerUUID() != null) {
                     baby.setOwnerUUID(eggEntity.getOwnerUUID());
                     baby.setTame(true);

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers;
 
+import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Perching;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
@@ -306,7 +307,7 @@ public final class SylvestriaPerchHandler {
 
     private void beginTravel(Vec3 position) {
         target = groundTarget = position;
-        if (search != null) lastSearch = search.debugSummary();
+        if (search != null && DragonPathDebugTracker.observingBrain(dragon)) lastSearch = search.debugSummary();
         search = null;
         relocating = false;
         state = State.WALKING;
@@ -319,7 +320,7 @@ public final class SylvestriaPerchHandler {
     private void beginRest(Vec3 position, String reason, boolean resetDeparture) {
         target = remembered = position;
         state = State.RESTING;
-        if (search != null) lastSearch = search.debugSummary();
+        if (search != null && DragonPathDebugTracker.observingBrain(dragon)) lastSearch = search.debugSummary();
         search = null;
         groundTarget = scoutTarget = null;
         relocating = false;
@@ -362,7 +363,7 @@ public final class SylvestriaPerchHandler {
     }
 
     private void startScouting(DragonBrainContext<Sylvestria> context, String reason) {
-        if (search != null) lastSearch = search.debugSummary();
+        if (search != null && DragonPathDebugTracker.observingBrain(dragon)) lastSearch = search.debugSummary();
         search = null;
         relocating = false;
         if (!dragon.hasStandardTakeoffClearance(10)) {
@@ -427,7 +428,7 @@ public final class SylvestriaPerchHandler {
 
     public void interrupt() {
         if (isActive()) nextSearchAt = now() + Perching.RETRY_TICKS;
-        if (search != null) lastSearch = search.debugSummary();
+        if (search != null && DragonPathDebugTracker.observingBrain(dragon)) lastSearch = search.debugSummary();
         state = State.IDLE;
         search = null;
         target = groundTarget = null;

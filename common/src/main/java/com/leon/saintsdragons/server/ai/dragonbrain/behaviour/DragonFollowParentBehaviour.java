@@ -3,13 +3,10 @@ package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
-import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -49,7 +46,7 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     @Override
     protected boolean canContinue(DragonBrainContext<T> context) {
         T baby = context.dragon();
-        if (followRejection(baby) != null || parent == null || !parent.isAlive() || parent.isBaby()) {
+        if (followRejection(baby) != null || parent == null || parent.isRemoved() || !parent.isAlive() || parent.isDying() || parent.isBaby()) {
             return false;
         }
         UUID assigned = baby.getAssignedParentUuid();
@@ -119,24 +116,14 @@ public class DragonFollowParentBehaviour<T extends RideableDragonBase> extends D
     @Nullable
     private T resolveParent(T baby) {
         if (!(baby.level() instanceof ServerLevel level)) return null;
-        List<T> nearby = baby.getBrainUtilities().nearby().find(level, dragonClass,
-                baby.getBoundingBox().inflate(20.0D, 8.0D, 20.0D),
-                adult -> !adult.isBaby() && adult.isAlive());
         UUID assigned = baby.getAssignedParentUuid();
-        if (assigned != null) {
-            for (T adult : nearby) {
-                if (assigned.equals(adult.getUUID())) {
-                    return adult;
-                }
-            }
-            baby.clearAssignedParentUuid();
-        }
-        T closest = nearby.stream().filter(DragonEntity::isFemale)
-                .min(Comparator.comparingDouble(baby::distanceToSqr)).orElse(null);
-        if (closest != null) {
-            baby.setAssignedParentUuid(closest.getUUID());
-        }
-        return closest;
+        var entity = assigned == null ? null : level.getEntity(assigned);
+        if (!dragonClass.isInstance(entity)) return null;
+        T adult = dragonClass.cast(entity);
+        if (adult.isRemoved() || !adult.isAlive() || adult.isDying() || adult.isBaby()) return null;
+        // A distant or unloaded parent is still the parent.
+        return baby.getBoundingBox().inflate(20.0D, 8.0D, 20.0D).intersects(adult.getBoundingBox())
+                ? adult : null;
     }
 
     private double minimumDistanceSq(T baby, T adult) {

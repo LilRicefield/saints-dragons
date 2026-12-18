@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.ai.navigation;
 
+import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
 import com.leon.saintsdragons.server.ai.pathfinding.DragonWalkNodeEvaluator;
 import com.leon.saintsdragons.server.ai.navigation.async.VoxelAabbSweeper;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -46,9 +47,6 @@ public class PathNavigateGround extends GroundPathNavigation {
     private int debugSkippedFollowTicks;
     private boolean debugPathActive;
     private boolean debugCanUpdatePath = true;
-    private boolean debugMoveCommandIssued;
-    private @Nullable Vec3 debugMoveTarget;
-    private double debugMoveSpeed;
     private int blockedAscentNodeIndex = -1;
     private int blockedAscentJumpAttempts;
     private int blockedAscentJumpCooldown;
@@ -140,17 +138,13 @@ public class PathNavigateGround extends GroundPathNavigation {
             blockedAscentJumpCooldown--;
         }
 
-        Path pathBeforeTick = this.path;
-        boolean activeBeforeTick = pathBeforeTick != null && !pathBeforeTick.isDone();
-        debugCanUpdatePath = this.canUpdatePath();
-        if (activeBeforeTick) {
-            if (pathBeforeTick != debugTrackedPath) {
-                debugSkippedFollowTicks = debugCanUpdatePath ? 0 : 1;
-            } else if (!debugCanUpdatePath) {
-                debugSkippedFollowTicks++;
-            } else {
-                debugSkippedFollowTicks = 0;
+        if (DragonPathSearchDebug.isActive(mob.getUUID())) {
+            debugCanUpdatePath = canUpdatePath();
+            if (path != null && !path.isDone()) {
+                debugSkippedFollowTicks = debugCanUpdatePath ? 0 : path == debugTrackedPath ? debugSkippedFollowTicks + 1 : 1;
             }
+        } else {
+            debugSkippedFollowTicks = 0;
         }
 
         super.tick();
@@ -179,24 +173,19 @@ public class PathNavigateGround extends GroundPathNavigation {
             tryAssistBlockedAscent(activePath, nodeIndex);
             watchRoute(activePath, nodeIndex);
         }
-
-        MoveControl moveControl = this.mob.getMoveControl();
-        debugMoveCommandIssued = moveControl.hasWanted();
-        debugMoveTarget = debugMoveCommandIssued
-                ? new Vec3(moveControl.getWantedX(), moveControl.getWantedY(), moveControl.getWantedZ())
-                : null;
-        debugMoveSpeed = debugMoveCommandIssued ? moveControl.getSpeedModifier() : 0.0D;
     }
 
     public DebugSnapshot getDebugSnapshot() {
+        MoveControl moveControl = mob.getMoveControl();
+        boolean moving = moveControl != null && moveControl.hasWanted();
         return new DebugSnapshot(
                 debugPathActive,
                 debugCanUpdatePath,
                 debugSkippedFollowTicks,
                 debugNodeStallTicks,
-                debugMoveCommandIssued,
-                debugMoveTarget,
-                debugMoveSpeed,
+                moving,
+                moving ? new Vec3(moveControl.getWantedX(), moveControl.getWantedY(), moveControl.getWantedZ()) : null,
+                moving ? moveControl.getSpeedModifier() : 0.0D,
                 finalWaypointTolerance,
                 debugBlockedAscentJumpCount,
                 debugLastBlockedAscentNode,

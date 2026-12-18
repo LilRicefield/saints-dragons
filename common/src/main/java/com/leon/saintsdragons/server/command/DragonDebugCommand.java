@@ -4,14 +4,12 @@ import com.leon.saintsdragons.common.network.MessageDragonVisionDebug;
 import com.leon.saintsdragons.server.debug.DragonDebugAccess;
 import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.entity.ability.debug.DragonAbilityDebug;
-import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -37,28 +35,16 @@ public final class DragonDebugCommand {
         }
         debug.then(mode);
         debug.then(Commands.literal("hitboxes").executes(context -> {
-            DragonAbilityDebug.toggle(observer(context.getSource()));
-            return 1;
+            return DragonAbilityDebug.toggle(observer(context.getSource())) ? 1 : 0;
         }));
         var root = Commands.literal("dragonvision").requires(DragonDebugAccess::canIssueCommands);
-        var select = Commands.literal("select").then(Commands.argument("dragon", EntityArgument.entity())
-                .executes(context -> {
-                    var player = observer(context.getSource());
-                    var entity = EntityArgument.getEntity(context, "dragon");
-                    if (!(entity instanceof DragonEntity dragon)) {
-                        context.getSource().sendFailure(Component.literal("Select a dragon."));
-                        return 0;
-                    }
-                    DragonPathDebugTracker.toggle(player, dragon);
-                    return 1;
-                }));
         var off = Commands.literal("off").executes(context -> {
             var player = observer(context.getSource());
             DragonPathDebugTracker.stop(player);
             return 1;
         });
-        dispatcher.register(debug.then(select).then(off));
-        root.then(select).then(off);
+        dispatcher.register(debug.then(off));
+        root.then(off);
         String[] layers = {"shape", "rays", "awareness", "projectiles", "all"};
         for (int i = 0; i < layers.length; i++) {
             String name = layers[i];

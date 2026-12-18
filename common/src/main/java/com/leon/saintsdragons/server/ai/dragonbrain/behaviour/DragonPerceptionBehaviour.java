@@ -48,25 +48,27 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
     @Override
     protected void tick(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        impressions = dragon.getImpressions();
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         DragonTargetTrack track = context.memories().get(DragonMemories.TARGET_TRACK).orElse(null);
-        if (track == null) {
-            trackPhase = "none";
-            trackPosition = "none";
-            trackAge = 0L;
-            trackConfidence = 0.0F;
-        } else {
-            track.expireIfNeeded(context.gameTime());
-            trackPhase = track.phase().name().toLowerCase(Locale.ROOT);
-            trackPosition = track.lastKnownPosition().toString();
-            trackAge = Math.max(0L, context.gameTime() - track.lastEvidenceAt());
-            trackConfidence = track.confidence();
-        }
         DragonAwarenessMemory awareness = DragonAwarenessMemory.get(dragon);
-        familiarSources = awareness.familiarSourceCount();
-        rememberedSources = awareness.rememberedSourceCount();
-        kinds = dragon.getKindMemory().summary(context.gameTime(), 3);
+        if (track != null) track.expireIfNeeded(context.gameTime());
+        if (context.observingBrain()) {
+            impressions = dragon.getImpressions();
+            if (track == null) {
+                trackPhase = "none";
+                trackPosition = "none";
+                trackAge = 0L;
+                trackConfidence = 0.0F;
+            } else {
+                trackPhase = track.phase().name().toLowerCase(Locale.ROOT);
+                trackPosition = track.lastKnownPosition().toString();
+                trackAge = Math.max(0L, context.gameTime() - track.lastEvidenceAt());
+                trackConfidence = track.confidence();
+            }
+            familiarSources = awareness.familiarSourceCount();
+            rememberedSources = awareness.rememberedSourceCount();
+            kinds = dragon.getKindMemory().summary(context.gameTime(), 3);
+        }
         if (target == null) {
             targetVisible = false;
             if (track != null && DragonTargetMemory.hasSearchable(dragon.getBrain(), context.gameTime())) {
@@ -78,9 +80,9 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
                         track.lastEvidenceAt()
                 ));
                 DragonTargetMemory.beginSearch(dragon.getBrain(), context.gameTime());
-                lastObservation = "track_" + track.phase().name().toLowerCase(Locale.ROOT);
+                if (context.observingBrain()) lastObservation = "track_" + track.phase().name().toLowerCase(Locale.ROOT);
             } else {
-                lastObservation = "none";
+                if (context.observingBrain()) lastObservation = "none";
             }
             lookTowardAttention(context);
             return;
@@ -92,7 +94,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
 
         if (targetVisible) {
             context.memories().erase(DragonMemories.INVESTIGATION_TARGET);
-            lastObservation = "sight";
+            if (context.observingBrain()) lastObservation = "sight";
             return;
         }
 
@@ -107,7 +109,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
         if (heard != null && (remembered == null || heard.observedAt() > remembered.observedAt())) {
             remembered = heard;
             // Hearing can guide investigation without replacing the last actual sighting.
-            lastObservation = "heard_target_"
+            if (context.observingBrain()) lastObservation = "heard_target_"
                     + heard.kind().name().toLowerCase(Locale.ROOT);
         }
         if (remembered == null && track != null
@@ -121,7 +123,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
                     track.lastEvidenceAt()
             );
             DragonTargetMemory.beginSearch(dragon.getBrain(), context.gameTime());
-            lastObservation = "track_" + track.phase().name().toLowerCase(Locale.ROOT);
+            if (context.observingBrain()) lastObservation = "track_" + track.phase().name().toLowerCase(Locale.ROOT);
         }
         boolean hasFreshEvidence = remembered != null
                 && target.getUUID().equals(remembered.sourceUuid());
@@ -140,7 +142,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
                 } else {
                     DragonTargetLifecycle.clearTargetMemories(context.memories());
                 }
-                lastObservation = "forgotten";
+                if (context.observingBrain()) lastObservation = "forgotten";
                 return;
             }
         }
@@ -150,10 +152,10 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
             return;
         }
         if (!hasFreshEvidence) {
-            lastObservation = "investigating_"
+            if (context.observingBrain()) lastObservation = "investigating_"
                     + focus.kind().name().toLowerCase(Locale.ROOT);
         } else if (!lastObservation.startsWith("heard_target_")) {
-            lastObservation = "last_seen";
+            if (context.observingBrain()) lastObservation = "last_seen";
         }
         Vec3 position = focus.position();
         dragon.getLookControl().setLookAt(
@@ -175,14 +177,14 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
         if (watched != null) {
             dragon.getLookControl().setLookAt(watched.x, watched.y, watched.z,
                     10.0F, dragon.getMaxHeadXRot());
-            lastObservation = "watching";
+            if (context.observingBrain()) lastObservation = "watching";
             return;
         }
         Vec3 visualAttention = dragon.getVision().attentionPosition();
         if (visualAttention != null) {
             dragon.getLookControl().setLookAt(visualAttention.x, visualAttention.y, visualAttention.z,
                     8.0F, dragon.getMaxHeadXRot());
-            lastObservation = "visual-attention";
+            if (context.observingBrain()) lastObservation = "visual-attention";
             return;
         }
         DragonSensoryObservation heard = DragonAwarenessMemory.get(dragon)
@@ -198,7 +200,7 @@ public final class DragonPerceptionBehaviour<T extends DragonEntity> extends Dra
                 8.0F,
                 dragon.getMaxHeadXRot()
         );
-        lastObservation = "heard_" + heard.kind().name().toLowerCase(Locale.ROOT);
+        if (context.observingBrain()) lastObservation = "heard_" + heard.kind().name().toLowerCase(Locale.ROOT);
     }
 
     @Override
