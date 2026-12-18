@@ -5,7 +5,6 @@ import com.leon.saintsdragons.client.renderer.cindervane.CindervaneFireballRende
 import com.leon.saintsdragons.client.renderer.draconianswarm.LatcherRenderer;
 import com.leon.saintsdragons.client.renderer.draconianswarm.WingedRenderer;
 import com.leon.saintsdragons.client.renderer.draconianswarm.WhettledRenderer;
-import com.leon.saintsdragons.client.renderer.vfx.DragonWaterSplashRenderer;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.client.renderer.cindervane.CindervaneRenderer;
 import com.leon.saintsdragons.client.renderer.sylvestria.SylvestriaRenderer;
@@ -76,7 +75,7 @@ public final class CommonClientModEvents {
         registrar.register(ModEntities.STEGONAUT_AMETHYST_PILLAR.get(), StegonautAmethystPillarRenderer::new);
         registrar.register(ModEntities.STEGONAUT_IMPACT_RING.get(), ImpactRingRenderer::new);
         registrar.register(ModEntities.GROUND_FISSURE.get(), GroundFissureRenderer::new);
-        registrar.register(ModEntities.DRAGON_WATER_SPLASH.get(), DragonWaterSplashRenderer::new);
+        registrar.register(ModEntities.DRAGON_WATER_SPLASH.get(), NoopRenderer::new);
         registrar.register(ModEntities.VOLITANS_GROUND_CHUNK.get(), VolitansGroundChunkRenderer::new);
         registrar.register(ModEntities.VOLITANS_BURROW_MOUND.get(), VolitansBurrowMoundRenderer::new);
         registrar.register(ModEntities.VISUAL_FALLING_BLOCK.get(), VisualFallingBlockRenderer::new);

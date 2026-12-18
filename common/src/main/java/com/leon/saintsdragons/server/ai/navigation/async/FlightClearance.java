@@ -12,7 +12,8 @@ public record FlightClearance(double floor, double ceiling, boolean floorKnown,
         boolean ceilingKnown = false;
         boolean clear = true;
         for (AABB obstacle : obstacles) {
-            if (obstacle.maxX <= body.minX || obstacle.minX >= body.maxX
+            if (obstacle.maxY <= lowerLimit || obstacle.minY >= upperLimit
+                    || obstacle.maxX <= body.minX || obstacle.minX >= body.maxX
                     || obstacle.maxZ <= body.minZ || obstacle.minZ >= body.maxZ) continue;
             if (obstacle.maxY <= body.minY + 1.0E-4D) {
                 if (obstacle.maxY >= floor) {

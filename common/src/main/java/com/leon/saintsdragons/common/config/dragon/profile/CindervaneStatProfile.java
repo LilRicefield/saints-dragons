@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
@@ -29,6 +30,7 @@ public final class CindervaneStatProfile {
     }
 
     public static final class FlightAnimation {
+        public static final DragonFlightWakeProfile WATER_WAKE = new DragonFlightWakeProfile(3.0D, 8.0D, 0.90F, 0.22F);
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;
         public static final float GLIDE_ENTER = 0.18F;

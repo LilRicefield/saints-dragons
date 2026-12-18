@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
@@ -130,6 +131,7 @@ public final class IgnivorusStatProfile {
     }
 
     public static final class FlightAnimation {
+        public static final DragonFlightWakeProfile WATER_WAKE = new DragonFlightWakeProfile(5.75D, 12.0D, 1.20F, 0.40F);
         // Start the flight blend near the end of the 1.5417-second clips, before the one-shot can restart.
         public static final int TAKEOFF_HANDOFF_TICKS = 31;
         public static final int TAKEOFF_TRANSITION_TICKS = 2;

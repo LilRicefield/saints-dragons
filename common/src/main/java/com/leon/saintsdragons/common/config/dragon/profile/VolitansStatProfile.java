@@ -10,6 +10,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatPr
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
@@ -62,6 +63,7 @@ public final class VolitansStatProfile {
     }
 
     public static final class FlightAnimation {
+        public static final DragonFlightWakeProfile WATER_WAKE = new DragonFlightWakeProfile(2.875D, 8.0D, 0.96F, 0.32F);
         public static final float CRUISE_EFFORT = 0.14F;
         public static final float SPRINT_EFFORT = 0.90F;
         public static final float GLIDE_ENTER = 0.18F;

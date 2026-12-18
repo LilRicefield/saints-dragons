@@ -31,7 +31,9 @@ public final class VoxelAabbSweeper {
 
     public static boolean isClear(CollisionGetter level, Entity entity, AABB startBox, Vec3 movement) {
         AABB broadPhase = sweptBounds(startBox, movement);
-        return isClear(startBox, movement, level.getCollisions(entity, broadPhase));
+        return isClear(startBox, movement, level.getEntityCollisions(entity, broadPhase))
+                && BlockCollisionScan.scan(level, entity, broadPhase,
+                        obstacle -> !collidesDuringSweep(startBox, movement, obstacle));
     }
 
     public static boolean isClear(CollisionGetter level,

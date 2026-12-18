@@ -24,6 +24,7 @@ public final class DragonFlightWakes {
     static final WakeSurface SURFACE = new WakeSurface();
     static final List<Drop> SPRAY = new ArrayList<>();
     private static final RandomSource RANDOM = RandomSource.create();
+    private static final int MAX_FLIERS = 5;
     private static final int MAX_DROPS = 144;
     private static final double FULL_WAKE_SPEED = 2.8D;
     private static ClientLevel world;
@@ -55,8 +56,8 @@ public final class DragonFlightWakes {
         WakeParticles particles = new WakeParticles(minecraft.particleEngine, level, camera, minecraft.options.particles().get());
         particles.spray(SPRAY);
         // Prioritize the rider and nearby dragons in crowded scenes.
-        if (dragons.size() > 4) dragons.sort(Comparator.comparingDouble(d -> d.distanceToSqr(camera)));
-        for (int i = 0; i < Math.min(4, dragons.size()); i++) {
+        if (dragons.size() > MAX_FLIERS) dragons.sort(Comparator.comparingDouble(d -> d.distanceToSqr(camera)));
+        for (int i = 0; i < Math.min(MAX_FLIERS, dragons.size()); i++) {
             RideableFlyingDragon dragon = dragons.get(i);
             emit(dragon, dragon.getFlightWakeProfile(), water, particles);
         }
@@ -89,12 +90,17 @@ public final class DragonFlightWakes {
         // Sweep between ticks so fast passes form continuous wakes and banking affects each wing.
         int samples = Math.max(1, Mth.ceil(speed / 0.7D));
         double bottom = dragon.getBoundingBox().minY;
+        double scale = dragon.getModelScale();
+        double wingOffset = profile.wingOffset() * scale;
+        double maxHeight = profile.maxHeight() * scale;
+        // Preserve Raevyx's width-to-spacing ratio on larger and smaller wings.
+        double wingRadius = wingOffset * (1.45D / 3.5D);
         for (int i = 1; i <= samples; i++) {
             float t = (float) i / samples;
             float yaw = Mth.rotLerp(t, dragon.yBodyRotO, dragon.yBodyRot) * Mth.DEG_TO_RAD;
             float bank = dragon.getBankAngleDegrees(t) * Mth.DEG_TO_RAD - dragon.getSmoothedRoll(t);
             float tuck = dragon.getFlightAnimationDivePose(t);
-            double reach = profile.wingOffset() * (1 - 0.55D * tuck);
+            double reach = wingOffset * (1 - 0.55D * tuck);
             double offset = reach * Math.cos(bank);
             double x = dragon.xo + t * dx;
             double z = dragon.zo + t * dz;
@@ -115,14 +121,14 @@ public final class DragonFlightWakes {
                 double rightZ = -sin * side;
                 double wx = x + rightX * offset;
                 double wz = z + rightZ * offset;
-                double surface = water.below(wx, y, wz, profile.maxHeight());
+                double surface = water.below(wx, y, wz, maxHeight);
                 if (Double.isNaN(surface)) continue;
                 double bankDrop = side * Math.sin(bank) * reach;
                 double clearance = Math.max(0, y - surface - bankDrop);
-                float fade = (float) Mth.clamp(1 - clearance / profile.maxHeight(), 0, 1);
+                float fade = (float) Mth.clamp(1 - clearance / maxHeight, 0, 1);
                 float pressure = profile.strength() * fade * fade * force;
                 if (pressure < 0.001F) continue;
-                double radius = center ? profile.wingOffset() * (0.90D - 0.45D * focus) : 1.45D;
+                double radius = center ? wingOffset * (0.90D - 0.45D * focus) : wingRadius;
                 SURFACE.push(water, wx, Mth.floor(surface), wz, radius + 0.09D * clearance, pressure);
                 if (center || particles.camera.distanceToSqr(wx, surface, wz) >= 40 * 40) continue;
                 if (sprint > 0) {

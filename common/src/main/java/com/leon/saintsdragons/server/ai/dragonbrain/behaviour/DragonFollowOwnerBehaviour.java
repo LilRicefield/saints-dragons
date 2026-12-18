@@ -27,6 +27,8 @@ import java.util.function.Consumer;
 public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> extends DragonBehaviour<T> {
     private static final double AIR_CATCH_UP_DISTANCE = 18.0D;
     private static final double AIR_CATCH_UP_MULTIPLIER = 1.35D;
+    private static final int AIR_REFIT_TICKS = 5;
+    private static final double AIR_REFIT_DISTANCE_SQR = 2.25D;
     private static final double OWNER_AIRBORNE_CLEARANCE = 4.0D;
     private static final int GROUND_TRIAL_TICKS = 40;
     private static final int GROUND_STALL_TICKS = 80;
@@ -76,6 +78,8 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
     private long landingSetupAt;
     private int landingSetupAttempt;
     private Vec3 lastAirTarget;
+    private Vec3 lastAirDesired;
+    private long lastAirFitAt;
     private Vec3 lastGroundTarget;
     private String mode = "idle";
     private String decision = "idle";
@@ -434,7 +438,15 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
             landingSetupTarget = null;
         }
         Vec3 desired = landingSetupTarget != null ? landingSetupTarget : flightTarget(dragon, owner, ownerAirborne, config);
-        Vec3 target = fitFlightTarget(dragon, desired);
+        long now = context.gameTime();
+        boolean reuse = lastAirTarget != null && lastAirDesired != null
+                && now >= lastAirFitAt && now - lastAirFitAt < AIR_REFIT_TICKS
+                && desired.distanceToSqr(lastAirDesired) <= AIR_REFIT_DISTANCE_SQR;
+        Vec3 target = reuse ? lastAirTarget : fitFlightTarget(dragon, desired);
+        if (!reuse) {
+            lastAirDesired = target == null ? null : desired;
+            lastAirFitAt = now;
+        }
         if (target == null) {
             context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.holdPosition());
             decision = "air:no-clear-follow-position";
@@ -556,7 +568,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         groundRunning = false;
         groundFailures = stalledTicks = outpacedTicks = 0;
         lastGroundFailure = 0;
-        lastAirTarget = lastGroundTarget = groundSamplePosition = groundSampleOwner = null;
+        lastAirTarget = lastAirDesired = lastGroundTarget = groundSamplePosition = groundSampleOwner = null;
         ownerAnchorId = null;
         observedOwnerPosition = null;
         ownerHorizontalSpeed = 0;

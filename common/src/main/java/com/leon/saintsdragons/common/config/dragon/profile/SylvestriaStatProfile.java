@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerB
 import com.leon.saintsdragons.server.ai.dragonbrain.impression.DragonImpressionProfile;
 import com.leon.saintsdragons.server.ai.DragonFlightBehaviorProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightBlend;
 import com.leon.saintsdragons.server.flight.DragonFlightEffort;
@@ -391,6 +392,7 @@ public final class SylvestriaStatProfile {
     }
 
     public static final class FlightAnimation {
+        public static final DragonFlightWakeProfile WATER_WAKE = new DragonFlightWakeProfile(1.875D, 5.5D, 0.80F, 0.36F);
         public static final float FLAP_CYCLE_TICKS = 20.0F;
         public static final float SPRINT_CYCLE_TICKS = 15.038F;
         public static final float IDLE_CYCLE_TICKS = 20.0F;

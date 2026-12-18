@@ -24,7 +24,7 @@ public final class DragonFlightSpace {
     private static final double[] DESTINATION_OFFSETS = {0, -2, 2, -4, 4, -8, 8};
     private static final double[] OBSTACLE_CLIMB_HEIGHTS = {4, 8, 12, 16};
     private final Mob dragon;
-    private final Map<BlockPos, Column> columns = new LinkedHashMap<>();
+    private final Map<Long, Column> columns = new LinkedHashMap<>();
     private long cacheTick = Long.MIN_VALUE;
     private double cachedWidth;
     private double cachedHeight;
@@ -51,28 +51,53 @@ public final class DragonFlightSpace {
             cachedHeight = dragon.getBbHeight();
         }
         BlockPos key = BlockPos.containing(feet);
-        Column column = columns.get(key);
+        double lower = Math.max(dragon.level().getMinBuildHeight(), key.getY() - VERTICAL_RANGE);
+        double upper = Math.min(dragon.level().getMaxBuildHeight(), key.getY() + 1 + dragon.getBbHeight() + VERTICAL_RANGE);
+        if (lower > upper) return unloadedColumn(key);
+        int bottom = Mth.floor(lower);
+        int top = Mth.ceil(upper);
+        long columnKey = BlockPos.asLong(key.getX(), 0, key.getZ());
+        Column column = columns.get(columnKey);
         if (column == null) {
-            double radius = dragon.getBbWidth() * 0.5D + 1.0D;
-            AABB scan = new AABB(key.getX() - radius, Math.max(dragon.level().getMinBuildHeight(), key.getY() - VERTICAL_RANGE),
-                    key.getZ() - radius, key.getX() + 1 + radius,
-                    Math.min(dragon.level().getMaxBuildHeight(), key.getY() + 1 + dragon.getBbHeight() + VERTICAL_RANGE),
-                    key.getZ() + 1 + radius);
-            if (!loaded(dragon, scan)) {
-                decision = "unloaded-column";
-                lastClearance = null;
-                lastColumn = key;
-                return null;
-            }
-            List<AABB> obstacles = new ArrayList<>();
-            for (var shape : dragon.level().getBlockCollisions(dragon, scan)) obstacles.addAll(shape.toAabbs());
-            column = new Column(scan.minY, scan.maxY, obstacles);
+            Column created = new Column(bottom, top);
+            if (!scanInto(created, key, bottom, top)) return unloadedColumn(key);
             if (columns.size() >= CACHE_COLUMNS) columns.remove(columns.keySet().iterator().next());
-            columns.put(key, column);
+            columns.put(columnKey, created);
+            column = created;
+        } else if (!extend(column, key, bottom, top)) {
+            return unloadedColumn(key);
         }
-        lastClearance = FlightClearance.measure(bodyAt(feet), column.bottom, column.top, column.obstacles);
+        lastClearance = FlightClearance.measure(bodyAt(feet), lower, upper, column.obstacles);
         lastColumn = key;
         return lastClearance;
+    }
+
+    private boolean extend(Column column, BlockPos key, int bottom, int top) {
+        if (bottom < column.bottom) {
+            if (!scanInto(column, key, bottom, column.bottom)) return false;
+            column.bottom = bottom;
+        }
+        if (top > column.top) {
+            if (!scanInto(column, key, column.top, top)) return false;
+            column.top = top;
+        }
+        return true;
+    }
+
+    private boolean scanInto(Column column, BlockPos key, int from, int to) {
+        double radius = dragon.getBbWidth() * 0.5D + 1.0D;
+        AABB scan = new AABB(key.getX() - radius, from, key.getZ() - radius,
+                key.getX() + 1 + radius, to, key.getZ() + 1 + radius);
+        if (!loaded(dragon, scan)) return false;
+        BlockCollisionScan.scan(dragon.level(), dragon, scan, column.obstacles::add);
+        return true;
+    }
+
+    private @Nullable FlightClearance unloadedColumn(BlockPos key) {
+        decision = "unloaded-column";
+        lastClearance = null;
+        lastColumn = key;
+        return null;
     }
 
     public @Nullable Vec3 fitDestination(Vec3 desired) {
@@ -323,5 +348,14 @@ public final class DragonFlightSpace {
         return true;
     }
 
-    private record Column(double bottom, double top, List<AABB> obstacles) {}
+    private static final class Column {
+        private int bottom;
+        private int top;
+        private final List<AABB> obstacles = new ArrayList<>();
+
+        private Column(int bottom, int top) {
+            this.bottom = bottom;
+            this.top = top;
+        }
+    }
 }

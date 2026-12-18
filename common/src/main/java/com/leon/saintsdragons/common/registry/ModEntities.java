@@ -271,6 +271,7 @@ public final class ModEntities {
                     .sized(1.0F, 0.1F)
                     .clientTrackingRange(64)
                     .updateInterval(1)
+                    .noSave()
                     .noSummon()
                     .build("dragon_water_wake"));
 

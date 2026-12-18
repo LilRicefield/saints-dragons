@@ -56,6 +56,7 @@ import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.controller.ignivorus.IgnivorusRiderController;
 import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.util.animation.DragonFlightAnimationController;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
@@ -2597,6 +2598,11 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return IgnivorusStatProfile.FlightAnimation.ANIMATION_PROFILE;
+    }
+
+    @Override
+    public DragonFlightWakeProfile getFlightWakeProfile() {
+        return IgnivorusStatProfile.FlightAnimation.WATER_WAKE;
     }
 
     @Override
