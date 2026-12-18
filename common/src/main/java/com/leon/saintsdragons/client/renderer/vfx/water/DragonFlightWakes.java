@@ -1,8 +1,10 @@
 package com.leon.saintsdragons.client.renderer.vfx.water;
 
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
+import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -31,6 +33,7 @@ public final class DragonFlightWakes {
     public static void tick(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
         if (world != level) {
+            WaterWakeRenderer.clear(minecraft);
             world = level;
             SURFACE.clear();
             SPRAY.clear();
@@ -49,11 +52,13 @@ public final class DragonFlightWakes {
         Water water = new Water(level);
         SURFACE.advance(water);
         SPRAY.removeIf(drop -> ++drop.age >= drop.duration);
+        WakeParticles particles = new WakeParticles(minecraft.particleEngine, level, camera, minecraft.options.particles().get());
+        particles.spray(SPRAY);
         // Prioritize the rider and nearby dragons in crowded scenes.
         if (dragons.size() > 4) dragons.sort(Comparator.comparingDouble(d -> d.distanceToSqr(camera)));
         for (int i = 0; i < Math.min(4, dragons.size()); i++) {
             RideableFlyingDragon dragon = dragons.get(i);
-            emit(dragon, dragon.getFlightWakeProfile(), water, camera);
+            emit(dragon, dragon.getFlightWakeProfile(), water, particles);
         }
         SURFACE.finishTick();
     }
@@ -62,7 +67,7 @@ public final class DragonFlightWakes {
         return level != null && level == world && !SURFACE.tiles().isEmpty();
     }
 
-    static void emit(RideableFlyingDragon dragon, DragonFlightWakeProfile profile, Water water, Vec3 camera) {
+    static void emit(RideableFlyingDragon dragon, DragonFlightWakeProfile profile, Water water, WakeParticles particles) {
         double dx = dragon.getX() - dragon.xo;
         double dy = dragon.getY() - dragon.yo;
         double dz = dragon.getZ() - dragon.zo;
@@ -72,7 +77,10 @@ public final class DragonFlightWakes {
         var blend = dragon.getFlightBlend();
         // Chimera aligns the lowest wing pose to half a cycle in all three powered loops.
         boolean stroke = Math.floor(blend.phase(1) + 0.5D) > Math.floor(blend.phase(0) + 0.5D);
-        float power = dragon.isFlightBlendActive() ? 1 - blend.glide(1) : 0;
+        boolean blending = dragon.isFlightBlendActive();
+        float power = blending ? 1 - blend.glide(1) : 0;
+        float sprint = blending && dragon.getFlightMode() == DragonFlightStateEvaluator.MODE_SPRINT_FLAP
+                ? blend.sprint(1) * (1 - blend.idle(1)) : 0;
         float pulse = stroke ? power : 0;
         float dive = (float) Mth.clamp(-dy, 0, 1.5D);
         float travel = (float) Math.min(speed, FULL_WAKE_SPEED) * (0.050F + 0.040F * power) + 0.07F * dive;
@@ -116,7 +124,11 @@ public final class DragonFlightWakes {
                 if (pressure < 0.001F) continue;
                 double radius = center ? profile.wingOffset() * (0.90D - 0.45D * focus) : 1.45D;
                 SURFACE.push(water, wx, Mth.floor(surface), wz, radius + 0.09D * clearance, pressure);
-                if (!center && pressure > 0.045F && camera.distanceToSqr(wx, surface, wz) < 40 * 40) {
+                if (center || particles.camera.distanceToSqr(wx, surface, wz) >= 40 * 40) continue;
+                if (sprint > 0) {
+                    particles.sprintImpact(wx, surface, wz, rightX, rightZ, pressure * sprint);
+                }
+                if (pressure > 0.045F) {
                     spray(wx, surface, wz, rightX, rightZ, pressure);
                 }
             }
@@ -145,6 +157,18 @@ public final class DragonFlightWakes {
             this.vx = vx;
             this.vz = vz;
             this.duration = duration;
+        }
+
+        double heightAt(float t) {
+            return y + 0.02F * t * (duration - t);
+        }
+
+        boolean sparklesAt(ParticleStatus setting) {
+            return switch (setting) {
+                case ALL -> age == duration / 4 || age == duration / 2 || age == 3 * duration / 4;
+                case DECREASED -> age == duration / 2;
+                case MINIMAL -> false;
+            };
         }
     }
 
