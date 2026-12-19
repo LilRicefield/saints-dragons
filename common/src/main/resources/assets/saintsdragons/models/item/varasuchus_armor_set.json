@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "saintsdragons:item/varasuchus/varasuchus_armor_set_base",
+    "layer1": "saintsdragons:item/varasuchus/varasuchus_armor_set_shade_0",
+    "layer2": "saintsdragons:item/varasuchus/varasuchus_armor_set_shade_1",
+    "layer3": "saintsdragons:item/varasuchus/varasuchus_armor_set_shade_2",
+    "layer4": "saintsdragons:item/varasuchus/varasuchus_armor_set_shade_3"
+  }
+}

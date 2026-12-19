@@ -1,9 +1,9 @@
 package com.leon.saintsdragons.common.item;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.item.util.BinderComponentUtil;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.variant.DragonVariantAccess;
 import com.leon.saintsdragons.util.version.ItemData;
 import net.fabricmc.api.EnvType;
@@ -156,20 +156,9 @@ public abstract class AbstractDragonBinderItem<T extends DragonEntity> extends I
         }
         DragonVariantAccess.markBound(dragon);
         onDragonCaptured(dragon, player, copied);
-        awardPocketDragonAdvancement(player);
+        DragonAdvancements.POCKET_DRAGON.award(player);
         player.displayClientMessage(Component.translatable(getCapturedMessageKey(), dragon.getName().getString()), true);
         return copied;
-    }
-
-    private void awardPocketDragonAdvancement(Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-        var advancement = serverPlayer.server.getAdvancements()
-                .getAdvancement(SaintsDragonsCommon.rl("pocket_dragon"));
-        if (advancement != null) {
-            serverPlayer.getAdvancements().award(advancement, "bind_dragon");
-        }
     }
 
     protected final boolean releaseDragon(ItemStack stack, Player player, Vec3 position, boolean airborne) {

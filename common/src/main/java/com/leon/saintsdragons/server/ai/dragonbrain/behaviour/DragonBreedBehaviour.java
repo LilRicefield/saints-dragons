@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonLocomotionMode;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -360,6 +361,19 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
                 .intersects(partner.getBoundingBox());
     }
 
+    protected static @Nullable ServerPlayer breedingPlayer(DragonEntity dragon, DragonEntity partner) {
+        ServerPlayer player = dragon.getLoveCause();
+        return player != null ? player : partner.getLoveCause();
+    }
+
+    protected static void awardBreeding(@Nullable ServerPlayer player, DragonEntity dragon,
+                                        DragonEntity partner, @Nullable AgeableMob baby) {
+        if (player == null) return;
+        player.awardStat(Stats.ANIMALS_BRED);
+        CriteriaTriggers.BRED_ANIMALS.trigger(player, dragon, partner, baby);
+        DragonAdvancements.A_GROWING_FAMILY.award(player);
+    }
+
     protected void breed(ServerLevel level, T dragon) {
         if (partner == null || !dragon.canBreedHere() || !partner.canBreedHere()) {
             return;
@@ -376,15 +390,16 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
         if (eggPos == null || eggState == null) {
             return;
         }
-        dragon.resetLove();
-        partner.resetLove();
-        if (dragon.getAge() == 0) dragon.setAge(6000);
-        if (partner.getAge() == 0) partner.setAge(6000);
+        ServerPlayer player = breedingPlayer(dragon, partner);
         if (eggState.hasProperty(BlockStateProperties.WATERLOGGED)) {
             eggState = eggState.setValue(BlockStateProperties.WATERLOGGED,
                     level.getFluidState(eggPos).getType() == Fluids.WATER);
         }
-        level.setBlock(eggPos, eggState, 3);
+        if (!level.setBlock(eggPos, eggState, 3)) return;
+        dragon.resetLove();
+        partner.resetLove();
+        if (dragon.getAge() == 0) dragon.setAge(6000);
+        if (partner.getAge() == 0) partner.setAge(6000);
         BlockEntity blockEntity = level.getBlockEntity(eggPos);
         if (blockEntity != null) {
             female.configureEggBlockEntity(blockEntity, male);
@@ -395,12 +410,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
             level.addFreshEntity(new ExperienceOrb(level, female.getX(), female.getY(), female.getZ(),
                     dragon.getRandom().nextInt(7) + 1));
         }
-        ServerPlayer player = dragon.getLoveCause();
-        if (player == null) player = partner.getLoveCause();
-        if (player != null) {
-            player.awardStat(Stats.ANIMALS_BRED);
-            CriteriaTriggers.BRED_ANIMALS.trigger(player, dragon, partner, null);
-        }
+        awardBreeding(player, dragon, partner, null);
         stopMovement(female);
         stopMovement(male);
     }

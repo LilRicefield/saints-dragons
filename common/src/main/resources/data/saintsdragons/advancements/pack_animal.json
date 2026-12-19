@@ -1,0 +1,23 @@
+{
+  "parent": "saintsdragons:saddle_up",
+  "display": {
+    "icon": {
+      "item": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.pack_animal.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.pack_animal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pack_animal": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

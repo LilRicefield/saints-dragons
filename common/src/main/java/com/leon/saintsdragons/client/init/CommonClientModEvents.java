@@ -20,7 +20,7 @@ import com.leon.saintsdragons.client.renderer.varasuchus.VarasuchusRenderer;
 import com.leon.saintsdragons.client.renderer.raevyx.RaevyxGroundRendTrailRenderer;
 import com.leon.saintsdragons.client.renderer.raevyx.RaevyxLightningChainRenderer;
 import com.leon.saintsdragons.client.renderer.raevyx.RaevyxRenderer;
-import com.leon.saintsdragons.client.renderer.raevyx.RaevyxArmorPalette;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
 import com.leon.saintsdragons.client.renderer.stegonaut.StegonautAmethystPillarRenderer;
 import com.leon.saintsdragons.client.renderer.stegonaut.StegonautGroundChunkRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.GroundFissureRenderer;
@@ -98,8 +98,11 @@ public final class CommonClientModEvents {
     }
 
     public static int raevyxArmorItemColor(ItemStack stack, int layer) {
-        return layer >= 1 && layer <= RaevyxArmorPalette.SHADE_COUNT
-                ? RaevyxArmorPalette.color(layer - 1, RaevyxArmorPalette.dyeColor(stack)) : -1;
+        return DragonArmorPalette.RAEVYX.itemColor(stack, layer);
+    }
+
+    public static int varasuchusArmorItemColor(ItemStack stack, int layer) {
+        return DragonArmorPalette.VARASUCHUS.itemColor(stack, layer);
     }
 
     @FunctionalInterface

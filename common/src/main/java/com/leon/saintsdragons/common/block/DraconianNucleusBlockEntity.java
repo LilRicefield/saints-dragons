@@ -8,8 +8,8 @@ import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.common.registry.ModSounds;
-import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
 import com.leon.saintsdragons.server.entity.draconianswarm.AbstractDraconianSwarmEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.nbt.CompoundTag;
@@ -171,7 +171,7 @@ public class DraconianNucleusBlockEntity extends BlockEntity {
         }
         beginEncounter(gameTime);
         if (player instanceof ServerPlayer serverPlayer) {
-            DragonUtilities.awardAdvancement(serverPlayer, "summon_draconian_swarm", "summon_draconian_swarm");
+            DragonAdvancements.SUMMON_DRACONIAN_SWARM.award(serverPlayer);
         }
         return true;
     }
@@ -241,7 +241,7 @@ public class DraconianNucleusBlockEntity extends BlockEntity {
         AbstractDraconianSwarmEntity swarm = type.create(level);
         if (swarm != null && spawnSwarm(level, pos, swarm)) {
             if (this.currentWave == 1 && this.spawnedThisWave == 0) {
-                awardNearbyAdvancement(level, pos, "encounter_draconian_swarm", "encounter_draconian_swarm");
+                awardNearbyAdvancement(level, pos, DragonAdvancements.ENCOUNTER_DRACONIAN_SWARM);
             }
             if (this.currentWave > 1 && this.spawnedThisWave == 0) {
                 playSummonSound(ModSounds.DRACONIAN_NUCLEUS_SUMMON_PHASE_2_AND_3.get());
@@ -307,7 +307,7 @@ public class DraconianNucleusBlockEntity extends BlockEntity {
             this.summonEffectsActive = false;
             this.battleMusicStartGameTime = 0L;
             if (this.level instanceof ServerLevel serverLevel) {
-                awardNearbyAdvancement(serverLevel, this.worldPosition, "vanquish_draconian_swarm", "vanquish_draconian_swarm");
+                awardNearbyAdvancement(serverLevel, this.worldPosition, DragonAdvancements.VANQUISH_DRACONIAN_SWARM);
                 stopNearbyBattleMusic(serverLevel);
             }
         } else {
@@ -391,10 +391,10 @@ public class DraconianNucleusBlockEntity extends BlockEntity {
     private record RecentSummonSound(ResourceLocation soundId, BlockPos pos, long gameTime) {
     }
 
-    private static void awardNearbyAdvancement(ServerLevel level, BlockPos pos, String advancementId, String criterion) {
+    private static void awardNearbyAdvancement(ServerLevel level, BlockPos pos, DragonAdvancements advancement) {
         AABB awardArea = new AABB(pos).inflate(ADVANCEMENT_RADIUS);
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, awardArea, ServerPlayer::isAlive)) {
-            DragonUtilities.awardAdvancement(player, advancementId, criterion);
+            advancement.award(player);
         }
     }
 

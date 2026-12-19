@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.dragons.volitans.handlers;
 
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
@@ -11,6 +10,7 @@ import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -106,7 +106,7 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
                     dragon.resetTamingFailures();
                     dragon.clearTamingRecovery();
                 }
-                triggerTamingAdvancement(player);
+                DragonAdvancements.TAME_VOLITANS.award(player);
             } else {
                 if (!legacyTaming) {
                     dragon.setTamingRecoveryTarget(nextFailureHealTarget());
@@ -184,7 +184,7 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
                     dragon.tame(player);
                     dragon.setOrderedToSit(true);
                     dragon.setCommand(1);
-                    triggerTamingAdvancement(player);
+                    DragonAdvancements.TAME_VOLITANS.award(player);
                 }
         );
     }
@@ -275,16 +275,6 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
                     ? (wasHungry ? "entity.saintsdragons.dragon.feeding" : "entity.saintsdragons.volitans.fed")
                     : "entity.saintsdragons.volitans.fed_partial";
             serverPlayer.displayClientMessage(Component.translatable(messageKey, dragon.getName()), true);
-        }
-    }
-
-    private void triggerTamingAdvancement(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            var advancement = serverPlayer.server.getAdvancements()
-                    .getAdvancement(SaintsDragonsCommon.rl("tame_volitans"));
-            if (advancement != null) {
-                serverPlayer.getAdvancements().award(advancement, "tame_volitans");
-            }
         }
     }
 

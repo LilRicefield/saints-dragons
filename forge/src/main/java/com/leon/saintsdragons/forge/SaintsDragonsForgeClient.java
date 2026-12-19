@@ -69,7 +69,8 @@ public final class SaintsDragonsForgeClient {
 
     @SubscribeEvent
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(CommonClientModEvents::raevyxArmorItemColor, ModItems.RAEVYX_ARMOR.get());
+        event.register(CommonClientModEvents::raevyxArmorItemColor, ModItems.RAEVYX_ARMOR_SET.get());
+        event.register(CommonClientModEvents::varasuchusArmorItemColor, ModItems.VARASUCHUS_ARMOR_SET.get());
     }
 
     @SubscribeEvent

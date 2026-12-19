@@ -11,6 +11,18 @@
         "shade_2": "saintsdragons:colormap/raevyx_armor/shade_2",
         "shade_3": "saintsdragons:colormap/raevyx_armor/shade_3"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": ["saintsdragons:item/varasuchus/varasuchus_armor_set"],
+      "palette_key": "saintsdragons:colormap/varasuchus_armor/key",
+      "permutations": {
+        "base": "saintsdragons:colormap/varasuchus_armor/base",
+        "shade_0": "saintsdragons:colormap/varasuchus_armor/dye",
+        "shade_1": "saintsdragons:colormap/varasuchus_armor/shade_1",
+        "shade_2": "saintsdragons:colormap/varasuchus_armor/shade_2",
+        "shade_3": "saintsdragons:colormap/varasuchus_armor/shade_3"
+      }
     }
   ]
 }

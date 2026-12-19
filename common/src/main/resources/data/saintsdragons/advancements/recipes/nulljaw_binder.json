@@ -39,15 +39,7 @@
     }
   },
   "requirements": [
-    [
-      "has_chorus_fruit"
-    ],
-    [
-      "has_dragon_binder_core"
-    ],
-    [
-      "has_end_stone"
-    ]
+    ["has_chorus_fruit", "has_dragon_binder_core", "has_end_stone"]
   ],
   "rewards": {
     "recipes": [

@@ -26,6 +26,7 @@ import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaClawAbility;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -459,8 +460,9 @@ public final class SylvestriaWildHandler {
         dragon.playEatingFeedback();
         dragon.level().broadcastEntityEvent(dragon, (byte) 7);
         if (feedings(player) >= Wild.TAME_FEEDS_REQUIRED) {
-            dragon.awardDragonEncounterAdvancement(player);
+            DragonAdvancements.ENCOUNTER_DRAGON.award(player);
             dragon.tame(player);
+            DragonAdvancements.TAME_SYLVESTRIA.award(player);
             dragon.setCommand(0);
             dragon.setOrderedToSit(false);
             dragon.getAIMovement().stopAndClearAllMovement();

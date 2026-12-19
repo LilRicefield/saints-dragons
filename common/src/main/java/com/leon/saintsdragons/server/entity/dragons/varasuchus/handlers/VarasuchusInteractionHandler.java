@@ -10,6 +10,8 @@ import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -100,7 +102,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 dragon.tame(player);
                 dragon.setOrderedToSit(true);
                 dragon.level().broadcastEntityEvent(dragon, (byte) 7);  // Hearts
-                dragon.awardTamingAdvancement(player);
+                DragonAdvancements.TAME_VARASUCHUS.award(player);
             } else {
                 dragon.level().broadcastEntityEvent(dragon, (byte) 6);  // Smoke
             }
@@ -138,6 +140,9 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
         if (!isOwner) {
             return InteractionResult.PASS;
         }
+
+        InteractionResult equipment = DragonSaddleInteractionHelper.handle(dragon, dragon, player, hand, heldItem);
+        if (equipment != InteractionResult.PASS) return equipment;
 
         if (dragon.canOwnerCommand(player) && !isVarasuchusFood(heldItem) && hand == InteractionHand.MAIN_HAND) {
             return handleCommandCycling(player);
@@ -259,7 +264,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 () -> {
                     dragon.tame(player);
                     dragon.setOrderedToSit(true);
-                    dragon.awardTamingAdvancement(player);
+                    DragonAdvancements.TAME_VARASUCHUS.award(player);
                 }
         );
     }

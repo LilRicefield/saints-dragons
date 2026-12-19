@@ -27,12 +27,7 @@
     }
   },
   "requirements": [
-    [
-      "has_cindervane_scale"
-    ],
-    [
-      "has_dragon_binder_core"
-    ]
+    ["has_cindervane_scale", "has_dragon_binder_core"]
   ],
   "rewards": {
     "recipes": [

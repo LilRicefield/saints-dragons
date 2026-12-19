@@ -39,15 +39,7 @@
     }
   },
   "requirements": [
-    [
-      "has_atroxiia_scale"
-    ],
-    [
-      "has_dragon_binder_core"
-    ],
-    [
-      "has_gold_ingot"
-    ]
+    ["has_atroxiia_scale", "has_dragon_binder_core", "has_gold_ingot"]
   ],
   "rewards": {
     "recipes": [

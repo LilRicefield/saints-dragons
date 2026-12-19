@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
@@ -1337,7 +1338,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         explosion.finalizeExplosion(true);
         ServerPlayer responsiblePlayer = DragonUtilities.resolveResponsiblePlayer(this);
         if (responsiblePlayer != null) {
-            DragonUtilities.awardAdvancement(responsiblePlayer, "tactical_nuke", "tactical_nuke");
+            DragonAdvancements.TACTICAL_NUKE.award(responsiblePlayer);
         }
         for (LivingEntity entity : protectedEntities) {
             Boolean wasInvulnerable = previousInvulnerability.get(entity.getId());

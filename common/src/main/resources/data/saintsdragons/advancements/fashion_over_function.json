@@ -1,0 +1,23 @@
+{
+  "parent": "saintsdragons:barding_up",
+  "display": {
+    "icon": {
+      "item": "minecraft:purple_dye"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.fashion_over_function.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.fashion_over_function.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fashion_over_function": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

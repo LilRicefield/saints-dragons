@@ -1,10 +1,10 @@
 package com.leon.saintsdragons.common.block;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -74,7 +74,7 @@ public class VarasuchusEggBlock extends AbstractTimedDragonEggBlock<VarasuchusEg
     }
 
     @Override
-    protected ResourceLocation getHatchAdvancementId() {
-        return SaintsDragonsCommon.rl("hatch_varasuchus");
+    protected DragonAdvancements getHatchAdvancement() {
+        return DragonAdvancements.HATCH_VARASUCHUS;
     }
 }

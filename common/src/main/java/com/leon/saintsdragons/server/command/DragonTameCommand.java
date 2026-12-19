@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.server.command;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -18,7 +18,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -119,51 +118,7 @@ public final class DragonTameCommand {
         dragon.setOrderedToSit(false);
         dragon.setTarget(null);
 
-        // Trigger taming advancement (same as natural taming)
-        if (owner instanceof ServerPlayer serverPlayer) {
-            triggerTamingAdvancement(serverPlayer, dragon);
-        }
-
-    }
-
-    /**
-     * Trigger appropriate taming advancement based on dragon type and gender.
-     * Mirrors the advancement logic from interaction handlers.
-     */
-    private static void triggerTamingAdvancement(ServerPlayer player, DragonEntity dragon) {
-        String dragonType = getDragonTypeName(dragon);
-        if (dragonType == null) {
-            return; // Unknown dragon type, skip advancement
-        }
-
-        // Try gender-specific advancement first (currently only Raevyx has this)
-        if (dragon.isFemale()) {
-            var femaleAdvancement = player.server.getAdvancements()
-                .getAdvancement(SaintsDragonsCommon.rl("tame_" + dragonType + "_female"));
-            if (femaleAdvancement != null) {
-                player.getAdvancements().award(femaleAdvancement, "tame_" + dragonType + "_female");
-                return;
-            }
-        }
-
-        // Fall back to standard advancement
-        var advancement = player.server.getAdvancements()
-            .getAdvancement(SaintsDragonsCommon.rl("tame_" + dragonType));
-        if (advancement != null) {
-            player.getAdvancements().award(advancement, "tame_" + dragonType);
-        }
-    }
-
-    /**
-     * Get the dragon type name for advancement lookup.
-     * Returns lowercase name matching advancement file names.
-     */
-    private static String getDragonTypeName(DragonEntity dragon) {
-        String className = dragon.getClass().getSimpleName().toLowerCase();
-        // Map class names to advancement names
-        // e.g., "Raevyx" -> "raevyx", "Cindervane" -> "cindervane"
-        // This works for current dragons: Raevyx, Cindervane, Varasuchus, Stegonaut, Ignivorus
-        return className;
+        DragonAdvancements.awardCommandTaming(owner, dragon);
     }
 
     private static DragonEntity findDragon(CommandSourceStack source, UUID id) {

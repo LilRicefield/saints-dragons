@@ -39,15 +39,7 @@
     }
   },
   "requirements": [
-    [
-      "has_hakuguma_tuft"
-    ],
-    [
-      "has_dragon_binder_core"
-    ],
-    [
-      "has_hakuguma_scale"
-    ]
+    ["has_hakuguma_tuft", "has_dragon_binder_core", "has_hakuguma_scale"]
   ],
   "rewards": {
     "recipes": [

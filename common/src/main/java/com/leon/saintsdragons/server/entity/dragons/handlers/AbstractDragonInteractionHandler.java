@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.dragons.handlers;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.item.CreativeDragonToolItem;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +28,7 @@ public abstract class AbstractDragonInteractionHandler<T extends RideableDragonB
             return InteractionResult.PASS;
         }
 
-        dragon.awardDragonEncounterAdvancement(player);
+        DragonAdvancements.ENCOUNTER_DRAGON.award(player);
 
         ItemStack heldItem = player.getItemInHand(hand);
         if (ModItems.isDragonBrush(heldItem)) {

@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.dragons.ignivorus.handlers;
 
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
@@ -13,6 +12,7 @@ import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -103,7 +103,7 @@ public class IgnivorusInteractionHandler extends AbstractDragonInteractionHandle
                     dragon.resetTamingFailures();
                     dragon.clearTamingRecovery();
                 }
-                triggerTamingAdvancement(player);
+                DragonAdvancements.TAME_IGNIVORUS.award(player);
             } else {
                 if (!legacyTaming) {
                     Float healTarget = nextFailureHealTarget();
@@ -199,7 +199,7 @@ public class IgnivorusInteractionHandler extends AbstractDragonInteractionHandle
                     dragon.setOrderedToSit(true);
                     dragon.setCommand(1);
                     dragon.combatManager.clearAbilityCooldown(ModAbilities.IGNIVORUS_SKYFALL);
-                    triggerTamingAdvancement(player);
+                    DragonAdvancements.TAME_IGNIVORUS.award(player);
                 }
         );
     }
@@ -263,16 +263,6 @@ public class IgnivorusInteractionHandler extends AbstractDragonInteractionHandle
 
     private Float nextFailureHealTarget() {
         return dragon.getMaxHealth();
-    }
-
-    private void triggerTamingAdvancement(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            var advancement = serverPlayer.server.getAdvancements()
-                    .getAdvancement(SaintsDragonsCommon.rl("tame_ignivorus"));
-            if (advancement != null) {
-                serverPlayer.getAdvancements().award(advancement, "tame_ignivorus");
-            }
-        }
     }
 
     @Override

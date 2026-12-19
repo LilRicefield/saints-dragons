@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.server.entity.dragons.util;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
@@ -250,13 +249,6 @@ public final class DragonUtilities {
         return false;
     }
 
-    public static void awardAdvancement(ServerPlayer player, String advancementId, String criterion) {
-        var advancement = player.server.getAdvancements().getAdvancement(SaintsDragonsCommon.rl(advancementId));
-        if (advancement != null) {
-            player.getAdvancements().award(advancement, criterion);
-        }
-    }
-
     private static boolean isExtinguishableLitBlock(BlockState state) {
         return state.hasProperty(BlockStateProperties.LIT)
                 && state.getValue(BlockStateProperties.LIT)
@@ -290,7 +282,7 @@ public final class DragonUtilities {
             return;
         }
 
-        awardAdvancement(player, "cook_with_fire_dragon", "cook_with_fire_dragon");
+        DragonAdvancements.COOK_WITH_FIRE_DRAGON.award(player);
     }
 
     @Nullable

@@ -2,7 +2,6 @@ package com.leon.saintsdragons.server.entity.dragons.atroxiia.handlers;
 
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
@@ -13,8 +12,8 @@ import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -105,7 +104,7 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
                 dragon.setOrderedToSit(true);
                 dragon.setCommand(1);
                 dragon.level().broadcastEntityEvent(dragon, (byte) 7);
-                awardTamingAdvancement(player);
+                DragonAdvancements.TAME_ATROXIIA.award(player);
                 if (!legacyTaming) {
                     dragon.resetTamingFailures();
                     dragon.clearTamingRecovery();
@@ -156,21 +155,9 @@ public final class AtroxiiaInteractionHandler extends AbstractDragonInteractionH
                     dragon.tame(player);
                     dragon.setOrderedToSit(true);
                     dragon.setCommand(1);
-                    awardTamingAdvancement(player);
+                    DragonAdvancements.TAME_ATROXIIA.award(player);
                 }
         );
-    }
-
-    private void awardTamingAdvancement(Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-
-        var advancement = serverPlayer.server.getAdvancements()
-                .getAdvancement(SaintsDragonsCommon.rl("tame_atroxiia"));
-        if (advancement != null) {
-            serverPlayer.getAdvancements().award(advancement, "tame_atroxiia");
-        }
     }
 
     @Override

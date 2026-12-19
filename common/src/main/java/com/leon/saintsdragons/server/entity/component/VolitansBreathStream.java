@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.component;
 import com.leon.saintsdragons.server.entity.ability.DragonAttack;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
@@ -119,7 +120,7 @@ public final class VolitansBreathStream {
         }
         if (extinguished) {
             var player = DragonUtilities.resolveResponsiblePlayer(dragon);
-            if (player != null) DragonUtilities.awardAdvancement(player, "fire_hydrant", "fire_hydrant");
+            if (player != null) DragonAdvancements.FIRE_HYDRANT.award(player);
         }
     }
 

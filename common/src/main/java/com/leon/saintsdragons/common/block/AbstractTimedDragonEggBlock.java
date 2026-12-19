@@ -5,12 +5,12 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,7 +31,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.UUID;
 import java.util.function.Supplier;
 
 
@@ -194,6 +193,7 @@ public abstract class AbstractTimedDragonEggBlock<E extends AbstractDragonEggBlo
                 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
         level.removeBlock(pos, false);
 
+        boolean hatched = false;
         for (int i = 0; i < eggCount; i++) {
             DragonEntity baby = createBaby(level);
             if (baby == null) {
@@ -223,6 +223,7 @@ public abstract class AbstractTimedDragonEggBlock<E extends AbstractDragonEggBlo
             positionBaby(level, pos, baby, i, eggCount);
 
             if (level.addFreshEntity(baby)) {
+                hatched = true;
                 if (baby.isTame() && baby.getOwnerUUID() != null) {
                     DragonCodexSavedData.get(level).addDragon(baby.getOwnerUUID(), baby);
                 }
@@ -230,34 +231,9 @@ public abstract class AbstractTimedDragonEggBlock<E extends AbstractDragonEggBlo
             }
         }
 
-        awardHatchAdvancement(level, pos, eggEntity);
-    }
-
-    protected void awardHatchAdvancement(ServerLevel level, BlockPos pos, @Nullable E eggEntity) {
-        ResourceLocation advancementId = getHatchAdvancementId();
-        if (advancementId == null) {
-            return;
-        }
-
-        var advancement = level.getServer().getAdvancements().getAdvancement(advancementId);
-        if (advancement == null) {
-            return;
-        }
-
-        UUID ownerUUID = eggEntity != null ? eggEntity.getHatchAdvancementOwnerUUID() : null;
-        if (ownerUUID != null) {
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-            if (owner != null) {
-                owner.getAdvancements().award(advancement, "hatch_dragon");
-                return;
-            }
-        }
-
-        for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 32.0D * 32.0D) {
-                player.getAdvancements().award(advancement, "hatch_dragon");
-            }
-        }
+        if (!hatched) return;
+        DragonAdvancements advancement = getHatchAdvancement();
+        if (advancement != null) advancement.awardHatch(level, pos, eggEntity);
     }
 
     protected void configureHatchedBabyVariant(ServerLevel level,
@@ -271,7 +247,7 @@ public abstract class AbstractTimedDragonEggBlock<E extends AbstractDragonEggBlo
     }
 
     @Nullable
-    protected ResourceLocation getHatchAdvancementId() {
+    protected DragonAdvancements getHatchAdvancement() {
         return null;
     }
 

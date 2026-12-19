@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +31,11 @@ public final class SylvestriaEggBlock extends AbstractTimedDragonEggBlock<Sylves
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level,
                                         @NotNull BlockPos pos, @NotNull CollisionContext context) {
         return SHAPE;
+    }
+
+    @Override
+    protected DragonAdvancements getHatchAdvancement() {
+        return DragonAdvancements.HATCH_SYLVESTRIA;
     }
 
     @Override

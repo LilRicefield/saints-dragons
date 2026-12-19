@@ -1,0 +1,32 @@
+{
+  "parent": "saintsdragons:encounter_dragon",
+  "display": {
+    "icon": {
+      "item": "saintsdragons:sylvestria_egg"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.acquire_sylvestria_egg.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.acquire_sylvestria_egg.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_sylvestria_egg": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:sylvestria_egg"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

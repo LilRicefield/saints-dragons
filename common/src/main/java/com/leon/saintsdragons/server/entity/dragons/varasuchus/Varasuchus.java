@@ -7,6 +7,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
 import com.leon.saintsdragons.server.ai.navigation.GenericSwimSteeringController;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
@@ -67,6 +68,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.DifficultyInstance;
+import com.leon.saintsdragons.common.registry.ModItems;
+import com.leon.saintsdragons.server.entity.component.DragonArmorInventory;
+import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
+import com.leon.saintsdragons.util.version.ItemData;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -102,7 +109,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public class Varasuchus extends RideableGroundDragon implements SemiAquaticDragon, ShakesScreen,
-        PassiveTreeDestroyer, ScentAssessingDragon, MultipartDragon {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier, MultipartDragon {
     private static final VarasuchusBrain DRAGON_BRAIN = new VarasuchusBrain();
     private static final ResourceKey<Structure> VARASUCHUS_ROOST_STRUCTURE = ResourceKey.create(
             Registries.STRUCTURE,
@@ -180,6 +187,13 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return data;
     }
 
+    private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_ARMOR = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonArmorInventory armorInventory = new DragonArmorInventory(this, this::canEquipDragonArmor, armor -> {
+        if (!ItemStack.matches(this.entityData.get(DATA_DRAGON_ARMOR), armor)) {
+            this.entityData.set(DATA_DRAGON_ARMOR, armor.copy());
+        }
+    });
     private static final EntityDataAccessor<Boolean> DATA_SWIMMING = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_SWIM_TURN = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_SWIM_PITCH = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.INT);
@@ -343,9 +357,63 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     protected boolean supportsRiderAction(DragonRiderAction action) {
         return switch (action) {
             case DOUBLE_TAP_W,
-                 ABILITY_USE, ABILITY_STOP -> true;
+                 ABILITY_USE, ABILITY_STOP, OPEN_INVENTORY -> true;
             default -> super.supportsRiderAction(action);
         };
+    }
+
+    @Override
+    protected void onRiderOpenInventory(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) openEquipmentInventory(serverPlayer);
+    }
+
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
+        if (!isAlive() || isBaby() || !isOwnedBy(player) || player.distanceToSqr(this) >= 64.0D) return;
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, ignored) -> new DragonInventoryMenu(containerId, inventory, this), getDisplayName()));
+    }
+
+    @Override
+    public boolean hasSaddle() {
+        return this.entityData.get(DATA_SADDLED);
+    }
+
+    @Override
+    public void setSaddle(boolean saddled) {
+        this.entityData.set(DATA_SADDLED, saddled);
+        if (!saddled && !level().isClientSide && isVehicle()) ejectPassengers();
+    }
+
+    @Override
+    public boolean canRemoveSaddle() {
+        return !isVehicle() || onGround() && !isInWaterOrBubble();
+    }
+
+    @Override
+    protected boolean canAddPassenger(@NotNull Entity passenger) {
+        // Untamed riders must be able to start the bucking sequence.
+        return (!isTame() || hasSaddle()) && super.canAddPassenger(passenger);
+    }
+
+    @Override
+    public boolean canBeControlledBy(Player player) {
+        return hasSaddle() && super.canBeControlledBy(player);
+    }
+
+    @Override
+    public Container getDragonArmorInventory() {
+        return armorInventory;
+    }
+
+    @Override
+    public boolean canEquipDragonArmor(ItemStack stack) {
+        return stack.is(ModItems.VARASUCHUS_ARMOR_SET.get());
+    }
+
+    @Override
+    public ItemStack getDragonArmor() {
+        return level().isClientSide ? this.entityData.get(DATA_DRAGON_ARMOR) : armorInventory.getItem(0);
     }
 
     public boolean canFeed() {
@@ -633,6 +701,8 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_SADDLED, false);
+        this.entityData.define(DATA_DRAGON_ARMOR, ItemStack.EMPTY);
         this.entityData.define(DATA_SWIMMING, false);
         this.entityData.define(DATA_SWIM_TURN, 0);
         this.entityData.define(DATA_SWIM_PITCH, 0);
@@ -762,6 +832,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public void tick() {
         if (!level().isClientSide) {
+            if (isTame() && isVehicle() && !hasSaddle()) ejectPassengers();
             roostComponent.tick();
         }
         super.tick();
@@ -994,16 +1065,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         }
     }
 
-    public void awardTamingAdvancement(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            var advancement = serverPlayer.server.getAdvancements()
-                    .getAdvancement(SaintsDragonsCommon.rl("tame_varasuchus"));
-            if (advancement != null) {
-                serverPlayer.getAdvancements().award(advancement, "tame_varasuchus");
-            }
-        }
-    }
-
     public void applyConfiguredAttributes() {
         if (level().isClientSide) {
             return;
@@ -1155,7 +1216,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
 
     @Override
     public @Nullable LivingEntity getControllingPassenger() {
-        return riderController.getControllingPassenger();
+        return hasSaddle() ? riderController.getControllingPassenger() : null;
     }
 
     @Override
@@ -1736,7 +1797,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             this.setOrderedToSit(false);
             this.setCommand(0);
             this.level().broadcastEntityEvent(this, (byte) 7);
-            awardTamingAdvancement(rider);
+            DragonAdvancements.TAME_VARASUCHUS.award(rider);
         } else {
             // Clear the attempt before dismount callbacks so cleanup only runs once
             endWildRide();
@@ -2167,6 +2228,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("VarasuchusSaddled", hasSaddle());
+        ItemStack armor = armorInventory.getItem(0);
+        if (!armor.isEmpty()) tag.put("VarasuchusArmor", ItemData.save(armor, level().registryAccess()));
         tag.putBoolean("PhaseTwo", isPhaseTwoActive());
         tag.putInt("FeedingCooldownTicks", Math.max(0, this.entityData.get(DATA_FEEDING_COOLDOWN)));
     }
@@ -2174,6 +2238,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setSaddle(tag.getBoolean("VarasuchusSaddled"));
+        ItemStack armor = ItemData.load(tag.getCompound("VarasuchusArmor"), level().registryAccess());
+        armorInventory.setItem(0, canEquipDragonArmor(armor) ? armor : ItemStack.EMPTY);
         if (!level().isClientSide) {
             roostComponent.restoreMemories();
         }

@@ -8,6 +8,7 @@ import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Predator;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Tenacious;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
 import com.leon.saintsdragons.server.entity.component.DragonTraitComponent;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitRegistry;
@@ -16,7 +17,6 @@ import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.block.AbstractDragonEggBlockEntity;
 import com.leon.saintsdragons.common.registry.Dragons;
 import com.leon.saintsdragons.common.registry.DragonSpeciesRegistry;
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainUtilities;
@@ -1662,7 +1662,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
             if (attacker != null) {
                 if (attacker instanceof Player player) {
-                    awardDragonEncounterAdvancement(player);
+                    DragonAdvancements.ENCOUNTER_DRAGON.award(player);
                 }
                 this.setLastHurtByMob(attacker);
                 boolean projectile = source.is(DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() instanceof Projectile;
@@ -3227,7 +3227,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         InteractionResult creativeTool = com.leon.saintsdragons.common.item.CreativeDragonToolItem.tryHandle(this, player, hand);
         if (creativeTool != InteractionResult.PASS) return creativeTool;
-        awardDragonEncounterAdvancement(player);
+        DragonAdvancements.ENCOUNTER_DRAGON.award(player);
         if (this.isTame() && this.isOwnedBy(player)) {
             if (canOwnerCommand(player) && hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()) {
                 int next = getNextCommand();
@@ -3236,17 +3236,6 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             }
         }
         return super.mobInteract(player, hand);
-    }
-
-    public void awardDragonEncounterAdvancement(Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-        var advancement = serverPlayer.server.getAdvancements()
-                .getAdvancement(SaintsDragonsCommon.rl("encounter_dragon"));
-        if (advancement != null) {
-            serverPlayer.getAdvancements().award(advancement, "encounter_dragon");
-        }
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
@@ -11,8 +10,8 @@ import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInter
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.Stegonaut;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -72,7 +71,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                                 Component.translatable("entity.saintsdragons.stegonaut.tamed", dragon.getName()),
                                 true
                         );
-                        awardTamingAdvancement(player);
+                        DragonAdvancements.TAME_STEGONAUT.award(player);
                     }
             );
         }
@@ -101,7 +100,7 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
                         Component.translatable("entity.saintsdragons.stegonaut.tamed", dragon.getName()),
                         true
                 );
-                awardTamingAdvancement(player);
+                DragonAdvancements.TAME_STEGONAUT.award(player);
             } else {
                 dragon.level().broadcastEntityEvent(dragon, (byte) 6);
             }
@@ -228,13 +227,4 @@ public final class StegonautInteractionHandler extends AbstractDragonInteraction
         return InteractionResult.sidedSuccess(dragon.level().isClientSide);
     }
 
-    private void awardTamingAdvancement(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            var advancement = serverPlayer.server.getAdvancements()
-                    .getAdvancement(SaintsDragonsCommon.rl("tame_stegonaut"));
-            if (advancement != null) {
-                serverPlayer.getAdvancements().award(advancement, "tame_stegonaut");
-            }
-        }
-    }
 }

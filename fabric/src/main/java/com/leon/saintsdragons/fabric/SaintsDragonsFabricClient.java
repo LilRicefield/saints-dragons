@@ -72,7 +72,8 @@ public final class SaintsDragonsFabricClient implements ClientModInitializer {
         RealCameraCompatibility.register();
         CommonClientModEvents.registerEntityRenderers(EntityRendererRegistry::register);
         CommonClientModEvents.registerMenuScreens();
-        ColorProviderRegistry.ITEM.register(CommonClientModEvents::raevyxArmorItemColor, ModItems.RAEVYX_ARMOR.get());
+        ColorProviderRegistry.ITEM.register(CommonClientModEvents::raevyxArmorItemColor, ModItems.RAEVYX_ARMOR_SET.get());
+        ColorProviderRegistry.ITEM.register(CommonClientModEvents::varasuchusArmorItemColor, ModItems.VARASUCHUS_ARMOR_SET.get());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRACONIAN_NUCLEUS.get(), RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRAGONBLOOM.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRAGONBLOOM_UNBLOOMED.get(), RenderType.cutout());

@@ -1,0 +1,26 @@
+{
+  "parent": "saintsdragons:encounter_dragon",
+  "display": {
+    "icon": {
+      "item": "saintsdragons:hakuguma_binder"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.tame_hakuguma.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.tame_hakuguma.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tame_hakuguma": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

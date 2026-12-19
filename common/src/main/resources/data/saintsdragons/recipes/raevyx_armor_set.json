@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "HDH",
+    "RRR"
+  ],
+  "key": {
+    "D": {
+      "item": "saintsdragons:dragon_armor_template"
+    },
+    "R": {
+      "item": "saintsdragons:raevyx_scale_block"
+    },
+    "H": {
+      "item": "saintsdragons:dragonheart_alloy_block"
+    }
+  },
+  "result": {
+    "item": "saintsdragons:raevyx_armor_set",
+    "count": 1
+  }
+}

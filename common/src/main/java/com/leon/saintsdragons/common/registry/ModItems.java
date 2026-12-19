@@ -28,7 +28,9 @@ public class ModItems {
             Services.PLATFORM.getRegistryHelper()
                     .create(Registries.ITEM, () -> BuiltInRegistries.ITEM, SaintsDragonsCommon.MOD_ID);
 
-    public static final Supplier<Item> RAEVYX_ARMOR = REGISTER.register("raevyx_armor",
+    public static final Supplier<Item> RAEVYX_ARMOR_SET = REGISTER.register("raevyx_armor_set",
+            () -> new DragonArmorItem(new Item.Properties(), 20));
+    public static final Supplier<Item> VARASUCHUS_ARMOR_SET = REGISTER.register("varasuchus_armor_set",
             () -> new DragonArmorItem(new Item.Properties(), 20));
 
     public static final Supplier<Item> RAEVYX_SPAWN_EGG =
@@ -192,6 +194,9 @@ public class ModItems {
     public static final Supplier<Item> WORLDROOT_SWORD =
             REGISTER.register("worldroot_sword",
                     () -> new ConfiguredWorldrootItems.Sword(new Item.Properties()));
+
+    public static final Supplier<Item> DRAGON_ARMOR_TEMPLATE =
+            REGISTER.register("dragon_armor_template",() -> new Item (new Item.Properties()));
 
     public static final Supplier<Item> BLOOD_TEMPEST_KATANA =
             REGISTER.register("blood_tempest_katana",

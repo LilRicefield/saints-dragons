@@ -1,0 +1,23 @@
+{
+  "parent": "saintsdragons:encounter_dragon",
+  "display": {
+    "icon": {
+      "item": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.saddle_up.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.saddle_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "saddle_up": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

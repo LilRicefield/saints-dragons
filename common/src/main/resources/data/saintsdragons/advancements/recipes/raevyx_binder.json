@@ -39,15 +39,7 @@
     }
   },
     "requirements": [
-      [
-        "has_dragon_binder_core"
-      ],
-      [
-        "has_netherite_ingot"
-      ],
-      [
-        "has_raevyx_scale"
-      ]
+      ["has_dragon_binder_core", "has_netherite_ingot", "has_raevyx_scale"]
     ],
     "rewards": {
       "recipes": ["saintsdragons:raevyx_binder"]

@@ -39,15 +39,7 @@
     }
   },
   "requirements": [
-    [
-      "has_sylvestria_moss"
-    ],
-    [
-      "has_dragon_binder_core"
-    ],
-    [
-      "has_sylvestria_horn"
-    ]
+    ["has_sylvestria_moss", "has_dragon_binder_core", "has_sylvestria_horn"]
   ],
   "rewards": {
     "recipes": [

@@ -2,11 +2,11 @@ package com.leon.saintsdragons.fabric.server;
 
 import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.debug.DragonDebugAccess;
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.init.CommonServerLifecycleEvents;
 import com.leon.saintsdragons.common.item.BloodTempestArmorSetBonus;
 import com.leon.saintsdragons.common.item.DragonlordArmorSetBonus;
 import com.leon.saintsdragons.fabric.entity.part.FabricDragonPartIndex;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
@@ -90,11 +90,7 @@ public final class FabricServerEvents {
             if (!(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.PASS;
             }
-            var advancement = serverPlayer.server.getAdvancements()
-                .getAdvancement(SaintsDragonsCommon.rl("why"));
-            if (advancement != null) {
-                serverPlayer.getAdvancements().award(advancement, "hit_baby");
-            }
+            DragonAdvancements.WHY.award(serverPlayer);
             return InteractionResult.PASS;
         });
     }

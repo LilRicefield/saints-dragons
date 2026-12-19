@@ -6,8 +6,8 @@ import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
-import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.handler.CompanionCombatRules;
 import com.leon.saintsdragons.server.entity.handler.HumanSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DancingEntity;
@@ -1272,7 +1272,7 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
                 }
                 return InteractionResult.CONSUME;
             }
-            DragonUtilities.awardAdvancement(serverPlayer, "meet_ivy", "meet_ivy");
+            DragonAdvancements.MEET_IVY.award(serverPlayer);
             openDialogue(serverPlayer);
             return InteractionResult.CONSUME;
         }

@@ -1,12 +1,12 @@
 package com.leon.saintsdragons.common.block;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -152,7 +152,7 @@ public class CindervaneEggBlock extends AbstractTimedDragonEggBlock<CindervaneEg
     }
 
     @Override
-    protected ResourceLocation getHatchAdvancementId() {
-        return SaintsDragonsCommon.rl("hatch_cindervane");
+    protected DragonAdvancements getHatchAdvancement() {
+        return DragonAdvancements.HATCH_CINDERVANE;
     }
 }

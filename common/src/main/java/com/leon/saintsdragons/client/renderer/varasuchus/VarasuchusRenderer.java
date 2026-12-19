@@ -4,14 +4,33 @@ import com.leon.saintsdragons.client.model.varasuchus.VarasuchusModel;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.layer.varasuchus.VarasuchusNightEmissiveLayer;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorLayer;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import software.bernie.geckolib.cache.object.GeoBone;
+
+import java.util.Set;
 
 public class VarasuchusRenderer extends DragonGeoEntityRenderer<Varasuchus> {
+    private final DragonArmorLayer<Varasuchus> equipment = new DragonArmorLayer<>(this, "varasuchus",
+            DragonArmorPalette.VARASUCHUS, Set.of("saddle", "saddle2"),
+            Set.of("rightfrontthighArmor", "rightfrontlegArmor", "leftfrontlegArmor", "leftfrontthighArmor",
+                    "headControllerArmor", "neck3ControllerArmor", "neck1ControllerArmor", "bodypartArmor", "body1Armor"));
+
     public VarasuchusRenderer(EntityRendererProvider.Context context) {
         super(context, new VarasuchusModel());
+        addRenderLayer(equipment);
         this.addRenderLayer(new VarasuchusNightEmissiveLayer(this));
+    }
+
+    @Override
+    public void renderCubesOfBone(PoseStack poses, GeoBone bone, VertexConsumer buffer, int packedLight,
+                                  int packedOverlay, float red, float green, float blue, float alpha) {
+        if (equipment.drawsBone(bone.getName())) {
+            super.renderCubesOfBone(poses, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        }
     }
 
     @Override

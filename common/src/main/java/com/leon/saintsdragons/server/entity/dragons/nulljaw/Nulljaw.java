@@ -3,12 +3,12 @@ package com.leon.saintsdragons.server.entity.dragons.nulljaw;
 import com.leon.saintsdragons.common.config.dragon.profile.NulljawStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModItems;
@@ -641,7 +641,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         InteractionResult creativeTool = com.leon.saintsdragons.common.item.CreativeDragonToolItem.tryHandle(this, player, hand);
         if (creativeTool != InteractionResult.PASS) return creativeTool;
-        awardDragonEncounterAdvancement(player);
+        DragonAdvancements.ENCOUNTER_DRAGON.award(player);
         ItemStack heldItem = player.getItemInHand(hand);
         if (ModItems.isDragonBrush(heldItem)) {
             if (!this.level().isClientSide) {
@@ -739,13 +739,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                         this.navigation.stop();
                         this.setTarget(null);
                         this.level().broadcastEntityEvent(this, (byte) 7);
-                        if (player instanceof ServerPlayer serverPlayer) {
-                            var advancement = serverPlayer.server.getAdvancements()
-                                    .getAdvancement(SaintsDragonsCommon.rl("tame_nulljaw"));
-                            if (advancement != null) {
-                                serverPlayer.getAdvancements().award(advancement, "tame_nulljaw");
-                            }
-                        }
+                        DragonAdvancements.TAME_NULLJAW.award(player);
                     } else {
                         this.level().broadcastEntityEvent(this, (byte) 6);
                     }

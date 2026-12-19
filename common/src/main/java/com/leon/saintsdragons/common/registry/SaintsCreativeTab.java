@@ -22,10 +22,11 @@ public class SaintsCreativeTab {
                             .icon(() -> new ItemStack(ModItems.RAEVYX_BINDER.get()))
                             .displayItems((itemDisplayParameters, output) -> {
                                 output.accept(ModItems.RAEVYX_BINDER.get());
-                                output.accept(ModItems.RAEVYX_ARMOR.get());
+                                output.accept(ModItems.RAEVYX_ARMOR_SET.get());
                                 output.accept(ModItems.CINDERVANE_BINDER.get());
                                 output.accept(ModItems.STEGONAUT_BINDER.get());
                                 output.accept(ModItems.VARASUCHUS_BINDER.get());
+                                output.accept(ModItems.VARASUCHUS_ARMOR_SET.get());
                                 output.accept(ModItems.IGNIVORUS_BINDER.get());
                                 output.accept(ModItems.VOLITANS_BINDER.get());
                                 output.accept(ModItems.NULLJAW_BINDER.get());
@@ -101,6 +102,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.IVY_OCTOPUS_PLUSHIE.get());
                                 output.accept(ModItems.SEARING_COAL.get());
                                 output.accept(ModItems.ANCIENT_DRAGONITE_FRAGMENT.get());
+                                output.accept(ModItems.DRAGON_ARMOR_TEMPLATE.get());
                                 output.accept(ModItems.DRAGON_SEAL_STONE.get());
                                 output.accept(ModItems.DRAGON_BINDER_CORE.get());
                                 output.accept(ModItems.RAW_WORLDROOT.get());

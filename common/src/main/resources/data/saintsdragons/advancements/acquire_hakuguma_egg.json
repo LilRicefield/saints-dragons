@@ -1,0 +1,32 @@
+{
+  "parent": "saintsdragons:encounter_dragon",
+  "display": {
+    "icon": {
+      "item": "saintsdragons:hakuguma_egg"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.acquire_hakuguma_egg.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.acquire_hakuguma_egg.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_hakuguma_egg": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:hakuguma_egg"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

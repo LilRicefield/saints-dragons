@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.handlers;
 
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
@@ -40,6 +41,7 @@ public final class DragonSaddleInteractionHelper {
                     armorCarrier.getDragonArmorInventory().setItem(0, dyed);
                     consumeOne(player, heldItem);
                     dragon.playSound(SoundEvents.DYE_USE, 1.0F, 1.0F);
+                    DragonAdvancements.FASHION_OVER_FUNCTION.award(player);
                 }
                 return InteractionResult.sidedSuccess(dragon.level().isClientSide);
             }
@@ -50,6 +52,7 @@ public final class DragonSaddleInteractionHelper {
                 carrier.setSaddle(true);
                 consumeOne(player, heldItem);
                 dragon.playSound(SoundEvents.HORSE_SADDLE, 1.0F, 1.0F);
+                DragonAdvancements.SADDLE_UP.award(player);
             }
             return InteractionResult.sidedSuccess(dragon.level().isClientSide);
         }
@@ -59,6 +62,7 @@ public final class DragonSaddleInteractionHelper {
                 armorCarrier.getDragonArmorInventory().setItem(0, heldItem.copyWithCount(1));
                 consumeOne(player, heldItem);
                 dragon.playSound(SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 1.0F);
+                DragonAdvancements.BARDING_UP.award(player);
             }
             return InteractionResult.sidedSuccess(dragon.level().isClientSide);
         }
@@ -72,6 +76,7 @@ public final class DragonSaddleInteractionHelper {
                 chestCarrier.setAttachedChest(true);
                 consumeOne(player, heldItem);
                 dragon.playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
+                DragonAdvancements.PACK_ANIMAL.award(player);
             }
             return InteractionResult.sidedSuccess(dragon.level().isClientSide);
         }

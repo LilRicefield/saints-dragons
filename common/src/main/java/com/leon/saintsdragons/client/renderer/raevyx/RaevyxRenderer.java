@@ -1,7 +1,8 @@
 package com.leon.saintsdragons.client.renderer.raevyx;
 
 import com.leon.saintsdragons.client.model.raevyx.RaevyxModel;
-import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorLayer;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
@@ -25,7 +26,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.util.RenderUtils;
 import org.joml.Matrix4f;
 import java.util.Map;
@@ -34,7 +34,6 @@ import java.util.Set;
 
 public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/raevyx.json");
-    private static final ResourceLocation SADDLE_TEXTURE = SaintsDragonsCommon.rl("textures/entity/raevyx/raevyx_saddle.png");
     private static final Set<String> SADDLE_BONES = Set.of("saddle", "neck1Saddle", "neck2Saddle", "neck3Saddle");
     private final Map<String, Matrix4f> stormTransforms = new HashMap<>();
     private static final double BEAM_CULL_PADDING = 2.0D;
@@ -43,22 +42,12 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     private static final Set<String> ARMOR_BONES = Set.of("upperbodyArmor", "neck1Armor", "neck2Armor2",
             "neck3Armor", "headArmor", "leftwingArmor", "rightwingArmor", "hipArmor",
             "leftlegArmor", "rightlegArmor", "tail1Armor", "tail2Armor", "tail3Armor");
-    private EquipmentPass equipmentPass = EquipmentPass.BODY;
-
-    private enum EquipmentPass { BODY, SADDLE, ARMOR }
+    private final DragonArmorLayer<Raevyx> equipment = new DragonArmorLayer<>(this, "raevyx",
+            DragonArmorPalette.RAEVYX, SADDLE_BONES, ARMOR_BONES);
 
     public RaevyxRenderer(EntityRendererProvider.Context context) {
         super(context, new RaevyxModel());
-        addRenderLayer(new DragonEquipmentLayer<>(this, Raevyx::hasSaddle, SADDLE_TEXTURE));
-        addRenderLayer(new DragonEquipmentLayer<>(this, dragon -> dragon.hasDragonArmor() && !recolorsArmor(dragon),
-                RaevyxArmorTextures.ORIGINAL));
-        addRenderLayer(new DragonEquipmentLayer<>(this, RaevyxRenderer::recolorsArmor, RaevyxArmorTextures.FIXED_COLORS));
-        for (int shade = 0; shade < RaevyxArmorPalette.SHADE_COUNT; shade++) {
-            int shadeIndex = shade;
-            addRenderLayer(new DragonEquipmentLayer<>(this, RaevyxRenderer::recolorsArmor,
-                    RaevyxArmorTextures.SHADE_MASKS.get(shade),
-                    dragon -> RaevyxArmorPalette.color(shadeIndex, RaevyxArmorPalette.dyeColor(dragon.getDragonArmor()))));
-        }
+        addRenderLayer(equipment);
         this.addRenderLayer(new RaevyxNightEmissiveLayer(this));
         this.addRenderLayer(new RaevyxGlowLayer(this));
         this.addRenderLayer(new RaevyxLightningBeamLayer());
@@ -67,7 +56,6 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     @Override
     public void render(Raevyx entity, float entityYaw, float partialTick, PoseStack poses,
                        MultiBufferSource buffers, int packedLight) {
-        if (recolorsArmor(entity)) RaevyxArmorTextures.ensureLoaded();
         stormTransforms.clear();
         try {
             super.render(entity, entityYaw, partialTick, poses, buffers, packedLight);
@@ -77,44 +65,11 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     }
 
     @Override
-    public void actuallyRender(PoseStack poses, Raevyx entity, BakedGeoModel model, RenderType renderType,
-                               MultiBufferSource buffers, VertexConsumer buffer, boolean isReRender,
-                               float partialTick, int packedLight, int packedOverlay,
-                               float red, float green, float blue, float alpha) {
-        EquipmentPass previous = equipmentPass;
-        if (isReRender && renderType == RenderType.entityCutoutNoCull(SADDLE_TEXTURE)) {
-            equipmentPass = EquipmentPass.SADDLE;
-        } else if (isReRender && (renderType == RenderType.entityCutoutNoCull(RaevyxArmorTextures.ORIGINAL)
-                || renderType == RenderType.entityCutoutNoCull(RaevyxArmorTextures.FIXED_COLORS)
-                || RaevyxArmorTextures.SHADE_MASKS.stream().anyMatch(texture -> renderType == RenderType.entityCutoutNoCull(texture)))) {
-            equipmentPass = EquipmentPass.ARMOR;
-        } else {
-            equipmentPass = EquipmentPass.BODY;
-        }
-        try {
-            super.actuallyRender(poses, entity, model, renderType, buffers, buffer, isReRender,
-                    partialTick, packedLight, packedOverlay, red, green, blue, alpha);
-        } finally {
-            equipmentPass = previous;
-        }
-    }
-
-    private static boolean recolorsArmor(Raevyx dragon) {
-        return !RaevyxArmorPalette.usesPaintedColors(RaevyxArmorPalette.dyeColor(dragon.getDragonArmor()));
-    }
-
-    @Override
     public void renderCubesOfBone(PoseStack poses, GeoBone bone, VertexConsumer buffer, int packedLight,
-                                 int packedOverlay, float red, float green, float blue, float alpha) {
-        String boneName = bone.getName();
-        boolean saddle = SADDLE_BONES.contains(boneName);
-        boolean armor = ARMOR_BONES.contains(boneName);
-        boolean visible = switch (equipmentPass) {
-            case BODY -> !saddle && !armor;
-            case SADDLE -> saddle;
-            case ARMOR -> armor;
-        };
-        if (visible) super.renderCubesOfBone(poses, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+                                  int packedOverlay, float red, float green, float blue, float alpha) {
+        if (equipment.drawsBone(bone.getName())) {
+            super.renderCubesOfBone(poses, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        }
     }
 
     @Override

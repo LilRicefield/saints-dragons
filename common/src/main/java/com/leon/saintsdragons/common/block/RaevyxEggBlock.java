@@ -2,17 +2,15 @@ package com.leon.saintsdragons.common.block;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -81,7 +79,7 @@ public class RaevyxEggBlock extends BaseEntityBlock {
     private void instantHatchFromLightning(ServerLevel level, BlockPos pos, BlockState state) {
         RaevyxEggBlockEntity eggEntity = getEggEntity(level.getBlockEntity(pos));
         this.instantHatch(level, pos, state);
-        awardLightningHatchAdvancement(level, pos, eggEntity);
+        DragonAdvancements.RAEVYX_LIGHTNING_HATCH.awardHatch(level, pos, eggEntity);
     }
 
 
@@ -119,7 +117,7 @@ public class RaevyxEggBlock extends BaseEntityBlock {
                 level.gameEvent(GameEvent.ENTITY_PLACE, pos, GameEvent.Context.of(baby));
             }
         }
-        awardHatchAdvancement(level, pos, eggEntity);
+        DragonAdvancements.HATCH_RAEVYX.awardHatch(level, pos, eggEntity);
     }
 
     @Override
@@ -231,39 +229,6 @@ public class RaevyxEggBlock extends BaseEntityBlock {
     @Nullable
     private RaevyxEggBlockEntity getEggEntity(@Nullable BlockEntity blockEntity) {
         return blockEntity instanceof RaevyxEggBlockEntity eggEntity ? eggEntity : null;
-    }
-
-    private void awardHatchAdvancement(ServerLevel level, BlockPos pos, @Nullable RaevyxEggBlockEntity eggEntity) {
-        awardAdvancement(level, pos, eggEntity, SaintsDragonsCommon.rl("hatch_raevyx"), "hatch_dragon");
-    }
-
-    private void awardLightningHatchAdvancement(ServerLevel level, BlockPos pos, @Nullable RaevyxEggBlockEntity eggEntity) {
-        awardAdvancement(level, pos, eggEntity, SaintsDragonsCommon.rl("raevyx_lightning_hatch"), "raevyx_lightning_hatch");
-    }
-
-    private void awardAdvancement(ServerLevel level,
-                                  BlockPos pos,
-                                  @Nullable RaevyxEggBlockEntity eggEntity,
-                                  ResourceLocation advancementId,
-                                  String criterion) {
-        var advancement = level.getServer().getAdvancements().getAdvancement(advancementId);
-        if (advancement == null) {
-            return;
-        }
-
-        if (eggEntity != null && eggEntity.getHatchAdvancementOwnerUUID() != null) {
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(eggEntity.getHatchAdvancementOwnerUUID());
-            if (owner != null) {
-                owner.getAdvancements().award(advancement, criterion);
-                return;
-            }
-        }
-
-        for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 32.0D * 32.0D) {
-                player.getAdvancements().award(advancement, criterion);
-            }
-        }
     }
 
     @Override

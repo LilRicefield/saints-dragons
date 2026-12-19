@@ -2,6 +2,7 @@ package com.leon.saintsdragons.forge.server.event;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -25,10 +26,6 @@ public final class BabyDragonHitAdvancementHandler {
             return;
         }
 
-        var advancement = player.server.getAdvancements()
-            .getAdvancement(SaintsDragonsCommon.rl("why"));
-        if (advancement != null) {
-            player.getAdvancements().award(advancement, "hit_baby");
-        }
+        DragonAdvancements.WHY.award(player);
     }
 }

@@ -11,13 +11,13 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfi
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearner;
 import com.leon.saintsdragons.server.ai.dragonbrain.learning.DragonCombatLearning;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.util.version.ItemData;
 import com.leon.saintsdragons.util.version.Modifiers;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.particle.raevyx.*;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
@@ -472,7 +472,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     public boolean canEquipDragonArmor(ItemStack stack) {
-        return stack.is(ModItems.RAEVYX_ARMOR.get());
+        return stack.is(ModItems.RAEVYX_ARMOR_SET.get());
     }
 
     @Override
@@ -666,18 +666,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     protected void onRiderDiveExited(Player rider, double diveIntensity) {
-        awardDiveAdvancement(rider);
-    }
-
-    private void awardDiveAdvancement(Player rider) {
-        if (!(rider instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-        var advancement = serverPlayer.server.getAdvancements()
-                .getAdvancement(SaintsDragonsCommon.rl("raevyx_dive_exit"));
-        if (advancement != null) {
-            serverPlayer.getAdvancements().award(advancement, "raevyx_dive_exit");
-        }
+        DragonAdvancements.RAEVYX_DIVE_EXIT.award(rider);
     }
 
     @Override

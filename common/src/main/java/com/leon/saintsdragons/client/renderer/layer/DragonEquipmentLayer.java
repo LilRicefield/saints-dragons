@@ -48,10 +48,16 @@ public final class DragonEquipmentLayer<T extends DragonEntity> extends GeoRende
             return;
         }
 
+        draw(getRenderer(), poseStack, animatable, bakedModel, bufferSource, partialTick, packedLight,
+                texture, tint.applyAsInt(animatable));
+    }
+
+    static <T extends DragonEntity> void draw(GeoRenderer<T> renderer, PoseStack poseStack, T animatable,
+                                              BakedGeoModel bakedModel, MultiBufferSource bufferSource,
+                                              float partialTick, int packedLight, ResourceLocation texture, int rgb) {
         RenderType equipmentRenderType = RenderType.entityCutoutNoCull(texture);
         VertexConsumer equipmentBuffer = bufferSource.getBuffer(equipmentRenderType);
-        int rgb = tint.applyAsInt(animatable);
-        getRenderer().reRender(
+        renderer.reRender(
                 bakedModel,
                 poseStack,
                 bufferSource,

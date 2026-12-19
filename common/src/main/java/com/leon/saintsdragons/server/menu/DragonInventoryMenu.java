@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.menu;
 
 import com.leon.saintsdragons.common.registry.ModMenus;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
@@ -329,6 +330,7 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
             return;
         }
         this.saddleCarrier.setSaddle(true);
+        DragonAdvancements.SADDLE_UP.award(viewer);
         this.data.set(SADDLE_DATA_INDEX, 1);
         if (this.carrierEntity != null) {
             this.carrierEntity.playSound(SoundEvents.HORSE_SADDLE, 1.0F, 1.0F);
@@ -350,6 +352,7 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
             return;
         }
         this.chestCarrier.setAttachedChest(true);
+        DragonAdvancements.PACK_ANIMAL.award(viewer);
         this.data.set(CHEST_DATA_INDEX, 1);
         if (this.carrierEntity != null) {
             this.carrierEntity.playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
@@ -427,6 +430,14 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(@NotNull ItemStack stack) {
             return isActive() && getDragon() instanceof DragonArmorCarrier carrier && carrier.canEquipDragonArmor(stack);
+        }
+
+        @Override
+        public void set(@NotNull ItemStack stack) {
+            super.set(stack);
+            if (viewer instanceof ServerPlayer && !stack.isEmpty() && mayPlace(stack)) {
+                DragonAdvancements.BARDING_UP.award(viewer);
+            }
         }
 
         @Override

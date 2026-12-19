@@ -1,0 +1,23 @@
+{
+  "parent": "saintsdragons:encounter_dragon",
+  "display": {
+    "icon": {
+      "item": "saintsdragons:hearty_dragon_meal"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.a_growing_family.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.a_growing_family.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "a_growing_family": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

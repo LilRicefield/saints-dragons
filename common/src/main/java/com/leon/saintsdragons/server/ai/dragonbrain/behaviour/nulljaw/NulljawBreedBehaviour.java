@@ -9,10 +9,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehavio
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.dragons.nulljaw.Nulljaw;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.GameRules;
@@ -84,6 +82,7 @@ public final class NulljawBreedBehaviour extends DragonBreedBehaviour<Nulljaw> {
             return;
         }
 
+        ServerPlayer player = breedingPlayer(dragon, partner);
         dragon.resetLove();
         partner.resetLove();
         if (dragon.getAge() == 0) {
@@ -118,15 +117,7 @@ public final class NulljawBreedBehaviour extends DragonBreedBehaviour<Nulljaw> {
             ));
         }
 
-        ServerPlayer player = dragon.getLoveCause();
-        if (player == null) {
-            player = partner.getLoveCause();
-        }
-        if (player != null) {
-            player.awardStat(Stats.ANIMALS_BRED);
-            CriteriaTriggers.BRED_ANIMALS.trigger(player, dragon, partner, baby);
-        }
-
+        awardBreeding(player, dragon, partner, baby);
         stopMovement(dragon);
         stopMovement(partner);
     }

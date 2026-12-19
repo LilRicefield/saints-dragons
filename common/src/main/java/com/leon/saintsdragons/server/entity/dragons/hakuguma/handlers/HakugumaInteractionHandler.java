@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers;
 
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile.Animation;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile.Taming;
@@ -10,7 +9,7 @@ import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
-import net.minecraft.server.level.ServerPlayer;
+import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -94,7 +93,7 @@ public final class HakugumaInteractionHandler extends AbstractDragonInteractionH
         dragon.tame(player);
         dragon.setOrderedToSit(true);
         dragon.setCommand(1);
-        awardTamingAdvancement(player);
+        DragonAdvancements.TAME_HAKUGUMA.award(player);
     }
 
     @Override
@@ -162,13 +161,4 @@ public final class HakugumaInteractionHandler extends AbstractDragonInteractionH
         return InteractionResult.sidedSuccess(dragon.level().isClientSide);
     }
 
-    private void awardTamingAdvancement(Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-        var advancement = serverPlayer.server.getAdvancements().getAdvancement(SaintsDragonsCommon.rl("tame_hakuguma"));
-        if (advancement != null) {
-            serverPlayer.getAdvancements().award(advancement, "tame_hakuguma");
-        }
-    }
 }

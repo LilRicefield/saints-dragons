@@ -1,0 +1,23 @@
+{
+  "parent": "saintsdragons:encounter_dragon",
+  "display": {
+    "icon": {
+      "item": "saintsdragons:raevyx_armor_set"
+    },
+    "title": {
+      "translate": "advancement.saintsdragons.barding_up.title"
+    },
+    "description": {
+      "translate": "advancement.saintsdragons.barding_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "barding_up": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
