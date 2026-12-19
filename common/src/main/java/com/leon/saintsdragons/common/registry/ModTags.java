@@ -115,6 +115,7 @@ public final class ModTags {
         public static final TagKey<Biome> COLD_DRAGON_BREEDING_BIOMES = tag("cold_dragon_breeding_biomes");
         public static final TagKey<Biome> HAS_IVY_HOUSE = tag("has_ivy_house");
         public static final TagKey<Biome> HAS_NULLJAW = tag("has_nulljaw");
+        public static final TagKey<Biome> HAS_DRACONIAN_NUCLEUS = tag("has_draconian_nucleus");
         public static final TagKey<Biome> HAS_RAEVYX = tag("has_raevyx");
         public static final TagKey<Biome> HAS_STEGONAUT = tag("has_stegonaut");
         public static final TagKey<Biome> HAS_STEGONAUT_CAVES = tag("has_stegonaut_caves");

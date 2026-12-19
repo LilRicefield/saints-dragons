@@ -14,6 +14,7 @@ import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.registry.ModTags;
+import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.network.MessageMountedTeleport;
 import com.leon.saintsdragons.common.network.NetworkHandler;
@@ -75,7 +76,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -252,7 +252,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                                        BlockPos pos,
                                        RandomSource random) {
         if (DragonSpawnRules.isNaturalWildSpawn(spawnType)
-                && !level.getBiome(pos).is(Biomes.END_BARRENS)) {
+                && !DragonBiomeMatcher.isAllowed(level.getBiome(pos), ModTags.Biomes.HAS_NULLJAW)) {
             return false;
         }
         boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;

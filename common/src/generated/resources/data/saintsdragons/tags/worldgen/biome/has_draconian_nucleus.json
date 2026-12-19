@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:end_barrens",
+    {
+      "id": "#nullscape:all_nullscape_biomes",
+      "required": false
+    }
+  ]
+}

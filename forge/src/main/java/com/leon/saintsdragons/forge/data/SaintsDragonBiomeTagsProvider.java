@@ -14,6 +14,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
@@ -190,8 +191,11 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
                 .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
                 .add(Biomes.SNOWY_TAIGA);
 
-        tag(ModTags.Biomes.HAS_NULLJAW)
-                .add(Biomes.END_BARRENS);
+        // Nullscape replaces End Barrens in its biome source. Keep both habitats independently configurable.
+        for (var habitat : List.of(ModTags.Biomes.HAS_NULLJAW, ModTags.Biomes.HAS_DRACONIAN_NUCLEUS)) {
+            tag(habitat).add(Biomes.END_BARRENS)
+                    .addOptionalTag(rl("nullscape", "all_nullscape_biomes"));
+        }
 
         var raevyxHomeBiomes = tag(ModTags.Biomes.HAS_RAEVYX)
                 .add(Biomes.MEADOW)
