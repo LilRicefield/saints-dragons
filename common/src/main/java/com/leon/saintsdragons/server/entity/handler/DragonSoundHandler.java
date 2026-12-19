@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity.VocalEntry;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.sound.api.DragonSoundSpec;
 import com.leon.saintsdragons.sound.server.DragonSoundOrchestrator;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
@@ -24,6 +25,9 @@ public class DragonSoundHandler {
     private final Map<String, Integer> vocalCooldowns = new HashMap<>();
     private static final int COOLDOWN_PRUNE_INTERVAL_TICKS = 200;
     private int pruneCooldownCounter = 0;
+    private SoundEvent restSound;
+    private String restTrigger;
+    private int restTransitionEndTick;
 
     public DragonSoundHandler(DragonEntity dragon) {
         this.dragon = dragon;
@@ -94,6 +98,52 @@ public class DragonSoundHandler {
 
     private static boolean isGrumbleVocal(String key) {
         return key != null && key.contains("grumble");
+    }
+
+    /** Movement triggers replace one another, including when an ability interrupts a rest transition. */
+    public void onMovementAnimation(String trigger) {
+        // Sleep and sit controllers can report the same pose change on adjacent ticks.
+        if (restTrigger != null && restTrigger.equals(trigger) && dragon.tickCount < restTransitionEndTick) {
+            return;
+        }
+        // Sleep timers can count their first tick immediately. Trust the normal handoff even a tick early.
+        boolean continuing = AnimationHelper.SIT_DOWN.equals(restTrigger) && AnimationHelper.FALL_ASLEEP.equals(trigger)
+                || AnimationHelper.WAKE_UP.equals(restTrigger) && AnimationHelper.SIT_UP.equals(trigger);
+        finishRestSound(continuing);
+        if (trigger == null) return;
+        switch (trigger) {
+            case AnimationHelper.SIT_DOWN -> {
+                int ticks = dragon.sleepGetSitDownDuration();
+                playRestSound(trigger, "down", ticks > 0 ? ticks : Math.round(dragon.maxSitTicks()));
+            }
+            case AnimationHelper.SIT_UP -> playRestSound(trigger, "up", dragon.sleepGetSitUpDuration());
+            case AnimationHelper.FALL_ASLEEP, "fall_asleep_underwater" ->
+                    playRestSound(trigger, trigger, dragon.sleepGetFallAsleepDuration());
+            case AnimationHelper.WAKE_UP, "wake_up_underwater" ->
+                    playRestSound(trigger, trigger, dragon.sleepGetWakeUpDuration());
+        }
+    }
+
+    private void playRestSound(String trigger, String clip, int ticks) {
+        if (ticks <= 0 || dragon.isSilent() || dragon.isRemoved() || dragon.isDeadOrDying()) return;
+        SoundEvent sound = profile.getRestSound(dragon, clip);
+        if (sound == null) return;
+        restTrigger = trigger;
+        restSound = sound;
+        // An interrupted pose cancels its sound. A completed pose lets the recording trail off.
+        restTransitionEndTick = dragon.tickCount + ticks;
+        playMovingEntityClip(sound, 1.0F, 1.0F, profile.getRestClipTicks(clip, ticks));
+    }
+
+    public void stopRestSound(String trigger) {
+        if (trigger == null || trigger.equals(restTrigger)) finishRestSound(false);
+    }
+
+    private void finishRestSound(boolean continuing) {
+        if (restSound == null) return;
+        if (!continuing && dragon.tickCount < restTransitionEndTick) stopMovingEntitySound(restSound);
+        restSound = null;
+        restTrigger = null;
     }
 
     public void playMovingEntitySound(SoundEvent sound, float volume, float pitch, int durationTicks) {

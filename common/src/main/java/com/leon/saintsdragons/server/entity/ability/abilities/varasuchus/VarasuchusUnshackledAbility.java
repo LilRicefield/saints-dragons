@@ -16,7 +16,7 @@ import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.
 
 public class VarasuchusUnshackledAbility extends DragonAbility<Varasuchus> {
     private static final int GROUND_TRANSITION_TICKS = VarasuchusStatProfile.UnshackledAbility.GROUND_TRANSITION_TICKS;      // 1.0417s
-    private static final int UNDERWATER_TRANSITION_TICKS = VarasuchusStatProfile.UnshackledAbility.UNDERWATER_TRANSITION_TICKS;  // 1.6667s
+    private static final int UNDERWATER_TRANSITION_TICKS = VarasuchusStatProfile.UnshackledAbility.UNDERWATER_TRANSITION_TICKS;
     private static final int PHASE_TWO_SOUND_TICKS = VarasuchusStatProfile.UnshackledAbility.PHASE_TWO_SOUND_TICKS;        // 3.0s
     private static final int PHASE_TWO_UNDERWATER_SOUND_TICKS = VarasuchusStatProfile.UnshackledAbility.PHASE_TWO_UNDERWATER_SOUND_TICKS;
     private static final int PHASE_ONE_UNDERWATER_SOUND_TICKS = VarasuchusStatProfile.UnshackledAbility.PHASE_ONE_UNDERWATER_SOUND_TICKS;

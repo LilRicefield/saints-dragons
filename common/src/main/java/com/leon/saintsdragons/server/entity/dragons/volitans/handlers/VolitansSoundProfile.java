@@ -23,6 +23,18 @@ public final class VolitansSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public int getRestClipTicks(String clip, int transitionTicks) {
+        // Full Ogg durations rounded up to ticks, including the release after the pose settles.
+        return switch (clip) {
+            case "down" -> 47;
+            case "fall_asleep" -> 60;
+            case "wake_up" -> 41;
+            case "up" -> 28;
+            default -> transitionTicks;
+        };
+    }
+
+    @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
         if ("step".equals(key) || "volitans_step".equals(key)) {
             handler.playClientSound(dragon, dragon.position(), ModSounds.VOLITANS_STEP.get(), 1.0F, 1.0F);

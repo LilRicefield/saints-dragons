@@ -63,9 +63,37 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
     private static final RawAnimation PHASE2 = RawAnimation.begin().thenPlay("animation.varasuchus.phase2");
     private static final RawAnimation PHASE1_UNDERWATER = RawAnimation.begin().thenPlay("animation.varasuchus.phase1_underwater");
     private static final RawAnimation PHASE2_UNDERWATER = RawAnimation.begin().thenPlay("animation.varasuchus.phase2_underwater");
-    private static final RawAnimation TAILGUARD = RawAnimation.begin().thenPlay("animation.varasuchus.tailguard");
-    private static final RawAnimation TAILGUARD_CANCEL = RawAnimation.begin().thenPlay("animation.varasuchus.tailguard_cancel");
-    private static final RawAnimation TAILGUARD_PARRY = RawAnimation.begin().thenPlay("animation.varasuchus.tailguard_parry");
+    public enum TailguardMotion {
+        GUARD("tailguard", "tail_guard_underwater"),
+        CANCEL("tailguard_cancel", "tailguard_cancel_underwater"),
+        PARRY("tailguard_parry", "tailguard_parry_underwater");
+
+        private final String landKey;
+        private final String waterKey;
+        private final RawAnimation land;
+        private final RawAnimation water;
+
+        TailguardMotion(String landKey, String waterKey) {
+            this.landKey = landKey;
+            this.waterKey = waterKey;
+            land = RawAnimation.begin().thenPlay("animation.varasuchus." + landKey);
+            water = RawAnimation.begin().thenPlay("animation.varasuchus." + waterKey);
+        }
+
+        public String trigger(Varasuchus dragon) {
+            return dragon.isInWaterOrBubble() ? waterKey : landKey;
+        }
+
+        private boolean matches(RawAnimation animation) {
+            return land.equals(animation) || water.equals(animation);
+        }
+
+        private void register(AnimationController<Varasuchus> controller) {
+            AnimationHelper.register(controller, landKey, land);
+            AnimationHelper.register(controller, waterKey, water);
+        }
+    }
+
     private static final AnimationHelper.Animations GROUND_ANIMATIONS =
             new AnimationHelper.Animations(IDLE, WALK, RUN, SIT, SIT_DOWN, SIT_UP, FALL_ASLEEP, SLEEP_LOOP, WAKE_UP, SWIM_MOVE, null, JUMP);
     private static final AnimationHelper.Transitions GROUND_TRANSITIONS =
@@ -110,8 +138,9 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             controller.transitionLength(REST_BLEND_TICKS);
             return PlayState.CONTINUE;
         }
-        boolean finishingTailguard = TAILGUARD_CANCEL.equals(triggeredAnimation) || TAILGUARD_PARRY.equals(triggeredAnimation);
-        if (TAILGUARD.equals(triggeredAnimation) || finishingTailguard) {
+        boolean finishingTailguard = TailguardMotion.CANCEL.matches(triggeredAnimation)
+                || TailguardMotion.PARRY.matches(triggeredAnimation);
+        if (TailguardMotion.GUARD.matches(triggeredAnimation) || finishingTailguard) {
             controller.transitionLength(VarasuchusStatProfile.TailguardAbility.BLEND_TICKS);
             return finishingTailguard && controller.getAnimationState() == AnimationController.State.PAUSED
                     && !drake.areRiderControlsLocked() ? PlayState.STOP : PlayState.CONTINUE;
@@ -119,7 +148,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         if (AnimationHelper.holdTriggeredAnimation(
                 state, FAST_MOVEMENT_TRANSITION_TICKS, JUMP, JUMP_LANDED, JUMP2, JUMP_LANDED2,
                 TAIL_ATTACK, DASH_TAIL_SWIPE, PHASE2_DASH_LEFT, PHASE2_DASH_RIGHT,
-                FLEX, FLEX2, PHASE1, PHASE1_UNDERWATER)) {
+                FLEX, FLEX2, PHASE1, PHASE1_UNDERWATER, PHASE2_UNDERWATER)) {
             return PlayState.CONTINUE;
         }
         controller.setAnimationSpeed(1.0F);
@@ -223,9 +252,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         AnimationHelper.register(controller, "phase2", PHASE2);
         AnimationHelper.register(controller, "phase1_underwater", PHASE1_UNDERWATER);
         AnimationHelper.register(controller, "phase2_underwater", PHASE2_UNDERWATER);
-        AnimationHelper.register(controller, "tailguard", TAILGUARD);
-        AnimationHelper.register(controller, "tailguard_cancel", TAILGUARD_CANCEL);
-        AnimationHelper.register(controller, "tailguard_parry", TAILGUARD_PARRY);
+        for (TailguardMotion motion : TailguardMotion.values()) motion.register(controller);
     }
     public void triggerSitDownAnimation() {
         AnimationHelper.triggerRestAnimation(drake, AnimationHelper.SIT_DOWN);

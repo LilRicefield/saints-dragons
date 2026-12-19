@@ -35,6 +35,18 @@ public final class RaevyxSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public int getRestClipTicks(String clip, int transitionTicks) {
+        // Full Ogg durations rounded up to ticks, including the release after the pose settles.
+        return switch (clip) {
+            case "down" -> 58;
+            case "fall_asleep" -> 65;
+            case "wake_up" -> 66;
+            case "up" -> 50;
+            default -> transitionTicks;
+        };
+    }
+
+    @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon, String key, String locator) {
         if ("step".equals(key) || "raevyx_step".equals(key)) {
             handler.playClientSound(dragon, dragon.position(), ModSounds.RAEVYX_STEP.get(), 1.0F, 1.0F);

@@ -1824,11 +1824,16 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         basking.tick();
         var currentBasking = getBaskingPhase();
         if (previousBasking != currentBasking) {
-            if (currentBasking == VarasuchusBaskingHandler.Phase.SEATED) {
+            if (currentBasking == VarasuchusBaskingHandler.Phase.EXIT_TO_SIT) {
+                getSoundHandler().playMovingEntityClip(ModSounds.VARASUCHUS_EXIT_BASKING.get(),
+                        1.0F, 1.0F, VarasuchusStatProfile.Basking.EXIT_SOUND_TICKS);
+            } else if (currentBasking == VarasuchusBaskingHandler.Phase.SEATED) {
                 clearSitTransitionFlags();
                 forceSitProgress(maxSitTicks());
             } else if (currentBasking == VarasuchusBaskingHandler.Phase.BITE) {
                 clearSitTransitionState();
+            } else if (previousBasking == VarasuchusBaskingHandler.Phase.EXIT_TO_SIT) {
+                getSoundHandler().stopMovingEntitySound(ModSounds.VARASUCHUS_EXIT_BASKING.get());
             }
         }
         // Let the Brain choose sleep or standing on the tick after the seated handoff.

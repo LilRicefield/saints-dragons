@@ -233,6 +233,7 @@ public final class VarasuchusStatProfile {
         public static final int ENTER_TICKS = 50;
         public static final int MAX_BASK_TICKS = 20 * 20;
         public static final int EXIT_TICKS = 50;
+        public static final int EXIT_SOUND_TICKS = 38;
         public static final int BLEND_TICKS = 4;
         public static final int THREAT_WAIT_TICKS = 20;
         public static final int BITE_TICKS = 20;
@@ -367,7 +368,8 @@ public final class VarasuchusStatProfile {
 
     public static final class UnshackledAbility {
         public static final int GROUND_TRANSITION_TICKS = 21;
-        public static final int UNDERWATER_TRANSITION_TICKS = 33;
+        // Both phase shifts use 1.0417-second clips on land and in water.
+        public static final int UNDERWATER_TRANSITION_TICKS = GROUND_TRANSITION_TICKS;
         public static final int PHASE_TWO_SOUND_TICKS = 60;
         public static final int PHASE_TWO_UNDERWATER_SOUND_TICKS = 60;
         public static final int PHASE_ONE_UNDERWATER_SOUND_TICKS = 20;

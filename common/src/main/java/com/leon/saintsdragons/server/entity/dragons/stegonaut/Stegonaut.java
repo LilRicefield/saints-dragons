@@ -757,8 +757,10 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
     @Override
     protected void onSleepSitUpAnimation() {
-        animationController.triggerSitUpAnimation();
         setOrderedToSit(false);
+        // The normal sit controller pauses during sleep. Consume its seated pose before it resumes.
+        clearSitTransitionState();
+        animationController.triggerSitUpAnimation();
     }
 
     @Override

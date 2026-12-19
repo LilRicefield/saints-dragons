@@ -1139,6 +1139,50 @@
       }
     ]
   },
+  "stegonaut_down": {
+    "subtitle": "subtitles.saintsdragons.stegonaut_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/stegonaut/stegonaut_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "stegonaut_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.stegonaut_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/stegonaut/stegonaut_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "stegonaut_wake_up": {
+    "subtitle": "subtitles.saintsdragons.stegonaut_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/stegonaut/stegonaut_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "stegonaut_up": {
+    "subtitle": "subtitles.saintsdragons.stegonaut_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/stegonaut/stegonaut_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "stegonaut_grumble1": {
     "subtitle": "subtitles.saintsdragons.stegonaut_grumble1",
     "sounds": [
@@ -1301,6 +1345,50 @@
         "volume": 2.0,
         "pitch": 1.0,
         "attenuation_distance": 16
+      }
+    ]
+  },
+  "varasuchus_down": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/varasuchus/varasuchus_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "varasuchus_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/varasuchus/varasuchus_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "varasuchus_wake_up": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/varasuchus/varasuchus_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "varasuchus_up": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/varasuchus/varasuchus_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
       }
     ]
   },
@@ -1568,6 +1656,17 @@
       }
     ]
   },
+  "varasuchus_exit_basking": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_exit_basking",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/varasuchus/varasuchus_exit_basking",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "varasuchus_exit_basking_and_bite": {
     "subtitle": "subtitles.saintsdragons.varasuchus_exit_basking_and_bite",
     "sounds": [
@@ -1584,6 +1683,17 @@
     "sounds": [
       {
         "name": "saintsdragons:entity/varasuchus/varasuchus_guarding",
+        "volume": 2.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "varasuchus_guarding_underwater": {
+    "subtitle": "subtitles.saintsdragons.varasuchus_guarding",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/varasuchus/varasuchus_guarding_underwater",
         "volume": 2.0,
         "pitch": 1.0,
         "attenuation_distance": 48
@@ -1915,6 +2025,50 @@
         "volume": 1.5,
         "pitch": 1.0,
         "attenuation_distance": 30
+      }
+    ]
+  },
+  "ignivorus_down": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_wake_up": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ignivorus_up": {
+    "subtitle": "subtitles.saintsdragons.ignivorus_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/ignivorus/ignivorus_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
       }
     ]
   },
@@ -2291,6 +2445,50 @@
       }
     ]
   },
+  "volitans_down": {
+    "subtitle": "subtitles.saintsdragons.volitans_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/volitans/volitans_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "volitans_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.volitans_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/volitans/volitans_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "volitans_wake_up": {
+    "subtitle": "subtitles.saintsdragons.volitans_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/volitans/volitans_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "volitans_up": {
+    "subtitle": "subtitles.saintsdragons.volitans_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/volitans/volitans_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "volitans_sit_idle": {
     "subtitle": "subtitles.saintsdragons.volitans_sit_idle",
     "sounds": [
@@ -2464,6 +2662,50 @@
         "volume": 1.9,
         "pitch": 1.0,
         "attenuation_distance": 40
+      }
+    ]
+  },
+  "atroxiia_down": {
+    "subtitle": "subtitles.saintsdragons.atroxiia_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/atroxiia/atroxiia_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "atroxiia_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.atroxiia_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/atroxiia/atroxiia_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "atroxiia_wake_up": {
+    "subtitle": "subtitles.saintsdragons.atroxiia_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/atroxiia/atroxiia_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "atroxiia_up": {
+    "subtitle": "subtitles.saintsdragons.atroxiia_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/atroxiia/atroxiia_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -2837,6 +3079,50 @@
         "name": "saintsdragons:entity/stegonaut/stegonaut_step",
         "volume": 2.0,
         "attenuation_distance": 32 }]
+  },
+  "raevyx_down": {
+    "subtitle": "subtitles.saintsdragons.raevyx_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/raevyx/raevyx_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "raevyx_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.raevyx_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/raevyx/raevyx_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "raevyx_wake_up": {
+    "subtitle": "subtitles.saintsdragons.raevyx_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/raevyx/raevyx_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "raevyx_up": {
+    "subtitle": "subtitles.saintsdragons.raevyx_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/raevyx/raevyx_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 64
+      }
+    ]
   },
   "raevyx_sit_idle": {
     "subtitle": "subtitles.saintsdragons.raevyx_sit_idle",

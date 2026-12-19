@@ -53,6 +53,18 @@ public final class IgnivorusSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public int getRestClipTicks(String clip, int transitionTicks) {
+        // Full Ogg durations rounded up to ticks, including the release after the pose settles.
+        return switch (clip) {
+            case "down" -> 91;
+            case "fall_asleep" -> 64;
+            case "wake_up" -> 79;
+            case "up" -> 76;
+            default -> transitionTicks;
+        };
+    }
+
+    @Override
     public SoundEvent resolveSound(DragonEntity dragon, SoundEvent sound) {
         if (dragon.getTextureVariant() != Ignivorus.VARIANT_ZERO
                 || !SaintsDragonsCommon.MOD_ID.equals(sound.getLocation().getNamespace())) {

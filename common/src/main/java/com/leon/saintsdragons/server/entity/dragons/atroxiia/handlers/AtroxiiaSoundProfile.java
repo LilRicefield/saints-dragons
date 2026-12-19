@@ -24,6 +24,18 @@ public final class AtroxiiaSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public int getRestClipTicks(String clip, int transitionTicks) {
+        // Full Ogg durations rounded up to ticks.
+        return switch (clip) {
+            case "down" -> 41;
+            case "fall_asleep" -> 25;
+            case "wake_up" -> 46;
+            case "up" -> 29;
+            default -> transitionTicks;
+        };
+    }
+
+    @Override
     public boolean handleAnimationSound(DragonSoundHandler handler, DragonEntity dragon,
                                         String key, String locator) {
         if ("step".equals(key) || "atroxiia_step".equals(key)) {

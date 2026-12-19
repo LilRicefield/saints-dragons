@@ -872,6 +872,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             multipart.getCollisionState().trigger(controller, animation);
         }
         triggerAnim(controller, animation);
+        if (AnimationHelper.MOVEMENT_CONTROLLER.equals(controller) && !level().isClientSide) {
+            soundHandler.onMovementAnimation(animation);
+        }
     }
 
     public void stopHitboxAnimation(String controller, String animation) {
@@ -879,6 +882,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             multipart.getCollisionState().stop(controller, animation);
         }
         stopTriggeredAnimation(controller, animation);
+        if (AnimationHelper.MOVEMENT_CONTROLLER.equals(controller) && !level().isClientSide) {
+            soundHandler.stopRestSound(animation);
+        }
     }
 
     public void playEatMovingSound() {
@@ -2331,6 +2337,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public final void sleepOnWakeUpImmediate() {
+        soundHandler.stopRestSound(null);
         onSleepWakeUpImmediate();
     }
 

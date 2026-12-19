@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.VarasuchusAnimationHandler;
+import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.VarasuchusAnimationHandler.TailguardMotion;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,6 +41,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
     private boolean parried;
     private boolean releaseRequested;
     private LivingEntity parriedTarget;
+    private String guardTrigger;
     private Phase phase = Phase.STARTUP;
     private int phaseTicks;
 
@@ -75,8 +77,11 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
             phase = Phase.STARTUP;
             phaseTicks = 0;
             dragon.lockRiderControls(VarasuchusStatProfile.TailguardAbility.CONTROL_LOCK_REFRESH_TICKS);
-            dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
-            dragon.getSoundHandler().playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_GUARDING.get(), 1.2f, 1.0f);
+            guardTrigger = TailguardMotion.GUARD.trigger(dragon);
+            dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, guardTrigger);
+            var guardSound = dragon.isInWaterOrBubble()
+                    ? ModSounds.VARASUCHUS_GUARDING_UNDERWATER : ModSounds.VARASUCHUS_GUARDING;
+            dragon.getSoundHandler().playClientSound(dragon, dragon.position(), guardSound.get(), 1.2f, 1.0f);
         }
     }
 
@@ -133,7 +138,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         phaseTicks = 0;
         Varasuchus dragon = getUser();
         dragon.lockRiderControls(PARRY_TICKS + BLEND_TICKS);
-        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_parry");
+        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, TailguardMotion.PARRY.trigger(dragon));
         dragon.getSoundHandler().playClientSound(dragon, dragon.position(), ModSounds.VARASUCHUS_PARRY.get(), 1.4f, 1.0f);
         applyParryHit();
         return true;
@@ -148,7 +153,7 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
         phaseTicks = 0;
         Varasuchus dragon = getUser();
         dragon.lockRiderControls(CANCEL_TICKS + BLEND_TICKS);
-        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard_cancel");
+        dragon.triggerHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, TailguardMotion.CANCEL.trigger(dragon));
     }
 
     private void applyParryHit() {
@@ -201,14 +206,15 @@ public class VarasuchusTailguardAbility extends DragonAbility<Varasuchus> {
 
     @Override
     public void end() {
-        if (isUsing() && (phase == Phase.STARTUP || phase == Phase.HOLD)) {
-            getUser().stopHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, "tailguard");
+        if (isUsing() && guardTrigger != null && (phase == Phase.STARTUP || phase == Phase.HOLD)) {
+            getUser().stopHitboxAnimation(VarasuchusAnimationHandler.MOVEMENT_CONTROLLER, guardTrigger);
         }
         super.end();
         resetState();
     }
 
     private void resetState() {
+        guardTrigger = null;
         parried = false;
         releaseRequested = false;
         parriedTarget = null;
