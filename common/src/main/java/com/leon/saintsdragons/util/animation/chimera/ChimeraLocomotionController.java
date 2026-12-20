@@ -93,8 +93,16 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
         return clip != null && clip.length() > 0 && Double.isFinite(clip.length()) ? clip : null;
     }
 
+    public boolean replacesTracks(Animation clip) {
+        return clip == idle && blending();
+    }
+
+    private boolean blending() {
+        return requested != null && !isPlayingTriggeredAnimation() && getAnimationState() != State.STOPPED;
+    }
+
     private boolean active(double tick) {
-        if (requested == null || isPlayingTriggeredAnimation() || getAnimationState() == State.STOPPED) {
+        if (!blending()) {
             entryTime = Double.NaN;
             return false;
         }

@@ -30,6 +30,7 @@
     "client.ClientPartTrackingMixin",
     "client.BlockElementRotationMixin",
     "client.AnimationKeyframeTimingMixin",
+    "client.ChimeraBaseTracksMixin",
     "client.FeatherFlareStunRenderMixin",
     "client.AirDismountInputMixin",
     "client.CameraMixin",

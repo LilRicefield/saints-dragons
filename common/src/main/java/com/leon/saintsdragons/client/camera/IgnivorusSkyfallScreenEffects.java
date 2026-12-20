@@ -16,6 +16,9 @@ public final class IgnivorusSkyfallScreenEffects {
     private static final float DISTANCE_FALLOFF = 80.0F;
     private static final List<Flash> flashes = new ArrayList<>();
     private static ClientLevel flashLevel;
+    private static final List<Ignivorus> dragons = new ArrayList<>();
+    private static ClientLevel dragonLevel;
+    private static long dragonScanTick;
 
     private IgnivorusSkyfallScreenEffects() {}
 
@@ -32,8 +35,8 @@ public final class IgnivorusSkyfallScreenEffects {
         if (mc.level == null || mc.player == null || mc.screen != null) return 1.0D;
 
         float fov = 0.0F;
-        for (var entity : mc.level.entitiesForRendering()) {
-            if (!(entity instanceof Ignivorus dragon) || !dragon.isAlive()) continue;
+        for (Ignivorus dragon : dragons(mc.level)) {
+            if (!dragon.isAlive()) continue;
             float elapsed = dragon.getSkyfallElapsedTicks(partialTick);
             if (elapsed < 0.0F) continue;
             float time = elapsed - IgnivorusSkyfallAbility.SKYFALL_EXPLOSION_TICK;
@@ -91,6 +94,19 @@ public final class IgnivorusSkyfallScreenEffects {
         }
         if (alpha > 0) graphics.fill(0, 0, width, height, (alpha << 24) | 0xFFFFFF);
         graphics.flush();
+    }
+
+    private static List<Ignivorus> dragons(ClientLevel level) {
+        long now = level.getGameTime();
+        if (dragonLevel != level || dragonScanTick != now) {
+            dragonLevel = level;
+            dragonScanTick = now;
+            dragons.clear();
+            for (var entity : level.entitiesForRendering()) {
+                if (entity instanceof Ignivorus dragon) dragons.add(dragon);
+            }
+        }
+        return dragons;
     }
 
     private static void updateFlashLevel(ClientLevel level) {
