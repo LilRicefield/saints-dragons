@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.navigation.GroundPathGeometry;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -416,7 +418,6 @@ final class AsyncGroundPathSearch {
                                        BlockPos candidate) {
         return withinBounds(candidate)
                 && withinRange(candidate)
-                && evaluateNode(candidate).usable()
                 && isTransitionClear(startKey, currentKey, current, candidate);
     }
 
@@ -469,27 +470,29 @@ final class AsyncGroundPathSearch {
         AABB nominalBody = bodyAt(node);
         boolean nominalWater = this.terrain.intersectsWater(nominalBody)
                 || this.surfaceOnly && this.terrain.intersectsWater(nominalBody.move(0, -0.5D, 0));
+        if (nominalWater && !this.allowWater) {
+            return NodeEvaluation.BLOCKED;
+        }
         double supportHeight = nominalWater
                 ? Double.NEGATIVE_INFINITY
                 : this.terrain.supportHeight(nominalBody);
-        boolean climbable = this.terrain.isClimbable(nominalBody);
+        if (!nominalWater && !Double.isFinite(supportHeight) && !this.terrain.isClimbable(nominalBody)) {
+            return NodeEvaluation.BLOCKED;
+        }
         double standingOffset = Double.isFinite(supportHeight)
                 ? supportHeight - nominalBody.minY
                 : 0.0D;
-        AABB body = nominalBody.move(0.0D, standingOffset, 0.0D);
+        AABB body = standingOffset == 0.0D ? nominalBody : nominalBody.move(0.0D, standingOffset, 0.0D);
         if (!this.terrain.isClear(body, Vec3.ZERO) || this.terrain.intersectsLava(body)) {
             return NodeEvaluation.BLOCKED;
         }
-        boolean water = nominalWater || this.terrain.intersectsWater(body);
+        boolean water = nominalWater || (standingOffset != 0.0D && this.terrain.intersectsWater(body));
         if (water && this.surfaceOnly && this.terrain.intersectsWater(new AABB(
                 body.minX, body.minY + 1.01D, body.minZ,
                 body.maxX, Math.max(body.maxY, body.minY + 1.1D), body.maxZ))) {
             return NodeEvaluation.BLOCKED;
         }
         if (water && !this.allowWater) {
-            return NodeEvaluation.BLOCKED;
-        }
-        if (!water && !Double.isFinite(supportHeight) && !climbable) {
             return NodeEvaluation.BLOCKED;
         }
         double malus = this.terrain.malus(body) + (water ? this.waterMalus : 0.0D);
@@ -618,25 +621,67 @@ final class AsyncGroundPathSearch {
     }
 
     private static final class SnapshotTerrainView implements TerrainView {
+        private static final int KNOWN = 1;
+        private static final int WATER = 1 << 1;
+        private static final int LAVA = 1 << 2;
+        private static final int LADDER = 1 << 3;
+        private static final int TREE = 1 << 4;
+        private static final int COLLISION = 1 << 5;
+
         private final ImmutableBlockSnapshot snapshot;
-        private final Predicate<BlockState> passableTreeBlocks;
-        private final Predicate<BlockState> ignoredBlocks;
+        private final boolean canPassThroughTrees;
         private final Map<BlockPathTypes, Float> pathMalus;
+        // Ground searches usually touch only a few heights. Allocate one 16x16 layer
+        // at a time and classify individual blocks lazily for this dragon's snapshot.
+        private final Long2ObjectOpenHashMap<byte[]> layers = new Long2ObjectOpenHashMap<>();
+        private final Long2FloatOpenHashMap penalties = new Long2FloatOpenHashMap();
+        private final Predicate<BlockPos> hasObstacle = pos -> (blockFlags(pos) & (COLLISION | LADDER)) == COLLISION;
+        private @Nullable AABB lastBody;
+        private int lastFlags;
 
         private SnapshotTerrainView(ImmutableBlockSnapshot snapshot,
                                     boolean canPassThroughTrees,
                                     Map<BlockPathTypes, Float> pathMalus) {
             this.snapshot = snapshot;
-            this.passableTreeBlocks = canPassThroughTrees
-                    ? DragonDestructionManager::isPassivelyBreakableTreeBlock
-                    : state -> false;
-            this.ignoredBlocks = state -> state.is(Blocks.LADDER) || this.passableTreeBlocks.test(state);
+            this.canPassThroughTrees = canPassThroughTrees;
             this.pathMalus = Map.copyOf(pathMalus);
+            this.penalties.defaultReturnValue(-1.0F);
+        }
+
+        private int blockFlags(BlockPos pos) {
+            int x = pos.getX();
+            int z = pos.getZ();
+            long key = BlockPos.asLong(x >> 4, pos.getY(), z >> 4);
+            byte[] layer = layers.get(key);
+            if (layer == null) {
+                layer = new byte[16 * 16];
+                layers.put(key, layer);
+            }
+            int index = (z & 15) << 4 | (x & 15);
+            if (layer[index] == 0) {
+                layer[index] = classify(pos);
+            }
+            return layer[index];
+        }
+
+        private byte classify(BlockPos pos) {
+            BlockState state = snapshot.getBlockState(pos);
+            FluidState fluid = state.getFluidState();
+            int flags = KNOWN;
+            if (fluid.is(FluidTags.WATER)) flags |= WATER;
+            if (fluid.is(FluidTags.LAVA)) flags |= LAVA;
+            if (state.is(Blocks.LADDER)) flags |= LADDER;
+            if (canPassThroughTrees && DragonDestructionManager.isPassivelyBreakableTreeBlock(state)) {
+                flags |= TREE;
+            } else if (snapshot.hasCollision(pos, state)) {
+                flags |= COLLISION;
+            }
+            return (byte) flags;
         }
 
         @Override
         public boolean isClear(AABB startBox, Vec3 movement) {
-            return VoxelAabbSweeper.isClear(this.snapshot, startBox, movement, this.ignoredBlocks);
+            return VoxelAabbSweeper.isGroundClear(snapshot, startBox, movement, hasObstacle);
         }
 
         @Override
@@ -653,12 +698,14 @@ final class AsyncGroundPathSearch {
                 for (int y = minY; y <= maxY; y++) {
                     for (int z = minZ; z <= maxZ; z++) {
                         cursor.set(x, y, z);
-                        if (this.passableTreeBlocks.test(this.snapshot.getBlockState(cursor))) {
+                        // Ladders can support a body even though they don't obstruct a sweep.
+                        if ((blockFlags(cursor) & COLLISION) == 0) {
                             continue;
                         }
-                        for (AABB obstacle : this.snapshot.collisionBoxes(cursor)) {
+                        List<AABB> boxes = snapshot.collisionBoxes(cursor);
+                        for (int i = 0; i < boxes.size(); i++) {
                             highestSupport = Math.max(highestSupport,
-                                    GroundPathGeometry.supportHeight(body, obstacle));
+                                    GroundPathGeometry.supportHeight(body, boxes.get(i)));
                         }
                     }
                 }
@@ -668,30 +715,22 @@ final class AsyncGroundPathSearch {
 
         @Override
         public boolean intersectsWater(AABB body) {
-            return intersectsFluid(body, true);
+            return (bodyFlags(body) & WATER) != 0;
         }
 
         @Override
         public boolean intersectsLava(AABB body) {
-            return intersectsFluid(body, false);
-        }
-
-        private boolean intersectsFluid(AABB body, boolean water) {
-            return anyBlock(body, state -> water
-                    ? state.getFluidState().is(FluidTags.WATER)
-                    : state.getFluidState().is(FluidTags.LAVA));
+            return (bodyFlags(body) & LAVA) != 0;
         }
 
         @Override
         public boolean isClimbable(AABB body) {
-            return anyBlock(body, state -> state.is(Blocks.LADDER));
+            return (bodyFlags(body) & LADDER) != 0;
         }
 
         @Override
         public double malus(AABB body) {
-            double result = anyBlock(body, this.passableTreeBlocks)
-                    ? TREE_NODE_MALUS
-                    : 0.0D;
+            double result = (bodyFlags(body) & TREE) != 0 ? TREE_NODE_MALUS : 0.0D;
             int minX = floorInside(body.minX);
             int maxX = floorInside(body.maxX - SUPPORT_EPSILON);
             int y = floorInside(body.minY + SUPPORT_EPSILON);
@@ -701,29 +740,38 @@ final class AsyncGroundPathSearch {
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     cursor.set(x, y, z);
-                    BlockState state = this.snapshot.getBlockState(cursor);
-                    if (this.passableTreeBlocks.test(state)) {
-                        continue;
-                    }
-                    BlockPathTypes pathType = state.is(Blocks.LADDER)
-                            ? BlockPathTypes.WALKABLE
-                            : WalkNodeEvaluator.getBlockPathTypeStatic(this.snapshot, cursor);
-                    if (pathType == BlockPathTypes.WATER
-                            || pathType == BlockPathTypes.WATER_BORDER
-                            || pathType == BlockPathTypes.LAVA) {
-                        continue;
-                    }
-                    float configuredMalus = this.pathMalus.getOrDefault(pathType, 0.0F);
-                    if (configuredMalus < 0.0F) {
-                        return Double.POSITIVE_INFINITY;
-                    }
-                    result = Math.max(result, configuredMalus);
+                    float penalty = blockPenalty(cursor);
+                    if (penalty == Float.POSITIVE_INFINITY) return Double.POSITIVE_INFINITY;
+                    result = Math.max(result, penalty);
                 }
             }
             return result;
         }
 
-        private boolean anyBlock(AABB body, Predicate<BlockState> predicate) {
+        private float blockPenalty(BlockPos.MutableBlockPos pos) {
+            // The vanilla evaluator can move its cursor and depends on neighboring blocks.
+            long key = pos.asLong();
+            float penalty = penalties.get(key);
+            if (penalty >= 0.0F) return penalty;
+
+            int flags = blockFlags(pos);
+            penalty = 0.0F;
+            if ((flags & TREE) == 0) {
+                BlockPathTypes type = (flags & LADDER) != 0
+                        ? BlockPathTypes.WALKABLE : WalkNodeEvaluator.getBlockPathTypeStatic(snapshot, pos);
+                if (type != BlockPathTypes.WATER && type != BlockPathTypes.WATER_BORDER && type != BlockPathTypes.LAVA) {
+                    penalty = pathMalus.getOrDefault(type, 0.0F);
+                    if (penalty < 0.0F) penalty = Float.POSITIVE_INFINITY;
+                }
+            }
+            penalties.put(key, penalty);
+            return penalty;
+        }
+
+        private int bodyFlags(AABB body) {
+            // One scan covers fluids, ladders and passable trees for the same immutable box.
+            if (body == lastBody) return lastFlags;
+            int flags = 0;
             int minX = floorInside(body.minX);
             int maxX = floorInside(body.maxX - SUPPORT_EPSILON);
             int minY = floorInside(body.minY + SUPPORT_EPSILON);
@@ -735,13 +783,13 @@ final class AsyncGroundPathSearch {
                 for (int y = minY; y <= maxY; y++) {
                     for (int z = minZ; z <= maxZ; z++) {
                         cursor.set(x, y, z);
-                        if (predicate.test(this.snapshot.getBlockState(cursor))) {
-                            return true;
-                        }
+                        flags |= blockFlags(cursor);
                     }
                 }
             }
-            return false;
+            lastBody = body;
+            lastFlags = flags;
+            return flags;
         }
 
         private static int floorInside(double coordinate) {

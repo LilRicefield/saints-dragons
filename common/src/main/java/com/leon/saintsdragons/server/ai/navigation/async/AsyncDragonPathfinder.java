@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.pathfinding.DragonPathSearchDebug;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -986,34 +987,8 @@ public final class AsyncDragonPathfinder {
         }
 
         boolean prepare(BooleanSupplier cancelled) {
-            boolean[] rawWater = new boolean[this.sizeX * this.sizeY * this.sizeZ];
-            boolean[] rawClear = new boolean[rawWater.length];
-            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-            for (int x = 0; x < this.sizeX; x++) {
-                for (int z = 0; z < this.sizeZ; z++) {
-                    for (int y = 0; y < this.sizeY; y++) {
-                        if (cancelled.getAsBoolean()) {
-                            return false;
-                        }
-                        cursor.set(this.minX + x, this.minY + y, this.minZ + z);
-                        int index = index(x, y, z, this.sizeX, this.sizeY);
-                        BlockState state = this.blocks.getBlockState(cursor);
-                        rawWater[index] = state.getFluidState().is(FluidTags.WATER);
-                        rawClear[index] = this.blocks.collisionBoxes(cursor).isEmpty();
-                    }
-                }
-            }
-
-            this.water = buildClearanceMap(
-                    rawWater,
-                    rawClear,
-                    this.sizeX,
-                    this.sizeY,
-                    this.sizeZ,
-                    this.horizontalClearance,
-                    this.verticalClearance
-            );
-            if (cancelled.getAsBoolean()) {
+            this.water = buildClearanceMap(cancelled);
+            if (this.water == null || cancelled.getAsBoolean()) {
                 return false;
             }
 
@@ -1051,115 +1026,41 @@ public final class AsyncDragonPathfinder {
             return true;
         }
 
-        static boolean[] buildClearanceMap(boolean[] rawWater,
-                                           boolean[] rawClear,
-                                           int sizeX,
-                                           int sizeY,
-                                           int sizeZ,
-                                           int horizontalClearance,
-                                           int verticalClearance) {
-            boolean[] passable = new boolean[rawWater.length];
-            int[] waterPrefix = buildVolumePrefix(rawWater, sizeX, sizeY, sizeZ);
-            int[] clearPrefix = buildVolumePrefix(rawClear, sizeX, sizeY, sizeZ);
-            int footprintWidth = horizontalClearance * 2 + 1;
-            int footprintArea = footprintWidth * footprintWidth;
-            int requiredClearVolume = footprintArea * verticalClearance;
-            for (int x = 0; x < sizeX; x++) {
-                for (int y = 0; y < sizeY; y++) {
-                    for (int z = 0; z < sizeZ; z++) {
-                        int center = index(x, y, z, sizeX, sizeY);
-                        if (!rawWater[center]) {
-                            continue;
-                        }
+        @Nullable
+        private boolean[] buildClearanceMap(BooleanSupplier cancelled) {
+            boolean[] passable = new boolean[sizeX * sizeY * sizeZ];
+            int width = horizontalClearance * 2 + 1;
+            int[] clearHeight = new int[sizeX];
+            int[] clearRows = new int[sizeX * sizeY];
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-                        int minClearX = x - horizontalClearance;
-                        int maxClearX = x + horizontalClearance + 1;
-                        int maxClearY = y + verticalClearance;
-                        int minClearZ = z - horizontalClearance;
-                        int maxClearZ = z + horizontalClearance + 1;
-                        if (minClearX < 0 || minClearZ < 0
-                                || maxClearX > sizeX || maxClearY > sizeY || maxClearZ > sizeZ) {
-                            continue;
+            // Scan from the top down. Only the base of each column must be water,
+            // but the dragon's full height must be free of collisions.
+            for (int z = 0; z < sizeZ; z++) {
+                Arrays.fill(clearHeight, 0);
+                for (int y = sizeY - 1; y >= 0; y--) {
+                    int clearWidth = 0;
+                    for (int x = 0; x < sizeX; x++) {
+                        if (cancelled.getAsBoolean()) {
+                            return null;
                         }
+                        cursor.set(minX + x, minY + y, minZ + z);
+                        BlockState state = blocks.getBlockState(cursor);
+                        clearHeight[x] = blocks.hasCollision(cursor, state) ? 0 : clearHeight[x] + 1;
+                        boolean usable = clearHeight[x] >= verticalClearance && state.getFluidState().is(FluidTags.WATER);
+                        clearWidth = usable ? clearWidth + 1 : 0;
 
-                        int waterCount = volumeCount(
-                                waterPrefix,
-                                sizeX,
-                                sizeY,
-                                minClearX,
-                                y,
-                                minClearZ,
-                                maxClearX,
-                                y + 1,
-                                maxClearZ
-                        );
-                        if (waterCount != footprintArea) {
-                            continue;
+                        // Count consecutive rows along Z that span the footprint along X.
+                        // Once the square is full, mark its center as passable.
+                        int row = x + y * sizeX;
+                        clearRows[row] = clearWidth >= width ? clearRows[row] + 1 : 0;
+                        if (clearRows[row] >= width) {
+                            passable[index(x - horizontalClearance, y, z - horizontalClearance)] = true;
                         }
-                        int clearCount = volumeCount(
-                                clearPrefix,
-                                sizeX,
-                                sizeY,
-                                minClearX,
-                                y,
-                                minClearZ,
-                                maxClearX,
-                                maxClearY,
-                                maxClearZ
-                        );
-                        passable[center] = clearCount == requiredClearVolume;
                     }
                 }
             }
             return passable;
-        }
-
-        private static int[] buildVolumePrefix(boolean[] values, int sizeX, int sizeY, int sizeZ) {
-            int prefixSizeX = sizeX + 1;
-            int prefixSizeY = sizeY + 1;
-            int[] prefix = new int[prefixSizeX * prefixSizeY * (sizeZ + 1)];
-            for (int z = 1; z <= sizeZ; z++) {
-                for (int y = 1; y <= sizeY; y++) {
-                    for (int x = 1; x <= sizeX; x++) {
-                        int cellPrefixIndex = prefixIndex(x, y, z, prefixSizeX, prefixSizeY);
-                        int valueIndex = index(x - 1, y - 1, z - 1, sizeX, sizeY);
-                        prefix[cellPrefixIndex] = (values[valueIndex] ? 1 : 0)
-                                + prefix[prefixIndex(x - 1, y, z, prefixSizeX, prefixSizeY)]
-                                + prefix[prefixIndex(x, y - 1, z, prefixSizeX, prefixSizeY)]
-                                + prefix[prefixIndex(x, y, z - 1, prefixSizeX, prefixSizeY)]
-                                - prefix[prefixIndex(x - 1, y - 1, z, prefixSizeX, prefixSizeY)]
-                                - prefix[prefixIndex(x - 1, y, z - 1, prefixSizeX, prefixSizeY)]
-                                - prefix[prefixIndex(x, y - 1, z - 1, prefixSizeX, prefixSizeY)]
-                                + prefix[prefixIndex(x - 1, y - 1, z - 1, prefixSizeX, prefixSizeY)];
-                    }
-                }
-            }
-            return prefix;
-        }
-
-        private static int volumeCount(int[] prefix,
-                                       int sizeX,
-                                       int sizeY,
-                                       int minX,
-                                       int minY,
-                                       int minZ,
-                                       int maxX,
-                                       int maxY,
-                                       int maxZ) {
-            int prefixSizeX = sizeX + 1;
-            int prefixSizeY = sizeY + 1;
-            return prefix[prefixIndex(maxX, maxY, maxZ, prefixSizeX, prefixSizeY)]
-                    - prefix[prefixIndex(minX, maxY, maxZ, prefixSizeX, prefixSizeY)]
-                    - prefix[prefixIndex(maxX, minY, maxZ, prefixSizeX, prefixSizeY)]
-                    - prefix[prefixIndex(maxX, maxY, minZ, prefixSizeX, prefixSizeY)]
-                    + prefix[prefixIndex(minX, minY, maxZ, prefixSizeX, prefixSizeY)]
-                    + prefix[prefixIndex(minX, maxY, minZ, prefixSizeX, prefixSizeY)]
-                    + prefix[prefixIndex(maxX, minY, minZ, prefixSizeX, prefixSizeY)]
-                    - prefix[prefixIndex(minX, minY, minZ, prefixSizeX, prefixSizeY)];
-        }
-
-        private static int prefixIndex(int x, int y, int z, int sizeX, int sizeY) {
-            return x + y * sizeX + z * sizeX * sizeY;
         }
 
         static int nearestWaterIndex(boolean[] water, int sizeX, int sizeY, int sizeZ, int x, int y, int z, int maxRadius) {

@@ -14,6 +14,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 import java.util.ArrayList;
@@ -46,21 +47,33 @@ public final class VoxelAabbSweeper {
     }
 
     static boolean isClear(ImmutableBlockSnapshot snapshot, AABB startBox, Vec3 movement) {
-        return isClear(snapshot, startBox, movement, state -> false, fluid -> false);
+        return isClear(snapshot, startBox, movement, null, null);
     }
 
     static boolean isClear(ImmutableBlockSnapshot snapshot,
                            AABB startBox,
                            Vec3 movement,
                            Predicate<BlockState> ignoredBlocks) {
-        return isClear(snapshot, startBox, movement, ignoredBlocks, fluid -> false);
+        return isClear(snapshot, startBox, movement, ignoredBlocks, null);
     }
 
     static boolean isClear(ImmutableBlockSnapshot snapshot,
                            AABB startBox,
                            Vec3 movement,
-                           Predicate<BlockState> ignoredBlocks,
-                           Predicate<FluidState> blockingFluids) {
+                           @Nullable Predicate<BlockState> ignoredBlocks,
+                           @Nullable Predicate<FluidState> blockingFluids) {
+        return scanSnapshot(snapshot, startBox, movement, ignoredBlocks, blockingFluids, null);
+    }
+
+    static boolean isGroundClear(ImmutableBlockSnapshot snapshot, AABB startBox, Vec3 movement,
+                                 Predicate<BlockPos> hasObstacle) {
+        return scanSnapshot(snapshot, startBox, movement, null, null, hasObstacle);
+    }
+
+    private static boolean scanSnapshot(ImmutableBlockSnapshot snapshot, AABB startBox, Vec3 movement,
+                                        @Nullable Predicate<BlockState> ignoredBlocks,
+                                        @Nullable Predicate<FluidState> blockingFluids,
+                                        @Nullable Predicate<BlockPos> hasObstacle) {
         AABB broadPhase = sweptBounds(startBox, movement);
         int minX = Mth.floor(broadPhase.minX + EPSILON);
         int minY = Mth.floor(broadPhase.minY + EPSILON);
@@ -69,28 +82,33 @@ public final class VoxelAabbSweeper {
         int maxY = Mth.floor(broadPhase.maxY - EPSILON);
         int maxZ = Mth.floor(broadPhase.maxZ - EPSILON);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        FluidSweep fluids = new FluidSweep(startBox, movement, blockingFluids);
+        FluidSweep fluids = blockingFluids == null ? null : new FluidSweep(startBox, movement, blockingFluids);
+        boolean needsState = ignoredBlocks != null || fluids != null;
 
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     cursor.set(x, y, z);
-                    BlockState state = snapshot.getBlockState(cursor);
-                    if (ignoredBlocks.test(state)) {
+                    if (hasObstacle != null && !hasObstacle.test(cursor)) {
                         continue;
                     }
-                    for (AABB obstacle : snapshot.collisionBoxes(cursor)) {
-                        if (collidesDuringSweep(startBox, movement, obstacle)) {
+                    BlockState state = needsState ? snapshot.getBlockState(cursor) : null;
+                    if (ignoredBlocks != null && ignoredBlocks.test(state)) {
+                        continue;
+                    }
+                    List<AABB> boxes = snapshot.collisionBoxes(cursor);
+                    for (int i = 0; i < boxes.size(); i++) {
+                        if (collidesDuringSweep(startBox, movement, boxes.get(i))) {
                             return false;
                         }
                     }
-                    if (!fluids.include(snapshot, cursor, state.getFluidState())) {
+                    if (fluids != null && !fluids.include(snapshot, cursor, state.getFluidState())) {
                         return false;
                     }
                 }
             }
         }
-        return fluids.isClear();
+        return fluids == null || fluids.isClear();
     }
 
     static boolean mayCollide(FlightObstacleMap obstacles, AABB startBox, Vec3 movement) {

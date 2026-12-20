@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.server.ai.navigation.async;
 
 import net.minecraft.world.entity.Mob;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +39,7 @@ final class ImmutableBlockSnapshot implements BlockGetter {
     private static final Map<BlockState, List<AABB>> STATIC_COLLISION_BOXES =
             new ConcurrentHashMap<>();
 
-    private final Map<Long, PalettedContainer<BlockState>> sections;
+    private final Long2ObjectMap<PalettedContainer<BlockState>> sections;
     private final Long2ObjectOpenHashMap<List<AABB>> collisionBoxCache = new Long2ObjectOpenHashMap<>();
     private final int minX;
     private final int minY;
@@ -58,7 +60,8 @@ final class ImmutableBlockSnapshot implements BlockGetter {
                                    int maxZ,
                                    int minBuildHeight,
                                    int height) {
-        this.sections = Map.copyOf(sections);
+        // Keep section lookups primitive during per-block scans.
+        this.sections = Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(sections));
         this.collisionBoxCache.putAll(dynamicCollisionBoxes);
         this.minX = minX;
         this.minY = minY;
@@ -206,11 +209,25 @@ final class ImmutableBlockSnapshot implements BlockGetter {
     }
 
     boolean mayCollide(BlockState state) {
-        return state.getBlock().hasDynamicShape()
-                || !STATIC_COLLISION_BOXES.computeIfAbsent(
-                        state,
-                        ignored -> resolveLocalCollisionBoxes(this, state, BlockPos.ZERO)
-                ).isEmpty();
+        return state.getBlock().hasDynamicShape() || !staticCollisionBoxes(state, BlockPos.ZERO).isEmpty();
+    }
+
+    // A volume scan only needs emptiness. Keep translated boxes lazy for the actual sweeps.
+    boolean hasCollision(BlockPos pos, BlockState state) {
+        if (state.getBlock().hasDynamicShape()) {
+            return !collisionBoxes(pos).isEmpty();
+        }
+        return !staticCollisionBoxes(state, pos).isEmpty();
+    }
+
+    private List<AABB> staticCollisionBoxes(BlockState state, BlockPos pos) {
+        List<AABB> cached = STATIC_COLLISION_BOXES.get(state);
+        if (cached != null) {
+            return cached;
+        }
+        return STATIC_COLLISION_BOXES.computeIfAbsent(
+                state, ignored -> resolveLocalCollisionBoxes(this, state, pos.immutable())
+        );
     }
 
     boolean contains(BlockPos pos) {
@@ -239,10 +256,7 @@ final class ImmutableBlockSnapshot implements BlockGetter {
             localBoxes = FULL_BLOCK_LOCAL;
         } else {
             // Minecraft bakes non-dynamic collision shapes into immutable BlockState caches.
-            localBoxes = STATIC_COLLISION_BOXES.computeIfAbsent(
-                    state,
-                    ignored -> resolveLocalCollisionBoxes(this, state, pos)
-            );
+            localBoxes = staticCollisionBoxes(state, pos);
         }
         return moveCollisionBoxes(localBoxes, pos);
     }

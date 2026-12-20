@@ -100,43 +100,63 @@ public class DragonFlightAnimationController<T extends RideableFlyingDragon> ext
         FlightBlend weights = poseWeights(partialTick);
         float poweredWeight = weights.powered();
         float sprintShare = weights.sprintShare();
+        float idleWeight = weights.idle();
         float diveWeight = glideDown == null ? 0.0F : weights.dive() * entryWeight;
+        // Use the mixer's exact endpoints after smoothing. Hover can mask the entire
+        // forward-flight blend even while the underlying stroke clock keeps running.
+        boolean useGlide = idleWeight < 1.0F && poweredWeight < 1.0F;
+        boolean usePowered = idleWeight < 1.0F && poweredWeight > 0.0F;
         double phase = animatable.getFlightBlend().phase(partialTick);
         double flapSourceTime = profile.clips().flap().sourceTick(phase, flap.length());
         double sprintSourceTime = profile.clips().sprint().sourceTick(phase, sprint.length());
         double idleSourceTime = profile.clips().idle().sourceTick(phase, idle.length());
+        double glideTime = loopTick(seekTime, glide.length());
         double flapTime = loopTick(flapSourceTime, flap.length());
         double sprintTime = loopTick(sprintSourceTime, sprint.length());
         double idleTime = loopTick(idleSourceTime, idle.length());
+        double flapExpressionTime = profile.clips().flap().continuousMolang() ? flapSourceTime : flapTime;
+        double sprintExpressionTime = profile.clips().sprint().continuousMolang() ? sprintSourceTime : sprintTime;
+        double idleExpressionTime = profile.clips().idle().continuousMolang() ? idleSourceTime : idleTime;
         double diveTime = diveWeight > 0.0F ? loopTick(seekTime, glideDown.length()) : 0.0D;
 
         // Replace this controller's channels without taking ownership of unauthored channels.
-        for (String name : entryChannels.keySet()) {
+        for (var channel : entryChannels.entrySet()) {
+            String name = channel.getKey();
             CoreGeoBone bone = bones.get(name);
             if (bone == null) continue;
-            BoneSnapshot initial = bone.getInitialSnapshot();
-            DragonAnimationSampler.sample(glideTracks.get(name), loopTick(seekTime, glide.length()), seekTime, glidePose);
-            DragonAnimationSampler.sample(flapTracks.get(name), flapTime,
-                    profile.clips().flap().continuousMolang() ? flapSourceTime : flapTime, flapPose);
-            DragonAnimationSampler.sample(sprintTracks.get(name), sprintTime,
-                    profile.clips().sprint().continuousMolang() ? sprintSourceTime : sprintTime, sprintPose);
-            DragonAnimationSampler.sample(idleTracks.get(name), idleTime,
-                    profile.clips().idle().continuousMolang() ? idleSourceTime : idleTime, idlePose);
-            mixer.mix(flapPose, sprintPose, sprintShare, mixedPose, initial);
-            mixer.mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
-            mixer.mix(mixedPose, idlePose, weights.idle(), mixedPose, initial);
-            if (entryWeight < 1.0F) {
-                float[] from = entryPose.get(name);
-                if (from != null) mixer.mix(from, mixedPose, entryWeight, mixedPose, initial);
+            BoneAnimationQueue queue = getBoneAnimationQueues().computeIfAbsent(name, ignored -> new BoneAnimationQueue(bone));
+            float[] from = entryWeight < 1.0F ? entryPose.get(name) : null;
+            if (from != null && entryWeight == 0.0F) {
+                writePose(queue, from, channel.getValue());
+                continue;
             }
+
+            BoneSnapshot initial = bone.getInitialSnapshot();
+            if (useGlide) {
+                DragonAnimationSampler.sample(glideTracks.get(name), glideTime, seekTime, glidePose);
+            }
+            if (usePowered) {
+                if (sprintShare < 1.0F) {
+                    DragonAnimationSampler.sample(flapTracks.get(name), flapTime, flapExpressionTime, flapPose);
+                }
+                if (sprintShare > 0.0F) {
+                    DragonAnimationSampler.sample(sprintTracks.get(name), sprintTime, sprintExpressionTime, sprintPose);
+                }
+                mixer.mix(flapPose, sprintPose, sprintShare, mixedPose, initial);
+            }
+            if (useGlide) mixer.mix(glidePose, mixedPose, poweredWeight, mixedPose, initial);
+            if (idleWeight > 0.0F) {
+                DragonAnimationSampler.sample(idleTracks.get(name), idleTime, idleExpressionTime, idlePose);
+                mixer.mix(mixedPose, idlePose, idleWeight, mixedPose, initial);
+            }
+            if (from != null) mixer.mix(from, mixedPose, entryWeight, mixedPose, initial);
             BoneAnimation diveTrack = diveWeight > 0.0F ? glideDownTracks.get(name) : null;
             if (diveTrack != null) {
                 DragonAnimationSampler.sample(diveTrack, diveTime, seekTime, glideDownPose);
                 float boneWeight = Math.min(diveWeight, profile.clips().diveBoneWeightLimits().getOrDefault(name, 1.0F));
                 mixDivePose(mixedPose, glideDownPose, boneWeight, initial, channels(diveTrack));
             }
-            BoneAnimationQueue queue = getBoneAnimationQueues().computeIfAbsent(name, ignored -> new BoneAnimationQueue(bone));
-            writePose(queue, mixedPose, entryChannels.get(name));
+            writePose(queue, mixedPose, channel.getValue());
         }
         if (entryWeight >= 1.0F && !actionChannels.isEmpty()) {
             actionChannels.clear();
