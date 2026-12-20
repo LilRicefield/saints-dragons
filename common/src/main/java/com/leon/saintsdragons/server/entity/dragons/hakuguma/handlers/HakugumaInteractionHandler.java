@@ -6,9 +6,11 @@ import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile.T
 import com.leon.saintsdragons.common.item.dragonfood.HeartyDragonMealItem;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
+import com.leon.saintsdragons.server.entity.component.DragonRegrowingPart;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -98,7 +100,7 @@ public final class HakugumaInteractionHandler extends AbstractDragonInteractionH
 
     @Override
     protected InteractionResult handleTamedInteraction(Player player, InteractionHand hand, ItemStack heldItem) {
-        if (HakugumaHarvestHandler.isShears(heldItem)) {
+        if (DragonRegrowingPart.isShears(heldItem)) {
             return dragon.shearTuft(player, hand);
         }
         if (dragon.isBaby()) {
@@ -113,6 +115,8 @@ public final class HakugumaInteractionHandler extends AbstractDragonInteractionH
             }
             return handleFeeding(player, heldItem);
         }
+        InteractionResult equipment = DragonSaddleInteractionHelper.handle(dragon, dragon, player, hand, heldItem);
+        if (equipment != InteractionResult.PASS) return equipment;
         if (!dragon.isOwnedBy(player) || player.isSpectator() || hand != InteractionHand.MAIN_HAND || !heldItem.isEmpty()) {
             return InteractionResult.PASS;
         }

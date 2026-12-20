@@ -63,13 +63,6 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
     }
 
     @Override
-    protected void endSection(DragonAbilitySection section) {
-        if (section != null && section.sectionType == STARTUP && !aerial) {
-            getUser().setGroundFeatherFlareLocked(false);
-        }
-    }
-
-    @Override
     protected boolean canContinueUsing() {
         return tryAbility() && getUser().isAerial() == aerial;
     }

@@ -4,6 +4,7 @@ import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.common.registry.ModAbilities;
+import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPreySearchMemory;
@@ -449,14 +450,15 @@ public final class SylvestriaWildHandler {
         double reach = approachDistance() + 1.0D;
         if (dragon.distanceToSqr(player) > reach * reach
                 || now() < lastFedAt(player) + Wild.TAME_FEED_INTERVAL_TICKS) return InteractionResult.CONSUME;
+        boolean heartyMeal = stack.is(ModItems.HEARTY_DRAGON_MEAL.get());
         if (!player.getAbilities().instabuild) stack.shrink(1);
-        acceptFeed(player);
+        acceptFeed(player, heartyMeal);
         return InteractionResult.CONSUME;
     }
 
-    private void acceptFeed(Player player) {
+    private void acceptFeed(Player player, boolean heartyMeal) {
         dragon.getImpressions().recordFeeding(player);
-        dragon.applyFeedingHunger(false);
+        dragon.applyFeedingHunger(heartyMeal);
         dragon.playEatingFeedback();
         dragon.level().broadcastEntityEvent(dragon, (byte) 7);
         if (feedings(player) >= Wild.TAME_FEEDS_REQUIRED) {
@@ -623,10 +625,11 @@ public final class SylvestriaWildHandler {
                         || dragon.isSleepLocked() || dragon.getActiveAbility() != null
                         || !DragonDemeanor.isCalm(player)) return;
                 ItemStack remainder = offering.getItem().copy();
+                boolean heartyMeal = remainder.is(ModItems.HEARTY_DRAGON_MEAL.get());
                 remainder.shrink(1);
                 if (remainder.isEmpty()) offering.discard();
                 else offering.setItem(remainder);
-                acceptFeed(player);
+                acceptFeed(player, heartyMeal);
             } else {
                 moveGround(context, offering.position(), false,
                         DragonGroundRequest.Arrival.within(Wild.THROWN_FOOD_EAT_RANGE));

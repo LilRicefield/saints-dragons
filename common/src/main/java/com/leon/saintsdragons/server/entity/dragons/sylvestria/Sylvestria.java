@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.item.dragonfood.HeartyDragonMealItem;
 import com.leon.saintsdragons.common.item.CreativeDragonToolItem;
 import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModBlocks;
@@ -20,10 +21,14 @@ import com.leon.saintsdragons.server.ai.dragonbrain.profiles.SylvestriaBrain;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelper;
+import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaAnimationHandler;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaHarvestHandler;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaWildHandler;
+import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.entity.part.SylvestriaCollisionState;
@@ -33,12 +38,15 @@ import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
+import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -48,12 +56,18 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -84,7 +98,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class Sylvestria extends RideableFlyingDragon implements MultipartDragon {
+public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.sylvestria.grumble1",
                     ModSounds.SYLVESTRIA_GRUMBLE_1, 1.0F, 1.0F, 0.0F, false, false, false)
@@ -110,12 +124,20 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_MOSS =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SADDLED =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final int CHEST_SLOTS = 15;
+    private static final String PREFIX = "entity.saintsdragons.sylvestria";
+    private static final String LANG = PREFIX + ".";
 
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final SylvestriaAnimationHandler animationHandler = new SylvestriaAnimationHandler(this);
     private final SylvestriaCollisionState collisionState = new SylvestriaCollisionState(this);
     private final SylvestriaWildHandler wildHandler = new SylvestriaWildHandler(this);
     private final SylvestriaHarvestHandler harvestHandler = new SylvestriaHarvestHandler(this);
+    private final SimpleContainer chestInventory = new SimpleContainer(CHEST_SLOTS);
     private final AnimationController<Sylvestria> movementController;
     private final AnimationController<Sylvestria> flightController;
     private final AnimationController<Sylvestria> vocalController;
@@ -189,6 +211,25 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
         stopHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, null);
     }
 
+    private InteractionResult feed(Player player, ItemStack food) {
+        if (tickCount < eatingUntil) {
+            player.displayClientMessage(Component.translatable(LANG + "still_eating", getName()), true);
+            return InteractionResult.CONSUME;
+        }
+        if (level().isClientSide) return InteractionResult.SUCCESS;
+        boolean heartyMeal = food.is(ModItems.HEARTY_DRAGON_MEAL.get());
+        if (!player.getAbilities().instabuild) food.shrink(1);
+        boolean wasHungry = applyFeedingHunger(heartyMeal);
+        playEatingFeedback();
+        if (isBaby()) return InteractionResult.CONSUME;
+        heal(heartyMeal ? HeartyDragonMealItem.getDragonHealAmount(this) : SylvestriaStatProfile.Entity.FEED_HEAL);
+        String key = getHealth() >= getMaxHealth()
+                ? (wasHungry ? "entity.saintsdragons.dragon.feeding" : LANG + "fed")
+                : LANG + "fed_partial";
+        player.displayClientMessage(Component.translatable(key, getName()), true);
+        return InteractionResult.CONSUME;
+    }
+
     @Override
     public void playEatingFeedback() {
         if (level().isClientSide || isDeadOrDying() || tickCount < eatingUntil) return;
@@ -213,6 +254,8 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
         entityData.define(DATA_PROWLING, false);
         entityData.define(DATA_HAS_HORNS, true);
         entityData.define(DATA_HAS_MOSS, true);
+        entityData.define(DATA_SADDLED, false);
+        entityData.define(DATA_HAS_CHEST, false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -285,6 +328,12 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
         applyConfiguredAttributes();
         wildHandler.load(tag);
         harvestHandler.load(tag);
+        boolean restoredChest = tag.getBoolean("SylvestriaHasChest");
+        setSaddle(restoredChest || tag.getBoolean("SylvestriaSaddled"));
+        setAttachedChest(restoredChest);
+        if (restoredChest && tag.contains("SylvestriaChestItems", Tag.TAG_LIST)) {
+            ItemData.loadContainer(chestInventory, tag.getList("SylvestriaChestItems", Tag.TAG_COMPOUND), level().registryAccess());
+        }
     }
 
     @Override
@@ -293,6 +342,11 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
         combatManager.saveToNBT(tag);
         wildHandler.save(tag);
         harvestHandler.save(tag);
+        tag.putBoolean("SylvestriaSaddled", hasSaddle());
+        tag.putBoolean("SylvestriaHasChest", hasAttachedChest());
+        if (hasAttachedChest()) {
+            tag.put("SylvestriaChestItems", ItemData.saveContainer(chestInventory, level().registryAccess()));
+        }
     }
 
     @Override
@@ -307,6 +361,7 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
 
     @Override
     protected void customServerAiStep() {
+        if (isTame() && isVehicle() && !hasSaddle()) ejectPassengers();
         if (!isGroundFeatherFlareLocked()) {
             DragonBrain.tick(DRAGON_BRAIN, this);
         }
@@ -331,6 +386,22 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
             return super.mobInteract(player, hand);
         }
         boolean client = level().isClientSide;
+        ItemStack food = player.getItemInHand(hand);
+        if (isBaby() && !isSleepLocked() && getActiveAbility() == null && getBabyComponent() != null) {
+            InteractionResult stunt = getBabyComponent().tryStuntGrowth(player, food, PREFIX,
+                    tickCount >= eatingUntil, 0, this::playEatingFeedback, ticks -> {});
+            if (stunt != InteractionResult.PASS) return stunt;
+        }
+        if (isFood(food)) {
+            if (isSleepLocked() || getActiveAbility() != null) return InteractionResult.sidedSuccess(client);
+            if (!isBaby() && player.isCrouching()) {
+                return DragonBreedingInteractionHelper.handleBreeding(this, player, food, () -> tickCount >= eatingUntil,
+                        LANG + "still_eating", 0, this::playEatingFeedback, ticks -> {});
+            }
+            return feed(player, food);
+        }
+        InteractionResult equipment = DragonSaddleInteractionHelper.handle(this, this, player, hand, food);
+        if (equipment != InteractionResult.PASS) return equipment;
         if (canOwnerCommand(player)) {
             if (!client) {
                 int command = getNextCommand();
@@ -338,15 +409,6 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
                 setCommand(command);
                 player.displayClientMessage(Component.translatable(
                         "entity.saintsdragons.all.command_" + command, getName()), true);
-            }
-            return InteractionResult.sidedSuccess(client);
-        }
-        ItemStack food = player.getItemInHand(hand);
-        if (isFood(food)) {
-            if (!client && tickCount >= eatingUntil && !isSleepLocked() && getActiveAbility() == null) {
-                if (!player.getAbilities().instabuild) food.shrink(1);
-                applyFeedingHunger(false);
-                playEatingFeedback();
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -360,6 +422,67 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
             }
         }
         return InteractionResult.sidedSuccess(client);
+    }
+
+    @Override
+    protected boolean canAddPassenger(@NotNull Entity passenger) {
+        return (!isTame() || hasSaddle()) && super.canAddPassenger(passenger);
+    }
+
+    @Override
+    public boolean hasSaddle() {
+        return entityData.get(DATA_SADDLED);
+    }
+
+    @Override
+    public void setSaddle(boolean saddled) {
+        if (!saddled && hasAttachedChest()) return;
+        entityData.set(DATA_SADDLED, saddled);
+        if (!saddled && isVehicle()) ejectPassengers();
+    }
+
+    @Override
+    public boolean hasAttachedChest() {
+        return entityData.get(DATA_HAS_CHEST);
+    }
+
+    @Override
+    public void setAttachedChest(boolean value) {
+        if (value && !hasSaddle()) return;
+        entityData.set(DATA_HAS_CHEST, value);
+        if (!value) chestInventory.clearContent();
+    }
+
+    @Override
+    public Container getAttachedChestInventory() {
+        return chestInventory;
+    }
+
+    @Override
+    public void removeAttachedChestAndDropContents() {
+        if (level().isClientSide || !hasAttachedChest()) return;
+        for (int slot = 0; slot < chestInventory.getContainerSize(); slot++) {
+            ItemStack stack = chestInventory.getItem(slot);
+            if (!stack.isEmpty()) {
+                spawnAtLocation(stack.copy());
+                chestInventory.setItem(slot, ItemStack.EMPTY);
+            }
+        }
+        setAttachedChest(false);
+        playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
+    }
+
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
+        if (!isAlive() || player.distanceToSqr(this) > 64.0D) return;
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, playerInventory, ignored) -> new DragonInventoryMenu(containerId, playerInventory, this),
+                getDisplayName()));
+    }
+
+    @Override
+    protected void onRiderOpenInventory(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) openEquipmentInventory(serverPlayer);
     }
 
     @Override
@@ -866,7 +989,8 @@ public class Sylvestria extends RideableFlyingDragon implements MultipartDragon 
 
     @Override
     protected boolean supportsRiderAction(DragonRiderAction action) {
-        return action == DragonRiderAction.ABILITY_USE || super.supportsRiderAction(action);
+        return action == DragonRiderAction.ABILITY_USE || action == DragonRiderAction.OPEN_INVENTORY
+                || super.supportsRiderAction(action);
     }
 
     @Override

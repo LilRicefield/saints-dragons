@@ -42,6 +42,15 @@
 					]
 				},
 				{
+					"name": "frontbodyChestLayer",
+					"parent": "frontbody",
+					"pivot": [0, 50, -20],
+					"cubes": [
+						{"origin": [-9, 36, -36], "size": [18, 20, 18], "uv": [190, 183]},
+						{"origin": [-1, 56, -34], "size": [2, 4, 15], "uv": [274, 208]}
+					]
+				},
+				{
 					"name": "passengerBone",
 					"parent": "frontbody",
 					"pivot": [0, 55, -27]
@@ -59,6 +68,15 @@
 						{"origin": [-4, 46, -49], "size": [8, 8, 14], "uv": [308, 7]},
 						{"origin": [-4, 46, -49], "size": [8, 8, 14], "inflate": 0.5, "uv": [0, 138]},
 						{"origin": [-4, 40, -41], "size": [8, 6, 6], "uv": [388, 0]}
+					]
+				},
+				{
+					"name": "neck1ControllerChestLayer",
+					"parent": "neck1Controller",
+					"pivot": [0, 52.75, -41],
+					"cubes": [
+						{"origin": [-6, 32, -45], "size": [12, 8, 8], "uv": [341, 205]},
+						{"origin": [-6, 40, -45], "size": [12, 15, 8], "uv": [341, 241]}
 					]
 				},
 				{

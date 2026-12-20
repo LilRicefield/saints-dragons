@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.sylvestria;
 
+import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
 import com.leon.saintsdragons.client.renderer.layer.NightEmissiveLayer;
 import com.leon.saintsdragons.client.model.sylvestria.SylvestriaModel;
 import com.leon.saintsdragons.client.renderer.RenderPassContext;
@@ -45,6 +46,10 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
     public SylvestriaRenderer(EntityRendererProvider.Context context) {
         super(context, new SylvestriaModel());
         addRenderLayer(new NightEmissiveLayer<>(this));
+        addRenderLayer(new DragonEquipmentLayer<>(this, Sylvestria::hasSaddle,
+                SaintsDragonsCommon.rl("textures/entity/sylvestria/sylvestria_saddle_layer.png")));
+        addRenderLayer(new DragonEquipmentLayer<>(this, Sylvestria::hasAttachedChest,
+                SaintsDragonsCommon.rl("textures/entity/sylvestria/sylvestria_chest_layer.png")));
         shadowRadius = 1.5F;
     }
 

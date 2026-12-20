@@ -49,6 +49,7 @@ public final class SylvestriaStatProfile {
         public static final int DEATH_ANIMATION_TICKS = 23;
         public static final int EAT_ANIMATION_TICKS = 28;
         public static final int BABY_EAT_ANIMATION_TICKS = 13;
+        public static final float FEED_HEAL = 10.0F;
 
         private Entity() {
         }
@@ -75,6 +76,9 @@ public final class SylvestriaStatProfile {
                 new DragonExplorationProfile(20 * 14, 12, 26, 54, 4, 19);
         public static final float WATER_ESCAPE_TURN_DEGREES = 8.0F;
         public static final double WATER_ESCAPE_SPEED = 0.12D;
+        public static final double BREED_SPEED = 1.0D;
+        public static final double BREED_PARTNER_RANGE = 20.0D;
+        public static final double BREED_DISTANCE_SQR = 16.0D;
         public static final int MELEE_CADENCE_TICKS = 20;
         public static final int COMBAT_LANDING_RETRY_TICKS = 10;
         public static final float COMBAT_TURN_DEGREES = 30.0F;
@@ -338,7 +342,7 @@ public final class SylvestriaStatProfile {
         public static final int SOUND_TAIL_TICKS = 2; //same shit above
         public static final float SOUND_VOLUME = 1.2F;
         public static final int REVEAL_TICK = 10;
-        public static final int ANIMATION_TICKS = 30;
+        public static final int ANIMATION_TICKS = 32;
         public static final int RECOVERY_TICKS = 4;
         public static final int COOLDOWN_TICKS = 60;
         public static final int TRANSITION_TICKS = 1;

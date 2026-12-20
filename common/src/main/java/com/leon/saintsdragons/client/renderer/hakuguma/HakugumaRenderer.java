@@ -1,9 +1,11 @@
 package com.leon.saintsdragons.client.renderer.hakuguma;
 
 import com.leon.saintsdragons.client.model.hakuguma.HakugumaModel;
+import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.HakugumaIceBurstParticles;
 import com.leon.saintsdragons.client.renderer.vfx.HakugumaIceChargeRenderer;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,6 +18,10 @@ public final class HakugumaRenderer extends DragonGeoEntityRenderer<Hakuguma> {
 
     public HakugumaRenderer(EntityRendererProvider.Context context) {
         super(context, new HakugumaModel());
+        addRenderLayer(new DragonEquipmentLayer<>(this, Hakuguma::hasSaddle,
+                SaintsDragonsCommon.rl("textures/entity/hakuguma/hakuguma_saddle.png")));
+        addRenderLayer(new DragonEquipmentLayer<>(this, Hakuguma::hasAttachedChest,
+                SaintsDragonsCommon.rl("textures/entity/hakuguma/hakuguma_chest.png")));
     }
 
     @Override

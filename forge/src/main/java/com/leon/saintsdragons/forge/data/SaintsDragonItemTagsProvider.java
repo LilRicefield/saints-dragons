@@ -227,8 +227,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(Items.SWEET_BERRIES)
                 .add(Items.COD)
                 .add(Items.SALMON)
-                .add(Items.TROPICAL_FISH)
-                .add(Items.PUFFERFISH);
+                .add(ModItems.HEARTY_DRAGON_MEAL.get());
 
         tag(ModTags.Items.DRAGON_FOODS)
                 .addTag(ModTags.Items.ATROXIIA_FOODS)

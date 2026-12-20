@@ -26,6 +26,7 @@ public class HeartyDragonMealItem extends Item {
             SaintsDragonsCommon.rl("ignivorus"), new DragonEffects(30.0F, true, false),
             SaintsDragonsCommon.rl("raevyx"), new DragonEffects(28.0F, true, true),
             SaintsDragonsCommon.rl("stegonaut"), new DragonEffects(18.0F, false, false),
+            SaintsDragonsCommon.rl("sylvestria"), new DragonEffects(28.0F, false, false),
             SaintsDragonsCommon.rl("varasuchus"), new DragonEffects(35.0F, true, false),
             SaintsDragonsCommon.rl("volitans"), new DragonEffects(28.0F, true, false)
     );

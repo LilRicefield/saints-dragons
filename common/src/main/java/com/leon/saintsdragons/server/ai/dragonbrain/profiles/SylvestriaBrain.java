@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowOwnerBehaviour;
@@ -47,7 +48,10 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
                         .build(),
                 fightGroup(new SetWalkTargetToAttackTargetBehaviour<>(combat::approachRange, combat::isMovementLocked),
                         combat),
-                idleGroup(new DragonFindFoodBehaviour<>(new SylvestriaHuntingStrategy()), new SylvestriaPerchBehaviour(),
+                idleGroup(new DragonFindFoodBehaviour<>(new SylvestriaHuntingStrategy()),
+                        new DragonBreedBehaviour<>(SylvestriaStatProfile.Brain.BREED_SPEED, Sylvestria.class,
+                                SylvestriaStatProfile.Brain.BREED_PARTNER_RANGE, SylvestriaStatProfile.Brain.BREED_DISTANCE_SQR),
+                        new SylvestriaPerchBehaviour(),
                         new DragonFollowOwnerBehaviour<>(SylvestriaStatProfile.Brain.OWNER_FOLLOW,
                                 dragon -> dragon.startTakeoffSequence(0.12D,
                                         SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS)),

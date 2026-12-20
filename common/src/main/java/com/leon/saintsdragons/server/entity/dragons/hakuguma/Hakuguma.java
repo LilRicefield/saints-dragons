@@ -9,6 +9,7 @@ import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModEntities;
+import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrain;
@@ -17,36 +18,47 @@ import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
+import com.leon.saintsdragons.server.entity.component.DragonRegrowingPart;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.controller.hakuguma.HakugumaRiderController;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaAnimationHandler;
-import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaHarvestHandler;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaTamingHandler;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
+import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.HakugumaCollisionState;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
+import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -74,7 +86,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public final class Hakuguma extends RideableGroundDragon implements MultipartDragon {
+public final class Hakuguma extends RideableGroundDragon implements DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
     private static final HakugumaBrain BRAIN = new HakugumaBrain();
     private static final ResourceKey<Structure> ROOST_STRUCTURE =
             ResourceKey.create(Registries.STRUCTURE, SaintsDragonsCommon.rl("hakuguma_roost"));
@@ -84,6 +96,11 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_SADDLED =
+            SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
+            SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.BOOLEAN);
+    private static final int CHEST_SLOTS = 15;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.hakuguma.grumble1",
                     () -> ModSounds.HAKUGUMA_GRUMBLE_1.get(), 1.0F, 0.95F, 0.1F, false, false, true)
@@ -96,7 +113,10 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
     private final HakugumaRiderController riderController = new HakugumaRiderController(this);
     private final HakugumaInteractionHandler interactionHandler = new HakugumaInteractionHandler(this);
     private final HakugumaTamingHandler tamingController = new HakugumaTamingHandler(this);
-    private final HakugumaHarvestHandler harvestHandler = new HakugumaHarvestHandler(this);
+    private final DragonRegrowingPart tuft = new DragonRegrowingPart(this, "HakugumaTuftRegrowthTicks",
+            DragonRegrowingPart::isShears, ModItems.HAKUGUMA_TUFT, () -> HakugumaStatProfile.Harvesting.TUFT_COUNT,
+            SoundEvents.SHEEP_SHEAR, grown -> {});
+    private final SimpleContainer chestInventory = new SimpleContainer(CHEST_SLOTS);
     private final DragonRoostComponent roostComponent = new DragonRoostComponent(this, ROOST_STRUCTURE,
             HakugumaStatProfile.Roost.PROFILE, HakugumaStatProfile.Roost.SLEEP_SETTLE_TICKS);
 
@@ -115,6 +135,8 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
         entityData.define(ICE_BREATH_START, -1L);
         entityData.define(DATA_TAMING_STUNNED, false);
         entityData.define(DATA_FEEDING_COOLDOWN, 0);
+        entityData.define(DATA_SADDLED, false);
+        entityData.define(DATA_HAS_CHEST, false);
     }
 
     public void setIceBreathActive(boolean active) {
@@ -214,6 +236,7 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
 
     @Override
     protected void customServerAiStep() {
+        if (isTame() && isVehicle() && !hasSaddle()) ejectPassengers();
         DragonBrain.tick(BRAIN, this);
         super.customServerAiStep();
     }
@@ -325,7 +348,12 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
         super.addAdditionalSaveData(tag);
         tag.putInt("FeedingCooldownTicks", Math.max(0, entityData.get(DATA_FEEDING_COOLDOWN)));
         tamingController.save(tag);
-        harvestHandler.save(tag);
+        tuft.save(tag);
+        tag.putBoolean("HakugumaSaddled", hasSaddle());
+        tag.putBoolean("HakugumaHasChest", hasAttachedChest());
+        if (hasAttachedChest()) {
+            tag.put("HakugumaChestItems", ItemData.saveContainer(chestInventory, level().registryAccess()));
+        }
     }
 
     @Override
@@ -336,20 +364,26 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
         }
         setFeedingCooldown(tag.getInt("FeedingCooldownTicks"));
         tamingController.load(tag);
-        harvestHandler.load(tag);
+        tuft.load(tag);
+        boolean restoredChest = tag.getBoolean("HakugumaHasChest");
+        setSaddle(restoredChest || tag.getBoolean("HakugumaSaddled"));
+        setAttachedChest(restoredChest);
+        if (restoredChest && tag.contains("HakugumaChestItems", Tag.TAG_LIST)) {
+            ItemData.loadContainer(chestInventory, tag.getList("HakugumaChestItems", Tag.TAG_COMPOUND), level().registryAccess());
+        }
     }
 
     public InteractionResult shearTuft(Player player, InteractionHand hand) {
-        return harvestHandler.shear(player, hand);
+        return tuft.harvest(player, hand);
     }
 
     public boolean hasTuft() {
-        return harvestHandler.hasTuft();
+        return tuft.isGrown();
     }
 
     @Override
     public int getMossRegrowthPercent() {
-        return harvestHandler.tuftRegrowthPercent();
+        return tuft.regrowthPercent();
     }
 
     @Override
@@ -617,7 +651,7 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
             tickSitTransition(sitTicks, sitTicks,
                     animationHandler::triggerSitDownAnimation, animationHandler::triggerSitUpAnimation);
             tickAnimationStates();
-            harvestHandler.tick();
+            tuft.tick();
             roostComponent.tick();
             spawnPendingFamilyBabies(ModEntities.HAKUGUMA.get(), Hakuguma::applyConfiguredAttributes);
             tickAmbientGrumble();
@@ -670,7 +704,69 @@ public final class Hakuguma extends RideableGroundDragon implements MultipartDra
 
     @Override
     protected boolean supportsRiderAction(DragonRiderAction action) {
-        return action == DragonRiderAction.ABILITY_USE || super.supportsRiderAction(action);
+        return action == DragonRiderAction.ABILITY_USE || action == DragonRiderAction.OPEN_INVENTORY
+                || super.supportsRiderAction(action);
+    }
+
+    @Override
+    protected boolean canAddPassenger(@NotNull Entity passenger) {
+        return (!isTame() || hasSaddle()) && super.canAddPassenger(passenger);
+    }
+
+    @Override
+    public boolean hasSaddle() {
+        return entityData.get(DATA_SADDLED);
+    }
+
+    @Override
+    public void setSaddle(boolean saddled) {
+        if (!saddled && hasAttachedChest()) return;
+        entityData.set(DATA_SADDLED, saddled);
+        if (!saddled && isVehicle()) ejectPassengers();
+    }
+
+    @Override
+    public boolean hasAttachedChest() {
+        return entityData.get(DATA_HAS_CHEST);
+    }
+
+    @Override
+    public void setAttachedChest(boolean value) {
+        if (value && !hasSaddle()) return;
+        entityData.set(DATA_HAS_CHEST, value);
+        if (!value) chestInventory.clearContent();
+    }
+
+    @Override
+    public Container getAttachedChestInventory() {
+        return chestInventory;
+    }
+
+    @Override
+    public void removeAttachedChestAndDropContents() {
+        if (level().isClientSide || !hasAttachedChest()) return;
+        for (int slot = 0; slot < chestInventory.getContainerSize(); slot++) {
+            ItemStack stack = chestInventory.getItem(slot);
+            if (!stack.isEmpty()) {
+                spawnAtLocation(stack.copy());
+                chestInventory.setItem(slot, ItemStack.EMPTY);
+            }
+        }
+        setAttachedChest(false);
+        playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
+    }
+
+    @Override
+    public void openEquipmentInventory(ServerPlayer player) {
+        if (!isAlive() || player.distanceToSqr(this) > 64.0D) return;
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, playerInventory, ignored) -> new DragonInventoryMenu(containerId, playerInventory, this),
+                getDisplayName()));
+    }
+
+    @Override
+    protected void onRiderOpenInventory(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) openEquipmentInventory(serverPlayer);
     }
 
     @Override
