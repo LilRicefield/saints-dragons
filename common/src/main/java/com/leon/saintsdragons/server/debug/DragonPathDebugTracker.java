@@ -113,7 +113,7 @@ public final class DragonPathDebugTracker {
         }
 
         if (current != null) clearDisplay(player, current.mode);
-        Mode mode = player.isCreative() ? MODES.getOrDefault(player.getUUID(), Mode.GENERAL) : Mode.COMBAT;
+        Mode mode = modeFor(player);
         TRACKED_DRAGONS.put(player.getUUID(), new TrackingEntry(dragon.getUUID(), mode));
         refreshActiveSearchDebug();
         player.displayClientMessage(
@@ -142,8 +142,7 @@ public final class DragonPathDebugTracker {
         while (iterator.hasNext()) {
             Map.Entry<UUID, TrackingEntry> tracked = iterator.next();
             ServerPlayer player = server.getPlayerList().getPlayer(tracked.getKey());
-            if (player == null || !DragonDebugAccess.canUse(player)
-                    || (tracked.getValue().mode == Mode.GENERAL && !player.isCreative())) {
+            if (player == null || !DragonDebugAccess.canUse(player)) {
                 if (player != null) clearDisplay(player, tracked.getValue().mode);
                 iterator.remove();
                 trackingChanged = true;
@@ -166,12 +165,12 @@ public final class DragonPathDebugTracker {
         }
     }
 
+    private static Mode modeFor(ServerPlayer player) {
+        return MODES.getOrDefault(player.getUUID(), Mode.GENERAL);
+    }
+
     public static boolean setMode(ServerPlayer player, Mode mode) {
         if (!DragonDebugAccess.canUse(player)) return false;
-        if (mode == Mode.GENERAL && !player.isCreative()) {
-            player.sendSystemMessage(Component.literal("General debug requires Creative mode. Combat debug is available in Survival."));
-            return false;
-        }
         MODES.put(player.getUUID(), mode);
         TrackingEntry entry = TRACKED_DRAGONS.get(player.getUUID());
         if (entry != null && entry.mode != mode) {
@@ -218,7 +217,7 @@ public final class DragonPathDebugTracker {
 
     public static boolean setVisionLayer(ServerPlayer player, int layer, boolean enabled) {
         TrackingEntry tracking = TRACKED_DRAGONS.get(player.getUUID());
-        if (!player.isCreative() || !DragonDebugAccess.canUse(player) || tracking == null || tracking.mode != Mode.GENERAL) return false;
+        if (!DragonDebugAccess.canUse(player) || tracking == null || tracking.mode != Mode.GENERAL) return false;
         tracking.visionLayers = enabled ? tracking.visionLayers | layer : tracking.visionLayers & ~layer;
         Entity entity = player.serverLevel().getEntity(tracking.dragonId);
         if (entity instanceof DragonEntity dragon) {

@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
-    private static final int WATER_ENTRY_TRANSITION_TIMEOUT = 30;
+    private static final int WATER_ENTRY_TRANSITION_TIMEOUT = 40;
     private static final int FAILED_ENTRY_MEMORY_TICKS = 100;
 
     @Nullable
@@ -209,6 +209,10 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
             nextWaterEntryAttemptAt = context.gameTime() + 20;
             return false;
         }
+        if (waterEntryTarget != null && DragonWaterEntryTargeting.isCloseEnoughToEnter(dragon, waterEntryTarget)) {
+            beginWaterEntry(context);
+            return true;
+        }
         DragonGroundRequest request = targetingWaterEntry
                 ? DragonGroundRequest.travel(resolvedPathTarget, true,
                         DragonGroundRequest.Arrival.atPosition(0.75D))
@@ -225,7 +229,6 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
                 || !dragon.canSwim()
                 || dragon.isInWaterOrBubble()
                 || attackTarget == null
-                || !context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false)
                 || !DragonTargetingHelper.isMovementAnchorInWater(attackTarget)) {
             targetingWaterEntry = false;
             waterEntryTarget = null;
@@ -248,7 +251,6 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         return target != null
                 && target.isAlive()
-                && context.memories().get(DragonMemories.TARGET_VISIBLE).orElse(false)
                 && DragonTargetingHelper.isMovementAnchorInWater(target);
     }
 

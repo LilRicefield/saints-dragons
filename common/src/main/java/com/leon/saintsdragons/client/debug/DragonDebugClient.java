@@ -33,7 +33,7 @@ public final class DragonDebugClient {
 
     public static boolean scroll(double delta) {
         var mc = Minecraft.getInstance();
-        if (delta == 0 || !allowed() || !mc.player.isCreative() || mc.screen != null || !Screen.hasShiftDown()
+        if (delta == 0 || !allowed() || mc.screen != null || !Screen.hasShiftDown()
                 || !mc.player.getMainHandItem().is(Items.DEBUG_STICK) && !mc.player.getOffhandItem().is(Items.DEBUG_STICK)) {
             return false;
         }
@@ -62,30 +62,24 @@ public final class DragonDebugClient {
             clear();
             return;
         }
-        if (client.player.isCreative()) {
-            DragonPathDebugClient.tick();
-            DragonBrainDebugClient.tick();
-            DragonVisionDebugClient.tick();
-        } else {
-            clearGeneral();
-        }
+        DragonPathDebugClient.tick();
+        DragonBrainDebugClient.tick();
+        DragonVisionDebugClient.tick();
         DragonAbilityDebugClient.tick();
     }
 
     public static void renderWorld(PoseStack stack, Vec3 camera) {
         if (!allowed()) return;
-        if (Minecraft.getInstance().player.isCreative()) {
-            DragonVisionDebugRenderer.render(stack, camera);
-            DragonPathDebugRenderer.render(stack, camera);
-            DragonBrainDebugRenderer.render(stack, camera);
-        }
+        DragonVisionDebugRenderer.render(stack, camera);
+        DragonPathDebugRenderer.render(stack, camera);
+        DragonBrainDebugRenderer.render(stack, camera);
         DragonCombatDebugOverlay.renderMarkers(stack, camera);
         DragonAbilityDebugClient.render(stack, camera);
     }
 
     public static void renderHud(GuiGraphics graphics, int width, int height) {
         if (!allowed()) return;
-        if (Minecraft.getInstance().player.isCreative()) DragonBrainDebugHud.render(graphics, width, height);
+        DragonBrainDebugHud.render(graphics, width, height);
         DragonCombatDebugOverlay.renderHud(graphics, width);
     }
 }

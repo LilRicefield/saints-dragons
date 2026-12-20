@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.debug;
 
+import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.server.entity.variant.DragonCommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,10 +15,11 @@ public final class DragonDebugAccess {
     private DragonDebugAccess() {}
 
     public static boolean allowsAccount(UUID id) {
-        return OWNER.equals(id);
+        return Services.PLATFORM.isDevelopmentEnvironment() || OWNER.equals(id);
     }
 
     private static boolean authorized(ServerPlayer player) {
+        if (Services.PLATFORM.isDevelopmentEnvironment()) return true;
         return allowsAccount(player.getUUID()) && (player.server.usesAuthentication()
                 || player.server.isSingleplayerOwner(player.getGameProfile()));
     }

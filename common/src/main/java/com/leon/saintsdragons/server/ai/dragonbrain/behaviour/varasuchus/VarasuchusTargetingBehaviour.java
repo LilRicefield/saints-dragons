@@ -157,7 +157,7 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
         if (Source.RETALIATION.debugName.equals(source)
                 || Source.OWNER_HURT.debugName.equals(source)
                 || Source.OWNER_ATTACKED.debugName.equals(source)
-                || dragon.isInWaterOrBubble() && target.isInWaterOrBubble()) {
+                || target.isInWaterOrBubble()) {
             range *= COMMITTED_RETENTION_MULTIPLIER;
         }
         return dragon.distanceToSqr(target) <= range * range;
