@@ -19,12 +19,17 @@ import org.jetbrains.annotations.NotNull;
 public class ForgeDragonPart extends PartEntity<Entity> implements DragonPartEntity {
     public final String partName;
     private final int partIndex;
+    private final ForgeDragonPartManager manager;
     private EntityDimensions size = EntityDimensions.scalable(1.0F, 1.0F);
     private float damageMultiplier = 1.0f;
 
     public ForgeDragonPart(Entity parent, int index) {
-        super(parent);
+        this(parent, index, null);
+    }
 
+    ForgeDragonPart(Entity parent, int index, ForgeDragonPartManager manager) {
+        super(parent);
+        this.manager = manager;
         this.partIndex = index;
         var region = ((MultipartDragon) parent).getCollisionState().regions().get(index);
         this.partName = region.name();
@@ -46,6 +51,15 @@ public class ForgeDragonPart extends PartEntity<Entity> implements DragonPartEnt
     }
 
     @Override public int getPartIndex() { return partIndex; }
+
+    ForgeDragonPartManager manager() {
+        return manager;
+    }
+
+    public void invalidateEnvelope() {
+        // Entity's constructor also sets its box, before the manager is assigned.
+        if (manager != null) manager.invalidateEnvelope();
+    }
 
     @Override
     public void updateBounds(AABB bounds) {

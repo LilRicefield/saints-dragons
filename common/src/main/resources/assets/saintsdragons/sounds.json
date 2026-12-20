@@ -64,6 +64,50 @@
       }
     ]
   },
+  "sylvestria_down": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sylvestria_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sylvestria_wake_up": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sylvestria_up": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "sylvestria_die": {
     "subtitle": "subtitles.saintsdragons.sylvestria_die",
     "sounds": [
@@ -3031,6 +3075,50 @@
       {
         "name": "saintsdragons:entity/hakuguma/claw_left_end",
         "attenuation_distance": 20
+      }
+    ]
+  },
+  "hakuguma_down": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "hakuguma_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "hakuguma_wake_up": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "hakuguma_up": {
+    "subtitle": "subtitles.saintsdragons.hakuguma_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/hakuguma/hakuguma_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
       }
     ]
   },

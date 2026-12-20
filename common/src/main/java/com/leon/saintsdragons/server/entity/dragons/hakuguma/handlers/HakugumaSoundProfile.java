@@ -17,6 +17,18 @@ public class HakugumaSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public int getRestClipTicks(String clip, int transitionTicks) {
+        // Full Ogg durations rounded up to ticks.
+        return switch (clip) {
+            case "down" -> 40;
+            case "fall_asleep" -> 44;
+            case "wake_up" -> 27;
+            case "up" -> 39;
+            default -> transitionTicks;
+        };
+    }
+
+    @Override
     public double getMovingSoundBroadcastRange(DragonEntity dragon, SoundEvent sound) {
         var id = sound.getLocation();
         return SaintsDragonsCommon.MOD_ID.equals(id.getNamespace())

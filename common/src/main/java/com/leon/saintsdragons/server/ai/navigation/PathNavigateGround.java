@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 
 public class PathNavigateGround extends GroundPathNavigation {
@@ -296,45 +297,37 @@ public class PathNavigateGround extends GroundPathNavigation {
             waypointTolerance = Math.min(waypointTolerance, finalWaypointTolerance);
         }
 
-        if (this.tryShortcut(path, actualEntityPos, pathLength)) {
-            if (this.isAt(path, waypointTolerance)
-                    || this.atElevationChange(path)
-                    && this.isAt(path, Math.min(this.mob.getBbWidth() * 0.5F, waypointTolerance))) {
-                path.setNextNodeIndex(path.getNextNodeIndex() + 1);
-            }
+        if (this.tryShortcut(path, actualEntityPos, pathLength) && this.isAt(path, waypointTolerance)) {
+            path.setNextNodeIndex(path.getNextNodeIndex() + 1);
         }
         this.doStuckDetection(entityPos);
     }
 
     private boolean isAt(Path path, float threshold) {
-        final Vec3 pathPos = this.getNextGroundedPathPosition(path);
+        Vec3 node = path.getEntityPosAtNode(this.mob, path.getNextNodeIndex());
+        if (Mth.abs((float) (this.mob.getX() - node.x)) >= threshold
+                || Mth.abs((float) (this.mob.getZ() - node.z)) >= threshold) {
+            return false;
+        }
+        Vec3 pathPos = groundedPosition(node);
         final double verticalOffset = this.mob.getY() - pathPos.y;
         final boolean reachedAscendingElevation = verticalOffset >= 0.0D
                 || this.mob.onGround()
                 && verticalOffset >= -MAX_GROUNDED_ASCENDING_WAYPOINT_OFFSET
                 || surfaceTravelAllowed && this.mob.isInWaterOrBubble()
                 && Double.isFinite(surfaceTravelY(pathPos)) && verticalOffset >= -0.5D;
-        return Mth.abs((float) (this.mob.getX() - pathPos.x)) < threshold &&
-                Mth.abs((float) (this.mob.getZ() - pathPos.z)) < threshold &&
-                reachedAscendingElevation &&
-                verticalOffset <= MAX_DESCENDING_WAYPOINT_OFFSET;
-    }
-
-    private boolean atElevationChange(Path path) {
-        final int curr = path.getNextNodeIndex();
-        final int end = Math.min(path.getNodeCount(), curr + Mth.ceil(this.mob.getBbWidth() * 0.5F) + 1);
-        final int currY = path.getNode(curr).y;
-        for (int i = curr + 1; i < end; i++) {
-            if (path.getNode(i).y != currY) {
-                return true;
-            }
-        }
-        return false;
+        return reachedAscendingElevation && verticalOffset <= MAX_DESCENDING_WAYPOINT_OFFSET;
     }
 
     private boolean tryShortcut(Path path, Vec3 entityPos, int pathLength) {
         for (int i = pathLength; --i > path.getNextNodeIndex(); ) {
-            final Vec3 vec = this.getGroundedPathPosition(path, i).subtract(entityPos);
+            Vec3 node = path.getEntityPosAtNode(this.mob, i);
+            double dx = node.x - entityPos.x;
+            double dz = node.z - entityPos.z;
+            if (dx * dx + dz * dz > MAX_SHORTCUT_DISTANCE * MAX_SHORTCUT_DISTANCE) {
+                continue;
+            }
+            Vec3 vec = new Vec3(dx, this.getGroundY(node) - entityPos.y, dz);
             if (vec.lengthSqr() > MAX_SHORTCUT_DISTANCE * MAX_SHORTCUT_DISTANCE) {
                 continue;
             }
@@ -354,15 +347,14 @@ public class PathNavigateGround extends GroundPathNavigation {
     private boolean hasClearGroundPath(Vec3 movement, boolean allowOverhang) {
         return GroundPathGeometry.canShortcut(this.mob.getBoundingBox(), movement,
                 (body, delta) -> VoxelAabbSweeper.isClear(this.level, this.mob, body, delta),
-                body -> hasSafeShortcutSupport(body, allowOverhang));
+                new ShortcutSupport(allowOverhang));
     }
 
     private Vec3 getNextGroundedPathPosition(Path path) {
-        return this.getGroundedPathPosition(path, path.getNextNodeIndex());
+        return groundedPosition(path.getEntityPosAtNode(this.mob, path.getNextNodeIndex()));
     }
 
-    private Vec3 getGroundedPathPosition(Path path, int nodeIndex) {
-        Vec3 pathPos = path.getEntityPosAtNode(this.mob, nodeIndex);
+    private Vec3 groundedPosition(Vec3 pathPos) {
         return new Vec3(pathPos.x, this.getGroundY(pathPos), pathPos.z);
     }
 
@@ -375,11 +367,15 @@ public class PathNavigateGround extends GroundPathNavigation {
         return Double.isFinite(support) ? support : super.getGroundY(pathPos);
     }
 
-    private double findSupportHeight(AABB body) {
+    private Iterable<VoxelShape> supportShapes(AABB body) {
         AABB below = new AABB(body.minX, body.minY - GroundPathGeometry.MAX_SUPPORT_GAP, body.minZ,
                 body.maxX, body.minY + GroundPathGeometry.SUPPORT_EPSILON, body.maxZ);
+        return this.level.getBlockCollisions(this.mob, below);
+    }
+
+    private double findSupportHeight(AABB body) {
         double highestSurfaceY = Double.NEGATIVE_INFINITY;
-        for (VoxelShape shape : this.level.getBlockCollisions(this.mob, below)) {
+        for (VoxelShape shape : supportShapes(body)) {
             for (AABB obstacle : shape.toAabbs()) {
                 highestSurfaceY = Math.max(highestSurfaceY, GroundPathGeometry.supportHeight(body, obstacle));
             }
@@ -387,25 +383,59 @@ public class PathNavigateGround extends GroundPathNavigation {
         return highestSurfaceY;
     }
 
-    private boolean hasSafeShortcutSupport(AABB body, boolean allowOverhang) {
-        double support = findSupportHeight(body);
-        if (!Double.isFinite(support) || Math.abs(support - body.minY) > GroundPathGeometry.SUPPORT_EPSILON) {
-            return false;
-        }
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int y = Mth.floor(body.minY + GroundPathGeometry.SUPPORT_EPSILON);
-        for (int x = Mth.floor(body.minX); x <= Mth.floor(body.maxX - GroundPathGeometry.SUPPORT_EPSILON); x++) {
-            for (int z = Mth.floor(body.minZ); z <= Mth.floor(body.maxZ - GroundPathGeometry.SUPPORT_EPSILON); z++) {
-                cursor.set(x, y, z);
-                BlockPathTypes type = WalkNodeEvaluator.getBlockPathTypeStatic(this.level, cursor);
-                if ((!allowOverhang && type == BlockPathTypes.OPEN)
-                        || type == BlockPathTypes.LAVA || type == BlockPathTypes.WATER
-                        || type == BlockPathTypes.WATER_BORDER || this.mob.getPathfindingMalus(type) != 0.0F) {
-                    return false;
+    private boolean hasLevelSupport(AABB body) {
+        // A shortcut only needs one surface touching the feet. Waypoints need the highest surface.
+        for (VoxelShape shape : supportShapes(body)) {
+            for (AABB obstacle : shape.toAabbs()) {
+                double height = GroundPathGeometry.supportHeight(body, obstacle);
+                if (Math.abs(height - body.minY) <= GroundPathGeometry.SUPPORT_EPSILON) {
+                    return true;
                 }
             }
         }
-        return true;
+        return false;
+    }
+
+    // One instance per straight sweep. A cell stays inside the footprint for a contiguous
+    // run of samples, so only cells outside the previous footprint need classification.
+    private final class ShortcutSupport implements Predicate<AABB> {
+        private final boolean allowOverhang;
+        private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        private int previousY = Integer.MIN_VALUE;
+        private int previousMinX, previousMaxX, previousMinZ, previousMaxZ;
+
+        private ShortcutSupport(boolean allowOverhang) {
+            this.allowOverhang = allowOverhang;
+        }
+
+        @Override
+        public boolean test(AABB body) {
+            if (!hasLevelSupport(body)) return false;
+
+            int y = Mth.floor(body.minY + GroundPathGeometry.SUPPORT_EPSILON);
+            int minX = Mth.floor(body.minX);
+            int maxX = Mth.floor(body.maxX - GroundPathGeometry.SUPPORT_EPSILON);
+            int minZ = Mth.floor(body.minZ);
+            int maxZ = Mth.floor(body.maxZ - GroundPathGeometry.SUPPORT_EPSILON);
+            for (int x = minX; x <= maxX; x++) {
+                boolean knownColumn = y == previousY && x >= previousMinX && x <= previousMaxX;
+                for (int z = minZ; z <= maxZ; z++) {
+                    if (knownColumn && z >= previousMinZ && z <= previousMaxZ) continue;
+                    BlockPathTypes type = WalkNodeEvaluator.getBlockPathTypeStatic(level, cursor.set(x, y, z));
+                    if ((!allowOverhang && type == BlockPathTypes.OPEN)
+                            || type == BlockPathTypes.LAVA || type == BlockPathTypes.WATER
+                            || type == BlockPathTypes.WATER_BORDER || mob.getPathfindingMalus(type) != 0.0F) {
+                        return false;
+                    }
+                }
+            }
+            previousY = y;
+            previousMinX = minX;
+            previousMaxX = maxX;
+            previousMinZ = minZ;
+            previousMaxZ = maxZ;
+            return true;
+        }
     }
 
     @Override

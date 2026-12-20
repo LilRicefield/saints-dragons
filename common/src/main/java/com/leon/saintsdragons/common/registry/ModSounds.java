@@ -353,6 +353,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SYLVESTRIA_FEATHER_FLARE_AIR = registerSound("sylvestria_feather_flare_air");
     public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING = registerSound("sylvestria_clawing");
     public static final Supplier<SoundEvent> SYLVESTRIA_CLAWING_AIR = registerSound("sylvestria_clawing_air");
+    public static final Supplier<SoundEvent> SYLVESTRIA_DOWN = registerSound("sylvestria_down");
+    public static final Supplier<SoundEvent> SYLVESTRIA_FALL_ASLEEP = registerSound("sylvestria_fall_asleep");
+    public static final Supplier<SoundEvent> SYLVESTRIA_WAKE_UP = registerSound("sylvestria_wake_up");
+    public static final Supplier<SoundEvent> SYLVESTRIA_UP = registerSound("sylvestria_up");
     public static final Supplier<SoundEvent> SYLVESTRIA_DIE = registerSound("sylvestria_die");
     public static final Supplier<SoundEvent> SYLVESTRIA_EAT = registerSound("sylvestria_eat");
     public static final Supplier<SoundEvent> SYLVESTRIA_GRUMBLE_1 = registerSound("sylvestria_grumble1");
@@ -365,6 +369,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HAKUGUMA_CLAW_LEFT_TO_CLAW_RIGHT = registerSound("hakuguma_claw_left_to_claw_right");
     public static final Supplier<SoundEvent> HAKUGUMA_CLAW_RIGHT_END = registerSound("hakuguma_claw_right_end");
     public static final Supplier<SoundEvent> HAKUGUMA_CLAW_LEFT_END = registerSound("hakuguma_claw_left_end");
+    public static final Supplier<SoundEvent> HAKUGUMA_DOWN = registerSound("hakuguma_down");
+    public static final Supplier<SoundEvent> HAKUGUMA_FALL_ASLEEP = registerSound("hakuguma_fall_asleep");
+    public static final Supplier<SoundEvent> HAKUGUMA_WAKE_UP = registerSound("hakuguma_wake_up");
+    public static final Supplier<SoundEvent> HAKUGUMA_UP = registerSound("hakuguma_up");
     public static final Supplier<SoundEvent> HAKUGUMA_DIE = registerSound("hakuguma_die");
     public static final Supplier<SoundEvent> HAKUGUMA_HURT = registerSound("hakuguma_hurt");
     public static final Supplier<SoundEvent> HAKUGUMA_EAT = registerSound("hakuguma_eat");

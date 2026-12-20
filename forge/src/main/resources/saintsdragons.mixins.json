@@ -10,6 +10,9 @@
     "ChunkGeneratorStructureStateMixin",
     "FeatherFlareMobMixin",
     "DragonMultipartMixin",
+    "DragonPartBoundsMixin",
+    "LevelPartQueryMixin",
+    "ServerPartTrackingMixin",
     "LivingEntityMixin",
     "NameTagItemMixin",
     "PathfinderMobMixin",
@@ -24,6 +27,7 @@
     "ServerGamePacketListenerMixin"
   ],
   "client": [
+    "client.ClientPartTrackingMixin",
     "client.BlockElementRotationMixin",
     "client.AnimationKeyframeTimingMixin",
     "client.FeatherFlareStunRenderMixin",

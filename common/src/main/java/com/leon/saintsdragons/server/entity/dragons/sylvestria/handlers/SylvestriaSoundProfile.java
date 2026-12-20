@@ -16,6 +16,18 @@ public final class SylvestriaSoundProfile implements DragonSoundProfile {
     }
 
     @Override
+    public int getRestClipTicks(String clip, int transitionTicks) {
+        // Full Ogg durations rounded up to ticks.
+        return switch (clip) {
+            case "down" -> 42;
+            case "fall_asleep" -> 56;
+            case "wake_up" -> 53;
+            case "up" -> 41;
+            default -> transitionTicks;
+        };
+    }
+
+    @Override
     public DragonSoundSpec getVocalSpec(DragonSoundHandler handler, DragonEntity dragon, String key,
                                         DragonEntity.VocalEntry entry) {
         int duration = switch (key) {

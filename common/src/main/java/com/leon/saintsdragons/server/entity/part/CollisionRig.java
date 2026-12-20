@@ -70,11 +70,19 @@ public final class CollisionRig {
     private final List<Bone> bones;
     private final Map<String, Integer> indices;
     private final Map<String, Clip> clips;
+    private final int[] parents;
+    private final Vector3f[] pivots;
 
     private CollisionRig(List<Bone> bones, Map<String, Integer> indices, Map<String, Clip> clips) {
         this.bones = List.copyOf(bones);
         this.indices = Map.copyOf(indices);
         this.clips = Map.copyOf(clips);
+        this.parents = new int[this.bones.size()];
+        this.pivots = new Vector3f[this.bones.size()];
+        for (int i = 0; i < parents.length; i++) {
+            parents[i] = index(this.bones.get(i).parent);
+            pivots[i] = this.bones.get(i).pivot.toVector3f();
+        }
     }
 
     public List<Bone> bones() { return bones; }
@@ -108,47 +116,49 @@ public final class CollisionRig {
         }
     }
 
-    public Map<String, Matrix4f> matrices(float[] pose, float bodyYaw) {
-        return matrices(pose, bodyYaw, 1.0F);
-    }
-
-    public Map<String, Matrix4f> matrices(float[] pose, float bodyYaw, float scale) {
-        Map<String, Matrix4f> result = new HashMap<>(bones.size());
+    public void transforms(float[] pose, float bodyYaw, float scale, Matrix4f[] into) {
+        boolean[] done = new boolean[bones.size()];
         Matrix4f root = new Matrix4f().scale(scale).rotateY((float) Math.toRadians(180.0F - bodyYaw));
-        for (int i = 0; i < bones.size(); i++) matrix(i, pose, root, result);
-        return result;
+        for (int i = 0; i < done.length; i++) transform(i, pose, root, into, done);
     }
 
-    private Matrix4f matrix(int i, float[] pose, Matrix4f root, Map<String, Matrix4f> result) {
-        Bone bone = bones.get(i);
-        Matrix4f existing = result.get(bone.name);
-        if (existing != null) return existing;
-        int parent = index(bone.parent);
-        Matrix4f transform = new Matrix4f(parent < 0 ? root : matrix(parent, pose, root, result));
+    private Matrix4f transform(int i, float[] pose, Matrix4f root, Matrix4f[] into, boolean[] done) {
+        if (done[i]) return into[i];
+        int parent = parents[i];
+        Matrix4f base = parent < 0 ? root : transform(parent, pose, root, into, done);
+        Matrix4f transform = into[i] == null ? (into[i] = new Matrix4f(base)) : into[i].set(base);
         int o = i * 9;
-        Vector3f pivot = bone.pivot.toVector3f();
+        Vector3f pivot = pivots[i];
         transform.translate(-pose[o + 3] / 16, pose[o + 4] / 16, pose[o + 5] / 16)
                 .translate(pivot).rotateZ(radians(pose[o + 2])).rotateY(radians(-pose[o + 1])).rotateX(radians(-pose[o]))
                 .scale(pose[o + 6], pose[o + 7], pose[o + 8]).translate(-pivot.x, -pivot.y, -pivot.z);
-        result.put(bone.name, transform);
+        done[i] = true;
         return transform;
     }
 
-    public AABB bounds(String[] names, Map<String, Matrix4f> transforms) {
-        AABB result = null;
-        for (String name : names) {
-            int index = index(name);
-            Matrix4f transform = transforms.get(name);
-            if (index < 0 || transform == null) continue;
+    public AABB bounds(int[] boneIndices, Matrix4f[] transforms) {
+        Vector3f p = new Vector3f();
+        float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY, minZ = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
+        boolean found = false;
+        for (int index : boneIndices) {
+            if (index < 0 || index >= transforms.length) continue;
+            Matrix4f transform = transforms[index];
+            if (transform == null) continue;
             for (Vector3f[] cube : bones.get(index).cubes) {
                 for (Vector3f corner : cube) {
-                    Vector3f p = transform.transformPosition(new Vector3f(corner));
-                    AABB point = new AABB(p.x, p.y, p.z, p.x, p.y, p.z);
-                    result = result == null ? point : result.minmax(point);
+                    transform.transformPosition(corner, p);
+                    minX = Math.min(minX, p.x);
+                    minY = Math.min(minY, p.y);
+                    minZ = Math.min(minZ, p.z);
+                    maxX = Math.max(maxX, p.x);
+                    maxY = Math.max(maxY, p.y);
+                    maxZ = Math.max(maxZ, p.z);
+                    found = true;
                 }
             }
         }
-        return result == null ? null : result.inflate(0.12D);
+        return found ? new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(0.12D) : null;
     }
 
     public static CollisionRig load(String species, Set<String> requiredBones) {

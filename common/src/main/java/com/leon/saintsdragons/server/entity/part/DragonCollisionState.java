@@ -26,8 +26,9 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
     private final String[] controllers;
     private final Map<String, Trigger> triggers = new HashMap<>();
     private AABB[] bounds;
-    private Map<String, Vec3> locators = Map.of();
-    private Map<String, Matrix4f> transforms = Map.of();
+    private Matrix4f[] transforms = new Matrix4f[0];
+    private CollisionRig indexedRig;
+    private int[][] regionIndices;
     private int poseTick = Integer.MIN_VALUE;
     private String baseAnimation = "";
     private int baseStart;
@@ -117,15 +118,23 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
             steering &= steers(trigger.name);
         }
         if (steering && dragon.isAlive()) applySteering(editor(rig, pose));
-        transforms = rig.matrices(pose, dragon.yBodyRot, modelScale());
-        bounds = new AABB[regions.size()];
-        for (int i = 0; i < bounds.length; i++) bounds[i] = rig.bounds(regions.get(i).bones(), transforms);
-        Map<String, Vec3> points = new HashMap<>();
-        for (CollisionRig.Bone bone : rig.bones()) {
-            var point = transforms.get(bone.name()).transformPosition(bone.pivot().toVector3f());
-            points.put(bone.name(), new Vec3(point.x, point.y, point.z));
+        if (transforms.length != rig.bones().size()) transforms = new Matrix4f[rig.bones().size()];
+        rig.transforms(pose, dragon.yBodyRot, modelScale(), transforms);
+        if (indexedRig != rig) {
+            indexedRig = rig;
+            regionIndices = new int[regions.size()][];
+            for (int i = 0; i < regionIndices.length; i++) {
+                String[] names = regions.get(i).bones();
+                regionIndices[i] = new int[names.length];
+                for (int j = 0; j < names.length; j++) regionIndices[i][j] = rig.index(names[j]);
+            }
         }
-        locators = Map.copyOf(points);
+        if (bounds == null || bounds.length != regions.size()) bounds = new AABB[regions.size()];
+        for (int i = 0; i < bounds.length; i++) bounds[i] = rig.bounds(regionIndices[i], transforms);
+    }
+
+    private @Nullable Matrix4f transform(int index) {
+        return index < 0 || index >= transforms.length ? null : transforms[index];
     }
 
     public AABB bounds(int index) {
@@ -150,7 +159,7 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
         float hitDistance = Float.MAX_VALUE, nearestDistance = Float.MAX_VALUE;
         for (String name : bones) {
             int index = rig.index(name);
-            Matrix4f transform = transforms.get(name);
+            Matrix4f transform = transform(index);
             if (index < 0 || transform == null || Math.abs(transform.determinant3x3()) < 1.0E-9F) continue;
             Matrix4f inverse = new Matrix4f(transform).invert();
             Vector3f localOrigin = inverse.transformPosition(origin, new Vector3f());
@@ -181,8 +190,12 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
 
     public Vec3 locator(String name) {
         update();
-        Vec3 point = locators.get(locatorBone(name));
-        return point == null ? null : dragon.position().add(point);
+        CollisionRig rig = rig();
+        int index = rig.index(locatorBone(name));
+        Matrix4f transform = transform(index);
+        if (transform == null) return null;
+        Vector3f point = transform.transformPosition(rig.bones().get(index).pivot().toVector3f());
+        return dragon.position().add(point.x, point.y, point.z);
     }
 
     private static DragonBreathPose.Editor editor(CollisionRig rig, float[] pose) {
