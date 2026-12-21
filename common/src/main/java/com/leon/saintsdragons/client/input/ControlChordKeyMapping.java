@@ -19,15 +19,18 @@ public final class ControlChordKeyMapping extends KeyMapping {
             return true;
         }
 
+        return isControlDown();
+    }
+
+    public static boolean isControlDown() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null) {
             return false;
         }
 
         long window = minecraft.getWindow().getWindow();
-        boolean controlDown = InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL)
+        return InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL)
                 || InputConstants.isKeyDown(window, InputConstants.KEY_RCONTROL);
-        return controlDown;
     }
 
     @Override

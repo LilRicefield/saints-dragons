@@ -28,6 +28,8 @@ public class DragonSoundHandler {
     private SoundEvent restSound;
     private String restTrigger;
     private int restTransitionEndTick;
+    // Recordings can outlast their pose and overlap the next rest clip.
+    private Map<SoundEvent, Integer> restClipEnds;
 
     public DragonSoundHandler(DragonEntity dragon) {
         this.dragon = dragon;
@@ -132,7 +134,23 @@ public class DragonSoundHandler {
         restSound = sound;
         // An interrupted pose cancels its sound. A completed pose lets the recording trail off.
         restTransitionEndTick = dragon.tickCount + ticks;
-        playMovingEntityClip(sound, 1.0F, 1.0F, profile.getRestClipTicks(clip, ticks));
+        int clipTicks = profile.getRestClipTicks(clip, ticks);
+        if (restClipEnds == null) restClipEnds = new HashMap<>();
+        restClipEnds.values().removeIf(end -> end <= dragon.tickCount);
+        restClipEnds.put(sound, dragon.tickCount + clipTicks);
+        playMovingEntityClip(sound, 1.0F, 1.0F, clipTicks);
+    }
+
+    public void stopRestClipsForMounting() {
+        if (restClipEnds != null) {
+            restClipEnds.forEach((sound, end) -> {
+                if (dragon.tickCount < end) stopMovingEntitySound(sound);
+            });
+            restClipEnds = null;
+        }
+        restSound = null;
+        restTrigger = null;
+        restTransitionEndTick = 0;
     }
 
     public void stopRestSound(String trigger) {
@@ -141,7 +159,10 @@ public class DragonSoundHandler {
 
     private void finishRestSound(boolean continuing) {
         if (restSound == null) return;
-        if (!continuing && dragon.tickCount < restTransitionEndTick) stopMovingEntitySound(restSound);
+        if (!continuing && dragon.tickCount < restTransitionEndTick) {
+            stopMovingEntitySound(restSound);
+            restClipEnds.remove(restSound);
+        }
         restSound = null;
         restTrigger = null;
     }

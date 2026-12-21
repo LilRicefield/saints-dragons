@@ -26,6 +26,7 @@
     "ParticleEngineMixin",
     "GuiMixin",
     "DragonDebugScrollMixin",
+    "FlexKeyMappingMixin",
     "DragonPartAttackMixin",
     "DragonPartInteractionMixin"
   ],

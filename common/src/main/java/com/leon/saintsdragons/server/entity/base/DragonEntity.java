@@ -2413,6 +2413,18 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return restComponent;
     }
 
+    protected final void interruptRestForMounting() {
+        // Changing the sit command during a locked nap starts a normal wake-up transition.
+        // Release the lock first so a restored command cannot re-seat the mounted dragon.
+        soundHandler.stopRestClipsForMounting();
+        if (isSleepLocked() || isNapping()) {
+            wakeUpImmediately();
+            suppressSleep(300);
+        }
+        restComponent.end(level().getGameTime(), DragonRestComponent.INTERRUPTED);
+        if (seatedIdleComponent != null) seatedIdleComponent.interrupt();
+    }
+
     public final boolean isRestingSeated() {
         return restComponent != null && !isVehicle() && restComponent.isResting();
     }

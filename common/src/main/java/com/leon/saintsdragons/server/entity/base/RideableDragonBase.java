@@ -1486,9 +1486,10 @@ public abstract class RideableDragonBase extends DragonEntity {
                 || isInSittingPose()
                 || getSitProgress() > 0.0F
                 || isInSitTransition()
-                || isSleeping()
-                || isSleepingEntering()
-                || isSleepingExiting()) {
+                || isSleepLocked()
+                || isNapping()
+                || getRestComponent().isResting()
+                || isPlayingSeatedVocal()) {
             resetForRiderTransition();
         }
     }
@@ -1500,6 +1501,7 @@ public abstract class RideableDragonBase extends DragonEntity {
     }
 
     protected void resetForRiderTransition() {
+        interruptRestForMounting();
         if (getCommand() == 1) {
             setCommand(0);
         } else {
@@ -1509,10 +1511,6 @@ public abstract class RideableDragonBase extends DragonEntity {
         onSitStateHardReset();
         clearSitProgress();
         setInSittingPose(false);
-        if (isSleeping() || isSleepingEntering() || isSleepingExiting()) {
-            wakeUpImmediately();
-            suppressSleep(300);
-        }
         clearRiderControlLock();
         setRunning(false);
         setAccelerating(false);
