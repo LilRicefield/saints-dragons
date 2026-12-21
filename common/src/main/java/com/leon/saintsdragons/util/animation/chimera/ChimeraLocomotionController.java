@@ -24,7 +24,7 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
     private final GroundBlend blend = new GroundBlend();
     private final GroundPoseMatcher defaultMatcher;
     private GroundPoseMatcher matcher;
-    private final ChimeraPoseMixer mixer = new ChimeraPoseMixer();
+    protected final ChimeraPoseMixer mixer = new ChimeraPoseMixer();
     private final Map<String, Tracks> tracks = new HashMap<>();
     // Changing a live walk variant can rebuild the tracks during an action's return blend.
     private final Map<String, float[]> entryPose = new HashMap<>();
