@@ -9,7 +9,7 @@ import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.util.version.ItemData;
 import com.mojang.serialization.Dynamic;
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
@@ -260,9 +260,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
                                        MobSpawnType spawnType,
                                        BlockPos pos,
                                        RandomSource random) {
-        return DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
-                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Atroxiia.class)
-                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE.get());
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.ATROXIIA, type, level, spawnType, pos, random);
     }
 
     @Override

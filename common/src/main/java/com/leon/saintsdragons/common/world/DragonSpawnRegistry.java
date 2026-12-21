@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.common.world;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig.Option;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModTags;
@@ -50,68 +52,17 @@ public final class DragonSpawnRegistry {
     private static List<DragonSpawnEntry> createEntries() {
         List<DragonSpawnEntry> entries = new ArrayList<>();
 
-        add(entries,
-                SaintsDragonsCommon.rl("raevyx"),
-                ModEntities.RAEVYX,
-                ModTags.Biomes.HAS_RAEVYX,
-                MobCategory.CREATURE,
-                () -> !SaintsDragonsConfig.isRaevyxSpawningEnabled()
-                        || SaintsDragonsConfig.isRaevyxCustomSpawningEnabled()
-                        ? 0 : SaintsDragonsConfig.RAEVYX_SPAWN_WEIGHT.get(),
-                () -> SaintsDragonsConfig.RAEVYX_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.RAEVYX_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.RAEVYX, ModEntities.RAEVYX, ModTags.Biomes.HAS_RAEVYX);
 
-        add(entries,
-                SaintsDragonsCommon.rl("stegonaut"),
-                ModEntities.STEGONAUT,
-                ModTags.Biomes.HAS_STEGONAUT,
-                MobCategory.CREATURE,
-                () -> !SaintsDragonsConfig.isStegonautSpawningEnabled()
-                        || SaintsDragonsConfig.isStegonautCustomSpawningEnabled()
-                        ? 0 : SaintsDragonsConfig.STEGONAUT_SPAWN_WEIGHT.get(),
-                () -> SaintsDragonsConfig.STEGONAUT_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.STEGONAUT_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.STEGONAUT, ModEntities.STEGONAUT, ModTags.Biomes.HAS_STEGONAUT);
 
-        add(entries,
-                SaintsDragonsCommon.rl("cindervane"),
-                ModEntities.CINDERVANE,
-                ModTags.Biomes.HAS_CINDERVANE,
-                MobCategory.CREATURE,
-                () -> SaintsDragonsConfig.isCindervaneSpawningEnabled()
-                        ? SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT.get() : 0,
-                () -> SaintsDragonsConfig.CINDERVANE_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.CINDERVANE_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.CINDERVANE, ModEntities.CINDERVANE, ModTags.Biomes.HAS_CINDERVANE);
 
-        add(entries,
-                SaintsDragonsCommon.rl("hakuguma"),
-                ModEntities.HAKUGUMA,
-                ModTags.Biomes.HAS_HAKUGUMA,
-                MobCategory.CREATURE,
-                () -> SaintsDragonsConfig.isHakugumaSpawningEnabled()
-                        ? SaintsDragonsConfig.HAKUGUMA_SPAWN_WEIGHT.get() : 0,
-                () -> SaintsDragonsConfig.HAKUGUMA_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.HAKUGUMA_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.HAKUGUMA, ModEntities.HAKUGUMA, ModTags.Biomes.HAS_HAKUGUMA);
 
-        add(entries,
-                SaintsDragonsCommon.rl("atroxiia"),
-                ModEntities.ATROXIIA,
-                ModTags.Biomes.HAS_ATROXIIA,
-                MobCategory.CREATURE,
-                () -> SaintsDragonsConfig.isAtroxiiaSpawningEnabled()
-                        ? SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT.get() : 0,
-                () -> SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.ATROXIIA, ModEntities.ATROXIIA, ModTags.Biomes.HAS_ATROXIIA);
 
-        add(entries,
-                SaintsDragonsCommon.rl("volitans"),
-                ModEntities.VOLITANS,
-                ModTags.Biomes.HAS_VOLITANS_FALLBACK,
-                MobCategory.CREATURE,
-                () -> !SaintsDragonsConfig.isVolitansSpawningEnabled()
-                        || SaintsDragonsConfig.isVolitansCustomSpawningEnabled()
-                        ? 0 : SaintsDragonsConfig.VOLITANS_SPAWN_WEIGHT.get(),
-                () -> SaintsDragonsConfig.VOLITANS_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.VOLITANS_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.VOLITANS, ModEntities.VOLITANS, ModTags.Biomes.HAS_VOLITANS_FALLBACK);
 
         add(entries,
                 SaintsDragonsCommon.rl("nulljaw"),
@@ -123,17 +74,16 @@ public final class DragonSpawnRegistry {
                 () -> SaintsDragonsConfig.NULLJAW_MIN_GROUP_SIZE.get(),
                 () -> SaintsDragonsConfig.NULLJAW_MAX_GROUP_SIZE.get());
 
-        add(entries,
-                SaintsDragonsCommon.rl("sylvestria"),
-                ModEntities.SYLVESTRIA,
-                ModTags.Biomes.HAS_SYLVESTRIA,
-                MobCategory.CREATURE,
-                () -> SaintsDragonsConfig.isSylvestriaSpawningEnabled()
-                        ? SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT.get() : 0,
-                () -> SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE.get(),
-                () -> SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE.get());
+        addTimed(entries, BiomeSpawnConfig.SYLVESTRIA, ModEntities.SYLVESTRIA, ModTags.Biomes.HAS_SYLVESTRIA);
 
         return List.copyOf(entries);
+    }
+
+    private static void addTimed(List<DragonSpawnEntry> entries, BiomeSpawnConfig settings,
+                                 Supplier<? extends EntityType<?>> type, TagKey<Biome> biomeTag) {
+        entries.add(new DragonSpawnEntry(SaintsDragonsCommon.rl(settings.id), type, biomeTag, MobCategory.CREATURE,
+                () -> settings.spawningEnabled().get() ? settings.get(Option.SELECTION_WEIGHT) : 0,
+                () -> settings.get(Option.MIN_GROUP_SIZE), () -> settings.get(Option.MAX_GROUP_SIZE), settings));
     }
 
     private static void add(List<DragonSpawnEntry> entries,
@@ -162,8 +112,15 @@ public final class DragonSpawnRegistry {
             MobCategory category,
             IntSupplier weight,
             IntSupplier minGroupSize,
-            IntSupplier maxGroupSize
+            IntSupplier maxGroupSize,
+            BiomeSpawnConfig settings
     ) {
+        public DragonSpawnEntry(ResourceLocation id, Supplier<? extends EntityType<?>> entityType,
+                                TagKey<Biome> biomeTag, MobCategory category, IntSupplier weight,
+                                IntSupplier minGroupSize, IntSupplier maxGroupSize) {
+            this(id, entityType, biomeTag, category, weight, minGroupSize, maxGroupSize, null);
+        }
+
         public DragonSpawnEntry {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(entityType, "entityType");

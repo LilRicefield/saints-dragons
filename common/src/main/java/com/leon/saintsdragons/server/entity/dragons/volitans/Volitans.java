@@ -32,6 +32,8 @@ import com.leon.saintsdragons.common.block.VolitansEggBlock;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
+import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModEntities;
@@ -83,7 +85,6 @@ import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.entity.part.VolitansCollisionState;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -115,7 +116,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -495,18 +495,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                                        MobSpawnType spawnType,
                                        BlockPos pos,
                                        RandomSource random) {
-        if (!TamableAnimal.checkMobSpawnRules(type, level, spawnType, pos, random)) {
-            return false;
-        }
-
-        FluidState fluidAt = level.getFluidState(pos);
-        FluidState fluidBelow = level.getFluidState(pos.below());
-        if (!fluidAt.isEmpty() || !fluidBelow.isEmpty()) {
-            return false;
-        }
-
-        BlockState below = level.getBlockState(pos.below());
-        return below.isFaceSturdy(level, pos.below(), Direction.UP);
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.VOLITANS, type, level, spawnType, pos, random);
     }
 
     @Override

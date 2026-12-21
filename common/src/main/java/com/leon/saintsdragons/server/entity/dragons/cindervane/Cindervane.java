@@ -16,7 +16,7 @@ import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModEntities;
@@ -119,7 +119,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -517,26 +516,14 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
                                        MobSpawnType spawnType,
                                        BlockPos pos,
                                        RandomSource random) {
-        return passesWildHabitatCheck(level, spawnType, pos)
-                && DragonSpawnRules.hasEstablishedCreaturePool(level, spawnType, pos)
-                && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
-                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Cindervane.class)
-                && DragonSpawnRules.isFarFromPlayerHomes(level, spawnType, pos, CindervaneStatProfile.Spawn.HOME_GUARD_RADIUS)
-                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE.get())
-                && passesMeadowThinning(level, spawnType, pos, random);
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.CINDERVANE, type, level, spawnType, pos, random);
     }
 
-    private static boolean passesMeadowThinning(LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return !DragonSpawnRules.isNaturalWildSpawn(spawnType)
-                || !level.getBiome(pos).is(Biomes.MEADOW)
-                || random.nextFloat() < CindervaneStatProfile.Spawn.MEADOW_CHANCE_SCALE;
-    }
-
-    private static boolean passesWildHabitatCheck(LevelAccessor level, MobSpawnType spawnType, BlockPos pos) {
-        if (!DragonSpawnRules.isNaturalWildSpawn(spawnType)) return true;
+    // Pack members need the same habitat as their leader without another encounter roll.
+    public static boolean hasWildSpawnSpace(LevelAccessor level, BlockPos pos) {
         return !level.getBiome(pos).value().coldEnoughToSnow(pos)
                 && DragonSpawnRules.hasOpenSky(level, pos)
-                && (spawnType != MobSpawnType.NATURAL || DragonSpawnRules.isDaytime(level));
+                && DragonSpawnRules.hasDryGroundSpawnSpace(level, pos);
     }
 
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =

@@ -25,6 +25,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVision;
 import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
+import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightSpace;
 import com.leon.saintsdragons.server.entity.ability.abilities.sylvestria.SylvestriaClawAbility;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,6 +63,8 @@ public final class SylvestriaWildHandler {
     private static final DragonGroundRequest.Arrival BERRY_APPROACH_ARRIVAL =
             DragonGroundRequest.Arrival.atPosition(Wild.BERRY_EAT_RANGE - 0.5D);
 
+    private static final int[] RETREAT_ANGLES = {0, -30, 30, -60, 60, -90, 90};
+    private static final int[] RETREAT_STEPS = {0, 1, -1};
     private final Sylvestria dragon;
     private final SylvestriaPerchHandler perching;
     private final SylvestriaBerryForaging berryForaging;
@@ -78,6 +82,7 @@ public final class SylvestriaWildHandler {
     private int calmTicks;
     private int scares;
     private int failedRetreatPaths;
+    private boolean seekingOpening;
     private boolean flashPending;
     private boolean flashUsed;
     private @Nullable UUID tamingPlayer;
@@ -264,7 +269,7 @@ public final class SylvestriaWildHandler {
     }
 
     public boolean wantsFlightRetreat() {
-        return phase == Phase.RETREAT && (dragon.isAerial() || failedRetreatPaths >= 2);
+        return phase == Phase.RETREAT && (dragon.isAerial() || seekingOpening || failedRetreatPaths >= 2);
     }
 
     public boolean wantsToLand() {
@@ -666,6 +671,7 @@ public final class SylvestriaWildHandler {
             dragon.getBrain().eraseMemory(DragonMemories.INVESTIGATION_TARGET);
             escapeTarget = null;
             failedRetreatPaths = 0;
+            seekingOpening = false;
             flashUsed = dragon.isAbilityActive(ModAbilities.SYLVESTRIA_FEATHER_FLARE);
             calmTicks = 0;
             setPhase(Phase.RETREAT, reason);
@@ -696,22 +702,30 @@ public final class SylvestriaWildHandler {
             }
         }
         if (dragon.isAerial() || dragon.isGroundFeatherFlareLocked()) return;
-        if (escapeTarget != null && dragon.getAIMovement().isPathing()) return;
-        if (now() < nextMoveAt && !dragon.getAIMovement().hasArrived()) return;
-        if (dragon.getAIMovement().hasFailed()) failedRetreatPaths++;
-        if (escapeTarget == null || dragon.getAIMovement().hasFailed()
-                || dragon.position().distanceToSqr(escapeTarget) < 4.0D || !dragon.getAIMovement().isPathing()) {
-            escapeTarget = findEscapeTarget();
-            nextMoveAt = 0;
-        }
+        var movement = dragon.getAIMovement();
+        if (escapeTarget != null && movement.isPathing()) return;
+        if (now() < nextMoveAt && !movement.hasArrived()) return;
+
+        // A failed wander before the flare isn't a failed escape.
+        Vec3 rejected = escapeTarget != null && movement.hasFailed() ? escapeTarget : null;
+        if (rejected != null) failedRetreatPaths++;
+        boolean covered = !dragon.isBaby() && !dragon.hasStandardTakeoffClearance(3);
+        boolean preferShortRun = covered || rejected != null;
+        escapeTarget = preferShortRun ? findOpening(dragon, threatPosition, rejected) : findEscapeTarget();
         if (escapeTarget == null) {
-            failedRetreatPaths++;
+            escapeTarget = preferShortRun ? findEscapeTarget() : findOpening(dragon, threatPosition, null);
+        }
+        // Keep the flight request through arrival so the task can launch on the first clear tick.
+        if (covered && escapeTarget != null) seekingOpening = true;
+        nextMoveAt = 0;
+        if (escapeTarget == null) {
+            if (rejected == null) failedRetreatPaths++;
             nextMoveAt = now() + Wild.RETREAT_REPATH_TICKS;
             stop(context, "no-safe-retreat");
             return;
         }
         moveGround(context, DragonGroundRequest.complete(escapeTarget, true,
-                DragonGroundRequest.Arrival.atPosition(1.5D)));
+                DragonGroundRequest.Arrival.atPosition(seekingOpening ? 0.8D : 1.5D)));
     }
 
     private boolean tryWarn(long now) {
@@ -745,6 +759,40 @@ public final class SylvestriaWildHandler {
             setPhase(Phase.IDLE, "grounded-after-retreat");
             stop(context, "grounded-after-retreat");
         }
+    }
+
+    // The forest floor can be walkable even when a vertical launch and distant runs are blocked.
+    // Probe short runs away or sideways. The normal ground navigator still validates the full route.
+    static @Nullable Vec3 findOpening(Sylvestria dragon, Vec3 threat, @Nullable Vec3 rejected) {
+        Vec3 start = dragon.position();
+        Vec3 away = start.subtract(threat).multiply(1, 0, 1).normalize();
+        if (away.lengthSqr() < 1.0E-6D) away = Vec3.directionFromRotation(0, dragon.getYRot() + 180);
+        DragonFlightSpace space = dragon.getAIMovement().flightSpace();
+        Vec3 fallback = null;
+        // Match the centres used by AsyncGroundPathSearch for even and odd footprints.
+        double offset = (Mth.floor(dragon.getBbWidth() + 1.0F) & 1) * 0.5D;
+        for (int radius = 4; radius >= 2; radius -= 2) {
+            for (int angle : RETREAT_ANGLES) {
+                Vec3 step = away.yRot(angle * Mth.DEG_TO_RAD).scale(radius);
+                double x = Math.round(start.x + step.x - offset) + offset;
+                double z = Math.round(start.z + step.z - offset) + offset;
+                Vec3 feet = new Vec3(x, start.y, z);
+                if (feet.distanceToSqr(start) < 4.0D || feet.distanceToSqr(threat) <= start.distanceToSqr(threat)
+                        || rejected != null && feet.subtract(rejected).horizontalDistanceSqr() < 2.25D) continue;
+                for (int dy : RETREAT_STEPS) {
+                    Vec3 target = feet.add(0, dy, 0);
+                    if (!space.fits(target)) continue;
+                    AABB body = dragon.getBoundingBox().move(target.subtract(start)).deflate(1.0E-4D);
+                    AABB floor = new AABB(body.minX, target.y - 0.0625D, body.minZ, body.maxX, target.y, body.maxZ);
+                    if (!dragon.level().getBlockCollisions(dragon, floor).iterator().hasNext()) continue;
+                    if (dy == 0 && space.corridorClear(start, target)
+                            && space.corridorClear(target, target.add(0, 3, 0))) return target;
+                    if (fallback == null) fallback = target;
+                    break;
+                }
+            }
+        }
+        return fallback;
     }
 
     private @Nullable Vec3 findEscapeTarget() {
@@ -1392,6 +1440,10 @@ public final class SylvestriaWildHandler {
                 "scares", Integer.toString(scares), "tamingTicksLeft", Long.toString(Math.max(0, sessionDeadline - now())),
                 "prey", prey == null ? "none" : prey.getStringUUID(),
                 "retreatPathFailures", Integer.toString(failedRetreatPaths)));
+        if (phase == Phase.RETREAT) {
+            details.put("retreatTarget", escapeTarget == null ? "none" : BlockPos.containing(escapeTarget).toShortString());
+            details.put("seekingOpening", Boolean.toString(seekingOpening));
+        }
         perching.addDebugDetails(details);
         details.put("thrownFoodOffers", Integer.toString(foodOfferings.size()));
         details.put("huntVisible", Boolean.toString(prey != null && dragon.getVision().canSee(prey)));

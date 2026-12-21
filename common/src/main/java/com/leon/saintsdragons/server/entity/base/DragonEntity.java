@@ -327,6 +327,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private boolean huntFoodPursuitActive;
     private boolean familySpawnPending = false;
     private int pendingFamilyBabyCount = 0;
+    private static final double WILD_DESPAWN_RANGE = 64.0D;
+    private static final long WILD_DESPAWN_DELAY_TICKS = 6000L;
+    private boolean wildDespawns = false;
+    private long lastPlayerNearTime = 0L;
     private final GenericSwimSteeringController waterPathSteering;
     private final AsyncSwimController waterPathController;
     private DragonLocomotionMode locomotionMode = DragonLocomotionMode.GROUND;
@@ -1084,6 +1088,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 baby.initializeTraits();
                 configureBaby.accept(baby);
                 baby.setHealth(baby.getMaxHealth());
+                if (this.wildDespawns) {
+                    baby.markWildSpawn();
+                }
 
                 double angle = (Math.PI * 2.0 * i) / spawnCount;
                 double distance = 1.0 + this.random.nextDouble() * 0.5;
@@ -1403,6 +1410,34 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Override
     public boolean requiresCustomPersistence() {
         return super.requiresCustomPersistence() || this.isTame() || this.hasCustomName();
+    }
+
+    public void markWildSpawn() {
+        this.wildDespawns = true;
+        this.lastPlayerNearTime = level().getGameTime();
+    }
+
+    public void keepFromDespawning() {
+        this.wildDespawns = false;
+    }
+
+    @Override
+    public void checkDespawn() {
+        super.checkDespawn();
+        if (!wildDespawns || isRemoved()) {
+            return;
+        }
+        if (isTame() || isPersistenceRequired() || requiresCustomPersistence() || isLeashed()
+                || isVehicle() || isPassenger() || isTamingStunned() || growthStunted) {
+            wildDespawns = false;
+            return;
+        }
+        long now = level().getGameTime();
+        if (level().hasNearbyAlivePlayer(getX(), getY(), getZ(), WILD_DESPAWN_RANGE)) {
+            lastPlayerNearTime = now;
+        } else if (now - lastPlayerNearTime >= WILD_DESPAWN_DELAY_TICKS) {
+            discard();
+        }
     }
 
     protected void ensureGenderInitialized() {
@@ -3305,6 +3340,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
         tag.putBoolean("BoundInBinder", this.boundInBinder);
         tag.putBoolean("GrowthStunted", this.growthStunted);
+        if (wildDespawns) {
+            tag.putBoolean("WildDespawns", true);
+            tag.putLong("LastPlayerNearTime", lastPlayerNearTime);
+        }
         if (assignedParentUuid != null) {
             tag.putUUID("AssignedParentUuid", assignedParentUuid);
         }
@@ -3365,6 +3404,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         }
         setAssignedParentUuid(tag.hasUUID("AssignedParentUuid") ? tag.getUUID("AssignedParentUuid") : null);
         this.boundInBinder = tag.getBoolean("BoundInBinder");
+        this.wildDespawns = tag.getBoolean("WildDespawns");
+        this.lastPlayerNearTime = tag.getLong("LastPlayerNearTime");
         this.growthStunted = tag.getBoolean("GrowthStunted");
         if (this.growthStunted && !this.isBaby()) {
             this.setAge(-24000);

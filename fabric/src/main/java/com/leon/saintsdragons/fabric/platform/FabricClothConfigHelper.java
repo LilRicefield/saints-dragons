@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.ToolsArmorConfig;
 import com.leon.saintsdragons.fabric.config.SaintsDragonsFabricClientConfig;
 import com.leon.saintsdragons.fabric.config.SaintsDragonsFabricSpawnConfig;
+import com.leon.saintsdragons.fabric.config.SaintsDragonsFabricSpawnConfig.Species;
 import com.leon.saintsdragons.fabric.config.SaintsDragonsFabricServerConfig;
 import com.leon.saintsdragons.fabric.config.SaintsDragonsFabricToolsArmorConfig;
 import com.leon.saintsdragons.platform.ConfigHelper;
@@ -117,6 +118,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
     private static final class ClothBuilder implements ConfigBuilder {
         private final Runnable saver;
+        private Supplier<Species> species;
 
         private ClothBuilder(Runnable saver) {
             this.saver = saver;
@@ -124,12 +126,21 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
         @Override
         public void push(String category) {
-            // Categories handled via annotations.
+            species = switch (category) {
+                case "cindervane" -> () -> spawnHolder().getConfig().cindervane;
+                case "hakuguma" -> () -> spawnHolder().getConfig().hakuguma;
+                case "atroxiia" -> () -> spawnHolder().getConfig().atroxiia;
+                case "sylvestria" -> () -> spawnHolder().getConfig().sylvestria;
+                case "raevyx" -> () -> spawnHolder().getConfig().raevyx;
+                case "stegonaut" -> () -> spawnHolder().getConfig().stegonaut;
+                case "volitans" -> () -> spawnHolder().getConfig().volitans;
+                default -> null;
+            };
         }
 
         @Override
         public void pop() {
-            // No-op (annotations only).
+            species = null;
         }
 
         @Override
@@ -139,6 +150,33 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
         @Override
         public IntValue defineInt(String key, int defaultValue, int min, int max) {
+            // Capture the current section before pop() clears it. The holder can reload its config.
+            Supplier<Species> section = species;
+            if (section != null) {
+                return switch (key) {
+                    case "spawnChance" -> new ClothIntValue(() -> section.get().spawnChance,
+                            value -> section.get().spawnChance = value, saver, min, max);
+                    case "selectionWeight" -> new ClothIntValue(() -> section.get().selectionWeight,
+                            value -> section.get().selectionWeight = value, saver, min, max);
+                    case "minGroupSize" -> new ClothIntValue(() -> section.get().minGroupSize,
+                            value -> section.get().minGroupSize = value, saver, min, max);
+                    case "maxGroupSize" -> new ClothIntValue(() -> section.get().maxGroupSize,
+                            value -> section.get().maxGroupSize = value, saver, min, max);
+                    case "populationCap" -> new ClothIntValue(() -> section.get().populationCap,
+                            value -> section.get().populationCap = value, saver, min, max);
+                    case "spawnIntervalSeconds" -> new ClothIntValue(() -> section.get().spawnIntervalSeconds,
+                            value -> section.get().spawnIntervalSeconds = value, saver, min, max);
+                    case "attemptsPerPlayer" -> new ClothIntValue(() -> section.get().attemptsPerPlayer,
+                            value -> section.get().attemptsPerPlayer = value, saver, min, max);
+                    case "minimumSpawnDistance" -> new ClothIntValue(() -> section.get().minimumSpawnDistance,
+                            value -> section.get().minimumSpawnDistance = value, saver, min, max);
+                    case "maximumSpawnDistance" -> new ClothIntValue(() -> section.get().maximumSpawnDistance,
+                            value -> section.get().maximumSpawnDistance = value, saver, min, max);
+                    case "homeProtectionRadius" -> new ClothIntValue(() -> section.get().homeProtectionRadius,
+                            value -> section.get().homeProtectionRadius = value, saver, min, max);
+                    default -> throw new IllegalArgumentException("Unknown species spawn setting " + key);
+                };
+            }
             IntSupplier supplier = supplierForKey(key, defaultValue);
             IntConsumer setter = intSetterForKey(key);
             return new ClothIntValue(supplier, setter, saver, min, max);
@@ -157,6 +195,24 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
         @Override
         public BooleanValue defineBoolean(String key, boolean defaultValue) {
+            Supplier<Species> section = species;
+            if (section != null) {
+                return switch (key) {
+                    case "spawningEnabled" -> new ClothBooleanValue(() -> section.get().spawningEnabled,
+                            value -> section.get().spawningEnabled = value, saver);
+                    case "allowNightSpawning" -> new ClothBooleanValue(() -> section.get().allowNightSpawning,
+                            value -> section.get().allowNightSpawning = value, saver);
+                    case "roostEnabled" -> new ClothBooleanValue(() -> spawnHolder().getConfig().hakuguma.roostEnabled,
+                            value -> spawnHolder().getConfig().hakuguma.roostEnabled = value, saver);
+                    case "stormsOnly" -> new ClothBooleanValue(() -> spawnHolder().getConfig().raevyx.stormsOnly,
+                            value -> spawnHolder().getConfig().raevyx.stormsOnly = value, saver);
+                    case "cavesOnly" -> new ClothBooleanValue(() -> spawnHolder().getConfig().stegonaut.cavesOnly,
+                            value -> spawnHolder().getConfig().stegonaut.cavesOnly = value, saver);
+                    case "underwaterOnly" -> new ClothBooleanValue(() -> spawnHolder().getConfig().volitans.underwaterOnly,
+                            value -> spawnHolder().getConfig().volitans.underwaterOnly = value, saver);
+                    default -> throw new IllegalArgumentException("Unknown species spawn toggle " + key);
+                };
+            }
             BooleanSupplier supplier = booleanSupplierForKey(key, defaultValue);
             Consumer<Boolean> setter = booleanSetterForKey(key);
             return new ClothBooleanValue(supplier, setter, saver);
@@ -176,31 +232,6 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
     private static IntSupplier supplierForKey(String key, int defaultValue) {
         return switch (key) {
-            case "raevyxSpawnWeight" -> () -> spawnHolder().getConfig().raevyxSpawnWeight;
-            case "raevyxMinGroupSize" -> () -> spawnHolder().getConfig().raevyxMinGroupSize;
-            case "raevyxMaxGroupSize" -> () -> spawnHolder().getConfig().raevyxMaxGroupSize;
-            case "stegonautSpawnWeight" -> () -> spawnHolder().getConfig().stegonautSpawnWeight;
-            case "stegonautMinGroupSize" -> () -> spawnHolder().getConfig().stegonautMinGroupSize;
-            case "stegonautMaxGroupSize" -> () -> spawnHolder().getConfig().stegonautMaxGroupSize;
-            case "cindervaneSpawnWeight" -> () -> spawnHolder().getConfig().cindervaneSpawnWeight;
-            case "sylvestriaSpawnWeight" -> () -> spawnHolder().getConfig().sylvestriaSpawnWeight;
-            case "cindervaneSpawnChance" -> () -> spawnHolder().getConfig().cindervaneSpawnChance;
-            case "sylvestriaSpawnChance" -> () -> spawnHolder().getConfig().sylvestriaSpawnChance;
-            case "atroxiiaSpawnChance" -> () -> spawnHolder().getConfig().atroxiiaSpawnChance;
-            case "cindervaneMinGroupSize" -> () -> spawnHolder().getConfig().cindervaneMinGroupSize;
-            case "sylvestriaMinGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMinGroupSize;
-            case "cindervaneMaxGroupSize" -> () -> spawnHolder().getConfig().cindervaneMaxGroupSize;
-            case "sylvestriaMaxGroupSize" -> () -> spawnHolder().getConfig().sylvestriaMaxGroupSize;
-            case "hakugumaSpawnWeight" -> () -> spawnHolder().getConfig().hakugumaSpawnWeight;
-            case "hakugumaSpawnChance" -> () -> spawnHolder().getConfig().hakugumaSpawnChance;
-            case "hakugumaMinGroupSize" -> () -> spawnHolder().getConfig().hakugumaMinGroupSize;
-            case "hakugumaMaxGroupSize" -> () -> spawnHolder().getConfig().hakugumaMaxGroupSize;
-            case "atroxiiaSpawnWeight" -> () -> spawnHolder().getConfig().atroxiiaSpawnWeight;
-            case "atroxiiaMinGroupSize" -> () -> spawnHolder().getConfig().atroxiiaMinGroupSize;
-            case "atroxiiaMaxGroupSize" -> () -> spawnHolder().getConfig().atroxiiaMaxGroupSize;
-            case "volitansSpawnWeight" -> () -> spawnHolder().getConfig().volitansSpawnWeight;
-            case "volitansMinGroupSize" -> () -> spawnHolder().getConfig().volitansMinGroupSize;
-            case "volitansMaxGroupSize" -> () -> spawnHolder().getConfig().volitansMaxGroupSize;
             case "nulljawSpawnWeight" -> () -> spawnHolder().getConfig().nulljawSpawnWeight;
             case "nulljawMinGroupSize" -> () -> spawnHolder().getConfig().nulljawMinGroupSize;
             case "nulljawMaxGroupSize" -> () -> spawnHolder().getConfig().nulljawMaxGroupSize;
@@ -224,31 +255,6 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
     private static IntConsumer intSetterForKey(String key) {
         return switch (key) {
-            case "raevyxSpawnWeight" -> value -> spawnHolder().getConfig().raevyxSpawnWeight = value;
-            case "raevyxMinGroupSize" -> value -> spawnHolder().getConfig().raevyxMinGroupSize = value;
-            case "raevyxMaxGroupSize" -> value -> spawnHolder().getConfig().raevyxMaxGroupSize = value;
-            case "stegonautSpawnWeight" -> value -> spawnHolder().getConfig().stegonautSpawnWeight = value;
-            case "stegonautMinGroupSize" -> value -> spawnHolder().getConfig().stegonautMinGroupSize = value;
-            case "stegonautMaxGroupSize" -> value -> spawnHolder().getConfig().stegonautMaxGroupSize = value;
-            case "cindervaneSpawnWeight" -> value -> spawnHolder().getConfig().cindervaneSpawnWeight = value;
-            case "sylvestriaSpawnWeight" -> value -> spawnHolder().getConfig().sylvestriaSpawnWeight = value;
-            case "cindervaneSpawnChance" -> value -> spawnHolder().getConfig().cindervaneSpawnChance = value;
-            case "sylvestriaSpawnChance" -> value -> spawnHolder().getConfig().sylvestriaSpawnChance = value;
-            case "atroxiiaSpawnChance" -> value -> spawnHolder().getConfig().atroxiiaSpawnChance = value;
-            case "cindervaneMinGroupSize" -> value -> spawnHolder().getConfig().cindervaneMinGroupSize = value;
-            case "sylvestriaMinGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMinGroupSize = value;
-            case "cindervaneMaxGroupSize" -> value -> spawnHolder().getConfig().cindervaneMaxGroupSize = value;
-            case "sylvestriaMaxGroupSize" -> value -> spawnHolder().getConfig().sylvestriaMaxGroupSize = value;
-            case "hakugumaSpawnWeight" -> value -> spawnHolder().getConfig().hakugumaSpawnWeight = value;
-            case "hakugumaSpawnChance" -> value -> spawnHolder().getConfig().hakugumaSpawnChance = value;
-            case "hakugumaMinGroupSize" -> value -> spawnHolder().getConfig().hakugumaMinGroupSize = value;
-            case "hakugumaMaxGroupSize" -> value -> spawnHolder().getConfig().hakugumaMaxGroupSize = value;
-            case "atroxiiaSpawnWeight" -> value -> spawnHolder().getConfig().atroxiiaSpawnWeight = value;
-            case "atroxiiaMinGroupSize" -> value -> spawnHolder().getConfig().atroxiiaMinGroupSize = value;
-            case "atroxiiaMaxGroupSize" -> value -> spawnHolder().getConfig().atroxiiaMaxGroupSize = value;
-            case "volitansSpawnWeight" -> value -> spawnHolder().getConfig().volitansSpawnWeight = value;
-            case "volitansMinGroupSize" -> value -> spawnHolder().getConfig().volitansMinGroupSize = value;
-            case "volitansMaxGroupSize" -> value -> spawnHolder().getConfig().volitansMaxGroupSize = value;
             case "nulljawSpawnWeight" -> value -> spawnHolder().getConfig().nulljawSpawnWeight = value;
             case "nulljawMinGroupSize" -> value -> spawnHolder().getConfig().nulljawMinGroupSize = value;
             case "nulljawMaxGroupSize" -> value -> spawnHolder().getConfig().nulljawMaxGroupSize = value;
@@ -269,21 +275,11 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
     private static BooleanSupplier booleanSupplierForKey(String key, boolean defaultValue) {
         return switch (key) {
-            case "raevyxSpawningEnabled" -> () -> spawnHolder().getConfig().raevyxSpawningEnabled;
-            case "stegonautSpawningEnabled" -> () -> spawnHolder().getConfig().stegonautSpawningEnabled;
-            case "cindervaneSpawningEnabled" -> () -> spawnHolder().getConfig().cindervaneSpawningEnabled;
-            case "sylvestriaSpawningEnabled" -> () -> spawnHolder().getConfig().sylvestriaSpawningEnabled;
             case "ignivorusSpawningEnabled" -> () -> spawnHolder().getConfig().ignivorusSpawningEnabled;
             case "varasuchusSpawningEnabled" -> () -> spawnHolder().getConfig().varasuchusSpawningEnabled;
-            case "hakugumaSpawningEnabled" -> () -> spawnHolder().getConfig().hakugumaSpawningEnabled;
-            case "atroxiiaSpawningEnabled" -> () -> spawnHolder().getConfig().atroxiiaSpawningEnabled;
-            case "volitansSpawningEnabled" -> () -> spawnHolder().getConfig().volitansSpawningEnabled;
             case "nulljawSpawningEnabled" -> () -> spawnHolder().getConfig().nulljawSpawningEnabled;
             case "moopSpawningEnabled" -> () -> spawnHolder().getConfig().moopSpawningEnabled;
             case "mossbackSpawningEnabled" -> () -> spawnHolder().getConfig().mossbackSpawningEnabled;
-            case "raevyxCustomSpawningEnabled" -> () -> spawnHolder().getConfig().raevyxCustomSpawningEnabled;
-            case "stegonautCustomSpawningEnabled" -> () -> spawnHolder().getConfig().stegonautCustomSpawningEnabled;
-            case "volitansCustomSpawningEnabled" -> () -> spawnHolder().getConfig().volitansCustomSpawningEnabled;
             case "dragonGriefingEnabled" -> () -> serverHolder().getConfig().dragonGriefingEnabled;
             case "fireDragonBlockIgnitionEnabled" -> () -> serverHolder().getConfig().fireDragonBlockIgnitionEnabled;
             case "screenShakeEnabled" -> () -> serverHolder().getConfig().screenShakeEnabled;
@@ -307,21 +303,11 @@ final class FabricClothConfigHelper implements ConfigHelper {
 
     private static Consumer<Boolean> booleanSetterForKey(String key) {
         return switch (key) {
-            case "raevyxSpawningEnabled" -> value -> spawnHolder().getConfig().raevyxSpawningEnabled = value;
-            case "stegonautSpawningEnabled" -> value -> spawnHolder().getConfig().stegonautSpawningEnabled = value;
-            case "cindervaneSpawningEnabled" -> value -> spawnHolder().getConfig().cindervaneSpawningEnabled = value;
-            case "sylvestriaSpawningEnabled" -> value -> spawnHolder().getConfig().sylvestriaSpawningEnabled = value;
             case "ignivorusSpawningEnabled" -> value -> spawnHolder().getConfig().ignivorusSpawningEnabled = value;
             case "varasuchusSpawningEnabled" -> value -> spawnHolder().getConfig().varasuchusSpawningEnabled = value;
-            case "hakugumaSpawningEnabled" -> value -> spawnHolder().getConfig().hakugumaSpawningEnabled = value;
-            case "atroxiiaSpawningEnabled" -> value -> spawnHolder().getConfig().atroxiiaSpawningEnabled = value;
-            case "volitansSpawningEnabled" -> value -> spawnHolder().getConfig().volitansSpawningEnabled = value;
             case "nulljawSpawningEnabled" -> value -> spawnHolder().getConfig().nulljawSpawningEnabled = value;
             case "moopSpawningEnabled" -> value -> spawnHolder().getConfig().moopSpawningEnabled = value;
             case "mossbackSpawningEnabled" -> value -> spawnHolder().getConfig().mossbackSpawningEnabled = value;
-            case "raevyxCustomSpawningEnabled" -> value -> spawnHolder().getConfig().raevyxCustomSpawningEnabled = value;
-            case "stegonautCustomSpawningEnabled" -> value -> spawnHolder().getConfig().stegonautCustomSpawningEnabled = value;
-            case "volitansCustomSpawningEnabled" -> value -> spawnHolder().getConfig().volitansCustomSpawningEnabled = value;
             case "dragonGriefingEnabled" -> value -> serverHolder().getConfig().dragonGriefingEnabled = value;
             case "fireDragonBlockIgnitionEnabled" -> value -> serverHolder().getConfig().fireDragonBlockIgnitionEnabled = value;
             case "screenShakeEnabled" -> value -> serverHolder().getConfig().screenShakeEnabled = value;

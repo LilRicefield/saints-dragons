@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.common.world;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -35,7 +36,7 @@ public final class ConfiguredStructureSets {
             return SaintsDragonsConfig.isVarasuchusSpawningEnabled();
         }
         if (structureSet.is(HAKUGUMA_ROOST)) {
-            return SaintsDragonsConfig.isHakugumaSpawningEnabled();
+            return BiomeSpawnConfig.hakugumaRoost().get();
         }
         return true;
     }

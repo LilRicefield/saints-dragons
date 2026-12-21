@@ -1,18 +1,21 @@
 package com.leon.saintsdragons.server.world;
 
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig.Option;
+import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
+import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.data.RaevyxStormSavedData;
-import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -29,11 +32,7 @@ public final class DragonSpawnRules {
     private static final double ANY_DRAGON_RADIUS = 160.0D;
     private static final int MAX_NEARBY_SAME_SPECIES = 0;
     private static final int MAX_NEARBY_TOTAL_DRAGONS = 2;
-    private static final int MIN_COMPETING_CREATURE_WEIGHT = 5;
-    private static final double CINDERVANE_SAME_SPECIES_RADIUS = 64.0D;
-    private static final double CINDERVANE_ANY_DRAGON_RADIUS = 128.0D;
-    private static final int CINDERVANE_SAME_SPECIES_LIMIT = 2;
-    private static final int CINDERVANE_TOTAL_DRAGON_LIMIT = 4;
+    private static final int MIN_WATER_DEPTH = 3;
     private static final int SHORE_SAMPLE_STEP = 16;
     private static final int SHORE_SAMPLE_REACH = 32;
     private static final long DAY_LENGTH_TICKS = 24000L;
@@ -42,20 +41,34 @@ public final class DragonSpawnRules {
     private DragonSpawnRules() {
     }
 
-    public static boolean hasEstablishedCreaturePool(LevelAccessor level, MobSpawnType spawnType, BlockPos pos) {
-        if (!isNaturalWildSpawn(spawnType)) return true;
+    public static boolean canSpawnAtTime(BiomeSpawnConfig settings, LevelAccessor level) {
+        return settings.spawningEnabled().get() && (settings.allowNightSpawning().get() || isDaytime(level))
+                && (settings.activeHabitat() != BiomeSpawnConfig.Habitat.STORM || hasWildRaevyxStorm(level));
+    }
 
-        // Read the final biome pool here so Forge/Fabric biome modification order cannot
-        // change eligibility. Our own spawns must not make an otherwise sparse pool qualify.
-        long competingWeight = 0;
-        for (var entry : level.getBiome(pos).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap()) {
-            int weight = entry.getWeight().asInt();
-            if (weight <= 0 || entry.maxCount <= 0
-                    || BuiltInRegistries.ENTITY_TYPE.getKey(entry.type).getNamespace().equals("saintsdragons")) continue;
-            competingWeight += weight;
-            if (competingWeight >= MIN_COMPETING_CREATURE_WEIGHT) return true;
+    public static boolean canSpawnHere(BiomeSpawnConfig settings, EntityType<?> type, LevelAccessor level,
+                                       MobSpawnType reason, BlockPos pos, RandomSource random) {
+        if (reason == MobSpawnType.CHUNK_GENERATION) return false;
+        if (reason != MobSpawnType.NATURAL) {
+            return settings == BiomeSpawnConfig.SYLVESTRIA || hasDryGroundSpawnSpace(level, pos);
         }
-        return false;
+        return canSpawnAtTime(settings, level)
+                && hasWildSpawnSpace(settings, type, level, pos)
+                && passesNaturalSpawnChance(reason, random, settings.get(Option.SPAWN_CHANCE));
+    }
+
+    // Companions must fit their habitat without rolling a second encounter chance.
+    static boolean hasWildSpawnSpace(BiomeSpawnConfig settings, EntityType<?> type, LevelAccessor level, BlockPos pos) {
+        return switch (settings) {
+            case CINDERVANE -> Cindervane.hasWildSpawnSpace(level, pos);
+            case SYLVESTRIA -> Sylvestria.hasWildSpawnSpace(type, level, pos);
+            case HAKUGUMA, ATROXIIA -> hasDryGroundSpawnSpace(level, pos);
+            case RAEVYX -> hasOpenSky(level, pos) && hasDryGroundSpawnSpace(level, pos);
+            case STEGONAUT -> settings.activeHabitat() != null
+                    ? hasCaveGroundSpawnSpace(level, pos) : hasFallbackGroundSpawnSpace(level, pos);
+            case VOLITANS -> settings.activeHabitat() != null
+                    ? hasUnderwaterSpawnSpace(level, pos) : hasFallbackGroundSpawnSpace(level, pos);
+        };
     }
 
     public static boolean hasDryGroundSpawnSpace(LevelAccessor level, BlockPos pos) {
@@ -73,8 +86,24 @@ public final class DragonSpawnRules {
         return solidGround && feetFree && headFree;
     }
 
+    private static boolean hasFallbackGroundSpawnSpace(LevelAccessor level, BlockPos pos) {
+        return hasDryGroundSpawnSpace(level, pos) && !level.getBiome(pos).is(Biomes.MEADOW)
+                && hasTemperateHabitat(level::getBiome, pos, false);
+    }
+
     public static boolean hasCaveGroundSpawnSpace(LevelAccessor level, BlockPos pos) {
         return hasDryGroundSpawnSpace(level, pos) && !level.canSeeSky(pos);
+    }
+
+    public static boolean hasUnderwaterSpawnSpace(LevelAccessor level, BlockPos pos) {
+        for (int dy = 0; dy < MIN_WATER_DEPTH; dy++) {
+            BlockPos check = pos.above(dy);
+            if (!level.getFluidState(check).is(FluidTags.WATER)
+                    || !level.getBlockState(check).getCollisionShape(level, check).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static boolean passesTemperateSpawnCheck(LevelAccessor level, MobSpawnType spawnType, BlockPos pos,
@@ -135,31 +164,25 @@ public final class DragonSpawnRules {
             return true;
         }
 
-        boolean cindervane = dragonClass == Cindervane.class;
-        double sameSpeciesRadius = cindervane ? CINDERVANE_SAME_SPECIES_RADIUS : SAME_SPECIES_RADIUS;
-        double anyDragonRadius = cindervane ? CINDERVANE_ANY_DRAGON_RADIUS : ANY_DRAGON_RADIUS;
-        int sameSpeciesLimit = cindervane ? CINDERVANE_SAME_SPECIES_LIMIT : MAX_NEARBY_SAME_SPECIES + 1;
-        int totalDragonLimit = cindervane ? CINDERVANE_TOTAL_DRAGON_LIMIT : MAX_NEARBY_TOTAL_DRAGONS + 1;
         AABB sameSpeciesBounds = AABB.ofSize(
                 Vec3.atCenterOf(pos),
-                sameSpeciesRadius * 2.0D,
-                sameSpeciesRadius * 2.0D,
-                sameSpeciesRadius * 2.0D
+                SAME_SPECIES_RADIUS * 2.0D,
+                SAME_SPECIES_RADIUS * 2.0D,
+                SAME_SPECIES_RADIUS * 2.0D
         );
-        int nearbySameSpecies = serverLevel.getEntitiesOfClass(dragonClass, sameSpeciesBounds,
-                dragon -> dragon.isAlive() && (!cindervane || !dragon.isTame())).size();
-        if (nearbySameSpecies >= sameSpeciesLimit) {
+        int nearbySameSpecies = serverLevel.getEntitiesOfClass(dragonClass, sameSpeciesBounds, DragonEntity::isAlive).size();
+        if (nearbySameSpecies > MAX_NEARBY_SAME_SPECIES) {
             return false;
         }
 
         AABB anyDragonBounds = AABB.ofSize(
                 Vec3.atCenterOf(pos),
-                anyDragonRadius * 2.0D,
-                anyDragonRadius * 2.0D,
-                anyDragonRadius * 2.0D
+                ANY_DRAGON_RADIUS * 2.0D,
+                ANY_DRAGON_RADIUS * 2.0D,
+                ANY_DRAGON_RADIUS * 2.0D
         );
         int nearbyDragons = serverLevel.getEntitiesOfClass(DragonEntity.class, anyDragonBounds, dragon -> dragon.isAlive() && !dragon.isTame()).size();
-        return nearbyDragons < totalDragonLimit;
+        return nearbyDragons <= MAX_NEARBY_TOTAL_DRAGONS;
     }
 
     public static boolean isNaturalWildSpawn(MobSpawnType spawnType) {

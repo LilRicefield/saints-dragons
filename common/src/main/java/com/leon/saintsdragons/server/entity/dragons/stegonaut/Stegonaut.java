@@ -36,7 +36,7 @@ import com.leon.saintsdragons.server.entity.part.StegonautCollisionState;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import net.minecraft.nbt.CompoundTag;
@@ -603,10 +603,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
                                        MobSpawnType spawnType,
                                        BlockPos pos,
                                        RandomSource random) {
-        boolean hasSpawnSpace = SaintsDragonsConfig.isStegonautCustomSpawningEnabled()
-                ? DragonSpawnRules.hasCaveGroundSpawnSpace(level, pos)
-                : DragonSpawnRules.hasDryGroundSpawnSpace(level, pos);
-        return hasSpawnSpace && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Stegonaut.class);
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.STEGONAUT, type, level, spawnType, pos, random);
     }
     @Override
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {

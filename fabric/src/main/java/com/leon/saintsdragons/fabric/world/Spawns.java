@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
 import com.leon.saintsdragons.common.world.DragonSpawnRegistry;
+import com.leon.saintsdragons.server.world.WildDragonSpawner;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +37,7 @@ public final class Spawns {
             int maxGroupSize = entry.maxGroupSize().getAsInt();
             EntityType<?> entityType = entry.entityType().get();
 
-            if (weight <= 0) {
+            if (weight <= 0 || WildDragonSpawner.handles(entry)) {
                 return;
             }
 

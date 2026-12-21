@@ -362,6 +362,9 @@ public final class DragonImpressions {
         impression.recordFeeding(now);
         rememberEvent(feeder, DragonEvidence.FED, dragon.getUUID());
         impression.raiseTrust(profile.feedTrust(), 1.0F, DragonEvidence.FED, now);
+        if (feeder instanceof Player) {
+            dragon.keepFromDespawning();
+        }
     }
 
     public int recentFeedings(@Nullable UUID id, long window) {

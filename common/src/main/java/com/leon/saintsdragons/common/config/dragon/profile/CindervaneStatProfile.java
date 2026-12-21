@@ -241,14 +241,6 @@ public final class CindervaneStatProfile {
         }
     }
 
-    public static final class Spawn {
-        public static final double HOME_GUARD_RADIUS = 192.0D;
-        public static final float MEADOW_CHANCE_SCALE = 0.25F;
-
-        private Spawn() {
-        }
-    }
-
     public static final class Entity {
         public static final double BABY_MAX_HEALTH = 40.0D;
         public static final double BABY_ARMOR = 0.0D;

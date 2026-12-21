@@ -11,10 +11,8 @@ import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.StegonautBuffAbility;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.npc.dialogue.DialogueSessionRegistry;
-import com.leon.saintsdragons.server.world.RaevyxStormSpawner;
 import com.leon.saintsdragons.server.data.RaevyxStormSavedData;
-import com.leon.saintsdragons.server.world.StegonautLushCaveSpawner;
-import com.leon.saintsdragons.server.world.VolitansUnderwaterSpawner;
+import com.leon.saintsdragons.server.world.WildDragonSpawner;
 import com.leon.saintsdragons.server.world.IvyHouseGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -47,18 +45,7 @@ public final class CommonServerLifecycleEvents {
         }
 
         for (ServerLevel level : server.getAllLevels()) {
-            if (SaintsDragonsConfig.isRaevyxSpawningEnabled()
-                    && SaintsDragonsConfig.isRaevyxCustomSpawningEnabled()) {
-                RaevyxStormSpawner.tick(level);
-            }
-            if (SaintsDragonsConfig.isStegonautSpawningEnabled()
-                    && SaintsDragonsConfig.isStegonautCustomSpawningEnabled()) {
-                StegonautLushCaveSpawner.tick(level);
-            }
-            if (SaintsDragonsConfig.isVolitansSpawningEnabled()
-                    && SaintsDragonsConfig.isVolitansCustomSpawningEnabled()) {
-                VolitansUnderwaterSpawner.tick(level);
-            }
+            WildDragonSpawner.tick(level);
         }
     }
 
@@ -71,9 +58,6 @@ public final class CommonServerLifecycleEvents {
             onPlayerDisconnect(player);
         }
 
-        RaevyxStormSpawner.clearTracking();
-        StegonautLushCaveSpawner.clearTracking();
-        VolitansUnderwaterSpawner.clearTracking();
         DragonPathDebugTracker.clearAll();
     }
 

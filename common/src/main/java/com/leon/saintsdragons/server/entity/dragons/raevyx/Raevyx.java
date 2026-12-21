@@ -18,7 +18,7 @@ import com.leon.saintsdragons.util.version.Modifiers;
 import com.mojang.serialization.Dynamic;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.particle.raevyx.*;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
@@ -2653,13 +2653,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                                        MobSpawnType reason,
                                        BlockPos pos,
                                        RandomSource random) {
-        if (SaintsDragonsConfig.isRaevyxCustomSpawningEnabled()
-                && DragonSpawnRules.isNaturalWildSpawn(reason)
-                && !DragonSpawnRules.hasWildRaevyxStorm(level)) {
-            return false;
-        }
-        return DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
-                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, reason, pos, Raevyx.class);
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.RAEVYX, type, level, reason, pos, random);
     }
 
     public @NotNull SpawnGroupData finalizeSpawn(

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
 import com.leon.saintsdragons.common.world.DragonSpawnRegistry;
 import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.common.registry.ModTags;
+import com.leon.saintsdragons.server.world.WildDragonSpawner;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityType;
@@ -34,7 +35,7 @@ public final class AddDragonsBiomeModifier implements BiomeModifier {
                 int minGroupSize = entry.minGroupSize().getAsInt();
                 int maxGroupSize = entry.maxGroupSize().getAsInt();
 
-                if (weight <= 0) {
+                if (weight <= 0 || WildDragonSpawner.handles(entry)) {
                     continue;
                 }
 

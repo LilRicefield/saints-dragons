@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.sylvestria;
 
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
@@ -271,18 +271,18 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
 
     public static boolean canSpawnHere(EntityType<? extends Sylvestria> type, LevelAccessor level,
                                        MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        if (!DragonSpawnRules.isNaturalWildSpawn(spawnType)) return true;
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.SYLVESTRIA, type, level, spawnType, pos, random);
+    }
+
+    public static boolean hasWildSpawnSpace(EntityType<?> type, LevelAccessor level, BlockPos pos) {
         return level instanceof ServerLevelAccessor serverLevel
                 && serverLevel.getLevel().dimension().equals(Level.OVERWORLD)
                 && DragonBiomeMatcher.isAllowed(level.getBiome(pos), ModTags.Biomes.HAS_SYLVESTRIA)
                 && !level.getBiome(pos).value().coldEnoughToSnow(pos)
-                && DragonSpawnRules.hasEstablishedCreaturePool(level, spawnType, pos)
-                && hasNaturalSpawnSpace(type, level, pos)
-                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Sylvestria.class)
-                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random, SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE.get());
+                && hasNaturalSpawnSpace(type, level, pos);
     }
 
-    private static boolean hasNaturalSpawnSpace(EntityType<? extends Sylvestria> type, LevelAccessor level, BlockPos pos) {
+    private static boolean hasNaturalSpawnSpace(EntityType<?> type, LevelAccessor level, BlockPos pos) {
         BlockPos below = pos.below();
         var support = level.getBlockState(below);
         boolean supported = support.is(BlockTags.LEAVES)

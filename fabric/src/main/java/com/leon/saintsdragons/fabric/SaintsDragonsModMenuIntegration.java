@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.fabric;
 
 import com.leon.saintsdragons.client.camera.DragonRideCameraTuning;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig.Option;
 import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.ToolsArmorConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
@@ -516,63 +518,13 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
 
         if (!remoteServer && page == Page.SERVER_SPAWNING) {
             ConfigCategory spawning = builder.getOrCreateCategory(SPAWN_CATEGORY);
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.raevyx"),
-                () -> config.raevyxSpawningEnabled, value -> config.raevyxSpawningEnabled = value,
-                SaintsDragonsConfig.RAEVYX_SPAWNING_ENABLED_DEFAULT,
-                () -> config.raevyxSpawnWeight, value -> config.raevyxSpawnWeight = value,
-                () -> config.raevyxMinGroupSize, value -> config.raevyxMinGroupSize = value,
-                () -> config.raevyxMaxGroupSize, value -> config.raevyxMaxGroupSize = value,
-                SaintsDragonsConfig.RAEVYX_CUSTOM_SPAWNING_ENABLED::get, SaintsDragonsConfig.RAEVYX_CUSTOM_SPAWNING_ENABLED::set,
-                SaintsDragonsConfig.RAEVYX_CUSTOM_SPAWNING_ENABLED_DEFAULT,
-                SaintsDragonsConfig.RAEVYX_SPAWN_WEIGHT_DEFAULT,
-                SaintsDragonsConfig.RAEVYX_MIN_GROUP_SIZE_DEFAULT,
-                SaintsDragonsConfig.RAEVYX_MAX_GROUP_SIZE_DEFAULT);
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.RAEVYX);
 
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.stegonaut"),
-                    () -> config.stegonautSpawningEnabled, value -> config.stegonautSpawningEnabled = value,
-                    SaintsDragonsConfig.STEGONAUT_SPAWNING_ENABLED_DEFAULT,
-                    () -> config.stegonautSpawnWeight, value -> config.stegonautSpawnWeight = value,
-                    () -> config.stegonautMinGroupSize, value -> config.stegonautMinGroupSize = value,
-                    () -> config.stegonautMaxGroupSize, value -> config.stegonautMaxGroupSize = value,
-                    SaintsDragonsConfig.STEGONAUT_CUSTOM_SPAWNING_ENABLED::get, SaintsDragonsConfig.STEGONAUT_CUSTOM_SPAWNING_ENABLED::set,
-                    SaintsDragonsConfig.STEGONAUT_CUSTOM_SPAWNING_ENABLED_DEFAULT,
-                    SaintsDragonsConfig.STEGONAUT_SPAWN_WEIGHT_DEFAULT,
-                    SaintsDragonsConfig.STEGONAUT_MIN_GROUP_SIZE_DEFAULT,
-                    SaintsDragonsConfig.STEGONAUT_MAX_GROUP_SIZE_DEFAULT);
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.STEGONAUT);
 
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.cindervane"),
-                    () -> config.cindervaneSpawningEnabled, value -> config.cindervaneSpawningEnabled = value,
-                    SaintsDragonsConfig.CINDERVANE_SPAWNING_ENABLED_DEFAULT,
-                    () -> config.cindervaneSpawnWeight, value -> config.cindervaneSpawnWeight = value,
-                    () -> config.cindervaneMinGroupSize, value -> config.cindervaneMinGroupSize = value,
-                    () -> config.cindervaneMaxGroupSize, value -> config.cindervaneMaxGroupSize = value,
-                    null, null, true,
-                    SaintsDragonsConfig.CINDERVANE_SPAWN_WEIGHT_DEFAULT,
-                    SaintsDragonsConfig.CINDERVANE_MIN_GROUP_SIZE_DEFAULT,
-                    SaintsDragonsConfig.CINDERVANE_MAX_GROUP_SIZE_DEFAULT);
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.CINDERVANE);
 
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.sylvestria"),
-                    () -> config.sylvestriaSpawningEnabled, value -> config.sylvestriaSpawningEnabled = value,
-                    SaintsDragonsConfig.SYLVESTRIA_SPAWNING_ENABLED_DEFAULT,
-                    () -> config.sylvestriaSpawnWeight, value -> config.sylvestriaSpawnWeight = value,
-                    () -> config.sylvestriaMinGroupSize, value -> config.sylvestriaMinGroupSize = value,
-                    () -> config.sylvestriaMaxGroupSize, value -> config.sylvestriaMaxGroupSize = value,
-                    null, null, true,
-                    SaintsDragonsConfig.SYLVESTRIA_SPAWN_WEIGHT_DEFAULT,
-                    SaintsDragonsConfig.SYLVESTRIA_MIN_GROUP_SIZE_DEFAULT,
-                    SaintsDragonsConfig.SYLVESTRIA_MAX_GROUP_SIZE_DEFAULT);
-
-            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.cindervane_chance"), config.cindervaneSpawnChance)
-                    .setDefaultValue(SaintsDragonsConfig.CINDERVANE_SPAWN_CHANCE_DEFAULT)
-                    .setMin(0).setMax(100)
-                    .setSaveConsumer(value -> config.cindervaneSpawnChance = value)
-                    .build());
-
-            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.sylvestria_chance"), config.sylvestriaSpawnChance)
-                    .setDefaultValue(SaintsDragonsConfig.SYLVESTRIA_SPAWN_CHANCE_DEFAULT)
-                    .setMin(0).setMax(100)
-                    .setSaveConsumer(value -> config.sylvestriaSpawnChance = value)
-                    .build());
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.SYLVESTRIA);
 
             addStructureSpawnEntry(spawning, entryBuilder,
                     Component.translatable("config.saintsdragons.spawn.ignivorus"),
@@ -584,51 +536,11 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                     () -> config.varasuchusSpawningEnabled, value -> config.varasuchusSpawningEnabled = value,
                     SaintsDragonsConfig.VARASUCHUS_SPAWNING_ENABLED_DEFAULT);
 
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.hakuguma"),
-                    () -> config.hakugumaSpawningEnabled, value -> config.hakugumaSpawningEnabled = value,
-                    SaintsDragonsConfig.HAKUGUMA_SPAWNING_ENABLED_DEFAULT,
-                    () -> config.hakugumaSpawnWeight, value -> config.hakugumaSpawnWeight = value,
-                    () -> config.hakugumaMinGroupSize, value -> config.hakugumaMinGroupSize = value,
-                    () -> config.hakugumaMaxGroupSize, value -> config.hakugumaMaxGroupSize = value,
-                    null, null, true,
-                    SaintsDragonsConfig.HAKUGUMA_SPAWN_WEIGHT_DEFAULT,
-                    SaintsDragonsConfig.HAKUGUMA_MIN_GROUP_SIZE_DEFAULT,
-                    SaintsDragonsConfig.HAKUGUMA_MAX_GROUP_SIZE_DEFAULT);
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.HAKUGUMA);
 
-            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.hakuguma_chance"), config.hakugumaSpawnChance)
-                    .setDefaultValue(SaintsDragonsConfig.HAKUGUMA_SPAWN_CHANCE_DEFAULT)
-                    .setMin(0).setMax(100)
-                    .setSaveConsumer(value -> config.hakugumaSpawnChance = value)
-                    .build());
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.ATROXIIA);
 
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.atroxiia"),
-                    () -> config.atroxiiaSpawningEnabled, value -> config.atroxiiaSpawningEnabled = value,
-                    SaintsDragonsConfig.ATROXIIA_SPAWNING_ENABLED_DEFAULT,
-                    () -> config.atroxiiaSpawnWeight, value -> config.atroxiiaSpawnWeight = value,
-                    () -> config.atroxiiaMinGroupSize, value -> config.atroxiiaMinGroupSize = value,
-                    () -> config.atroxiiaMaxGroupSize, value -> config.atroxiiaMaxGroupSize = value,
-                    null, null, true,
-                    SaintsDragonsConfig.ATROXIIA_SPAWN_WEIGHT_DEFAULT,
-                    SaintsDragonsConfig.ATROXIIA_MIN_GROUP_SIZE_DEFAULT,
-                    SaintsDragonsConfig.ATROXIIA_MAX_GROUP_SIZE_DEFAULT);
-
-            spawning.addEntry(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.atroxiia_chance"), config.atroxiiaSpawnChance)
-                    .setDefaultValue(SaintsDragonsConfig.ATROXIIA_SPAWN_CHANCE_DEFAULT)
-                    .setMin(0).setMax(100)
-                    .setSaveConsumer(value -> config.atroxiiaSpawnChance = value)
-                    .build());
-
-            addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.volitans"),
-                    () -> config.volitansSpawningEnabled, value -> config.volitansSpawningEnabled = value,
-                    SaintsDragonsConfig.VOLITANS_SPAWNING_ENABLED_DEFAULT,
-                    () -> config.volitansSpawnWeight, value -> config.volitansSpawnWeight = value,
-                    () -> config.volitansMinGroupSize, value -> config.volitansMinGroupSize = value,
-                    () -> config.volitansMaxGroupSize, value -> config.volitansMaxGroupSize = value,
-                    SaintsDragonsConfig.VOLITANS_CUSTOM_SPAWNING_ENABLED::get, SaintsDragonsConfig.VOLITANS_CUSTOM_SPAWNING_ENABLED::set,
-                    SaintsDragonsConfig.VOLITANS_CUSTOM_SPAWNING_ENABLED_DEFAULT,
-                    SaintsDragonsConfig.VOLITANS_SPAWN_WEIGHT_DEFAULT,
-                    SaintsDragonsConfig.VOLITANS_MIN_GROUP_SIZE_DEFAULT,
-                    SaintsDragonsConfig.VOLITANS_MAX_GROUP_SIZE_DEFAULT);
+            addBiomeSpawnEntries(spawning, entryBuilder, BiomeSpawnConfig.VOLITANS);
 
             addSpawnEntries(spawning, entryBuilder, Component.translatable("config.saintsdragons.spawn.nulljaw"),
                     () -> config.nulljawSpawningEnabled, value -> config.nulljawSpawningEnabled = value,
@@ -636,7 +548,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                     () -> config.nulljawSpawnWeight, value -> config.nulljawSpawnWeight = value,
                     () -> config.nulljawMinGroupSize, value -> config.nulljawMinGroupSize = value,
                     () -> config.nulljawMaxGroupSize, value -> config.nulljawMaxGroupSize = value,
-                    null, null, true,
                     4, 4, 4);
 
             addOtherSpawnEntries(spawning, entryBuilder, config);
@@ -1063,6 +974,38 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
     private record ToolsArmorField(Component label, ConfigHelper.DoubleValue value, double defaultValue, double max) {
     }
 
+    private void addBiomeSpawnEntries(ConfigCategory category, ConfigEntryBuilder builder, BiomeSpawnConfig species) {
+        List<AbstractConfigListEntry> entries = new ArrayList<>();
+        var enabled = species.spawningEnabled();
+        entries.add(builder.startBooleanToggle(Component.translatable(species == BiomeSpawnConfig.HAKUGUMA
+                        ? "config.saintsdragons.spawn.males" : "config.saintsdragons.spawn.enabled"), enabled.get())
+                .setDefaultValue(true)
+                .setTooltip(Component.translatable("config.saintsdragons.spawn.note." + species.id))
+                .setSaveConsumer(enabled::set).build());
+        if (species == BiomeSpawnConfig.HAKUGUMA) {
+            var roost = BiomeSpawnConfig.hakugumaRoost();
+            entries.add(builder.startBooleanToggle(Component.translatable("config.saintsdragons.spawn.hakuguma_roost"), roost.get())
+                    .setDefaultValue(true)
+                    .setTooltip(Component.translatable("config.saintsdragons.spawn.enabled.restart"))
+                    .setSaveConsumer(roost::set).build());
+        }
+        if (species.habitat != null) {
+            var habitat = species.habitatOnly();
+            entries.add(builder.startBooleanToggle(Component.translatable(species.habitat.label), habitat.get())
+                    .setDefaultValue(true).setSaveConsumer(habitat::set).build());
+        }
+        var night = species.allowNightSpawning();
+        entries.add(builder.startBooleanToggle(Component.translatable("config.saintsdragons.spawn.allow_night"), night.get())
+                .setDefaultValue(species.nightDefault).setSaveConsumer(night::set).build());
+        for (Option option : Option.values()) {
+            entries.add(builder.startIntField(Component.translatable(option.label), species.get(option))
+                    .setDefaultValue(species.defaultValue(option)).setMin(option.min).setMax(option.max)
+                    .setSaveConsumer(value -> species.set(option, value)).build());
+        }
+        category.addEntry(builder.startSubCategory(Component.translatable("config.saintsdragons.spawn." + species.id), entries)
+                .setExpanded(false).build());
+    }
+
     private void addSpawnEntries(ConfigCategory category,
                                  ConfigEntryBuilder entryBuilder,
                                  Component label,
@@ -1075,16 +1018,12 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                  IntConsumer minSetter,
                                  IntSupplier maxGetter,
                                  IntConsumer maxSetter,
-                                 BooleanSupplier customSpawningGetter,
-                                 Consumer<Boolean> customSpawningSetter,
-                                 boolean defaultCustomSpawning,
                                  int defaultWeight,
                                  int defaultMin,
                                  int defaultMax) {
         category.addEntry(buildSpawnEntries(entryBuilder, label,
                 spawningEnabledGetter, spawningEnabledSetter, defaultSpawningEnabled,
                 weightGetter, weightSetter, minGetter, minSetter, maxGetter, maxSetter,
-                customSpawningGetter, customSpawningSetter, defaultCustomSpawning,
                 defaultWeight, defaultMin, defaultMax));
     }
 
@@ -1099,9 +1038,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                                                           IntConsumer minSetter,
                                                           IntSupplier maxGetter,
                                                           IntConsumer maxSetter,
-                                                          BooleanSupplier customSpawningGetter,
-                                                          Consumer<Boolean> customSpawningSetter,
-                                                          boolean defaultCustomSpawning,
                                                           int defaultWeight,
                                                           int defaultMin,
                                                           int defaultMax) {
@@ -1113,14 +1049,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setTooltip(Component.translatable("config.saintsdragons.spawn.enabled.tooltip"))
                 .setSaveConsumer(spawningEnabledSetter::accept)
                 .build());
-        if (customSpawningGetter != null && customSpawningSetter != null) {
-            entries.add(entryBuilder.startBooleanToggle(
-                            Component.translatable("config.saintsdragons.spawn.custom_spawning"),
-                            customSpawningGetter.getAsBoolean())
-                    .setDefaultValue(defaultCustomSpawning)
-                    .setSaveConsumer(customSpawningSetter::accept)
-                    .build());
-        }
         entries.add(entryBuilder.startIntField(Component.translatable("config.saintsdragons.spawn.weight"), weightGetter.getAsInt())
                 .setDefaultValue(defaultWeight)
                 .setMin(0)
@@ -1187,7 +1115,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 () -> config.moopSpawnWeight, value -> config.moopSpawnWeight = value,
                 () -> config.moopMinGroupSize, value -> config.moopMinGroupSize = value,
                 () -> config.moopMaxGroupSize, value -> config.moopMaxGroupSize = value,
-                null, null, true,
                 SaintsDragonsConfig.MOOP_SPAWN_WEIGHT_DEFAULT,
                 SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE_DEFAULT,
                 SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE_DEFAULT));
@@ -1197,7 +1124,6 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 () -> config.mossbackSpawnWeight, value -> config.mossbackSpawnWeight = value,
                 () -> config.mossbackMinGroupSize, value -> config.mossbackMinGroupSize = value,
                 () -> config.mossbackMaxGroupSize, value -> config.mossbackMaxGroupSize = value,
-                null, null, true,
                 SaintsDragonsConfig.MOSSBACK_SPAWN_WEIGHT_DEFAULT,
                 SaintsDragonsConfig.MOSSBACK_MIN_GROUP_SIZE_DEFAULT,
                 SaintsDragonsConfig.MOSSBACK_MAX_GROUP_SIZE_DEFAULT));

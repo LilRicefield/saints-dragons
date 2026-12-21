@@ -1,7 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.hakuguma;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonElementalDamage;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
@@ -208,10 +208,7 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
 
     public static boolean canSpawnHere(EntityType<? extends Hakuguma> type, LevelAccessor level,
                                        MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return DragonSpawnRules.hasDryGroundSpawnSpace(level, pos)
-                && DragonSpawnRules.passesNearbyDragonDensityCheck(level, spawnType, pos, Hakuguma.class)
-                && DragonSpawnRules.passesNaturalSpawnChance(spawnType, random,
-                SaintsDragonsConfig.HAKUGUMA_SPAWN_CHANCE.get());
+        return DragonSpawnRules.canSpawnHere(BiomeSpawnConfig.HAKUGUMA, type, level, spawnType, pos, random);
     }
 
     @Override
