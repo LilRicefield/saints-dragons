@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.varasuchus;
 
+import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.model.varasuchus.VarasuchusModel;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.layer.varasuchus.VarasuchusNightEmissiveLayer;
@@ -23,6 +24,7 @@ public class VarasuchusRenderer extends DragonGeoEntityRenderer<Varasuchus> {
         super(context, new VarasuchusModel());
         addRenderLayer(equipment);
         this.addRenderLayer(new VarasuchusNightEmissiveLayer(this));
+        addRenderLayer(new DragonBannerLayer<>(this, context));
     }
 
     @Override

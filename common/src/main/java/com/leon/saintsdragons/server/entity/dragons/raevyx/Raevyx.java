@@ -2,6 +2,7 @@
 package com.leon.saintsdragons.server.entity.dragons.raevyx;
 
 import com.leon.saintsdragons.server.entity.ability.DragonAttack;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
@@ -65,6 +66,7 @@ import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.component.DragonArmorInventory;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
@@ -130,7 +132,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class Raevyx extends RideableFlyingDragon implements ShakesScreen, DragonAirCombatSettingsProvider, DragonCombatLearner,
-        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier, MultipartDragon {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier, DragonBannerCarrier, MultipartDragon {
     private static final RaevyxBrain DRAGON_BRAIN = new RaevyxBrain();
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -191,6 +193,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final EntityDataAccessor<Boolean> DATA_LANDED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> DATA_DRAGON_ARMOR = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "RaevyxBanner");
     private final DragonArmorInventory armorInventory = new DragonArmorInventory(this, this::canEquipDragonArmor, armor -> {
         if (!ItemStack.matches(this.entityData.get(DATA_DRAGON_ARMOR), armor)) {
             this.entityData.set(DATA_DRAGON_ARMOR, armor.copy());
@@ -471,6 +475,11 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
+    }
+
+    @Override
     public boolean canEquipDragonArmor(ItemStack stack) {
         return stack.is(ModItems.RAEVYX_ARMOR_SET.get());
     }
@@ -692,6 +701,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         super.defineSynchedData();
         this.entityData.define(DATA_SADDLED, false);
         this.entityData.define(DATA_DRAGON_ARMOR, ItemStack.EMPTY);
+        this.entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         this.entityData.define(DATA_STORM_AURA, false);
         this.entityData.define(DATA_STORMS_WRATH_ROAR, false);
         this.entityData.define(DATA_VFX_COLOR, RaevyxVfxColor.DEFAULT);

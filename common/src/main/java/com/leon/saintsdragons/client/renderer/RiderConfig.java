@@ -67,7 +67,7 @@ public final class RiderConfig {
             }
             boolean boneLocator = attachment.boneLocatorPixels() != null;
             Vector3f pixels = boneLocator ? attachment.boneLocatorPixels().toVector3f() : new Vector3f(offset).mul(16.0F);
-            spec.withLocator(index, seat.locatorName(), pixels, boneLocator);
+            spec.withLocator(index, null, pixels, boneLocator);
         }
         return spec == null ? null : spec.snapshot();
     }

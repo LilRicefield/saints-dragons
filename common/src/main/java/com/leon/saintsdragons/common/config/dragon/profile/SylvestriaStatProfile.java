@@ -274,7 +274,7 @@ public final class SylvestriaStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 55.0D, -27.0D),
+                "passengerBone", new Vec3(0.0D, 55.0D, -27.0D),
                 new Vec3(0.0D, -0.6D, 0.0D)));
         public static final double BASE_FLIGHT_SPEED_MULT = 1.0D;
         public static final double SPRINT_FLIGHT_SPEED_MULT = 1.5D;

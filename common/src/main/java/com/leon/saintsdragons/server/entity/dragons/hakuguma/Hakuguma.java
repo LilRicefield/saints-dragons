@@ -18,6 +18,7 @@ import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.component.DragonRegrowingPart;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
 import com.leon.saintsdragons.server.entity.controller.hakuguma.HakugumaRiderController;
@@ -27,6 +28,7 @@ import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaSo
 import com.leon.saintsdragons.server.entity.dragons.hakuguma.handlers.HakugumaTamingHandler;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonBreedingRules;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.HakugumaCollisionState;
@@ -86,7 +88,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public final class Hakuguma extends RideableGroundDragon implements DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
+public final class Hakuguma extends RideableGroundDragon implements DragonSaddleCarrier, DragonBannerCarrier, DragonChestCarrier, MultipartDragon {
     private static final HakugumaBrain BRAIN = new HakugumaBrain();
     private static final ResourceKey<Structure> ROOST_STRUCTURE =
             ResourceKey.create(Registries.STRUCTURE, SaintsDragonsCommon.rl("hakuguma_roost"));
@@ -96,6 +98,9 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER =
+            SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "HakugumaBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Hakuguma.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
@@ -132,6 +137,7 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         entityData.define(ICE_BREATH_START, -1L);
         entityData.define(DATA_TAMING_STUNNED, false);
         entityData.define(DATA_FEEDING_COOLDOWN, 0);
@@ -708,6 +714,11 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
     @Override
     protected boolean canAddPassenger(@NotNull Entity passenger) {
         return (!isTame() || hasSaddle()) && super.canAddPassenger(passenger);
+    }
+
+    @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
     }
 
     @Override

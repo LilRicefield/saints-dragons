@@ -41,6 +41,11 @@
 					]
 				},
 				{
+					"name": "bannerBone",
+					"parent": "heightController",
+					"pivot": [0, 72, 11]
+				},
+				{
 					"name": "passengerBone",
 					"parent": "heightController",
 					"pivot": [0, 72.5, -13]

@@ -5,42 +5,34 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public record DragonSeatDefinition(Vec3 offset, String locatorName, @Nullable ModelAttachment modelAttachment) {
-    public DragonSeatDefinition(Vec3 offset, String locatorName) {
-        this(offset, locatorName, null);
-    }
-
+public record DragonSeatDefinition(Vec3 offset, @Nullable ModelAttachment modelAttachment) {
     public DragonSeatDefinition {
         requireFinite(offset);
-        Objects.requireNonNull(locatorName, "locatorName");
-        if (locatorName.isBlank()) {
-            throw new IllegalArgumentException("A seat needs a locator name");
-        }
     }
 
-    public static DragonSeatDefinition fromModel(String boneName, String locatorName,
+    public static DragonSeatDefinition fromModel(String boneName,
                                                  Vec3 pivotPixels, Vec3 seatOffset) {
-        return fromModel(boneName, locatorName, pivotPixels, seatOffset, -180.0F);
+        return fromModel(boneName, pivotPixels, seatOffset, -180.0F);
     }
 
-    public static DragonSeatDefinition fromModel(String boneName, String locatorName,
+    public static DragonSeatDefinition fromModel(String boneName,
                                                  Vec3 pivotPixels, Vec3 seatOffset, float yawOffsetDegrees) {
         requireFinite(pivotPixels);
         ModelAttachment attachment = new ModelAttachment(boneName, seatOffset, yawOffsetDegrees);
         Vec3 anchor = new Vec3(pivotPixels.x / 16.0D - seatOffset.x,
                 pivotPixels.y / 16.0D + seatOffset.y, -pivotPixels.z / 16.0D - seatOffset.z);
-        return new DragonSeatDefinition(anchor, locatorName, attachment);
+        return new DragonSeatDefinition(anchor, attachment);
     }
 
     /** Neutral position calibration in entity-local blocks, independent of the animated rider pose. */
     public DragonSeatDefinition withAnchorAdjustment(double x, double y, double z) {
-        return new DragonSeatDefinition(offset.add(x, y, z), locatorName, modelAttachment);
+        return new DragonSeatDefinition(offset.add(x, y, z), modelAttachment);
     }
 
     /** Sample the passenger entity at a separate point in the bone's local pixel coordinates. */
     public DragonSeatDefinition withBoneLocator(double x, double y, double z) {
         ModelAttachment model = Objects.requireNonNull(modelAttachment, "A bone locator needs a model attachment");
-        return new DragonSeatDefinition(offset, locatorName, new ModelAttachment(model.boneName(), model.offset(),
+        return new DragonSeatDefinition(offset, new ModelAttachment(model.boneName(), model.offset(),
                 model.yawOffsetDegrees(), new Vec3(x, y, z), model.cameraEnabled()));
     }
 

@@ -32,14 +32,19 @@
 					]
 				},
 				{
+					"name": "bannerBone",
+					"parent": "heightController",
+					"pivot": [0, 37.75, -18]
+				},
+				{
 					"name": "neck1",
 					"parent": "heightController",
-					"pivot": [0, 24, -25]
+					"pivot": [1.8, 25.8, -20.8]
 				},
 				{
 					"name": "neck1Controller",
 					"parent": "neck1",
-					"pivot": [0, 24, -25],
+					"pivot": [1.8, 25.8, -20.8],
 					"cubes": [
 						{"origin": [-9, 15, -35], "size": [18, 18, 22], "uv": [0, 51]},
 						{"origin": [-9.25, 14.75, -35.5], "size": [18.5, 18.5, 23], "uv": [-1, 331]}

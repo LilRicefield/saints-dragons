@@ -49,8 +49,10 @@ import com.leon.saintsdragons.server.entity.dragons.cindervane.handlers.Cinderva
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonGriefingRules;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
@@ -137,7 +139,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import javax.annotation.Nonnull;
 
 public class Cindervane extends RideableFlyingDragon implements ShakesScreen, PackMember<Cindervane>,
-        DragonSaddleCarrier, DragonChestCarrier, DragonAirCombatSettingsProvider, MultipartDragon {
+        DragonSaddleCarrier, DragonBannerCarrier, DragonChestCarrier, DragonAirCombatSettingsProvider, MultipartDragon {
     private static final CindervaneBrain DRAGON_BRAIN = new CindervaneBrain();
     public static final byte FIRE_BODY_START_EVENT = 79;
     private int fireBodyStartTick = -1;
@@ -201,6 +203,9 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER =
+            SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "CindervaneBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
     private static final int LANDED_RECOVERY_TICKS = CindervaneStatProfile.Entity.LANDED_RECOVERY_TICKS;
@@ -532,6 +537,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         this.entityData.define(DATA_FIRE_BREATHING, false);
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0f);
         this.entityData.define(DATA_RIDER_LANDING_BLEND, false);
@@ -1709,6 +1715,11 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     public boolean hasCindervaneChest() {
         return this.entityData.get(DATA_HAS_CHEST);
+    }
+
+    @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
     }
 
     @Override

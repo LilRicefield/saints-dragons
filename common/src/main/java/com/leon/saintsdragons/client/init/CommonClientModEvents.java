@@ -105,6 +105,10 @@ public final class CommonClientModEvents {
         return DragonArmorPalette.VARASUCHUS.itemColor(stack, layer);
     }
 
+    public static int volitansArmorItemColor(ItemStack stack, int layer) {
+        return DragonArmorPalette.VOLITANS.itemColor(stack, layer);
+    }
+
     @FunctionalInterface
     public interface RendererRegistrar {
         <T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<? super T> provider);

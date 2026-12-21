@@ -59,6 +59,7 @@ import com.leon.saintsdragons.server.entity.handler.DragonSoundHandler;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DancingEntity;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapable;
@@ -1856,6 +1857,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             ItemStack armor = armorCarrier.getDragonArmorInventory().removeItem(0, 1);
             if (!armor.isEmpty()) spawnAtLocation(armor);
         }
+        if (this instanceof DragonBannerCarrier bannerCarrier) {
+            ItemStack banner = bannerCarrier.getDragonBannerInventory().removeItem(0, 1);
+            if (!banner.isEmpty()) spawnAtLocation(banner);
+        }
     }
 
     @Override
@@ -3309,6 +3314,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (this instanceof DragonBannerCarrier carrier) carrier.getDragonBannerInventory().save(tag);
         traitComponent.save(tag);
         if (recoveryComponent != null) {
             recoveryComponent.save(tag);
@@ -3365,6 +3371,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             recoveryComponent.load(tag);
         }
         super.readAdditionalSaveData(tag);
+        if (this instanceof DragonBannerCarrier carrier) carrier.getDragonBannerInventory().load(tag);
 
         if (commandComponent != null) {
             commandComponent.loadFromNBT(tag);

@@ -27,6 +27,7 @@ import com.leon.saintsdragons.server.entity.ability.abilities.atroxiia.AtroxiiaH
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
@@ -91,7 +92,7 @@ import java.util.ArrayList;
 import java.util.function.Supplier;
 
 public class Atroxiia extends RideableGroundDragon implements ShakesScreen, PassiveTreeDestroyer, ScentAssessingDragon,
-        DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
+        DragonSaddleCarrier, DragonBannerCarrier, DragonChestCarrier, MultipartDragon {
     public static final byte QUAKE_TAIL_FLASH_EVENT = 85;
     private int clientQuakeTailFlashTick = -100;
 
@@ -131,6 +132,9 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
             SynchedEntityData.defineId(Atroxiia.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SWIM_PITCH_RAD =
             SynchedEntityData.defineId(Atroxiia.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER =
+            SynchedEntityData.defineId(Atroxiia.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "AtroxiiaBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Atroxiia.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
@@ -280,6 +284,7 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         this.entityData.define(DATA_SWIM_PITCH_RAD, 0.0F);
         this.entityData.define(DATA_HAS_CHEST, false);
         this.entityData.define(DATA_SADDLED, false);
+        entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
     }
 
     @Override
@@ -400,6 +405,11 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
 
     public boolean hasAtroxiiaChest() {
         return this.entityData.get(DATA_HAS_CHEST);
+    }
+
+    @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
     }
 
     @Override

@@ -53,12 +53,14 @@ public final class SaintsDragonBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.DRAGONHEART_ALLOY_BLOCK.get())
                 .add(ModBlocks.DRAGONHEART_BLOCK.get())
                 .add(ModBlocks.DRACONIC_CRUCIBLE.get())
+                .add(ModBlocks.IGNIVORUS_INCUBATOR_BLOCK.get())
                 .add(ModBlocks.RAEVYX_SCALE_BLOCK.get())
                 .add(ModBlocks.CINDERVANE_SCALE_BLOCK.get())
                 .add(ModBlocks.STEGONAUT_SCALE_BLOCK.get())
                 .add(ModBlocks.VARASUCHUS_SCALE_BLOCK.get())
                 .add(ModBlocks.IGNIVORUS_SCALE_BLOCK.get())
                 .add(ModBlocks.VOLITANS_SCALE_BLOCK.get())
+                .add(ModBlocks.HAKUGUMA_SCALE_BLOCK.get())
                 .add(ModBlocks.ATROXIIA_SCALE_BLOCK.get());
 
         tag(BlockTags.NEEDS_DIAMOND_TOOL)
@@ -68,12 +70,14 @@ public final class SaintsDragonBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.DRACONIC_CRUCIBLE.get());
 
         tag(BlockTags.NEEDS_IRON_TOOL)
+                .add(ModBlocks.IGNIVORUS_INCUBATOR_BLOCK.get())
                 .add(ModBlocks.RAEVYX_SCALE_BLOCK.get())
                 .add(ModBlocks.CINDERVANE_SCALE_BLOCK.get())
                 .add(ModBlocks.STEGONAUT_SCALE_BLOCK.get())
                 .add(ModBlocks.VARASUCHUS_SCALE_BLOCK.get())
                 .add(ModBlocks.IGNIVORUS_SCALE_BLOCK.get())
                 .add(ModBlocks.VOLITANS_SCALE_BLOCK.get())
+                .add(ModBlocks.HAKUGUMA_SCALE_BLOCK.get())
                 .add(ModBlocks.ATROXIIA_SCALE_BLOCK.get());
 
         tag(ConventionalTags.Blocks.NEEDS_NETHERITE_TOOL)

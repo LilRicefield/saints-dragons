@@ -10,6 +10,9 @@ import software.bernie.geckolib.util.RenderUtils;
 import com.leon.saintsdragons.client.model.volitans.VolitansModel;
 import com.leon.saintsdragons.client.renderer.RenderPassContext;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorLayer;
+import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
+import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.renderer.layer.volitans.VolitansNightEmissiveLayer;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
@@ -28,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import org.joml.Vector3f;
@@ -39,9 +43,28 @@ public class VolitansRenderer extends MembraneGeoEntityRenderer<Volitans> {
     private static final int SYNC_INTERVAL_TICKS = 2;
     private final Map<Volitans, Integer> lastBreathSnapshotHashes = new WeakHashMap<>();
 
+    private final DragonArmorLayer<Volitans> equipment = new DragonArmorLayer<>(this, "volitans",
+            DragonArmorPalette.VOLITANS, Set.of("neck1ControllerSaddle", "neck2ControllerSaddle"),
+            Set.of("heightControllerArmor", "leftwingArmor", "rightwingArmor", "neck1ControllerArmor",
+                    "neck2ControllerArmor", "headControllerArmor", "leftbacklegArmor", "rightbacklegArmor",
+                    "tail1Armor", "tail2Armor", "thirdbodyArmor", "rightouterlegArmor", "rightfrontkneeArmor",
+                    "leftouterlegArmor", "leftfrontkneeArmor"),
+            Set.of("heightController", "secondbody", "thirdbody", "smalllefttoe", "smallrighttoe",
+                    "neck1ControllerSaddle"));
+
     public VolitansRenderer(EntityRendererProvider.Context context) {
         super(context, new VolitansModel());
-        this.addRenderLayer(new VolitansNightEmissiveLayer(this));
+        addRenderLayer(equipment);
+        addRenderLayer(new VolitansNightEmissiveLayer(this));
+        addRenderLayer(new DragonBannerLayer<>(this, context));
+    }
+
+    @Override
+    public void renderCubesOfBone(PoseStack poses, GeoBone bone, VertexConsumer buffer, int packedLight,
+                                  int packedOverlay, float red, float green, float blue, float alpha) {
+        if (equipment.drawsBone(bone.getName())) {
+            super.renderCubesOfBone(poses, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        }
     }
 
     @Override

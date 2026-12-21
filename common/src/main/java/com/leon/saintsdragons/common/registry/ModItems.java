@@ -32,6 +32,8 @@ public class ModItems {
             () -> new DragonArmorItem(new Item.Properties(), 20));
     public static final Supplier<Item> VARASUCHUS_ARMOR_SET = REGISTER.register("varasuchus_armor_set",
             () -> new DragonArmorItem(new Item.Properties(), 20));
+    public static final Supplier<Item> VOLITANS_ARMOR_SET = REGISTER.register("volitans_armor_set",
+            () -> new DragonArmorItem(new Item.Properties(), 20));
 
     public static final Supplier<Item> RAEVYX_SPAWN_EGG =
             REGISTER.register("raevyx_spawn_egg",
@@ -348,6 +350,10 @@ public class ModItems {
     public static final Supplier<Item> HAKUGUMA_EGG =
             REGISTER.register("hakuguma_egg",
                     () -> new DragonEggBlockItem(ModBlocks.HAKUGUMA_EGG.get()));
+    public static final Supplier<Item> HAKUGUMA_SCALE_BLOCK =
+            REGISTER.register("hakuguma_scale_block",
+                    () -> new BlockItem(ModBlocks.HAKUGUMA_SCALE_BLOCK.get(),
+                            new Item.Properties()));
     public static final Supplier<Item> ATROXIIA_SCALE_BLOCK =
             REGISTER.register("atroxiia_scale_block",
                     () -> new BlockItem(ModBlocks.ATROXIIA_SCALE_BLOCK.get(),

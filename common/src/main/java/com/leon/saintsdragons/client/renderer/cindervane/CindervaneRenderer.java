@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.cindervane;
 
+import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.renderer.layer.cindervane.CindervaneNightEmissiveLayer;
 import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
@@ -53,6 +54,7 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
                 SaintsDragonsCommon.rl("textures/entity/cindervane/cindervane_chest_layer.png")
         ));
         this.addRenderLayer(new CindervaneNightEmissiveLayer(this));
+        addRenderLayer(new DragonBannerLayer<>(this, context));
     }
 
     @Override

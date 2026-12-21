@@ -977,6 +977,50 @@
       }
     ]
   },
+  "cindervane_down": {
+    "subtitle": "subtitles.saintsdragons.cindervane_down",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/cindervane/cindervane_down",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "cindervane_fall_asleep": {
+    "subtitle": "subtitles.saintsdragons.cindervane_fall_asleep",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/cindervane/cindervane_fall_asleep",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "cindervane_wake_up": {
+    "subtitle": "subtitles.saintsdragons.cindervane_wake_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/cindervane/cindervane_wake_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "cindervane_up": {
+    "subtitle": "subtitles.saintsdragons.cindervane_up",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/cindervane/cindervane_up",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "cindervane_grumble1": {
     "subtitle": "subtitles.saintsdragons.cindervane_grumble1",
     "sounds": [

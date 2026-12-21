@@ -394,11 +394,11 @@ public final class CindervaneStatProfile {
         private static final double SADDLE_UP = 26.0D / 16.0D;
         private static final double SADDLE_FORWARD = 13.0D / 16.0D;
         public static final List<DragonSeatDefinition> SEATS = List.of(
-                DragonSeatDefinition.fromModel("passengerBone1", "passengerSeat0",
+                DragonSeatDefinition.fromModel("passengerBone1",
                         new Vec3(0.0D, 14.31076D, -10.35071D), new Vec3(0.0D, -0.5194225D, 0.459419375D))
                         .withAnchorAdjustment(0.0D, SADDLE_UP, SADDLE_FORWARD)
                         .withBoneLocator(0.0D, -3.0D, 0.0D),
-                DragonSeatDefinition.fromModel("passengerBone2", "passengerSeat1",
+                DragonSeatDefinition.fromModel("passengerBone2",
                         new Vec3(0.0D, 14.31076D, 2.38929D), new Vec3(0.0D, -0.5194225D, 0.913169375D))
                         .withAnchorAdjustment(0.0D, SADDLE_UP, SADDLE_FORWARD)
                         .withBoneLocator(0.0D, -3.0D, 0.0D));

@@ -131,10 +131,8 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                 if (bone.isPresent()) {
                     bone.get().setTrackingMatrices(true);
                 } else if (!isReRender && RenderPassContext.isExtractionAllowed(entity.getId())) {
-                    if (seat.locatorName() != null) {
-                        entity.clearClientLocatorPosition(seat.locatorName());
-                        if (seat.usesBoneLocator() && index == 0) entity.clearClientLocatorPosition("passengerLocator");
-                    }
+                    entity.setClientSeatPosition(index, null);
+                    if (seat.locatorName() != null) entity.clearClientLocatorPosition(seat.locatorName());
                 }
             });
         }
@@ -316,33 +314,33 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         }
         RiderConfig.RiderSpec riderSpec = RiderConfig.getSpec(entity);
         if (riderSpec != null) {
-            for (var entry : riderSpec.seats().entrySet()) {
-                RiderConfig.SeatSpec seat = entry.getValue();
+            riderSpec.seats().forEach((index, seat) -> {
+                GeoBone bone = lastBakedModel.getBone(seat.boneName()).orElse(null);
+                Vec3 position = bone == null ? null : sampleSeat(bone, seat);
+                entity.setClientSeatPosition(index, position);
+                // Only explicitly registered addon locators need a named copy.
                 if (seat.locatorName() != null) {
-                    Vector3f offset = seat.locatorOffset();
-                    if (seat.usesBoneLocator()) {
-                        // Entity locators follow the full bone transform. The visible rider keeps its own scale.
-                        String[] names = entry.getKey() == 0 ? new String[]{seat.locatorName(), "passengerLocator"}
-                                : new String[]{seat.locatorName()};
-                        trackBoneToLocators(entity, seat.boneName(), offset.x, offset.y, offset.z, names);
-                        continue;
-                    }
-                    this.lastBakedModel.getBone(seat.boneName()).ifPresent(bone -> {
-                        Matrix4f transform = new Matrix4f(bone.getWorldSpaceMatrix());
-                        float addedIdentity = transform.m33() - 1.0F;
-                        transform.m00(transform.m00() - addedIdentity);
-                        transform.m11(transform.m11() - addedIdentity);
-                        transform.m22(transform.m22() - addedIdentity);
-                        transform.m33(1.0F);
-                        if (!transform.isFinite() || Math.abs(transform.determinant3x3()) < 1.0E-8F) {
-                            return;
-                        }
-                        Vector3f position = transform.normalize3x3().transformPosition(offset.mul(1.0F / 16.0F));
-                        entity.setClientLocatorPosition(seat.locatorName(), new Vec3(position));
-                    });
+                    if (position == null) entity.clearClientLocatorPosition(seat.locatorName());
+                    else entity.setClientLocatorPosition(seat.locatorName(), position);
                 }
-            }
+            });
         }
+    }
+
+    private static Vec3 sampleSeat(GeoBone bone, RiderConfig.SeatSpec seat) {
+        Vector3f offset = seat.locatorOffset();
+        if (seat.usesBoneLocator()) {
+            return transformLocator(bone, offset.x, offset.y, offset.z);
+        }
+        // The visible rider keeps its own scale.
+        Matrix4f transform = new Matrix4f(bone.getWorldSpaceMatrix());
+        float addedIdentity = transform.m33() - 1.0F;
+        transform.m00(transform.m00() - addedIdentity);
+        transform.m11(transform.m11() - addedIdentity);
+        transform.m22(transform.m22() - addedIdentity);
+        transform.m33(1.0F);
+        if (!transform.isFinite() || Math.abs(transform.determinant3x3()) < 1.0E-8F) return null;
+        return new Vec3(transform.normalize3x3().transformPosition(offset.mul(1.0F / 16.0F)));
     }
 
     protected void trackBoneToLocators(T entity, String boneName, float x, float y, float z, String... locatorNames) {

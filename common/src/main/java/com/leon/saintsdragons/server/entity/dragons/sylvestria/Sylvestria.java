@@ -27,7 +27,9 @@ import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.Sylvestr
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaHarvestHandler;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaWildHandler;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
@@ -98,7 +100,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
+public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarrier, DragonBannerCarrier, DragonChestCarrier, MultipartDragon {
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.sylvestria.grumble1",
                     ModSounds.SYLVESTRIA_GRUMBLE_1, 1.0F, 1.0F, 0.0F, false, false, false)
@@ -124,6 +126,9 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_MOSS =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER =
+            SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "SylvestriaBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Sylvestria.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
@@ -255,6 +260,7 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
         entityData.define(DATA_HAS_HORNS, true);
         entityData.define(DATA_HAS_MOSS, true);
         entityData.define(DATA_SADDLED, false);
+        entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         entityData.define(DATA_HAS_CHEST, false);
     }
 
@@ -427,6 +433,11 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
     @Override
     protected boolean canAddPassenger(@NotNull Entity passenger) {
         return (!isTame() || hasSaddle()) && super.canAddPassenger(passenger);
+    }
+
+    @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
     }
 
     @Override

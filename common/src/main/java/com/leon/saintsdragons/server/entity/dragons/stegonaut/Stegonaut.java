@@ -20,6 +20,7 @@ import com.leon.saintsdragons.server.entity.ability.abilities.stegonaut.Stegonau
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.component.DragonScreenShakeEmitter;
 import com.leon.saintsdragons.server.entity.component.ScreenShakeComponent;
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers.StegonautAnimationHandler;
@@ -27,6 +28,7 @@ import com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers.Stegonaut
 import com.leon.saintsdragons.server.entity.dragons.stegonaut.handlers.StegonautSoundProfile;
 import com.leon.saintsdragons.server.entity.controller.stegonaut.StegonautRiderController;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.PackMember;
@@ -90,7 +92,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class Stegonaut extends RideableGroundDragon implements PackMember<Stegonaut>, ShakesScreen,
-        DragonSaddleCarrier, DragonChestCarrier, MultipartDragon {
+        DragonSaddleCarrier, DragonBannerCarrier, DragonChestCarrier, MultipartDragon {
     private static final StegonautBrain DRAGON_BRAIN = new StegonautBrain();
     @Override
     protected ResourceLocation getDragonAttributesId() {
@@ -99,6 +101,9 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHEST =
             SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER =
+            SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "StegonautBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Stegonaut.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_FEEDING_COOLDOWN =
@@ -189,6 +194,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     protected void defineRideableDragonData() {
         this.entityData.define(DATA_HAS_CHEST, false);
         this.entityData.define(DATA_SADDLED, false);
+        entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         this.entityData.define(DATA_FEEDING_COOLDOWN, 0);
         this.entityData.define(DATA_SEED_CHEW_END_TICK, 0L);
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0.0F);
@@ -913,6 +919,11 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
     }
     public boolean hasStegonautChest() {
         return this.entityData.get(DATA_HAS_CHEST);
+    }
+
+    @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
     }
 
     @Override

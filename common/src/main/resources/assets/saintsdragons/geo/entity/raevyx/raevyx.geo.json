@@ -72,6 +72,11 @@
 					]
 				},
 				{
+					"name": "bone",
+					"parent": "upperbodyArmor",
+					"pivot": [0, 50, -7.5]
+				},
+				{
 					"name": "spine5",
 					"parent": "upperbody",
 					"pivot": [0, 98.5, -4.5],
@@ -82,7 +87,7 @@
 				{
 					"name": "passengerBone",
 					"parent": "upperbody",
-					"pivot": [0, 66, -18.5]
+					"pivot": [0, 66, -22]
 				},
 				{
 					"name": "neck1",
@@ -611,6 +616,11 @@
 					"cubes": [
 						{"origin": [-94, 61.75, -25], "size": [82, 0, 40], "uv": [325, 685], "mirror": true}
 					]
+				},
+				{
+					"name": "bannerBone",
+					"parent": "upperbody",
+					"pivot": [0, 67, -6.5]
 				},
 				{
 					"name": "hip",

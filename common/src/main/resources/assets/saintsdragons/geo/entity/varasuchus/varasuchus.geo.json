@@ -426,6 +426,11 @@
 					]
 				},
 				{
+					"name": "bannerBone",
+					"parent": "neck2Controller",
+					"pivot": [0, 53, -46]
+				},
+				{
 					"name": "saddle",
 					"parent": "neck2Controller",
 					"pivot": [0, 0, 0],

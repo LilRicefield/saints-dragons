@@ -620,7 +620,7 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
                 passenger,
                 moveFunction,
                 getPassengersRidingOffset(),
-                this.level().isClientSide ? this.getClientLocatorPosition(getRiderSeats().get(0).locatorName()) : null,
+                this.level().isClientSide ? this.getClientSeatPosition(0) : null,
                 getPassengersRidingOffset()
         );
     }

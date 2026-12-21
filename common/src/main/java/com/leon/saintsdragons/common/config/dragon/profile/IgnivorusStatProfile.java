@@ -513,7 +513,7 @@ public final class IgnivorusStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(-0.06603D, 94.45D, -211.05D),
+                "passengerBone", new Vec3(-0.06603D, 94.45D, -211.05D),
                 new Vec3(-0.004126875D, -0.703125D, 0.690625D))
                 .withBoneLocator(0.0D, -3.0D, 0.0D));
 

@@ -10,6 +10,7 @@ import com.leon.saintsdragons.common.registry.ModItems;
 import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.dragons.handlers.AbstractDragonInteractionHandler;
 import com.leon.saintsdragons.server.entity.dragons.handlers.DragonBreedingInteractionHelper;
+import com.leon.saintsdragons.server.entity.dragons.handlers.DragonSaddleInteractionHelper;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import net.minecraft.network.chat.Component;
@@ -144,6 +145,9 @@ public final class VolitansInteractionHandler extends AbstractDragonInteractionH
         }
 
         if (isOwner) {
+            InteractionResult equipment = DragonSaddleInteractionHelper.handle(dragon, dragon, player, hand, itemstack);
+            if (equipment != InteractionResult.PASS) return equipment;
+
             if (player.isCrouching() && dragon.canOwnerCommand(player) && hand == InteractionHand.MAIN_HAND) {
                 return handleCommandCycling(player);
             }

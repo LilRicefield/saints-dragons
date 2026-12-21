@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.registry.ModMenus;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundEvents;
 import org.jetbrains.annotations.NotNull;
@@ -39,7 +41,12 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
     private static final int SADDLE_CAPABILITY = 1;
     private static final int CHEST_CAPABILITY = 2;
     private static final int ARMOR_CAPABILITY = 4;
-    private static final int CARGO_SLOT_START = 3;
+    private static final int BANNER_CAPABILITY = 8;
+    private static final int BANNER_SLOT_INDEX = 3;
+    private static final int CARGO_SLOT_START = BANNER_SLOT_INDEX + 1;
+    public static final int OPEN_BANNER = 0;
+    public static final int CLOSE_BANNER = 1;
+    private boolean bannerOpen;
     public static final int SADDLE_SLOT_Y = 18;
     public static final int CHEST_SLOT_Y = 36;
     private static final int ARMOR_SLOT_Y = 54;
@@ -75,12 +82,14 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
         this.saddleCarrier = carrierEntity instanceof DragonSaddleCarrier saddle ? saddle : null;
         this.chestCarrier = carrierEntity instanceof DragonChestCarrier chest ? chest : null;
         DragonArmorCarrier armorCarrier = carrierEntity instanceof DragonArmorCarrier armor ? armor : null;
+        DragonBannerCarrier bannerCarrier = carrierEntity instanceof DragonBannerCarrier banner ? banner : null;
         this.cargoInventory = chestCarrier != null ? chestCarrier.getAttachedChestInventory()
                 : new SimpleContainer(carrierEntity == null ? CARGO_SLOT_COUNT : 0);
         this.data = new SimpleContainerData(DATA_COUNT);
         if (carrierEntity != null) {
             int capabilities = (saddleCarrier != null ? SADDLE_CAPABILITY : 0)
-                    | (chestCarrier != null ? CHEST_CAPABILITY : 0) | (armorCarrier != null ? ARMOR_CAPABILITY : 0);
+                    | (chestCarrier != null ? CHEST_CAPABILITY : 0) | (armorCarrier != null ? ARMOR_CAPABILITY : 0)
+                    | (bannerCarrier != null ? BANNER_CAPABILITY : 0);
             this.data.set(CAPABILITIES_DATA_INDEX, capabilities);
             this.data.set(CARGO_SIZE_DATA_INDEX, cargoInventory.getContainerSize());
             this.data.set(ENTITY_ID_LOW_DATA_INDEX, carrierEntity.getId() & 0xffff);
@@ -124,6 +133,7 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
 
         Container armorInventory = armorCarrier != null ? armorCarrier.getDragonArmorInventory() : new SimpleContainer(1);
         this.addSlot(new ArmorSlot(armorInventory, armorSlotY()));
+        this.addSlot(new BannerSlot(bannerCarrier == null ? new SimpleContainer(1) : bannerCarrier.getDragonBannerInventory()));
 
         // Keep network slot IDs stable; smaller inventories get inaccessible empty placeholders.
         Container unusedSlots = new SimpleContainer(CARGO_SLOT_COUNT);
@@ -166,6 +176,21 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
 
     public boolean hasArmorSlot() {
         return (data.get(CAPABILITIES_DATA_INDEX) & ARMOR_CAPABILITY) != 0;
+    }
+
+    public boolean hasBannerSlot() {
+        return (data.get(CAPABILITIES_DATA_INDEX) & BANNER_CAPABILITY) != 0;
+    }
+
+    public boolean isBannerOpen() {
+        return hasBannerSlot() && bannerOpen;
+    }
+
+    @Override
+    public boolean clickMenuButton(@NotNull Player player, int button) {
+        if (!hasBannerSlot() || (button != OPEN_BANNER && button != CLOSE_BANNER)) return false;
+        bannerOpen = button == OPEN_BANNER;
+        return true;
     }
 
     private int armorSlotY() {
@@ -259,6 +284,8 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
                     }
                 } else if (slots.get(ARMOR_SLOT_INDEX).mayPlace(stack) && !slots.get(ARMOR_SLOT_INDEX).hasItem()) {
                     if (!this.moveItemStackTo(stack, ARMOR_SLOT_INDEX, ARMOR_SLOT_INDEX + 1, false)) return ItemStack.EMPTY;
+                } else if (slots.get(BANNER_SLOT_INDEX).mayPlace(stack) && !slots.get(BANNER_SLOT_INDEX).hasItem()) {
+                    slots.get(BANNER_SLOT_INDEX).set(stack.split(1));
                 } else if (hasChestInstalled()) {
                     if (!this.moveItemStackTo(stack, CARGO_SLOT_START,
                             CARGO_SLOT_START + this.data.get(CARGO_SIZE_DATA_INDEX), false)) {
@@ -442,6 +469,42 @@ public class DragonInventoryMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
+            return isActive();
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+    }
+
+    private final class BannerSlot extends Slot {
+        private BannerSlot(Container inventory) {
+            super(inventory, 0, 184, 8);
+        }
+
+        @Override
+        public boolean isActive() {
+            return isBannerOpen();
+        }
+
+        @Override
+        public boolean mayPlace(@NotNull ItemStack stack) {
+            return isActive() && stack.getItem() instanceof BannerItem;
+        }
+
+        @Override
+        public void set(@NotNull ItemStack stack) {
+            boolean equipped = viewer instanceof ServerPlayer && carrierEntity != null
+                    && mayPlace(stack) && !ItemStack.matches(getItem(), stack);
+            super.set(stack);
+            if (equipped) {
+                carrierEntity.playSound(SoundEvents.UI_LOOM_TAKE_RESULT, 1.0F, 1.0F);
+            }
+        }
+
+        @Override
+        public boolean mayPickup(@NotNull Player player) {
             return isActive();
         }
 

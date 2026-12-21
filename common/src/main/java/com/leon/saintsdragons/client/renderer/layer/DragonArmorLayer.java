@@ -24,16 +24,23 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
     private final DragonArmorPalette palette;
     private final Set<String> saddleBones;
     private final Set<String> armorBones;
+    private final Set<String> armorOverlayBones;
     private Pass pass = Pass.BODY;
 
     public DragonArmorLayer(GeoRenderer<T> renderer, String species, DragonArmorPalette palette,
                             Set<String> saddleBones, Set<String> armorBones) {
+        this(renderer, species, palette, saddleBones, armorBones, Set.of());
+    }
+
+    public DragonArmorLayer(GeoRenderer<T> renderer, String species, DragonArmorPalette palette,
+                            Set<String> saddleBones, Set<String> armorBones, Set<String> armorOverlayBones) {
         super(renderer);
         this.saddle = SaintsDragonsCommon.rl("textures/entity/" + species + "/" + species + "_saddle.png");
         this.textures = new DragonArmorTextures(species, palette);
         this.palette = palette;
         this.saddleBones = saddleBones;
         this.armorBones = armorBones;
+        this.armorOverlayBones = armorOverlayBones;
     }
 
     // Filter cubes only. Equipment bones can have children belonging to another pass.
@@ -41,7 +48,8 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
         return switch (pass) {
             case BODY -> !saddleBones.contains(bone) && !armorBones.contains(bone);
             case SADDLE -> saddleBones.contains(bone);
-            case ARMOR -> armorBones.contains(bone);
+            // Painted details reuse existing geometry without changing its body or saddle visibility.
+            case ARMOR -> armorBones.contains(bone) || armorOverlayBones.contains(bone);
         };
     }
 

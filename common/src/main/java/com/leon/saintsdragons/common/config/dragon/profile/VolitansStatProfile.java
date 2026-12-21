@@ -553,7 +553,7 @@ public final class VolitansStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 47.0D, -46.0D),
+                "passengerBone", new Vec3(0.0D, 47.0D, -52.0D),
                 new Vec3(0.0D, -0.5375D, 0.725D))
                 .withBoneLocator(0.0D, -3.0D, 0.0D));
 

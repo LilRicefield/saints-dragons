@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hakuguma_scale_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:hakuguma_scale_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_hakuguma_scale_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:hakuguma_scale"
+    ]
+  }
+}

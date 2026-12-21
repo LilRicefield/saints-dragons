@@ -23,6 +23,18 @@
         "shade_2": "saintsdragons:colormap/varasuchus_armor/shade_2",
         "shade_3": "saintsdragons:colormap/varasuchus_armor/shade_3"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": ["saintsdragons:item/volitans/volitans_armor_set"],
+      "palette_key": "saintsdragons:colormap/volitans_armor/key",
+      "permutations": {
+        "base": "saintsdragons:colormap/volitans_armor/base",
+        "shade_0": "saintsdragons:colormap/volitans_armor/dye",
+        "shade_1": "saintsdragons:colormap/volitans_armor/shade_1",
+        "shade_2": "saintsdragons:colormap/volitans_armor/shade_2",
+        "shade_3": "saintsdragons:colormap/volitans_armor/shade_3"
+      }
     }
   ]
 }

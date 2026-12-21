@@ -68,7 +68,7 @@ public final class NulljawStatProfile {
     public static final class RiderController {
         // The suspended passenger shares the extended hitbox and uses the normal player camera.
         public static final List<DragonSeatDefinition> SEATS = List.of(new DragonSeatDefinition(
-                new Vec3(0.0D, -Entity.CARRIED_HITBOX_DOWNWARD_EXTENSION, 0.0D), "passengerSeat0",
+                new Vec3(0.0D, -Entity.CARRIED_HITBOX_DOWNWARD_EXTENSION, 0.0D),
                 new DragonSeatDefinition.ModelAttachment("passengerBone", new Vec3(0.0D, -0.9D, 0.14375D),
                         -180.0F, new Vec3(-0.5D, 1.0D, 0.0D), false)));
 

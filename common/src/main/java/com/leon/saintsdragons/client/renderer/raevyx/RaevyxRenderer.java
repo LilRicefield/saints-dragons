@@ -3,6 +3,7 @@ package com.leon.saintsdragons.client.renderer.raevyx;
 import com.leon.saintsdragons.client.model.raevyx.RaevyxModel;
 import com.leon.saintsdragons.client.renderer.layer.DragonArmorLayer;
 import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
+import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
@@ -51,6 +52,7 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
         this.addRenderLayer(new RaevyxNightEmissiveLayer(this));
         this.addRenderLayer(new RaevyxGlowLayer(this));
         this.addRenderLayer(new RaevyxLightningBeamLayer());
+        addRenderLayer(new DragonBannerLayer<>(this, context));
     }
 
     @Override

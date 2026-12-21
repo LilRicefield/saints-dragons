@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "VVV",
+    "HDH",
+    "VVV"
+  ],
+  "key": {
+    "D": {
+      "item": "saintsdragons:dragon_armor_template"
+    },
+    "V": {
+      "item": "saintsdragons:volitans_scale_block"
+    },
+    "H": {
+      "item": "saintsdragons:dragonheart_alloy_block"
+    }
+  },
+  "result": {
+    "item": "saintsdragons:volitans_armor_set",
+    "count": 1
+  }
+}

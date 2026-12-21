@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.stegonaut;
 
+import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.renderer.layer.NightEmissiveLayer;
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.model.stegonaut.StegonautModel;
@@ -22,6 +23,7 @@ public class StegonautRenderer extends DragonGeoEntityRenderer<Stegonaut> {
                 Stegonaut::hasStegonautChest,
                 SaintsDragonsCommon.rl("textures/entity/stegonaut/stegonaut_chest_layer.png")
         ));
+        addRenderLayer(new DragonBannerLayer<>(this, context));
     }
 
     @Override

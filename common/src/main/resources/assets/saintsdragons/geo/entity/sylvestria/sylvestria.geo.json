@@ -42,9 +42,14 @@
 					]
 				},
 				{
+					"name": "bannerBone",
+					"parent": "frontbody",
+					"pivot": [0, 55, -20]
+				},
+				{
 					"name": "frontbodyChestLayer",
 					"parent": "frontbody",
-					"pivot": [0, 50, -20],
+					"pivot": [0, 56, -18.5],
 					"cubes": [
 						{"origin": [-9, 36, -36], "size": [18, 20, 18], "uv": [190, 183]},
 						{"origin": [-1, 56, -34], "size": [2, 4, 15], "uv": [274, 208]}

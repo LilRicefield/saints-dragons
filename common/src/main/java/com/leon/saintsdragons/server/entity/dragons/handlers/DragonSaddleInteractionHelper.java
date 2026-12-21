@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.dragons.handlers;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
+import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonSaddleCarrier;
 import net.minecraft.network.chat.Component;
@@ -11,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +55,15 @@ public final class DragonSaddleInteractionHelper {
                 consumeOne(player, heldItem);
                 dragon.playSound(SoundEvents.HORSE_SADDLE, 1.0F, 1.0F);
                 DragonAdvancements.SADDLE_UP.award(player);
+            }
+            return InteractionResult.sidedSuccess(dragon.level().isClientSide);
+        }
+
+        if (dragon instanceof DragonBannerCarrier bannerCarrier && heldItem.getItem() instanceof BannerItem) {
+            if (!dragon.level().isClientSide && bannerCarrier.getDragonBanner().isEmpty()) {
+                bannerCarrier.getDragonBannerInventory().setItem(0, heldItem.copyWithCount(1));
+                consumeOne(player, heldItem);
+                dragon.playSound(SoundEvents.UI_LOOM_TAKE_RESULT, 1.0F, 1.0F);
             }
             return InteractionResult.sidedSuccess(dragon.level().isClientSide);
         }

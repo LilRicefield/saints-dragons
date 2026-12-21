@@ -275,7 +275,7 @@ public final class AtroxiiaStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 72.5D, -13.0D),
+                "passengerBone", new Vec3(0.0D, 72.5D, -13.0D),
                 new Vec3(0.0D, -0.66875D, 0.2625D))
                 .withAnchorAdjustment(0.0D, -0.0625D, 0.0D)
                 .withBoneLocator(0.0D, -3.0D, 0.0D));

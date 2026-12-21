@@ -530,7 +530,7 @@ public final class RaevyxStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 66.0D, -18.5D),
+                "passengerBone", new Vec3(0.0D, 66.0D, -22.0D),
                 new Vec3(0.0D, -0.595D, 0.55D))
                 .withAnchorAdjustment(0.0D, 0.0D, -0.23125D)
                 .withBoneLocator(0.0D, -3.0D, 0.0D));

@@ -174,6 +174,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> RAEVYX_SELF_GROOM = registerSound("raevyx_self_groom");
 
     // Cindervane
+    public static final Supplier<SoundEvent> CINDERVANE_DOWN = registerSound("cindervane_down");
+    public static final Supplier<SoundEvent> CINDERVANE_FALL_ASLEEP = registerSound("cindervane_fall_asleep");
+    public static final Supplier<SoundEvent> CINDERVANE_WAKE_UP = registerSound("cindervane_wake_up");
+    public static final Supplier<SoundEvent> CINDERVANE_UP = registerSound("cindervane_up");
     public static final Supplier<SoundEvent> CINDERVANE_GRUMBLE_1 = registerSound("cindervane_grumble1");
     public static final Supplier<SoundEvent> CINDERVANE_GRUMBLE_2 = registerSound("cindervane_grumble2");
     public static final Supplier<SoundEvent> CINDERVANE_GRUMBLE_3 = registerSound("cindervane_grumble3");

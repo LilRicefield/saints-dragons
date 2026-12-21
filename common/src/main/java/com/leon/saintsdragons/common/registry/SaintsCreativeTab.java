@@ -29,6 +29,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.VARASUCHUS_ARMOR_SET.get());
                                 output.accept(ModItems.IGNIVORUS_BINDER.get());
                                 output.accept(ModItems.VOLITANS_BINDER.get());
+                                output.accept(ModItems.VOLITANS_ARMOR_SET.get());
                                 output.accept(ModItems.NULLJAW_BINDER.get());
                                 output.accept(ModItems.ATROXIIA_BINDER.get());
                                 output.accept(ModItems.SYLVESTRIA_BINDER.get());
@@ -149,6 +150,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.VARASUCHUS_SCALE_BLOCK.get());
                                 output.accept(ModItems.IGNIVORUS_SCALE_BLOCK.get());
                                 output.accept(ModItems.VOLITANS_SCALE_BLOCK.get());
+                                output.accept(ModItems.HAKUGUMA_SCALE_BLOCK.get());
                                 output.accept(ModItems.ATROXIIA_SCALE_BLOCK.get());
                                 output.accept(ModItems.RAEVYX_SPAWN_EGG.get());
                                 output.accept(ModItems.CINDERVANE_SPAWN_EGG.get());

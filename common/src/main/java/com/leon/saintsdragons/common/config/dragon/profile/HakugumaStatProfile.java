@@ -122,7 +122,7 @@ public final class HakugumaStatProfile {
         public static final double SWIM_SPEED = 0.36D;
         public static final double SWIM_IDLE_SINK = 0.02D;
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 44.0D, -3.0D),
+                "passengerBone", new Vec3(0.0D, 41.0D, -10.0D),
                 new Vec3(0.0D, -0.60D, 0.0D)));
 
         private RiderController() {

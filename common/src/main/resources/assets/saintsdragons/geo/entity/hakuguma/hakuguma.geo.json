@@ -67,7 +67,7 @@
 				{
 					"name": "passengerBone",
 					"parent": "heightController",
-					"pivot": [0, 44, -3]
+					"pivot": [0, 41, -10]
 				},
 				{
 					"name": "leftfrontleg",
@@ -1543,6 +1543,11 @@
 						{"origin": [-9.25, 42.42923, -5.87418], "size": [18.5, 3.5, 5.5], "pivot": [-0.8, 41.67923, -3.12418], "rotation": [20, 0, 0], "uv": [361, 22]},
 						{"origin": [9.9, 38.33877, -6.38721], "size": [0, 7.5, 5.5], "pivot": [9.9, 43.08877, -3.63721], "rotation": [19.37006, 5.07855, -14.13272], "uv": [407, 17]}
 					]
+				},
+				{
+					"name": "bannerBone",
+					"parent": "heightControllerSaddleLayer",
+					"pivot": [0, 45.5, -1.85]
 				}
 			]
 		}

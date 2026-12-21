@@ -122,7 +122,7 @@ public final class StegonautStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 34.0D, -29.0D),
+                "passengerBone", new Vec3(0.0D, 34.0D, -29.0D),
                 new Vec3(0.0D, -0.575D, 0.0625D))
                 .withBoneLocator(0.0D, -3.0D, 0.0D));
 

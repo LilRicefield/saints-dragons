@@ -56,6 +56,8 @@ public abstract class RideableDragonBase extends DragonEntity {
     private static final int RIDER_YAW_UNITS_PER_DEGREE = 64;
     private static final double RIDER_MOVE_TOLERANCE = 2.5D;
     private final Set<String> warnedMissingActions = new HashSet<>();
+    private Vec3[] clientSeatPositions;
+    private int[] clientSeatTicks;
     protected final Map<String, Vec3> clientLocatorCache = new ConcurrentHashMap<>();
     private final Map<String, Integer> clientLocatorTicks = new ConcurrentHashMap<>();
     private static final EntityDataAccessor<Integer> DATA_MELEE_MODE =
@@ -337,6 +339,35 @@ public abstract class RideableDragonBase extends DragonEntity {
         return this.aiMovement;
     }
 
+    public void setClientSeatPosition(int index, @Nullable Vec3 position) {
+        if (index < 0) return;
+        if (position == null || !Double.isFinite(position.x) || !Double.isFinite(position.y) || !Double.isFinite(position.z)) {
+            if (clientSeatPositions != null && index < clientSeatPositions.length) clientSeatPositions[index] = null;
+            return;
+        }
+        if (clientSeatPositions == null || index >= clientSeatPositions.length) {
+            int count = getRiderSeats().size();
+            if (index >= count) return;
+            clientSeatPositions = new Vec3[count];
+            clientSeatTicks = new int[count];
+        }
+        clientSeatPositions[index] = position;
+        clientSeatTicks[index] = tickCount;
+    }
+
+    @Nullable
+    protected Vec3 getClientSeatPosition(int index) {
+        if (clientSeatPositions == null || index < 0 || index >= clientSeatPositions.length) return null;
+        if (isInvisible()) clientSeatPositions[index] = null;
+        return clientSeatPositions[index];
+    }
+
+    @Nullable
+    protected Vec3 getFreshClientSeatPosition(int index) {
+        Vec3 position = getClientSeatPosition(index);
+        return position != null && tickCount - clientSeatTicks[index] <= 2 ? position : null;
+    }
+
     public void setClientLocatorPosition(String name, Vec3 pos) {
         if (name == null || pos == null) {
             return;
@@ -355,6 +386,8 @@ public abstract class RideableDragonBase extends DragonEntity {
     }
 
     public void clearClientLocatorPositions() {
+        clientSeatPositions = null;
+        clientSeatTicks = null;
         this.clientLocatorCache.clear();
         this.clientLocatorTicks.clear();
     }
@@ -430,7 +463,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         }
         DragonSeatDefinition seat = seats.get(seatIndex);
         DragonRiderSeat.positionAnimatedRider(this, passenger, moveFunction, seat.scaledOffset(getModelScale()),
-                level().isClientSide ? getFreshClientLocatorPosition(seat.locatorName(), 2) : null);
+                level().isClientSide ? getFreshClientSeatPosition(seatIndex) : null);
     }
 
     @Override

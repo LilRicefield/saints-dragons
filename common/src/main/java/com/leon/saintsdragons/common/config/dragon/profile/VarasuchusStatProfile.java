@@ -356,7 +356,7 @@ public final class VarasuchusStatProfile {
 
     public static final class RiderController {
         public static final List<DragonSeatDefinition> SEATS = List.of(DragonSeatDefinition.fromModel(
-                "passengerBone", "passengerSeat0", new Vec3(0.0D, 53.56904D, -55.70184D),
+                "passengerBone", new Vec3(0.0D, 53.56904D, -55.70184D),
                 new Vec3(0.0D, -0.568065D, 0.231365D))
                 .withBoneLocator(0.0D, -3.0D, 0.0D));
 

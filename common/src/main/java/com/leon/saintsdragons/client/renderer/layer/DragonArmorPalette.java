@@ -8,7 +8,8 @@ import java.awt.Color;
 
 public enum DragonArmorPalette {
     RAEVYX(DyeColor.RED, 0x2d2222, 0x412121, 0x6b2020, 0x991616),
-    VARASUCHUS(DyeColor.WHITE, 0xc4c4c4, 0xdfdfdf, 0xeeeeee, 0xffffff);
+    VARASUCHUS(DyeColor.WHITE, 0xc4c4c4, 0xdfdfdf, 0xeeeeee, 0xffffff),
+    VOLITANS(DyeColor.BLUE, 0x243555, 0x263a60, 0x274275, 0x2c4f91);
 
     private static final float NEUTRAL_SATURATION = 0.15F;
     private final int[] shades;
@@ -54,7 +55,7 @@ public enum DragonArmorPalette {
 
         float[] original = toHsb(painted);
         float[] chosen = toHsb(dye);
-        // Grayscale paint contributes only value. A red base also contributes hue and saturation.
+        // Grayscale paint contributes only value. A colored base also contributes hue and saturation.
         boolean neutralBase = baseHsb[1] <= NEUTRAL_SATURATION;
         float hue = neutralBase ? chosen[0] : original[0] + chosen[0] - baseHsb[0];
         float saturation = chosen[1] <= NEUTRAL_SATURATION ? 0.0F

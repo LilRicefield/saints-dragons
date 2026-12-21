@@ -123,6 +123,11 @@ public class ModBlocks {
                             .strength(0.5F)
                             .sound(SoundType.METAL)
                             .noOcclusion()));
+    public static final Supplier<Block> HAKUGUMA_SCALE_BLOCK =
+            REGISTER.register("hakuguma_scale_block",
+                    () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
 
     public static final Supplier<Block> ATROXIIA_EGG =
             REGISTER.register("atroxiia_egg",

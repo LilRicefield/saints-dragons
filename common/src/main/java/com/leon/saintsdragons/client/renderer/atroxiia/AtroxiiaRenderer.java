@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.atroxiia;
 
+import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.renderer.layer.DragonEquipmentLayer;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -35,6 +36,7 @@ public class AtroxiiaRenderer extends DragonGeoEntityRenderer<Atroxiia> {
                 SaintsDragonsCommon.rl("textures/entity/atroxiia/atroxiia_chest_layer.png")
         ));
         this.addRenderLayer(new AtroxiiaNightEmissiveLayer(this));
+        addRenderLayer(new DragonBannerLayer<>(this, context));
     }
 
     @Override

@@ -4,6 +4,8 @@ import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -15,6 +17,11 @@ import org.jetbrains.annotations.NotNull;
 public class DragonInventoryScreen extends AbstractContainerScreen<DragonInventoryMenu> {
     private static final int TEXTURE_WIDTH = 256;
     private static final int TEXTURE_HEIGHT = 256;
+    private static final int PANEL_WIDTH = 32;
+    private static final int PANEL_HEIGHT = 64;
+    private static final int ARROW_X = 163;
+    private static final int ARROW_Y = 5;
+    private Button bannerToggle;
     private static final int CHEST_SLOTS_U = 0;
     private static final int CHEST_SLOTS_V = 166;
     private static final int CHEST_SLOT_U = 0;
@@ -42,11 +49,48 @@ public class DragonInventoryScreen extends AbstractContainerScreen<DragonInvento
     }
 
     @Override
+    protected void init() {
+        super.init();
+        Component label = Component.translatable("container.saintsdragons.banner");
+        bannerToggle = addRenderableWidget(new Button(leftPos + ARROW_X - 3, topPos + ARROW_Y - 2,
+                12, 14, label, button -> toggleBanner(), narration -> narration.get()) {
+            @Override
+            public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                graphics.blit(TEXTURE, getX() + 3, getY() + 2, menu.isBannerOpen() ? 106 : 96,
+                        isHovered() ? 177 : 166, 6, 10,
+                        DragonInventoryScreen.TEXTURE_WIDTH, DragonInventoryScreen.TEXTURE_HEIGHT);
+            }
+        });
+        bannerToggle.setTooltip(Tooltip.create(label));
+        bannerToggle.visible = menu.hasBannerSlot();
+    }
+
+    private void toggleBanner() {
+        if (minecraft == null || minecraft.gameMode == null || minecraft.player == null) return;
+        int button = menu.isBannerOpen() ? DragonInventoryMenu.CLOSE_BANNER : DragonInventoryMenu.OPEN_BANNER;
+        if (menu.clickMenuButton(minecraft.player, button)) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+        }
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        if (menu.isBannerOpen() && mouseX >= left + imageWidth && mouseX < left + imageWidth + PANEL_WIDTH
+                && mouseY >= top && mouseY < top + PANEL_HEIGHT) return false;
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button);
+    }
+
+    @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        // Cover the baked arrow with adjacent background before drawing the active button state.
+        guiGraphics.blit(TEXTURE, x + ARROW_X, y + ARROW_Y, ARROW_X - 6, ARROW_Y, 6, 10, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        if (menu.isBannerOpen()) {
+            guiGraphics.blit(TEXTURE, x + imageWidth, y, 176, 0, PANEL_WIDTH, PANEL_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        }
 
         if (menu.hasSaddleSlot()) {
             guiGraphics.blit(TEXTURE, x + 7, y + DragonInventoryMenu.SADDLE_SLOT_Y - 1,
@@ -90,6 +134,7 @@ public class DragonInventoryScreen extends AbstractContainerScreen<DragonInvento
 
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        bannerToggle.visible = menu.hasBannerSlot();
         this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);

@@ -38,6 +38,7 @@ import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.DragonGender;
 import com.leon.saintsdragons.server.entity.base.DragonLocomotionMode;
 import com.leon.saintsdragons.server.entity.base.RideableGroundDragon;
+import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.component.DragonMotionMath;
 import com.leon.saintsdragons.server.entity.component.DragonForwardMovementComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRoostComponent;
@@ -109,7 +110,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public class Varasuchus extends RideableGroundDragon implements SemiAquaticDragon, ShakesScreen,
-        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonArmorCarrier, MultipartDragon {
+        PassiveTreeDestroyer, ScentAssessingDragon, DragonSaddleCarrier, DragonBannerCarrier, DragonArmorCarrier, MultipartDragon {
     private static final VarasuchusBrain DRAGON_BRAIN = new VarasuchusBrain();
     private static final ResourceKey<Structure> VARASUCHUS_ROOST_STRUCTURE = ResourceKey.create(
             Registries.STRUCTURE,
@@ -187,6 +188,9 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return data;
     }
 
+    private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER =
+            SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.ITEM_STACK);
+    private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "VarasuchusBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> DATA_DRAGON_ARMOR = SynchedEntityData.defineId(Varasuchus.class, EntityDataSerializers.ITEM_STACK);
     private final DragonArmorInventory armorInventory = new DragonArmorInventory(this, this::canEquipDragonArmor, armor -> {
@@ -372,6 +376,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         if (!isAlive() || isBaby() || !isOwnedBy(player) || player.distanceToSqr(this) >= 64.0D) return;
         player.openMenu(new SimpleMenuProvider(
                 (containerId, inventory, ignored) -> new DragonInventoryMenu(containerId, inventory, this), getDisplayName()));
+    }
+
+    @Override
+    public DragonBannerInventory getDragonBannerInventory() {
+        return bannerInventory;
     }
 
     @Override
@@ -701,6 +710,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         this.entityData.define(DATA_SADDLED, false);
         this.entityData.define(DATA_DRAGON_ARMOR, ItemStack.EMPTY);
         this.entityData.define(DATA_SWIMMING, false);
