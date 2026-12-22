@@ -17,15 +17,19 @@ public class MeleeModeNotification {
     private boolean visible = false;
     public void showNotification(int mode) {
         this.meleeMode = mode;
+        if (mode == 0) {
+            showNotification(Component.translatable("ui.saintsdragons.melee_mode.primary"));
+        } else if (mode == 1) {
+            showNotification(Component.translatable("ui.saintsdragons.melee_mode.secondary"));
+        } else {
+            showNotification(Component.literal("Mode " + mode));
+        }
+    }
+
+    public void showNotification(Component message) {
+        this.message = message;
         this.showTime = System.currentTimeMillis();
         this.visible = true;
-        if (mode == 0) {
-            this.message = Component.translatable("ui.saintsdragons.melee_mode.primary");
-        } else if (mode == 1) {
-            this.message = Component.translatable("ui.saintsdragons.melee_mode.secondary");
-        } else {
-            this.message = Component.literal("Mode " + mode);
-        }
     }
 
     public void tick() {

@@ -19,8 +19,6 @@ import com.leon.saintsdragons.server.entity.draconianswarm.Latcher;
 import com.leon.saintsdragons.server.entity.draconianswarm.Winged;
 import com.leon.saintsdragons.server.entity.draconianswarm.Whettled;
 import com.leon.saintsdragons.server.entity.effect.cindervane.CindervaneFireballEntity;
-import com.leon.saintsdragons.server.entity.effect.DragonWaterSplashEntity;
-import com.leon.saintsdragons.server.entity.effect.ignivorus.IgnivorusFlameEntity;
 import com.leon.saintsdragons.server.entity.effect.ignivorus.IgnivorusFireballEntity;
 import com.leon.saintsdragons.server.entity.effect.ignivorus.IgnivorusMagmaPillarEntity;
 import com.leon.saintsdragons.server.entity.effect.ignivorus.IgnivorusSkyfallEntity;
@@ -37,7 +35,6 @@ import com.leon.saintsdragons.server.entity.effect.volitans.VolitansBurstArrowEn
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansBurrowMoundEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansGroundChunkEntity;
 import com.leon.saintsdragons.server.entity.effect.volitans.VolitansSpineEntity;
-import com.leon.saintsdragons.server.entity.effect.volitans.VolitansWaterBreathEntity;
 import com.leon.saintsdragons.server.entity.effect.VisualFallingBlockEntity;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import com.leon.saintsdragons.server.entity.dragons.Mossback;
@@ -207,15 +204,6 @@ public final class ModEntities {
                     .noSummon()
                     .build("ignivorus_magma_pillar"));
 
-    public static final Supplier<EntityType<IgnivorusFlameEntity>> IGNIVORUS_FLAME =
-            REGISTER.register("ignivorus_flame", () -> EntityType.Builder.<IgnivorusFlameEntity>of(IgnivorusFlameEntity::new, MobCategory.MISC)
-                    .sized(0.5F, 0.5F)
-                    .clientTrackingRange(64)
-                    .updateInterval(1)
-                    .fireImmune()
-                    .noSummon()
-                    .build("ignivorus_flame"));
-
     public static final Supplier<EntityType<IgnivorusSkyfallEntity>> IGNIVORUS_NOVA =
             REGISTER.register("ignivorus_nova", () -> EntityType.Builder.<IgnivorusSkyfallEntity>of(IgnivorusSkyfallEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
@@ -266,15 +254,6 @@ public final class ModEntities {
                     .noSummon()
                     .build("ground_fissure"));
 
-    public static final Supplier<EntityType<DragonWaterSplashEntity>> DRAGON_WATER_SPLASH =
-            REGISTER.register("dragon_water_wake", () -> EntityType.Builder.<DragonWaterSplashEntity>of(DragonWaterSplashEntity::new, MobCategory.MISC)
-                    .sized(1.0F, 0.1F)
-                    .clientTrackingRange(64)
-                    .updateInterval(1)
-                    .noSave()
-                    .noSummon()
-                    .build("dragon_water_wake"));
-
     public static final Supplier<EntityType<VolitansGroundChunkEntity>> VOLITANS_GROUND_CHUNK =
             REGISTER.register("volitans_ground_chunk", () -> EntityType.Builder.<VolitansGroundChunkEntity>of(VolitansGroundChunkEntity::new, MobCategory.MISC)
                     .sized(9.0F, 2.0F)
@@ -323,14 +302,6 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSummon()
                     .build("arrow_of_venom"));
-
-    public static final Supplier<EntityType<VolitansWaterBreathEntity>> VOLITANS_WATER_BREATH =
-            REGISTER.register("volitans_water_breath", () -> EntityType.Builder.<VolitansWaterBreathEntity>of(VolitansWaterBreathEntity::new, MobCategory.MISC)
-                    .sized(0.5F, 0.5F)
-                    .clientTrackingRange(64)
-                    .updateInterval(1)
-                    .noSummon()
-                    .build("volitans_water_breath"));
 
     public static final Supplier<EntityType<VolitansPoisonOrbEntity>> VOLITANS_POISON_BALL =
             REGISTER.register("volitans_poison_ball", () -> EntityType.Builder.<VolitansPoisonOrbEntity>of(VolitansPoisonOrbEntity::new, MobCategory.MISC)

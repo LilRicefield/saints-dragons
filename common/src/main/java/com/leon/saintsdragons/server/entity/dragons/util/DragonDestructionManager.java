@@ -305,10 +305,6 @@ public final class DragonDestructionManager {
         }
     }
 
-    public static void applyFlameImpact(ServerLevel level, Vec3 impactPoint, double radius) {
-        applyFlameImpact(level, null, impactPoint, radius);
-    }
-
     public static void applyFlameCookingHit(ServerLevel level, DragonEntity dragon, BlockPos pos) {
         DragonUtilities.accelerateCooking(level, dragon, pos,
                 FIRE_BREATH_FURNACE_BOOST_TICKS, FIRE_BREATH_SMOKER_BOOST_TICKS,
@@ -317,18 +313,6 @@ public final class DragonDestructionManager {
 
     public static void applyFlameIgnition(ServerLevel level, Vec3 impactPoint, double radius) {
         igniteBlocks(level, impactPoint, radius);
-    }
-
-    public static void applyFlameImpact(ServerLevel level, DragonEntity dragon, Vec3 impactPoint, double radius) {
-        if (level == null || impactPoint == null) {
-            return;
-        }
-        igniteBlocks(level, impactPoint, radius);
-        DragonUtilities.accelerateCooking(level, dragon, impactPoint, radius,
-                FIRE_BREATH_FURNACE_BOOST_TICKS,
-                FIRE_BREATH_SMOKER_BOOST_TICKS,
-                FIRE_BREATH_BLAST_FURNACE_BOOST_TICKS,
-                FIRE_BREATH_FURNACE_LIT_TICKS);
     }
 
     private static void damageEntities(ServerLevel level,

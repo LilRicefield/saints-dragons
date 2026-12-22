@@ -1,12 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "R R",
-    "RRR"
+    "W W",
+    "WWW"
   ],
   "key": {
-    "R": {
-      "item": "saintsdragons:raw_worldroot"
+    "W": {
+      "item": "saintsdragons:worldroot_ingot"
     }
   },
   "result": {

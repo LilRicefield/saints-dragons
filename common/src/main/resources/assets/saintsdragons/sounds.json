@@ -2368,17 +2368,6 @@
       }
     ]
   },
-  "volitans_investigating": {
-    "subtitle": "subtitles.saintsdragons.volitans_investigating",
-    "sounds": [
-      {
-        "name": "saintsdragons:entity/volitans/volitans_investigating",
-        "volume": 1.25,
-        "pitch": 1.0,
-        "attenuation_distance": 32
-      }
-    ]
-  },
   "volitans_roar_air_water": {
     "subtitle": "subtitles.saintsdragons.volitans_roar_air_water",
     "sounds": [

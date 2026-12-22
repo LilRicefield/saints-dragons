@@ -1,13 +1,13 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_raw_worldroot": {
+    "has_worldroot_ingot": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "saintsdragons:raw_worldroot"
+              "saintsdragons:worldroot_ingot"
             ]
           }
         ]
@@ -16,7 +16,7 @@
   },
   "requirements": [
     [
-      "has_raw_worldroot"
+      "has_worldroot_ingot"
     ]
   ],
   "rewards": {

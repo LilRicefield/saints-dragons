@@ -145,6 +145,9 @@ public class DragonlordArmorItem extends ArmorItem implements GeoItem {
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("item.saintsdragons.dragonlord_armor.tooltip.double_jump.description")
                 .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.saintsdragons.dragonlord_armor.tooltip.double_jump.toggle",
+                        Component.keybind("key.saintsdragons.toggle_melee"))
+                .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("item.saintsdragons.dragonlord_armor.tooltip.dragonfall.title")
                 .withStyle(ChatFormatting.GOLD));
