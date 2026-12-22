@@ -238,6 +238,8 @@
   "saintsdragons.gui.draconic_codex.trait.rarity.mythic": "Mythic",
   "saintsdragons.gui.trait_reroll.possible_tiers": "Possible tiers: %s",
   "tooltip.saintsdragons.dragonbloom": "Right-click your dragon to reroll a trait. Requires a Draconic Codex.",
+  "tooltip.saintsdragons.raw_dragonbloom": "Feed this to an adult Stegonaut to get two seeds for planting.",
+  "tooltip.saintsdragons.dragon_feeding_bowl": "Holds up to %s Hearty Dragon Meals. Automatically feeds nearby tamed dragons from half hunger until full.",
   "saintsdragons.gui.trait_reroll.select_slot": "Select a trait to reroll",
   "saintsdragons.gui.trait_reroll.cost": "Cost: 1 Dragonbloom",
   "saintsdragons.gui.trait_reroll.tier_safe": "The current tier is preserved and upgrading is possible.",

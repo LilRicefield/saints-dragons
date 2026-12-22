@@ -169,7 +169,7 @@ public class ModItems {
             REGISTER.register("dragonbloom", () -> new DragonbloomItem(new Item.Properties().rarity(Rarity.RARE)));
 
     public static final Supplier<Item> RAW_DRAGONBLOOM =
-            REGISTER.register("raw_dragonbloom", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+            REGISTER.register("raw_dragonbloom", () -> new RawDragonbloomItem(new Item.Properties().rarity(Rarity.RARE)));
 
     public static final Supplier<Item> DRAGONBLOOM_SEED =
             REGISTER.register("dragonbloom_seed",

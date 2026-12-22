@@ -3376,7 +3376,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             this.setAggressive(false);
         }
 
-        if (!this.isTame()) {
+        if (!this.isTame() && !isSleepLocked()) {
             this.setCommand(0);
             this.setOrderedToSit(false);
             this.setInSittingPose(false);
