@@ -1,3 +1,8 @@
-Before a Raevyx can be tamed, it must first be subdued in combat. A wild Raevyx only becomes vulnerable once its health is brought down to about {threshold} HP, which leaves it stunned. While it is stunned, feed it one of the foods listed under Favorite Food before it recovers.
+Taming method: 
+**Subdue in combat**
 
-Babies are tamed like wolves and cats: keep feeding them those same foods until they accept you.
+Becomes vulnerable once its health is brought down to about **{threshold} HP**.
+
+While stunned, feed it one of its favorite foods before it recovers.
+
+Babies: Feed them those same foods until they accept you.

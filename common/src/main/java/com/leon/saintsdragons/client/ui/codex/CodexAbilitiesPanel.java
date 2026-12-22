@@ -3,18 +3,15 @@ package com.leon.saintsdragons.client.ui.codex;
 import com.leon.saintsdragons.client.input.DragonRideInputHandler;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.util.version.Ids;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +22,6 @@ public class CodexAbilitiesPanel {
     private static final int TEXT_BOX_HEIGHT = 170;
     private static final int TEXT_LINE_SPACING = 10;
     private static final int SCROLL_STEP = TEXT_LINE_SPACING * 2;
-    private static final String HEADER_PREFIX = "# ";
     private String cachedType;
     private List<FormattedCharSequence> cachedLines = List.of();
     private int scrollOffset;
@@ -72,7 +68,7 @@ public class CodexAbilitiesPanel {
         }
         cachedType = dragonType;
         scrollOffset = 0;
-        cachedLines = wrap(font, readText(dragonType));
+        cachedLines = CodexTextFormatter.wrap(font, fillKeys(readText(dragonType), keyNames()), TEXT_BOX_WIDTH);
         return cachedLines;
     }
 
@@ -80,31 +76,6 @@ public class CodexAbilitiesPanel {
         ResourceLocation species = DragonCodexRegistry.speciesId(dragonType);
         String text = CodexTextReader.read(Ids.of(species.getNamespace(), "abilities/" + species.getPath() + ".txt"));
         return text.isBlank() ? CodexTab.ABILITIES.description().getString() : text;
-    }
-
-    private List<FormattedCharSequence> wrap(Font font, String text) {
-        Map<String, String> keys = keyNames();
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        for (String raw : text.split("\\R", -1)) {
-            if (raw.isBlank()) {
-                lines.add(FormattedCharSequence.EMPTY);
-                continue;
-            }
-            boolean header = raw.startsWith(HEADER_PREFIX);
-            String body = fillKeys(header ? raw.substring(HEADER_PREFIX.length()) : raw, keys);
-            lines.addAll(font.split(header ? headerLine(body) : Component.literal(body), TEXT_BOX_WIDTH));
-        }
-        return lines;
-    }
-
-    private static Component headerLine(String text) {
-        int tagStart = text.lastIndexOf(" (");
-        if (tagStart <= 0 || !text.endsWith(")")) {
-            return Component.literal(text).withStyle(ChatFormatting.BOLD);
-        }
-        return Component.empty()
-                .append(Component.literal(text.substring(0, tagStart)).withStyle(ChatFormatting.BOLD))
-                .append(Component.literal(text.substring(tagStart)));
     }
 
     private static String fillKeys(String text, Map<String, String> keys) {

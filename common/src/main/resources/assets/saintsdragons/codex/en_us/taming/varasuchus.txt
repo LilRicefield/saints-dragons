@@ -1,3 +1,8 @@
-Taming a Varasuchus means staying mounted long enough to wear down its resistance. A wild Varasuchus will violently try to throw its rider off, so it often takes several attempts before it finally gives in. After a failed attempt, it won't let you climb back on for about 5 seconds.
+Taming method:
+**Rodeo**
 
-Babies are tamed like wolves and cats: keep feeding them the foods listed under Favorite Food until they accept you.
+Stay mounted long enough to wear down its resistance. A wild Varasuchus will violently try to throw its rider off, taking several attempts before giving in. 
+
+After a failed attempt, it won't let you climb back on for a few seconds.
+
+Babies: Feed them the food in Favorite Food until they accept you.

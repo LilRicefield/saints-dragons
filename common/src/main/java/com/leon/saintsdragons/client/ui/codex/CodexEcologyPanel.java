@@ -255,16 +255,7 @@ public class CodexEcologyPanel {
     }
 
     private List<FormattedCharSequence> wrapText(Font font, String text) {
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        String[] rawLines = text.split("\\R", -1);
-        for (String rawLine : rawLines) {
-            if (rawLine.isBlank()) {
-                lines.add(FormattedCharSequence.EMPTY);
-            } else {
-                lines.addAll(font.split(Component.literal(rawLine), TEXT_BOX_WIDTH));
-            }
-        }
-        return lines;
+        return CodexTextFormatter.wrap(font, text, TEXT_BOX_WIDTH);
     }
 
     private int getOverviewPageCount(Font font, String dragonType) {
