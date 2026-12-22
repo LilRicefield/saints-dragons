@@ -12,6 +12,7 @@
   "max_height_spread": 12,
   "site_search_offset": 24,
   "avoid_cold_biomes": true,
+  "village_distance": 160,
   "biomes": "#saintsdragons:has_igni_roost",
   "step": "surface_structures",
   "spawn_overrides": {}
