@@ -712,6 +712,16 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
         return true;
     }
 
+    @Override
+    public boolean canFollowShotTo(Vec3 position) {
+        return false;
+    }
+
+    @Override
+    public double getProjectileAlarmRange() {
+        return isTame() ? super.getProjectileAlarmRange() : SylvestriaStatProfile.Wild.PROJECTILE_ALARM_RANGE;
+    }
+
     public SylvestriaWildHandler getWildHandler() {
         return wildHandler;
     }

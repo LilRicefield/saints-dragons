@@ -37,11 +37,9 @@ public final class StegonautTargetingBehaviour extends DragonTargetingBehaviour<
         List<Stegonaut> babies = protectableBabies(dragon);
         protectingBabies = !babies.isEmpty();
         if (protectingBabies) {
-            LivingEntity threat = newestBabyThreat(dragon, babies);
-            if (threat != null) {
-                return choice(threat, Source.PROTECT_BABY);
-            }
-            return null;
+            TargetChoice defense = babyDefense(dragon, babies, newestBabyThreat(dragon, babies),
+                    Source.PROTECT_BABY.priority);
+            return defense != null ? defense : pollRetaliation(dragon, Source.RETALIATION.priority);
         }
 
         TargetChoice ownerDefense = pollOwnerDefense(dragon, Source.OWNER_HURT.priority, Source.OWNER_ATTACKED.priority);

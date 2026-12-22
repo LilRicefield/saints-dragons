@@ -759,6 +759,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
+    public boolean canFollowShotTo(Vec3 position) {
+        return super.canFollowShotTo(position) && (!hasRoostTerritory() || isWithinRoostTerritory(position));
+    }
+
+    @Override
     public DragonSoundProfile getSoundProfile() {
         return VarasuchusSoundProfile.INSTANCE;
     }

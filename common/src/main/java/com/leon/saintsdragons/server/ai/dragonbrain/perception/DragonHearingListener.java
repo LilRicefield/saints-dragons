@@ -201,9 +201,11 @@ public final class DragonHearingListener implements GameEventListener {
     }
 
     private boolean isDangerousProjectileImpact(Vec3 eventPosition) {
-        double horizontalRadius = Math.max(MIN_PROJECTILE_DANGER_RADIUS, dragon.getBbWidth());
+        double alarmRange = dragon.getProjectileAlarmRange();
+        double horizontalRadius = Math.max(alarmRange, Math.max(MIN_PROJECTILE_DANGER_RADIUS, dragon.getBbWidth()));
+        double verticalRadius = Math.max(alarmRange * 0.5D, PROJECTILE_DANGER_VERTICAL_RADIUS);
         return dragon.getBoundingBox()
-                .inflate(horizontalRadius, PROJECTILE_DANGER_VERTICAL_RADIUS, horizontalRadius)
+                .inflate(horizontalRadius, verticalRadius, horizontalRadius)
                 .contains(eventPosition);
     }
 

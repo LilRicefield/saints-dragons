@@ -25,6 +25,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 public final class DragonCombatFlightState {
+    private static final int FLYING_TARGET_TICKS = 20 * 5;
     private final RideableFlyingDragon dragon;
     private final Supplier<DragonCombatFlightProfile> profileProvider;
     private DragonCombatFlightProfile observedProfile;
@@ -134,12 +135,11 @@ public final class DragonCombatFlightState {
             revision++;
         }
         if (dragon.isAerial() && target != null && airCombatStarted < 0) airCombatStarted = now;
-        if (dragon.isAerial() && target != null && profile.maximumAirCombatTicks() > 0 && airCombatStarted >= 0
-                && now - airCombatStarted >= profile.maximumAirCombatTicks()) finishSortie();
         if (target == null || !dragon.getBrain().getMemory(DragonMemories.TARGET_VISIBLE).orElse(false)) {
             if (!DragonPerception.isSightInterruption(dragon.getBrain())) airborneSince = groundedSince = -1;
             observedTargetPosition = null;
             observedTargetVelocity = Vec3.ZERO;
+            finishOverdueSortie(target, profile, now);
             return;
         }
         if (now < nextObservation) return;
@@ -169,6 +169,23 @@ public final class DragonCombatFlightState {
         if (needsFlight != targetNeedsFlight || settled != targetSettled) revision++;
         targetNeedsFlight = needsFlight;
         targetSettled = settled;
+        if (endingSortie && targetKeepsFlying(now)) {
+            endingSortie = false;
+            rangedHits = 0;
+            revision++;
+        } else {
+            finishOverdueSortie(target, profile, now);
+        }
+    }
+
+    private boolean targetKeepsFlying(long now) {
+        return targetNeedsFlight && airborneSince >= 0 && now - airborneSince >= FLYING_TARGET_TICKS;
+    }
+
+    private void finishOverdueSortie(@Nullable LivingEntity target, DragonCombatFlightProfile profile, long now) {
+        if (target == null || !dragon.isAerial() || targetNeedsFlight || airborneSince >= 0) return;
+        if (profile.maximumAirCombatTicks() > 0 && airCombatStarted >= 0
+                && now - airCombatStarted >= profile.maximumAirCombatTicks()) finishSortie();
     }
 
     public long revision() {
@@ -216,7 +233,8 @@ public final class DragonCombatFlightState {
 
     public void recordRangedHit(UUID target) {
         DragonCombatFlightProfile profile = profileProvider.get();
-        if (!dragon.isAerial() || !Objects.equals(targetId, target) || profile.rangedHitsBeforeLanding() <= 0) return;
+        if (!dragon.isAerial() || !Objects.equals(targetId, target) || targetNeedsFlight
+                || profile.rangedHitsBeforeLanding() <= 0) return;
         rangedHits++;
         if (rangedHits >= profile.rangedHitsBeforeLanding()) finishSortie();
     }
@@ -264,7 +282,7 @@ public final class DragonCombatFlightState {
         boolean canUseRanged = now >= rangedFlightDeferredUntil && rangedReady.getAsBoolean();
         boolean aerial = dragon.isAerial();
         boolean flightAllowed = DragonFlightEligibility.movementBlockReason(dragon) == null;
-        boolean canLaunch = now >= groundRestUntil && !locked && flightAllowed && dragon.canTakeoff()
+        boolean canLaunch = (now >= groundRestUntil || targetKeepsFlying(now)) && !locked && flightAllowed && dragon.canTakeoff()
                 && DragonAirCombatHelper.canTriggerAiFlight(dragon);
         boolean routeFailed = dragon.getAIMovement().hasRepeatedGroundPathFailures()
                 || dragon.getBrain().getMemory(DragonMemories.CANT_REACH_WALK_TARGET_SINCE)
@@ -428,7 +446,8 @@ public final class DragonCombatFlightState {
                 if (!dragon.onGround()) dragon.beginAiFlight();
                 handoff = "landing-cancelled:resume-pursuit";
             }
-            if (!dragon.isAerial() && now >= groundRestUntil && dragon.canTakeoff() && DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
+            if (!dragon.isAerial() && (now >= groundRestUntil || targetKeepsFlying(now))
+                    && dragon.canTakeoff() && DragonAirCombatHelper.canTriggerAiFlight(dragon)) {
                 clearMovement();
                 dragon.getAIMovement().clearGroundPathFailureHistory();
                 DragonAirCombatHelper.startOrResumeFlight(dragon,

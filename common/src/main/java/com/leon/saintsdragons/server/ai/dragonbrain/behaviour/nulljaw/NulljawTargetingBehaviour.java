@@ -25,7 +25,7 @@ public final class NulljawTargetingBehaviour extends DragonTargetingBehaviour<Nu
         if (retaliation != null) return retaliation;
 
         LivingEntity assigned = dragon.getTarget();
-        if (isUsableTarget(dragon, assigned)) {
+        if (isUsableTarget(dragon, assigned) && canRetainTarget(dragon, assigned, "assigned")) {
             return targetChoice(assigned, "assigned", 2);
         }
 

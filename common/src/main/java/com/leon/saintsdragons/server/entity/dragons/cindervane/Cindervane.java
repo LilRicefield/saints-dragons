@@ -217,8 +217,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
                     30,
                     16.0D,
                     2.0D,
-                    8.0D,
-                    5.0D
+                    2.0D,
+                    Double.NEGATIVE_INFINITY
             );
     private static final double FIRE_BODY_CRASH_MIN_DROP = CindervaneStatProfile.MartyrfallAbility.CRASH_MIN_DROP;
     private static final float FIRE_BODY_EXPLOSION_RADIUS = CindervaneStatProfile.MartyrfallAbility.EXPLOSION_RADIUS;

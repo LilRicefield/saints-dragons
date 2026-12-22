@@ -46,10 +46,14 @@ public final class CindervaneTargetingBehaviour extends DragonTargetingBehaviour
         }
 
         if (protectingBabies) {
+            TargetChoice defense = babyDefense(dragon, babies, newestBabyThreat(dragon, babies),
+                    Source.PROTECT_BABY.priority);
+            if (defense == null) {
+                TargetChoice retaliation = pollRetaliation(dragon, Source.RETALIATION.priority);
+                if (retaliation != null || isRetaliating()) return retaliation;
+            }
             keepNearBabies(dragon);
-            LivingEntity threat = newestBabyThreat(dragon, babies);
-            if (threat != null) return choice(threat, Source.PROTECT_BABY);
-            return null;
+            return defense;
         }
 
         if (packPollCooldown-- <= 0) {

@@ -528,6 +528,11 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
         return roostComponent.hasTerritory();
     }
 
+    @Override
+    public boolean canFollowShotTo(Vec3 position) {
+        return super.canFollowShotTo(position) && (!hasRoostTerritory() || isWithinRoostTerritory(position));
+    }
+
     public boolean isWithinRoostWanderArea(Vec3 position) {
         return roostComponent.isWithinWanderArea(position);
     }

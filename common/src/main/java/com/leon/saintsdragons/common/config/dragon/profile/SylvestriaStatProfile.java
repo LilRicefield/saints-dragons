@@ -100,6 +100,7 @@ public final class SylvestriaStatProfile {
         public static final int OBSERVATION_INTERVAL_TICKS = 5;
         public static final double APEX_FEAR_RANGE = 40.0D;
         public static final double PLAYER_FEAR_RANGE = 14.0D;
+        public static final double PROJECTILE_ALARM_RANGE = 12.0D;
         public static final int THREAT_MEMORY_TICKS = 200;
         public static final int RETREAT_MIN_TICKS = 60;
         public static final int RETREAT_MAX_TICKS = 240;

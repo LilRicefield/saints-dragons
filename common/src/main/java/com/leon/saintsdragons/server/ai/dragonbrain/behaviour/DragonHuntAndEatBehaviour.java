@@ -11,6 +11,8 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonFoodSense;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonFoodSenseProfile;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
+import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -106,6 +108,10 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
 
         if (!canSeekFood(dragon)) {
             abandonFoodSearch(context, "idle");
+            return;
+        }
+        if (attackTarget == null && isChasingAttacker(context)) {
+            abandonFoodSearch(context, "interrupted");
             return;
         }
         if (attackTarget != null
@@ -255,6 +261,15 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
 
     private boolean wasKilledByDragon(T dragon, LivingEntity prey) {
         return prey.getKillCredit() == dragon || prey.getLastHurtByMob() == dragon;
+    }
+
+    private boolean isChasingAttacker(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        DragonTargetTrack track = DragonTargetMemory.get(dragon.getBrain());
+        return track != null && DragonTargetMemory.hasSearchable(track, context.gameTime())
+                && dragon.getEncounters().get(track.sourceUuid(), context.gameTime()) != null
+                && context.memories().has(DragonMemories.INVESTIGATION_TARGET)
+                && context.level().getEntity(track.sourceUuid()) instanceof LivingEntity attacker && attacker.isAlive();
     }
 
     private boolean canSeekFood(T dragon) {

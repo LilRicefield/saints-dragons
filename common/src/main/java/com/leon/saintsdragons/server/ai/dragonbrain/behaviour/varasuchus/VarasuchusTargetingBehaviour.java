@@ -58,9 +58,10 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
         List<Varasuchus> babies = protectableBabies(dragon);
         protectingBabies = dragon.isWildAggressionEnabled() && !babies.isEmpty();
         if (protectingBabies) {
-            LivingEntity threat = newestBabyThreat(dragon, babies);
-            if (threat != null) {
-                return choice(threat, Source.PROTECT_BABY);
+            TargetChoice defense = babyDefense(dragon, babies, newestBabyThreat(dragon, babies),
+                    Source.PROTECT_BABY.priority);
+            if (defense != null) {
+                return defense;
             }
         }
 

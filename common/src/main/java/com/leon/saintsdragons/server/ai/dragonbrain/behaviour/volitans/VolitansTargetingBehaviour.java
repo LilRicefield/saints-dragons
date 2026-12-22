@@ -42,9 +42,14 @@ public final class VolitansTargetingBehaviour extends DragonTargetingBehaviour<V
         }
 
         if (protectingBabies) {
+            TargetChoice defense = babyDefense(dragon, babies, newestBabyThreat(dragon, babies),
+                    Source.PROTECT_BABY.priority);
+            if (defense == null) {
+                TargetChoice retaliation = pollRetaliation(dragon, Source.RETALIATION.priority);
+                if (retaliation != null || isRetaliating()) return retaliation;
+            }
             keepNearBabies(dragon);
-            LivingEntity threat = newestBabyThreat(dragon, babies);
-            return threat == null ? null : choice(threat, Source.PROTECT_BABY);
+            return defense;
         }
 
         TargetChoice retaliation = pollRetaliation(dragon, Source.RETALIATION.priority);

@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.cindervane;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 
 import com.leon.saintsdragons.common.registry.ModAbilities;
+import com.leon.saintsdragons.server.ai.DragonAirCombatHelper;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
@@ -15,8 +16,10 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehaviour<Cindervane> {
+    private static final int TAKEOFF_CONFIRMATION_TICKS = 8;
     private static final double BITE_RANGE = CindervaneStatProfile.AirCombatMovementBehaviour.BITE_RANGE;
     private static final double DOUBLE_BITE_RANGE = CindervaneStatProfile.AirCombatMovementBehaviour.DOUBLE_BITE_RANGE;
     private static final double FIRE_BODY_RANGE = CindervaneStatProfile.AirCombatMovementBehaviour.FIRE_BODY_RANGE;
@@ -42,10 +45,24 @@ public class CindervaneAirCombatMovementBehaviour extends AirCombatMovementBehav
     private AirState state = AirState.CHASE;
     private String lastDecision = "idle";
     private double lastGap = -1.0D;
+    private UUID airborneTarget;
+    private long airborneSince;
+
+    @Override
+    protected void prepareStartConditions(Cindervane dragon, LivingEntity target) {
+        if (target == null || !DragonAirCombatHelper.isTargetAirborne(
+                dragon, target, dragon.getAiTargetAirborneHeight(target))) {
+            airborneTarget = null;
+        } else if (!target.getUUID().equals(airborneTarget)) {
+            airborneTarget = target.getUUID();
+            airborneSince = dragon.level().getGameTime();
+        }
+    }
 
     @Override
     protected boolean checkExtraStartConditions(Cindervane dragon, LivingEntity target) {
-        return canUseAirCombat(dragon);
+        return canUseAirCombat(dragon) && (dragon.isAerial() || airborneTarget == null
+                || dragon.level().getGameTime() - airborneSince >= TAKEOFF_CONFIRMATION_TICKS);
     }
 
     @Override

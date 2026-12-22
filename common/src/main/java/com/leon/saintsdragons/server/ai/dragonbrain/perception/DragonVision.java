@@ -26,6 +26,7 @@ public final class DragonVision {
     private static final int MEMORY_TICKS = 80;
     private static final int RESIGHT_GAP_TICKS = 40;
     private static final int WARY_WATCH_TICKS = 40;
+    private static final int SHOT_BEARING_TICKS = 20 * 10;
     private final DragonEntity dragon;
     private final Map<UUID, Contact> contacts = new LinkedHashMap<>();
     private final Map<UUID, Long> projectiles = new LinkedHashMap<>();
@@ -37,6 +38,8 @@ public final class DragonVision {
     private Vec3 forward = new Vec3(0, 0, 1);
     private DragonVisionProfile profile = DragonVisionProfile.standard(32, 2);
     private @Nullable ProjectileEvidence projectileEvidence;
+    private @Nullable Vec3 shotBearing;
+    private long shotAt;
 
     public DragonVision(DragonEntity dragon) { this.dragon = dragon; }
 
@@ -74,9 +77,10 @@ public final class DragonVision {
         if (lookTarget instanceof EntityTracker tracker && tracker.getEntity() instanceof LivingEntity focus
                 && focus != target && eligible(focus)) sample(focus, now);
         if ((now + dragon.getId()) % DragonVisionProfile.SCAN_INTERVAL == 0) {
+            sampleRecentAttackers(level, now);
             List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class,
                     dragon.getBoundingBox().inflate(profile.range()),
-                    entity -> eligible(entity) && eye.distanceToSqr(entity.getBoundingBox().getCenter()) <= profile.range() * profile.range());
+                    entity -> eligible(entity) && withinRange(entity));
             // Reserve two slots for nearby players; rotate the rest to avoid starvation.
             candidates.sort(Comparator.<LivingEntity>comparingInt(entity -> entity instanceof Player ? 0 : 1)
                     .thenComparingDouble(dragon::distanceToSqr));
@@ -88,6 +92,17 @@ public final class DragonVision {
             if (rest > 0) scanOffset = (scanOffset + count) % rest;
         }
         sampleProjectiles(level, now);
+    }
+
+    private void sampleRecentAttackers(ServerLevel level, long now) {
+        for (DragonEncounterMemory.Encounter encounter : dragon.getEncounters().recent(now)) {
+            if (level.getEntity(encounter.id()) instanceof LivingEntity attacker
+                    && eligible(attacker) && withinRange(attacker)) sample(attacker, now);
+        }
+    }
+
+    private boolean withinRange(LivingEntity entity) {
+        return eye.distanceToSqr(entity.getBoundingBox().getCenter()) <= profile.range() * profile.range();
     }
 
     private boolean eligible(@Nullable LivingEntity entity) {
@@ -305,6 +320,18 @@ public final class DragonVision {
         DragonAwarenessMemory awareness = DragonAwarenessMemory.get(dragon);
         awareness.rememberSound(observation, source == null ? null : owner.getType(), true, now);
         if (source != null) awareness.rememberProjectileImpact(source, projectile.getUUID(), now);
+        if (shotBearing(now) != null) trackShot(projectile, velocity, now);
+    }
+
+    private void trackShot(Projectile projectile, Vec3 velocity, long now) {
+        Vec3 bearing = velocity.multiply(-1, 0, -1);
+        if (!(projectile.getOwner() instanceof LivingEntity) || bearing.lengthSqr() < 1.0E-6) return;
+        shotBearing = bearing.normalize();
+        shotAt = now;
+    }
+
+    public @Nullable Vec3 shotBearing(long now) {
+        return shotBearing == null || now - shotAt > SHOT_BEARING_TICKS ? null : shotBearing;
     }
 
     private boolean canInvestigateProjectile(Projectile projectile) {
@@ -314,8 +341,11 @@ public final class DragonVision {
 
     public boolean observeProjectileImpact(Projectile projectile, boolean hitDragon) {
         if (!(dragon.level() instanceof ServerLevel) || !canInvestigateProjectile(projectile)) return false;
-        if (projectiles.containsKey(projectile.getUUID())) return true;
         long now = dragon.level().getGameTime();
+        if (projectiles.containsKey(projectile.getUUID())) {
+            if (hitDragon) trackShot(projectile, projectile.getDeltaMovement(), now);
+            return true;
+        }
         Vec3 position = projectile.position();
         if (!hitDragon && (dragon.isSleepLocked()
                 || !profile.contains(eye, forward, position, false) || !clearRay(position, now))) return false;
@@ -324,6 +354,7 @@ public final class DragonVision {
         if (velocity.lengthSqr() < 1.0E-4) velocity = position.subtract(previous);
         if (velocity.lengthSqr() < 1.0E-4) return false;
         rememberProjectile(projectile, previous, position, velocity, now);
+        if (hitDragon) trackShot(projectile, velocity, now);
         return true;
     }
 

@@ -289,6 +289,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return DragonVisionProfile.standard(getAttributeValue(Attributes.FOLLOW_RANGE), getBbWidth());
     }
 
+    public boolean canFollowShotTo(Vec3 position) {
+        return !isBaby();
+    }
+
+    public double getProjectileAlarmRange() {
+        return 0.0D;
+    }
+
     private final DragonAiCombatPacingComponent aiCombatPacing = new DragonAiCombatPacingComponent();
     private final DynamicGameEventListener<DragonHearingListener> hearingListener =
             new DynamicGameEventListener<>(new DragonHearingListener(this));
