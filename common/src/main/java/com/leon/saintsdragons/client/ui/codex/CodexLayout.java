@@ -3,6 +3,24 @@ package com.leon.saintsdragons.client.ui.codex;
 public final class CodexLayout {
     public static final int GUI_WIDTH = 393;
     public static final int GUI_HEIGHT = 214;
+    public static final int TEXTURE_WIDTH = 444;
+    public static final int TEXTURE_HEIGHT = 214;
+    public static final int BOOK_U = 51;
+    public static final int BOOK_V = 1;
+    public static final int BOOKMARK_HEIGHT = 18;
+    public static final int BOOKMARK_GAP = 1;
+    public static final int BOOKMARK_OFFSET_Y = 41;
+    public static final int BOOKMARK_OPEN_V = 0;
+    public static final int BOOKMARK_CLOSED_V = 19;
+    public static final int BOOKMARK_CLOSED_WIDTH = 14;
+    public static final int TAMED_BOOKMARK_U = 0;
+    public static final int TAMED_BOOKMARK_WIDTH = 40;
+    public static final int TAMED_BOOKMARK_CLOSED_U = 0;
+    public static final int UNTAMED_BOOKMARK_U = 42;
+    public static final int UNTAMED_BOOKMARK_WIDTH = 47;
+    public static final int UNTAMED_BOOKMARK_CLOSED_U = 16;
+    public static final int BOOK_TOP_SKIP_WIDTH = UNTAMED_BOOKMARK_U + UNTAMED_BOOKMARK_WIDTH - BOOK_U;
+    public static final int BOOK_TOP_SKIP_HEIGHT = BOOKMARK_HEIGHT - BOOK_V;
     public static final int TAB_HEIGHT = 22;
     public static final int TAB_WIDTH = 26;
     public static final int TAB_CLOSED_WIDTH = 10;
@@ -83,6 +101,10 @@ public final class CodexLayout {
 
     public static int getActiveTabX(int leftPos) {
         return leftPos + 366;
+    }
+
+    public static int getBookmarkY(int topPos, int index) {
+        return topPos + BOOKMARK_OFFSET_Y + (BOOKMARK_HEIGHT + BOOKMARK_GAP) * index;
     }
 
     public static int getTabY(int topPos, int index) {

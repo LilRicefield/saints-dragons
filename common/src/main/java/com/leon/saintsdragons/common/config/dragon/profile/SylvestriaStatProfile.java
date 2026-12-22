@@ -116,11 +116,12 @@ public final class SylvestriaStatProfile {
         public static final int TAME_CALM_TICKS = 100;
         public static final int TAME_WINDOW_TICKS = 600;
         public static final int TAME_FEED_INTERVAL_TICKS = 40;
-        public static final int TAME_FEEDS_REQUIRED = 2;
         public static final int THROWN_FOOD_MAX_AGE_TICKS = 20 * 30;
         public static final double THROWN_FOOD_EAT_RANGE = 2.0D;
         public static final int TAME_MAX_SCARES = 3;
         public static final int TAME_RETRY_TICKS = 200;
+        public static final double TAME_CHANCE_BASE = 20.0D;
+        public static final double TAME_CHANCE_HEARTY = 33.3333D;
         public static final int TAME_PROGRESS_MEMORY_TICKS = 2400;
         public static final double TAME_NOTICE_RANGE = 16.0D;
         public static final double TAME_NOTICE_VERTICAL_RANGE = 4.0D;
@@ -440,6 +441,8 @@ public final class SylvestriaStatProfile {
         double flareStunTicks = FeatherFlareAbility.MOB_STUN_TICKS;
         double walkSpeed = Entity.GROUND_WALK_SPEED;
         double runSpeed = Entity.GROUND_RUN_SPEED;
+        double tamingChanceBase = Wild.TAME_CHANCE_BASE;
+        double tamingChanceHearty = Wild.TAME_CHANCE_HEARTY;
         if (forge) {
             try {
                 Class<?> configClass = Class.forName("com.leon.saintsdragons.forge.platform.ForgeDragonAttributesConfig");
@@ -451,6 +454,8 @@ public final class SylvestriaStatProfile {
                 flareStunTicks = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_FEATHER_FLARE_STUN_TICKS");
                 walkSpeed = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_GROUND_WALK_SPEED");
                 runSpeed = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_GROUND_RUN_SPEED");
+                tamingChanceBase = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_TAMING_CHANCE_BASE");
+                tamingChanceHearty = StatProfileConfigSupport.forgeDouble(configClass, "SYLVESTRIA_TAMING_CHANCE_HEARTY");
             } catch (ReflectiveOperationException | RuntimeException ignored) {
             }
         }
@@ -459,6 +464,8 @@ public final class SylvestriaStatProfile {
                 Map.of("egg_hatch_time_ticks_normal", eggHatchTicks,
                         "feather_flare_stun_ticks", flareStunTicks,
                         "ground_walk_speed", walkSpeed,
-                        "ground_run_speed", runSpeed), Map.of());
+                        "ground_run_speed", runSpeed,
+                        "taming_chance_base", tamingChanceBase,
+                        "taming_chance_hearty", tamingChanceHearty), Map.of());
     }
 }

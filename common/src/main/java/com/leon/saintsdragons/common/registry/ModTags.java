@@ -107,6 +107,7 @@ public final class ModTags {
 
     public static final class Biomes {
         public static final TagKey<Biome> HAS_ATROXIIA = tag("has_atroxiia");
+        public static final TagKey<Biome> ATROXIIA_EXCLUDED_BIOMES = tag("atroxiia_excluded_biomes");
         public static final TagKey<Biome> HAS_CINDERVANE = tag("has_cindervane");
         public static final TagKey<Biome> CINDERVANE_COLD_BIOMES = tag("cindervane_cold_biomes");
         public static final TagKey<Biome> HAS_SYLVESTRIA = tag("has_sylvestria");

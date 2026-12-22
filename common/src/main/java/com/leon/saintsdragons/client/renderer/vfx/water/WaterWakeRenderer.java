@@ -4,6 +4,7 @@ import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -11,6 +12,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -30,6 +32,7 @@ public abstract class WaterWakeRenderer extends RenderType {
     private static final RenderType SHADERS = wakeType("saintsdragons_water_wake_lit", RENDERTYPE_ENTITY_TRANSLUCENT_SHADER);
     private static final WakeAtlas ATLAS = new WakeAtlas();
     private static DynamicTexture texture;
+    private static MultiBufferSource.BufferSource fabulousBuffers;
 
     private WaterWakeRenderer(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
                               boolean crumbling, boolean sorting, Runnable setup, Runnable clear) {
@@ -47,15 +50,29 @@ public abstract class WaterWakeRenderer extends RenderType {
                         .setCullState(NO_CULL)
                         .setDepthTestState(LEQUAL_DEPTH_TEST)
                         .setWriteMaskState(COLOR_WRITE)
-                        .setOutputState(PARTICLES_TARGET)
+                        // Fabulous sorts separate targets by depth. Blend onto the water itself
+                        // so color-only ripples don't inherit the depth of the seabed.
+                        .setOutputState(TRANSLUCENT_TARGET)
                         .createCompositeState(false));
     }
 
     static void clear(Minecraft client) {
+        fabulousBuffers = null;
         if (texture != null) {
             client.getTextureManager().release(TEXTURE);
             texture = null;
         }
+    }
+
+    private static MultiBufferSource.BufferSource wakeBuffers(Minecraft client) {
+        if (!Minecraft.useShaderTransparency()) return client.renderBuffers().bufferSource();
+
+        // Oculus and Iris can ignore endBatch(type) on the shared entity buffer even with packs off.
+        // Fabulous needs the wake drawn before it composites the water target.
+        if (fabulousBuffers == null) {
+            fabulousBuffers = MultiBufferSource.immediate(new BufferBuilder(VANILLA.bufferSize()));
+        }
+        return fabulousBuffers;
     }
 
     public static void render(PoseStack stack, Camera camera, @Nullable Frustum frustum, float partialTick) {
@@ -71,7 +88,7 @@ public abstract class WaterWakeRenderer extends RenderType {
         boolean shaders = ShaderPassCompatibility.isShaderPackInUse();
         RenderType type = shaders ? SHADERS : VANILLA;
         Vec3 eye = camera.getPosition();
-        var buffers = client.renderBuffers().bufferSource();
+        var buffers = wakeBuffers(client);
         VertexWriter vertices = VertexWriter.of(buffers.getBuffer(type));
         PoseStack.Pose pose = stack.last();
         BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();

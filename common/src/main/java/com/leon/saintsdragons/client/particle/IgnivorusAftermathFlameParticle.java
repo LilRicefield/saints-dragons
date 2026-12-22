@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.client.particle;
 
-import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -46,9 +45,7 @@ public final class IgnivorusAftermathFlameParticle extends TextureSheetParticle 
         if (style == Style.SPEC) setColor(1.0F, 0.82F, 0.38F);
         if (style == Style.SMOKE) setColor(0.7F, 0.65F, 0.6F);
         setSprite(sprites.get((int) frameOffset, frames - 1));
-        renderType = ShaderPassCompatibility.isShaderPackInUse()
-                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.translucent();
+        renderType = DragonParticleRenderTypes.translucent();
         updateBounds();
     }
 

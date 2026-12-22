@@ -3,6 +3,7 @@ package com.leon.saintsdragons.common.network;
 import com.leon.saintsdragons.client.network.ClientPacketHandlers;
 import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.data.DragonCodexSavedData;
 import com.leon.saintsdragons.server.entity.trait.DragonTraitDefinition;
@@ -12,12 +13,28 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
-public record MessageDraconicCodexList(List<Entry> entries) {
+public record MessageDraconicCodexList(List<Entry> entries, Set<BiomeSpawnConfig> habitatOnly) {
     public MessageDraconicCodexList {
         entries = List.copyOf(entries);
+        habitatOnly = Set.copyOf(habitatOnly);
+    }
+
+    public MessageDraconicCodexList(List<Entry> entries) {
+        this(entries, activeHabitats());
+    }
+
+    // The server chooses the habitat
+    private static EnumSet<BiomeSpawnConfig> activeHabitats() {
+        var active = EnumSet.noneOf(BiomeSpawnConfig.class);
+        for (var species : BiomeSpawnConfig.values()) {
+            if (species.activeHabitat() != null) active.add(species);
+        }
+        return active;
     }
 
     public static MessageDraconicCodexList fromDragons(List<DragonEntity> dragons) {
@@ -125,6 +142,9 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                 DragonTraitNetworkCodec.write(buffer, trait);
             }
         }
+        var active = EnumSet.noneOf(BiomeSpawnConfig.class);
+        active.addAll(message.habitatOnly());
+        buffer.writeEnumSet(active, BiomeSpawnConfig.class);
     }
 
     public static MessageDraconicCodexList decode(FriendlyByteBuf buffer) {
@@ -164,7 +184,7 @@ public record MessageDraconicCodexList(List<Entry> entries) {
                     variantId, variantResourceId, genderId, genderKnown, dragonType, isBaby,
                     brushingAvailable, brushingProgressPercent, hornRegrowthPercent, mossRegrowthPercent, posX, posY, posZ, biomeId, traits));
         }
-        return new MessageDraconicCodexList(entries);
+        return new MessageDraconicCodexList(entries, buffer.readEnumSet(BiomeSpawnConfig.class));
     }
 
     public static void handle(MessageDraconicCodexList message) {

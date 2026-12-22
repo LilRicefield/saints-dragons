@@ -1,7 +1,6 @@
 package com.leon.saintsdragons.forge;
 
 import com.leon.saintsdragons.client.init.CommonClientModEvents;
-import com.leon.saintsdragons.client.particle.DragonParticleShaders;
 import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.client.compat.RealCameraCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
@@ -46,13 +45,6 @@ public final class SaintsDragonsForgeClient {
 
     @SubscribeEvent
     public static void onRegisterShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                            DragonParticleShaders.IMPACT_GLOW, DefaultVertexFormat.PARTICLE),
-                    DragonParticleShaders::setImpactGlowShader);
-        } catch (IOException exception) {
-            SaintsDragonsCommon.LOGGER.error("Could not register the impact glow particle shader", exception);
-        }
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
                     HeatHazeRenderer.SHADER, DefaultVertexFormat.POSITION_TEX_COLOR), HeatHazeRenderer::setShader);

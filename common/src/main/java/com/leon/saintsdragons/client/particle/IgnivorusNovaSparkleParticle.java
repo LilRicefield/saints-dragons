@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.client.particle;
 
-import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -38,9 +37,7 @@ public final class IgnivorusNovaSparkleParticle extends TextureSheetParticle {
         quadSize = size;
         setColor(1.0F, 0.72F + random.nextFloat() * 0.13F, 0.25F);
         pickSprite(sprites);
-        renderType = ShaderPassCompatibility.isShaderPackInUse()
-                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.translucent();
+        renderType = DragonParticleRenderTypes.translucent();
         updateBounds();
     }
 

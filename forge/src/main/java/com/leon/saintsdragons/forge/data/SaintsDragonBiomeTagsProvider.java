@@ -129,6 +129,17 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
                 .addOptionalTag(rl("forge", "is_cold/overworld"))
                 .add(Biomes.SNOWY_PLAINS)
                 .add(Biomes.ICE_SPIKES);
+        tag(ModTags.Biomes.ATROXIIA_EXCLUDED_BIOMES) // Fucking is_cold/cold or whatever the fuck includes oceans. Noisy
+                .addTag(BiomeTags.IS_OCEAN)
+                .addTag(BiomeTags.IS_DEEP_OCEAN)
+                .addTag(BiomeTags.IS_RIVER)
+                .addOptionalTag(rl("c", "ocean"))
+                .addOptionalTag(rl("c", "is_ocean"))
+                .addOptionalTag(rl("forge", "is_ocean"))
+                .addOptionalTag(rl("c", "river"))
+                .addOptionalTag(rl("c", "is_river"))
+                .addOptionalTag(rl("forge", "is_river"))
+                .add(Biomes.JAGGED_PEAKS);
         tag(ModTags.Biomes.COLD_DRAGON_SPAWN_BIOMES)
                 .addOptionalTag(rl("c", "cold"))
                 .addOptionalTag(rl("c", "is_cold"))

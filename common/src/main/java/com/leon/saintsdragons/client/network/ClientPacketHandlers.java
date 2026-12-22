@@ -95,7 +95,7 @@ public final class ClientPacketHandlers {
                         entry.traits()
                 ));
             }
-            codexScreen.updateDragonList(entries);
+            codexScreen.updateDragonList(entries, message.habitatOnly());
         }
     }
 

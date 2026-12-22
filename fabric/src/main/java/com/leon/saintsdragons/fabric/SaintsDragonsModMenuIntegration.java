@@ -178,6 +178,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         sylvestriaBuffer.flareStunTicks = (int) Math.round(sylvestriaCurrent.extraDouble("feather_flare_stun_ticks", SylvestriaStatProfile.FeatherFlareAbility.MOB_STUN_TICKS));
         sylvestriaBuffer.walkSpeed = sylvestriaCurrent.extraDouble("ground_walk_speed", SylvestriaStatProfile.Entity.GROUND_WALK_SPEED);
         sylvestriaBuffer.runSpeed = sylvestriaCurrent.extraDouble("ground_run_speed", SylvestriaStatProfile.Entity.GROUND_RUN_SPEED);
+        sylvestriaBuffer.tamingChanceBase = sylvestriaCurrent.extraDouble("taming_chance_base", SylvestriaStatProfile.Wild.TAME_CHANCE_BASE);
+        sylvestriaBuffer.tamingChanceHearty = sylvestriaCurrent.extraDouble("taming_chance_hearty", SylvestriaStatProfile.Wild.TAME_CHANCE_HEARTY);
 
         DragonAttributeConfig hakugumaCurrent = loader.getConfig(DragonAttributeConfigLoader.HAKUGUMA_ID);
         DragonAttributeConfig hakugumaDefaults = loader.getDefaultConfig(DragonAttributeConfigLoader.HAKUGUMA_ID);
@@ -191,6 +193,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         hakugumaBuffer.jumpStrength = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_STRENGTH, HakugumaStatProfile.RiderController.JUMP_STRENGTH);
         hakugumaBuffer.jumpForwardBoost = hakugumaCurrent.extraDouble(DragonAttributeConfig.JUMP_FORWARD_BOOST, HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST);
         hakugumaBuffer.tamingStunHealth = hakugumaCurrent.extraDouble("taming_stun_health", HakugumaStatProfile.Entity.TAMING_STUN_HEALTH);
+        hakugumaBuffer.tamingChanceBase = hakugumaCurrent.extraDouble("taming_chance_base", HakugumaStatProfile.Taming.CHANCE_BASE);
+        hakugumaBuffer.tamingChanceHearty = hakugumaCurrent.extraDouble("taming_chance_hearty", HakugumaStatProfile.Taming.CHANCE_HEARTY);
         hakugumaBuffer.eggHatchTicks = (int) Math.round(hakugumaCurrent.extraDouble("egg_hatch_time_ticks_normal", HakugumaStatProfile.Egg.HATCH_TICKS));
         hakugumaBuffer.aggressiveWild = hakugumaCurrent.extraBoolean("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD);
 
@@ -1178,6 +1182,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMax(100000.0D)
                 .setSaveConsumer(value -> buffer.tamingStunHealth = value)
                 .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.taming_chance_base"), buffer.tamingChanceBase)
+                .setDefaultValue(defaults.extraDouble("taming_chance_base", HakugumaStatProfile.Taming.CHANCE_BASE))
+                .setMin(0.0D)
+                .setMax(100.0D)
+                .setSaveConsumer(value -> buffer.tamingChanceBase = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.taming_chance_hearty"), buffer.tamingChanceHearty)
+                .setDefaultValue(defaults.extraDouble("taming_chance_hearty", HakugumaStatProfile.Taming.CHANCE_HEARTY))
+                .setMin(0.0D)
+                .setMax(100.0D)
+                .setSaveConsumer(value -> buffer.tamingChanceHearty = value)
+                .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.hakuguma.armor"), buffer.armor)
                 .setDefaultValue(defaults.armor())
                 .setMin(0.0D)
@@ -1271,6 +1287,18 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 .setMin(0)
                 .setMax(72000)
                 .setSaveConsumer(value -> buffer.flareStunTicks = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.taming_chance_base"), buffer.tamingChanceBase)
+                .setDefaultValue(defaults.extraDouble("taming_chance_base", SylvestriaStatProfile.Wild.TAME_CHANCE_BASE))
+                .setMin(0.0D)
+                .setMax(100.0D)
+                .setSaveConsumer(value -> buffer.tamingChanceBase = value)
+                .build());
+        entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.taming_chance_hearty"), buffer.tamingChanceHearty)
+                .setDefaultValue(defaults.extraDouble("taming_chance_hearty", SylvestriaStatProfile.Wild.TAME_CHANCE_HEARTY))
+                .setMin(0.0D)
+                .setMax(100.0D)
+                .setSaveConsumer(value -> buffer.tamingChanceHearty = value)
                 .build());
         entries.add(entryBuilder.startDoubleField(Component.translatable("config.saintsdragons.attributes.sylvestria.ground_walk_speed"), buffer.walkSpeed)
                 .setDefaultValue(defaults.extraDouble("ground_walk_speed", SylvestriaStatProfile.Entity.GROUND_WALK_SPEED))
@@ -2573,6 +2601,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         sylvestriaExtras.put("feather_flare_stun_ticks", (double) sylvestriaBuffer.flareStunTicks);
         sylvestriaExtras.put("ground_walk_speed", sylvestriaBuffer.walkSpeed);
         sylvestriaExtras.put("ground_run_speed", sylvestriaBuffer.runSpeed);
+        sylvestriaExtras.put("taming_chance_base", sylvestriaBuffer.tamingChanceBase);
+        sylvestriaExtras.put("taming_chance_hearty", sylvestriaBuffer.tamingChanceHearty);
         loader.overwriteConfig(DragonAttributeConfigLoader.SYLVESTRIA_ID,
                 new DragonAttributeConfig(sylvestriaBuffer.maxHealth, sylvestriaBuffer.armor,
                         sylvestriaBuffer.flyingSpeed, sylvestriaAbilities, sylvestriaExtras,
@@ -2587,6 +2617,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         hakugumaExtras.put(DragonAttributeConfig.JUMP_STRENGTH, hakugumaBuffer.jumpStrength);
         hakugumaExtras.put(DragonAttributeConfig.JUMP_FORWARD_BOOST, hakugumaBuffer.jumpForwardBoost);
         hakugumaExtras.put("taming_stun_health", hakugumaBuffer.tamingStunHealth);
+        hakugumaExtras.put("taming_chance_base", hakugumaBuffer.tamingChanceBase);
+        hakugumaExtras.put("taming_chance_hearty", hakugumaBuffer.tamingChanceHearty);
         hakugumaExtras.put("egg_hatch_time_ticks_normal", (double) hakugumaBuffer.eggHatchTicks);
         Map<String, Boolean> hakugumaBooleans = new HashMap<>(hakugumaCurrent.extraBooleans());
         hakugumaBooleans.put("aggressive_wild", hakugumaBuffer.aggressiveWild);
@@ -2883,6 +2915,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         double jumpStrength;
         double jumpForwardBoost;
         double tamingStunHealth;
+        double tamingChanceBase;
+        double tamingChanceHearty;
         int eggHatchTicks;
         boolean aggressiveWild;
     }
@@ -2896,6 +2930,8 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
         private int flareStunTicks;
         private double walkSpeed;
         private double runSpeed;
+        private double tamingChanceBase;
+        private double tamingChanceHearty;
     }
 
     private static final class CindervaneAttributeBuffer {

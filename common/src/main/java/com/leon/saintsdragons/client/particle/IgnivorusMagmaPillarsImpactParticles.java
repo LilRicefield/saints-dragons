@@ -4,7 +4,6 @@ import com.leon.saintsdragons.util.version.VertexWriter;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
@@ -78,8 +77,6 @@ public class IgnivorusMagmaPillarsImpactParticles extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ShaderPassCompatibility.isShaderPackInUse()
-                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.translucent();
+        return DragonParticleRenderTypes.translucent();
     }
 }

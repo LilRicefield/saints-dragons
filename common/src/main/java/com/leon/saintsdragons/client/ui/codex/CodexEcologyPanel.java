@@ -1,6 +1,10 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
+import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfigLoader;
+import com.leon.saintsdragons.util.version.Ids;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -19,13 +23,15 @@ import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 public class CodexEcologyPanel {
-    private static final int TEXT_BOX_WIDTH = 131;
+    private static final int TEXT_BOX_WIDTH = 124;
     private static final int TEXT_BOX_HEIGHT = 170;
     private static final int TEXT_LINE_SPACING = 10;
     private static final int PAGE_NAV_OFFSET_Y = 170;
@@ -56,6 +62,10 @@ public class CodexEcologyPanel {
     private int itemListY;
     private int itemListWidth;
     private boolean itemListScrollable;
+    private final CodexBiomes biomes = new CodexBiomes();
+    private boolean untamed;
+    private String tamingType;
+    private String tamingText = "";
 
 
     public void initWidgets(Consumer<AbstractWidget> addWidget,
@@ -152,8 +162,17 @@ public class CodexEcologyPanel {
         return false;
     }
 
+    public void setUntamed(boolean untamed) {
+        this.untamed = untamed;
+    }
+
+    public void updateHabitats(Set<BiomeSpawnConfig> habitatOnly) {
+        biomes.updateHabitats(habitatOnly);
+    }
+
     public void resetLinkScroll() {
         linkScrollOffset = 0;
+        itemScrollKey = "";
     }
 
     public boolean handleItemScroll(double mouseX, double mouseY, double delta) {
@@ -174,7 +193,7 @@ public class CodexEcologyPanel {
         int totalPages = getTotalEcologyPages(selected.dragonType());
         itemListScrollable = false;
 
-        drawEcologyContent(guiGraphics, font, dragonType, ecologyPage, contentX, startY);
+        drawEcologyContent(guiGraphics, font, dragonType, ecologyPage, contentX, startY, mouseX, mouseY);
 
         if (totalPages > 1) {
             drawEcologyPageNavigation(guiGraphics, font, contentX, startY, totalPages,
@@ -183,17 +202,30 @@ public class CodexEcologyPanel {
     }
 
     private void drawEcologyContent(GuiGraphics guiGraphics, Font font, String dragonType,
-                                    int ecologyPage, int contentX, int startY) {
+                                    int ecologyPage, int contentX, int startY, int mouseX, int mouseY) {
         int overviewPages = getOverviewPageCount(font, dragonType);
         if (ecologyPage <= overviewPages) {
             drawWrappedTextPage(guiGraphics, font, getOverviewText(dragonType), ecologyPage, contentX, startY);
             return;
         }
 
+        if (untamed && ecologyPage == overviewPages + 1) {
+            drawBiomes(guiGraphics, font, contentX, startY, dragonType, mouseX, mouseY);
+            return;
+        }
+
+        int beforeTaming = overviewPages + (untamed ? 1 : 0);
+        int textPages = beforeTaming + getTamingPageCount(font, dragonType);
+        if (ecologyPage <= textPages) {
+            drawWrappedTextPage(guiGraphics, font, getTamingText(dragonType), ecologyPage - beforeTaming,
+                    contentX, startY);
+            return;
+        }
+
         TagKey<Item> favoriteFoods = getFavoriteFoods(dragonType);
         int foodPages = getFavoriteFoodPageCount(favoriteFoods);
         List<ResourceLocation> drops = getDrops(dragonType);
-        int foodPageIndex = ecologyPage - overviewPages - 1;
+        int foodPageIndex = ecologyPage - textPages - 1;
         if (favoriteFoods != null && foodPageIndex < foodPages) {
             drawPageHeader(guiGraphics, font, contentX, startY,
                     Component.translatable("saintsdragons.gui.draconic_codex.ecology.section.favorite_food"));
@@ -201,7 +233,7 @@ public class CodexEcologyPanel {
             return;
         }
 
-        if (!drops.isEmpty() && ecologyPage == overviewPages + foodPages + 1) {
+        if (!drops.isEmpty() && ecologyPage == textPages + foodPages + 1) {
             drawPageHeader(guiGraphics, font, contentX, startY,
                     Component.translatable("saintsdragons.gui.draconic_codex.ecology.section.drops"));
             drawDrops(guiGraphics, font, contentX, startY, drops, dragonType + "#" + ecologyPage);
@@ -251,6 +283,69 @@ public class CodexEcologyPanel {
         return Component.translatable(definition.ecologyTranslationKey()).getString();
     }
 
+    private int getTamingPageCount(Font font, String dragonType) {
+        if (!untamed) {
+            return 0;
+        }
+        String text = getTamingText(dragonType);
+        return text.isBlank() ? 0 : (int) Math.ceil(wrapText(font, text).size() / (float) LINES_PER_TEXT_PAGE);
+    }
+
+    private String getTamingText(String dragonType) {
+        if (Objects.equals(dragonType, tamingType)) {
+            return tamingText;
+        }
+        ResourceLocation species = DragonCodexRegistry.speciesId(dragonType);
+        String text = CodexTextReader.read(Ids.of(species.getNamespace(), "taming/" + species.getPath() + ".txt"));
+        if (text.contains("{threshold}")) {
+            DragonAttributeConfig config = DragonAttributeConfigLoader.getInstance().getConfig(species);
+            long threshold = Math.round(config.extraDouble("taming_stun_health", config.maxHealth() / 3.0D));
+            text = text.replace("{threshold}", Long.toString(threshold));
+        }
+        tamingType = dragonType;
+        tamingText = text;
+        return text;
+    }
+
+    private void drawBiomes(GuiGraphics graphics, Font font, int x, int top, String species, int mouseX, int mouseY) {
+        int width = TEXT_BOX_WIDTH - SCROLLBAR_WIDTH - 4;
+        var rows = biomes.rows(species, font, width);
+        if (rows.isEmpty()) {
+            graphics.drawWordWrap(font, Component.translatable("saintsdragons.gui.draconic_codex.ecology.no_biomes"),
+                    x, top, TEXT_BOX_WIDTH, CodexLayout.TEXT_COLOR);
+            return;
+        }
+        int height = 0;
+        for (var row : rows) height += row.lines().size() * TEXT_LINE_SPACING + LINK_GAP;
+        beginList(graphics, x, top, height, species + "#biomes");
+        int y = top - itemScrollOffset;
+        ResourceLocation hovered = null;
+        for (var row : rows) {
+            if (y >= top + ITEM_LIST_HEIGHT) break;
+            int rowHeight = row.lines().size() * TEXT_LINE_SPACING;
+            if (y + rowHeight > top) {
+                boolean hover = mouseX >= x && mouseX < x + width && mouseY >= top && mouseY < top + ITEM_LIST_HEIGHT
+                        && mouseY >= y && mouseY < y + rowHeight;
+                if (hover) hovered = row.id();
+                int lineY = y;
+                for (var line : row.lines()) {
+                    graphics.drawString(font, line, x, lineY, hover ? 0x7A4A14 : CodexLayout.TEXT_COLOR, false);
+                    lineY += TEXT_LINE_SPACING;
+                }
+            }
+            y += rowHeight + LINK_GAP;
+        }
+        graphics.disableScissor();
+        if (itemListScrollable) {
+            int right = x + TEXT_BOX_WIDTH;
+            int knob = Math.max(6, ITEM_LIST_HEIGHT * ITEM_LIST_HEIGHT / height);
+            int knobY = top + (ITEM_LIST_HEIGHT - knob) * itemScrollOffset / itemMaxScroll;
+            graphics.fill(right - SCROLLBAR_WIDTH, top, right, top + ITEM_LIST_HEIGHT, 0x5A000000);
+            graphics.fill(right - SCROLLBAR_WIDTH, knobY, right, knobY + knob, 0xB08B6E3A);
+        }
+        if (hovered != null) graphics.renderTooltip(font, Component.literal(hovered.toString()), mouseX, mouseY);
+    }
+
     private void drawFavoriteFoods(GuiGraphics guiGraphics, Font font, int contentX, int startY,
                                    TagKey<Item> foods, String scrollKey) {
         var entries = BuiltInRegistries.ITEM.getTag(foods).orElse(null);
@@ -294,14 +389,7 @@ public class CodexEcologyPanel {
             contentHeight += itemRowHeight(lines.size());
         }
 
-        if (!scrollKey.equals(itemScrollKey)) {
-            itemScrollKey = scrollKey;
-            itemScrollOffset = 0;
-        }
-        itemMaxScroll = Math.max(0, contentHeight - ITEM_LIST_HEIGHT);
-        itemScrollOffset = Mth.clamp(itemScrollOffset, 0, itemMaxScroll);
-
-        guiGraphics.enableScissor(contentX, top, contentX + TEXT_BOX_WIDTH, top + ITEM_LIST_HEIGHT);
+        beginList(guiGraphics, contentX, top, contentHeight, scrollKey);
         int rowY = top - itemScrollOffset;
         for (int index = 0; index < stacks.size(); index++) {
             List<FormattedCharSequence> lines = names.get(index);
@@ -319,11 +407,20 @@ public class CodexEcologyPanel {
             rowY += rowHeight;
         }
         guiGraphics.disableScissor();
+    }
 
+    private void beginList(GuiGraphics graphics, int contentX, int top, int contentHeight, String scrollKey) {
+        if (!scrollKey.equals(itemScrollKey)) {
+            itemScrollKey = scrollKey;
+            itemScrollOffset = 0;
+        }
+        itemMaxScroll = Math.max(0, contentHeight - ITEM_LIST_HEIGHT);
+        itemScrollOffset = Mth.clamp(itemScrollOffset, 0, itemMaxScroll);
         itemListX = contentX;
         itemListY = top;
         itemListWidth = TEXT_BOX_WIDTH;
         itemListScrollable = itemMaxScroll > 0;
+        graphics.enableScissor(contentX, top, contentX + TEXT_BOX_WIDTH, top + ITEM_LIST_HEIGHT);
     }
 
     private static int itemRowHeight(int lines) {
@@ -331,7 +428,8 @@ public class CodexEcologyPanel {
     }
 
     public int getTotalEcologyPages(String dragonType) {
-        int pageCount = getOverviewPageCount(Minecraft.getInstance().font, dragonType)
+        Font font = Minecraft.getInstance().font;
+        int pageCount = getOverviewPageCount(font, dragonType) + (untamed ? 1 : 0) + getTamingPageCount(font, dragonType)
                 + getFavoriteFoodPageCount(getFavoriteFoods(dragonType));
         if (!getDrops(dragonType).isEmpty()) {
             pageCount++;
@@ -358,6 +456,18 @@ public class CodexEcologyPanel {
 
         int index = 2;
         int page = overviewPages + 1;
+        if (untamed) {
+            sections.add(new SectionLink(sectionLabel(index, "biomes"), page, ecologyPage == page));
+            index++;
+            page++;
+        }
+        int tamingPages = getTamingPageCount(font, dragonType);
+        if (tamingPages > 0) {
+            sections.add(new SectionLink(sectionLabel(index, "taming"), page,
+                    ecologyPage >= page && ecologyPage < page + tamingPages));
+            index++;
+            page += tamingPages;
+        }
         int foodPages = getFavoriteFoodPageCount(getFavoriteFoods(dragonType));
         if (foodPages > 0) {
             sections.add(new SectionLink(sectionLabel(index, "favorite_food"), page,

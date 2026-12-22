@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.ui;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.network.MessageDraconicCodexRequest;
 import com.leon.saintsdragons.common.network.MessageDraconicCodexRemoveEntry;
 import com.leon.saintsdragons.common.network.MessageGlobalAllyManagement;
@@ -17,6 +18,9 @@ import com.leon.saintsdragons.client.ui.codex.CodexEcologyPanel;
 import com.leon.saintsdragons.client.ui.codex.CodexLayout;
 import com.leon.saintsdragons.client.ui.codex.CodexTab;
 import com.leon.saintsdragons.client.ui.codex.CodexTabPanel;
+import com.leon.saintsdragons.client.ui.codex.CodexBookmarkPanel;
+import com.leon.saintsdragons.client.ui.codex.CodexMode;
+import com.leon.saintsdragons.client.ui.codex.CodexSpeciesEntries;
 import com.leon.saintsdragons.client.ui.codex.CodexTraitRerollPanel;
 import com.leon.saintsdragons.common.network.MessageDragonTraitRerollState;
 import net.minecraft.client.gui.components.Button;
@@ -37,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Environment(EnvType.CLIENT)
@@ -102,6 +107,7 @@ public class DraconicCodexScreen extends Screen {
     private static final int REMOVE_ENTRY_ICON_HEIGHT = 9;
     private static final int LIVE_REFRESH_INTERVAL_TICKS = 10;
     private final CodexTabPanel tabPanel = new CodexTabPanel();
+    private final CodexBookmarkPanel bookmarkPanel = new CodexBookmarkPanel();
     private final CodexDragonListPanel dragonListPanel = new CodexDragonListPanel();
     private final CodexDragonRenderer dragonRenderer = new CodexDragonRenderer();
     private final CodexEcologyPanel ecologyPanel = new CodexEcologyPanel();
@@ -116,6 +122,10 @@ public class DraconicCodexScreen extends Screen {
     private int topPos;
     private int listScrollOffset = 0;
     private CodexTab activeTab;
+    private CodexMode codexMode = CodexMode.TAMED;
+    private final List<CodexDragonEntry> speciesEntries = new ArrayList<>();
+    private UUID selectedSpeciesId;
+    private int speciesScrollOffset = 0;
     private final List<CodexDragonEntry> dragonEntries = new ArrayList<>();
     private UUID selectedDragonId;
     private UUID pendingSelectionId;
@@ -151,6 +161,8 @@ public class DraconicCodexScreen extends Screen {
 
         this.leftPos = Math.max(0, (this.width - actualWidth) / 2);
         this.topPos = Math.max(0, (this.height - actualHeight) / 2);
+        speciesEntries.clear();
+        speciesEntries.addAll(CodexSpeciesEntries.create());
         requestCodexRefresh(false);
         NetworkHandler.sendToServer(MessageGlobalAllyRequest.INSTANCE);
 
@@ -196,8 +208,7 @@ public class DraconicCodexScreen extends Screen {
                 this::getSelectedEntry,
                 this::updateEcologyWidgetVisibility);
 
-        updateAllyWidgetVisibility();
-        updateEcologyWidgetVisibility();
+        updateModeWidgets();
         playCodexFlipSound();
     }
 
@@ -219,9 +230,15 @@ public class DraconicCodexScreen extends Screen {
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(guiGraphics);
 
-        guiGraphics.blit(BOOK_TEXTURE, leftPos, topPos, 0, 0,
-                CodexLayout.GUI_WIDTH, CodexLayout.GUI_HEIGHT,
-                CodexLayout.GUI_WIDTH, CodexLayout.GUI_HEIGHT);
+        guiGraphics.blit(BOOK_TEXTURE, leftPos + CodexLayout.BOOK_TOP_SKIP_WIDTH, topPos,
+                CodexLayout.BOOK_U + CodexLayout.BOOK_TOP_SKIP_WIDTH, CodexLayout.BOOK_V,
+                CodexLayout.GUI_WIDTH - CodexLayout.BOOK_TOP_SKIP_WIDTH, CodexLayout.BOOK_TOP_SKIP_HEIGHT,
+                CodexLayout.TEXTURE_WIDTH, CodexLayout.TEXTURE_HEIGHT);
+        guiGraphics.blit(BOOK_TEXTURE, leftPos, topPos + CodexLayout.BOOK_TOP_SKIP_HEIGHT,
+                CodexLayout.BOOK_U, CodexLayout.BOOK_V + CodexLayout.BOOK_TOP_SKIP_HEIGHT,
+                CodexLayout.GUI_WIDTH, CodexLayout.TEXTURE_HEIGHT - CodexLayout.BOOK_V - CodexLayout.BOOK_TOP_SKIP_HEIGHT,
+                CodexLayout.TEXTURE_WIDTH, CodexLayout.TEXTURE_HEIGHT);
+        bookmarkPanel.draw(guiGraphics, BOOK_TEXTURE, leftPos, topPos, codexMode);
 
         int listLeft = CodexLayout.getListLeft(leftPos);
         int listTop = CodexLayout.getListTop(topPos);
@@ -229,24 +246,29 @@ public class DraconicCodexScreen extends Screen {
         int listBottom = CodexLayout.getListBottom(topPos);
 
         dragonListPanel.draw(guiGraphics, this.font, listLeft, listTop, listRight, listBottom,
-                mouseX, mouseY, dragonEntries, listScrollOffset, selectedDragonId, !dragonListLoaded);
-        tabPanel.drawTabs(guiGraphics, leftPos, topPos, activeTab,
-                TAB_PHYSIOLOGY, TAB_PHYSIOLOGY_CLOSED,
-                TAB_ECOLOGY, TAB_ECOLOGY_CLOSED,
-                TAB_ALLY, TAB_ALLY_CLOSED,
-                TAB_ABILITIES, TAB_ABILITIES_CLOSED);
-        detailPanel.draw(guiGraphics, this.font, activeTab, getSelectedEntry(),
+                mouseX, mouseY, listedEntries(), listedScrollOffset(), listedSelection(),
+                !isUntamedMode() && !dragonListLoaded);
+        if (isUntamedMode()) {
+            tabPanel.drawOnlyTab(guiGraphics, leftPos, topPos, CodexTab.ECOLOGY, TAB_ECOLOGY);
+        } else {
+            tabPanel.drawTabs(guiGraphics, leftPos, topPos, activeTab,
+                    TAB_PHYSIOLOGY, TAB_PHYSIOLOGY_CLOSED,
+                    TAB_ECOLOGY, TAB_ECOLOGY_CLOSED,
+                    TAB_ALLY, TAB_ALLY_CLOSED,
+                    TAB_ABILITIES, TAB_ABILITIES_CLOSED);
+        }
+        detailPanel.draw(guiGraphics, this.font, shownTab(), getSelectedEntry(),
                 leftPos, topPos, mouseX, mouseY, ecologyPage, ecologyPanel, allyPanel, abilitiesPanel,
                 allyList, allyScrollOffset,
-                rerollPanel == null && rerollDragonId != null && rerollDragonId.equals(selectedDragonId));
+                !isUntamedMode() && rerollPanel == null && rerollDragonId != null && rerollDragonId.equals(selectedDragonId));
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         dragonRenderer.drawDragonPortrait(guiGraphics, this.minecraft, getSelectedEntry(), leftPos, topPos, mouseX, mouseY);
         if (rerollPanel != null) {
             rerollPanel.render(guiGraphics, this.font, width, height, mouseX, mouseY);
         } else {
-            detailPanel.drawTraitTooltip(guiGraphics, this.font, activeTab, getSelectedEntry(),
+            detailPanel.drawTraitTooltip(guiGraphics, this.font, shownTab(), getSelectedEntry(),
                     leftPos, topPos, mouseX, mouseY);
-            if (rerollDragonId != null && rerollDragonId.equals(selectedDragonId) && activeTab == CodexTab.PHYSIOLOGY) {
+            if (rerollDragonId != null && rerollDragonId.equals(selectedDragonId) && shownTab() == CodexTab.PHYSIOLOGY) {
                 guiGraphics.drawString(font, Component.translatable("saintsdragons.gui.trait_reroll.select_slot"),
                         leftPos + CodexLayout.TRAITS_OFFSET_X, topPos + CodexLayout.TRAITS_OFFSET_Y - 11,
                         CodexLayout.TEXT_COLOR, false);
@@ -265,7 +287,7 @@ public class DraconicCodexScreen extends Screen {
         }
         if (button == 0) {
             CodexDragonEntry selected = getSelectedEntry();
-            if (selected != null && selected.entityId().equals(rerollDragonId) && activeTab == CodexTab.PHYSIOLOGY) {
+            if (selected != null && selected.entityId().equals(rerollDragonId) && shownTab() == CodexTab.PHYSIOLOGY) {
                 int traitX = CodexLayout.getTraitRowX(leftPos, CodexLayout.TRAIT_TEXT_WIDTH);
                 for (int slot = 1; slot <= selected.traits().size(); slot++) {
                     int traitY = CodexLayout.getTraitRowY(topPos, slot - 1);
@@ -276,7 +298,10 @@ public class DraconicCodexScreen extends Screen {
                     }
                 }
             }
-            if (activeTab == CodexTab.ECOLOGY && handleEcologyLinkClick(mouseX, mouseY)) {
+            if (shownTab() == CodexTab.ECOLOGY && handleEcologyLinkClick(mouseX, mouseY)) {
+                return true;
+            }
+            if (handleBookmarkClick(mouseX, mouseY)) {
                 return true;
             }
             if (handleTabClick(mouseX, mouseY)) {
@@ -287,14 +312,18 @@ public class DraconicCodexScreen extends Screen {
             int listTop = CodexLayout.getListTop(topPos);
             int listRight = listLeft + CodexLayout.LIST_WIDTH;
             UUID clickedId = dragonListPanel.handleClick(mouseX, mouseY, this.font, listLeft, listTop, listRight,
-                    dragonEntries, listScrollOffset);
+                    listedEntries(), listedScrollOffset());
             if (clickedId != null) {
-                CodexDragonEntry clickedEntry = dragonEntries.stream()
+                CodexDragonEntry clickedEntry = listedEntries().stream()
                         .filter(entry -> clickedId.equals(entry.entityId()))
                         .findFirst()
                         .orElse(null);
-                selectedDragonId = clickedId;
-                updateRemoveEntryButtonState();
+                if (isUntamedMode()) {
+                    selectedSpeciesId = clickedId;
+                } else {
+                    selectedDragonId = clickedId;
+                    updateRemoveEntryButtonState();
+                }
                 ecologyPage = 1;
                 ecologyPanel.resetLinkScroll();
                 updateEcologyWidgetVisibility();
@@ -318,8 +347,58 @@ public class DraconicCodexScreen extends Screen {
         return clicked;
     }
 
+    private boolean handleBookmarkClick(double mouseX, double mouseY) {
+        CodexMode clicked = bookmarkPanel.handleClick(mouseX, mouseY, leftPos, topPos, codexMode);
+        if (clicked == null) {
+            return false;
+        }
+        if (clicked != codexMode) {
+            codexMode = clicked;
+            ecologyPage = 1;
+            ecologyPanel.resetLinkScroll();
+            abilitiesPanel.resetScroll();
+            updateModeWidgets();
+            playCodexFlipSound();
+        }
+        return true;
+    }
+
+    private boolean isUntamedMode() {
+        return codexMode == CodexMode.UNTAMED;
+    }
+
+    private CodexTab shownTab() {
+        return isUntamedMode() ? CodexTab.ECOLOGY : activeTab;
+    }
+
+    private List<CodexDragonEntry> listedEntries() {
+        return isUntamedMode() ? speciesEntries : dragonEntries;
+    }
+
+    private UUID listedSelection() {
+        return isUntamedMode() ? selectedSpeciesId : selectedDragonId;
+    }
+
+    private int listedScrollOffset() {
+        return isUntamedMode() ? speciesScrollOffset : listScrollOffset;
+    }
+
+    private void updateModeWidgets() {
+        boolean tamed = !isUntamedMode();
+        if (refreshEntryButton != null) {
+            refreshEntryButton.visible = tamed;
+        }
+        if (removeEntryButton != null) {
+            removeEntryButton.visible = tamed;
+        }
+        ecologyPanel.setUntamed(!tamed);
+        updateRemoveEntryButtonState();
+        updateAllyWidgetVisibility();
+        updateEcologyWidgetVisibility();
+    }
+
     private boolean handleTabClick(double mouseX, double mouseY) {
-        CodexTab clicked = tabPanel.handleClick(mouseX, mouseY, leftPos, topPos);
+        CodexTab clicked = isUntamedMode() ? null : tabPanel.handleClick(mouseX, mouseY, leftPos, topPos);
         if (clicked == null) {
             return false;
         }
@@ -341,16 +420,16 @@ public class DraconicCodexScreen extends Screen {
             rerollPanel.mouseScrolled(mouseX, mouseY, delta);
             return true;
         }
-        if (activeTab == CodexTab.ECOLOGY) {
+        if (shownTab() == CodexTab.ECOLOGY) {
             if (ecologyPanel.handleLinkScroll(mouseX, mouseY, delta)
                     || ecologyPanel.handleItemScroll(mouseX, mouseY, delta)) {
                 return true;
             }
         }
-        if (activeTab == CodexTab.ABILITIES && abilitiesPanel.handleScroll(mouseX, mouseY, delta)) {
+        if (shownTab() == CodexTab.ABILITIES && abilitiesPanel.handleScroll(mouseX, mouseY, delta)) {
             return true;
         }
-        if (activeTab == CodexTab.ALLY) {
+        if (shownTab() == CodexTab.ALLY) {
             if (allyList.size() > CodexLayout.MAX_VISIBLE_ALLIES) {
                 if (delta < 0 && allyScrollOffset < allyList.size() - CodexLayout.MAX_VISIBLE_ALLIES) {
                     allyScrollOffset++;
@@ -359,6 +438,17 @@ public class DraconicCodexScreen extends Screen {
                 }
                 return true;
             }
+        }
+        if (isUntamedMode()) {
+            if (speciesEntries.size() > CodexLayout.MAX_VISIBLE_DRAGONS) {
+                if (delta < 0 && speciesScrollOffset < speciesEntries.size() - CodexLayout.MAX_VISIBLE_DRAGONS) {
+                    speciesScrollOffset++;
+                } else if (delta > 0 && speciesScrollOffset > 0) {
+                    speciesScrollOffset--;
+                }
+                return true;
+            }
+            return false;
         }
         if (dragonEntries.size() > CodexLayout.MAX_VISIBLE_DRAGONS) {
             if (delta < 0 && listScrollOffset < dragonEntries.size() - CodexLayout.MAX_VISIBLE_DRAGONS) {
@@ -410,7 +500,8 @@ public class DraconicCodexScreen extends Screen {
         return rerollPanel != null || super.mouseReleased(mouseX, mouseY, button);
     }
 
-    public void updateDragonList(List<CodexDragonEntry> entries) {
+    public void updateDragonList(List<CodexDragonEntry> entries, Set<BiomeSpawnConfig> habitatOnly) {
+        ecologyPanel.updateHabitats(habitatOnly);
         dragonListLoaded = true;
         dragonEntries.clear();
         dragonEntries.addAll(entries);
@@ -457,8 +548,9 @@ public class DraconicCodexScreen extends Screen {
     }
 
     private CodexDragonEntry getSelectedEntry() {
-        for (CodexDragonEntry entry : dragonEntries) {
-            if (entry.entityId() != null && entry.entityId().equals(selectedDragonId)) {
+        UUID selectedId = listedSelection();
+        for (CodexDragonEntry entry : listedEntries()) {
+            if (entry.entityId() != null && entry.entityId().equals(selectedId)) {
                 return entry;
             }
         }
@@ -467,13 +559,13 @@ public class DraconicCodexScreen extends Screen {
 
     private void updateRemoveEntryButtonState() {
         if (removeEntryButton != null) {
-            removeEntryButton.active = getSelectedEntry() != null;
+            removeEntryButton.active = !isUntamedMode() && getSelectedEntry() != null;
         }
     }
 
     private void promptRemoveSelectedEntry() {
         CodexDragonEntry selected = getSelectedEntry();
-        if (selected == null || selected.entityId() == null || this.minecraft == null) {
+        if (isUntamedMode() || selected == null || selected.entityId() == null || this.minecraft == null) {
             return;
         }
 
@@ -497,11 +589,11 @@ public class DraconicCodexScreen extends Screen {
 
 
     private void updateAllyWidgetVisibility() {
-        allyPanel.updateVisibility(activeTab == CodexTab.ALLY);
+        allyPanel.updateVisibility(shownTab() == CodexTab.ALLY);
     }
 
     private void updateEcologyWidgetVisibility() {
-        ecologyPanel.updateWidgetVisibility(activeTab == CodexTab.ECOLOGY, getSelectedEntry(), ecologyPage);
+        ecologyPanel.updateWidgetVisibility(shownTab() == CodexTab.ECOLOGY, getSelectedEntry(), ecologyPage);
     }
 
     private void addAllyFromInput(String username) {

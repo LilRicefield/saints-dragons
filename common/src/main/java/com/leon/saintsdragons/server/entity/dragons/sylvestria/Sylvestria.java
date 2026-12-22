@@ -235,7 +235,10 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
         return InteractionResult.CONSUME;
     }
 
-    @Override
+    public boolean canFeed() {
+        return tickCount >= eatingUntil;
+    }
+
     public void playEatingFeedback() {
         if (level().isClientSide || isDeadOrDying() || tickCount < eatingUntil) return;
         eatingUntil = tickCount + (isBaby() ? SylvestriaStatProfile.Entity.BABY_EAT_ANIMATION_TICKS

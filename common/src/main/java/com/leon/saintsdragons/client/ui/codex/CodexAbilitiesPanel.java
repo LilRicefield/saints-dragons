@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class CodexAbilitiesPanel {
-    private static final int TEXT_BOX_WIDTH = 131;
+    private static final int TEXT_BOX_WIDTH = 124;
     private static final int TEXT_BOX_HEIGHT = 170;
     private static final int TEXT_LINE_SPACING = 10;
     private static final int SCROLL_STEP = TEXT_LINE_SPACING * 2;

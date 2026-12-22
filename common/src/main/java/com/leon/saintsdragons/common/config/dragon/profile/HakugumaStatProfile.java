@@ -199,6 +199,8 @@ public final class HakugumaStatProfile {
         double jumpStrength = RiderController.JUMP_STRENGTH;
         double jumpForwardBoost = RiderController.JUMP_FORWARD_BOOST;
         double tamingStunHealth = Entity.TAMING_STUN_HEALTH;
+        double tamingChanceBase = Taming.CHANCE_BASE;
+        double tamingChanceHearty = Taming.CHANCE_HEARTY;
         double eggHatchTicks = Egg.HATCH_TICKS;
         boolean aggressiveWild = Entity.AGGRESSIVE_WILD;
         if (forge) {
@@ -213,6 +215,8 @@ public final class HakugumaStatProfile {
                 jumpStrength = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_STRENGTH");
                 jumpForwardBoost = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_JUMP_FORWARD_BOOST");
                 tamingStunHealth = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_TAMING_STUN_HEALTH");
+                tamingChanceBase = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_TAMING_CHANCE_BASE");
+                tamingChanceHearty = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_TAMING_CHANCE_HEARTY");
                 eggHatchTicks = StatProfileConfigSupport.forgeDouble(configClass, "HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL");
                 aggressiveWild = StatProfileConfigSupport.forgeBoolean(configClass, "HAKUGUMA_AGGRESSIVE_WILD");
             } catch (ReflectiveOperationException | RuntimeException ignored) {
@@ -226,8 +230,8 @@ public final class HakugumaStatProfile {
                         DragonAttributeConfig.JUMP_FORWARD_BOOST, jumpForwardBoost,
                         "egg_hatch_time_ticks_normal", eggHatchTicks,
                         "taming_stun_health", tamingStunHealth,
-                        "taming_chance_base", Taming.CHANCE_BASE,
-                        "taming_chance_hearty", Taming.CHANCE_HEARTY),
+                        "taming_chance_base", tamingChanceBase,
+                        "taming_chance_hearty", tamingChanceHearty),
                 Map.of("aggressive_wild", aggressiveWild));
     }
 }

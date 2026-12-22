@@ -38,9 +38,7 @@ public final class IgnivorusExplosionLayerParticle extends TextureSheetParticle 
         this.renderType = switch (layer) {
             case EXPLOSION, SPEC, TOON, STAR_BURST -> DragonParticleRenderTypes.VANILLA_NO_DEPTH_WRITE;
             case CHARGE, AURA, GROUND, SHARP, SWIRL, ABSORB, CIRCLE, MAGMA_PILLAR_TOON ->
-                    ShaderPassCompatibility.isShaderPackInUse()
-                            ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                            : DragonParticleRenderTypes.translucent();
+                    DragonParticleRenderTypes.translucent();
         };
         this.ground = layer == Layer.GROUND;
         this.frameCount = switch (layer) {

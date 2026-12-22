@@ -16,6 +16,10 @@ public class CodexTabPanel {
                 CodexLayout.ABILITIES_TAB_INDEX);
     }
 
+    public void drawOnlyTab(GuiGraphics guiGraphics, int leftPos, int topPos, CodexTab tab, ResourceLocation texture) {
+        drawTab(guiGraphics, leftPos, topPos, tab, tab, texture, texture, tab.ordinal());
+    }
+
     public CodexTab handleClick(double mouseX, double mouseY, int leftPos, int topPos) {
         if (mouseY < CodexLayout.getTabY(topPos, 0)
                 || mouseY > CodexLayout.getTabY(topPos, CodexLayout.ABILITIES_TAB_INDEX) + CodexLayout.TAB_HEIGHT) {

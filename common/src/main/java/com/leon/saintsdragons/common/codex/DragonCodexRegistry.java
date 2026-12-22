@@ -145,6 +145,10 @@ public final class DragonCodexRegistry {
         return id.getNamespace().equals("saintsdragons") ? id.getPath() : id.toString();
     }
 
+    public static List<ResourceLocation> speciesIds() {
+        return List.copyOf(ENTRIES.keySet());
+    }
+
     @Nullable
     public static Definition get(String savedType) {
         return ENTRIES.get(speciesId(savedType));

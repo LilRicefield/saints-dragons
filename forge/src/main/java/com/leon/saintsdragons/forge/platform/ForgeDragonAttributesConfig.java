@@ -51,6 +51,8 @@ public final class ForgeDragonAttributesConfig {
     public static ForgeConfigSpec.DoubleValue SYLVESTRIA_GROUND_RUN_SPEED;
     public static ForgeConfigSpec.IntValue SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL;
     public static ForgeConfigSpec.IntValue SYLVESTRIA_FEATHER_FLARE_STUN_TICKS;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_TAMING_CHANCE_BASE;
+    public static ForgeConfigSpec.DoubleValue SYLVESTRIA_TAMING_CHANCE_HEARTY;
 
     // Hakuguma
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_MAX_HEALTH;
@@ -62,6 +64,8 @@ public final class ForgeDragonAttributesConfig {
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_JUMP_STRENGTH;
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_JUMP_FORWARD_BOOST;
     public static final ForgeConfigSpec.DoubleValue HAKUGUMA_TAMING_STUN_HEALTH;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_TAMING_CHANCE_BASE;
+    public static final ForgeConfigSpec.DoubleValue HAKUGUMA_TAMING_CHANCE_HEARTY;
     public static final ForgeConfigSpec.IntValue HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL;
     public static final ForgeConfigSpec.BooleanValue HAKUGUMA_AGGRESSIVE_WILD;
 
@@ -277,6 +281,8 @@ public final class ForgeDragonAttributesConfig {
         SYLVESTRIA_GROUND_RUN_SPEED = builder.defineInRange("ground_run_speed", SylvestriaStatProfile.Entity.GROUND_RUN_SPEED, 0.001D, 10.0D);
         SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL = builder.defineInRange("egg_hatch_time_ticks_normal", SylvestriaStatProfile.Egg.MAX_HATCH_TICKS, 20, SylvestriaStatProfile.Egg.MAX_HATCH_TICKS);
         SYLVESTRIA_FEATHER_FLARE_STUN_TICKS = builder.defineInRange("feather_flare_stun_ticks", SylvestriaStatProfile.FeatherFlareAbility.MOB_STUN_TICKS, 0, 72000);
+        SYLVESTRIA_TAMING_CHANCE_BASE = builder.defineInRange("taming_chance_base", SylvestriaStatProfile.Wild.TAME_CHANCE_BASE, 0.0D, 100.0D);
+        SYLVESTRIA_TAMING_CHANCE_HEARTY = builder.defineInRange("taming_chance_hearty", SylvestriaStatProfile.Wild.TAME_CHANCE_HEARTY, 0.0D, 100.0D);
         builder.pop();
 
         builder.push("hakuguma");
@@ -298,6 +304,10 @@ public final class ForgeDragonAttributesConfig {
                 HakugumaStatProfile.RiderController.JUMP_FORWARD_BOOST, 0.0D, DragonAttributeConfig.MAX_JUMP_FORWARD_BOOST);
         HAKUGUMA_TAMING_STUN_HEALTH = builder.defineInRange("taming_stun_health",
                 HakugumaStatProfile.Entity.TAMING_STUN_HEALTH, 0.0D, 100000.0D);
+        HAKUGUMA_TAMING_CHANCE_BASE = builder.defineInRange("taming_chance_base",
+                HakugumaStatProfile.Taming.CHANCE_BASE, 0.0D, 100.0D);
+        HAKUGUMA_TAMING_CHANCE_HEARTY = builder.defineInRange("taming_chance_hearty",
+                HakugumaStatProfile.Taming.CHANCE_HEARTY, 0.0D, 100.0D);
         HAKUGUMA_EGG_HATCH_TIME_TICKS_NORMAL = builder.defineInRange("egg_hatch_time_ticks_normal",
                 HakugumaStatProfile.Egg.HATCH_TICKS, 20, 72000);
         HAKUGUMA_AGGRESSIVE_WILD = builder.define("aggressive_wild", HakugumaStatProfile.Entity.AGGRESSIVE_WILD);

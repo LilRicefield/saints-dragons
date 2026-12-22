@@ -219,6 +219,10 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
         entries.add(new WarningEntry(Component.translatable("config.saintsdragons.attributes.taming_stun_health.warning")));
         entries.add(attributeEntry("hakuguma", "taming_stun_health", ForgeDragonAttributesConfig.HAKUGUMA_TAMING_STUN_HEALTH,
                 0.0D, 100000.0D));
+        entries.add(attributeEntry("hakuguma", "taming_chance_base", ForgeDragonAttributesConfig.HAKUGUMA_TAMING_CHANCE_BASE,
+                0.0D, 100.0D));
+        entries.add(attributeEntry("hakuguma", "taming_chance_hearty", ForgeDragonAttributesConfig.HAKUGUMA_TAMING_CHANCE_HEARTY,
+                0.0D, 100.0D));
         entries.add(attributeEntry("hakuguma", "armor", ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
                 0.0D, 1000.0D));
         entries.add(attributeEntry("hakuguma", "ground_walk_speed", ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
@@ -281,6 +285,10 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS::get,
                 ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS::set,
                 null));
+        entries.add(attributeEntry("sylvestria", "taming_chance_base",
+                ForgeDragonAttributesConfig.SYLVESTRIA_TAMING_CHANCE_BASE, 0.0D, 100.0D));
+        entries.add(attributeEntry("sylvestria", "taming_chance_hearty",
+                ForgeDragonAttributesConfig.SYLVESTRIA_TAMING_CHANCE_HEARTY, 0.0D, 100.0D));
         entries.add(new DoubleEntry(Component.translatable("config.saintsdragons.attributes.sylvestria.ground_walk_speed"),
                 ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED::get,
                 ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED::set,
@@ -1094,6 +1102,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 List.of(
                         ForgeDragonAttributesConfig.HAKUGUMA_MAX_HEALTH,
                         ForgeDragonAttributesConfig.HAKUGUMA_TAMING_STUN_HEALTH,
+                        ForgeDragonAttributesConfig.HAKUGUMA_TAMING_CHANCE_BASE,
+                        ForgeDragonAttributesConfig.HAKUGUMA_TAMING_CHANCE_HEARTY,
                         ForgeDragonAttributesConfig.HAKUGUMA_ARMOR,
                         ForgeDragonAttributesConfig.HAKUGUMA_GROUND_WALK_SPEED,
                         ForgeDragonAttributesConfig.HAKUGUMA_GROUND_RUN_SPEED,
@@ -1112,6 +1122,8 @@ public final class ForgeDragonAttributesScreen extends ForgePagedConfigScreen {
                 ForgeDragonAttributesConfig.SYLVESTRIA_CLAW_DAMAGE.set(ForgeDragonAttributesConfig.SYLVESTRIA_CLAW_DAMAGE.getDefault());
                 ForgeDragonAttributesConfig.SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL.set(ForgeDragonAttributesConfig.SYLVESTRIA_EGG_HATCH_TIME_TICKS_NORMAL.getDefault());
                 ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS.set(ForgeDragonAttributesConfig.SYLVESTRIA_FEATHER_FLARE_STUN_TICKS.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_TAMING_CHANCE_BASE.set(ForgeDragonAttributesConfig.SYLVESTRIA_TAMING_CHANCE_BASE.getDefault());
+                ForgeDragonAttributesConfig.SYLVESTRIA_TAMING_CHANCE_HEARTY.set(ForgeDragonAttributesConfig.SYLVESTRIA_TAMING_CHANCE_HEARTY.getDefault());
                 ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED.set(ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_WALK_SPEED.getDefault());
                 ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_RUN_SPEED.set(ForgeDragonAttributesConfig.SYLVESTRIA_GROUND_RUN_SPEED.getDefault());
             }

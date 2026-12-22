@@ -2,7 +2,6 @@ package com.leon.saintsdragons.fabric;
 
 import com.leon.saintsdragons.client.init.CommonClientModEvents;
 import com.leon.saintsdragons.client.compat.RealCameraCompatibility;
-import com.leon.saintsdragons.client.particle.DragonParticleShaders;
 import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
@@ -68,10 +67,6 @@ public final class SaintsDragonsFabricClient implements ClientModInitializer {
                         new MembraneResources().onResourceManagerReload(resourceManager);
                     }
                 });
-        CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
-                DragonParticleShaders.IMPACT_GLOW,
-                DefaultVertexFormat.PARTICLE,
-                DragonParticleShaders::setImpactGlowShader));
         CoreShaderRegistrationCallback.EVENT.register(context -> {
             try {
                 context.register(HeatHazeRenderer.SHADER, DefaultVertexFormat.POSITION_TEX_COLOR, HeatHazeRenderer::setShader);

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -15,35 +16,32 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import org.joml.Matrix4f;
 
-import java.util.function.Supplier;
-
 public final class DragonParticleRenderTypes {
     /**
      * Standard alpha blending with depth testing, but without writing the
      * particle quad into the depth buffer. This lets overlapping glow layers
      * remain independently visible while still being hidden by world geometry.
      */
-    public static final ParticleRenderType TRANSLUCENT_NO_DEPTH_WRITE = translucent(
-            DragonParticleShaders::getImpactGlowShader, "SAINTS_DRAGONS_TRANSLUCENT_NO_DEPTH_WRITE");
-    public static final ParticleRenderType VANILLA_NO_DEPTH_WRITE = translucent(
-            GameRenderer::getParticleShader, "SAINTS_DRAGONS_VANILLA_NO_DEPTH_WRITE");
+    public static final ParticleRenderType VANILLA_NO_DEPTH_WRITE = createNoDepthLayer();
 
     public static ParticleRenderType translucent() {
-        return Minecraft.useShaderTransparency() ? VANILLA_NO_DEPTH_WRITE : TRANSLUCENT_NO_DEPTH_WRITE;
+        return ShaderPassCompatibility.isShaderPackInUse()
+                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+                : VANILLA_NO_DEPTH_WRITE;
     }
 
     public static ParticleRenderType vanillaTranslucent() {
         return VANILLA_NO_DEPTH_WRITE;
     }
 
-    private static ParticleRenderType translucent(Supplier<ShaderInstance> shader, String name) {
+    private static ParticleRenderType createNoDepthLayer() {
         return new ParticleRenderType() {
             @Override
             public void begin(BufferBuilder buffer, TextureManager textureManager) {
                 RenderSystem.enableDepthTest();
                 RenderSystem.depthMask(false);
                 RenderSystem.disableCull();
-                RenderSystem.setShader(shader);
+                RenderSystem.setShader(GameRenderer::getParticleShader);
                 RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
                 RenderSystem.enableBlend();
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
@@ -54,7 +52,7 @@ public final class DragonParticleRenderTypes {
             @Override
             public void end(Tesselator tesselator) {
                 if (Minecraft.useShaderTransparency()) {
-                    drawWithFabulousDepth(tesselator.getBuilder().end(), shader.get());
+                    drawWithFabulousDepth(tesselator.getBuilder().end());
                 } else {
                     tesselator.end();
                 }
@@ -66,14 +64,14 @@ public final class DragonParticleRenderTypes {
 
             @Override
             public String toString() {
-                return name;
+                return "SAINTS_DRAGONS_VANILLA_NO_DEPTH_WRITE";
             }
         };
     }
 
-    private static void drawWithFabulousDepth(BufferBuilder.RenderedBuffer rendered, ShaderInstance shader) {
-        ShaderInstance depthShader = GameRenderer.getParticleShader();
-        if (rendered.isEmpty() || shader == null || depthShader == null) {
+    private static void drawWithFabulousDepth(BufferBuilder.RenderedBuffer rendered) {
+        ShaderInstance shader = GameRenderer.getParticleShader();
+        if (rendered.isEmpty() || shader == null) {
             rendered.release();
             return;
         }
@@ -83,10 +81,14 @@ public final class DragonParticleRenderTypes {
         Matrix4f modelView = RenderSystem.getModelViewMatrix();
         Matrix4f projection = RenderSystem.getProjectionMatrix();
         vertices.drawWithShader(modelView, projection, shader);
+        // Record depth for Fabulous only after the overlapping colors have blended.
         RenderSystem.colorMask(false, false, false, false);
         RenderSystem.depthMask(true);
-        vertices.drawWithShader(modelView, projection, depthShader);
-        RenderSystem.colorMask(true, true, true, true);
+        try {
+            vertices.drawWithShader(modelView, projection, shader);
+        } finally {
+            RenderSystem.colorMask(true, true, true, true);
+        }
     }
 
     private DragonParticleRenderTypes() {

@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.client.particle;
 
-import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -27,9 +26,7 @@ public final class DragonlordJumpParticle extends TextureSheetParticle {
                                     double vx, double vy, double vz, SpriteSet sprites, Kind kind) {
         super(level, x, y, z);
         this.sprites = sprites;
-        renderType = ShaderPassCompatibility.isShaderPackInUse()
-                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.translucent();
+        renderType = DragonParticleRenderTypes.translucent();
         this.kind = kind;
         frames = switch (kind) {
             case FIRE -> 17; case SPEC -> 12; case SMOKE -> 14;

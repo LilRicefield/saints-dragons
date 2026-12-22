@@ -23,10 +23,9 @@ public abstract class ParticleEngineMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void saintsdragons$registerNoDepthParticleLayer(CallbackInfo ci) {
-        List<ParticleRenderType> extendedOrder = new ArrayList<>(RENDER_ORDER.size() + 2);
+        List<ParticleRenderType> extendedOrder = new ArrayList<>(RENDER_ORDER.size() + 1);
         for (ParticleRenderType renderType : RENDER_ORDER) {
             if (renderType == ParticleRenderType.CUSTOM) {
-                extendedOrder.add(DragonParticleRenderTypes.TRANSLUCENT_NO_DEPTH_WRITE);
                 extendedOrder.add(DragonParticleRenderTypes.VANILLA_NO_DEPTH_WRITE);
             }
             extendedOrder.add(renderType);

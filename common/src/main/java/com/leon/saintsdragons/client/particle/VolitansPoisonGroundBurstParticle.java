@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.client.particle;
 
-import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.util.version.VertexWriter;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -20,9 +19,7 @@ public final class VolitansPoisonGroundBurstParticle extends TextureSheetParticl
                                               double scale, SpriteSet sprites) {
         super(level, x, y, z);
         this.sprites = sprites;
-        renderType = ShaderPassCompatibility.isShaderPackInUse()
-                ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : DragonParticleRenderTypes.translucent();
+        renderType = DragonParticleRenderTypes.translucent();
         quadSize = 3.0F * (float) Mth.clamp(scale, 0.25D, 8.0D);
         lifetime = Mth.ceil(FRAMES * FRAME_TICKS);
         hasPhysics = false;

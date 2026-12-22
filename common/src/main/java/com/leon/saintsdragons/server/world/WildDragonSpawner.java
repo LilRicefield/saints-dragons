@@ -3,7 +3,6 @@ package com.leon.saintsdragons.server.world;
 import com.leon.saintsdragons.common.config.BiomeSpawnConfig;
 import com.leon.saintsdragons.common.config.BiomeSpawnConfig.Habitat;
 import com.leon.saintsdragons.common.config.BiomeSpawnConfig.Option;
-import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.common.world.DragonBiomeMatcher;
 import com.leon.saintsdragons.common.world.DragonSpawnRegistry;
 import com.leon.saintsdragons.common.world.DragonSpawnRegistry.DragonSpawnEntry;
@@ -151,8 +150,8 @@ public final class WildDragonSpawner {
     }
 
     private static BlockPos findSite(ServerLevel level, DragonSpawnEntry entry, BlockPos anchor, int up, int down) {
-        TagKey<Biome> biomes = biomeTag(entry);
         Habitat habitat = entry.settings().activeHabitat();
+        TagKey<Biome> biomes = DragonBiomeMatcher.spawnTag(entry.biomeTag(), habitat);
         if (habitat == Habitat.LUSH_CAVE) {
             int bottom = Math.max(level.getMinBuildHeight() + 1, anchor.getY() - down);
             int top = Math.min(level.getMaxBuildHeight() - 2, anchor.getY() + up);
@@ -170,13 +169,6 @@ public final class WildDragonSpawner {
                 ? anchor.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, anchor.getX(), anchor.getZ()))
                 : spawnPosition(level, entry.entityType().get(), anchor.getX(), anchor.getZ());
         return DragonBiomeMatcher.isAllowed(level.getBiome(pos), biomes) ? pos : null;
-    }
-
-    private static TagKey<Biome> biomeTag(DragonSpawnEntry entry) {
-        Habitat habitat = entry.settings().activeHabitat();
-        if (habitat == Habitat.LUSH_CAVE) return ModTags.Biomes.HAS_STEGONAUT_CAVES;
-        if (habitat == Habitat.OCEAN) return ModTags.Biomes.HAS_VOLITANS;
-        return entry.biomeTag();
     }
 
     private static int spawnGroup(ServerLevel level, DragonSpawnEntry entry, Search search, int room,

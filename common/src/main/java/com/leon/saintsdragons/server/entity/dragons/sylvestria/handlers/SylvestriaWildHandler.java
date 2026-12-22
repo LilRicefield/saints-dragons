@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers;
 
 import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
+import com.leon.saintsdragons.common.config.dragon.DragonTamingChance;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.common.registry.ModAbilities;
@@ -430,8 +431,9 @@ public final class SylvestriaWildHandler {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (dragon.isTame() || !dragon.isFood(stack)) return InteractionResult.PASS;
+        if (dragon.isBaby()) return interactBaby(player, stack);
         if (dragon.level().isClientSide) return InteractionResult.SUCCESS;
-        if (!dragon.isAlive() || dragon.isDying() || dragon.isBaby() || dragon.isAerial()
+        if (!dragon.isAlive() || dragon.isDying() || dragon.isAerial()
                 || dragon.isVehicle() || dragon.isPassenger() || dragon.isSleepLocked()
                 || dragon.getActiveAbility() != null || player.isSpectator() || now() < nextTameAt
                 || now() < threatUntil || phase == Phase.RETREAT) return InteractionResult.CONSUME;
@@ -465,18 +467,41 @@ public final class SylvestriaWildHandler {
         dragon.getImpressions().recordFeeding(player);
         dragon.applyFeedingHunger(heartyMeal);
         dragon.playEatingFeedback();
-        dragon.level().broadcastEntityEvent(dragon, (byte) 7);
-        if (feedings(player) >= Wild.TAME_FEEDS_REQUIRED) {
-            DragonAdvancements.ENCOUNTER_DRAGON.award(player);
-            dragon.tame(player);
-            DragonAdvancements.TAME_SYLVESTRIA.award(player);
-            dragon.setCommand(0);
-            dragon.setOrderedToSit(false);
-            dragon.getAIMovement().stopAndClearAllMovement();
-            clearTask();
-            clearTamingProgress();
-            decision = "tamed";
+        sessionDeadline = now() + Wild.TAME_WINDOW_TICKS;
+        boolean tamed = DragonTamingChance.rollPercent(dragon.getRandom(), tamingChance(heartyMeal));
+        dragon.level().broadcastEntityEvent(dragon, (byte) (tamed ? 7 : 6));
+        if (tamed) {
+            completeTaming(player);
         }
+    }
+
+    private InteractionResult interactBaby(Player player, ItemStack stack) {
+        var baby = dragon.getBabyComponent();
+        if (baby == null || !dragon.isAlive() || dragon.isDying() || dragon.isSleepLocked()
+                || dragon.getActiveAbility() != null || player.isSpectator()) {
+            return InteractionResult.sidedSuccess(dragon.level().isClientSide);
+        }
+        boolean heartyMeal = stack.is(ModItems.HEARTY_DRAGON_MEAL.get());
+        return baby.tryHandleBabyFoodTaming(player, stack, "entity.saintsdragons.sylvestria", true,
+                dragon.canFeed(), 0, heartyMeal, dragon::playEatingFeedback, ticks -> { },
+                tamingChance(heartyMeal), () -> completeTaming(player));
+    }
+
+    private double tamingChance(boolean heartyMeal) {
+        return dragon.getConfiguredExtra(heartyMeal ? "taming_chance_hearty" : "taming_chance_base",
+                heartyMeal ? Wild.TAME_CHANCE_HEARTY : Wild.TAME_CHANCE_BASE);
+    }
+
+    private void completeTaming(Player player) {
+        DragonAdvancements.ENCOUNTER_DRAGON.award(player);
+        dragon.tame(player);
+        DragonAdvancements.TAME_SYLVESTRIA.award(player);
+        dragon.setCommand(0);
+        dragon.setOrderedToSit(false);
+        dragon.getAIMovement().stopAndClearAllMovement();
+        clearTask();
+        clearTamingProgress();
+        decision = "tamed";
     }
 
     public void onHarvestAttempt(Player player) {
@@ -558,10 +583,6 @@ public final class SylvestriaWildHandler {
 
     private int progress() {
         return dragon.getImpressions().recentFeedings(tamingPlayer, Wild.TAME_PROGRESS_MEMORY_TICKS);
-    }
-
-    private int feedings(Player player) {
-        return dragon.getImpressions().recentFeedings(player.getUUID(), Wild.TAME_PROGRESS_MEMORY_TICKS);
     }
 
     private long lastFedAt(Player player) {
@@ -1428,7 +1449,7 @@ public final class SylvestriaWildHandler {
         if (tamingPlayer != null && tag.contains("SylvestriaTrustFeeds")
                 && tag.getLong("SylvestriaTrustExpiresAt") > now()) {
             dragon.getImpressions().restoreFeedings(tamingPlayer, EntityType.PLAYER,
-                    Mth.clamp(tag.getInt("SylvestriaTrustFeeds"), 0, Wild.TAME_FEEDS_REQUIRED - 1),
+                    Mth.clamp(tag.getInt("SylvestriaTrustFeeds"), 0, 1),
                     Math.min(tag.getLong("SylvestriaLastFeedAt"), now()));
         }
         nextTameAt = Math.min(tag.getLong("SylvestriaNextTameAt"), now() + Wild.TAME_RETRY_TICKS);

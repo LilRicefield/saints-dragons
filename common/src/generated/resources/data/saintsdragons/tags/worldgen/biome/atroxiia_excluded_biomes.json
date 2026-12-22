@@ -1,0 +1,32 @@
+{
+  "values": [
+    "#minecraft:is_ocean",
+    "#minecraft:is_deep_ocean",
+    "#minecraft:is_river",
+    {
+      "id": "#c:ocean",
+      "required": false
+    },
+    {
+      "id": "#c:is_ocean",
+      "required": false
+    },
+    {
+      "id": "#forge:is_ocean",
+      "required": false
+    },
+    {
+      "id": "#c:river",
+      "required": false
+    },
+    {
+      "id": "#c:is_river",
+      "required": false
+    },
+    {
+      "id": "#forge:is_river",
+      "required": false
+    },
+    "minecraft:jagged_peaks"
+  ]
+}
