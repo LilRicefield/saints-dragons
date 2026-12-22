@@ -2036,6 +2036,11 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return this.isOrderedToSit() || this.isInSittingPose();
     }
 
+    public final boolean isInRestState() {
+        return isStayOrSitMuted() || isInSitTransition() || getSitProgress() > 0.0F || isRestingSeated()
+                || isSleeping() || isSleepTransitioning();
+    }
+
     public boolean supportsSleep() {
         return false;
     }

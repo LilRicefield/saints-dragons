@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 public final class FireBreathBurstParticle extends TextureSheetParticle {
     private static final float WIDE_DELAY = 3.0F;
     private static final double FORWARD_OFFSET = 2.0;
-    private static final int START_FIRST_SPRITE = 8;
+    private static final int START_FIRST_SPRITE = 7;
     private static final int START_FRAMES = 17;
     private static final float START_FRAME_TICKS = 0.5F;
     private static final int LAST_SPRITE = START_FIRST_SPRITE + START_FRAMES - 1;
@@ -80,7 +80,7 @@ public final class FireBreathBurstParticle extends TextureSheetParticle {
         }
         float wideAge = time - WIDE_DELAY;
         if (wideAge >= 0 && wideAge < 5.0F) {
-            setSprite(sprites.get(1, LAST_SPRITE));
+            setSprite(sprites.get(0, LAST_SPRITE));
             roll = oRoll = wideAge * 0.55F;
             float grow = smooth(Mth.clamp(wideAge, 0, 1));
             quadSize = 5.5F * Mth.lerp(grow, 0.4F, 1.0F);
@@ -100,7 +100,7 @@ public final class FireBreathBurstParticle extends TextureSheetParticle {
             float ringAge = time - i;
             float duration = RING_LIFETIME_TICKS;
             if (ringAge < 0 || ringAge >= duration) continue;
-            setSprite(sprites.get(2 + (int) (ringAge / RING_FRAME_TICKS) % RING_FRAMES, LAST_SPRITE));
+            setSprite(sprites.get(1 + (int) (ringAge / RING_FRAME_TICKS) % RING_FRAMES, LAST_SPRITE));
             float progress = ringAge / duration;
             double size = Mth.lerp(smooth(progress), 1.5F, 8.0F + i);
             Vec3 center = mouth.add(forward.scale(FORWARD_OFFSET + i * 2.0 + ringAge * 0.6))

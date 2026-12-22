@@ -1089,7 +1089,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public boolean beginAiBeamRetreat(Vec3 displacement, int ticks) {
-        if (dashDodgeNudge.isActive() || ticks <= 0 || !canRetreatWithAiBeam(displacement)) return false;
+        if (isInRestState() || dashDodgeNudge.isActive() || ticks <= 0 || !canRetreatWithAiBeam(displacement)) return false;
         aiBeamRetreatVelocity = displacement.scale(1.0D / ticks);
         dashDodgeNudge.startDodge(aiBeamRetreatVelocity, ticks);
         aiBeamRetreatActive = true;
@@ -1634,6 +1634,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 && isAlive()
                 && !isDying()
                 && (isFlying() || isHovering())
+                && !isInRestState()
                 && !isLanding()
                 && !isTakeoff()
                 && !isInWaterOrBubble()
@@ -1688,7 +1689,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     public boolean tryAIGroundDodge(@Nullable LivingEntity threat) {
         if (isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) return false;
-        if (isFlying() || isInWaterOrBubble() || isDodging() || (isTamingStunned() && !isTame())) {
+        if (isFlying() || isInWaterOrBubble() || isDodging() || isInRestState() || (isTamingStunned() && !isTame())) {
             return false;
         }
 
@@ -2769,6 +2770,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return false;
         }
         rememberIncomingProjectile(damageSource);
+        boolean wasResting = isInRestState();
         if (dodgeIFramesTicks > 0) {
             return false;
         }
@@ -2795,7 +2797,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             return super.hurt(damageSource, amount);
         }
 
-        if (tryReactiveHitDodge(damageSource, amount)) {
+        if (!wasResting && tryReactiveHitDodge(damageSource, amount)) {
             return false;
         }
 

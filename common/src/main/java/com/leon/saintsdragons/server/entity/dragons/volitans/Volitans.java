@@ -2018,7 +2018,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     private boolean tryReactiveHitEvade(@NotNull DamageSource source, float amount) {
-        if (level().isClientSide || amount <= 0.0F || isVehicle() || !isAlive() || isDying() || (isTamingStunned() && !isTame())) {
+        if (level().isClientSide || amount <= 0.0F || isVehicle() || isInRestState() || !isAlive() || isDying() || (isTamingStunned() && !isTame())) {
             return false;
         }
 
@@ -2435,7 +2435,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     public boolean tryAiGroundForwardDash(LivingEntity target) {
-        if (level().isClientSide || isVehicle() || isBaby() || !onGround()
+        if (level().isClientSide || isVehicle() || isBaby() || !onGround() || isInRestState()
                 || isAerial() || isInWaterOrBubble() || isBurrowing() || isIncapacitated()
                 || isGroundCombatAbilityActive() || isGroundMobilityActive()
                 || aiGroundMobilityCooldownTicks > 0 || riderBackDashCooldownTicks > 0
