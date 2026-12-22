@@ -12,6 +12,7 @@ import com.leon.saintsdragons.client.input.DragonlordDoubleJumpInput;
 import com.leon.saintsdragons.client.renderer.vfx.BloodTempestAfterimageTrail;
 import com.leon.saintsdragons.client.renderer.vfx.BloodTempestSwordRing;
 import com.leon.saintsdragons.client.renderer.vfx.FeatherFlareStunRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.water.DragonFlightWakes;
 import com.leon.saintsdragons.client.sound.DragonDiveSoundController;
 import com.leon.saintsdragons.client.sound.DraconicCrucibleSmeltingSoundController;
@@ -39,6 +40,7 @@ public final class CommonClientLifecycleEvents {
         FeatherFlareStunRenderer.tick(minecraft);
         EntityAnimationPlayback.tick(minecraft);
         DragonFlightWakes.tick(minecraft);
+        HeatHazeRenderer.tick(minecraft);
         VolitansActionCamera.update(minecraft);
         DragonSoundRuntime.tick(minecraft);
         SwarmBattleMusicController.tick(minecraft);

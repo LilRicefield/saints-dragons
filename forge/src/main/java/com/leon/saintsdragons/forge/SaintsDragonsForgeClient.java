@@ -2,6 +2,7 @@ package com.leon.saintsdragons.forge;
 
 import com.leon.saintsdragons.client.init.CommonClientModEvents;
 import com.leon.saintsdragons.client.particle.DragonParticleShaders;
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.client.compat.RealCameraCompatibility;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.common.registry.ModBlocks;
@@ -51,6 +52,13 @@ public final class SaintsDragonsForgeClient {
                     DragonParticleShaders::setImpactGlowShader);
         } catch (IOException exception) {
             SaintsDragonsCommon.LOGGER.error("Could not register the impact glow particle shader", exception);
+        }
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    HeatHazeRenderer.SHADER, DefaultVertexFormat.POSITION_TEX_COLOR), HeatHazeRenderer::setShader);
+        } catch (IOException exception) {
+            HeatHazeRenderer.setShader(null);
+            SaintsDragonsCommon.LOGGER.warn("Could not register the breath heat shader", exception);
         }
     }
 

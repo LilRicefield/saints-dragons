@@ -3,6 +3,7 @@ package com.leon.saintsdragons.fabric;
 import com.leon.saintsdragons.client.init.CommonClientModEvents;
 import com.leon.saintsdragons.client.compat.RealCameraCompatibility;
 import com.leon.saintsdragons.client.particle.DragonParticleShaders;
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.common.registry.ModBlocks;
 import com.leon.saintsdragons.common.registry.ModBlockEntities;
 import com.leon.saintsdragons.common.registry.ModItems;
@@ -37,6 +38,8 @@ import com.leon.saintsdragons.client.renderer.DragonAttachmentReloadListener;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneResources;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 
+import java.io.IOException;
+
 public final class SaintsDragonsFabricClient implements ClientModInitializer {
 
     @Override
@@ -69,6 +72,14 @@ public final class SaintsDragonsFabricClient implements ClientModInitializer {
                 DragonParticleShaders.IMPACT_GLOW,
                 DefaultVertexFormat.PARTICLE,
                 DragonParticleShaders::setImpactGlowShader));
+        CoreShaderRegistrationCallback.EVENT.register(context -> {
+            try {
+                context.register(HeatHazeRenderer.SHADER, DefaultVertexFormat.POSITION_TEX_COLOR, HeatHazeRenderer::setShader);
+            } catch (IOException exception) {
+                HeatHazeRenderer.setShader(null);
+                SaintsDragonsCommon.LOGGER.warn("Could not register the breath heat shader", exception);
+            }
+        });
         RealCameraCompatibility.register();
         CommonClientModEvents.registerEntityRenderers(EntityRendererRegistry::register);
         CommonClientModEvents.registerMenuScreens();

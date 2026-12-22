@@ -127,7 +127,7 @@ public class DragonSoundHandler {
     }
 
     private void playRestSound(String trigger, String clip, int ticks) {
-        if (ticks <= 0 || dragon.isSilent() || dragon.isRemoved() || dragon.isDeadOrDying()) return;
+        if (ticks <= 0 || dragon.isBaby() || dragon.isSilent() || dragon.isRemoved() || dragon.isDeadOrDying()) return;
         SoundEvent sound = profile.getRestSound(dragon, clip);
         if (sound == null) return;
         restTrigger = trigger;

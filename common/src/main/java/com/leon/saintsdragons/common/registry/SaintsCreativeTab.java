@@ -22,18 +22,18 @@ public class SaintsCreativeTab {
                             .icon(() -> new ItemStack(ModItems.RAEVYX_BINDER.get()))
                             .displayItems((itemDisplayParameters, output) -> {
                                 output.accept(ModItems.RAEVYX_BINDER.get());
-                                output.accept(ModItems.RAEVYX_ARMOR_SET.get());
                                 output.accept(ModItems.CINDERVANE_BINDER.get());
                                 output.accept(ModItems.STEGONAUT_BINDER.get());
                                 output.accept(ModItems.VARASUCHUS_BINDER.get());
-                                output.accept(ModItems.VARASUCHUS_ARMOR_SET.get());
                                 output.accept(ModItems.IGNIVORUS_BINDER.get());
                                 output.accept(ModItems.VOLITANS_BINDER.get());
-                                output.accept(ModItems.VOLITANS_ARMOR_SET.get());
                                 output.accept(ModItems.NULLJAW_BINDER.get());
                                 output.accept(ModItems.ATROXIIA_BINDER.get());
                                 output.accept(ModItems.SYLVESTRIA_BINDER.get());
                                 output.accept(ModItems.HAKUGUMA_BINDER.get());
+                                output.accept(ModItems.RAEVYX_ARMOR_SET.get());
+                                output.accept(ModItems.VARASUCHUS_ARMOR_SET.get());
+                                output.accept(ModItems.VOLITANS_ARMOR_SET.get());
                                 output.accept(ModItems.DRACONIAN_CONTROLLER.get());
                                 output.accept(ModItems.DRACONIC_CODEX.get());
                                 output.accept(ModItems.DRAGONBLOOM.get());

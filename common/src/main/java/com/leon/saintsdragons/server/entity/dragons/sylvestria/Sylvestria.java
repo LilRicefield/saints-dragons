@@ -631,6 +631,9 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
             return;
         }
         if (!(getControllingPassenger() instanceof Player player)) {
+            if (!level().isClientSide && (isInWaterOrBubble() || isInLava())) {
+                clearRiderFlightStateInWaterIfNeeded();
+            }
             super.travel(motion);
             return;
         }

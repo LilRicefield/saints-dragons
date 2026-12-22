@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.particle;
 
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeBatch;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.common.particle.FireBreathParticleData;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.Map;
@@ -186,18 +188,22 @@ public final class FireBreathParticle extends TextureSheetParticle {
     @Override
     public void render(@NotNull VertexConsumer buffer, @NotNull Camera camera, float partialTicks) {
         float renderAge = Math.max(0, age - 1 + partialTicks);
-        renderAtAge(buffer, camera, partialTicks, renderAge);
+        renderAtAge(buffer, camera, partialTicks, renderAge, null, 0);
     }
-    void renderContinuous(VertexConsumer buffer, Camera camera, float time) {
+
+    void renderContinuous(VertexConsumer buffer, Camera camera, double now, double birth, @Nullable HeatHazeBatch haze) {
+        float time = (float) Math.max(0, now - birth);
         if (time >= lifetime) {
             remove();
             return;
         }
         while (isAlive() && age <= Mth.floor(time)) tick();
-        if (isAlive()) renderAtAge(buffer, camera, Mth.clamp(time - (age - 1), 0, 1), time);
+        if (!isAlive()) return;
+        renderAtAge(buffer, camera, Mth.clamp(time - (age - 1), 0, 1), time, haze, (long) birth);
     }
 
-    private void renderAtAge(VertexConsumer buffer, Camera camera, float partialTicks, float renderAge) {
+    private void renderAtAge(VertexConsumer buffer, Camera camera, float partialTicks, float renderAge,
+                             @Nullable HeatHazeBatch haze, long birthTick) {
         int frame = ((int) (renderAge / FRAME_TICKS) + frameOffset) % frameCount;
         setSprite(sprites.get(spriteOffset + frame, SPRITE_COUNT - 1));
         float growth = Mth.clamp(renderAge / GROWTH_TICKS, 0, 1);
@@ -209,6 +215,11 @@ public final class FireBreathParticle extends TextureSheetParticle {
         Vec3 position = new Vec3(Mth.lerp(partialTicks, xo, x), Mth.lerp(partialTicks, yo, y),
                 Mth.lerp(partialTicks, zo, z));
         float progress = (float) Mth.clamp(position.subtract(origin).dot(forward) / range, 0, 1);
+        // Use the same interpolated, terrain-clipped positions as the main flames, without the sparks.
+        if (haze != null && spriteOffset == 0 && fade > 0) {
+            float radius = (float) (1.25 * ExpandingBreathSection.halfWidth(progress * range) * visualScale + 2 * quadSize);
+            haze.sample(birthTick, position, radius, fade);
+        }
         float colorPosition = progress * (COLORS.length - 1);
         int index = Math.min(COLORS.length - 2, Mth.floor(colorPosition));
         float blend = colorPosition - index;

@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.particle;
 
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.common.particle.ExpandingBreathSection;
 import com.leon.saintsdragons.common.particle.FireBreathParticleData;
 import com.leon.saintsdragons.common.registry.ModParticles;
@@ -107,11 +108,13 @@ final class IgnivorusBreathParticle extends Particle {
             lastMouth = null;
         }
         lastFrame = now;
+        var haze = HeatHazeRenderer.beginStream(camera);
         for (var iterator = flames.iterator(); iterator.hasNext();) {
             Flame flame = iterator.next();
-            flame.particle.renderContinuous(buffer, camera, (float) Math.max(0, now - flame.birth));
+            flame.particle.renderContinuous(buffer, camera, now, flame.birth, haze);
             if (!flame.particle.isAlive()) iterator.remove();
         }
+        if (haze != null) haze.finishSection();
     }
 
     private void emitFlame(double birth, double now, Vec3 mouth, Vec3 direction, boolean spec) {

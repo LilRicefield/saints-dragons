@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
+import org.joml.Matrix4f;
 
 import java.util.function.Supplier;
 
@@ -27,13 +29,11 @@ public final class DragonParticleRenderTypes {
             GameRenderer::getParticleShader, "SAINTS_DRAGONS_VANILLA_NO_DEPTH_WRITE");
 
     public static ParticleRenderType translucent() {
-        return Minecraft.useShaderTransparency() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : TRANSLUCENT_NO_DEPTH_WRITE;
+        return Minecraft.useShaderTransparency() ? VANILLA_NO_DEPTH_WRITE : TRANSLUCENT_NO_DEPTH_WRITE;
     }
 
     public static ParticleRenderType vanillaTranslucent() {
-        return Minecraft.useShaderTransparency() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
-                : VANILLA_NO_DEPTH_WRITE;
+        return VANILLA_NO_DEPTH_WRITE;
     }
 
     private static ParticleRenderType translucent(Supplier<ShaderInstance> shader, String name) {
@@ -53,7 +53,11 @@ public final class DragonParticleRenderTypes {
 
             @Override
             public void end(Tesselator tesselator) {
-                tesselator.end();
+                if (Minecraft.useShaderTransparency()) {
+                    drawWithFabulousDepth(tesselator.getBuilder().end(), shader.get());
+                } else {
+                    tesselator.end();
+                }
                 RenderSystem.depthMask(true);
                 RenderSystem.enableCull();
                 RenderSystem.disableBlend();
@@ -65,6 +69,24 @@ public final class DragonParticleRenderTypes {
                 return name;
             }
         };
+    }
+
+    private static void drawWithFabulousDepth(BufferBuilder.RenderedBuffer rendered, ShaderInstance shader) {
+        ShaderInstance depthShader = GameRenderer.getParticleShader();
+        if (rendered.isEmpty() || shader == null || depthShader == null) {
+            rendered.release();
+            return;
+        }
+        VertexBuffer vertices = rendered.drawState().format().getImmediateDrawVertexBuffer();
+        vertices.bind();
+        vertices.upload(rendered);
+        Matrix4f modelView = RenderSystem.getModelViewMatrix();
+        Matrix4f projection = RenderSystem.getProjectionMatrix();
+        vertices.drawWithShader(modelView, projection, shader);
+        RenderSystem.colorMask(false, false, false, false);
+        RenderSystem.depthMask(true);
+        vertices.drawWithShader(modelView, projection, depthShader);
+        RenderSystem.colorMask(true, true, true, true);
     }
 
     private DragonParticleRenderTypes() {

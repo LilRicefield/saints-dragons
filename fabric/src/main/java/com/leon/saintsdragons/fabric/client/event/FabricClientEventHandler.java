@@ -11,6 +11,7 @@ import com.leon.saintsdragons.client.camera.DragonScreenShake;
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
 import com.leon.saintsdragons.client.renderer.vfx.water.WaterWakeRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.client.camera.DragonDiveCameraWobble;
 import com.leon.saintsdragons.client.init.CommonClientLifecycleEvents;
 import com.leon.saintsdragons.fabric.client.accessor.CameraAccessor;
@@ -54,8 +55,11 @@ public class FabricClientEventHandler {
         DragonDebugClient.registerKeys(KeyBindingHelper::registerKeyBinding);
         WorldRenderEvents.AFTER_ENTITIES.register(context ->
                 DragonDebugClient.renderWorld(context.matrixStack(), context.camera().getPosition()));
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(context ->
-                WaterWakeRenderer.render(context.matrixStack(), context.camera(), context.frustum(), context.tickDelta()));
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            HeatHazeRenderer.render();
+            WaterWakeRenderer.render(context.matrixStack(), context.camera(), context.frustum(), context.tickDelta());
+        });
+        WorldRenderEvents.LAST.register(context -> HeatHazeRenderer.renderAfterLevel());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CommonClientLifecycleEvents.onEndClientTick(client);
             DragonDebugClient.tick(client);

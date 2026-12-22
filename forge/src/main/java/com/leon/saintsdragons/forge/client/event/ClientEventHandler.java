@@ -7,6 +7,7 @@ import com.leon.saintsdragons.client.camera.DragonScreenShake;
 import com.leon.saintsdragons.client.camera.VolitansActionCamera;
 import com.leon.saintsdragons.client.renderer.DragonSeatAnchoredCamera;
 import com.leon.saintsdragons.client.renderer.vfx.water.WaterWakeRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.HeatHazeRenderer;
 import com.leon.saintsdragons.client.camera.DragonDiveCameraWobble;
 import com.leon.saintsdragons.client.init.CommonClientLifecycleEvents;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
@@ -163,7 +164,10 @@ public class ClientEventHandler {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            HeatHazeRenderer.render();
             WaterWakeRenderer.render(event.getPoseStack(), event.getCamera(), event.getFrustum(), event.getPartialTick());
+        } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            HeatHazeRenderer.renderAfterLevel();
         }
     }
 

@@ -20,9 +20,11 @@ import java.util.Map;
 
 public final class DragonBoneSurfaceSampler {
     private static final WeakIdentityCache<GeoBone, List<Face>> SURFACES = new WeakIdentityCache<>();
+    private static final WeakIdentityCache<GeoBone, Capsule> CAPSULES = new WeakIdentityCache<>();
     private static final double SURFACE_OFFSET = 0.06;
     record Face(Vec3 origin, Vec3 edgeU, Vec3 edgeV, Vec3 normal) {}
     record WeightedFace(Face face, double cumulativeArea) {}
+    record Capsule(Vec3 start, Vec3 end, double radius) {}
 
     /** Preserve the face math for rotated and partially textured cubes, sharing identical corners. */
     public static Vector3f[] hitboxCorners(GeoBone bone) {
@@ -42,12 +44,8 @@ public final class DragonBoneSurfaceSampler {
         List<WeightedFace> result = new ArrayList<>();
         double totalArea = 0.0;
         for (String[] names : anchors) {
-            GeoBone bone = null;
-            for (String name : names) {
-                bone = model.getBone(name).orElse(null);
-                if (bone != null) break;
-            }
-            if (bone == null || !isVisible(bone)) continue;
+            GeoBone bone = anchorBone(model, names);
+            if (bone == null) continue;
             Matrix4f transform = transforms.get(bone.getName());
             if (transform == null) continue;
             for (Face local : SURFACES.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheSurfaces)) {
@@ -66,6 +64,32 @@ public final class DragonBoneSurfaceSampler {
             }
         }
         return result;
+    }
+
+    static List<Capsule> animatedCapsules(BakedGeoModel model, Map<String, Matrix4f> transforms, String[][] anchors) {
+        List<Capsule> result = new ArrayList<>();
+        Vector3f scale = new Vector3f();
+        for (String[] names : anchors) {
+            GeoBone bone = anchorBone(model, names);
+            if (bone == null) continue;
+            Matrix4f transform = transforms.get(bone.getName());
+            if (transform == null) continue;
+            Capsule local = CAPSULES.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheCapsule);
+            transform.getScale(scale);
+            double radius = local.radius() * Math.max(scale.x, Math.max(scale.y, scale.z));
+            if (!(radius > 1.0E-4)) continue;
+            result.add(new Capsule(transformPosition(transform, local.start()),
+                    transformPosition(transform, local.end()), radius));
+        }
+        return result;
+    }
+
+    private static GeoBone anchorBone(BakedGeoModel model, String[] names) {
+        for (String name : names) {
+            GeoBone bone = model.getBone(name).orElse(null);
+            if (bone != null) return isVisible(bone) ? bone : null;
+        }
+        return null;
     }
 
     public static boolean isVisible(GeoBone bone) {
@@ -97,6 +121,24 @@ public final class DragonBoneSurfaceSampler {
             }
         }
         return List.copyOf(faces);
+    }
+
+    private static Capsule cacheCapsule(GeoBone bone) {
+        Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
+        Vector3f max = new Vector3f(Float.NEGATIVE_INFINITY);
+        for (Vector3f corner : hitboxCorners(bone)) {
+            min.min(corner);
+            max.max(corner);
+        }
+        if (min.x > max.x) return new Capsule(Vec3.ZERO, Vec3.ZERO, 0);
+        Vec3 low = vector(min), high = vector(max);
+        Vec3 size = high.subtract(low), center = low.add(high).scale(0.5);
+        Vec3 axis = size.x >= size.y && size.x >= size.z ? new Vec3(1, 0, 0)
+                : size.y >= size.z ? new Vec3(0, 1, 0) : new Vec3(0, 0, 1);
+        double length = axis.dot(size);
+        double thickness = size.x + size.y + size.z - length - Math.min(size.x, Math.min(size.y, size.z));
+        Vec3 half = axis.scale(Math.max(0, length - thickness) * 0.5);
+        return new Capsule(center.subtract(half), center.add(half), thickness * 0.5);
     }
 
     static Vec3 sample(List<WeightedFace> faces, double area, RandomSource random) {

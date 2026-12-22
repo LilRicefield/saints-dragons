@@ -125,6 +125,7 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
     @Override
     protected boolean canUseAutonomousFlight(Sylvestria dragon) {
         return super.canUseAutonomousFlight(dragon) && dragon.getWildHandler().hasTask()
+                && !dragon.isInWaterOrBubble() && !dragon.isInLava()
                 && (dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight()
                 || dragon.getWildHandler().canExploreForFood());
     }

@@ -1,0 +1,10 @@
+{
+  "blend": { "func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha" },
+  "vertex": "saintsdragons:breath_heat",
+  "fragment": "saintsdragons:breath_heat",
+  "attributes": [ "Position", "UV0", "Color" ],
+  "samplers": [ { "name": "Sampler0" } ],
+  "uniforms": [
+    { "name": "GameTime", "type": "float", "count": 1, "values": [ 0.0 ] }
+  ]
+}

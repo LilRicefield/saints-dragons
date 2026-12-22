@@ -42,6 +42,7 @@ public final class CindervaneFireBodyParticles {
                             Map<String, Matrix4f> transforms, float partialTick) {
         if (model == null || !dragon.isAlive() || !dragon.isBreathingFire() || dragon.isInWaterOrBubble()
                 || ShaderPassCompatibility.isIrisShadowPass()) return;
+        BodyHeatHaze.track(dragon, model, transforms, ANCHORS);
         Integer previous = LAST_TICK.get(dragon);
         if (previous != null && previous == dragon.tickCount) return;
         var faces = DragonBoneSurfaceSampler.animatedSurfaces(model, transforms, ANCHORS);
