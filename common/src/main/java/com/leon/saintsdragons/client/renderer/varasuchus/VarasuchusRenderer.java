@@ -2,19 +2,22 @@ package com.leon.saintsdragons.client.renderer.varasuchus;
 
 import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.model.varasuchus.VarasuchusModel;
-import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.layer.varasuchus.VarasuchusNightEmissiveLayer;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.client.renderer.layer.DragonArmorLayer;
 import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
+import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
+import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.Set;
 
-public class VarasuchusRenderer extends DragonGeoEntityRenderer<Varasuchus> {
+public class VarasuchusRenderer extends MembraneGeoEntityRenderer<Varasuchus> {
+    private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/varasuchus.json");
     private final DragonArmorLayer<Varasuchus> equipment = new DragonArmorLayer<>(this, "varasuchus",
             DragonArmorPalette.VARASUCHUS, Set.of("saddle", "saddle2"),
             Set.of("rightfrontthighArmor", "rightfrontlegArmor", "leftfrontlegArmor", "leftfrontthighArmor",
@@ -33,6 +36,16 @@ public class VarasuchusRenderer extends DragonGeoEntityRenderer<Varasuchus> {
         if (equipment.drawsBone(bone.getName())) {
             super.renderCubesOfBone(poses, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         }
+    }
+
+    @Override
+    protected ResourceLocation getMembraneResource(Varasuchus entity) {
+        return entity.isBaby() ? null : MEMBRANE;
+    }
+
+    @Override
+    protected boolean drawsMembraneInLayers() {
+        return false;
     }
 
     @Override
