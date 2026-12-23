@@ -76,10 +76,11 @@ public class CodexPhysiologyPanel {
 
         int boxX = leftPos + CodexLayout.NAME_BOX_X;
         int boxY = topPos + CodexLayout.NAME_BOX_Y;
-        int textWidth = font.width(selected.displayName());
+        String name = CodexTextFormatter.shorten(font, selected.displayName(), CodexLayout.NAME_BOX_WIDTH);
+        int textWidth = font.width(name);
         int textX = boxX + Math.max(0, (CodexLayout.NAME_BOX_WIDTH - textWidth) / 2);
         int textY = boxY + Math.max(0, (CodexLayout.NAME_BOX_HEIGHT - font.lineHeight) / 2);
-        guiGraphics.drawString(font, selected.displayName(), textX, textY, CodexLayout.TEXT_COLOR, false);
+        guiGraphics.drawString(font, name, textX, textY, CodexLayout.TEXT_COLOR, false);
 
         if (activeTab == CodexTab.PHYSIOLOGY) {
             drawHealthStat(guiGraphics, font, selected, leftPos, topPos);
@@ -178,6 +179,20 @@ public class CodexPhysiologyPanel {
                 graphics.renderComponentTooltip(font, CodexTraitTooltip.build(trait), mouseX, mouseY);
                 return;
             }
+        }
+    }
+
+    public void drawNameTooltip(GuiGraphics graphics, Font font, CodexTab activeTab, CodexDragonEntry selected,
+                                int leftPos, int topPos, int mouseX, int mouseY) {
+        if (activeTab == CodexTab.ALLY || selected == null
+                || font.width(selected.displayName()) <= CodexLayout.NAME_BOX_WIDTH) {
+            return;
+        }
+        int x = leftPos + CodexLayout.NAME_BOX_X;
+        int y = topPos + CodexLayout.NAME_BOX_Y;
+        if (mouseX >= x && mouseX < x + CodexLayout.NAME_BOX_WIDTH
+                && mouseY >= y && mouseY < y + CodexLayout.NAME_BOX_HEIGHT) {
+            graphics.renderTooltip(font, Component.literal(selected.displayName()), mouseX, mouseY);
         }
     }
 

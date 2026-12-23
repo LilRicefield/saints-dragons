@@ -125,9 +125,9 @@ public class CodexAllyPanel {
         }
 
         if (allyList.isEmpty()) {
-            guiGraphics.drawString(font,
-                    Component.translatable("saintsdragons.gui.draconic_codex.ally.empty").getString(),
-                    contentX, listTop, CodexLayout.TEXT_COLOR, false);
+            guiGraphics.drawWordWrap(font,
+                    Component.translatable("saintsdragons.gui.draconic_codex.ally.empty"),
+                    contentX, listTop, CodexEcologyPanel.TEXT_BOX_WIDTH, CodexLayout.TEXT_COLOR);
         }
     }
 

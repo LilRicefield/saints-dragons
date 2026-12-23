@@ -31,7 +31,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 public class CodexEcologyPanel {
-    private static final int TEXT_BOX_WIDTH = 124;
+    static final int TEXT_BOX_WIDTH = 124;
     private static final int TEXT_BOX_HEIGHT = 170;
     private static final int TEXT_LINE_SPACING = 10;
     private static final int PAGE_NAV_OFFSET_Y = 170;

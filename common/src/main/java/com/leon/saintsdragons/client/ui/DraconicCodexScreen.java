@@ -268,6 +268,10 @@ public class DraconicCodexScreen extends Screen {
         } else {
             detailPanel.drawTraitTooltip(guiGraphics, this.font, shownTab(), getSelectedEntry(),
                     leftPos, topPos, mouseX, mouseY);
+            detailPanel.drawNameTooltip(guiGraphics, this.font, shownTab(), getSelectedEntry(),
+                    leftPos, topPos, mouseX, mouseY);
+            dragonListPanel.drawNameTooltip(guiGraphics, this.font, listLeft, listTop, mouseX, mouseY,
+                    listedEntries(), listedScrollOffset());
             if (rerollDragonId != null && rerollDragonId.equals(selectedDragonId) && shownTab() == CodexTab.PHYSIOLOGY) {
                 guiGraphics.drawString(font, Component.translatable("saintsdragons.gui.trait_reroll.select_slot"),
                         leftPos + CodexLayout.TRAITS_OFFSET_X, topPos + CodexLayout.TRAITS_OFFSET_Y - 11,
@@ -310,8 +314,7 @@ public class DraconicCodexScreen extends Screen {
 
             int listLeft = CodexLayout.getListLeft(leftPos);
             int listTop = CodexLayout.getListTop(topPos);
-            int listRight = listLeft + CodexLayout.LIST_WIDTH;
-            UUID clickedId = dragonListPanel.handleClick(mouseX, mouseY, this.font, listLeft, listTop, listRight,
+            UUID clickedId = dragonListPanel.handleClick(mouseX, mouseY, this.font, listLeft, listTop,
                     listedEntries(), listedScrollOffset());
             if (clickedId != null) {
                 CodexDragonEntry clickedEntry = listedEntries().stream()

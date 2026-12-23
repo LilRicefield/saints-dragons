@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.entity.ability;
 import com.leon.saintsdragons.common.config.dragon.DragonStatModifiers;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Ferocity;
 import com.leon.saintsdragons.common.config.dragon.profile.DragonTraitStatProfile.Sanguine;
+import com.leon.saintsdragons.common.registry.ModDamageTypes;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonUtilities;
 import net.minecraft.nbt.CompoundTag;
@@ -53,6 +54,7 @@ public final class DragonAttack {
     }
 
     public boolean hurt(DragonEntity dragon, LivingEntity target, DamageSource source, float damage, float damageLimit) {
+        source = ModDamageTypes.against(target, dragon, source);
         if (damage <= 0.0F || (!critical && healingRemaining <= 0.0D) || !canApplyTraits(dragon, target)) {
             return target.hurt(source, Math.min(damage, damageLimit));
         }

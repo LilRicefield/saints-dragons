@@ -16,6 +16,8 @@ public final class CodexTextFormatter {
     private static final String HEADER_PREFIX = "# ";
     private static final Pattern EMPHASIS = Pattern.compile(
             "\\*\\*(?!\\s)(.+?)(?<!\\s)\\*\\*(?!\\*)|\\*(?![\\s*])(.+?)(?<![\\s*])\\*");
+    private static final String ELLIPSIS = "...";
+    private static final Pattern DUPLICATE_NUMBER = Pattern.compile(" \\(\\d+\\)$");
 
     private CodexTextFormatter() {
     }
@@ -30,6 +32,17 @@ public final class CodexTextFormatter {
             }
         }
         return lines;
+    }
+
+    public static String shorten(Font font, String text, int width) {
+        if (font.width(text) <= width) {
+            return text;
+        }
+        Matcher number = DUPLICATE_NUMBER.matcher(text);
+        boolean numbered = number.find();
+        String start = numbered ? text.substring(0, number.start()) : text;
+        String end = ELLIPSIS + (numbered ? number.group() : "");
+        return font.plainSubstrByWidth(start, Math.max(0, width - font.width(end))).stripTrailing() + end;
     }
 
     private static Component formatLine(String line) {

@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.registry.ModEntities;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import com.leon.saintsdragons.server.entity.effect.DragonFireballHits;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -69,7 +70,8 @@ public class VolitansSpineEntity extends ThrowableProjectile implements GeoEntit
     @Override
     protected void onHitEntity(EntityHitResult result) {
         if (!level().isClientSide) {
-            if (impactDamage > 0.0F && result.getEntity() instanceof LivingEntity target) {
+            LivingEntity target = DragonFireballHits.struckTarget(result.getEntity());
+            if (impactDamage > 0.0F && target != null) {
                 LivingEntity owner = this.getOwner() instanceof LivingEntity living ? living : null;
                 boolean poisonActive = poisonDurationTicks > 0 && !(owner instanceof Volitans volitans && volitans.isVenomNeutralized());
                 boolean validTarget = owner == null || (target != owner && !isAlliedTarget(owner, target));

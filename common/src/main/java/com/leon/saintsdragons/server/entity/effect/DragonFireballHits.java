@@ -6,6 +6,7 @@ import com.leon.saintsdragons.server.entity.dragons.util.DragonElementalImmunity
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -32,6 +33,9 @@ public final class DragonFireballHits {
         if (entity instanceof DragonPartEntity part && entity.isPickable()
                 && part.getDragonParent() instanceof LivingEntity parent) {
             return parent;
+        }
+        if (entity instanceof EnderDragonPart part) {
+            return part.parentMob;
         }
         return null;
     }

@@ -29,6 +29,9 @@ public final class CodexLayout {
     public static final int ABILITIES_TAB_DROP_Y = 22;
     public static final int MAX_VISIBLE_DRAGONS = 10;
     public static final int LIST_WIDTH = 120;
+    public static final int LIST_NAME_WIDTH = 78;
+    public static final int LIST_BUTTON_ROWS = 2;
+    public static final int LIST_BUTTON_ROW_NAME_WIDTH = 60;
     public static final int TEXT_COLOR = 0x5B3A12;
     public static final int STAT_ICON_WIDTH = 8;
     public static final int STAT_ICON_HEIGHT = 9;
@@ -51,14 +54,14 @@ public final class CodexLayout {
     public static final int TRAIT_TEXT_WIDTH = TRAIT_FRAME_WIDTH - 8;
     public static final int STAT_ICON_GAP_Y = 5;
     public static final int STAT_TEXT_OFFSET_Y = 1;
-    public static final int NAME_BOX_X = 110;
+    public static final int NAME_BOX_X = 94;
     public static final int NAME_BOX_Y = 32;
-    public static final int NAME_BOX_WIDTH = 88;
+    public static final int NAME_BOX_WIDTH = 120;
     public static final int NAME_BOX_HEIGHT = 14;
     public static final int DRAGON_RENDER_BOX_X = 113;
     public static final int DRAGON_RENDER_BOX_Y = 51;
     public static final int DRAGON_RENDER_BOX_SIZE = 85;
-    public static final int MAX_VISIBLE_ALLIES = 8;
+    public static final int MAX_VISIBLE_ALLIES = 10;
 
     private CodexLayout() {
     }
@@ -73,6 +76,10 @@ public final class CodexLayout {
 
     public static int getListLeft(int leftPos) {
         return leftPos + 7;
+    }
+
+    public static int getListNameWidth(int row) {
+        return row < LIST_BUTTON_ROWS ? LIST_BUTTON_ROW_NAME_WIDTH : LIST_NAME_WIDTH;
     }
 
     public static int getListTop(int topPos) {
