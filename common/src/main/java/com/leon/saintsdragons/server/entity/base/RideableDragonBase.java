@@ -197,6 +197,13 @@ public abstract class RideableDragonBase extends DragonEntity {
                 : vanillaToleranceSqr;
     }
 
+    public static boolean blocksRiderMelee(Player player) {
+        return player.getVehicle() instanceof RideableDragonBase dragon
+                && dragon.isTame() && !dragon.isBaby() && !dragon.areRiderControlsLocked()
+                && dragon.getControllingPassenger() == player
+                && dragon.getPrimaryAttackAbility() != null;
+    }
+
     protected double movementClimbReach() {
         return 0.0D;
     }

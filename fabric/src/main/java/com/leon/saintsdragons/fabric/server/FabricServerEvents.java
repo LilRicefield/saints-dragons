@@ -9,6 +9,7 @@ import com.leon.saintsdragons.fabric.entity.part.FabricDragonPartIndex;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonAdvancements;
 import com.leon.saintsdragons.server.entity.part.DragonPartProvider;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
@@ -81,6 +82,9 @@ public final class FabricServerEvents {
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (RideableDragonBase.blocksRiderMelee(player)) {
+                return InteractionResult.FAIL;
+            }
             if (world.isClientSide) {
                 return InteractionResult.PASS;
             }

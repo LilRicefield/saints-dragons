@@ -111,6 +111,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
@@ -1795,7 +1796,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     @Override
     public void die(@NotNull DamageSource cause) {
-        if (!this.dead) {
+        boolean alreadyDead = this.dead;
+        if (!alreadyDead) {
             killDataCause = cause;
             killDataRecentlyHit = this.lastHurtByPlayerTime;
             killDataAttackingPlayer = this.lastHurtByPlayer;
@@ -1813,6 +1815,15 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             DragonCodexSavedData.get(serverLevel).removeDragon(this.getOwnerUUID(), this.getUUID());
         }
         super.die(cause);
+        if (!alreadyDead && this.dead) {
+            dropSlayerExperience();
+        }
+    }
+
+    private void dropSlayerExperience() {
+        if (level() instanceof ServerLevel serverLevel && !isTame() && getKillCredit() instanceof Player) {
+            ExperienceOrb.award(serverLevel, position(), Mth.clamp(Mth.ceil(getMaxHealth() / 4.0F), 10, 75));
+        }
     }
 
     @Override
