@@ -37,6 +37,7 @@ public class DragonAIMovementController {
         return brainMovement;
     }
     private static final int GROUND_PATH_FAILURE_RETRY_TICKS = 20;
+    private static final int SURFACING_RETRY_TICKS = 5;
     private static final int GROUND_PATH_CAPACITY_RETRY_TICKS = 4;
     private static final int GROUND_PATH_CAPACITY_RETRY_JITTER = 6;
     private static final int REPEATED_GROUND_PATH_FAILURE_THRESHOLD = 3;
@@ -47,6 +48,7 @@ public class DragonAIMovementController {
     private static final int RECOVERY_JUMP_RESET_TICKS = 200;
     private static final float WATER_TURN_SPEED = 8.0F;
     private static final int SHORE_CLIMB_WINDOW_TICKS = 5;
+    private static final int SHORE_RUN_WINDOW_TICKS = 2;
     private static final double SHORE_BLOCKED_PUSH = 0.58D;
 
     private final RideableDragonBase dragon;
@@ -78,6 +80,8 @@ public class DragonAIMovementController {
     private String landingPlanDebugReason = "not-requested";
     private int lastWaterControllerTick = Integer.MIN_VALUE;
     private long shoreClimbUntil = Long.MIN_VALUE;
+    private long shoreRunUntil;
+    private boolean shoreRunning;
 
     public DragonAIMovementController(RideableDragonBase dragon) {
         this.dragon = dragon;
@@ -93,6 +97,7 @@ public class DragonAIMovementController {
         if (dragon.level().isClientSide) {
             return;
         }
+        expireShoreRun();
         if (dragon.isVehicle() || dragon.isPassenger()) {
             clearAllWaypoints();
             return;
@@ -292,10 +297,6 @@ public class DragonAIMovementController {
         return true;
     }
 
-    public void moveOntoShore(Vec3 landPosition) {
-        moveAcrossShore(landPosition, false);
-    }
-
     public void requestShoreClimb() {
         shoreClimbUntil = dragon.level().getGameTime() + SHORE_CLIMB_WINDOW_TICKS;
     }
@@ -304,12 +305,8 @@ public class DragonAIMovementController {
         return dragon.level().getGameTime() <= shoreClimbUntil;
     }
 
-    public void moveIntoWater(Vec3 waterPosition) {
-        moveAcrossShore(waterPosition, true);
-    }
-
     /** Short physical handoff across the shoreline; destination selection stays in the behaviour. */
-    private void moveAcrossShore(Vec3 target, boolean enteringWater) {
+    public void moveOntoShore(Vec3 target) {
         if (dragon.level().isClientSide || !brainMovement.canMutate(movementCommandGeneration) || dragon.isVehicle()
                 || dragon.isPassenger() || dragon.isAerial()) return;
         if (!issuingTravel) travel.clear();
@@ -319,33 +316,39 @@ public class DragonAIMovementController {
         currentWaypoint = null;
         resetGroundPathState();
         dragon.getNavigation().stop();
-        pushAcrossShore(target, horizontal, enteringWater);
+        pushOntoShore(target, horizontal);
     }
 
     // Planned exits retain their Brain command and final destination while using the same bank climb.
     void steerOntoShore(Vec3 target) {
         Vec3 horizontal = target.subtract(dragon.position()).multiply(1, 0, 1);
-        if (horizontal.lengthSqr() >= 1.0E-4D) pushAcrossShore(target, horizontal, false);
+        if (horizontal.lengthSqr() >= 1.0E-4D) pushOntoShore(target, horizontal);
     }
 
-    private void pushAcrossShore(Vec3 target, Vec3 horizontal, boolean enteringWater) {
+    private void beginShoreRun() {
+        if (dragon.isInWaterOrBubble()) return;
+        shoreRunning = true;
+        shoreRunUntil = dragon.level().getGameTime() + SHORE_RUN_WINDOW_TICKS;
+        setGroundRun();
+    }
+
+    private void expireShoreRun() {
+        if (!shoreRunning || !dragon.isInWaterOrBubble() && dragon.level().getGameTime() <= shoreRunUntil) return;
+        shoreRunning = false;
+        if (!dragon.isVehicle() && groundPathState != GroundPathState.FOLLOWING) setGroundIdle();
+    }
+
+    private void pushOntoShore(Vec3 target, Vec3 horizontal) {
+        beginShoreRun();
         Vec3 direction = horizontal.normalize();
         Vec3 velocity = dragon.getDeltaMovement();
-        double drag = enteringWater ? 0.4D : 0.45D;
-        double boost = enteringWater
-                ? (dragon.horizontalCollision ? 0.45D : 0.34D)
-                : (dragon.horizontalCollision ? 0.48D : 0.36D);
-        double upward = enteringWater
-                ? (dragon.onGround() ? 0.20D : velocity.y)
-                : BankClimb.exitVertical(velocity.y, dragon.horizontalCollision,
+        double boost = dragon.horizontalCollision ? 0.48D : 0.36D;
+        double upward = BankClimb.exitVertical(velocity.y, dragon.horizontalCollision,
                 dragon.isEyeInFluid(FluidTags.WATER), SHORE_BLOCKED_PUSH);
-        if (!enteringWater) {
-            requestShoreClimb();
-        }
-        dragon.setDeltaMovement(velocity.x * drag + direction.x * boost,
-                Math.max(velocity.y, upward), velocity.z * drag + direction.z * boost);
-        dragon.getMoveControl().setWantedPosition(target.x, target.y - (enteringWater ? 0.35D : 0.0D),
-                target.z, enteringWater ? 1.1D : 1.15D);
+        requestShoreClimb();
+        dragon.setDeltaMovement(velocity.x * 0.45D + direction.x * boost,
+                Math.max(velocity.y, upward), velocity.z * 0.45D + direction.z * boost);
+        dragon.getMoveControl().setWantedPosition(target.x, target.y, target.z, 1.15D);
         dragon.hasImpulse = true;
     }
 
@@ -1393,14 +1396,15 @@ public class DragonAIMovementController {
     }
 
     private void recordGroundPathFailure(@Nullable Vec3 target, String reason) {
-        if (target != null && currentWaypoint != null && currentWaypoint.mode().usesGroundPath()
-                && !"invalid-start-body".equals(reason)
-                && travel.tryShoreExit(target)) {
+        String recovery = target == null || currentWaypoint == null || !currentWaypoint.mode().usesGroundPath()
+                || "invalid-start-body".equals(reason)
+                ? null : travel.recover(target, reason.endsWith(DragonPathOutcome.INVALID_START.id()));
+        if (recovery != null) {
             resetGroundPathState();
             dragon.getNavigation().stop();
             groundPathState = GroundPathState.WAITING;
-            groundPathDebugReason = "swim-to-shore";
-            groundPathFailureRetryTicks = 0;
+            groundPathDebugReason = recovery;
+            groundPathFailureRetryTicks = travel.approachingShore() ? 0 : SURFACING_RETRY_TICKS;
             return;
         }
         if (tryRecoveryJump(target, reason)) {

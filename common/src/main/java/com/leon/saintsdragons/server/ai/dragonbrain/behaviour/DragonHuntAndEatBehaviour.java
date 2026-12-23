@@ -308,9 +308,9 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             );
             return;
         }
-        if (inWater && dragon.canSwim() && !dragon.isInWaterOrBubble()
-                && dragon.position().subtract(position).horizontalDistanceSqr() <= 16.0D) {
-            dragon.getAIMovement().moveIntoWater(position);
+        if (dragon.canSwim() && !dragon.isAerial() && inWater != dragon.isInWaterOrBubble()) {
+            context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.travel(
+                    DragonGroundRequest.travel(position, false, DragonGroundRequest.Arrival.atPosition(1.0D))));
             return;
         }
         context.memories().set(

@@ -742,6 +742,37 @@
       }
     ]
   },
+  "barbed_pagif_idle": {
+    "subtitle": "subtitles.saintsdragons.barbed_pagif_idle",
+    "sounds": [
+      "saintsdragons:entity/barbed_pagif/barbed_pagif_idle1",
+      "saintsdragons:entity/barbed_pagif/barbed_pagif_idle2"
+    ]
+  },
+  "barbed_pagif_hurt": {
+    "subtitle": "subtitles.saintsdragons.barbed_pagif_hurt",
+    "sounds": [
+      "saintsdragons:entity/barbed_pagif/barbed_pagif_hurt"
+    ]
+  },
+  "barbed_pagif_die": {
+    "subtitle": "subtitles.saintsdragons.barbed_pagif_die",
+    "sounds": [
+      "saintsdragons:entity/barbed_pagif/barbed_pagif_die"
+    ]
+  },
+  "barbed_pagif_bite": {
+    "subtitle": "subtitles.saintsdragons.barbed_pagif_bite",
+    "sounds": [
+      "saintsdragons:entity/barbed_pagif/barbed_pagif_bite"
+    ]
+  },
+  "barbed_pagif_water_attack": {
+    "subtitle": "subtitles.saintsdragons.barbed_pagif_water_attack",
+    "sounds": [
+      "saintsdragons:entity/barbed_pagif/barbed_pagif_water_attack"
+    ]
+  },
   "mossback_hurt": {
     "subtitle": "subtitles.saintsdragons.mossback_hurt",
     "sounds": [

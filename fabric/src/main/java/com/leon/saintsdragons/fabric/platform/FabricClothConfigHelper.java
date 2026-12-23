@@ -238,6 +238,9 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "moopSpawnWeight" -> () -> spawnHolder().getConfig().moopSpawnWeight;
             case "moopMinGroupSize" -> () -> spawnHolder().getConfig().moopMinGroupSize;
             case "moopMaxGroupSize" -> () -> spawnHolder().getConfig().moopMaxGroupSize;
+            case "barbedPagifSpawnWeight" -> () -> spawnHolder().getConfig().barbedPagifSpawnWeight;
+            case "barbedPagifMinGroupSize" -> () -> spawnHolder().getConfig().barbedPagifMinGroupSize;
+            case "barbedPagifMaxGroupSize" -> () -> spawnHolder().getConfig().barbedPagifMaxGroupSize;
             case "mossbackSpawnWeight" -> () -> spawnHolder().getConfig().mossbackSpawnWeight;
             case "mossbackMinGroupSize" -> () -> spawnHolder().getConfig().mossbackMinGroupSize;
             case "mossbackMaxGroupSize" -> () -> spawnHolder().getConfig().mossbackMaxGroupSize;
@@ -261,6 +264,9 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "moopSpawnWeight" -> value -> spawnHolder().getConfig().moopSpawnWeight = value;
             case "moopMinGroupSize" -> value -> spawnHolder().getConfig().moopMinGroupSize = value;
             case "moopMaxGroupSize" -> value -> spawnHolder().getConfig().moopMaxGroupSize = value;
+            case "barbedPagifSpawnWeight" -> value -> spawnHolder().getConfig().barbedPagifSpawnWeight = value;
+            case "barbedPagifMinGroupSize" -> value -> spawnHolder().getConfig().barbedPagifMinGroupSize = value;
+            case "barbedPagifMaxGroupSize" -> value -> spawnHolder().getConfig().barbedPagifMaxGroupSize = value;
             case "mossbackSpawnWeight" -> value -> spawnHolder().getConfig().mossbackSpawnWeight = value;
             case "mossbackMinGroupSize" -> value -> spawnHolder().getConfig().mossbackMinGroupSize = value;
             case "mossbackMaxGroupSize" -> value -> spawnHolder().getConfig().mossbackMaxGroupSize = value;
@@ -279,6 +285,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "varasuchusSpawningEnabled" -> () -> spawnHolder().getConfig().varasuchusSpawningEnabled;
             case "nulljawSpawningEnabled" -> () -> spawnHolder().getConfig().nulljawSpawningEnabled;
             case "moopSpawningEnabled" -> () -> spawnHolder().getConfig().moopSpawningEnabled;
+            case "barbedPagifSpawningEnabled" -> () -> spawnHolder().getConfig().barbedPagifSpawningEnabled;
             case "mossbackSpawningEnabled" -> () -> spawnHolder().getConfig().mossbackSpawningEnabled;
             case "dragonGriefingEnabled" -> () -> serverHolder().getConfig().dragonGriefingEnabled;
             case "fireDragonBlockIgnitionEnabled" -> () -> serverHolder().getConfig().fireDragonBlockIgnitionEnabled;
@@ -307,6 +314,7 @@ final class FabricClothConfigHelper implements ConfigHelper {
             case "varasuchusSpawningEnabled" -> value -> spawnHolder().getConfig().varasuchusSpawningEnabled = value;
             case "nulljawSpawningEnabled" -> value -> spawnHolder().getConfig().nulljawSpawningEnabled = value;
             case "moopSpawningEnabled" -> value -> spawnHolder().getConfig().moopSpawningEnabled = value;
+            case "barbedPagifSpawningEnabled" -> value -> spawnHolder().getConfig().barbedPagifSpawningEnabled = value;
             case "mossbackSpawningEnabled" -> value -> spawnHolder().getConfig().mossbackSpawningEnabled = value;
             case "dragonGriefingEnabled" -> value -> serverHolder().getConfig().dragonGriefingEnabled = value;
             case "fireDragonBlockIgnitionEnabled" -> value -> serverHolder().getConfig().fireDragonBlockIgnitionEnabled = value;

@@ -267,6 +267,7 @@ public final class AsyncDragonPathfinder {
             boolean surfaceTravel = ground != null && ground.isSurfaceTravelAllowed();
             double waterCost = surfaceTravel ? ground.surfaceWaterCost() : configuredWaterMalus;
             boolean dryTravelArrival = ground != null && ground.isDryTravelArrival();
+            int maxWaterDrop = ground == null ? maxDropDown : ground.waterDropLimit(maxDropDown);
             boolean waterEntryAllowed = dragon.isInWaterOrBubble() || ground != null && ground.isWaterEntryAllowed();
             boolean allowWater = !avoidWater
                     && waterEntryAllowed
@@ -303,7 +304,7 @@ public final class AsyncDragonPathfinder {
                             canPassThroughTrees,
                             pathMalus,
                             cancelled
-                    ).surfaceOnly(surfaceTravel, dryTravelArrival).findResult(debugSession),
+                    ).surfaceOnly(surfaceTravel, dryTravelArrival).waterDrop(maxWaterDrop).findResult(debugSession),
                     callback
             );
         } catch (Exception exception) {

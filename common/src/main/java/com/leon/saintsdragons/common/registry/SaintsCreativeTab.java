@@ -51,6 +51,9 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.RAW_MOOP.get());
                                 output.accept(ModItems.COOKED_MOOP.get());
                                 output.accept(ModItems.BUCKET_OF_MOOP.get());
+                                output.accept(ModItems.RAW_PAGIF.get());
+                                output.accept(ModItems.COOKED_PAGIF.get());
+                                output.accept(ModItems.BUCKET_OF_PAGIF.get());
                                 output.accept(ModItems.RAW_MOSSBACK.get());
                                 output.accept(ModItems.COOKED_MOSSBACK.get());
                                 output.accept(ModItems.RAW_ATROXIIA_FLESH.get());
@@ -168,6 +171,7 @@ public class SaintsCreativeTab {
                                 output.accept(ModItems.DRACONIAN_SWARM_SPAWN_EGG.get());
                                 output.accept(ModItems.SYLVESTRIA_SPAWN_EGG.get());
                                 output.accept(ModItems.MOOP_SPAWN_EGG.get());
+                                output.accept(ModItems.BARBED_PAGIF_SPAWN_EGG.get());
                                 output.accept(ModItems.IVY_THE_MERCHANT_SPAWN_EGG.get());
                                 })
                             .build());

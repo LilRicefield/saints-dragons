@@ -103,6 +103,10 @@ public final class SaintsDragonsFabricSpawnConfig implements ConfigData {
 
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip
+    public boolean barbedPagifSpawningEnabled = SaintsDragonsConfig.BARBED_PAGIF_SPAWNING_ENABLED_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
     public boolean mossbackSpawningEnabled = SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED_DEFAULT;
 
     @ConfigEntry.Category("spawning")
@@ -134,6 +138,21 @@ public final class SaintsDragonsFabricSpawnConfig implements ConfigData {
     @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
     public int moopMaxGroupSize = SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 0, max = 5000)
+    public int barbedPagifSpawnWeight = SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+    public int barbedPagifMinGroupSize = SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE_DEFAULT;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+    public int barbedPagifMaxGroupSize = SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT;
 
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip

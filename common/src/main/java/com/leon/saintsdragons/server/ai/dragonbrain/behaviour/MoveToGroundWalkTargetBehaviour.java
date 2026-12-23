@@ -27,14 +27,9 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
-    private static final int WATER_ENTRY_TRANSITION_TIMEOUT = 40;
-    private static final int FAILED_ENTRY_MEMORY_TICKS = 100;
-
     @Nullable
     private Path path;
     @Nullable
@@ -44,15 +39,7 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
     private float originalWaterBorderMalus;
     @Nullable
     private Vec3 resolvedPathTarget;
-    private boolean targetingWaterEntry;
-    @Nullable
-    private DragonWaterEntryTargeting.Target waterEntryTarget;
-    private final Set<BlockPos> rejectedWaterEntries = new HashSet<>();
     private boolean enteringWater;
-    private boolean waterEntryTransitionFailed;
-    private int waterEntryTransitionTicks;
-    private long rejectedWaterEntriesExpireAt;
-    private long nextWaterEntryAttemptAt;
 
     public MoveToGroundWalkTargetBehaviour() {
         super(Map.of(
@@ -69,7 +56,6 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
             releaseWaterHandoff(context.dragon());
             context.memories().erase(DragonMemories.WALK_TARGET);
             context.memories().erase(DragonMemories.CANT_REACH_WALK_TARGET_SINCE);
-            clearWaterEntryState(true);
             return false;
         }
 
@@ -86,30 +72,17 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
             releaseWaterHandoff(context.dragon());
             context.memories().erase(DragonMemories.WALK_TARGET);
             context.memories().erase(DragonMemories.CANT_REACH_WALK_TARGET_SINCE);
-            clearWaterEntryState(true);
         }
         return false;
     }
 
     @Override
     protected boolean canContinue(DragonBrainContext<T> context) {
-        if (enteringWater) {
-            if (context.dragon().isInWaterOrBubble()) {
-                context.memories().erase(DragonMemories.CANT_REACH_WALK_TARGET_SINCE);
-                return false;
-            }
-            if (!hasSubmergedAttackTarget(context)
-                    || waterEntryTransitionTicks >= WATER_ENTRY_TRANSITION_TIMEOUT) {
-                waterEntryTransitionFailed = true;
-                markCantReach(context);
-                return false;
-            }
-            return true;
-        }
-        if (lastTargetPos == null || !isGroundMovementContext(context)) {
+        if (enteringWater && context.dragon().isInWaterOrBubble()) {
+            context.memories().erase(DragonMemories.CANT_REACH_WALK_TARGET_SINCE);
             return false;
         }
-        if (targetingWaterEntry && !hasSubmergedAttackTarget(context)) {
+        if (lastTargetPos == null || !isGroundMovementContext(context)) {
             return false;
         }
         WalkTarget walkTarget = context.memories().get(DragonMemories.WALK_TARGET).orElse(null);
@@ -117,14 +90,9 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
             markCantReach(context);
             return false;
         }
-        if (waterEntryTarget != null
-                && DragonWaterEntryTargeting.isCloseEnoughToEnter(context.dragon(), waterEntryTarget)) {
-            beginWaterEntry(context);
-            return true;
-        }
         return context.dragon().getAIMovement().isPathing()
                 && walkTarget != null
-                && (targetingWaterEntry || !hasReachedTarget(context.dragon(), walkTarget));
+                && (requiresWaterEntry(context) || !hasReachedTarget(context.dragon(), walkTarget));
     }
 
     @Override
@@ -137,28 +105,9 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
         T dragon = context.dragon();
         syncPathMemory(context);
 
-        if (enteringWater) {
-            waterEntryTransitionTicks++;
-            if (waterEntryTarget != null) {
-                DragonWaterEntryTargeting.moveIntoWater(dragon, waterEntryTarget);
-            }
-            if (dragon.isInWaterOrBubble()) {
-                context.memories().erase(DragonMemories.CANT_REACH_WALK_TARGET_SINCE);
-            }
-            return;
-        }
-
-        if (waterEntryTarget != null
-                && DragonWaterEntryTargeting.isCloseEnoughToEnter(dragon, waterEntryTarget)) {
-            beginWaterEntry(context);
-            DragonWaterEntryTargeting.moveIntoWater(dragon, waterEntryTarget);
-            return;
-        }
-
         WalkTarget walkTarget = context.memories().get(DragonMemories.WALK_TARGET).orElse(null);
         if (lastTargetPos != null && walkTarget != null
-                && !targetingWaterEntry
-                && !hasReachedTarget(dragon, walkTarget)
+                && (requiresWaterEntry(context) || !hasReachedTarget(dragon, walkTarget))
                 && requestPath(context, walkTarget)) {
             lastTargetPos = walkTarget.getTarget().currentBlockPosition();
         }
@@ -173,11 +122,6 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
 
     @Override
     protected void stop(DragonBrainContext<T> context) {
-        boolean failed = context.dragon().getAIMovement().hasFailed() || waterEntryTransitionFailed;
-        if (failed && waterEntryTarget != null) {
-            rejectedWaterEntries.add(BlockPos.containing(waterEntryTarget.landPosition()));
-            rejectedWaterEntriesExpireAt = context.gameTime() + FAILED_ENTRY_MEMORY_TICKS;
-        }
         context.dragon().getAIMovement().stop();
         releaseWaterHandoff(context.dragon());
         context.memories().erase(DragonMemories.WALK_TARGET);
@@ -185,105 +129,32 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
         path = null;
         lastTargetPos = null;
         resolvedPathTarget = null;
-        targetingWaterEntry = false;
-        waterEntryTarget = null;
         enteringWater = false;
-        waterEntryTransitionFailed = false;
-        waterEntryTransitionTicks = 0;
-    }
-
-    @Override
-    protected int cooldownForTicks(DragonBrainContext<T> context) {
-        return waterEntryTransitionFailed ? 20 : 0;
     }
 
     private boolean requestPath(DragonBrainContext<T> context, WalkTarget walkTarget) {
-        if (context.gameTime() < nextWaterEntryAttemptAt) {
-            return false;
-        }
         T dragon = context.dragon();
-        Vec3 requestedTarget = walkTarget.getTarget().currentPosition();
-        resolvedPathTarget = resolveGroundPathTarget(context, requestedTarget);
-        if (resolvedPathTarget == null) {
-            markCantReach(context);
-            nextWaterEntryAttemptAt = context.gameTime() + 20;
-            return false;
+        enteringWater = requiresWaterEntry(context);
+        if (enteringWater) {
+            LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElseThrow();
+            resolvedPathTarget = DragonTargetingHelper.movementAnchor(target).position();
+            return dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
+                    resolvedPathTarget, true, DragonGroundRequest.Arrival.atPosition(1.0D)));
         }
-        if (waterEntryTarget != null && DragonWaterEntryTargeting.isCloseEnoughToEnter(dragon, waterEntryTarget)) {
-            beginWaterEntry(context);
-            return true;
-        }
-        DragonGroundRequest request = targetingWaterEntry
-                ? DragonGroundRequest.travel(resolvedPathTarget, true,
-                        DragonGroundRequest.Arrival.atPosition(0.75D))
-                : DragonGroundRequest.travel(resolvedPathTarget, true,
-                        DragonGroundRequest.Arrival.within(walkTarget.getCloseEnoughDist()));
-        return dragon.getAIMovement().requestGroundMovement(request);
-    }
-
-    @Nullable
-    private Vec3 resolveGroundPathTarget(DragonBrainContext<T> context, Vec3 requested) {
-        T dragon = context.dragon();
-        LivingEntity attackTarget = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
-        if (!(dragon instanceof SemiAquaticDragon)
-                || !dragon.canSwim()
-                || dragon.isInWaterOrBubble()
-                || attackTarget == null
-                || !DragonTargetingHelper.isMovementAnchorInWater(attackTarget)) {
-            targetingWaterEntry = false;
-            waterEntryTarget = null;
-            return requested;
-        }
-
-        if (context.gameTime() >= rejectedWaterEntriesExpireAt) {
-            rejectedWaterEntries.clear();
-        }
-        targetingWaterEntry = true;
-        waterEntryTarget = DragonWaterEntryTargeting.find(
-                context,
-                DragonTargetingHelper.movementAnchor(attackTarget).position(),
-                rejectedWaterEntries
-        );
-        return waterEntryTarget == null ? null : waterEntryTarget.landPosition();
-    }
-
-    private boolean hasSubmergedAttackTarget(DragonBrainContext<T> context) {
-        LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
-        return target != null
-                && target.isAlive()
-                && DragonTargetingHelper.isMovementAnchorInWater(target);
+        resolvedPathTarget = walkTarget.getTarget().currentPosition();
+        return dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
+                resolvedPathTarget, true, DragonGroundRequest.Arrival.within(walkTarget.getCloseEnoughDist())));
     }
 
     private boolean requiresWaterEntry(DragonBrainContext<T> context) {
-        return context.dragon() instanceof SemiAquaticDragon
-                && context.dragon().canSwim()
-                && !context.dragon().isInWaterOrBubble()
-                && hasSubmergedAttackTarget(context);
-    }
-
-    private void beginWaterEntry(DragonBrainContext<T> context) {
-        if (enteringWater) {
-            return;
-        }
-        enteringWater = true;
-        waterEntryTransitionTicks = 0;
-        context.dragon().getAIMovement().stop();
-        context.memories().erase(DragonMemories.PATH);
-        path = null;
-    }
-
-    private void clearWaterEntryState(boolean clearRejected) {
-        targetingWaterEntry = false;
-        waterEntryTarget = null;
-        enteringWater = false;
-        waterEntryTransitionFailed = false;
-        waterEntryTransitionTicks = 0;
-        resolvedPathTarget = null;
-        nextWaterEntryAttemptAt = 0L;
-        if (clearRejected) {
-            rejectedWaterEntries.clear();
-            rejectedWaterEntriesExpireAt = 0L;
-        }
+        T dragon = context.dragon();
+        LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
+        return dragon instanceof SemiAquaticDragon
+                && dragon.canSwim()
+                && !dragon.isInWaterOrBubble()
+                && target != null
+                && target.isAlive()
+                && DragonTargetingHelper.isMovementAnchorInWater(target);
     }
 
     private void syncPathMemory(DragonBrainContext<T> context) {
@@ -360,10 +231,8 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
     public Map<String, String> getDragonBrainDebugDetails() {
         return Map.of(
                 "path_target", resolvedPathTarget == null ? "none" : resolvedPathTarget.toString(),
-                "water_entry", Boolean.toString(targetingWaterEntry),
                 "water_handoff", Boolean.toString(waterHandoffActive),
-                "entering_water", Boolean.toString(enteringWater),
-                "water_target", waterEntryTarget == null ? "none" : waterEntryTarget.waterPosition().toString()
+                "entering_water", Boolean.toString(enteringWater)
         );
     }
 }

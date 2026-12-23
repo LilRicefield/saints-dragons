@@ -66,6 +66,7 @@ final class AsyncGroundPathSearch {
     private final boolean allowWater;
     private final double waterMalus;
     private boolean surfaceOnly;
+    private int maxWaterDrop;
     private boolean dryArrival;
     private final boolean completeRoute;
     private final BooleanSupplier cancelled;
@@ -168,6 +169,11 @@ final class AsyncGroundPathSearch {
     AsyncGroundPathSearch surfaceOnly(boolean surfaceOnly, boolean dryArrival) {
         this.surfaceOnly = surfaceOnly;
         this.dryArrival = dryArrival;
+        return this;
+    }
+
+    AsyncGroundPathSearch waterDrop(int maxWaterDrop) {
+        this.maxWaterDrop = maxWaterDrop;
         return this;
     }
 
@@ -378,6 +384,12 @@ final class AsyncGroundPathSearch {
                 return candidate;
             }
         }
+        for (int down = this.maxDropDown + 1; down <= this.maxWaterDrop; down++) {
+            BlockPos candidate = column.below(down);
+            if (evaluateNode(candidate).water() && isUsableStartNode(candidate)) {
+                return candidate;
+            }
+        }
         return null;
     }
 
@@ -406,6 +418,12 @@ final class AsyncGroundPathSearch {
         for (int down = 1; down <= this.maxDropDown; down++) {
             candidate = new BlockPos(current.getX() + dx, current.getY() - down, current.getZ() + dz);
             if (isUsableTransition(startKey, currentKey, current, candidate)) {
+                return candidate;
+            }
+        }
+        for (int down = this.maxDropDown + 1; down <= this.maxWaterDrop; down++) {
+            candidate = new BlockPos(current.getX() + dx, current.getY() - down, current.getZ() + dz);
+            if (evaluateNode(candidate).water() && isUsableTransition(startKey, currentKey, current, candidate)) {
                 return candidate;
             }
         }

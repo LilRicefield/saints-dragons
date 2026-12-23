@@ -211,6 +211,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.HEARTY_DRAGON_MEAL.get());
 
         tag(ModTags.Items.VOLITANS_FOODS)
+                .add(ModItems.RAW_PAGIF.get())
                 .add(Items.COD)
                 .add(Items.PUFFERFISH)
                 .add(Items.SALMON)
@@ -243,7 +244,7 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
 
         tag(ItemTags.ARROWS).add(ModItems.ARROW_OF_VENOM.get());
         tag(MINECRAFT_EGGS).addTag(ModTags.Items.DRAGON_EGGS);
-        tag(ItemTags.FISHES).add(ModItems.RAW_MOOP.get());
+        tag(ItemTags.FISHES).add(ModItems.RAW_MOOP.get(), ModItems.RAW_PAGIF.get());
         tag(ItemTags.MUSIC_DISCS).add(ModItems.BLEEDING_BOLT_MUSIC_DISC.get());
         tag(ItemTags.MUSIC_DISCS).add(ModItems.MOSSBACK_MUSIC_MUSIC_DISC.get());
         tag(ItemTags.TRIMMABLE_ARMOR)

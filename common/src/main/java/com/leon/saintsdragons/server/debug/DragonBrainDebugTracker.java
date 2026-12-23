@@ -277,6 +277,12 @@ public final class DragonBrainDebugTracker {
                     + " gait=" + (request.running() ? "run" : "walk")
                     + " arrival=" + request.arrival();
         }
+        if (intent instanceof DragonMovementIntent.Travel move) {
+            var request = move.request();
+            return "TRAVEL " + format(request.target())
+                    + " gait=" + (request.running() ? "run" : "walk")
+                    + " arrival=" + request.arrival();
+        }
         if (intent instanceof DragonMovementIntent.GroundTransitionPosition move) {
             return "GROUND_TRANSITION " + format(move.target()) + " speed=" + decimal(move.speed());
         }
@@ -315,6 +321,8 @@ public final class DragonBrainDebugTracker {
             position = move.target().getBoundingBox().getCenter();
             entityId = move.target().getId();
         } else if (value instanceof DragonMovementIntent.Ground move) {
+            position = move.request().target();
+        } else if (value instanceof DragonMovementIntent.Travel move) {
             position = move.request().target();
         } else if (value instanceof DragonMovementIntent.GroundTransitionPosition move) {
             position = move.target();

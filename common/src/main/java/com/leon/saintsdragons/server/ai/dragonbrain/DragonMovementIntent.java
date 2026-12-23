@@ -14,6 +14,7 @@ public sealed interface DragonMovementIntent permits DragonMovementIntent.None,
         DragonMovementIntent.Flight,
         DragonMovementIntent.AutoTarget,
         DragonMovementIntent.Ground,
+        DragonMovementIntent.Travel,
         DragonMovementIntent.GroundTransitionPosition,
         DragonMovementIntent.GroundTransitionTarget {
 
@@ -53,6 +54,10 @@ public sealed interface DragonMovementIntent permits DragonMovementIntent.None,
 
     static DragonMovementIntent ground(DragonGroundRequest request) {
         return new Ground(request);
+    }
+
+    static DragonMovementIntent travel(DragonGroundRequest request) {
+        return new Travel(request);
     }
 
     static DragonMovementIntent transitionToGround(Vec3 target, double speed) {
@@ -123,6 +128,13 @@ public sealed interface DragonMovementIntent permits DragonMovementIntent.None,
         @Override
         public void apply(RideableDragonBase dragon) {
             dragon.getAIMovement().requestGroundMovement(request);
+        }
+    }
+
+    record Travel(DragonGroundRequest request) implements DragonMovementIntent {
+        @Override
+        public void apply(RideableDragonBase dragon) {
+            dragon.getAIMovement().requestTravelMovement(request);
         }
     }
 

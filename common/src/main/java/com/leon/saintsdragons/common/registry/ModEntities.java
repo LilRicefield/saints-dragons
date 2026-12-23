@@ -39,6 +39,7 @@ import com.leon.saintsdragons.server.entity.effect.VisualFallingBlockEntity;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import com.leon.saintsdragons.server.entity.dragons.Mossback;
 import com.leon.saintsdragons.server.entity.otheranimals.Moop;
+import com.leon.saintsdragons.server.entity.otheranimals.BarbedPagif;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -147,6 +148,13 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .updateInterval(3)
                     .build("moop"));
+
+    public static final Supplier<EntityType<BarbedPagif>> BARBED_PAGIF =
+            REGISTER.register("barbed_pagif", () -> EntityType.Builder.of(BarbedPagif::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.85F, 0.45F)
+                    .clientTrackingRange(16)
+                    .updateInterval(3)
+                    .build("barbed_pagif"));
 
     public static final Supplier<EntityType<Mossback>> MOSSBACK =
             REGISTER.register("mossback", () -> EntityType.Builder.of(Mossback::new, MobCategory.CREATURE)

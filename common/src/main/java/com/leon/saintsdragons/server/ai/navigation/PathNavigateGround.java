@@ -38,6 +38,8 @@ public class PathNavigateGround extends GroundPathNavigation {
     private static final int BLOCKED_ASCENT_STALL_TICKS = 4;
     private static final int BLOCKED_ASCENT_JUMP_COOLDOWN_TICKS = 10;
     private static final int MAX_BLOCKED_ASCENT_JUMPS_PER_NODE = 2;
+    private static final int MAX_DIVE_DROP = 10;
+    private static final int MAX_SURFACE_RISE = 64;
     private boolean waterEntryAllowed;
     private boolean surfaceTravelAllowed;
     private boolean dryTravelArrival;
@@ -84,6 +86,11 @@ public class PathNavigateGround extends GroundPathNavigation {
         return mob instanceof RideableDragonBase dragon ? DragonTraversalProfile.of(dragon).waterCost : 0.0D;
     }
 
+    public int waterDropLimit(int dryDrop) {
+        return surfaceTravelAllowed && !dryTravelArrival && mob instanceof RideableDragonBase dragon
+                && DragonTraversalProfile.of(dragon).aquatic ? Math.max(dryDrop, MAX_DIVE_DROP) : dryDrop;
+    }
+
     public void setDryTravelArrival(boolean required) {
         dryTravelArrival = required;
     }
@@ -112,7 +119,7 @@ public class PathNavigateGround extends GroundPathNavigation {
             BlockPos water = origin.above(offset);
             if (!this.level.hasChunkAt(water)) return Double.NaN;
             if (!this.level.getFluidState(water).is(FluidTags.WATER)) continue;
-            for (int rise = 0; rise < 8; rise++) {
+            for (int rise = 0; rise < MAX_SURFACE_RISE; rise++) {
                 BlockPos above = water.above();
                 if (!this.level.hasChunkAt(above)) return Double.NaN;
                 if (!this.level.getFluidState(above).is(FluidTags.WATER)) {

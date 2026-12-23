@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_pagif": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "saintsdragons:raw_pagif"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_pagif"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "saintsdragons:cooked_pagif_from_smelting",
+      "saintsdragons:cooked_pagif_from_smoking",
+      "saintsdragons:cooked_pagif_from_campfire_cooking"
+    ]
+  }
+}

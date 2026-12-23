@@ -176,6 +176,22 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE::set,
                 SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE::save));
 
+        entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.barbed_pagif")));
+        addSpawnEnabledEntry(entries,
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWNING_ENABLED);
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.weight"),
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT::get,
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT::set,
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT::save));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.min_group"),
+                SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE::get,
+                SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE::set,
+                SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE::save));
+        entries.add(new IntEntry(Component.translatable("config.saintsdragons.spawn.max_group"),
+                SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE::get,
+                SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE::set,
+                SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE::save));
+
         entries.add(new SectionEntry(Component.translatable("config.saintsdragons.spawn.mossback")));
         addSpawnEnabledEntry(entries,
                 SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED);
@@ -235,6 +251,10 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.MOOP_SPAWN_WEIGHT.set(SaintsDragonsConfig.MOOP_SPAWN_WEIGHT_DEFAULT);
                 SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE.set(SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE_DEFAULT);
                 SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE.set(SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE_DEFAULT);
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWNING_ENABLED.set(SaintsDragonsConfig.BARBED_PAGIF_SPAWNING_ENABLED_DEFAULT);
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT.set(SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT);
+                SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE.set(SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE_DEFAULT);
+                SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE.set(SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT);
                 SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED.set(SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED_DEFAULT);
                 SaintsDragonsConfig.MOSSBACK_SPAWN_WEIGHT.set(SaintsDragonsConfig.MOSSBACK_SPAWN_WEIGHT_DEFAULT);
                 SaintsDragonsConfig.MOSSBACK_MIN_GROUP_SIZE.set(SaintsDragonsConfig.MOSSBACK_MIN_GROUP_SIZE_DEFAULT);
@@ -243,6 +263,10 @@ public final class ForgeDragonSpawningScreen extends ForgePagedConfigScreen {
                 SaintsDragonsConfig.MOOP_SPAWN_WEIGHT.save();
                 SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE.save();
                 SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE.save();
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWNING_ENABLED.save();
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT.save();
+                SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE.save();
+                SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE.save();
                 SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED.save();
                 SaintsDragonsConfig.MOSSBACK_SPAWN_WEIGHT.save();
                 SaintsDragonsConfig.MOSSBACK_MIN_GROUP_SIZE.save();

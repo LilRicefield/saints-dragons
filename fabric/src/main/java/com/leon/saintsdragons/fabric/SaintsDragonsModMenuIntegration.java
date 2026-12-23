@@ -1122,6 +1122,15 @@ public class SaintsDragonsModMenuIntegration implements ModMenuApi {
                 SaintsDragonsConfig.MOOP_SPAWN_WEIGHT_DEFAULT,
                 SaintsDragonsConfig.MOOP_MIN_GROUP_SIZE_DEFAULT,
                 SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE_DEFAULT));
+        entries.add(buildSpawnEntries(entryBuilder, Component.translatable("config.saintsdragons.spawn.barbed_pagif"),
+                () -> config.barbedPagifSpawningEnabled, value -> config.barbedPagifSpawningEnabled = value,
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWNING_ENABLED_DEFAULT,
+                () -> config.barbedPagifSpawnWeight, value -> config.barbedPagifSpawnWeight = value,
+                () -> config.barbedPagifMinGroupSize, value -> config.barbedPagifMinGroupSize = value,
+                () -> config.barbedPagifMaxGroupSize, value -> config.barbedPagifMaxGroupSize = value,
+                SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT,
+                SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE_DEFAULT,
+                SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT));
         entries.add(buildSpawnEntries(entryBuilder, Component.translatable("config.saintsdragons.spawn.mossback"),
                 () -> config.mossbackSpawningEnabled, value -> config.mossbackSpawningEnabled = value,
                 SaintsDragonsConfig.MOSSBACK_SPAWNING_ENABLED_DEFAULT,

@@ -89,6 +89,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> WHETTLED_STRIKE_2 = registerSound("whettled_strike2");
 
     //Mossy
+    public static final Supplier<SoundEvent> BARBED_PAGIF_IDLE = registerSound("barbed_pagif_idle");
+    public static final Supplier<SoundEvent> BARBED_PAGIF_HURT = registerSound("barbed_pagif_hurt");
+    public static final Supplier<SoundEvent> BARBED_PAGIF_DIE = registerSound("barbed_pagif_die");
+    public static final Supplier<SoundEvent> BARBED_PAGIF_BITE = registerSound("barbed_pagif_bite");
+    public static final Supplier<SoundEvent> BARBED_PAGIF_WATER_ATTACK = registerSound("barbed_pagif_water_attack");
+
     public static final Supplier<SoundEvent> MOSSBACK_HURT = registerSound("mossback_hurt");
     public static final Supplier<SoundEvent> MOSSBACK_DIE = registerSound("mossback_die");
     public static final Supplier<SoundEvent> MOSSBACK_LANDED = registerSound("mossback_landed");

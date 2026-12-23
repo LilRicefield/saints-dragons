@@ -61,6 +61,17 @@ public final class AddDragonsBiomeModifier implements BiomeModifier {
                         SaintsDragonsConfig.MOOP_MAX_GROUP_SIZE.get()
                 );
             }
+            if (SaintsDragonsConfig.isBarbedPagifSpawningEnabled()
+                    && DragonBiomeMatcher.isAllowed(biome, ModTags.Biomes.HAS_BARBED_PAGIF)) {
+                addSpawn(
+                        builder,
+                        MobCategory.WATER_AMBIENT,
+                        ModEntities.BARBED_PAGIF.get(),
+                        SaintsDragonsConfig.BARBED_PAGIF_SPAWN_WEIGHT.get(),
+                        SaintsDragonsConfig.BARBED_PAGIF_MIN_GROUP_SIZE.get(),
+                        SaintsDragonsConfig.BARBED_PAGIF_MAX_GROUP_SIZE.get()
+                );
+            }
             if (SaintsDragonsConfig.isMossbackSpawningEnabled()
                     && DragonBiomeMatcher.isAllowed(biome, ModTags.Biomes.HAS_MOSSBACK)) {
                 addSpawn(

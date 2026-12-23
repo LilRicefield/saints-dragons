@@ -19,6 +19,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.RecordItem;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 import java.util.function.Supplier;
@@ -119,6 +120,14 @@ public class ModItems {
                     () -> Services.PLATFORM.createSpawnEgg(
                             ModEntities.MOOP,
                             0x8CC7C8, 0xF2E5B8,
+                            new Item.Properties()
+                    ));
+
+    public static final Supplier<Item> BARBED_PAGIF_SPAWN_EGG =
+            REGISTER.register("barbed_pagif_spawn_egg",
+                    () -> Services.PLATFORM.createSpawnEgg(
+                            ModEntities.BARBED_PAGIF,
+                            0x286957, 0xA7DFB1,
                             new Item.Properties()
                     ));
 
@@ -455,6 +464,37 @@ public class ModItems {
             REGISTER.register("bucket_of_moop",
                     () -> Services.PLATFORM.createMobBucket(
                             ModEntities.MOOP,
+                            Fluids.WATER,
+                            SoundEvents.BUCKET_EMPTY_FISH,
+                            new Item.Properties()
+                                    .stacksTo(1)
+                    ));
+
+    public static final Supplier<Item> RAW_PAGIF =
+            REGISTER.register("raw_pagif",
+                    () -> new Item(
+                            new Item.Properties()
+                                    .food(new FoodProperties.Builder()
+                                            .nutrition(3)
+                                            .saturationMod(0.2F)
+                                            .effect(new MobEffectInstance(MobEffects.POISON, 200), 1.0F)
+                                            .build())
+                    ));
+
+    public static final Supplier<Item> COOKED_PAGIF =
+            REGISTER.register("cooked_pagif",
+                    () -> new Item(
+                            new Item.Properties()
+                                    .food(new FoodProperties.Builder()
+                                            .nutrition(10)
+                                            .saturationMod(0.8F)
+                                            .build())
+                    ));
+
+    public static final Supplier<Item> BUCKET_OF_PAGIF =
+            REGISTER.register("bucket_of_pagif",
+                    () -> Services.PLATFORM.createMobBucket(
+                            ModEntities.BARBED_PAGIF,
                             Fluids.WATER,
                             SoundEvents.BUCKET_EMPTY_FISH,
                             new Item.Properties()

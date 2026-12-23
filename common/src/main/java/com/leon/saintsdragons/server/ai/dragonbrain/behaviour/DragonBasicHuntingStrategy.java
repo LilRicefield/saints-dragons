@@ -37,6 +37,8 @@ public final class DragonBasicHuntingStrategy<T extends RideableDragonBase> impl
     private static final int SEARCH_PAUSE_TICKS = 20;
     private static final int MEMORY_TICKS = 80;
     private static final int PREY_WAIT_TICKS = 40;
+    private static final double SEARCH_SWIM_SPEED = 0.20D;
+    private static final double WATER_SURFACE_OFFSET = 0.05D;
     private final TagKey<EntityType<?>> preyTag;
     private final BooleanSupplier targetingAllowed;
     private final BiPredicate<T, Vec3> allowedDestination;
@@ -133,7 +135,8 @@ public final class DragonBasicHuntingStrategy<T extends RideableDragonBase> impl
                 && tickExploration(context)) return;
         if (dragon.isTakeoff() || dragon.isLanding() || dragon.getAIMovement().hasActiveLandingTransition()) return;
         if (destination != null && (now >= searchEndsAt || dragon.getAIMovement().hasFailed()
-                || DragonGroundRequest.Arrival.near(dragon).reached(dragon.position(), destination)
+                || !needsWaterEntry(dragon)
+                && DragonGroundRequest.Arrival.near(dragon).reached(dragon.position(), destination)
                 || dragon.isAerial() && dragon.getAIMovement().hasArrived())) {
             if (memorySource != null) preyMemory.searched(memorySource, now);
             destination = null;
@@ -200,30 +203,50 @@ public final class DragonBasicHuntingStrategy<T extends RideableDragonBase> impl
 
     private void moveSearch(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (dragon.isInWaterOrBubble() && dragon.canSwim() && dragon instanceof SemiAquaticDragon swimmer) {
+        if (needsWaterExit(dragon)) {
+            locomotion = "leaving-water";
+            context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.travel(
+                    DragonGroundRequest.travel(destination, false, DragonGroundRequest.Arrival.atPosition(1.0D))));
+        } else if (dragon.isInWaterOrBubble() && dragon.canSwim() && dragon instanceof SemiAquaticDragon swimmer) {
             locomotion = "swimming";
             context.memories().set(DragonMemories.MOVEMENT_INTENT,
-                    DragonMovementIntent.auto(destination, swimmer.getSwimSpeed()));
+                    DragonMovementIntent.auto(destination, swimmer.getSwimSpeed() * SEARCH_SWIM_SPEED));
         } else if (dragon.isAerial()) {
-            boolean landing = memorySource != null || waterDiet
-                    && dragon.level().getFluidState(BlockPos.containing(destination)).is(FluidTags.WATER);
+            boolean landing = memorySource != null || waterDiet && isWaterDestination(dragon);
             locomotion = landing ? "landing" : "flying";
             context.memories().set(DragonMemories.MOVEMENT_INTENT, landing
                     ? DragonMovementIntent.transitionToGround(destination,
                             dragon instanceof DragonAirCombatSettingsProvider settings
                                     ? settings.getAiAirCombatSettings().landingSpeed() : 1.0D)
                     : DragonMovementIntent.flight(DragonFlightRequest.cruise(destination, 1.0D)));
-        } else if (waterDiet && dragon.canSwim()
-                && dragon.level().getFluidState(BlockPos.containing(destination)).is(FluidTags.WATER)
-                && dragon.position().subtract(destination).horizontalDistanceSqr() <= 16.0D) {
+        } else if (needsWaterEntry(dragon)) {
             locomotion = "entering-water";
-            dragon.getAIMovement().moveIntoWater(destination);
+            context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.travel(
+                    DragonGroundRequest.travel(waterPosition(destination), false,
+                            DragonGroundRequest.Arrival.atPosition(1.0D))));
         } else {
             locomotion = "walking";
             context.memories().set(DragonMemories.MOVEMENT_INTENT,
                     DragonMovementIntent.ground(DragonGroundRequest.complete(destination, false,
                             DragonGroundRequest.Arrival.near(dragon))));
         }
+    }
+
+    private boolean needsWaterEntry(T dragon) {
+        return dragon.canSwim() && !dragon.isAerial() && !dragon.isInWaterOrBubble() && isWaterDestination(dragon);
+    }
+
+    private boolean needsWaterExit(T dragon) {
+        return dragon.canSwim() && !dragon.isAerial() && dragon.isInWaterOrBubble() && !isWaterDestination(dragon)
+                && !dragon.level().getFluidState(BlockPos.containing(destination)).is(FluidTags.WATER);
+    }
+
+    private boolean isWaterDestination(T dragon) {
+        return dragon.level().getFluidState(BlockPos.containing(waterPosition(destination))).is(FluidTags.WATER);
+    }
+
+    private static Vec3 waterPosition(Vec3 position) {
+        return position.subtract(0.0D, WATER_SURFACE_OFFSET, 0.0D);
     }
 
     private boolean tickExploration(DragonBrainContext<T> context) {

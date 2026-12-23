@@ -283,6 +283,17 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
                 .add(Biomes.SWAMP)
                 .add(Biomes.MANGROVE_SWAMP);
 
+        tag(ModTags.Biomes.BARBED_PAGIF_WARM)
+                .add(Biomes.LUKEWARM_OCEAN)
+                .add(Biomes.DEEP_LUKEWARM_OCEAN)
+                .add(Biomes.WARM_OCEAN)
+                .addOptional(rl("minecraft", "deep_warm_ocean"));
+
+        tag(ModTags.Biomes.HAS_BARBED_PAGIF)
+                .add(Biomes.OCEAN)
+                .add(Biomes.DEEP_OCEAN)
+                .addTag(ModTags.Biomes.BARBED_PAGIF_WARM);
+
         tag(ModTags.Biomes.HAS_MOSSBACK)
                 .addOptionalTag(rl("c", "jungle"))
                 .addOptionalTag(rl("c", "is_jungle"))

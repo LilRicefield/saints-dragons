@@ -123,6 +123,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_VOLITANS = tag("has_volitans");
         public static final TagKey<Biome> HAS_VOLITANS_FALLBACK = tag("has_volitans_fallback");
         public static final TagKey<Biome> HAS_MOOP = tag("has_moop");
+        public static final TagKey<Biome> BARBED_PAGIF_WARM = tag("barbed_pagif_warm");
+        public static final TagKey<Biome> HAS_BARBED_PAGIF = tag("has_barbed_pagif");
         public static final TagKey<Biome> HAS_MOSSBACK = tag("has_mossback");
         public static final TagKey<Biome> HAS_DRAGONHEART_ORE = tag("has_dragonheart_ore");
         public static final TagKey<Biome> HAS_DRAGONBLOOM = tag("has_dragonbloom");

@@ -22,6 +22,9 @@ public final class SaintsDragonsConfig {
     public static final int MOOP_SPAWN_WEIGHT_DEFAULT = 4;
     public static final int MOOP_MIN_GROUP_SIZE_DEFAULT = 1;
     public static final int MOOP_MAX_GROUP_SIZE_DEFAULT = 1;
+    public static final int BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT = 4;
+    public static final int BARBED_PAGIF_MIN_GROUP_SIZE_DEFAULT = 1;
+    public static final int BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT = 4;
 
     public static final int MOSSBACK_SPAWN_WEIGHT_DEFAULT = 10;
     public static final int MOSSBACK_MIN_GROUP_SIZE_DEFAULT = 1;
@@ -30,6 +33,7 @@ public final class SaintsDragonsConfig {
     public static final boolean VARASUCHUS_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean NULLJAW_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean MOOP_SPAWNING_ENABLED_DEFAULT = true;
+    public static final boolean BARBED_PAGIF_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean MOSSBACK_SPAWNING_ENABLED_DEFAULT = true;
     public static final boolean DRAGON_GRIEFING_ENABLED_DEFAULT = true;
     public static final boolean FIRE_DRAGON_BLOCK_IGNITION_ENABLED_DEFAULT = true;
@@ -49,6 +53,9 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.IntValue MOOP_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue MOOP_MIN_GROUP_SIZE;
     public static ConfigHelper.IntValue MOOP_MAX_GROUP_SIZE;
+    public static ConfigHelper.IntValue BARBED_PAGIF_SPAWN_WEIGHT;
+    public static ConfigHelper.IntValue BARBED_PAGIF_MIN_GROUP_SIZE;
+    public static ConfigHelper.IntValue BARBED_PAGIF_MAX_GROUP_SIZE;
 
     public static ConfigHelper.IntValue MOSSBACK_SPAWN_WEIGHT;
     public static ConfigHelper.IntValue MOSSBACK_MIN_GROUP_SIZE;
@@ -58,6 +65,7 @@ public final class SaintsDragonsConfig {
     public static ConfigHelper.BooleanValue VARASUCHUS_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue NULLJAW_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue MOOP_SPAWNING_ENABLED;
+    public static ConfigHelper.BooleanValue BARBED_PAGIF_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue MOSSBACK_SPAWNING_ENABLED;
     public static ConfigHelper.BooleanValue DRAGON_GRIEFING_ENABLED;
     public static ConfigHelper.BooleanValue FIRE_DRAGON_BLOCK_IGNITION_ENABLED;
@@ -112,6 +120,12 @@ public final class SaintsDragonsConfig {
         MOOP_SPAWN_WEIGHT = builder.defineInt("moopSpawnWeight", MOOP_SPAWN_WEIGHT_DEFAULT, 0, SPAWN_WEIGHT_MAX);
         MOOP_MIN_GROUP_SIZE = builder.defineInt("moopMinGroupSize", MOOP_MIN_GROUP_SIZE_DEFAULT, 1, 10);
         MOOP_MAX_GROUP_SIZE = builder.defineInt("moopMaxGroupSize", MOOP_MAX_GROUP_SIZE_DEFAULT, 1, 10);
+
+        builder.comment("Barbed Pagif spawn settings");
+        BARBED_PAGIF_SPAWNING_ENABLED = builder.defineBoolean("barbedPagifSpawningEnabled", BARBED_PAGIF_SPAWNING_ENABLED_DEFAULT);
+        BARBED_PAGIF_SPAWN_WEIGHT = builder.defineInt("barbedPagifSpawnWeight", BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT, 0, SPAWN_WEIGHT_MAX);
+        BARBED_PAGIF_MIN_GROUP_SIZE = builder.defineInt("barbedPagifMinGroupSize", BARBED_PAGIF_MIN_GROUP_SIZE_DEFAULT, 1, 10);
+        BARBED_PAGIF_MAX_GROUP_SIZE = builder.defineInt("barbedPagifMaxGroupSize", BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT, 1, 10);
 
         builder.comment("Mossback spawn settings");
         MOSSBACK_SPAWNING_ENABLED = builder.defineBoolean("mossbackSpawningEnabled", MOSSBACK_SPAWNING_ENABLED_DEFAULT);
@@ -186,6 +200,10 @@ public final class SaintsDragonsConfig {
 
     public static boolean isMoopSpawningEnabled() {
         return MOOP_SPAWNING_ENABLED == null || MOOP_SPAWNING_ENABLED.get();
+    }
+
+    public static boolean isBarbedPagifSpawningEnabled() {
+        return BARBED_PAGIF_SPAWNING_ENABLED == null || BARBED_PAGIF_SPAWNING_ENABLED.get();
     }
 
     public static boolean isMossbackSpawningEnabled() {

@@ -8,7 +8,6 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonDestinationMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementProgress;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonRetryState;
-import com.leon.saintsdragons.server.ai.navigation.PathNavigateGround;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.interfaces.SemiAquaticDragon;
 import com.leon.saintsdragons.util.version.Ids;
@@ -78,9 +77,6 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
         retries.reset();
         progress.reset();
         movementGeneration = -1L;
-        if (context.dragon().getNavigation() instanceof PathNavigateGround navigation) {
-            navigation.setWaterEntryAllowed(true);
-        }
         beginAttempt(context);
     }
 
@@ -88,6 +84,10 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
     protected void tick(DragonBrainContext<T> context) {
         if (target == null) {
             beginAttempt(context);
+            return;
+        }
+        if (context.dragon().getAIMovement().hasTravelFlight()) {
+            if (!requestTrip(context)) failAttempt(context, "flight-failed");
             return;
         }
         var path = context.dragon().getNavigation().getPath();
@@ -103,9 +103,6 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
     @Override
     protected void stop(DragonBrainContext<T> context) {
         if (movementGeneration >= 0) context.dragon().getAIMovement().stopIfMovementCommandCurrent(movementGeneration);
-        if (context.dragon().getNavigation() instanceof PathNavigateGround navigation) {
-            navigation.setWaterEntryAllowed(false);
-        }
         target = null;
         movementGeneration = -1L;
         context.dragon().combatManager.recordAiDecision("find-water", decision);
@@ -119,20 +116,27 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
     private void beginAttempt(DragonBrainContext<T> context) {
         if (!retries.beginAttempt(context.gameTime())) return;
         if (target == null) target = findWater(context);
-        T dragon = context.dragon();
         if (target == null || !validWater(context, target)) {
             failAttempt(context, "no-destination");
             return;
         }
-        Vec3 destination = Vec3.atBottomCenterOf(target);
-        if (!dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.complete(
-                destination, false, DragonGroundRequest.Arrival.atPosition(0.75D)))) {
+        if (!requestTrip(context)) {
             failAttempt(context, "route-rejected");
             return;
         }
+        decision = "approaching";
+    }
+
+    private boolean requestTrip(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        Vec3 destination = Vec3.atBottomCenterOf(target);
+        if (!dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.complete(
+                destination, false, DragonGroundRequest.Arrival.atPosition(0.75D)))) {
+            return false;
+        }
         movementGeneration = dragon.getAIMovement().getMovementCommandGeneration();
         progress.begin(destination, dragon.position(), context.gameTime(), 240, 80, 0.5D);
-        decision = "approaching";
+        return true;
     }
 
     private void failAttempt(DragonBrainContext<T> context, String reason) {

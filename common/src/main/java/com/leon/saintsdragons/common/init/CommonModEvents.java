@@ -24,6 +24,7 @@ import com.leon.saintsdragons.server.entity.draconianswarm.Whettled;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
 import com.leon.saintsdragons.server.entity.dragons.Mossback;
 import com.leon.saintsdragons.server.entity.otheranimals.Moop;
+import com.leon.saintsdragons.server.entity.otheranimals.BarbedPagif;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
@@ -62,6 +63,7 @@ public final class CommonModEvents {
         registrar.accept(ModEntities.WINGED.get(), Winged.createAttributes());
         registrar.accept(ModEntities.WHETTLED.get(), Whettled.createAttributes());
         registrar.accept(ModEntities.MOOP.get(), Moop.createAttributes());
+        registrar.accept(ModEntities.BARBED_PAGIF.get(), BarbedPagif.createAttributes());
         registrar.accept(ModEntities.MOSSBACK.get(), Mossback.createAttributes());
         registrar.accept(ModEntities.IVY_THE_DRAGON_MERCHANT.get(), IvyTheDragonMerchant.createAttributes());
     }
@@ -135,6 +137,12 @@ public final class CommonModEvents {
                 SpawnPlacements.Type.IN_WATER,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Moop::canSpawnHere
+        );
+        registrar.register(
+                ModEntities.BARBED_PAGIF.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BarbedPagif::canSpawnHere
         );
         registrar.register(
                 ModEntities.MOSSBACK.get(),

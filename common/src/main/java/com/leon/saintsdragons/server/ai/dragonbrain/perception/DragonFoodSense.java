@@ -110,7 +110,8 @@ public final class DragonFoodSense {
     }
 
     public static boolean canEat(DragonEntity dragon, ItemEntity item) {
-        return Math.abs(item.getY() - dragon.getY()) <= 1.5D
+        double reach = dragon.canSwim() && dragon.isInWaterOrBubble() ? Math.max(1.5D, dragon.getBbHeight()) : 1.5D;
+        return Math.abs(item.getY() - dragon.getY()) <= reach
                 && clearRay(dragon, dragon.position().add(0.0D, Math.min(0.5D, dragon.getBbHeight() * 0.5D), 0.0D),
                 item.getBoundingBox().getCenter());
     }

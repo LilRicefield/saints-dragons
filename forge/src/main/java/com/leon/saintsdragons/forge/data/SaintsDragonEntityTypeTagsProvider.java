@@ -82,6 +82,7 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(EntityType.TROPICAL_FISH);
 
         tag(ModTags.EntityTypes.VOLITANS_HUNT_PREY)
+                .add(ModEntities.BARBED_PAGIF.get())
                 .add(EntityType.COD)
                 .add(EntityType.PUFFERFISH)
                 .add(EntityType.SALMON)
@@ -101,7 +102,7 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(ModEntities.VOLITANS.get());
 
         tag(ModTags.EntityTypes.IMMUNE_TO_FIRE);
-        tag(ModTags.EntityTypes.IMMUNE_TO_POISON);
+        tag(ModTags.EntityTypes.IMMUNE_TO_POISON).add(ModEntities.BARBED_PAGIF.get());
 
         tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)
                 .add(ModEntities.ATROXIIA.get())
