@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.ai;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightSpace;
+import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -100,6 +102,12 @@ public final class DragonTargetingHelper {
 
     public static boolean isVillageDefender(Entity entity) {
         return entity instanceof AbstractVillager || entity instanceof IronGolem;
+    }
+
+    public static boolean isProtectedFromDragons(Entity entity) {
+        return entity instanceof IvyTheDragonMerchant
+                || isVillageDefender(entity) && entity.level() instanceof ServerLevel level
+                && level.isRaided(entity.blockPosition());
     }
 
     public static boolean isActiveRaidTarget(LivingEntity target) {

@@ -31,5 +31,8 @@ Press [{attack}] to perform a stomp. A quake that launches nearby enemies into t
 # Leaping Body Slam (Grounded/In Titan's Ascension)
 Double-tap [{forward}] to perform a forward leap and crashes down, flinging enemies away.
 
+# Steady Pitch (Aerial)
+Hold [{use}]. Keeps Ignivorus level while you look up or down.
+
 # Flex (Grounded)
 Press [{flex}]. A roar to show off, with its own version in Titan form. Just for show.

@@ -28,5 +28,8 @@ Double-tap [{forward}]. A quick lunge that strikes anything in its path.
 # Dodge (Grounded)
 Double-tap [{left}], [{right}] or [{back}]. Sidesteps or hops back out of harm's way. Dodging back can also shoot out three poisonous quills.
 
+# Steady Pitch (Aerial/Underwater)
+Hold [{use}]. Keeps Volitans level while you look up or down.
+
 # Flex (Grounded)
 Press [{flex}]. Volitans shows off with a roar.

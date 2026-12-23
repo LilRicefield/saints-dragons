@@ -28,5 +28,8 @@ Press [{channel}]. A claw strike.
 # Savage Rush (Grounded/Unshackled)
 Double-tap [{forward}]. A clawing dash that replaces Tailrush.
 
+# Steady Pitch (Underwater)
+Hold [{use}]. Keeps Varasuchus level while you look up or down.
+
 # Flex (Grounded)
 Press [{flex}]. A roar to show off, with its own version while Unshackled.

@@ -3231,7 +3231,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public boolean isAlly(Entity entity) {
         return entity != null
-                && (DragonTargetingHelper.isVillageDefender(entity)
+                && (DragonTargetingHelper.isProtectedFromDragons(entity)
                 || CompanionCombatRules.isTrusted(entity, getOwnerUUID(), level())
                 || super.isAlliedTo(entity));
     }

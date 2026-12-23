@@ -25,5 +25,8 @@ Double-tap [{left}], [{right}] or [{back}]. Snaps aside or hops back out of harm
 # Thunderfall (Aerial)
 Dive into the ground at speed. The impact sends out a shockwave, and the faster the dive, the harder it hits.
 
+# Steady Pitch (Aerial)
+Hold [{use}]. Keeps Raevyx level while you look up or down.
+
 # Flex (Grounded)
 Press [{flex}]. Raevyx shows off with roar.

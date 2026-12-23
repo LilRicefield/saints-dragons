@@ -22,5 +22,8 @@ Hold [{channel}]. A focused triple-strike that freezes the target and drives it 
 # Slither (Grounded)
 Double-tap [{forward}]. Atroxiia surges forward, knocking aside anything in its path.
 
+# Steady Pitch (Underwater)
+Hold [{use}]. Keeps Atroxiia level while you look up or down.
+
 # Flex (Grounded)
 Press [{flex}]. Atroxiia shows off with a roar.

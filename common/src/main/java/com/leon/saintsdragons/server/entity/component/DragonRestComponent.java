@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.component;
 
+import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonRestNeeds;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonRestTuning;
@@ -263,7 +264,7 @@ public final class DragonRestComponent {
         lastSound = sound;
         if (sound.sourceUuid() != null && dragon.level() instanceof ServerLevel level) {
             Entity source = level.getEntity(sound.sourceUuid());
-            if (source == dragon || source != null && (dragon.isAlly(source)
+            if (source == dragon || source != null && (dragon.isAlly(source) || DragonTargetingHelper.isVillageDefender(source)
                     || source instanceof LivingEntity living && dragon.isOwnedBy(living))) {
                 return;
             }
@@ -276,7 +277,8 @@ public final class DragonRestComponent {
         double radius = CROWD_RADIUS + dragon.getBbWidth() * 0.5D;
         for (LivingEntity other : dragon.level().getEntitiesOfClass(LivingEntity.class,
                 dragon.getBoundingBox().inflate(radius), entity -> entity != dragon && entity.isAlive())) {
-            if (dragon.isAlly(other) || dragon.isOwnedBy(other) || other.getVehicle() == dragon
+            if (dragon.isAlly(other) || DragonTargetingHelper.isVillageDefender(other)
+                    || dragon.isOwnedBy(other) || other.getVehicle() == dragon
                     || other instanceof Player player && player.isSpectator()) {
                 continue;
             }

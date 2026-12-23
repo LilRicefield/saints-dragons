@@ -16,5 +16,8 @@ Hold [{channel}]. Cindervane's body bursts into flame, burning anything close. W
 # Martyrfall (Aerial)
 With Kindle lit, crash into the ground from a height. The blast scorches everything nearby, but Cindervane gets hurt too.
 
+# Steady Pitch (Aerial)
+Hold [{use}]. Keeps Cindervane level while you look up or down.
+
 # Flex (Grounded)
 Press [{flex}]. Cindervane shows off with a roar.
