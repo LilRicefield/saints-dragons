@@ -67,12 +67,16 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(EntityType.SALMON);
 
         tag(ModTags.EntityTypes.IGNIVORUS_HUNT_PREY)
+                .add(EntityType.COD)
                 .add(EntityType.COW)
                 .add(EntityType.PIG)
+                .add(EntityType.SALMON)
                 .add(EntityType.SHEEP);
 
         tag(ModTags.EntityTypes.RAEVYX_HUNT_PREY)
+                .add(EntityType.COD)
                 .add(EntityType.PIG)
+                .add(EntityType.SALMON)
                 .add(EntityType.SHEEP);
 
         tag(ModTags.EntityTypes.VARASUCHUS_HUNT_PREY)
@@ -92,12 +96,16 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
         tag(ModTags.EntityTypes.SYLVESTRIA_HUNT_PREY)
                 .add(EntityType.CHICKEN)
                 .add(EntityType.COW)
+                .add(EntityType.PIG)
+                .add(EntityType.RABBIT)
                 .add(EntityType.SHEEP);
 
         tag(ModTags.EntityTypes.ATROXIIA_HUNT_PREY)
                 .add(EntityType.CHICKEN)
+                .add(EntityType.COD)
                 .add(EntityType.COW)
                 .add(EntityType.PIG)
+                .add(EntityType.SALMON)
                 .add(EntityType.SHEEP);
 
         tag(ModTags.EntityTypes.HAKUGUMA_HUNT_PREY)

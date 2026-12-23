@@ -101,6 +101,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
             if (success) {
                 dragon.tame(player);
                 dragon.setOrderedToSit(true);
+                dragon.setCommand(1);
                 dragon.level().broadcastEntityEvent(dragon, (byte) 7);  // Hearts
                 DragonAdvancements.TAME_VARASUCHUS.award(player);
             } else {
@@ -264,6 +265,7 @@ public class VarasuchusInteractionHandler extends AbstractDragonInteractionHandl
                 () -> {
                     dragon.tame(player);
                     dragon.setOrderedToSit(true);
+                    dragon.setCommand(1);
                     DragonAdvancements.TAME_VARASUCHUS.award(player);
                 }
         );

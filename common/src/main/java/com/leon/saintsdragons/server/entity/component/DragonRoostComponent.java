@@ -106,7 +106,12 @@ public final class DragonRoostComponent {
         return dragon.wantsToSleep()
                 || (!dragon.isTame()
                 && hasTerritory()
-                && dragon.getSleepPreferences().canSleepDuringConditions(dragon.level()));
+                && isBedtime());
+    }
+
+    private boolean isBedtime() {
+        return dragon.getSleepPreferences().canSleepDuringConditions(dragon.level())
+                && (!dragon.isDrivenByHunger() || dragon.wantsToSleep());
     }
 
     public int getSleepSettleTicks() {
@@ -153,8 +158,7 @@ public final class DragonRoostComponent {
 
     public boolean shouldSuspendWandering() {
         return hasTerritory()
-                && (isOutsideTerritory()
-                || dragon.getSleepPreferences().canSleepDuringConditions(dragon.level()));
+                && (isOutsideTerritory() || isBedtime());
     }
 
     private void tryInitializeHomeFromContainingStructure() {

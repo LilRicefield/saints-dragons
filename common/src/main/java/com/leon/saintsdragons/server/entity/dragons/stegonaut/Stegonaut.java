@@ -681,6 +681,11 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
 
     @Override
+    public boolean supportsForaging() {
+        return false;
+    }
+
+    @Override
     public boolean supportsSleep() {
         return true;
     }
@@ -1020,7 +1025,7 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
             this.setCommand(restoredCommand);
         }
         boolean restoredOrderedSit = tag.contains("StegonautOrderedSit")
-                ? tag.getBoolean("StegonautOrderedSit")
+                ? tag.getBoolean("StegonautOrderedSit") || this.isTame() && restoredCommand == 1
                 : restoredCommand == 1;
         grumbleCooldown = tag.getInt("GrumbleCooldown");
         if (tag.contains("FeedingCooldownTicks")) {

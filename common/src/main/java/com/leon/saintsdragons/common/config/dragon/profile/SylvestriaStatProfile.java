@@ -126,46 +126,21 @@ public final class SylvestriaStatProfile {
         public static final int TAME_PROGRESS_MEMORY_TICKS = 2400;
         public static final double TAME_NOTICE_RANGE = 16.0D;
         public static final double TAME_NOTICE_VERTICAL_RANGE = 4.0D;
-        public static final int HUNT_START_HUNGER = 60;
         public static final int HUNGER_DECAY_INTERVAL_TICKS = 1200;
         public static final int HUNT_ASSESS_TICKS = 40;
-        public static final int HUNT_PROGRESS_TIMEOUT_TICKS = 200;
-        public static final int HUNT_RETRY_TICKS = 600;
         public static final int HUNT_MAX_GROUP_SIZE = 2;
         public static final double HUNT_COMPANION_RADIUS = 10.0D;
         public static final double HUNT_RUSH_DISTANCE = 9.0D;
-        public static final float HUNT_LOOK_TURN_DEGREES = 30.0F;
-        public static final int HUNT_ATTACK_CADENCE_TICKS = 20;
-        public static final double HUNT_GROUND_ARRIVAL_RADIUS = 2.0D;
-        public static final double HUNT_AIR_SPEED = 0.6D;
-        public static final double HUNT_AIR_CLEARANCE = 0.75D;
-        public static final double HUNT_AIR_MIN_CLEARANCE = 0.25D;
-        public static final double HUNT_AIR_TARGET_PADDING = 0.5D;
-        public static final double HUNT_AIR_ARRIVAL_RADIUS = 0.15D;
-        public static final int HUNT_AIR_REPATH_TICKS = 5;
-        public static final float FOOD_BASE_DESIRE = 0.45F;
-        public static final float FOOD_HUNGER_DESIRE = 0.5F;
+        public static final int BERRY_RETRY_TICKS = 600;
+        public static final int BERRY_TRIP_MAX_TICKS = 400;
         public static final float PERCH_BASE_DESIRE = 0.35F;
         public static final float PERCH_SLEEP_DESIRE = 0.2F;
         public static final float PERCH_HUNGER_PENALTY = 0.2F;
-        public static final int FOOD_SCAN_INTERVAL_TICKS = 5;
-        public static final int FOOD_MEMORY_TICKS = 80;
-        public static final int FOOD_SEARCH_INTERVAL_TICKS = 20;
-        public static final int FOOD_SEARCH_MAX_TICKS = 200;
-        public static final int FOOD_SEARCH_RANGE = 16;
-        public static final int FOOD_SEARCH_HEIGHT = 16;
-        public static final int HUNTING_GROUND_RADIUS = 32;
-        public static final int HUNTING_GROUND_MEMORY_TICKS = 20 * 30;
         public static final int BERRY_SCAN_INTERVAL_TICKS = 30;
         public static final int BERRY_SCAN_RADIUS = 12;
         public static final int BERRY_SCAN_HEIGHT = 5;
         public static final int BERRY_SCAN_DEPTH_FROM_AIR = Mth.ceil(Entity.PREFERRED_FLIGHT_ALTITUDE) + BERRY_SCAN_HEIGHT;
         public static final double BERRY_EAT_RANGE = 3.0D;
-        public static final double BERRY_WALK_ONLY_RANGE = 16.0D;
-        public static final int FOOD_MOVEMENT_STALL_TICKS = 80;
-        public static final int FOOD_FLIGHT_RETRY_TICKS = 200;
-        public static final int FOOD_FLIGHT_MAX_TICKS = 200;
-        public static final double FOOD_WATER_SPEED = 0.25D;
 
         private Wild() {
         }
@@ -251,7 +226,7 @@ public final class SylvestriaStatProfile {
         public static final double EXTRA_RANGE = 24.0D;
         public static final int TARGET_ATTEMPTS = 8;
         public static final DragonFlightBehaviorProfile PROFILE = new DragonFlightBehaviorProfile(
-                100, 64.0D, 200, 10, 10, 10, 1, 1, 1, 200, 200, 200);
+                100, 64.0D, 200, 10, 10, 10, 40, 40, 40, 200, 200, 200);
 
         private AutonomousFlightBehaviour() {
         }

@@ -74,6 +74,17 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         this.autonomousFlight = autonomousFlight;
     }
 
+    protected ReturnToRoostBehaviour(double swimSpeedModifier, float swimTurnSpeed) {
+        super(Map.of(DragonMemories.MOVEMENT_INTENT, MemoryStatus.REGISTERED));
+        this.arrivalRadius = 0.0D;
+        this.arrivalRadiusSqr = 0.0D;
+        this.territoryRadiusSqr = 0.0D;
+        this.territoryReturnRadiusSqr = 0.0D;
+        this.swimSpeedModifier = swimSpeedModifier;
+        this.swimTurnSpeed = swimTurnSpeed;
+        this.autonomousFlight = null;
+    }
+
     @Override
     public DragonBehaviourInterruption interruptionType() {
         return DragonBehaviourInterruption.RETURN_HOME;
@@ -95,7 +106,7 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         return wantsToReturn(context);
     }
 
-    private boolean wantsToReturn(DragonBrainContext<T> context) {
+    protected boolean wantsToReturn(DragonBrainContext<T> context) {
         if (context.dragon().isInLove()) {
             return false;
         }
@@ -109,8 +120,11 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         if (routeRetryRequested || context.dragon().isInLove()) {
             return false;
         }
-        boolean returningForSleep = shouldReturnForSleep(context);
-        if (returningForSleep) {
+        return stillReturning(context);
+    }
+
+    protected boolean stillReturning(DragonBrainContext<T> context) {
+        if (shouldReturnForSleep(context)) {
             return needsSleepReturnMovement(context);
         }
         if (!returningToTerritory && isOutsideTerritory(context, territoryRadiusSqr)) {
@@ -186,23 +200,19 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
 
     private void updateReturnMovement(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (routeRetryRequested || !context.memories().has(DragonMemories.HOME)) {
+        GlobalPos destination = destination(context);
+        if (routeRetryRequested || destination == null) {
             return;
         }
-        boolean returningForSleep = shouldReturnForSleep(context);
         boolean wet = dragon.isInWaterOrBubble();
-        boolean needsMovement = returningForSleep
-                ? needsSleepReturnMovement(context)
-                : wet || dragon.isAerial() || isOutsideTerritory(context, territoryReturnRadiusSqr);
-        if (!needsMovement) {
-            setReturnPhase(ReturnPhase.ARRIVED,
-                    returningForSleep ? "inside-sleep-radius" : "inside-territory-return-radius");
+        if (!needsMovement(context)) {
+            setReturnPhase(ReturnPhase.ARRIVED, "inside-return-radius");
             stopReturnMovement(context);
             return;
         }
 
         DragonAIMovementController movement = dragon.getAIMovement();
-        Vec3 target = Vec3.atBottomCenterOf(getDestination(context, returningForSleep).pos());
+        Vec3 target = Vec3.atBottomCenterOf(destination.pos());
         if (movement.hasTravelFlight() && requestTrip(context, target)) {
             setReturnPhase(dragon.isAerial() ? ReturnPhase.AIR_ROUTE : ReturnPhase.WATER_ROUTE, "travel-crossing");
             return;
@@ -228,13 +238,29 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         setReturnPhase(ReturnPhase.GROUND_ROUTE, "path-to-final-destination");
     }
 
+    protected boolean needsMovement(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        return shouldReturnForSleep(context)
+                ? needsSleepReturnMovement(context)
+                : dragon.isInWaterOrBubble() || dragon.isAerial()
+                || isOutsideTerritory(context, territoryReturnRadiusSqr);
+    }
+
+    protected @Nullable GlobalPos destination(DragonBrainContext<T> context) {
+        return getDestination(context, shouldReturnForSleep(context));
+    }
+
+    protected double arrivalRadius(T dragon) {
+        return arrivalRadius;
+    }
+
     private boolean requestTrip(DragonBrainContext<T> context, Vec3 target) {
         T dragon = context.dragon();
         context.memories().erase(DragonMemories.MOVEMENT_INTENT);
         context.memories().erase(DragonMemories.WALK_TARGET);
         if (Double.isNaN(attemptStartDistance)) attemptStartDistance = dragon.position().distanceTo(target);
         return dragon.getAIMovement().requestTravelMovement(DragonGroundRequest.travel(
-                target, false, DragonGroundRequest.Arrival.atPosition(arrivalRadius)));
+                target, false, DragonGroundRequest.Arrival.atPosition(arrivalRadius(dragon))));
     }
 
     private void swimUntilRetry(T dragon, Vec3 target) {

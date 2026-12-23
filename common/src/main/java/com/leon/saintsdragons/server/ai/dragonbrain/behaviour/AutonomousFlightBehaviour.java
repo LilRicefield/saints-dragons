@@ -20,6 +20,9 @@ import java.util.Map;
 
 public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends DragonBehaviour<T> {
     private static final int STUCK_RETARGET_TICKS = 20;
+    private static final double FORAGING_MIN_RANGE = 24.0D;
+    private static final double FORAGING_EXTRA_RANGE = 40.0D;
+    private static final int FORAGING_TARGET_ATTEMPTS = 10;
     protected final DragonFlightBehaviorProfile profile;
     private final double cruiseSpeed;
     private final int takeoffAnimationTicks;
@@ -182,6 +185,10 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
         }
     }
 
+    protected final boolean isGroundedByTaming(T dragon) {
+        return dragon.isTame() && !dragon.isForaging();
+    }
+
     protected boolean canUseAutonomousFlight(T dragon) {
         LivingEntity target = dragon.getTarget();
         return !dragon.isBaby()
@@ -236,6 +243,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     }
 
     protected Vec3 findCruiseTarget(T dragon) {
+        if (dragon.isForaging()) return findCruiseTarget(dragon, FORAGING_MIN_RANGE, FORAGING_EXTRA_RANGE);
         return findCruiseTarget(dragon, getCruiseMinRange(dragon), getCruiseExtraRange(dragon));
     }
 
@@ -244,7 +252,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
     }
 
     protected Vec3 findCruiseTarget(T dragon, double minimumRange, double extraRange) {
-        int attempts = Math.max(1, getCruiseTargetAttempts(dragon));
+        int attempts = Math.max(dragon.isForaging() ? FORAGING_TARGET_ATTEMPTS : 1, getCruiseTargetAttempts(dragon));
         for (int attempt = 0; attempt < attempts; attempt++) {
             currentCruiseDive = false;
             Vec3 cruiseTarget = usesAmbientCourse(dragon) && attempt == 0
@@ -259,7 +267,8 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
                 currentCruiseDive = diveTarget != cruiseTarget;
                 target = adjustCruiseTarget(dragon, diveTarget);
             }
-            if (target != null && isCruiseTargetAllowed(dragon, target) && dragon.isValidStandardFlightTarget(target)) {
+            if (target != null && !dragon.isBeyondForagingRange(target) && isCruiseTargetAllowed(dragon, target)
+                    && dragon.isValidStandardFlightTarget(target)) {
                 return target;
             }
         }

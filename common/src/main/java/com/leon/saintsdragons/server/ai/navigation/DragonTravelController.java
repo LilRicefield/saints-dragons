@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.navigation;
 import com.leon.saintsdragons.server.ai.DragonAirCombatHelper;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourEligibility;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
@@ -82,6 +83,7 @@ final class DragonTravelController {
         boolean waterAhead = terrain.waterSpan() > 0;
         if (!wet && profile.prefersFlight(terrain, wetTarget) && now >= flightRetryAt
                 && !request.arrival().reached(dragon.position(), request.target())
+                && !DragonWaterCombatProfile.isFishing(dragon, dragon.getTarget())
                 && longTrip(request.target()) && tryCrossingFlight(request, terrain, now)) {
             return continueFlight(request, now);
         }
@@ -244,8 +246,7 @@ final class DragonTravelController {
     }
 
     private boolean needsAir() {
-        return !dragon.canSwim() && dragon.isEyeInFluid(FluidTags.WATER)
-                && dragon.getAirSupply() < dragon.getMaxAirSupply() / 4;
+        return DragonWaterCombatProfile.needsAir(dragon);
     }
 
     boolean approachingShore() {

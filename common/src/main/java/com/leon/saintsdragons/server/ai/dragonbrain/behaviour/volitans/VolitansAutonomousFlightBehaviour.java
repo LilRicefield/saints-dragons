@@ -12,7 +12,7 @@ public class VolitansAutonomousFlightBehaviour extends AutonomousFlightBehaviour
 
     @Override
     protected boolean canUseAutonomousFlight(Volitans dragon) {
-        if (!super.canUseAutonomousFlight(dragon) || dragon.isTame()) {
+        if (!super.canUseAutonomousFlight(dragon) || isGroundedByTaming(dragon)) {
             return false;
         }
         return canFlyOutsideCombat(dragon);
@@ -20,7 +20,7 @@ public class VolitansAutonomousFlightBehaviour extends AutonomousFlightBehaviour
 
     @Override
     protected boolean canContinueAutonomousFlight(Volitans dragon) {
-        if (!super.canContinueAutonomousFlight(dragon) || dragon.isBaby() || dragon.isTame()) {
+        if (!super.canContinueAutonomousFlight(dragon) || dragon.isBaby() || isGroundedByTaming(dragon)) {
             return false;
         }
         return canFlyOutsideCombat(dragon);
@@ -28,7 +28,7 @@ public class VolitansAutonomousFlightBehaviour extends AutonomousFlightBehaviour
 
     @Override
     protected boolean shouldLandWhenAutonomousFlightBlocked(Volitans dragon) {
-        return dragon.isTame()
+        return isGroundedByTaming(dragon)
                 || dragon.isBurrowing()
                 || dragon.isInWater()
                 || dragon.isInWaterOrBubble()

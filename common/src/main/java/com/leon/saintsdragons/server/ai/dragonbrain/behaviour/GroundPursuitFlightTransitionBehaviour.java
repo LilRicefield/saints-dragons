@@ -260,6 +260,7 @@ public class GroundPursuitFlightTransitionBehaviour<
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         if (target == null
                 || DragonWaterCombatProfile.prefersFlight(dragon, target)
+                && !DragonWaterCombatProfile.isFishing(dragon, target)
                 || !DragonAirCombatHelper.isValidCombatTarget(dragon, target)
                 || dragon.isBaby()
                 || dragon.isVehicle()

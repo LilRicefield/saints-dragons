@@ -23,7 +23,7 @@ public class CindervaneAutonomousFlightBehaviour extends AutonomousFlightBehavio
     @Override
     protected boolean canUseAutonomousFlight(Cindervane dragon) {
         if (!super.canUseAutonomousFlight(dragon)
-                || dragon.isTame()
+                || isGroundedByTaming(dragon)
                 || isGroundedPackFollower(dragon)
                 || dragon.isInWater()
                 || dragon.isInWaterOrBubble()
@@ -38,7 +38,7 @@ public class CindervaneAutonomousFlightBehaviour extends AutonomousFlightBehavio
     @Override
     protected boolean canContinueAutonomousFlight(Cindervane dragon) {
         if (!super.canContinueAutonomousFlight(dragon)
-                || dragon.isTame()
+                || isGroundedByTaming(dragon)
                 || isGroundedPackFollower(dragon)
                 || dragon.isInWater()
                 || dragon.isInWaterOrBubble()
@@ -55,7 +55,7 @@ public class CindervaneAutonomousFlightBehaviour extends AutonomousFlightBehavio
         return dragon.isInWater()
                 || dragon.isInWaterOrBubble()
                 || dragon.isInLava()
-                || dragon.isTame()
+                || isGroundedByTaming(dragon)
                 || dragon.hasNearbyAssignedBabies(Cindervane.class) && !dragon.isOverStandardFlightDanger();
     }
 

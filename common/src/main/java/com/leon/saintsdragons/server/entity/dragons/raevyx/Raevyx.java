@@ -3287,9 +3287,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 switchToGroundNavigation();
                 postStandUnlockTicks = Math.max(postStandUnlockTicks, 20);
             }
-            if (this.getCommand() == 1) {
-                this.setCommand(0);
-            }
         }
     }
 

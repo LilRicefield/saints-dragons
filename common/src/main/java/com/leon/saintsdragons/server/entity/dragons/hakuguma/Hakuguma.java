@@ -280,6 +280,11 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
     }
 
     @Override
+    public boolean huntsOnLandOnly() {
+        return true;
+    }
+
+    @Override
     public boolean isAdditionalPassiveHuntAbility(DragonAbilityType<?, ?> abilityType) {
         return abilityType == ModAbilities.HAKUGUMA_CLAW_COMBO;
     }

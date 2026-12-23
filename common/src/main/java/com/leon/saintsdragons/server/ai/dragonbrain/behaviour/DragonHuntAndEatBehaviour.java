@@ -13,6 +13,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonFoodSense;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonFoodSenseProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -73,6 +74,9 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
 
     public static boolean shouldRetainHuntTarget(DragonEntity dragon) {
         return !dragon.isHuntFoodPursuitActive()
+                && !dragon.isReturningFromForaging()
+                && !DragonWaterCombatProfile.needsAir(dragon)
+                && !(dragon.huntsOnLandOnly() && DragonWaterCombatProfile.isFishing(dragon, dragon.getTarget()))
                 && SaintsDragonsConfig.HUNGER_DECAY_ENABLED.get()
                 && dragon.isHungry();
     }
@@ -299,7 +303,9 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
 
     private void requestFoodMovement(DragonBrainContext<T> context, Vec3 position, boolean inWater) {
         T dragon = context.dragon();
-        if (dragon.isAerial() && !dragon.isInWaterOrBubble()) {
+        boolean wet = dragon.isInWaterOrBubble();
+        boolean crossing = dragon.getAIMovement().hasTravelFlight();
+        if (dragon.isAerial() && !wet && !crossing) {
             context.memories().set(
                     DragonMemories.MOVEMENT_INTENT,
                     DragonMovementIntent.transitionToGround(position,
@@ -308,14 +314,14 @@ public final class DragonHuntAndEatBehaviour<T extends RideableDragonBase> exten
             );
             return;
         }
-        if (dragon.canSwim() && !dragon.isAerial() && inWater != dragon.isInWaterOrBubble()) {
+        if (crossing || !dragon.isAerial() && (dragon.canSwim() ? inWater != wet : inWater || wet)) {
             context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.travel(
                     DragonGroundRequest.travel(position, false, DragonGroundRequest.Arrival.atPosition(1.0D))));
             return;
         }
         context.memories().set(
                 DragonMemories.MOVEMENT_INTENT,
-                !dragon.isAerial() && !dragon.isInWaterOrBubble()
+                !dragon.isAerial() && !wet
                         ? DragonMovementIntent.ground(DragonGroundRequest.travel(
                                 position, false, DragonGroundRequest.Arrival.atPosition(1.0D)))
                         : DragonMovementIntent.auto(position, WATER_MOVE_SPEED)

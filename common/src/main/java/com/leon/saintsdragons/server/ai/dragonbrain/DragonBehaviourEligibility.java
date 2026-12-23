@@ -24,7 +24,8 @@ public final class DragonBehaviourEligibility {
             if (!policy.blockers.contains(blocker)) continue;
             boolean blocked = switch (blocker) {
                 case RIDDEN -> dragon.isVehicle() || dragon.isPassenger();
-                case SITTING -> dragon.isOrderedToSit() || dragon.isInSittingPose() || dragon.isInSitTransition();
+                case SITTING -> dragon.isOrderedToSit() || dragon.isInSittingPose() || dragon.isInSitTransition()
+                        || dragon.isRisingToForage();
                 case SLEEPING -> dragon.isSleepLocked();
                 case BREEDING -> dragon.isInLove();
                 case COMBAT -> dragon.isAggressive() || dragon.getTarget() != null && dragon.getTarget().isAlive();

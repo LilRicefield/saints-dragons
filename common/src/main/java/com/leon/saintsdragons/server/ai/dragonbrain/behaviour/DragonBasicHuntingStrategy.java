@@ -39,6 +39,7 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
     private static final int PREY_WAIT_TICKS = 40;
     private static final double SEARCH_SWIM_SPEED = 0.20D;
     private static final double WATER_SURFACE_OFFSET = 0.05D;
+    private static final int WATER_SEARCH_RADIUS = 24;
     private final TagKey<EntityType<?>> preyTag;
     private final BooleanSupplier targetingAllowed;
     private final BiPredicate<T, Vec3> allowedDestination;
@@ -78,6 +79,7 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
     @Override
     public String rejection(DragonBrainContext<T> context) {
         if (!context.dragon().canPursueHuntFood()) return "food-unavailable";
+        if (context.dragon().isReturningFromForaging()) return "returning-to-seat";
         return targetingAllowed.getAsBoolean()
                 ? DragonBehaviourEligibility.rejection(context.dragon(), DragonBehaviourEligibility.AMBIENT)
                 : "targeting-reserved";
@@ -98,7 +100,7 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
         long now = context.gameTime();
         preyMemory.expire(now, MEMORY_TICKS);
         if (context.utilities().food().nearest(dragon,
-                item -> allowedDestination.test(dragon, item.position())) != null) {
+                item -> canSearch(dragon, item.position())) != null) {
             stopExploration(context);
             context.memories().eraseOwned(DragonMemories.FOOD_SEARCH_PREY);
             observedPrey = null;
@@ -109,7 +111,8 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
             nextScanAt = now + SCAN_INTERVAL_TICKS;
             LivingEntity visible = dragon.getVision().nearest(LivingEntity.class,
                     prey -> DragonPreySearchMemory.isPrey(dragon, prey, preyTag)
-                            && !preyMemory.isRejected(prey.getUUID()) && allowedDestination.test(dragon, prey.position()));
+                            && !preyMemory.isRejected(prey.getUUID()) && canSearch(dragon, prey.position())
+                            && prefersPrey(dragon, prey.getUUID(), prey.position()));
             if (visible != null && visible == observedPrey && now >= preyWaitUntil) {
                 preyMemory.reject(visible.getUUID(), now + SEARCH_DURATION_TICKS);
                 visible = null;
@@ -157,11 +160,20 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
         }
     }
 
+    protected boolean prefersPrey(T dragon, UUID prey, Vec3 position) {
+        return true;
+    }
+
+    private boolean canSearch(T dragon, Vec3 position) {
+        return allowedDestination.test(dragon, position) && !dragon.isBeyondForagingRange(position);
+    }
+
     private void chooseSearchDestination(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         DragonVision.Observation memory = preyMemory.nearest(dragon, dragon.getVision().recentObservations(),
                 preyTag, context.gameTime(), MEMORY_TICKS,
-                observation -> allowedDestination.test(dragon, observation.position()));
+                observation -> canSearch(dragon, observation.position())
+                        && prefersPrey(dragon, observation.uuid(), observation.position()));
         if (memory != null) {
             destination = memory.position();
             memorySource = memory.uuid();
@@ -169,11 +181,12 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
             return;
         }
         memorySource = null;
-        destination = randomSearchDestination(dragon);
+        destination = randomSearchDestination(context);
         decision = destination == null ? "no-search-route" : "exploring-for-food";
     }
 
-    private @Nullable Vec3 randomSearchDestination(T dragon) {
+    private @Nullable Vec3 randomSearchDestination(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
         if (dragon.isInWaterOrBubble() && dragon.canSwim() && dragon instanceof SemiAquaticDragon) {
             for (int attempt = 0; attempt < 12; attempt++) {
                 Vec3 point = dragon.position().add(dragon.getRandom().nextInt(33) - 16,
@@ -181,24 +194,35 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
                 BlockPos block = BlockPos.containing(point);
                 if (dragon.level().hasChunkAt(block) && dragon.level().getFluidState(block).is(FluidTags.WATER)
                         && dragon.level().noCollision(dragon, dragon.getBoundingBox().move(point.subtract(dragon.position())))
-                        && allowedDestination.test(dragon, point)) return point;
+                        && canSearch(dragon, point)) return point;
             }
-            return null;
         }
-        if (waterDiet && DragonLandingSites.canLandOnWater(dragon)) {
-            Vec3 water = DragonLandingSites.findWaterNear(dragon, dragon.position(), 24, 0.0D);
-            if (water != null && allowedDestination.test(dragon, water)) return water;
+        if (waterDiet) {
+            Vec3 water = findFishingWater(context);
+            if (water != null && canSearch(dragon, water)) return water;
         }
         if (dragon instanceof RideableFlyingDragon flying && dragon.isAerial()) {
             Vec3 point = flying.findStandardAiFlightTarget(180.0D, 12.0D, 20.0D,
                     flying.getPreferredFlightAltitude(), flying.isFlightControllerStuck());
-            return point != null && allowedDestination.test(dragon, point) ? point : null;
+            return point != null && canSearch(dragon, point) ? point : null;
         }
         for (int attempt = 0; attempt < 4; attempt++) {
             Vec3 point = DefaultRandomPos.getPos(dragon, 16, 8);
-            if (point != null && allowedDestination.test(dragon, point)) return point;
+            if (point != null && canSearch(dragon, point)) return point;
         }
         return null;
+    }
+
+    private @Nullable Vec3 findFishingWater(DragonBrainContext<T> context) {
+        T dragon = context.dragon();
+        if (DragonLandingSites.canLandOnWater(dragon)) {
+            return DragonLandingSites.findWaterNear(dragon, dragon.position(), WATER_SEARCH_RADIUS, 0.0D);
+        }
+        if (dragon.isInWaterOrBubble() || !dragon.canSwim() || dragon.getRandom().nextBoolean()) return null;
+        BlockPos water = DragonFindWaterBehaviour.findWater(context, WATER_SEARCH_RADIUS * 2,
+                position -> dragon.level().getFluidState(position.below()).is(FluidTags.WATER)
+                        && canSearch(dragon, Vec3.atBottomCenterOf(position.above())));
+        return water == null ? null : Vec3.atBottomCenterOf(water.above());
     }
 
     private void moveSearch(DragonBrainContext<T> context) {
@@ -263,7 +287,7 @@ public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements
         return true;
     }
 
-    private void stopExploration(DragonBrainContext<T> context) {
+    protected final void stopExploration(DragonBrainContext<T> context) {
         if (explorationFlight != null && explorationFlight.getStatus() == Behavior.Status.RUNNING) {
             explorationFlight.doStop(context.level(), context.dragon(), context.gameTime());
         }

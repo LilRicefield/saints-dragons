@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Brain;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.ClawAbility;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.FeatherFlareAbility;
+import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
@@ -23,6 +24,8 @@ import java.util.UUID;
 public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria> {
     private @Nullable UUID engagementTarget;
     private boolean openingFlareUsed;
+    private boolean rushing;
+    private long stalkStartedAt;
     private long nextLandingAttemptAt;
     private String decision = "idle";
 
@@ -34,13 +37,32 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
         if (target.getUUID().equals(engagementTarget)) return;
         engagementTarget = target.getUUID();
         openingFlareUsed = false;
+        rushing = false;
+        stalkStartedAt = 0;
         nextLandingAttemptAt = 0;
     }
 
     public void endEngagement() {
         engagementTarget = null;
         openingFlareUsed = false;
+        rushing = false;
+        stalkStartedAt = 0;
         nextLandingAttemptAt = 0;
+    }
+
+    public boolean isStalking() {
+        return engagementTarget != null && !rushing;
+    }
+
+    private void updateStalk(Sylvestria dragon, LivingEntity target, long now) {
+        if (dragon.isTame() || dragon.hasAssignedCombatTarget()) {
+            rushing = true;
+        } else if (!rushing) {
+            if (stalkStartedAt == 0 || dragon.isAerial()) stalkStartedAt = now;
+            rushing = now - stalkStartedAt >= Wild.HUNT_ASSESS_TICKS
+                    && dragon.distanceToSqr(target) <= Wild.HUNT_RUSH_DISTANCE * Wild.HUNT_RUSH_DISTANCE;
+        }
+        dragon.setProwling(!rushing);
     }
 
     private boolean opensWithFlare(Sylvestria dragon, LivingEntity target) {
@@ -63,7 +85,7 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
     protected boolean canStart(DragonBrainContext<Sylvestria> context) {
         Sylvestria dragon = context.dragon();
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
-        return (dragon.isTame() || dragon.hasAssignedCombatTarget()) && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
+        return dragon.isWillingToFight(target) && !dragon.isBaby() && dragon.isAlive() && !dragon.isDying()
                 && !dragon.isVehicle() && !dragon.isPassenger() && !dragon.isOrderedToSit()
                 && !dragon.isSleepLocked() && !dragon.isInLove() && !dragon.getWildHandler().hasPriorityTask()
                 && DragonTargetLifecycle.isValidTarget(dragon, target) && dragon.canTarget(target)
@@ -81,6 +103,7 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         if (target == null) return;
         beginEngagement(target);
+        updateStalk(dragon, target, context.gameTime());
         if (dragon.isAbilityActive(ModAbilities.SYLVESTRIA_FEATHER_FLARE)) {
             decision = "opening-flare-active";
             return;
@@ -96,6 +119,10 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
         }
         if (!dragon.getVision().canSee(target)) {
             decision = "awaiting-visible-target";
+            return;
+        }
+        if (isStalking() && !dragon.isAerial()) {
+            decision = "stalking-prey";
             return;
         }
         boolean facing = face(dragon, target);
@@ -143,9 +170,10 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
 
     @Override
     protected void stop(DragonBrainContext<Sylvestria> context) {
-        if ((!context.dragon().isTame() && !context.dragon().hasAssignedCombatTarget())
+        if (!context.dragon().isWillingToFight(context.dragon().getTarget())
                 || context.dragon().getWildHandler().hasPriorityTask()
                 || !context.memories().has(DragonMemories.ATTACK_TARGET)) endEngagement();
+        context.dragon().setProwling(false);
         decision = "stopped";
     }
 
@@ -168,7 +196,8 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
 
     @Override
     public Map<String, String> getDragonBrainDebugDetails() {
-        return Map.of("decision", decision, "opening_flare_used", Boolean.toString(openingFlareUsed),
+        return Map.of("decision", decision, "stalking", Boolean.toString(isStalking()),
+                "opening_flare_used", Boolean.toString(openingFlareUsed),
                 "engagement_target", engagementTarget == null ? "none" : engagementTarget.toString());
     }
 }

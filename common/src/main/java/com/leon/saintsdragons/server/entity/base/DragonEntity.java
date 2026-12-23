@@ -38,6 +38,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.component.DragonAiCombatPacingComponent;
 import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.component.DragonCommandComponent;
+import com.leon.saintsdragons.server.entity.component.DragonForagingComponent;
 import com.leon.saintsdragons.server.entity.component.DragonGenderComponent;
 import com.leon.saintsdragons.server.entity.component.DragonGroomingComponent;
 import com.leon.saintsdragons.server.entity.component.DragonHappinessComponent;
@@ -247,6 +248,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private final DragonEncounterMemory encounters = new DragonEncounterMemory();
     private final DragonKindMemory kindMemory = new DragonKindMemory();
     private final DragonRestComponent restComponent = new DragonRestComponent(this, DATA_RESTING);
+    private final DragonForagingComponent foragingComponent = new DragonForagingComponent(this);
     private DragonImpressions impressions;
 
     public DragonEncounterMemory getEncounters() {
@@ -953,6 +955,14 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     public boolean canPursueHuntFood() {
         return true;
+    }
+
+    public boolean huntsOnLandOnly() {
+        return false;
+    }
+
+    public boolean isStalkingPrey() {
+        return false;
     }
 
     public boolean isAdditionalPassiveHuntAbility(DragonAbilityType<?, ?> abilityType) {
@@ -2049,6 +2059,44 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
                 || isSleeping() || isSleepTransitioning();
     }
 
+    public final void releaseSitState() {
+        setInSittingPose(false);
+        clearSitTransitionState();
+        clearSitProgress();
+    }
+
+    public boolean supportsForaging() {
+        return true;
+    }
+
+    public final DragonForagingComponent getForagingComponent() {
+        return foragingComponent;
+    }
+
+    public final boolean isDrivenByHunger() {
+        return foragingComponent != null && foragingComponent.isDrivenByHunger();
+    }
+
+    public final int getCommandBeforeSleep() {
+        return sleepComponent == null ? getCommand() : sleepComponent.commandBeforeSleep();
+    }
+
+    public final boolean isRisingToForage() {
+        return foragingComponent != null && foragingComponent.phase() == DragonForagingComponent.Phase.RISING;
+    }
+
+    public final boolean isForaging() {
+        return foragingComponent != null && foragingComponent.phase() == DragonForagingComponent.Phase.FORAGING;
+    }
+
+    public final boolean isReturningFromForaging() {
+        return foragingComponent != null && foragingComponent.phase() == DragonForagingComponent.Phase.RETURNING;
+    }
+
+    public final boolean isBeyondForagingRange(Vec3 position) {
+        return foragingComponent != null && foragingComponent.isBeyondRange(position);
+    }
+
     public boolean supportsSleep() {
         return false;
     }
@@ -2999,6 +3047,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
             if (careComponentsActive && hungerComponent != null) {
                 hungerComponent.tick();
             }
+            if (careComponentsActive) {
+                foragingComponent.tick();
+            }
             if (careComponentsActive && groomingComponent != null) {
                 groomingComponent.tick();
             }
@@ -3390,6 +3441,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         getImpressions().save(tag);
         kindMemory.save(tag, level().getGameTime());
         restComponent.save(tag, level().getGameTime());
+        foragingComponent.save(tag);
     }
 
     @Override
@@ -3458,6 +3510,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         getImpressions().load(tag);
         kindMemory.load(tag, level().getGameTime());
         restComponent.load(tag, level().getGameTime());
+        foragingComponent.load(tag);
         initializeTraits();
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiAquaticDragon>
         extends DragonBehaviour<T> {
@@ -155,12 +156,19 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
 
     @Nullable
     private BlockPos findWater(DragonBrainContext<T> context) {
-        T dragon = context.dragon();
+        return findWater(context, Math.max(1, context.dragon().getWaterSearchRange()), position -> true);
+    }
+
+    @Nullable
+    static BlockPos findWater(DragonBrainContext<? extends RideableDragonBase> context, int range,
+                              Predicate<BlockPos> allowed) {
+        RideableDragonBase dragon = context.dragon();
         RandomSource random = dragon.getRandom();
-        int range = Math.max(1, dragon.getWaterSearchRange());
         var remembered = context.utilities().destinations().known(WATER_ENTRY, context.level(), dragon.blockPosition(),
                 range, position -> validWater(context, position));
-        if (!remembered.isEmpty()) return remembered.get(0);
+        for (BlockPos position : remembered) {
+            if (allowed.test(position)) return position;
+        }
         int halfRange = Math.max(1, range / 2);
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
@@ -175,7 +183,7 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
                     && candidate.getY() > dragon.level().getMinBuildHeight()) {
                 candidate = candidate.below();
             }
-            if (validWater(context, candidate)
+            if (validWater(context, candidate) && allowed.test(candidate)
                     && !context.utilities().destinations().rejected(WATER_ENTRY, context.level(), candidate)) {
                 double distance = candidate.distSqr(dragon.blockPosition());
                 if (distance < bestDistance) {
@@ -187,7 +195,7 @@ public final class DragonFindWaterBehaviour<T extends RideableDragonBase & SemiA
         return best;
     }
 
-    private boolean validWater(DragonBrainContext<T> context, BlockPos position) {
+    private static boolean validWater(DragonBrainContext<?> context, BlockPos position) {
         return DragonDestinationMemory.loaded(context.level(), position)
                 && context.level().getFluidState(position).is(FluidTags.WATER);
     }

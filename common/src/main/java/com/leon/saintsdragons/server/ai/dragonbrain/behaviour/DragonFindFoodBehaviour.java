@@ -1,7 +1,6 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
-import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourInterruption;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonNeeds;
@@ -20,6 +19,9 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 
 public final class DragonFindFoodBehaviour<T extends RideableDragonBase> extends DragonBehaviour<T> {
+    private static final float BASE_DESIRE = 0.45F;
+    private static final float HUNGER_DESIRE = 0.5F;
+
     private final DragonHuntingStrategy<T> strategy;
     private boolean seekingFood;
 
@@ -58,7 +60,7 @@ public final class DragonFindFoodBehaviour<T extends RideableDragonBase> extends
     public float idleDesire(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         if (!dragon.isHungerEnabled() || !dragon.isHungry()) seekingFood = false;
-        return DragonNeeds.foodDesire(dragon, strategy.baseDesire(), strategy.hungerDesire());
+        return DragonNeeds.foodDesire(dragon, BASE_DESIRE, HUNGER_DESIRE);
     }
 
     @Override
@@ -66,9 +68,10 @@ public final class DragonFindFoodBehaviour<T extends RideableDragonBase> extends
         T dragon = context.dragon();
         if (dragon.isBaby()) return "baby";
         if (!dragon.isHungerEnabled() || !dragon.isHungry()) seekingFood = false;
-        String hungerGate = DragonNeeds.foodRejection(dragon, seekingFood, strategy.startHunger());
+        String hungerGate = DragonNeeds.foodRejection(dragon, seekingFood || dragon.isForaging(),
+                DragonHuntAndEatBehaviour.HUNT_START_HUNGER);
         if (hungerGate != null) return hungerGate;
-        if (dragon.isHuntFoodPursuitActive() && !strategy.ownsFoodPursuit()) return "collecting-food";
+        if (dragon.isHuntFoodPursuitActive()) return "collecting-food";
         if (context.memories().has(DragonMemories.RESCUE_TARGET)) return "rescuing-owner";
         return strategy.rejection(context);
     }
@@ -85,25 +88,14 @@ public final class DragonFindFoodBehaviour<T extends RideableDragonBase> extends
 
     @Override
     protected boolean canContinue(DragonBrainContext<T> context) {
-        return strategy.active(context)
-                && (strategy.finishingMovement(context) || idleRejection(context) == null);
-    }
-
-    @Override
-    public boolean ownsHuntFoodPursuit() {
-        return strategy.ownsFoodPursuit();
+        return idleRejection(context) == null;
     }
 
     @Override
     public boolean canYieldIdle(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         return !hasCommittedAction(dragon) && !dragon.isTakeoff() && !dragon.isLanding()
-                && !dragon.getAIMovement().hasActiveLandingTransition() && strategy.canYield(context);
-    }
-
-    @Override
-    public boolean canYieldTo(DragonBrainContext<T> context, DragonBehaviourInterruption interruption) {
-        return super.canYieldTo(context, interruption) && strategy.canInterrupt(context, interruption);
+                && !dragon.getAIMovement().hasActiveLandingTransition();
     }
 
     @Override

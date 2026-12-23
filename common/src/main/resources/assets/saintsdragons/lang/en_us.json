@@ -1231,6 +1231,7 @@
   "entity.saintsdragons.all.command_1": "%s is now sitting", 
   "entity.saintsdragons.all.command_1_staying": "%s is now staying",
   "entity.saintsdragons.all.command_2": "%s is now wandering",
+  "entity.saintsdragons.all.went_foraging": "%s got hungry and went looking for food",
   "entity.saintsdragons.all.land_to_dismount": "Land your dragon to get off.",
   "entity.saintsdragons.all.action_to_dismount": "Wait for your dragon's action to finish before getting off.",
   "entity.saintsdragons.all.chest_requires_saddle": "%s needs a saddle before you can attach a chest.",

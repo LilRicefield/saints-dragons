@@ -150,9 +150,11 @@ public final class DragonRestComponent {
     }
 
     public float desire(long now) {
-        if (resting) return Math.max(desire, DragonRestNeeds.RESTING_DESIRE);
+        boolean hungry = dragon.isDrivenByHunger();
+        if (resting) return hungry ? DragonRestNeeds.RESTING_DESIRE : Math.max(desire, DragonRestNeeds.RESTING_DESIRE);
         if (isUnsettledHere(now)) return 0.0F;
-        return DragonRestNeeds.desire(need(), isSafeHere(now), isPeacefulHere(now));
+        float wanted = DragonRestNeeds.desire(need(), isSafeHere(now), isPeacefulHere(now));
+        return hungry ? Math.min(wanted, DragonRestNeeds.RESTING_DESIRE) : wanted;
     }
 
     public int plannedTicks(long now) {

@@ -13,6 +13,7 @@ import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.base.DragonLocomotionMode;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
@@ -143,14 +144,14 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
         }
         resolvedPathTarget = walkTarget.getTarget().currentPosition();
         return dragon.getAIMovement().requestGroundMovement(DragonGroundRequest.travel(
-                resolvedPathTarget, true, DragonGroundRequest.Arrival.within(walkTarget.getCloseEnoughDist())));
+                resolvedPathTarget, !dragon.isStalkingPrey(), DragonGroundRequest.Arrival.within(walkTarget.getCloseEnoughDist())));
     }
 
     private boolean requiresWaterEntry(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         LivingEntity target = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
-        return dragon instanceof SemiAquaticDragon
-                && dragon.canSwim()
+        return (dragon instanceof SemiAquaticDragon && dragon.canSwim()
+                || DragonWaterCombatProfile.isFishing(dragon, target))
                 && !dragon.isInWaterOrBubble()
                 && target != null
                 && target.isAlive()

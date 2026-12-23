@@ -1,6 +1,8 @@
 {
   "values": [
+    "minecraft:cod",
     "minecraft:pig",
+    "minecraft:salmon",
     "minecraft:sheep"
   ]
 }

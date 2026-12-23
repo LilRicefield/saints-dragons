@@ -118,7 +118,7 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
     @Override
     protected boolean canUseAutonomousFlight(Ignivorus dragon) {
         if (!super.canUseAutonomousFlight(dragon)
-                || dragon.isTame()
+                || isGroundedByTaming(dragon)
                 || dragon.isAiSpecialCombatActive()
                 || dragon.isPhase2Active()
                 || dragon.shouldSuspendRoostWandering()
@@ -134,7 +134,7 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
     @Override
     protected boolean canContinueAutonomousFlight(Ignivorus dragon) {
         if (!super.canContinueAutonomousFlight(dragon)
-                || dragon.isTame()
+                || isGroundedByTaming(dragon)
                 || dragon.isAiSpecialCombatActive()
                 || dragon.isPhase2Active()
                 || dragon.shouldSuspendRoostWandering()
@@ -149,7 +149,7 @@ public class IgnivorusAutonomousFlightBehaviour extends AutonomousFlightBehaviou
 
     @Override
     protected boolean shouldLandWhenAutonomousFlightBlocked(Ignivorus dragon) {
-        return dragon.isTame()
+        return isGroundedByTaming(dragon)
                 || dragon.isPhase2Active()
                 || dragon.shouldSuspendRoostWandering()
                 || dragon.isInWater()

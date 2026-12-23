@@ -56,6 +56,7 @@ public final class DragonPreySearchMemory {
     public static boolean isPrey(DragonEntity dragon, LivingEntity prey, TagKey<EntityType<?>> preyTag) {
         return prey.isAlive() && prey.getType().is(preyTag) && dragon.canTarget(prey)
                 && DragonTargetingHelper.isPassivePreyType(prey)
+                && !(dragon.huntsOnLandOnly() && DragonTargetingHelper.isMovementAnchorInWater(prey))
                 && !(prey instanceof Animal animal && animal.isBaby())
                 && !(prey instanceof TamableAnimal tameable && tameable.isTame());
     }

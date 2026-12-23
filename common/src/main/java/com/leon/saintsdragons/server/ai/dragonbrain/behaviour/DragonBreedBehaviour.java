@@ -115,7 +115,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
                 && partner.level() == context.level()
                 && breedingAllowed(partner)
                 && breedingAllowed(context.dragon())
-                && (!context.dragon().isOrderedToSit() || suspendedSitCommand)
+                && !context.dragon().isOrderedToSit()
                 && reciprocalReservation(context.dragon(), partner)
                 && context.gameTime() <= attemptEndsAt
                 && !(movementIssued
@@ -130,6 +130,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
         suspendedSitCommand = dragon.isOrderedToSit() && dragon.getCommand() == 1;
         if (suspendedSitCommand) {
             dragon.setOrderedToSit(false);
+            dragon.setInSittingPose(false);
         }
         movementIssued = false;
         landingRetryTicks = 0;
@@ -149,6 +150,7 @@ public class DragonBreedBehaviour<T extends DragonEntity> extends DragonBehaviou
             return;
         }
         dragon.getLookControl().setLookAt(partner, 10.0F, dragon.getMaxHeadXRot());
+        if (suspendedSitCommand && dragon.isInRestState()) return;
         boolean close = closeEnough(dragon);
         if (close && dragon instanceof RideableDragonBase rideable && rideable.isAerial()) {
             if (landingRetryTicks > 0) {

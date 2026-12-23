@@ -440,12 +440,6 @@ public final class SylvestriaPerchHandler {
         scoutTarget = null;
     }
 
-    public void pauseForHunt() {
-        long departure = nextDepartureAt;
-        interrupt();
-        nextDepartureAt = departure;
-    }
-
     private void fail(String reason) {
         interrupt();
         nextSearchAt = now() + Perching.RETRY_TICKS;

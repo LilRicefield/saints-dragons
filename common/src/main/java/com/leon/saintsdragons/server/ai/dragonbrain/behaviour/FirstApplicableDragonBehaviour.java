@@ -62,8 +62,9 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         if (hasCommittedAction(context.dragon())) {
             return false;
         }
-        if (context.memories().has(DragonMemories.BREED_TARGET)) {
-            return !controlReservedByState(context) && tryStartReservedBreeding(context);
+        boolean leavingSeat = leavesSeatToBreed(context.dragon());
+        if (leavingSeat || context.memories().has(DragonMemories.BREED_TARGET)) {
+            return (leavingSeat || !controlReservedByState(context)) && tryStartReservedBreeding(context);
         }
         String reserved = reservationReason(context);
         if (reserved != null) {
@@ -294,6 +295,12 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         return stateReservationReason(context) != null;
     }
 
+    private boolean leavesSeatToBreed(T dragon) {
+        return dragon.isTame() && dragon.isInLove() && dragon.isOrderedToSit() && dragon.getCommand() == 1
+                && dragon.isAlive() && !dragon.isDying() && !dragon.isVehicle() && !dragon.isPassenger()
+                && !dragon.isInSitTransition() && !dragon.isSleepLocked();
+    }
+
     @Nullable
     private String stateReservationReason(DragonBrainContext<T> context) {
         T dragon = context.dragon();
@@ -301,10 +308,10 @@ public final class FirstApplicableDragonBehaviour<T extends RideableDragonBase> 
         if (dragon.isVehicle() || dragon.isPassenger()) return "rider-control";
         dragon.clearStaleSittingPoseForMovement();
         if (dragon.isSleeping() || dragon.isSleepTransitioning()) return "sleep";
-        if (dragon.isOrderedToSit() || !dragon.isRestingSeated()
-                && (dragon.isInSittingPose() || dragon.isInSitTransition())) return "sit-command";
-        return dragon.isHuntFoodPursuitActive() && (running == null || !running.ownsHuntFoodPursuit())
-                ? "food-pursuit" : null;
+        if (!(running instanceof DragonBreedBehaviour<?>)
+                && (dragon.isOrderedToSit() || dragon.isRisingToForage() || !dragon.isRestingSeated()
+                && (dragon.isInSittingPose() || dragon.isInSitTransition()))) return "sit-command";
+        return dragon.isHuntFoodPursuitActive() ? "food-pursuit" : null;
     }
 
     private boolean tryStartReservedBreeding(DragonBrainContext<T> context) {

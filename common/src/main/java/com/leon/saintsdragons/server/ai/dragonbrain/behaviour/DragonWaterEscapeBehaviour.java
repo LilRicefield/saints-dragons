@@ -50,9 +50,8 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
     private long interruptionRequestedAt = Long.MIN_VALUE;
 
     public DragonWaterEscapeBehaviour(float turnSpeed, double swimSpeed) {
-        this(turnSpeed, swimSpeed,
-                dragon -> !dragon.canSwim() || DragonWaterCombatProfile.avoidsSwimming(dragon),
-                dragon -> !dragon.canSwim() || DragonWaterCombatProfile.avoidsSwimming(dragon));
+        this(turnSpeed, swimSpeed, DragonWaterEscapeBehaviour::wantsOutOfWater,
+                DragonWaterEscapeBehaviour::wantsOutOfWater);
     }
 
     public DragonWaterEscapeBehaviour(float turnSpeed,
@@ -469,6 +468,12 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
         var space = flying.getAIMovement().flightSpace();
         return space.fits(dry) && space.takeoffHeadroomClear(dry.y - dragon.getY() + 3)
                 ? dry : null;
+    }
+
+    private static boolean wantsOutOfWater(RideableDragonBase dragon) {
+        return (!dragon.canSwim() || DragonWaterCombatProfile.avoidsSwimming(dragon))
+                && (DragonWaterCombatProfile.needsAir(dragon) || !dragon.isHuntFoodPursuitActive()
+                && !DragonWaterCombatProfile.isFishing(dragon, dragon.getTarget()));
     }
 
     private static boolean avoidsSwimming(RideableDragonBase dragon) {

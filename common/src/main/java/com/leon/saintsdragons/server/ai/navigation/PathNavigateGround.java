@@ -8,6 +8,7 @@ import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.dragons.util.DragonDestructionManager;
 import com.leon.saintsdragons.server.entity.interfaces.DragonMovementCapable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -266,7 +267,17 @@ public class PathNavigateGround extends GroundPathNavigation {
     @Override
     public void stop() {
         clearFinalWaypointTolerance();
+        timeoutCachedNode = Vec3i.ZERO;
+        timeoutTimer = 0L;
         super.stop();
+    }
+
+    @Override
+    protected void doStuckDetection(Vec3 position) {
+        if (this.path != null && !this.path.isDone() && !this.path.getNextNodePos().equals(timeoutCachedNode)) {
+            timeoutTimer = 0L;
+        }
+        super.doStuckDetection(position);
     }
 
     @Override

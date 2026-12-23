@@ -90,10 +90,6 @@ public abstract class DragonBehaviour<T extends DragonEntity> extends Behavior<T
         return false;
     }
 
-    public boolean ownsHuntFoodPursuit() {
-        return false;
-    }
-
     public boolean allowsNapping(DragonBrainContext<T> context) {
         return false;
     }

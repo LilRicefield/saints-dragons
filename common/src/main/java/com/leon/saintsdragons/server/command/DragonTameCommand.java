@@ -115,6 +115,7 @@ public final class DragonTameCommand {
 
         // Tame the dragon
         dragon.tame(owner);
+        if (dragon.getCommand() == 1 && !dragon.isSleepLocked()) dragon.setCommand(0);
         dragon.setOrderedToSit(false);
         dragon.setTarget(null);
 

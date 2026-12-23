@@ -1,10 +1,7 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria;
 
-import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
-import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
-import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AutonomousFlightBehaviour;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonLandingSites;
 import net.minecraft.world.phys.Vec3;
@@ -13,17 +10,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<Sylvestria> {
+public abstract class SylvestriaTaskBehaviour extends SylvestriaFlightBehaviour {
     private Map<String, String> details = Map.of();
     private boolean autonomousFlightActive;
     private boolean wasSettling;
     private boolean wasPerching;
-
-    protected SylvestriaTaskBehaviour() {
-        super(SylvestriaStatProfile.AutonomousFlightBehaviour.PROFILE,
-                SylvestriaStatProfile.AutonomousFlightBehaviour.CRUISE_SPEED,
-                SylvestriaStatProfile.Entity.TAKEOFF_ANIMATION_TICKS);
-    }
 
     @Override
     protected boolean canStart(DragonBrainContext<Sylvestria> context) {
@@ -60,21 +51,7 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
             super.stop(context);
             autonomousFlightActive = false;
         }
-        boolean wasExploringFood = wild.canExploreForFood();
         wild.act(context);
-        if (autonomousFlightActive && wild.isAirHunting()) {
-            super.stop(context);
-            autonomousFlightActive = false;
-        }
-        if (autonomousFlightActive && wasExploringFood && !wild.canExploreForFood()
-                && wild.wantsToLand() && dragon.isAerial() && !dragon.isTakeoff()) {
-            beginLandingApproach(context);
-        }
-        if (!autonomousFlightActive && wasExploringFood && wild.canExploreForFood() && !hasCommittedAction(dragon)
-                && canUseAutonomousFlight(dragon) && super.canStart(context)) {
-            autonomousFlightActive = true;
-            super.start(context);
-        }
         if (autonomousFlightActive && (wasSettling && wild.wantsFlightRetreat()
                 || wasPerching && !wild.isPerching())) {
             super.stop(context);
@@ -125,27 +102,23 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
     @Override
     protected boolean canUseAutonomousFlight(Sylvestria dragon) {
         return super.canUseAutonomousFlight(dragon) && dragon.getWildHandler().hasTask()
-                && !dragon.isInWaterOrBubble() && !dragon.isInLava()
-                && (dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight()
-                || dragon.getWildHandler().canExploreForFood());
+                && (dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight());
     }
 
     @Override
     protected boolean canContinueAutonomousFlight(Sylvestria dragon) {
         return super.canContinueAutonomousFlight(dragon) && dragon.getWildHandler().hasTask()
                 && (dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsToLand()
-                || dragon.getWildHandler().wantsPerchFlight() || dragon.getWildHandler().canExploreForFood());
+                || dragon.getWildHandler().wantsPerchFlight());
     }
 
     @Override
     protected boolean shouldTakeOff(Sylvestria dragon) {
-        if (dragon.getWildHandler().canExploreForFood()) return super.shouldTakeOff(dragon);
         return dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight();
     }
 
     @Override
     protected boolean shouldKeepFlying(Sylvestria dragon) {
-        if (dragon.getWildHandler().canExploreForFood()) return super.shouldKeepFlying(dragon);
         return dragon.getWildHandler().wantsFlightRetreat() || dragon.getWildHandler().wantsPerchFlight();
     }
 
@@ -162,8 +135,7 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
 
     @Override
     protected boolean usesAmbientCourse(Sylvestria dragon) {
-        return super.usesAmbientCourse(dragon) && dragon.getWildHandler().canExploreForFood()
-                && !dragon.getWildHandler().wantsPerchFlight() && !dragon.getWildHandler().wantsFlightRetreat();
+        return false;
     }
 
     @Override
@@ -173,16 +145,12 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
             Vec3 target = wild.nextPerchFlightTarget();
             return target != null && dragon.getAIMovement().flightSpace().fits(target) ? target : null;
         }
-        if (wild.isScoutingHuntingGround()) {
-            return findCruiseTarget(dragon, Wild.FOOD_SEARCH_RANGE / 2.0D, Wild.FOOD_SEARCH_RANGE);
-        }
         return super.findCruiseTarget(dragon);
     }
 
     @Override
     protected @Nullable Vec3 getLandingTarget(Sylvestria dragon) {
-        var wild = dragon.getWildHandler();
-        return wild.isSeekingFood() ? wild.getFoodSearchTarget() : wild.getPerchTarget();
+        return dragon.getWildHandler().getPerchTarget();
     }
 
     @Override
@@ -192,50 +160,17 @@ public abstract class SylvestriaTaskBehaviour extends AutonomousFlightBehaviour<
     }
 
     @Override
-    protected int getCruiseTargetAttempts(Sylvestria dragon) {
-        return SylvestriaStatProfile.AutonomousFlightBehaviour.TARGET_ATTEMPTS;
-    }
-
-    @Override
     protected double getCruiseTurnDegrees(Sylvestria dragon) {
-        var wild = dragon.getWildHandler();
-        return wild.wantsFlightRetreat() || wild.isScoutingHuntingGround() ? 360.0D : super.getCruiseTurnDegrees(dragon);
-    }
-
-    @Override
-    protected double getCruiseMinRange(Sylvestria dragon) {
-        return SylvestriaStatProfile.AutonomousFlightBehaviour.MIN_RANGE;
-    }
-
-    @Override
-    protected double getCruiseExtraRange(Sylvestria dragon) {
-        return SylvestriaStatProfile.AutonomousFlightBehaviour.EXTRA_RANGE;
-    }
-
-    @Override
-    protected double getMaxHeightAboveGround(Sylvestria dragon) {
-        return dragon.getPreferredFlightAltitude();
+        return dragon.getWildHandler().wantsFlightRetreat() ? 360.0D : super.getCruiseTurnDegrees(dragon);
     }
 
     @Override
     protected boolean isCruiseTargetAllowed(Sylvestria dragon, Vec3 target) {
-        var wild = dragon.getWildHandler();
-        if (wild.canExploreForFood() && !wild.isInHuntingGround(target)) return false;
-        Vec3 threat = wild.getThreatPosition();
+        Vec3 threat = dragon.getWildHandler().getThreatPosition();
         if (threat == null) return true;
         Vec3 away = dragon.position().subtract(threat).multiply(1.0D, 0.0D, 1.0D);
         Vec3 travel = target.subtract(dragon.position()).multiply(1.0D, 0.0D, 1.0D);
         return travel.dot(away) >= 0.0D;
-    }
-
-    @Override
-    protected boolean shouldUseAutonomousDiveTarget(Sylvestria dragon, Vec3 target) {
-        return false;
-    }
-
-    @Override
-    protected double getLandingSpeed(Sylvestria dragon) {
-        return SylvestriaStatProfile.Landing.APPROACH_SPEED;
     }
 
     @Override

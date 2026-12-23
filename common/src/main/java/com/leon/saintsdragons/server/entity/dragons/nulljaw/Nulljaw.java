@@ -200,6 +200,11 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     @Override
+    public boolean supportsForaging() {
+        return false;
+    }
+
+    @Override
     public boolean supportsResting() {
         return false;
     }

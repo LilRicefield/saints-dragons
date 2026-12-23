@@ -815,6 +815,7 @@ public final class DragonPathDebugTracker {
                     + ",napRemainingTicks=" + dragon.getNapTicksRemaining()
                     + ",napCooldownTicks=" + dragon.getNapCooldownTicks();
         }
+        if (dragon.supportsForaging()) summary += ",foodTrip=" + dragon.getForagingComponent().describe();
         return summary;
     }
 
@@ -822,13 +823,15 @@ public final class DragonPathDebugTracker {
         ReturnToRoostBehaviour<?> roost = null;
         for (DragonBrainDiagnostics.RegisteredBehaviour registered
                 : DragonBrainDiagnostics.getBehaviours(dragon.getBrain())) {
-            if (registered.behaviour() instanceof ReturnToRoostBehaviour<?> returnToRoost) {
+            if (registered.behaviour() instanceof ReturnToRoostBehaviour<?> returnToRoost
+                    && !(returnToRoost instanceof DragonReturnToSeatBehaviour<?>)) {
                 roost = returnToRoost;
                 break;
             }
             if (registered.behaviour() instanceof FirstApplicableDragonBehaviour<?> firstApplicable) {
                 for (var child : firstApplicable.childBehaviours()) {
-                    if (child instanceof ReturnToRoostBehaviour<?> returnToRoost) {
+                    if (child instanceof ReturnToRoostBehaviour<?> returnToRoost
+                            && !(returnToRoost instanceof DragonReturnToSeatBehaviour<?>)) {
                         roost = returnToRoost;
                         break;
                     }

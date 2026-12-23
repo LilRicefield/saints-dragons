@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.perception;
 
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -18,6 +19,7 @@ import java.util.function.Predicate;
 
 public final class DragonFoodSense {
     private static final int MAX_MEMORIES = 32;
+    private static final double BODY_EDGE_MARGIN = 0.1D;
     private final Map<UUID, Observation> memories = new HashMap<>();
     private final Map<UUID, Long> rejected = new HashMap<>();
     private long nextScanAt;
@@ -110,10 +112,17 @@ public final class DragonFoodSense {
     }
 
     public static boolean canEat(DragonEntity dragon, ItemEntity item) {
-        double reach = dragon.canSwim() && dragon.isInWaterOrBubble() ? Math.max(1.5D, dragon.getBbHeight()) : 1.5D;
-        return Math.abs(item.getY() - dragon.getY()) <= reach
-                && clearRay(dragon, dragon.position().add(0.0D, Math.min(0.5D, dragon.getBbHeight() * 0.5D), 0.0D),
-                item.getBoundingBox().getCenter());
+        double reach = dragon.isInWaterOrBubble() ? Math.max(1.5D, dragon.getBbHeight()) : 1.5D;
+        if (Math.abs(item.getY() - dragon.getY()) > reach) return false;
+        Vec3 target = item.getBoundingBox().getCenter();
+        Vec3 chest = dragon.position().add(0.0D, Math.min(0.5D, dragon.getBbHeight() * 0.5D), 0.0D);
+        return clearRay(dragon, chest, target) || clearRay(dragon, bodyAbove(dragon, chest, target), target);
+    }
+
+    private static Vec3 bodyAbove(DragonEntity dragon, Vec3 chest, Vec3 target) {
+        double reach = Math.max(0.0D, dragon.getBbWidth() * 0.5D - BODY_EDGE_MARGIN);
+        return new Vec3(Mth.clamp(target.x, chest.x - reach, chest.x + reach), chest.y,
+                Mth.clamp(target.z, chest.z - reach, chest.z + reach));
     }
 
     private static boolean clearRay(DragonEntity dragon, Vec3 from, Vec3 to) {

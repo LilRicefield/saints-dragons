@@ -4,6 +4,8 @@ import com.leon.saintsdragons.server.debug.DragonPathDebugTracker;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonFlightRequest;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementOwnership;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonSurfaceAttackFlight;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncDragonPathfinder;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonPathOutcome;
 import com.leon.saintsdragons.server.ai.navigation.async.DragonPathResult;
@@ -574,6 +576,8 @@ public class DragonAIMovementController {
         }
 
         BlockPos origin = target.blockPosition();
+        double surface = fishingSurface(target);
+        int searchTop = Double.isFinite(surface) ? Mth.floor(surface + maxVerticalDelta) : origin.getY();
         for (int radius = 0; radius <= Math.max(0, maxSearchRadius); radius += 4) {
             int attempts = radius == 0 ? 1 : 18;
             for (int attempt = 0; attempt < attempts; attempt++) {
@@ -584,7 +588,7 @@ public class DragonAIMovementController {
                     continue;
                 }
 
-                BlockPos ground = findLandingGround(dragon, column, origin.getY());
+                BlockPos ground = findLandingGround(dragon, column, searchTop);
                 if (ground == null) {
                     continue;
                 }
@@ -617,8 +621,10 @@ public class DragonAIMovementController {
         }
         double dx = landingTarget.x - target.getX();
         double dz = landingTarget.z - target.getZ();
+        double surface = fishingSurface(target);
+        double targetY = Double.isFinite(surface) ? surface : target.getY();
         if (dx * dx + dz * dz > maxHorizontalDistance * maxHorizontalDistance
-                || Math.abs(landingTarget.y - target.getY()) > maxVerticalDelta) {
+                || Math.abs(landingTarget.y - targetY) > maxVerticalDelta) {
             return false;
         }
         if (DragonLandingSites.isWaterSurface(dragon, landingTarget)) {
@@ -630,6 +636,11 @@ public class DragonAIMovementController {
                 landingTarget.z
         );
         return hasTacticalLandingFootprint(landingTarget, ground.getY());
+    }
+
+    private double fishingSurface(LivingEntity target) {
+        return DragonWaterCombatProfile.isFishing(dragon, target)
+                ? DragonSurfaceAttackFlight.surfaceHeight(dragon.level(), target.blockPosition()) : Double.NaN;
     }
 
     public void clearAllWaypoints() {

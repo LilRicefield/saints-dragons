@@ -3,12 +3,17 @@ package com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.Wild;
 import com.leon.saintsdragons.platform.Services;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
+import com.leon.saintsdragons.server.ai.navigation.DragonGroundRequest;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -26,27 +31,88 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Predicate;
 
-final class SylvestriaBerryForaging {
+public final class SylvestriaBerryForaging {
+    private static final DragonGroundRequest.Arrival EAT_ARRIVAL =
+            DragonGroundRequest.Arrival.atPosition(Wild.BERRY_EAT_RANGE);
+    private static final DragonGroundRequest.Arrival APPROACH_ARRIVAL =
+            DragonGroundRequest.Arrival.atPosition(Wild.BERRY_EAT_RANGE - 0.5D);
+
     private final Sylvestria dragon;
     private final Map<BlockPos, Long> rejected = new HashMap<>();
+    private @Nullable BlockPos bush;
     private long nextScanAt;
+    private long nextMoveAt;
+    private long giveUpAt;
+    private boolean walking;
     private boolean followUpScanPending;
+    private String decision = "idle";
 
     SylvestriaBerryForaging(Sylvestria dragon) {
         this.dragon = dragon;
     }
 
-    void requestFollowUpScan() {
+    public boolean forage(DragonBrainContext<Sylvestria> context) {
+        ServerLevel level = context.level();
+        long now = context.gameTime();
+        var movement = dragon.getAIMovement();
+        if (bush == null) {
+            if (dragon.isTakeoff() || dragon.isLanding() || movement.hasActiveLandingTransition()) return false;
+            bush = findRipeBush(level);
+            if (bush == null) return followUpScanPending;
+            giveUpAt = now + Wild.BERRY_TRIP_MAX_TICKS;
+            nextMoveAt = 0;
+            walking = false;
+            movement.stopAndClearAllMovement();
+            movement.clearGroundPathFailureRetry();
+            context.memories().setOwned(DragonMemories.LOOK_TARGET, new BlockPosTracker(bush));
+            decision = "found-ripe-berries";
+            return true;
+        }
+        Vec3 target = Vec3.atBottomCenterOf(bush);
+        if (!isAvailable(level, bush)) {
+            finish(context, "berries-unavailable");
+        } else if (dragon.isGroundedForAi() && EAT_ARRIVAL.reached(dragon.position(), target) && canSee(level, bush)) {
+            if (harvest(level, bush)) {
+                finish(context, "ate-ripe-berries");
+            } else {
+                reject(level, bush);
+                finish(context, "berry-harvest-denied");
+            }
+        } else if (now >= giveUpAt || walking && movement.hasFailed()) {
+            reject(level, bush);
+            finish(context, "berry-route-failed");
+        } else if (now >= nextMoveAt) {
+            nextMoveAt = now + Wild.RETREAT_REPATH_TICKS;
+            walking = !dragon.isAerial();
+            DragonGroundRequest request = DragonGroundRequest.travel(target, false, APPROACH_ARRIVAL);
+            context.memories().set(DragonMemories.MOVEMENT_INTENT, dragon.isAerial()
+                    ? DragonMovementIntent.transitionToGround(target, SylvestriaStatProfile.Landing.APPROACH_SPEED)
+                    : dragon.isInWaterOrBubble() ? DragonMovementIntent.travel(request)
+                    : DragonMovementIntent.ground(request));
+            decision = "approaching-ripe-berries";
+        }
+        return true;
+    }
+
+    private void finish(DragonBrainContext<Sylvestria> context, String reason) {
+        bush = null;
         followUpScanPending = true;
+        decision = reason;
+        context.memories().set(DragonMemories.MOVEMENT_INTENT, DragonMovementIntent.stop(reason));
     }
 
-    boolean hasPendingFollowUpScan() {
-        return followUpScanPending;
+    public void stop() {
+        bush = null;
+        followUpScanPending = false;
+        decision = "idle";
     }
 
-    @Nullable BlockPos findRipeBush(ServerLevel level, Predicate<Vec3> inHuntingGround) {
+    public String debugSummary() {
+        return bush == null ? decision : decision + "@" + bush.toShortString();
+    }
+
+    private @Nullable BlockPos findRipeBush(ServerLevel level) {
         long now = level.getGameTime();
         if (now < nextScanAt) return null;
         followUpScanPending = false;
@@ -84,8 +150,7 @@ final class SylvestriaBerryForaging {
                         Vec3 offset = center.subtract(dragon.position());
                         double distance = offset.lengthSqr();
                         if (distance >= nearestDistance || offset.horizontalDistanceSqr() > radius * radius
-                                || rejected.containsKey(pos) || !inHuntingGround.test(center)
-                                || !canSee(level, pos)) continue;
+                                || rejected.containsKey(pos) || !canSee(level, pos)) continue;
                         nearest = pos.immutable();
                         nearestDistance = distance;
                     }
@@ -95,20 +160,20 @@ final class SylvestriaBerryForaging {
         return nearest;
     }
 
-    boolean isAvailable(ServerLevel level, BlockPos pos) {
+    private boolean isAvailable(ServerLevel level, BlockPos pos) {
         return harvestingEnabled(level) && level.hasChunkAt(pos) && isRipe(level.getBlockState(pos));
     }
 
-    boolean canSee(ServerLevel level, BlockPos pos) {
+    private boolean canSee(ServerLevel level, BlockPos pos) {
         return level.clip(new ClipContext(dragon.getEyePosition(), Vec3.atCenterOf(pos),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dragon)).getType() == HitResult.Type.MISS;
     }
 
-    void reject(ServerLevel level, BlockPos pos) {
-        rejected.put(pos, level.getGameTime() + Wild.HUNT_RETRY_TICKS);
+    private void reject(ServerLevel level, BlockPos pos) {
+        rejected.put(pos, level.getGameTime() + Wild.BERRY_RETRY_TICKS);
     }
 
-    boolean harvest(ServerLevel level, BlockPos pos) {
+    private boolean harvest(ServerLevel level, BlockPos pos) {
         if (!isAvailable(level, pos)) return false;
         BlockState ripe = level.getBlockState(pos);
         BlockState picked = ripe.setValue(SweetBerryBushBlock.AGE, 1);

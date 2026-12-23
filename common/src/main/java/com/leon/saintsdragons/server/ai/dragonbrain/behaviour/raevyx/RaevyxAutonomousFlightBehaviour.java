@@ -15,7 +15,7 @@ public class RaevyxAutonomousFlightBehaviour extends AutonomousFlightBehaviour<R
 
     @Override
     protected boolean canUseAutonomousFlight(Raevyx dragon) {
-        if (!super.canUseAutonomousFlight(dragon) || dragon.isTame()) {
+        if (!super.canUseAutonomousFlight(dragon) || isGroundedByTaming(dragon)) {
             return false;
         }
         return !dragon.hasNearbyAssignedBabies(Raevyx.class) || dragon.isOverStandardFlightDanger();
@@ -23,14 +23,14 @@ public class RaevyxAutonomousFlightBehaviour extends AutonomousFlightBehaviour<R
 
     @Override
     protected boolean canContinueAutonomousFlight(Raevyx dragon) {
-        return !dragon.isTame()
+        return !isGroundedByTaming(dragon)
                 && (!dragon.hasNearbyAssignedBabies(Raevyx.class) || dragon.isOverStandardFlightDanger())
                 && super.canContinueAutonomousFlight(dragon);
     }
 
     @Override
     protected boolean shouldLandWhenAutonomousFlightBlocked(Raevyx dragon) {
-        return dragon.isTame() || dragon.hasNearbyAssignedBabies(Raevyx.class);
+        return isGroundedByTaming(dragon) || dragon.hasNearbyAssignedBabies(Raevyx.class);
     }
 
     @Override

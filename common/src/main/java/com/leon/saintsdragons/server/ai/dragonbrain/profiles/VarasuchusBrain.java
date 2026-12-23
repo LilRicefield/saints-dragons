@@ -89,7 +89,7 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                 ),
                 idleGroup(
                     new DragonFindFoodBehaviour<>(ModTags.EntityTypes.VARASUCHUS_HUNT_PREY, targeting::permitsFoodSearch,
-                            Varasuchus::isWithinRoostWanderArea, false),
+                            Varasuchus::isWithinRoostWanderArea, true),
                     new DragonBreedBehaviour<>(
                             VarasuchusStatProfile.Brain.BREED_SPEED,
                             Varasuchus.class,

@@ -419,6 +419,8 @@ public final class DragonSleepComponent {
         DragonEntity.DragonSleepPreferences prefs = dragon.getSleepPreferences();
         if (useSleepPressure) {
             if (sleepPressure <= RESTED_SLEEP_PRESSURE) return true;
+            if (dragon.isDrivenByHunger()
+                    && sleepPressure < (exhaustionSleep ? READY_SLEEP_PRESSURE : CRITICAL_SLEEP_PRESSURE)) return true;
             if (!prefs.canSleepDuringConditions(dragon.level())
                     && !exhaustionSleep
                     && sleepPressure < CRITICAL_SLEEP_PRESSURE) return true;
@@ -449,6 +451,7 @@ public final class DragonSleepComponent {
     }
 
     private float adjustedSleepThreshold() {
+        if (dragon.isDrivenByHunger()) return CRITICAL_SLEEP_PRESSURE;
         float threshold = READY_SLEEP_PRESSURE;
         if (dragon.getHunger() < 35) {
             threshold += 15.0F;
@@ -671,7 +674,7 @@ public final class DragonSleepComponent {
             if (!canBuildNapQuietTime()) return "nap-busy-or-unsafe";
             if (napQuietTicks < napQuietNeeded()) return "nap-building-quiet-time";
             if (sleepPressure < NAP_MIN_SLEEP_PRESSURE) return "nap-pressure-low";
-            if (dragon.getHunger() < 35) return "nap-hungry";
+            if (isTooHungryToNap()) return "nap-hungry";
             return "nap-waiting-to-settle";
         }
         if (!dragon.canSleepNow()) return "species-rule";
@@ -713,9 +716,16 @@ public final class DragonSleepComponent {
                 || dragon.getBrain().hasMemoryValue(DragonMemories.BREED_TARGET);
     }
 
+    public int commandBeforeSleep() {
+        return sleepLocked && sleepCommandSnapshot >= 0 ? sleepCommandSnapshot : dragon.getCommand();
+    }
+
+    private boolean isTooHungryToNap() {
+        return dragon.getHunger() < 35 || dragon.isDrivenByHunger();
+    }
+
     private boolean canNapNearOwner() {
-        int command = sleepLocked && sleepCommandSnapshot >= 0 ? sleepCommandSnapshot : dragon.getCommand();
-        if (!dragon.isTame() || command != 0) return true;
+        if (!dragon.isTame() || commandBeforeSleep() != 0) return true;
         LivingEntity owner = dragon.getOwner();
         return owner != null && owner.isAlive() && owner.level() == dragon.level()
                 && dragon.distanceToSqr(owner) <= NAP_OWNER_DISTANCE_SQR
@@ -723,7 +733,7 @@ public final class DragonSleepComponent {
     }
 
     private boolean shouldWakeFromNap() {
-        return napTicksRemaining <= 0 || !dragon.supportsNaps() || !dragon.canNapNow()
+        return napTicksRemaining <= 0 || !dragon.supportsNaps() || !dragon.canNapNow() || dragon.isDrivenByHunger()
                 || !canSleepInCurrentEnvironment() || hasNapInterruptingTask() || !canNapNearOwner()
                 || dragon.isAerial()
                 || (dragon.supportsSleep() && dragon.isTame() && shouldFollowOwnerSleepNow());
@@ -784,7 +794,7 @@ public final class DragonSleepComponent {
         if (dragon.level().isClientSide()) return false;
         if (sleepActionCooldown > 0) return false;
         if (napQuietTicks < napQuietNeeded()) return false;
-        if (sleepPressure < NAP_MIN_SLEEP_PRESSURE || dragon.getHunger() < 35 || wantsToSleep()) return false;
+        if (sleepPressure < NAP_MIN_SLEEP_PRESSURE || isTooHungryToNap() || wantsToSleep()) return false;
         if (!canBuildNapQuietTime() || napFocus() != null) return false;
         if (dragon.getDeltaMovement().horizontalDistanceSqr() > 0.0001D) return false;
         if (dragon.isPlayingSeatedVocal()) return false;
@@ -867,8 +877,9 @@ public final class DragonSleepComponent {
         sleepLocked = true;
         startledWake = false;
         exhaustionSleep = kind == SleepKind.NORMAL && dragon.usesBrainSleepBehaviour()
-                && !dragon.getSleepPreferences().canSleepDuringConditions(dragon.level())
-                && sleepPressure >= CRITICAL_SLEEP_PRESSURE;
+                && sleepPressure >= CRITICAL_SLEEP_PRESSURE
+                && (dragon.isDrivenByHunger()
+                || !dragon.getSleepPreferences().canSleepDuringConditions(dragon.level()));
         sleepCommandSnapshot = dragon.getCommand();
 
         dragon.getEntityData().set(dataSleepingEntering, true);
@@ -923,6 +934,8 @@ public final class DragonSleepComponent {
 
     public void wakeUpImmediately() {
         boolean wasNapping = isNapping();
+        boolean wasLocked = sleepLocked;
+        int command = sleepCommandSnapshot >= 0 ? sleepCommandSnapshot : dragon.getCommand();
         pendingSleepRestore = false;
         suppressSleep(dragon.sleepGetWakeUpSuppressionTicks());
         sleepTransitionTicks = 0;
@@ -945,6 +958,9 @@ public final class DragonSleepComponent {
         dragon.getEntityData().set(dataSleepingExiting, false);
         dragon.sleepOnWakeUpImmediate();
         releaseSleepLock();
+        if (!wasLocked) return;
+        if (dragon.getCommand() != command) dragon.setCommand(command);
+        if (command == 1 && dragon.isTame()) dragon.setOrderedToSit(true);
     }
 
     public void suppressSleep(int ticks) {

@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.ApplyMovementInten
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonHuntAndEatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonIdleLookBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonRestBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonReturnToSeatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.FirstApplicableDragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.LookAtAttackTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.MoveToGroundWalkTargetBehaviour;
@@ -22,6 +23,8 @@ import java.util.List;
 
 /** Common Brain wiring*/
 public abstract class DragonBrainProfile<T extends RideableDragonBase> implements DragonBrainOwner<T> {
+    private static final float SEAT_RETURN_SWIM_TURN_DEGREES = 8.0F;
+
     @Override
     public final List<DragonBehaviourGroup<T>> getDragonBrainBehaviourGroups() {
         List<DragonBehaviourGroup<T>> groups = new ArrayList<>(createBehaviourGroups());
@@ -117,12 +120,16 @@ public abstract class DragonBrainProfile<T extends RideableDragonBase> implement
         return true;
     }
 
+    protected double seatReturnSwimSpeed() {
+        return 0.25D;
+    }
+
     @SafeVarargs
     protected final DragonBehaviourGroup<T> idleGroup(DragonBehaviour<T>... behaviours) {
-        DragonBehaviour<T>[] idle = behaviours;
+        DragonBehaviour<T>[] idle = Arrays.copyOf(behaviours, behaviours.length + (restsWhenIdle() ? 2 : 1));
+        idle[behaviours.length] = new DragonReturnToSeatBehaviour<>(seatReturnSwimSpeed(), SEAT_RETURN_SWIM_TURN_DEGREES);
         if (restsWhenIdle()) {
-            idle = Arrays.copyOf(behaviours, behaviours.length + 1);
-            idle[behaviours.length] = new DragonRestBehaviour<>();
+            idle[behaviours.length + 1] = new DragonRestBehaviour<>();
         }
         return DragonBehaviourGroup.<T>activity(Activity.IDLE)
                 .behaviours(new FirstApplicableDragonBehaviour<>(usesDragonScent(), idle))

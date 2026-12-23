@@ -362,7 +362,8 @@ public final class DragonCombatFlightState {
         if (!flightAllowed || locked || dragon.isTakeoff()
                 || !endingSortie && (targetNeedsFlight || !targetSettled || now < maneuverUntil
                 || now - mediumSince < profile.airCommitmentTicks()) || now < landingRetryAt
-                || DragonTargetingHelper.isMovementAnchorInWater(target)) return options;
+                || DragonTargetingHelper.isMovementAnchorInWater(target)
+                && !DragonWaterCombatProfile.isFishing(dragon, target)) return options;
 
         if (now >= nextLandingSearch && !hasLandingReservation()) {
             nextLandingSearch = now + landing.landingSearchIntervalTicks();

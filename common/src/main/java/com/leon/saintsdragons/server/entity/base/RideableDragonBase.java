@@ -1362,6 +1362,7 @@ public abstract class RideableDragonBase extends DragonEntity {
         boolean savedSitting = tag.contains("IsSitting")
                 ? tag.getBoolean("IsSitting")
                 : this.isOrderedToSit();
+        savedSitting |= this.isTame() && this.getCommand() == 1 && !restoredFlying;
         this.setOrderedToSit(savedSitting);
         clearSitTransitionFlags();
         forceSitProgress(savedSitting ? maxSitTicks() : 0.0F);

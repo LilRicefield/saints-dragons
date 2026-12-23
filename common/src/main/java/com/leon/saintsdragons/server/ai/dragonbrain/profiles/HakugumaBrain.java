@@ -83,6 +83,11 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
     }
 
     @Override
+    protected double seatReturnSwimSpeed() {
+        return HakugumaStatProfile.Brain.ROOST_RETURN_SWIM_SPEED;
+    }
+
+    @Override
     protected boolean canFight(Hakuguma dragon, @Nullable LivingEntity target) {
         return super.canFight(dragon, target)
                 && dragon.canTarget(target)

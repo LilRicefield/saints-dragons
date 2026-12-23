@@ -189,6 +189,11 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
                 && !isAerial() && !isInWaterOrBubble() && !isInLava() && !isSleepLocked() && !isDying();
     }
 
+    @Override
+    public boolean isStalkingPrey() {
+        return isProwling();
+    }
+
     public void setProwling(boolean prowling) {
         entityData.set(DATA_PROWLING, prowling);
     }
@@ -783,6 +788,15 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
     @Override
     public boolean canPursueHuntFood() {
         return wildHandler.canPursueFood();
+    }
+
+    @Override
+    public boolean huntsOnLandOnly() {
+        return true;
+    }
+
+    public boolean isWillingToFight(@Nullable LivingEntity target) {
+        return isTame() || hasAssignedCombatTarget() || isPassiveHuntTarget(target);
     }
 
     @Override
