@@ -3409,6 +3409,13 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     @Override
+    protected void onSitDownTick(int elapsedTicks) {
+        if (elapsedTicks != IgnivorusStatProfile.Entity.SIT_IMPACT_TICK || isBaby() || isInWaterOrBubble()) return;
+        broadcastScreenShake(IgnivorusStatProfile.Entity.SIT_SHAKE);
+        spawnGroundDustBurst(IgnivorusStatProfile.Entity.SIT_DUST_COUNT, IgnivorusStatProfile.Entity.SIT_DUST_RADIUS_SCALE);
+    }
+
+    @Override
     public float maxSitTicks() {
         return getSitDownAnimationTicks();
     }

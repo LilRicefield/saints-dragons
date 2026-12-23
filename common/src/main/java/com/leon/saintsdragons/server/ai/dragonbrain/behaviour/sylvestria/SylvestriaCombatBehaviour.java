@@ -6,6 +6,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.FeatherFlareAbility;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.common.registry.ModTags;
+import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
@@ -42,15 +43,20 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
         nextLandingAttemptAt = 0;
     }
 
+    private boolean opensWithFlare(Sylvestria dragon, LivingEntity target) {
+        return (!openingFlareUsed || !target.getUUID().equals(engagementTarget))
+                && !DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target);
+    }
+
     public double approachRange(Sylvestria dragon, LivingEntity target) {
-        return !openingFlareUsed || !target.getUUID().equals(engagementTarget)
+        return opensWithFlare(dragon, target)
                 ? Math.max(Brain.COMBAT_MIN_APPROACH_RANGE, FeatherFlareAbility.RANGE - Brain.FLARE_APPROACH_BUFFER)
                 : Math.max(Brain.COMBAT_MIN_APPROACH_RANGE, ClawAbility.RANGE - Brain.CLAW_APPROACH_BUFFER);
     }
 
     public boolean isMovementLocked(Sylvestria dragon, LivingEntity target) {
         return hasCommittedAction(dragon)
-                || !openingFlareUsed && dragon.distanceToSqr(target) <= approachRange(dragon, target) * approachRange(dragon, target);
+                || opensWithFlare(dragon, target) && dragon.distanceToSqr(target) <= approachRange(dragon, target) * approachRange(dragon, target);
     }
 
     @Override
@@ -93,8 +99,9 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
             return;
         }
         boolean facing = face(dragon, target);
+        boolean opensWithFlare = opensWithFlare(dragon, target);
         double approachRange = approachRange(dragon, target);
-        if (dragon.isAerial() && (openingFlareUsed || dragon.distanceToSqr(target) > approachRange * approachRange)) {
+        if (dragon.isAerial() && (!opensWithFlare || dragon.distanceToSqr(target) > approachRange * approachRange)) {
             if (context.gameTime() >= nextLandingAttemptAt) {
                 boolean accepted = dragon.getAIMovement().requestGroundTransition(target,
                         SylvestriaStatProfile.Landing.APPROACH_SPEED);
@@ -103,7 +110,7 @@ public final class SylvestriaCombatBehaviour extends DragonBehaviour<Sylvestria>
             }
             return;
         }
-        if (!openingFlareUsed) {
+        if (opensWithFlare) {
             if (dragon.distanceToSqr(target) > approachRange * approachRange) {
                 decision = "approaching-for-flare";
                 return;

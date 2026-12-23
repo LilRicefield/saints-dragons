@@ -104,35 +104,35 @@ public record RaevyxAnimationHandler(Raevyx wyvern) {
     public void triggerDodgeLeftAnimation() {
         wyvern.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "dodge_left");
         if (!wyvern.level().isClientSide) {
-            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
+            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 39);
         }
     }
 
     public void triggerDodgeRightAnimation() {
         wyvern.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "dodge_right");
         if (!wyvern.level().isClientSide) {
-            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
+            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 39);
         }
     }
 
     public void triggerDodgeBackwardAnimation() {
         wyvern.triggerHitboxAnimation(MOVEMENT_CONTROLLER, "dash_backward");
         if (!wyvern.level().isClientSide) {
-            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
+            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 39);
         }
     }
 
     public void triggerDodgeAirLeftAnimation() {
         wyvern.triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, DODGE_AIR_LEFT);
         if (!wyvern.level().isClientSide) {
-            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
+            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE_AIR.get(), 1.6f, 1.0f, 34);
         }
     }
 
     public void triggerDodgeAirRightAnimation() {
         wyvern.triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER, DODGE_AIR_RIGHT);
         if (!wyvern.level().isClientSide) {
-            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE.get(), 1.6f, 1.0f, 35);
+            wyvern.getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_DODGE_AIR.get(), 1.6f, 1.0f, 34);
         }
     }
 

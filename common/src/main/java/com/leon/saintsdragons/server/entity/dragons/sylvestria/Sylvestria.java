@@ -782,7 +782,7 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
 
     @Override
     public boolean canPursueHuntFood() {
-        return !isTame() && wildHandler.canPursueFood();
+        return wildHandler.canPursueFood();
     }
 
     @Override

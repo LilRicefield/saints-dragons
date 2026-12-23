@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.hakuguma;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile.GroundCombatBehaviour;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile.IceBreath;
 import com.leon.saintsdragons.common.registry.ModAbilities;
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
@@ -118,7 +119,8 @@ public final class HakugumaGroundCombatBehaviour extends DragonBehaviour<Hakugum
         boolean countThreats = !preferIceBreath && !targetSlowed && gap <= GroundCombatBehaviour.ICE_BREATH_REACH_GAP;
         int threats = countThreats ? countThreats(dragon, target) : 1;
         Action action = chooseAction(gap, targetSlowed, preferIceBreath, threats,
-                dragon.combatManager.getAiStartBlockReason(ModAbilities.HAKUGUMA_ICE_BREATH, false) == null,
+                !target.getType().is(ModTags.EntityTypes.HAKUGUMA_HUNT_PREY)
+                        && dragon.combatManager.getAiStartBlockReason(ModAbilities.HAKUGUMA_ICE_BREATH, false) == null,
                 dragon.combatManager.getAiStartBlockReason(ModAbilities.HAKUGUMA_CLAW_COMBO, false) == null);
         switch (action) {
             case ICE_BREATH -> startIceBreath(dragon);

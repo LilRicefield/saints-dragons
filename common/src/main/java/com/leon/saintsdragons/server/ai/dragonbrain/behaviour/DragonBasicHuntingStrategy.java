@@ -30,7 +30,7 @@ import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 
-public final class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements DragonHuntingStrategy<T> {
+public class DragonBasicHuntingStrategy<T extends RideableDragonBase> implements DragonHuntingStrategy<T> {
     private static final int SCAN_INTERVAL_TICKS = 5;
     private static final int MOVE_INTERVAL_TICKS = 10;
     private static final int SEARCH_DURATION_TICKS = 200;

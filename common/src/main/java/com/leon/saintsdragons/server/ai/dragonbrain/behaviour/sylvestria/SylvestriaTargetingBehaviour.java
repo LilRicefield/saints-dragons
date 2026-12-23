@@ -2,6 +2,8 @@ package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria;
 
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonHuntAndEatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonTargetingBehaviour;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,7 +11,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
 public final class SylvestriaTargetingBehaviour extends DragonTargetingBehaviour<Sylvestria> {
+    private static final String HUNT_SOURCE = "hunt";
+    private static final int HUNT_PRIORITY = 7;
+    private static final int HUNT_POLL_INTERVAL_TICKS = 10;
+
     private final SylvestriaCombatBehaviour combat;
+    private int huntPollCooldown;
 
     public SylvestriaTargetingBehaviour(SylvestriaCombatBehaviour combat) {
         this.combat = combat;
@@ -29,8 +36,15 @@ public final class SylvestriaTargetingBehaviour extends DragonTargetingBehaviour
 
     @Override
     protected @Nullable TargetChoice findPriorityTarget(DragonBrainContext<Sylvestria> context) {
-        TargetChoice ownerDefense = pollOwnerDefense(context.dragon(), 0, 1);
-        return ownerDefense != null ? ownerDefense : pollRetaliation(context.dragon(), 2);
+        Sylvestria dragon = context.dragon();
+        TargetChoice ownerDefense = pollOwnerDefense(dragon, 0, 1);
+        if (ownerDefense != null) return ownerDefense;
+        TargetChoice retaliation = pollRetaliation(dragon, 2);
+        if (retaliation != null || !dragon.isTame() || huntPollCooldown-- > 0) return retaliation;
+        huntPollCooldown = HUNT_POLL_INTERVAL_TICKS;
+        if (!DragonHuntAndEatBehaviour.shouldAcquirePrey(dragon)) return null;
+        LivingEntity prey = DragonFindFoodBehaviour.huntCandidate(dragon, ModTags.EntityTypes.SYLVESTRIA_HUNT_PREY);
+        return prey == null ? null : targetChoice(prey, HUNT_SOURCE, HUNT_PRIORITY);
     }
 
     @Override
@@ -41,6 +55,7 @@ public final class SylvestriaTargetingBehaviour extends DragonTargetingBehaviour
 
     @Override
     protected boolean canRetainTarget(Sylvestria dragon, LivingEntity target, String source) {
+        if (HUNT_SOURCE.equals(source) && !DragonHuntAndEatBehaviour.shouldRetainHuntTarget(dragon)) return false;
         double range = Math.max(16.0D, dragon.getAttributeValue(Attributes.FOLLOW_RANGE)) * 1.5D;
         return canAcquireTargets(dragon) && isUsableTarget(dragon, target)
                 && dragon.distanceToSqr(target) <= range * range;
@@ -49,11 +64,17 @@ public final class SylvestriaTargetingBehaviour extends DragonTargetingBehaviour
     @Override
     protected void targetChanged(Sylvestria dragon, @Nullable LivingEntity oldTarget,
                                  LivingEntity newTarget, String oldSource, String newSource) {
+        if (HUNT_SOURCE.equals(newSource)) {
+            dragon.markPassiveHuntTarget(newTarget);
+        } else if (HUNT_SOURCE.equals(oldSource)) {
+            dragon.clearPassiveHuntTarget();
+        }
         combat.beginEngagement(newTarget);
     }
 
     @Override
     protected void targetCleared(Sylvestria dragon, @Nullable LivingEntity oldTarget, String oldSource) {
+        if (HUNT_SOURCE.equals(oldSource)) dragon.clearPassiveHuntTarget();
         combat.endEngagement();
     }
 }

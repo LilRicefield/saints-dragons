@@ -32,6 +32,9 @@ public final class DragonSitTransitionController {
                 standingUp = false;
                 transitionTicks = sitDownTicks;
             }
+            if (sittingDown) {
+                dragon.onSitDownTick(sitDownTicks - transitionTicks);
+            }
 
             if (sitProgress < maxSitTicks) {
                 dragon.setSitProgress(sitProgress + 1f);

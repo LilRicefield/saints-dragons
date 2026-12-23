@@ -94,6 +94,20 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(EntityType.COW)
                 .add(EntityType.SHEEP);
 
+        tag(ModTags.EntityTypes.ATROXIIA_HUNT_PREY)
+                .add(EntityType.CHICKEN)
+                .add(EntityType.COW)
+                .add(EntityType.PIG)
+                .add(EntityType.SHEEP);
+
+        tag(ModTags.EntityTypes.HAKUGUMA_HUNT_PREY)
+                .add(EntityType.CHICKEN)
+                .add(EntityType.COW)
+                .add(EntityType.PIG)
+                .add(EntityType.POLAR_BEAR)
+                .add(EntityType.RABBIT)
+                .add(EntityType.SHEEP);
+
         tag(ModTags.EntityTypes.SYLVESTRIA_THREATS)
                 .add(ModEntities.RAEVYX.get())
                 .add(ModEntities.IGNIVORUS.get())

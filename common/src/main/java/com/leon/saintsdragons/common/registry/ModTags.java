@@ -27,6 +27,8 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> VARASUCHUS_HUNT_PREY = tag("hunt_prey/varasuchus");
         public static final TagKey<EntityType<?>> VOLITANS_HUNT_PREY = tag("hunt_prey/volitans");
         public static final TagKey<EntityType<?>> SYLVESTRIA_HUNT_PREY = tag("hunt_prey/sylvestria");
+        public static final TagKey<EntityType<?>> ATROXIIA_HUNT_PREY = tag("hunt_prey/atroxiia");
+        public static final TagKey<EntityType<?>> HAKUGUMA_HUNT_PREY = tag("hunt_prey/hakuguma");
         public static final TagKey<EntityType<?>> SYLVESTRIA_THREATS = tag("threats/sylvestria");
         public static final TagKey<EntityType<?>> IMMUNE_TO_ELECTRICITY = tag("immune_to/electricity");
         public static final TagKey<EntityType<?>> IMMUNE_TO_FIRE = tag("immune_to/fire");

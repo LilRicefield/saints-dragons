@@ -1,7 +1,6 @@
 package com.leon.saintsdragons.client.ui.codex;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.client.model.sylvestria.SylvestriaModel;
 import com.leon.saintsdragons.client.ui.DraconicCodexScreen;
 import com.leon.saintsdragons.common.codex.DragonCodexRegistry;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
@@ -312,11 +311,6 @@ public class CodexDragonRenderer {
         String dragonType = definition.dragonId().getPath();
         ResourceLocation variantId = parseVariantId(selected.variantResourceId());
         boolean female = DragonGender.fromId(selected.genderId()) == DragonGender.FEMALE;
-        if ("sylvestria".equals(dragonType)) {
-            ResourceLocation harvested = SylvestriaModel.harvestTexture(female,
-                    selected.hornRegrowthPercent() >= 100, selected.mossRegrowthPercent() >= 100);
-            if (harvested != null) return harvested;
-        }
         int legacyId = SaintsDragonVariantRegistry.variantIdToLegacy(definition.dragonId(), variantId);
         if (legacyId == 1) {
             ResourceLocation legacyTexture = resolveLegacyVariantTexture(dragonType, female);

@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.ability.abilities.sylvestria;
 
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile.ClawAbility;
 import com.leon.saintsdragons.common.registry.ModSounds;
+import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
@@ -82,8 +83,9 @@ public final class SylvestriaClawAbility extends DragonAbility<Sylvestria> {
         Sylvestria dragon = getUser();
         float damage = dragon.getConfiguredAbilityDamage("claw", ClawAbility.BASE_DAMAGE_PER_HIT)
                 * dragon.getHungerMeleeDamageMultiplier();
-        if (!dragon.isTame() && !dragon.hasAssignedCombatTarget()) {
-            LivingEntity prey = dragon.getWildHandler().huntedPrey();
+        if (!dragon.hasAssignedCombatTarget()
+                && (!dragon.isTame() || DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, dragon.getTarget()))) {
+            LivingEntity prey = dragon.isTame() ? dragon.getTarget() : dragon.getWildHandler().huntedPrey();
             if (prey != null && reachesPrey(dragon, prey, aerial, ClawAbility.WILD_REACH_SLACK)
                     && dragon.getVision().canSee(prey)) {
                 strike(prey, hitIndex, damage);

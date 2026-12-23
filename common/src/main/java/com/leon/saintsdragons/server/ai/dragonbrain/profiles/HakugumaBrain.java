@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
@@ -8,6 +9,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.GroundDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.AsyncWaterChaseTargetBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFollowParentBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundFollowOwnerBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonGroundWanderBehaviour;
@@ -53,8 +55,9 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
 
     @Override
     protected List<DragonBehaviourGroup<Hakuguma>> createBehaviourGroups() {
+        HakugumaTargetingBehaviour targeting = new HakugumaTargetingBehaviour();
         return List.of(
-                coreGroup(HakugumaStatProfile.Brain.LOOK_TURN_SPEED, new HakugumaTargetingBehaviour()),
+                huntingCoreGroup(HakugumaStatProfile.Brain.LOOK_TURN_SPEED, targeting),
                 fightGroup(
                         new SetWalkTargetToAttackTargetBehaviour<>(HakugumaGroundCombatBehaviour::meleeStopRange,
                                 (dragon, target) -> HakugumaGroundCombatBehaviour.isMovementCommitted(dragon)),
@@ -62,6 +65,8 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
                                 HakugumaStatProfile.Brain.WATER_CHASE_TURN_DEGREES),
                         new HakugumaGroundCombatBehaviour()),
                 idleGroup(
+                        new DragonFindFoodBehaviour<>(ModTags.EntityTypes.HAKUGUMA_HUNT_PREY, targeting::permitsFoodSearch,
+                                Hakuguma::isWithinRoostWanderArea, false),
                         new DragonWaterEscapeBehaviour<>(HakugumaStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES,
                                 HakugumaStatProfile.Brain.WATER_ESCAPE_SPEED),
                         new DragonFollowParentBehaviour<>(Hakuguma.class),

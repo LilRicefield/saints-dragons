@@ -390,6 +390,8 @@ public final class RaevyxStatProfile {
         public static final int FLEX_COOLDOWN_TICKS = 120;
         public static final int FLEX_ANIMATION_TICKS = 73;
         public static final int FLEX_SOUND_TICKS = 80;
+        public static final int SIT_IMPACT_TICK = (int) Math.round(1.08D * 20.0D);
+        public static final ScreenShakeProfile SIT_SHAKE = new ScreenShakeProfile(35.0F, 0.25F, 14, 14);
         public static final int SIT_IDLE_TICKS = 84;
         public static final int SIT_IDLE_SOUND_TICKS = 97;
         public static final int SIT_YAWN_TICKS = 93;

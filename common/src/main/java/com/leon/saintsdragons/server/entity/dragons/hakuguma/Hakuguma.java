@@ -62,6 +62,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
@@ -276,6 +277,19 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ModTags.Items.HAKUGUMA_FOODS);
+    }
+
+    @Override
+    public boolean isAdditionalPassiveHuntAbility(DragonAbilityType<?, ?> abilityType) {
+        return abilityType == ModAbilities.HAKUGUMA_CLAW_COMBO;
+    }
+
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity victim) {
+        if (victim.getType() == EntityType.POLAR_BEAR) {
+            feedHunger(getHungerFeedingAmount(true));
+        }
+        return super.killedEntity(level, victim);
     }
 
     @Override

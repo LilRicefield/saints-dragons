@@ -2915,6 +2915,9 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         sitTransition.tick(sitDownTicks, sitUpTicks, sitDownAnimation, sitUpAnimation);
     }
 
+    protected void onSitDownTick(int elapsedTicks) {
+    }
+
     protected final void clearSitTransitionState() {
         sitTransition.clear();
     }

@@ -1,6 +1,9 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.behaviour.atroxiia;
 
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonHuntAndEatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonTargetingBehaviour;
 import com.leon.saintsdragons.server.entity.dragons.atroxiia.Atroxiia;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +15,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 public final class AtroxiiaTargetingBehaviour extends DragonTargetingBehaviour<Atroxiia> {
+    private static final String HUNT_SOURCE = "hunt";
+    private static final int HUNT_PRIORITY = 7;
+    private static final int HUNT_POLL_INTERVAL_TICKS = 10;
+
     private int playerPollCooldown;
+    private int huntPollCooldown;
 
     @Nullable
     @Override
@@ -42,6 +50,16 @@ public final class AtroxiiaTargetingBehaviour extends DragonTargetingBehaviour<A
                 }
             }
         }
+
+        if (huntPollCooldown-- <= 0) {
+            huntPollCooldown = HUNT_POLL_INTERVAL_TICKS;
+            if (DragonHuntAndEatBehaviour.shouldAcquirePrey(dragon)) {
+                LivingEntity prey = DragonFindFoodBehaviour.huntCandidate(dragon, ModTags.EntityTypes.ATROXIIA_HUNT_PREY);
+                if (prey != null) {
+                    return targetChoice(prey, HUNT_SOURCE, HUNT_PRIORITY);
+                }
+            }
+        }
         return null;
     }
 
@@ -59,8 +77,32 @@ public final class AtroxiiaTargetingBehaviour extends DragonTargetingBehaviour<A
 
     @Override
     protected boolean canRetainTarget(Atroxiia dragon, LivingEntity target, String source) {
+        if (HUNT_SOURCE.equals(source)
+                && !DragonHuntAndEatBehaviour.shouldRetainHuntTarget(dragon)) {
+            return false;
+        }
         double range = Math.max(32.0D, dragon.getAttributeValue(Attributes.FOLLOW_RANGE));
         return dragon.distanceToSqr(target) <= range * range;
+    }
+
+    @Override
+    protected void targetChanged(Atroxiia dragon,
+                                 @Nullable LivingEntity oldTarget,
+                                 LivingEntity newTarget,
+                                 String oldSource,
+                                 String newSource) {
+        if (HUNT_SOURCE.equals(newSource)) {
+            dragon.markPassiveHuntTarget(newTarget);
+        } else if (HUNT_SOURCE.equals(oldSource)) {
+            dragon.clearPassiveHuntTarget();
+        }
+    }
+
+    @Override
+    protected void targetCleared(Atroxiia dragon, @Nullable LivingEntity oldTarget, String oldSource) {
+        if (HUNT_SOURCE.equals(oldSource)) {
+            dragon.clearPassiveHuntTarget();
+        }
     }
 
     @Nullable

@@ -1,7 +1,9 @@
 package com.leon.saintsdragons.server.ai.dragonbrain.profiles;
 
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
+import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourGroup;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.FlyingDragonBrain;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBreedBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonExploreBehaviour;
@@ -12,6 +14,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.SetWalkTargetToAtt
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaCombatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaTargetingBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaWildBehaviour;
+import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonBasicHuntingStrategy;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaHuntingStrategy;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.sylvestria.SylvestriaPerchBehaviour;
@@ -38,8 +41,17 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
     @Override
     protected List<DragonBehaviourGroup<Sylvestria>> createBehaviourGroups() {
         SylvestriaCombatBehaviour combat = new SylvestriaCombatBehaviour();
+        SylvestriaTargetingBehaviour targeting = new SylvestriaTargetingBehaviour(combat);
+        DragonBasicHuntingStrategy<Sylvestria> tamedHunting = new DragonBasicHuntingStrategy<>(
+                ModTags.EntityTypes.SYLVESTRIA_HUNT_PREY, targeting::permitsFoodSearch) {
+            @Override
+            public String rejection(DragonBrainContext<Sylvestria> context) {
+                if (!context.dragon().isTame()) return "wild";
+                return context.dragon().isAerial() ? "airborne" : super.rejection(context);
+            }
+        };
         return List.of(
-                huntingCoreGroup(30.0F, new SylvestriaTargetingBehaviour(combat),
+                huntingCoreGroup(30.0F, targeting,
                         new DragonWaterEscapeBehaviour<>(SylvestriaStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES,
                                 SylvestriaStatProfile.Brain.WATER_ESCAPE_SPEED)),
                 DragonBehaviourGroup.<Sylvestria>activity(Activity.AVOID)
@@ -49,6 +61,7 @@ public final class SylvestriaBrain extends FlyingDragonBrain<Sylvestria> {
                 fightGroup(new SetWalkTargetToAttackTargetBehaviour<>(combat::approachRange, combat::isMovementLocked),
                         combat),
                 idleGroup(new DragonFindFoodBehaviour<>(new SylvestriaHuntingStrategy()),
+                        new DragonFindFoodBehaviour<>(tamedHunting),
                         new DragonBreedBehaviour<>(SylvestriaStatProfile.Brain.BREED_SPEED, Sylvestria.class,
                                 SylvestriaStatProfile.Brain.BREED_PARTNER_RANGE, SylvestriaStatProfile.Brain.BREED_DISTANCE_SQR),
                         new SylvestriaPerchBehaviour(),

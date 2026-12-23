@@ -7,6 +7,7 @@ import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilitySection;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.ability.debug.DragonAbilityDebug;
+import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.Sylvestria;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaAnimationHandler;
 import com.leon.saintsdragons.server.entity.effect.FeatherFlareStun;
@@ -103,7 +104,7 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
         }
         for (LivingEntity target : dragon.level().getEntitiesOfClass(LivingEntity.class,
                 new AABB(center, center).inflate(FeatherFlareAbility.RANGE),
-                entity -> entity != dragon && entity.isAlive() && !entity.isSpectator()
+                entity -> entity != dragon && entity.isAlive() && !entity.isSpectator() && !isAsleep(entity)
                         && !dragon.isAlly(entity) && !entity.isPassengerOfSameVehicle(dragon)
                         && !(entity instanceof Player player && player.isCreative()))) {
             Vec3 eye = target.getEyePosition();
@@ -126,6 +127,10 @@ public final class SylvestriaFeatherFlareAbility extends DragonAbility<Sylvestri
                 break;
             }
         }
+    }
+
+    private static boolean isAsleep(LivingEntity entity) {
+        return entity.isSleeping() || entity instanceof DragonEntity other && other.isSleepingEntering();
     }
 
     @Override

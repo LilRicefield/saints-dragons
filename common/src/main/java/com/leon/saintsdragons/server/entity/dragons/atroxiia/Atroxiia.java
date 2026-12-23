@@ -1326,6 +1326,14 @@ public class Atroxiia extends RideableGroundDragon implements ShakesScreen, Pass
         return stack.is(ModTags.Items.ATROXIIA_FOODS);
     }
 
+    @Override
+    public boolean isAdditionalPassiveHuntAbility(DragonAbilityType<?, ?> abilityType) {
+        return abilityType == ModAbilities.ATROXIIA_SWIPE
+                || abilityType == ModAbilities.ATROXIIA_SLAM
+                || abilityType == ModAbilities.ATROXIIA_PRECISE_STRIKE
+                || abilityType == ModAbilities.ATROXIIA_DEVASTATING_SWEEP;
+    }
+
     public boolean canFeed() {
         return this.entityData.get(DATA_FEEDING_COOLDOWN) <= 0;
     }

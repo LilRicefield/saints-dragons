@@ -335,6 +335,10 @@ public final class IgnivorusStatProfile {
                 48.0F, 3.5F, FLEX_ROAR_END_TICK - FLEX_ROAR_START_TICK, 20);
         public static final ScreenShakeProfile FLEX2_SHAKE = new ScreenShakeProfile(
                 48.0F, 3.5F, FLEX2_SHAKE_END_TICK - FLEX2_SHAKE_START_TICK, 20);
+        public static final int SIT_IMPACT_TICK = (int) Math.round(1.17D * 20.0D);
+        public static final ScreenShakeProfile SIT_SHAKE = new ScreenShakeProfile(48.0F, 1.2F, 14, 14);
+        public static final int SIT_DUST_COUNT = 56;
+        public static final double SIT_DUST_RADIUS_SCALE = 0.78D;
         public static final RoarVfxProfile FLEX_ROAR_VISUALS = flexRoarVisuals(FLEX_ROAR_START_TICK, FLEX_ROAR_END_TICK);
         public static final RoarVfxProfile FLEX2_ROAR_VISUALS = flexRoarVisuals(FLEX2_SHAKE_START_TICK, FLEX2_SHAKE_END_TICK);
         public static final double BABY_MAX_HEALTH = 90.0D;

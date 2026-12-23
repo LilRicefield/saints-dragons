@@ -2378,6 +2378,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 animationHandler::triggerSitUpAnimation
         );
     }
+
+    @Override
+    protected void onSitDownTick(int elapsedTicks) {
+        if (elapsedTicks != RaevyxStatProfile.Entity.SIT_IMPACT_TICK || isBaby() || isInWaterOrBubble()) return;
+        ScreenShakeProfile shake = RaevyxStatProfile.Entity.SIT_SHAKE;
+        broadcastScreenShake(shake, shake.durationTicks());
+    }
     
     private void tickRiderControlLockMovement() {
         if (isIncapacitated()) return;
