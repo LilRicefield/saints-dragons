@@ -108,11 +108,11 @@ final class DragonFlightSteering {
     }
 
     Vec3 checkedVelocity(Vec3 velocity) {
-        if (space.corridorClear(dragon.position(), dragon.position().add(velocity))) return velocity;
+        if (space.velocityClear(velocity)) return velocity;
         decision = "braking-obstacle";
         for (double scale : new double[]{0.5D, 0.25D}) {
             Vec3 slower = velocity.scale(scale);
-            if (space.corridorClear(dragon.position(), dragon.position().add(slower))) return slower;
+            if (space.velocityClear(slower)) return slower;
         }
         return Vec3.ZERO;
     }

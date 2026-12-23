@@ -27,7 +27,7 @@ public final class DragonFlightStateEvaluator {
     private static final float RIDER_GLIDE_DOWN_DEGREES = -12.0f;
     private static final double AI_GLIDE_DOWN_MIN_DESCENT = -0.12D;
     private static final double AI_GLIDE_DOWN_DEGREES = 24.0D;
-    private static final double LANDING_TOUCHDOWN_ALTITUDE = 3.0D;
+    private static final double LANDING_CLIP_ALTITUDE = 4.0D;
 
     private DragonFlightStateEvaluator() {
     }
@@ -41,7 +41,7 @@ public final class DragonFlightStateEvaluator {
 
         if (input.landing && (input.riddenByOwner || input.velocity.y < -0.02D
                 && input.altitudeAboveTerrain >= -0.25D
-                && input.altitudeAboveTerrain <= LANDING_TOUCHDOWN_ALTITUDE)) {
+                && input.altitudeAboveTerrain <= LANDING_CLIP_ALTITUDE)) {
             state.riderHighAltitudeGlide = false;
             resetAiState(state);
             return MODE_LANDING;
@@ -127,26 +127,12 @@ public final class DragonFlightStateEvaluator {
     public static VisualState evaluateAnimationVisualState(AnimationState state, int tick,
                                                            int syncedMode, boolean ridden, float flightPitchRadians,
                                                            Vec3 velocity, boolean landing, double altitudeAboveTerrain,
-                                                           double landingBlendAltitude,
                                                            boolean riderLandingBlendActive) {
         VisualState motion = evaluateVisualState(state, tick, syncedMode, ridden, flightPitchRadians, velocity);
         boolean nearTerrain = altitudeAboveTerrain >= -0.25D
-                && altitudeAboveTerrain <= Math.min(landingBlendAltitude, LANDING_TOUCHDOWN_ALTITUDE);
+                && altitudeAboveTerrain <= LANDING_CLIP_ALTITUDE;
         return riderLandingBlendActive || (landing && nearTerrain && (ridden || velocity.y < -0.02D))
                 ? VisualState.LANDING : motion;
-    }
-
-    public static VisualState evaluateAnimationVisualState(int syncedMode, boolean ridden, float flightPitchRadians,
-                                                           Vec3 velocity, boolean landing, double altitudeAboveTerrain,
-                                                           double landingBlendAltitude,
-                                                           boolean riderLandingBlendActive) {
-        boolean nearTouchdownTerrain = altitudeAboveTerrain >= -0.25D
-                && altitudeAboveTerrain <= Math.min(landingBlendAltitude, LANDING_TOUCHDOWN_ALTITUDE);
-        if (riderLandingBlendActive || (landing && nearTouchdownTerrain && (ridden || velocity.y < -0.02D))) {
-            return VisualState.LANDING;
-        }
-
-        return evaluateVisualState(syncedMode, ridden, flightPitchRadians, velocity);
     }
 
     public static boolean shouldUseGlideDown(boolean ridden, float flightPitchRadians, Vec3 velocity) {

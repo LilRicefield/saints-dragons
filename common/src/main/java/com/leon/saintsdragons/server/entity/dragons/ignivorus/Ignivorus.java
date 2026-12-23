@@ -54,7 +54,6 @@ import com.leon.saintsdragons.server.entity.base.DragonVariant;
 import com.leon.saintsdragons.server.entity.base.DragonVariantSet;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.controller.ignivorus.IgnivorusRiderController;
-import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
@@ -181,7 +180,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                     8.0D,
                     5.0D
             );
-    private static final int LANDED_RECOVERY_TICKS = 18;
+    private static final int LANDED_RECOVERY_TICKS = 21;
     private static final int PHASE2_ENTER_LOCK_TICKS = 13;
     private static final int WILD_PHASE2_ENTER_LOCK_TICKS = 17;
     private static final int WILD_PHASE2_IDLE_TICKS = 10;
@@ -189,8 +188,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final int PHASE2_LANDED_RECOVERY_TICKS = 20;
     private static final Modifiers.Key PHASE2_FOLLOW_RANGE_KEY = Modifiers.key("ignivorus_phase2_follow_range", UUID.fromString("9bc2f319-58d7-47b7-84e8-bb0ed524030f"));
     private static final AttributeModifier PHASE2_FOLLOW_RANGE_MODIFIER = Modifiers.create(PHASE2_FOLLOW_RANGE_KEY, 32.0D, Modifiers.ADD);
-    public static final EntityDataAccessor<Boolean> DATA_RIDER_LANDING_BLEND =
-            SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_BULLDOZING =
             SynchedEntityData.defineId(Ignivorus.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_PHASE2 =
@@ -263,7 +260,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     private static final float FIRE_BREATH_DEPLETED_THRESHOLD = 0.01f;
     private static final float FIRE_BREATH_REARM_THRESHOLD = 0.20f;
     private static final float BARREL_ROLL_INPUT_SPEED = IgnivorusStatProfile.Entity.BARREL_ROLL_INPUT_SPEED;
-    private static final int RIDER_LANDING_BLEND_DURATION = IgnivorusStatProfile.Entity.RIDER_LANDING_BLEND_DURATION;
     public static final double BREED_PARTNER_RANGE = IgnivorusStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = IgnivorusStatProfile.Entity.BREED_DISTANCE_SQR;
     public static final double RIDER_BULLDOZE_SPEED = IgnivorusStatProfile.CataclysmicChargeAbility.RIDER_SPEED;
@@ -466,7 +462,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
                 }
             }
     );
-    private long lastAiLandedAnimTick = -40L;
     private final ScreenShakeComponent screenShakeComponent;
     private final DragonScreenShakeEmitter shakeEmitter = new DragonScreenShakeEmitter(this);
     private long flexShakeId;
@@ -530,7 +525,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(DATA_RIDER_LANDING_BLEND, false);
         this.entityData.define(DATA_BULLDOZING, false);
         this.entityData.define(DATA_PHASE2, false);
         this.entityData.define(DATA_FLEX_ROAR_PHASE2, false);
@@ -721,10 +715,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         tickFlightDuration();
 
         syncFlightAnimationState();
-
-        if (!level().isClientSide && isLanding() && onGround()) {
-            handleAiLandingComplete();
-        }
 
         if (!level().isClientSide && !isFlying() && isHovering() && onGround()) {
             setHovering(false);
@@ -1223,7 +1213,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
 
     private boolean canAnimateWildPhaseChange() {
         return !isAerial() && getActiveAbility() == null && !areRiderControlsLocked()
-                && !isStandardLandedRecoveryActive() && !isLeaping() && !isLeapImpactRecovering();
+                && !isLeaping() && !isLeapImpactRecovering();
     }
 
     private void clearWildPhase2Transition() {
@@ -2343,33 +2333,12 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     @Override
-    protected void resetTimeFlyingAfterLanding() {
-        timeFlying = 0;
-    }
-
-    public void handleAiLandingComplete() {
-        if (isInWaterOrBubble()) {
-            suppressSleep(60);
-            completeTouchdownLanding(LandingSource.AI);
-            return;
-        }
-        if (!level().isClientSide) {
-            long now = level().getGameTime();
-            if (now - lastAiLandedAnimTick >= 15L) {
-                String landedAnim = isPhase2Active() ? "phase2_landed" : "landed";
-                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, landedAnim);
-                if (isPhase2Active()) {
-                    getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_PHASE2_LANDED.get(), 1.0f, 1.0f, 40);
-                } else {
-                    getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LANDED.get(), 1.0f, 1.0f, 42);
-                }
-                lockRiderControls(13);
-                suppressSleep(60);
-                lastAiLandedAnimTick = now;
-            }
-        }
-        completeTouchdownLanding(LandingSource.AI);
-        startStandardLandedRecovery(isPhase2Active() ? PHASE2_LANDED_RECOVERY_TICKS : LANDED_RECOVERY_TICKS);
+    protected LandedClip getLandedClip() {
+        return isPhase2Active()
+                ? new LandedClip(AnimationHelper.PHASE2_LANDED, ModSounds.IGNIVORUS_PHASE2_LANDED.get(), 1.0F, 40,
+                        PHASE2_LANDED_RECOVERY_TICKS)
+                : new LandedClip(AnimationHelper.LANDED, ModSounds.IGNIVORUS_LANDED.get(), 1.0F, 42,
+                        LANDED_RECOVERY_TICKS);
     }
 
     @Override
@@ -2493,11 +2462,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     }
 
     @Override
-    protected void completeGroundedAerialRecoveryLanding() {
-        handleAiLandingComplete();
-    }
-
-    @Override
     public float getFlightSpeed() {
         if (isBaby()) return 0.0F;
         return getControllingPassenger() instanceof Player
@@ -2618,10 +2582,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
     @Override
     public boolean isFlightBlendActive() {
         return super.isFlightBlendActive() && !isTamingStunned() && getSkyfallElapsedTicks(1.0F) < 0.0F;
-    }
-
-    public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {
-        return evaluateVisualFlightState(partialTick, getFlightPitchRadians(partialTick));
     }
 
     public boolean isBreathingFire() {
@@ -3117,16 +3077,6 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
         tickRiderLandingBlendTimer();
     }
 
-    @Override
-    protected void triggerPitchingLandingBlend() {
-        triggerRiderLandingBlend();
-    }
-
-    @Override
-    protected float getStandardAiLandingPitchDegrees() {
-        return 32.0F;
-    }
-
     private void tickRiderLandingBlendTimer() {
         tickStandardRiderLandingBlend(new RiderLandingBlendHooks() {
             @Override
@@ -3139,41 +3089,7 @@ public class Ignivorus extends RideableFlyingDragon implements ShakesScreen, Dra
             public boolean shouldClearFlightStateInWater() {
                 return shouldClearRiderFlightStateInWater();
             }
-
-            @Override
-            public boolean isLandingBlendSynced() {
-                return isRiderLandingBlendActive();
-            }
-
-            @Override
-            public void clearLandingBlendSync() {
-                entityData.set(DATA_RIDER_LANDING_BLEND, false);
-            }
-
-            @Override
-            public void onRiderLanded() {
-                String landedAnim = isPhase2Active() ? "phase2_landed" : "landed";
-                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, landedAnim);
-                if (isPhase2Active()) {
-                    getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_PHASE2_LANDED.get(), 1.0f, 1.0f, 40);
-                } else {
-                    getSoundHandler().playMovingEntitySound(ModSounds.IGNIVORUS_LANDED.get(), 1.0f, 1.0f, 42);
-                }
-                completeTouchdownLanding(LandingSource.RIDER);
-                lockRiderControls(13);
-            }
         });
-    }
-
-    private void triggerRiderLandingBlend() {
-        triggerRiderLandingBlendTicks(RIDER_LANDING_BLEND_DURATION);
-        if (!level().isClientSide) {
-            this.entityData.set(DATA_RIDER_LANDING_BLEND, true);
-        }
-    }
-
-    public boolean isRiderLandingBlendActive() {
-        return this.entityData.get(DATA_RIDER_LANDING_BLEND);
     }
 
     private void tickTerrainClearing() {

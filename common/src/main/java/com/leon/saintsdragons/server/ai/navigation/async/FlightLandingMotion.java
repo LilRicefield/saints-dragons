@@ -5,6 +5,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class FlightLandingMotion {
     static final double TOUCHDOWN_HEIGHT = 3.0D;
+    private static final double TOUCHDOWN_TOLERANCE = 0.5D;
     // Downward speeds in blocks per tick; these apply only to the final contact descent.
     static final double MIN_DESCENT_SPEED = 0.16D;
     static final double MAX_DESCENT_SPEED = 0.65D;
@@ -14,7 +15,7 @@ final class FlightLandingMotion {
 
     static boolean nearTouchdown(Vec3 position, Vec3 touchdown, boolean water) {
         Vec3 offset = position.subtract(touchdown);
-        return offset.y >= (water ? -0.5D : -0.1D) && offset.y <= TOUCHDOWN_HEIGHT
+        return offset.y >= (water ? -0.5D : -0.1D) && offset.y <= TOUCHDOWN_HEIGHT + TOUCHDOWN_TOLERANCE
                 && offset.horizontalDistanceSqr() <= 1.0D;
     }
 

@@ -28,6 +28,7 @@ import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonTakeoff;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -36,6 +37,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -57,9 +59,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
-import java.util.function.BooleanSupplier;
 
 public abstract class RideableFlyingDragon extends RideableDragonBase implements FlyingAnimal, DragonFlightCapable {
+    private static final EntityDataAccessor<Boolean> DATA_LANDED_RECOVERY =
+            SynchedEntityData.defineId(RideableFlyingDragon.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RIDER_LANDING_BLEND =
+            SynchedEntityData.defineId(RideableFlyingDragon.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_DIVE_POSE_TARGET =
             SynchedEntityData.defineId(RideableFlyingDragon.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_RIDER_DIVE_MOMENTUM =
@@ -72,6 +77,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     protected static final double RIDER_GLIDE_ALTITUDE_EXIT = 30.0D;
     protected static final double RIDER_LOW_ALTITUDE_GLIDE_THRESHOLD = 6.0D;
     public static final double LANDING_BLEND_ALTITUDE = 8.0D;
+    private static final int RIDER_LANDING_BLEND_TICKS = 5;
     protected static final double RIDER_WATER_SURFACE_LEVEL = 62.0D;
     protected static final double RIDER_WATER_SURFACE_TOLERANCE = 2.0D;
     protected static final int RIDER_WATER_SCAN_RADIUS = 2;
@@ -807,6 +813,8 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_LANDED_RECOVERY, false);
+        this.entityData.define(DATA_RIDER_LANDING_BLEND, false);
         this.entityData.define(DATA_DIVE_POSE_TARGET, 0.0F);
         this.entityData.define(DATA_RIDER_DIVE_MOMENTUM, false);
         this.entityData.define(DATA_FLIGHT_EFFORT, 0.0F);
@@ -918,17 +926,12 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
             }
         } else if (isLanding() && grounded) {
             completeAiLanding();
-        } else if (!isLanding()) {
-            onGroundedFlightIdle();
         }
     }
 
     protected void onFlightGroundedWithoutLanding() {
         setLanding(false);
         setFlying(false);
-    }
-
-    protected void onGroundedFlightIdle() {
     }
 
     protected final void tickFlightNavigationState() {
@@ -973,7 +976,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     private float sampleServerDivePoseTarget(boolean aerial) {
         if (!(getControllingPassenger() instanceof Player) || !aerial) {
             lastDivePosePosition = null;
-            return aerial ? computeAiDivePoseTarget(getDeltaMovement()) : 0.0F;
+            return aerial && !isLanding() ? computeAiDivePoseTarget(getDeltaMovement()) : 0.0F;
         }
         Vec3 current = position();
         Vec3 previous = lastDivePosePosition;
@@ -1185,7 +1188,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         }
         takeoffComponent.tick();
         if (!takeoffComponent.isActive()) clearAiWaterBreachTakeoff();
-        tickStandardLandedRecovery();
+        tickLandedRecovery();
         if (completeLandingOnGroundContact()) {
             groundedAerialRecoveryTicks = 0;
             return;
@@ -1206,7 +1209,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                         groundedAerialRecoveryTicks,
                         getGroundedAerialRecoveryGraceTicks(),
                         getGroundedAerialRecoveryUpwardVelocityTolerance(),
-                        this::completeGroundedAerialRecoveryLanding
+                        this::touchDown
                 );
     }
 
@@ -1223,35 +1226,75 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         if (level().isClientSide || !isAerial()) {
             return;
         }
-        completeGroundedAerialRecoveryLanding();
+        touchDown();
     }
 
-    protected void completeGroundedAerialRecoveryLanding() {
+    protected final void touchDown() {
+        if (isLandedRecoveryActive()) {
+            return;
+        }
+        LandedClip clip = getLandedClip();
+        if (clip == null) {
+            markLandedNow();
+            return;
+        }
+        suppressSleep(60);
+        if (level().isClientSide || isInWaterOrBubble() || isInLava()) {
+            markLandedNow();
+            return;
+        }
+        triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, clip.animation());
+        if (!isBaby()) {
+            getSoundHandler().playMovingEntitySound(clip.sound(), clip.volume(), 1.0F, clip.soundTicks());
+        }
         markLandedNow();
+        startLandedRecovery(clip.recoveryTicks());
+    }
+
+    protected @Nullable LandedClip getLandedClip() {
+        return null;
+    }
+
+    public record LandedClip(String animation, SoundEvent sound, float volume, int soundTicks, int recoveryTicks) {
     }
 
     protected boolean shouldSkipGroundedAerialRecovery() {
         return false;
     }
 
-    protected void startStandardLandedRecovery(int ticks) {
-        if (level().isClientSide) {
-            return;
-        }
-        landedRecoveryTicks = Math.max(0, ticks);
-        holdStandardLandedRecoveryMovement();
+    private void startLandedRecovery(int ticks) {
+        landedRecoveryTicks = ticks + AnimationHelper.LANDED_TRANSITION_TICKS;
+        entityData.set(DATA_LANDED_RECOVERY, true);
+        setAccelerating(false);
+        setGoingUp(false);
+        setGoingDown(false);
+        setLastRiderForward(0.0F);
+        setLastRiderStrafe(0.0F);
+        holdLandedRecoveryMovement();
     }
 
-    protected boolean isStandardLandedRecoveryActive() {
-        return landedRecoveryTicks > 0
+    private void endLandedRecovery() {
+        landedRecoveryTicks = 0;
+        entityData.set(DATA_LANDED_RECOVERY, false);
+    }
+
+    public final boolean isLandedRecoveryActive() {
+        return (level().isClientSide ? entityData.get(DATA_LANDED_RECOVERY) : landedRecoveryTicks > 0)
                 && !isFlying()
                 && !isTakeoff()
                 && !isLanding()
                 && !isHovering();
     }
 
-    public final boolean isAiLandingRecoveryActive() {
-        return !isVehicle() && isStandardLandedRecoveryActive();
+    @Override
+    public boolean areRiderControlsLocked() {
+        return super.areRiderControlsLocked() || isLandedRecoveryActive();
+    }
+
+    @Override
+    protected void resetForRiderTransition() {
+        endLandedRecovery();
+        super.resetForRiderTransition();
     }
 
     public final void keepCruisingAfterCombat(int ticks) {
@@ -1262,34 +1305,23 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         return level().getGameTime() < cruiseAfterCombatUntil;
     }
 
-    protected int clampGroundMoveStateForLandedRecovery(int state) {
-        return isStandardLandedRecoveryActive() ? 0 : state;
-    }
-
-    protected void tickStandardLandedRecovery() {
+    protected void tickLandedRecovery() {
         if (level().isClientSide || landedRecoveryTicks <= 0) {
             return;
         }
-        if (!isStandardLandedRecoveryActive()) {
-            landedRecoveryTicks = 0;
-            onStandardLandedRecoveryFinished();
+        if (!isLandedRecoveryActive()) {
+            endLandedRecovery();
             return;
         }
 
-        holdStandardLandedRecoveryMovement();
+        holdLandedRecoveryMovement();
         landedRecoveryTicks--;
         if (landedRecoveryTicks <= 0) {
-            onStandardLandedRecoveryFinished();
+            endLandedRecovery();
         }
     }
 
-    protected void onStandardLandedRecoveryFinished() {
-    }
-
-    private void holdStandardLandedRecoveryMovement() {
-        if (level().isClientSide) {
-            return;
-        }
+    private void holdLandedRecoveryMovement() {
         getNavigation().stop();
         setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
         super.setGroundMoveStateFromAI(0);
@@ -1297,7 +1329,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
 
     @Override
     public void setGroundMoveStateFromAI(int state) {
-        super.setGroundMoveStateFromAI(clampGroundMoveStateForLandedRecovery(state));
+        super.setGroundMoveStateFromAI(isLandedRecoveryActive() ? 0 : state);
     }
 
     protected boolean shouldIgnoreGroundedTakeoffRecovery() {
@@ -1794,10 +1826,9 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     public void markLandedNow() {
         boolean wasAirborne = isFlying() || isTakeoff() || isLanding() || isHovering() || wasAerialForDustAtTickStart;
         clearAerialStateFlags();
-        afterStandardLandingStateReset();
         clearTakeoffState();
         resetRiderTakeoffTicksAfterLanding();
-        resetTimeFlyingAfterLanding();
+        timeFlying = 0;
         resetRiderFlightThrottle();
 
         if (!level().isClientSide) {
@@ -1810,21 +1841,6 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         }
     }
 
-    protected final void completeTouchdownLanding(LandingSource source) {
-        beforeTouchdownLanding(source);
-        markLandedNow();
-        afterTouchdownLanding(source);
-    }
-
-    protected void beforeTouchdownLanding(LandingSource source) {
-    }
-
-    protected void afterTouchdownLanding(LandingSource source) {
-    }
-
-    protected void afterStandardLandingStateReset() {
-    }
-
     protected void clearTakeoffState() {
         takeoffComponent.clear();
     }
@@ -1833,20 +1849,12 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         this.riderTakeoffTicks = 0;
     }
 
-    protected void resetTimeFlyingAfterLanding() {
-    }
-
     protected void onStandardServerLanding() {
     }
 
     protected void switchToGroundNavigationAfterLanding() {
         this.asyncAirController.clearAllWaypoints();
         switchToGroundNavigation();
-    }
-
-    protected enum LandingSource {
-        AI,
-        RIDER
     }
 
     @Override
@@ -2005,6 +2013,10 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         DragonFlightStateEvaluator.primeRiderIdle(flightModeState, getX(), getY(), getZ());
     }
 
+    public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {
+        return evaluateVisualFlightState(partialTick, getFlightPitchRadians(partialTick));
+    }
+
     protected DragonFlightStateEvaluator.VisualState evaluateVisualFlightState(float partialTick, float flightPitchRadians) {
         if (usesFlightEffortAnimation()) {
             if (getDivePose(partialTick) >= getFlightAnimationProfile().divePosePriorityThreshold()) {
@@ -2026,14 +2038,8 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                 getDeltaMovement(),
                 isLanding(),
                 getAltitudeAboveTerrain(),
-                LANDING_BLEND_ALTITUDE,
                 isRiderLandingBlendActive()
         );
-    }
-
-    public DragonFlightStateEvaluator.VisualState evaluateMotionFlightState(float flightPitchRadians) {
-        return DragonFlightStateEvaluator.evaluateVisualState(flightAnimationState, tickCount,
-                getSyncedFlightMode(), isVehicle(), flightPitchRadians, getDeltaMovement());
     }
 
     public String getFlightSteeringDebugSummary() {
@@ -2097,16 +2103,12 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                 targetPitchRad = 0f;
             }
 
-            if (wantsRiderLandingPitch(player, useKeyPitch) && isNearStandardPitchLandingBlendTerrain()) {
-                float landingPitchRad = (float) -Math.toRadians(35.0f);
-                targetPitchRad = landingPitchRad;
+            if (wantsRiderLanding(player)) {
+                targetPitchRad = (float) -Math.toRadians(35.0f);
+                triggerRiderLandingBlend();
             }
         } else {
-            targetPitchRad = computeAiFlightPitchTarget(velocity);
-            if (isLanding() && shouldApplyStandardAiLandingPitch()) {
-                float landingPitchRad = (float) -Math.toRadians(getStandardAiLandingPitchDegrees());
-                targetPitchRad = Math.min(targetPitchRad, landingPitchRad);
-            }
+            targetPitchRad = isLanding() ? 0.0F : computeAiFlightPitchTarget(velocity);
         }
 
         state.flightPitchRad = riddenPitch
@@ -2121,12 +2123,6 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
                         && !this.isGoingDown()
                         && Math.abs(state.flightPitchRad - targetPitchRad) > 0.01F);
         this.entityData.set(pitchAccessor, state.flightPitchRad);
-
-        if (this.isVehicle() && this.getControllingPassenger() instanceof Player player) {
-            if (wantsRiderLandingPitch(player, isRiderPitchKeyMode()) && isNearStandardPitchLandingBlendTerrain()) {
-                triggerPitchingLandingBlend();
-            }
-        }
     }
 
     protected float computeAiFlightPitchTarget(Vec3 velocity) {
@@ -2146,9 +2142,7 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     protected void tickPitchingLandingBlendTimer() {
-    }
-
-    protected void triggerPitchingLandingBlend() {
+        tickRiderLandingBlend();
     }
 
     public boolean isRiderPitchKeyMode() {
@@ -2185,19 +2179,8 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         return false;
     }
 
-    protected boolean shouldApplyStandardAiLandingPitch() {
-        return true;
-    }
-
-    protected float getStandardAiLandingPitchDegrees() {
-        return 18.0F;
-    }
-
-    private boolean wantsRiderLandingPitch(Player player, boolean useKeyPitch) {
-        return isGoingDown() || (!useKeyPitch && player.getXRot() > 30.0f);
-    }
-
-    private boolean isNearStandardPitchLandingBlendTerrain() {
+    protected final boolean wantsRiderLanding(Player player) {
+        if (!isGoingDown() && (isRiderPitchKeyMode() || player.getXRot() <= 30.0F)) return false;
         double altitude = getAltitudeAboveTerrain();
         return altitude != Double.POSITIVE_INFINITY && altitude >= -0.25D && altitude <= LANDING_BLEND_ALTITUDE;
     }
@@ -2394,28 +2377,24 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         return false;
     }
 
-    protected boolean isRiderLandingBlendActive() {
-        return riderLandingBlendTicks > 0;
+    public final boolean isRiderLandingBlendActive() {
+        return this.entityData.get(DATA_RIDER_LANDING_BLEND);
     }
 
-    protected boolean hasRiderLandingBlendTicks() {
-        return riderLandingBlendTicks > 0;
+    protected final void triggerRiderLandingBlend() {
+        setRiderLandingBlendTicks(RIDER_LANDING_BLEND_TICKS);
     }
 
-    protected void clearRiderLandingBlendTicks() {
-        riderLandingBlendTicks = 0;
+    private void tickRiderLandingBlend() {
+        if (riderLandingBlendTicks <= 0) return;
+        boolean descending = isVehicle() && isFlying() && !onGround() && !isInWaterOrBubble() && !isInLava();
+        setRiderLandingBlendTicks(descending ? riderLandingBlendTicks - 1 : 0);
     }
 
-    protected void triggerRiderLandingBlendTicks(int durationTicks) {
-        riderLandingBlendTicks = Math.max(0, durationTicks);
-    }
-
-    protected boolean decrementRiderLandingBlendTicks(BooleanSupplier syncedBlendStillActive) {
-        if (riderLandingBlendTicks <= 0) {
-            return false;
-        }
-        riderLandingBlendTicks--;
-        return riderLandingBlendTicks == 0 && syncedBlendStillActive.getAsBoolean();
+    private void setRiderLandingBlendTicks(int ticks) {
+        if (level().isClientSide) return;
+        riderLandingBlendTicks = ticks;
+        this.entityData.set(DATA_RIDER_LANDING_BLEND, ticks > 0);
     }
 
     protected void tickStandardRiderLandingBlend(RiderLandingBlendHooks hooks) {
@@ -2427,10 +2406,9 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         trackRiderAirborneForLanding();
 
         if (isInWaterOrBubble() || isInLava()) {
-            clearRiderLandingBlendTicks();
+            setRiderLandingBlendTicks(0);
             consumeRiderTouchdownFromAir(hooks.waterTouchdownVelocity());
             if (!level().isClientSide) {
-                hooks.clearLandingBlendSync();
                 if (shouldUseRiderFlightMovementInWater()) {
                     tickRiderWaterFlightTransitionFromLandingBlend();
                 }
@@ -2445,27 +2423,16 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
         }
 
         if (!isVehicle() || !isFlying() || onGround()) {
-            boolean wasLandingBlend = isFlying() && hasRiderLandingBlendTicks() && hooks.isLandingBlendSynced();
+            boolean wasLandingBlend = isFlying() && riderLandingBlendTicks > 0;
             boolean touchdownFromFlight = consumeRiderTouchdownFromAir(hooks.touchdownVelocity());
-            boolean completedLanding = hooks.isCompletedLanding();
-            clearRiderLandingBlendTicks();
-            if (!level().isClientSide) {
-                hooks.clearLandingBlendSync();
-                if ((wasLandingBlend || touchdownFromFlight || completedLanding) && onGround() && isVehicle()) {
-                    hooks.onRiderLanded();
-                }
+            setRiderLandingBlendTicks(0);
+            if (!level().isClientSide && (wasLandingBlend || touchdownFromFlight) && onGround() && isVehicle()) {
+                touchDown();
             }
             return;
         }
 
-        if (hooks.shouldStartLandingBlend()) {
-            hooks.startLandingBlend();
-            return;
-        }
-
-        if (!level().isClientSide && decrementRiderLandingBlendTicks(hooks::isLandingBlendSynced)) {
-            hooks.clearLandingBlendSync();
-        }
+        tickRiderLandingBlend();
     }
 
     protected boolean isInFlightState() {
@@ -2491,25 +2458,5 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
 
         default void onWaterFlightCleared() {
         }
-
-        default boolean isLandingBlendSynced() {
-            return false;
-        }
-
-        default void clearLandingBlendSync() {
-        }
-
-        default boolean isCompletedLanding() {
-            return false;
-        }
-
-        default boolean shouldStartLandingBlend() {
-            return false;
-        }
-
-        default void startLandingBlend() {
-        }
-
-        void onRiderLanded();
     }
 }

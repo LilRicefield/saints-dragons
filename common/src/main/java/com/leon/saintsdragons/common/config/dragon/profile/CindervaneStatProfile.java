@@ -244,7 +244,6 @@ public final class CindervaneStatProfile {
     public static final class Entity {
         public static final double BABY_MAX_HEALTH = 40.0D;
         public static final double BABY_ARMOR = 0.0D;
-        public static final int RIDER_LANDING_BLEND_DURATION = 3;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double PACK_SEARCH_RADIUS = 48.0D;

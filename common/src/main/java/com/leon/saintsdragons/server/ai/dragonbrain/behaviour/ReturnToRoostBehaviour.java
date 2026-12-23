@@ -295,7 +295,7 @@ public class ReturnToRoostBehaviour<T extends RideableDragonBase> extends Dragon
         double landingRange = Math.max(32.0D, dragon.getBbWidth() * 3.0D);
         boolean nearHome = dragon.position().subtract(homePosition).horizontalDistanceSqr() <= landingRange * landingRange;
         boolean landing = movement.hasActiveLandingTransition();
-        if (!landing && !flying.isAiLandingRecoveryActive()) {
+        if (!landing && !flying.isLandedRecoveryActive()) {
             if (nearHome) {
                 double landingSpeed = dragon instanceof DragonAirCombatSettingsProvider settings
                         ? settings.getAiAirCombatSettings().landingSpeed() : 1.0D;

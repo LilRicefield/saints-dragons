@@ -1174,7 +1174,7 @@ public final class DragonSleepComponent {
     }
 
     public void onCommandChanged(int command) {
-        if (dragon.level().isClientSide || !isNapping() || !sleepLocked || updatingSleepCommand
+        if (dragon.level().isClientSide || !isNapping() && !sleepingExiting || !sleepLocked || updatingSleepCommand
                 || command == dragon.getCommand()) return;
         sleepCommandSnapshot = command;
         startledWake = true;

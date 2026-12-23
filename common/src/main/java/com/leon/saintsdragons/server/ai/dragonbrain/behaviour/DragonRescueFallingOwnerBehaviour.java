@@ -272,7 +272,7 @@ public final class DragonRescueFallingOwnerBehaviour<T extends RideableFlyingDra
                 && !dragon.isPassenger()
                 && !dragon.isInWaterOrBubble()
                 && dragon.getActiveAbility() == null
-                && !dragon.areRiderControlsLocked()
+                && (!dragon.areRiderControlsLocked() || dragon.isLandedRecoveryActive())
                 && (dragon.isAerial() || dragon.canTakeoff())
                 && dragon.distanceToSqr(owner)
                 <= config.maxResponseDistance * config.maxResponseDistance;

@@ -123,7 +123,7 @@ public final class DragonFlightSpace {
         if (!finite(feet)) return false;
         AABB body = bodyAt(feet).deflate(1.0E-4D);
         return loaded(dragon, body) && dragon.level().noCollision(dragon, body)
-                && !dragon.level().containsAnyLiquid(body);
+                && !VoxelAabbSweeper.touchesFluid(dragon.level(), body);
     }
 
     public boolean corridorClear(Vec3 from, Vec3 to) {
@@ -143,11 +143,19 @@ public final class DragonFlightSpace {
         Vec3 step = to.subtract(from).scale(1.0D / steps);
         for (int i = 0; i < steps; i++) {
             AABB body = bodyAt(from.add(step.scale(i))).deflate(1.0E-4D);
-            AABB swept = body.expandTowards(step);
-            if (!loaded(dragon, swept) || (!allowFluids && dragon.level().containsAnyLiquid(swept))
-                    || !VoxelAabbSweeper.isClear(dragon.level(), dragon, body, step)) return false;
+            if (!stepClear(body, step, allowFluids)
+                    || i == 0 && !allowFluids && VoxelAabbSweeper.touchesFluid(dragon.level(), body)) return false;
         }
         return true;
+    }
+
+    boolean velocityClear(Vec3 velocity) {
+        return finite(velocity) && stepClear(dragon.getBoundingBox().deflate(1.0E-4D), velocity, false);
+    }
+
+    private boolean stepClear(AABB body, Vec3 step, boolean allowFluids) {
+        return loaded(dragon, body.expandTowards(step))
+                && VoxelAabbSweeper.isClear(dragon.level(), dragon, body, step, fluid -> !allowFluids);
     }
 
     public boolean canTakeoff(double lift) {

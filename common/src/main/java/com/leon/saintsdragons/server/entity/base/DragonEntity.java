@@ -3161,6 +3161,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     public void applyCommandState(int command) {
         switch (command) {
             case 0, 2 -> {
+                if (!level().isClientSide && isSleepingExiting()) return;
                 this.setOrderedToSit(false);
                 this.clearStaleSittingPoseForMovement();
             }

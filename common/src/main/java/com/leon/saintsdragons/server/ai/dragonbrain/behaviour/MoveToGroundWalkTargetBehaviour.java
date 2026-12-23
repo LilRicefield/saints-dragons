@@ -187,7 +187,7 @@ public class MoveToGroundWalkTargetBehaviour<T extends RideableDragonBase> exten
         return !dragon.isInWaterOrBubble()
                 && dragon.getLocomotionMode() == DragonLocomotionMode.GROUND
                 && !(dragon instanceof RideableFlyingDragon flyingDragon
-                && (flyingDragon.isAerial() || flyingDragon.isAiLandingRecoveryActive()))
+                && (flyingDragon.isAerial() || flyingDragon.isLandedRecoveryActive()))
                 && !context.memories().get(DragonMemories.GROUND_ROUTE_ABANDONED).orElse(false);
     }
 

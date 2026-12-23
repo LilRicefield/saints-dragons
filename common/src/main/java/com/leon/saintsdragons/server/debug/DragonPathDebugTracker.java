@@ -908,7 +908,7 @@ public final class DragonPathDebugTracker {
         var movement = flying.getAIMovement();
         StringBuilder summary = new StringBuilder(movement.brainMovement().summary(
                 movement.getMovementCommandGeneration(), dragon.level().getGameTime()));
-        summary.append(",landingRecovery=").append(flying.isAiLandingRecoveryActive());
+        summary.append(",landingRecovery=").append(flying.isLandedRecoveryActive());
         summary.append(",steering={").append(flying.getFlightSteeringDebugSummary()).append('}');
         summary.append(",aim={").append(flying.getCombatAim().debugSummary()).append('}');
         summary.append(",space={").append(movement.flightSpace().debugSummary()).append('}');

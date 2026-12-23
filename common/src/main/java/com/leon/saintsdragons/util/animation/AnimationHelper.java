@@ -54,8 +54,7 @@ public final class AnimationHelper {
     public static <T extends RideableFlyingDragon> PlayState handleFlightLocomotion(AnimationState<T> state,
             FlightAnimations animations, FlightTransitions transitions) {
         return handleFlightLocomotion(state, animations, transitions, false, false,
-                current -> current.getAnimatable().evaluateMotionFlightState(
-                        current.getAnimatable().getFlightPitchRadians(current.getPartialTick())));
+                current -> current.getAnimatable().getVisualFlightState(current.getPartialTick()));
     }
 
     public static <T extends RideableFlyingDragon> PlayState handleFlightLocomotion(AnimationState<T> state,
@@ -192,6 +191,11 @@ public final class AnimationHelper {
         if (animation != null) {
             controller.triggerableAnim(trigger, animation);
         }
+    }
+
+    public static boolean isPoseLocked(RideableDragonBase dragon) {
+        return dragon.areRiderControlsLocked()
+                && !(dragon instanceof RideableFlyingDragon flying && flying.isLandedRecoveryActive());
     }
 
     public static boolean holdTriggeredAnimation(AnimationState<?> state,
@@ -522,7 +526,7 @@ public final class AnimationHelper {
 
     public interface SpecialStates<T extends RideableDragonBase> {
         default boolean riderControlsLocked(T dragon) {
-            return dragon.areRiderControlsLocked();
+            return isPoseLocked(dragon);
         }
 
         default boolean tamingStunned(T dragon) {

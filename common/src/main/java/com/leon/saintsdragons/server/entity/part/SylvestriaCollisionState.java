@@ -60,7 +60,7 @@ public final class SylvestriaCollisionState extends DragonCollisionState<Sylvest
     private String flight() {
         if (dragon.isTakeoff()) return "takeoff";
         VisualState pose = dragon.isFlightBlendActive() ? VisualState.GLIDE
-                : dragon.evaluateMotionFlightState(dragon.getFlightPitchRadians(1.0F));
+                : dragon.getVisualFlightState(1.0F);
         if (pose == VisualState.GLIDE_DOWN && dragon.getFlightAnimationProfile() != null) pose = VisualState.GLIDE;
         return switch (pose) {
             case LANDING -> "landing";

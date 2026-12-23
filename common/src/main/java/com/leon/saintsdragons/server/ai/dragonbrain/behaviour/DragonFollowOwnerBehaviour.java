@@ -164,7 +164,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
             decision = "landed:finish-on-foot";
         }
         wasAerial = dragon.isAerial();
-        if (dragon.areRiderControlsLocked() || dragon.getActiveAbility() != null || dragon.isAiLandingRecoveryActive()) {
+        if (dragon.areRiderControlsLocked() || dragon.getActiveAbility() != null) {
             mode = "paused";
             context.memories().erase(DragonMemories.MOVEMENT_INTENT);
             dragon.getAIMovement().stop();

@@ -316,7 +316,6 @@ public final class IgnivorusStatProfile {
         public static final double BASE_FOLLOW_RANGE = 128.0D;
         public static final float FIRE_BREATH_ENERGY_REGEN = 0.0025f;
         public static final float BARREL_ROLL_INPUT_SPEED = 0.235f;
-        public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BREED_PARTNER_RANGE = 20.0D;
         public static final double BREED_DISTANCE_SQR = 2500.0D;
         public static final double GROUND_WALK_SPEED = 0.13D;

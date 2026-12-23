@@ -9,6 +9,7 @@ import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.ai.dragonbrain.debug.DragonDecisionHistory;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.ability.DragonAbility;
 import com.leon.saintsdragons.server.entity.ability.DragonAbilityType;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
@@ -103,7 +104,7 @@ public class DragonCombatHandler {
         if (globalCooldown > 0) {
             return "global-recovery";
         }
-        if (dragon.areRiderControlsLocked()) {
+        if (dragon.areRiderControlsLocked() && !canReactWhileLanding(abilityType)) {
             return "controls-locked";
         }
 
@@ -315,6 +316,11 @@ public class DragonCombatHandler {
 
     private boolean isBiteAbility(DragonAbilityType<?, ?> abilityType) {
         return abilityType.biteAttack();
+    }
+
+    private boolean canReactWhileLanding(DragonAbilityType<?, ?> abilityType) {
+        return isInternalStateAbility(abilityType)
+                && dragon instanceof RideableFlyingDragon flying && flying.isLandedRecoveryActive();
     }
 
     private boolean isInternalStateAbility(DragonAbilityType<?, ?> abilityType) {

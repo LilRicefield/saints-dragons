@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -64,11 +65,16 @@ public class BarbedPagif extends AbstractSchoolingFish implements TickingGeoEnti
     private static final EntityDataAccessor<Integer> VARIANT =
             SynchedEntityData.defineId(BarbedPagif.class, EntityDataSerializers.INT);
     private static final String VARIANT_KEY = "PagifVariant";
+    private static final String NEXT_HUNT_KEY = "NextHunt";
+    private static final long FED_TICKS = 2400L;
+    private static final int MAX_NEARBY = 4;
+    private static final double NEARBY_RADIUS = 64.0D;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("barbed_pagif.animation.idle");
     private static final RawAnimation MOVE = RawAnimation.begin().thenLoop("barbed_pagif.animation.move");
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final SwimPose swimPose = new SwimPose();
     private PagifAttackGoal combat;
+    private long nextHunt;
 
     public BarbedPagif(EntityType<? extends AbstractSchoolingFish> type, Level level) {
         super(type, level);
@@ -86,7 +92,13 @@ public class BarbedPagif extends AbstractSchoolingFish implements TickingGeoEnti
 
     public static boolean canSpawnHere(EntityType<BarbedPagif> type, LevelAccessor level, MobSpawnType reason,
                                        BlockPos pos, RandomSource random) {
-        return WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random);
+        return WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random)
+                && (reason != MobSpawnType.NATURAL || !isCrowded(level, pos));
+    }
+
+    private static boolean isCrowded(LevelAccessor level, BlockPos pos) {
+        return level.getEntitiesOfClass(BarbedPagif.class, new AABB(pos).inflate(NEARBY_RADIUS),
+                fish -> !fish.fromBucket()).size() >= MAX_NEARBY;
     }
 
     @Override
@@ -111,11 +123,22 @@ public class BarbedPagif extends AbstractSchoolingFish implements TickingGeoEnti
         });
         targetSelector.addGoal(0, new HurtByTargetGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, AbstractFish.class, 10, true, false,
-                target -> target.isInWater() && isPrey(target)));
+                this::canHunt));
+    }
+
+    boolean canHunt(LivingEntity target) {
+        return level().getGameTime() >= nextHunt && target.isInWater() && isPrey(target);
     }
 
     static boolean isPrey(LivingEntity target) {
         return target instanceof Cod || target instanceof Pufferfish;
+    }
+
+    @Override
+    public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity victim) {
+        if (!isPrey(victim)) return super.killedEntity(level, victim);
+        nextHunt = level.getGameTime() + FED_TICKS;
+        return false;
     }
 
     @Override
@@ -155,12 +178,14 @@ public class BarbedPagif extends AbstractSchoolingFish implements TickingGeoEnti
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt(VARIANT_KEY, getVariant());
+        tag.putLong(NEXT_HUNT_KEY, nextHunt);
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         loadVariant(tag);
+        nextHunt = tag.getLong(NEXT_HUNT_KEY);
     }
 
     @Override

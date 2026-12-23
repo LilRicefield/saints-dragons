@@ -46,6 +46,10 @@ public final class VoxelAabbSweeper {
                 && isFluidClear(level, startBox, movement, blockingFluids);
     }
 
+    static boolean touchesFluid(CollisionGetter level, AABB box) {
+        return !isFluidClear(level, box.deflate(1.0E-3D), Vec3.ZERO, fluid -> true);
+    }
+
     static boolean isClear(ImmutableBlockSnapshot snapshot, AABB startBox, Vec3 movement) {
         return isClear(snapshot, startBox, movement, null, null);
     }

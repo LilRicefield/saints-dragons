@@ -1100,7 +1100,7 @@ public class DragonAIMovementController {
     }
 
     private boolean isLandingRecoveryActive() {
-        return dragon instanceof RideableFlyingDragon flying && flying.isAiLandingRecoveryActive();
+        return dragon instanceof RideableFlyingDragon flying && flying.isLandedRecoveryActive();
     }
 
     /** The landing animation deliberately stops navigation; this is a pause, not a failed route. */

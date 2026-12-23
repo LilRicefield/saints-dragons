@@ -6,7 +6,6 @@ import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
 import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
-import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
@@ -282,8 +281,7 @@ public final class VolitansAnimationHandler {
         }
         return AnimationHelper.handleFlightLocomotion(state, FLIGHT_ANIMATIONS, FLIGHT_TRANSITIONS,
                 dragon.isTamingStunned(), false,
-                current -> dragon.isLanding() ? DragonFlightStateEvaluator.VisualState.GLIDE_DOWN
-                        : dragon.evaluateMotionFlightState(-dragon.getFlightPitchRadians(current.getPartialTick())));
+                current -> dragon.getVisualFlightState(current.getPartialTick()));
     }
     public PlayState actionPredicate(AnimationState<Volitans> state) {
         state.getController().transitionLength(ACTION_TRANSITION_TICKS);

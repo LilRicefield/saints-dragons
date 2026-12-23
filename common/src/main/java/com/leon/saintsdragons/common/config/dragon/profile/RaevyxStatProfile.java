@@ -410,7 +410,6 @@ public final class RaevyxStatProfile {
         public static final double DASH_NUDGE_DRAG = 0.9D;
         public static final double MOVE_CLIMB_BODY_SHARE = 10.0D;
         public static final float REACTIVE_HIT_DODGE_CHANCE = 0.35F;
-        public static final int RIDER_LANDING_BLEND_DURATION = 5;
         public static final double BABY_MAX_HEALTH = 60.0D;
         public static final double ATTRIBUTE_FOLLOW_RANGE = 64.0D;
         public static final double ATTRIBUTE_KNOCKBACK_RESISTANCE = 1.0D;
@@ -421,7 +420,6 @@ public final class RaevyxStatProfile {
         public static final int TAKEOFF_ANIMATION_TICKS = 29;
         public static final int SCENT_ASSESSMENT_TICKS = 129;
         public static final int LANDED_RECOVERY_TICKS = 38;
-        public static final int COMBAT_LANDED_RECOVERY_TICKS = 8;
         public static final int AGGRO_TTL_TICKS = 200;
         public static final int DODGE_IFRAMES_TICKS = 8;
         public static final double DODGE_DISTANCE_BLOCKS = 10.0D;

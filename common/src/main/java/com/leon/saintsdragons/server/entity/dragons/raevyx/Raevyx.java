@@ -50,7 +50,6 @@ import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxAnimat
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.handlers.RaevyxTamingHandler;
 import com.leon.saintsdragons.server.entity.controller.raevyx.RaevyxRiderController;
-import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
@@ -172,7 +171,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                     5.0D
             );
     private static final int LANDED_RECOVERY_TICKS = RaevyxStatProfile.Entity.LANDED_RECOVERY_TICKS;
-    private static final int COMBAT_LANDED_RECOVERY_TICKS = RaevyxStatProfile.Entity.COMBAT_LANDED_RECOVERY_TICKS;
     public static final int AGGRO_TTL_TICKS = RaevyxStatProfile.Entity.AGGRO_TTL_TICKS;
     public static final double BREED_PARTNER_RANGE = RaevyxStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = RaevyxStatProfile.Entity.BREED_DISTANCE_SQR;
@@ -190,7 +188,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private static final double DASH_NUDGE_DRAG = RaevyxStatProfile.Entity.DASH_NUDGE_DRAG;
     private static final double MOVE_CLIMB_BODY_SHARE = RaevyxStatProfile.Entity.MOVE_CLIMB_BODY_SHARE;
     private static final float REACTIVE_HIT_DODGE_CHANCE = RaevyxStatProfile.Entity.REACTIVE_HIT_DODGE_CHANCE;
-    public static final EntityDataAccessor<Boolean> DATA_LANDED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> DATA_DRAGON_ARMOR = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<ItemStack> DATA_DRAGON_BANNER = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.ITEM_STACK);
@@ -203,7 +200,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     public static final EntityDataAccessor<Float> DATA_SCREEN_SHAKE_AMOUNT = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Boolean> DATA_BEAMING = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_BEAM_GLOW = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
-    public static final EntityDataAccessor<Boolean> DATA_RIDER_LANDING_BLEND = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> DATA_BEAM_END_SET = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Float> DATA_BEAM_END_X = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> DATA_BEAM_END_Y = SynchedEntityData.defineId(Raevyx.class, EntityDataSerializers.FLOAT);
@@ -240,7 +236,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                     RaevyxStatProfile.ThunderlanceAbility.AI_AIR_BODY_TURN_DEGREES);
     public static final double BEAM_RANGE = RaevyxStatProfile.ThunderlanceAbility.RANGE;
     public static final float RIDER_KEY_PITCH_DEG = RaevyxStatProfile.Entity.RIDER_KEY_PITCH_DEG;
-    private static final int RIDER_LANDING_BLEND_DURATION = RaevyxStatProfile.Entity.RIDER_LANDING_BLEND_DURATION; // ticks to keep landing blend active after triggering
     private static final double BABY_MAX_HEALTH = RaevyxStatProfile.Entity.BABY_MAX_HEALTH;
     private static final Map<String, VocalEntry> VOCAL_ENTRIES = new VocalEntryBuilder()
             .add("grumble1", AnimationHelper.VOCAL_CONTROLLER, "animation.raevyx.grumble1", ModSounds.RAEVYX_GRUMBLE_1, 0.8f, 0.95f, 0.1f, false, false, false)
@@ -258,10 +253,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     private final AnimatableInstanceCache dragonCache = GeckoLibUtil.createInstanceCache(this);
     private final DragonBreathPose breathPose = new DragonBreathPose(RaevyxStatProfile.BreathPose.PROFILE);
     private final RaevyxCollisionState collisionState = new RaevyxCollisionState(this);
-    public boolean landingFlag = false;
-    public boolean landedFlag = false;
-    public int landingTimer = 0;
-    public int landedTimer = 0;
     private static final float[] TAIL_COUNTER_BANK_DEGREES = {2.0F, 3.0F, 4.0F, 4.0F, 3.0F};
     private static final float TAIL_BANK_FOLLOW_BLEND = RaevyxStatProfile.Entity.TAIL_BANK_FOLLOW_BLEND;
     private final float[] tailBankFollow = new float[TAIL_COUNTER_BANK_DEGREES.length];
@@ -555,35 +546,13 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     @Override
-    protected void afterStandardLandingStateReset() {
-        this.setLanded(true);
-        this.landingTimer = 0;
-    }
-
-    @Override
-    protected void resetTimeFlyingAfterLanding() {
-        this.timeFlying = 0;
-    }
-
-    @Override
     protected void onStandardServerLanding() {
         this.lastLandingGameTime = level().getGameTime();
     }
 
-    public void handleAiLandingComplete() {
-        if (isInWaterOrBubble()) {
-            suppressSleep(60);
-            completeTouchdownLanding(LandingSource.AI);
-            return;
-        }
-        if (!level().isClientSide) {
-            triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-            getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LANDED.get(), 1.0f, 1.0f, 72);
-            suppressSleep(60);
-        }
-        completeTouchdownLanding(LandingSource.AI);
-        startStandardLandedRecovery(getTarget() != null && isTargetValid(getTarget())
-                ? COMBAT_LANDED_RECOVERY_TICKS : LANDED_RECOVERY_TICKS);
+    @Override
+    protected LandedClip getLandedClip() {
+        return new LandedClip(AnimationHelper.LANDED, ModSounds.RAEVYX_LANDED.get(), 1.0F, 72, LANDED_RECOVERY_TICKS);
     }
 
     @Override
@@ -616,11 +585,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     public DragonCombatFlightState getCombatFlightState() {
         return combatFlightState;
-    }
-
-    @Override
-    protected void completeGroundedAerialRecoveryLanding() {
-        handleAiLandingComplete();
     }
 
     @Override
@@ -681,8 +645,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     protected void onTakeoffStarted() {
         this.timeFlying = 0;
-        this.landingFlag = false;
-        this.landingTimer = 0;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -710,7 +672,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0.0F);
         this.entityData.define(DATA_BEAMING, false);
         this.entityData.define(DATA_BEAM_GLOW, false);
-        this.entityData.define(DATA_RIDER_LANDING_BLEND, false);
         this.entityData.define(DATA_BEAM_END_SET, false);
         this.entityData.define(DATA_BEAM_END_X, 0f);
         this.entityData.define(DATA_BEAM_END_Y, 0f);
@@ -731,7 +692,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     protected void defineRideableDragonData() {
-        this.entityData.define(DATA_LANDED, false);
         this.entityData.define(DATA_DODGING, false);
         this.entityData.define(DATA_GROUND_DODGE_RECOVERY_TICKS, 0);
         this.entityData.define(DATA_DASHING, false);
@@ -1227,19 +1187,10 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     @Override
     protected void onTakeoffStateStarted() {
-        setLanded(false);
         triggerHitboxAnimation(AnimationHelper.FLIGHT_CONTROLLER,
                 getControllingPassenger() != null ? AnimationHelper.RIDER_TAKEOFF : AnimationHelper.TAKEOFF);
         float pitch = 0.94f + getRandom().nextFloat() * 0.12f;
         getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_TAKEOFF.get(), 1.2f, pitch, 56);
-    }
-
-    @Override
-    protected void onFlyingStateChanged(boolean wasFlying, boolean flying) {
-        if (flying) {
-            setLanded(false);
-        }
-        super.onFlyingStateChanged(wasFlying, flying);
     }
 
     @Override
@@ -1262,22 +1213,8 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     protected void onLandingDataSet(boolean landing) {
         if (landing) {
-            landingTimer = 0;
             this.setTakeoff(false);
             this.setHovering(false);
-            this.landingFlag = true;
-        } else {
-            this.landingFlag = false;
-        }
-    }
-
-    public void setLanded(boolean landed) {
-        this.entityData.set(DATA_LANDED, landed);
-        if (landed) {
-            landedTimer = 0;
-            landedFlag = true;
-        } else {
-            landedFlag = false;
         }
     }
 
@@ -1285,10 +1222,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
 
     public int getGroundMoveState() { return getIntegerData(DATA_GROUND_MOVE_STATE); }
     
-    public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {
-        return evaluateVisualFlightState(partialTick, getFlightPitchRadians(partialTick));
-    }
-
     @Override
     public DragonFlightAnimationProfile getFlightAnimationProfile() {
         return RaevyxStatProfile.FlightAnimation.ANIMATION_PROFILE;
@@ -1352,16 +1285,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         return isGroundRending();
     }
 
-    public boolean isLanded() {
-        return getBooleanData(DATA_LANDED);
-    }
-
-    @Override
-    protected void onStandardLandedRecoveryFinished() {
-        setLanded(false);
-        landedTimer = 0;
-    }
-    
     @Nullable
     public Player getRidingPlayer() {
         if (this.getControllingPassenger() instanceof Player player) {
@@ -1688,7 +1611,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     }
 
     public boolean tryAIGroundDodge(@Nullable LivingEntity threat) {
-        if (isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE)) return false;
+        if (isAbilityActive(ModAbilities.RAEVYX_THUNDERLANCE) || isLandedRecoveryActive()) return false;
         if (isFlying() || isInWaterOrBubble() || isDodging() || isInRestState() || (isTamingStunned() && !isTame())) {
             return false;
         }
@@ -1891,19 +1814,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     protected boolean pitchBeforeFlightRoll() {
         return true;
-    }
-
-    @Override
-    protected void onFlightGroundedWithoutLanding() {
-        setLanding(false);
-        setLanded(false);
-        landingTimer = 0;
-        setFlying(false);
-    }
-
-    @Override
-    protected void onGroundedFlightIdle() {
-        landingTimer = 0;
     }
 
     @Override
@@ -2464,36 +2374,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
                 clearAerialStateAndUseGroundNavigation();
                 timeFlying = 0;
             }
-
-            @Override
-            public boolean isLandingBlendSynced() {
-                return isRiderLandingBlendActive();
-            }
-
-            @Override
-            public void clearLandingBlendSync() {
-                entityData.set(DATA_RIDER_LANDING_BLEND, false);
-            }
-
-            @Override
-            public void onRiderLanded() {
-                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-                getSoundHandler().playMovingEntitySound(ModSounds.RAEVYX_LANDED.get(), 1.0f, 1.0f, 72);
-                completeTouchdownLanding(LandingSource.RIDER);
-                lockRiderControls(30);
-            }
         });
-    }
-
-    private void triggerRiderLandingBlend() {
-        triggerRiderLandingBlendTicks(RIDER_LANDING_BLEND_DURATION);
-        if (!level().isClientSide) {
-            this.entityData.set(DATA_RIDER_LANDING_BLEND, true);
-        }
-    }
-
-    public boolean isRiderLandingBlendActive() {
-        return this.entityData.get(DATA_RIDER_LANDING_BLEND);
     }
 
     @Override
@@ -2509,16 +2390,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
     @Override
     protected void tickPitchingLandingBlendTimer() {
         tickRiderLandingBlendTimer();
-    }
-
-    @Override
-    protected void triggerPitchingLandingBlend() {
-        triggerRiderLandingBlend();
-    }
-
-    @Override
-    protected float getStandardAiLandingPitchDegrees() {
-        return 24.0F;
     }
 
     @Override
@@ -3304,10 +3175,6 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         tag.putInt("TimeFlying", timeFlying);
         tag.putBoolean("UsingAirNav", isUsingAirNavigation());
         tag.putLong("LastLandingGameTime", lastLandingGameTime);
-        tag.putBoolean("LandingFlag", landingFlag);
-        tag.putInt("LandingTimer", landingTimer);
-        tag.putBoolean("LandedFlag", landedFlag);
-        tag.putInt("LandedTimer", landedTimer);
         this.combatManager.saveToNBT(tag);
         tag.putInt("SuperchargeTicks", Math.max(0, this.superchargeTicks));
         tag.putInt("TempInvulnTicks", Math.max(0, this.tempInvulnTicks));
@@ -3324,17 +3191,9 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         setSaddle(tag.getBoolean("RaevyxSaddled"));
         ItemStack armor = ItemData.load(tag.getCompound("RaevyxArmor"), level().registryAccess());
         armorInventory.setItem(0, canEquipDragonArmor(armor) ? armor : ItemStack.EMPTY);
-        boolean savedFlying = tag.getBoolean("Flying");
         this.timeFlying = tag.getInt("TimeFlying");
         boolean savedUsingAirNav = tag.getBoolean("UsingAirNav");
         this.lastLandingGameTime = tag.contains("LastLandingGameTime") ? tag.getLong("LastLandingGameTime") : Long.MIN_VALUE;
-        this.landingFlag = tag.contains("LandingFlag") && tag.getBoolean("LandingFlag");
-        this.landingTimer = tag.contains("LandingTimer") ? tag.getInt("LandingTimer") : 0;
-        this.landedFlag = tag.contains("LandedFlag") && tag.getBoolean("LandedFlag");
-        this.landedTimer = tag.contains("LandedTimer") ? tag.getInt("LandedTimer") : 0;
-        if (!savedFlying) {
-            landingTimer = 0;
-        }
         this.clearRiderControlLock();
         this.takeoffLockTicks = 0;
         this.combatManager.loadFromNBT(tag);

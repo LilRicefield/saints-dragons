@@ -64,6 +64,7 @@ import com.leon.saintsdragons.server.entity.controller.DragonRiderControllerHelp
 import com.leon.saintsdragons.server.flight.DragonFlightVisuals;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
+import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
@@ -275,7 +276,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             );
     private static final int SLEEP_EXIT_SUPPRESSION_TICKS = VolitansStatProfile.Entity.SLEEP_EXIT_SUPPRESSION_TICKS;
     private static final int SLEEP_WAKE_SUPPRESSION_TICKS = VolitansStatProfile.Entity.SLEEP_WAKE_SUPPRESSION_TICKS;
-    private static final int LANDED_CONTROL_LOCK_TICKS = VolitansStatProfile.Entity.LANDED_CONTROL_LOCK_TICKS;
     private static final int LANDED_RECOVERY_TICKS = VolitansStatProfile.Entity.LANDED_RECOVERY_TICKS;
     private static final int EAT_SOUND_DURATION_TICKS = VolitansStatProfile.Entity.EAT_SOUND_DURATION_TICKS;
     private static final int MIN_AMBIENT_DELAY = VolitansStatProfile.Entity.MIN_AMBIENT_DELAY;
@@ -321,7 +321,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     private static final float BREATH_DEPLETED_THRESHOLD = VolitansStatProfile.Entity.BREATH_DEPLETED_THRESHOLD;
     private static final float BREATH_REARM_THRESHOLD = VolitansStatProfile.Entity.BREATH_REARM_THRESHOLD;
     private static final int SPINE_DROP_COOLDOWN_TICKS = VolitansStatProfile.Entity.SPINE_DROP_COOLDOWN_TICKS;
-    public static final double LANDING_BLEND_ALTITUDE = VolitansStatProfile.Entity.LANDING_BLEND_ALTITUDE;
     public static final double BREED_PARTNER_RANGE = VolitansStatProfile.Entity.BREED_PARTNER_RANGE;
     public static final double BREED_DISTANCE_SQR = VolitansStatProfile.Entity.BREED_DISTANCE_SQR;
     private static final float BURROW_MOVE_SHAKE_INTENSITY = VolitansStatProfile.EarthbreachAbility.MOVE_SHAKE_INTENSITY;
@@ -871,11 +870,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     @Override
-    protected void resetTimeFlyingAfterLanding() {
-        this.timeFlying = 0;
-    }
-
-    @Override
     protected void afterSwitchToGroundNavigation() {
         if (onGround()) {
             setDeltaMovement(Vec3.ZERO);
@@ -1226,10 +1220,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             tickRiderLandingBlendTimer();
             updateSittingProgress();
 
-            if (isLanding() && onGround()) {
-                handleAiLandingComplete();
-            }
-
             if (!isUltimateSlamActive() && this.isInWaterOrBubble() && shouldClearRiderFlightStateInWater()) {
                 markLandedNow();
             }
@@ -1237,7 +1227,7 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             if (isFlying() && !isUltimateSlamActive()) {
                 boolean riddenByOwner = isRiddenByOwner();
                 if (this.onGround() && !isTakeoff() && !isGoingUp()) {
-                    handleAiLandingComplete();
+                    touchDown();
                 } else setHovering(!riddenByOwner && this.getDeltaMovement().horizontalDistanceSqr() < 0.01D);
             }
 
@@ -2336,26 +2326,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
         return VolitansStatProfile.Landing.ALLOW_WATER_TOUCHDOWN;
     }
 
-    public void handleAiLandingComplete() {
-        if (isInWaterOrBubble()) {
-            suppressSleep(60);
-            completeTouchdownLanding(LandingSource.AI);
-            return;
-        }
-        if (!level().isClientSide) {
-            triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-            if (!isBaby()) {
-                getSoundHandler().playMovingEntitySound(ModSounds.VOLITANS_LANDED.get(), 2.0f, 1.0f, 32);
-            }
-            suppressSleep(60);
-        }
-        completeTouchdownLanding(LandingSource.AI);
-        startStandardLandedRecovery(LANDED_RECOVERY_TICKS);
-    }
-
     @Override
-    protected void completeGroundedAerialRecoveryLanding() {
-        handleAiLandingComplete();
+    protected LandedClip getLandedClip() {
+        return new LandedClip(AnimationHelper.LANDED, ModSounds.VOLITANS_LANDED.get(), 1.0F, 32, LANDED_RECOVERY_TICKS);
     }
 
     public boolean isAiSpecialCombatActive() {
@@ -2907,21 +2880,18 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 smoothedPlayerPitchRad = 0f;
                 verticalKeyPitchSmoothing = false;
             }
-            if (isLanding()) {
+            if (!isUltimateSlamActive() && wantsRiderLanding(player)) {
                 targetPitchRad = 35.0F * Mth.DEG_TO_RAD;
+                triggerRiderLandingBlend();
             }
         } else {
             Vec3 velocity = getDeltaMovement();
             double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
             if (!inWater) {
-                targetPitchRad = -DragonFlightVisuals.computeAiPitchTarget(velocity);
+                targetPitchRad = isLanding() ? 0.0F : -DragonFlightVisuals.computeAiPitchTarget(velocity);
             } else if (horizontalSpeed > 0.05D) {
                 targetPitchRad = (float) Math.atan2(-velocity.y, horizontalSpeed);
                 targetPitchRad = Mth.clamp(targetPitchRad, -Mth.HALF_PI, Mth.HALF_PI);
-            }
-            if (isLanding()) {
-                float landingPitchRad = getStandardAiLandingPitchDegrees() * Mth.DEG_TO_RAD;
-                targetPitchRad = Math.max(targetPitchRad, landingPitchRad);
             }
         }
 
@@ -2937,6 +2907,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
             flightPitchRad = 0f;
         }
         this.entityData.set(DATA_FLIGHT_PITCH, flightPitchRad);
+    }
+
+    @Override
+    public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {
+        return evaluateVisualFlightState(partialTick, -getFlightPitchRadians(partialTick));
     }
 
     @Override
@@ -2979,11 +2954,6 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
                 && riderSideDodgeRecoveryTicks <= 0
                 && this.entityData.get(DATA_RIDER_FORWARD) > 0.1f
                 && Math.abs(this.entityData.get(DATA_RIDER_STRAFE)) > 0.1f;
-    }
-
-    @Override
-    protected boolean isBarrelRollLandingBlendActive() {
-        return isLanding();
     }
 
     @Override
@@ -3063,51 +3033,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
             @Override
             public void onWaterFlightCleared() {
-                completeTouchdownLanding(LandingSource.RIDER);
-            }
-
-            @Override
-            public boolean isCompletedLanding() {
-                return isLanding() && onGround();
-            }
-
-            @Override
-            public boolean shouldStartLandingBlend() {
-                return !isLanding() && shouldTriggerLandingBlend();
-            }
-
-            @Override
-            public void startLandingBlend() {
-                setLanding(true);
-            }
-
-            @Override
-            public void onRiderLanded() {
-                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-                if (!isBaby()) {
-                    getSoundHandler().playMovingEntitySound(ModSounds.VOLITANS_LANDED.get(), 2.0f, 1.0f, 32);
-                }
-                lockRiderControls(LANDED_CONTROL_LOCK_TICKS);
-                completeTouchdownLanding(LandingSource.RIDER);
+                markLandedNow();
             }
         });
-    }
-
-    private boolean shouldTriggerLandingBlend() {
-        if (!isFlying() || !isVehicle() || isTakeoff() || isLanding()) {
-            return false;
-        }
-
-        if (isInWaterOrBubble()) {
-            return false;
-        }
-
-        Vec3 velocity = getDeltaMovement();
-        if (velocity.y >= -0.02D) {
-            return false;
-        }
-
-        return getAltitudeAboveCollisionTerrain(16, true) <= LANDING_BLEND_ALTITUDE;
     }
 
     @Override

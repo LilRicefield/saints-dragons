@@ -7,7 +7,6 @@ import com.leon.saintsdragons.common.config.dragon.DragonAbilityOverride;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonExplorationProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonVisionProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
-import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
@@ -431,7 +430,6 @@ public final class VolitansStatProfile {
         public static final int TAKEOFF_ANIMATION_TICKS = (int) Math.ceil(TAKEOFF_ANIMATION_SECONDS * 20.0D);
         public static final int SLEEP_EXIT_SUPPRESSION_TICKS = 20;
         public static final int SLEEP_WAKE_SUPPRESSION_TICKS = 20;
-        public static final int LANDED_CONTROL_LOCK_TICKS = 20;
         public static final int LANDED_RECOVERY_TICKS = 23;
         public static final int MIN_AMBIENT_DELAY = 220;
         public static final int MAX_AMBIENT_DELAY = 420;
@@ -444,7 +442,6 @@ public final class VolitansStatProfile {
         public static final int RIDER_NUDGE_SIDE_DODGE = 3;
         public static final float BREATH_DEPLETED_THRESHOLD = 0.01F;
         public static final float BREATH_REARM_THRESHOLD = 0.20F;
-        public static final double LANDING_BLEND_ALTITUDE = RideableFlyingDragon.LANDING_BLEND_ALTITUDE;
 
         private Entity() {
         }

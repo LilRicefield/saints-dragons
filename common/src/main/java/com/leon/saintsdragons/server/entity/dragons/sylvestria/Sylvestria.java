@@ -971,20 +971,15 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
 
     @Override
     protected void onFlightGroundedWithoutLanding() {
-        completeTouchdownLanding(isVehicle() ? LandingSource.RIDER : LandingSource.AI);
+        touchDown();
     }
 
     @Override
-    protected void onStandardServerLanding() {
-        if (!onGround() || isInWaterOrBubble() || isInLava()) {
-            return;
-        }
-        triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-        getSoundHandler().playMovingEntitySound(ModSounds.SYLVESTRIA_LANDED.get(),
-                SylvestriaStatProfile.Sounds.LANDED_VOLUME, 1.0F,
-                SylvestriaStatProfile.Sounds.LANDED_TICKS + SylvestriaStatProfile.Sounds.TAIL_TICKS);
-        startStandardLandedRecovery(SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
-        lockRiderControls(SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
+    protected LandedClip getLandedClip() {
+        return new LandedClip(AnimationHelper.LANDED, ModSounds.SYLVESTRIA_LANDED.get(),
+                SylvestriaStatProfile.Sounds.LANDED_VOLUME,
+                SylvestriaStatProfile.Sounds.LANDED_TICKS + SylvestriaStatProfile.Sounds.TAIL_TICKS,
+                SylvestriaStatProfile.Entity.LANDED_ANIMATION_TICKS);
     }
 
     @Override

@@ -62,7 +62,7 @@ public class AsyncFlightController {
                 if (this.currentWaypoint == null) {
                     this.state = PathState.FAILED;
                 } else {
-                    this.pathResolver.startFlyingPathAsync(this.currentWaypoint);
+                    this.pathResolver.startFlyingPathAsync(this.getCurrentWaypoint());
                 }
             }
             return;
@@ -114,11 +114,12 @@ public class AsyncFlightController {
                 movementTarget = this.pathResolver.calculateLookAheadPoint(lookAhead,
                         isWanderFlight() && !this.flightCapable.isTakeoff() && !this.flightCapable.isLanding());
                 if (movementTarget == null) {
-                    movementTarget = this.pathResolver.calculateSafeDirectLookAhead(this.currentWaypoint, lookAhead);
+                    movementTarget = this.pathResolver.calculateSafeDirectLookAhead(this.getCurrentWaypoint(), lookAhead);
                 }
             }
             if (movementTarget != null) {
-                this.movementExecutor.executeMovement(movementTarget, this.currentWaypoint,
+                this.movementExecutor.executeMovement(movementTarget,
+                        touchdown ? this.currentWaypoint : this.getCurrentWaypoint(),
                         this.speedModifier, arrivalDist, this.waypointQueue.isEmpty(),
                         this.currentFlightRequest, touchdown);
                 if (touchdown) this.flightCapable.beginAiLanding();
@@ -131,9 +132,9 @@ public class AsyncFlightController {
         }
         if (this.state == PathState.FAILED) return;
         if (this.state == PathState.FOLLOWING && this.pathResolver.shouldExtendPartialPath()) {
-            this.pathResolver.forceRecalculatePath(this.currentWaypoint);
+            this.pathResolver.forceRecalculatePath(this.getCurrentWaypoint());
         }
-        this.pathResolver.tickPathing(this.currentWaypoint);
+        this.pathResolver.tickPathing(this.getCurrentWaypoint());
     }
 
     public void setWaypoint(Vec3 target) {
@@ -154,7 +155,7 @@ public class AsyncFlightController {
         this.speedModifier = speed;
         this.state = PathState.CALCULATING;
         this.flightCapable.beginAiFlight();
-        this.pathResolver.startPathing(target);
+        this.pathResolver.startPathing(this.getCurrentWaypoint());
     }
 
     public void trackMovingWaypoint(Vec3 target, double speed) {
@@ -410,7 +411,8 @@ public class AsyncFlightController {
     }
 
     public Vec3 getCurrentWaypoint() {
-        return this.currentWaypoint;
+        return this.currentGroundTransition && this.currentWaypoint != null
+                ? DragonLandingSites.approachPosition(this.currentWaypoint) : this.currentWaypoint;
     }
 
     public double getRequestedFlightSpeed() {

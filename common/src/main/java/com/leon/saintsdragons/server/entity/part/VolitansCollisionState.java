@@ -70,8 +70,8 @@ public final class VolitansCollisionState extends DragonCollisionState<Volitans>
 
     private String flight() {
         if (dragon.isTakeoff()) return "takeoff";
-        VisualState pose = dragon.isFlightBlendActive() ? VisualState.GLIDE : dragon.isLanding() ? VisualState.GLIDE_DOWN
-                : dragon.evaluateMotionFlightState(-dragon.getFlightPitchRadians(1.0F));
+        VisualState pose = dragon.isFlightBlendActive() ? VisualState.GLIDE
+                : dragon.getVisualFlightState(1.0F);
         if (pose == VisualState.GLIDE_DOWN && dragon.getFlightAnimationProfile() != null) pose = VisualState.GLIDE;
         return switch (pose) {
             case LANDING -> "landing";

@@ -38,7 +38,6 @@ import com.leon.saintsdragons.server.entity.base.DragonVariantSet;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.controller.cindervane.CindervaneRiderController;
 import com.leon.saintsdragons.server.entity.npc.IvyTheDragonMerchant;
-import com.leon.saintsdragons.server.flight.DragonFlightStateEvaluator;
 import com.leon.saintsdragons.server.flight.DragonFlightAnimationProfile;
 import com.leon.saintsdragons.server.flight.DragonFlightWakeProfile;
 import com.leon.saintsdragons.server.flight.DragonTravelFlight;
@@ -191,8 +190,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SCREEN_SHAKE_AMOUNT =
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Boolean> DATA_RIDER_LANDING_BLEND =
-            SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_FLIGHT_PITCH =
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_ACCUMULATED_ROLL =
@@ -223,7 +220,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     private static final double FIRE_BODY_CRASH_MIN_DROP = CindervaneStatProfile.MartyrfallAbility.CRASH_MIN_DROP;
     private static final float FIRE_BODY_EXPLOSION_RADIUS = CindervaneStatProfile.MartyrfallAbility.EXPLOSION_RADIUS;
     private static final double FIRE_BODY_IMPRINT_RADIUS = CindervaneStatProfile.MartyrfallAbility.IMPRINT_RADIUS;
-    private static final int RIDER_LANDING_BLEND_DURATION = CindervaneStatProfile.Entity.RIDER_LANDING_BLEND_DURATION;
     private static final double FIRE_BODY_IMPRINT_DEPTH_FACTOR = CindervaneStatProfile.MartyrfallAbility.IMPRINT_DEPTH_FACTOR;
     private static final float FIRE_BODY_EXPLOSION_DAMAGE = CindervaneStatProfile.MartyrfallAbility.EXPLOSION_DAMAGE;
     private static final float FIRE_BODY_SELF_DAMAGE_ON_CRASH = CindervaneStatProfile.MartyrfallAbility.SELF_DAMAGE_ON_CRASH;
@@ -540,7 +536,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         this.entityData.define(DATA_DRAGON_BANNER, ItemStack.EMPTY);
         this.entityData.define(DATA_FIRE_BREATHING, false);
         this.entityData.define(DATA_SCREEN_SHAKE_AMOUNT, 0f);
-        this.entityData.define(DATA_RIDER_LANDING_BLEND, false);
         this.entityData.define(DATA_FLIGHT_PITCH, 0f);
         this.entityData.define(DATA_ACCUMULATED_ROLL, 0f);
         this.entityData.define(DATA_PITCH_KEY_MODE, false);
@@ -556,9 +551,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
 
     private void tickGroundedFlightState() {
         if (!level().isClientSide) {
-            if (isLanding() && onGround() && !isInWater()) {
-                handleAiLandingComplete();
-            }
             tickFlightContactCounters();
             tickFlightGroundContact();
             tickAnimationStates();
@@ -765,36 +757,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
             public boolean shouldClearFlightStateInWater() {
                 return shouldClearRiderFlightStateInWater();
             }
-
-            @Override
-            public boolean isLandingBlendSynced() {
-                return isRiderLandingBlendActive();
-            }
-
-            @Override
-            public void clearLandingBlendSync() {
-                entityData.set(DATA_RIDER_LANDING_BLEND, false);
-            }
-
-            @Override
-            public void onRiderLanded() {
-                triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-                getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_LANDED.get(), 1.0f, 1.0f, 59);
-                completeTouchdownLanding(LandingSource.RIDER);
-                lockRiderControls(34);
-            }
         });
-    }
-
-    private void triggerRiderLandingBlend() {
-        triggerRiderLandingBlendTicks(RIDER_LANDING_BLEND_DURATION);
-        if (!level().isClientSide) {
-            this.entityData.set(DATA_RIDER_LANDING_BLEND, true);
-        }
-    }
-
-    public boolean isRiderLandingBlendActive() {
-        return this.entityData.get(DATA_RIDER_LANDING_BLEND);
     }
 
     @Override
@@ -810,11 +773,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     protected void tickPitchingLandingBlendTimer() {
         tickRiderLandingBlendTimer();
-    }
-
-    @Override
-    protected void triggerPitchingLandingBlend() {
-        triggerRiderLandingBlend();
     }
 
     @Override
@@ -889,10 +847,6 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     @Override
     public boolean canStartTravelFlight() {
         return !hasNearbyAssignedBabies(Cindervane.class);
-    }
-
-    public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {
-        return evaluateVisualFlightState(partialTick, getFlightPitchRadians(partialTick));
     }
 
     @Override
@@ -1940,28 +1894,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     }
 
     @Override
-    protected void resetTimeFlyingAfterLanding() {
-        this.timeFlying = 0;
-    }
-
-    public void handleAiLandingComplete() {
-        if (isInWaterOrBubble()) {
-            suppressSleep(60);
-            completeTouchdownLanding(LandingSource.AI);
-            return;
-        }
-        if (!level().isClientSide) {
-            triggerHitboxAnimation(AnimationHelper.MOVEMENT_CONTROLLER, AnimationHelper.LANDED);
-            getSoundHandler().playMovingEntitySound(ModSounds.CINDERVANE_LANDED.get(), 1.0f, 1.0f, 59);
-            suppressSleep(60);
-        }
-        completeTouchdownLanding(LandingSource.AI);
-        startStandardLandedRecovery(LANDED_RECOVERY_TICKS);
-    }
-
-    @Override
-    protected void completeGroundedAerialRecoveryLanding() {
-        handleAiLandingComplete();
+    protected LandedClip getLandedClip() {
+        return new LandedClip(AnimationHelper.LANDED, ModSounds.CINDERVANE_LANDED.get(), 1.0F, 59, LANDED_RECOVERY_TICKS);
     }
 
     @Override

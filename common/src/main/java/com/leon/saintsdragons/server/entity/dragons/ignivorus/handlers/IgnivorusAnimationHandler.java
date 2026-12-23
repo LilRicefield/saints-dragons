@@ -275,7 +275,7 @@ public record IgnivorusAnimationHandler(Ignivorus dragon) {
             return state.setAndContinue(IDLE);
         }
 
-        if (dragon.areRiderControlsLocked()) {
+        if (AnimationHelper.isPoseLocked(dragon)) {
             if (!aerialState && dragon.isBulldozing()) {
                 controller.transitionLength(BULLDOZE_TRANSITION_TICKS);
                 return state.setAndContinue(BULLDOZER_IDLE);
