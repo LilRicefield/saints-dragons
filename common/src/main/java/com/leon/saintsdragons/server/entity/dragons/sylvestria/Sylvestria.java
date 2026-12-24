@@ -40,6 +40,7 @@ import com.leon.saintsdragons.server.flight.DragonTravelFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlight;
 import com.leon.saintsdragons.server.flight.DragonRiderFlightController;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.chimera.ChimeraFlightController;
@@ -1042,6 +1043,13 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
     @Override
     public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob partner) {
         return createBreedOffspring(level, partner, ModEntities.SYLVESTRIA.get(), Sylvestria::applyConfiguredAttributes);
+    }
+
+    @Override
+    protected void dropAdditionalDeathLootAfterBase(@NotNull DamageSource source) {
+        if (!level().isClientSide && isFemale()) {
+            DragonLootTables.dropEntityLoot(this, DragonLootTables.SYLVESTRIA_FEMALE_DEATH, source);
+        }
     }
 
     @Override

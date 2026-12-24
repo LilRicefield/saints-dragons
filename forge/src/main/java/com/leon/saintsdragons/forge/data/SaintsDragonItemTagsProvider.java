@@ -109,7 +109,10 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.VOLITANS_SPINE.get())
                 .add(ModItems.RAEVYX_WING_HIDE.get())
                 .add(ModItems.IGNIVORUS_WING_HIDE.get())
-                .add(ModItems.RAEVYX_WINGTALON.get());
+                .add(ModItems.RAEVYX_WINGTALON.get())
+                .add(ModItems.HAKUGUMA_TUFT.get())
+                .add(ModItems.SYLVESTRIA_HORN.get())
+                .add(ModItems.SYLVESTRIA_MOSS.get());
 
         tag(ModTags.Items.DRAGON_DROPS)
                 .add(ModItems.RAW_ATROXIIA_FLESH.get())
@@ -135,7 +138,8 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
                 .add(ModItems.VARASUCHUS_SPAWN_EGG.get())
                 .add(ModItems.VOLITANS_SPAWN_EGG.get())
                 .add(ModItems.MOSSBACK_SPAWN_EGG.get())
-                .add(ModItems.ATROXIIA_SPAWN_EGG.get());
+                .add(ModItems.ATROXIIA_SPAWN_EGG.get())
+                .add(ModItems.HAKUGUMA_SPAWN_EGG.get());
 
         tag(ModTags.Items.DRACONIC_CRUCIBLE_FUEL_LEVEL_1)
                 .add(Items.COAL)

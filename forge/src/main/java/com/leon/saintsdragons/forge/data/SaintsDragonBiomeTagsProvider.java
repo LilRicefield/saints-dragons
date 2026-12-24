@@ -128,7 +128,14 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
                 .addOptionalTag(rl("c", "is_cold/overworld"))
                 .addOptionalTag(rl("forge", "is_cold/overworld"))
                 .add(Biomes.SNOWY_PLAINS)
-                .add(Biomes.ICE_SPIKES);
+                .add(Biomes.ICE_SPIKES)
+                .add(Biomes.TAIGA)
+                .add(Biomes.OLD_GROWTH_PINE_TAIGA)
+                .add(Biomes.SNOWY_TAIGA)
+                .add(Biomes.SNOWY_BEACH)
+                .add(Biomes.SNOWY_SLOPES)
+                .add(Biomes.GROVE)
+                .add(Biomes.FROZEN_PEAKS);
         tag(ModTags.Biomes.ATROXIIA_EXCLUDED_BIOMES) // Fucking is_cold/cold or whatever the fuck includes oceans. Noisy
                 .addTag(BiomeTags.IS_OCEAN)
                 .addTag(BiomeTags.IS_DEEP_OCEAN)
@@ -149,7 +156,9 @@ public final class SaintsDragonBiomeTagsProvider extends BiomeTagsProvider {
 
         tag(ModTags.Biomes.COLD_DRAGON_BREEDING_BIOMES)
                 .addTag(ModTags.Biomes.COLD_DRAGON_SPAWN_BIOMES)
-                .addOptionalTag(rl("c", "climate_cold"));
+                .addOptionalTag(rl("c", "climate_cold"))
+                .add(Biomes.SNOWY_SLOPES)
+                .add(Biomes.SNOWY_BEACH);
 
         var cindervaneBiomes = tag(ModTags.Biomes.HAS_CINDERVANE)
                 .addTag(BiomeTags.IS_MOUNTAIN)

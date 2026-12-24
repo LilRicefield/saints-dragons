@@ -17,9 +17,11 @@ import java.util.List;
 public final class DragonLootTables {
     public static final ResourceLocation ATROXIIA_FEMALE_DEATH = table("gameplay/dragon_drops/atroxiia_female_death");
     public static final ResourceLocation CINDERVANE_FEMALE_DEATH = table("gameplay/dragon_drops/cindervane_female_death");
+    public static final ResourceLocation HAKUGUMA_FEMALE_DEATH = table("gameplay/dragon_drops/hakuguma_female_death");
     public static final ResourceLocation IGNIVORUS_FEMALE_DEATH = table("gameplay/dragon_drops/ignivorus_female_death");
     public static final ResourceLocation RAEVYX_FEMALE_DEATH = table("gameplay/dragon_drops/raevyx_female_death");
     public static final ResourceLocation STEGONAUT_FEMALE_DEATH = table("gameplay/dragon_drops/stegonaut_female_death");
+    public static final ResourceLocation SYLVESTRIA_FEMALE_DEATH = table("gameplay/dragon_drops/sylvestria_female_death");
     public static final ResourceLocation VARASUCHUS_FEMALE_DEATH = table("gameplay/dragon_drops/varasuchus_female_death");
     public static final ResourceLocation VOLITANS_FEMALE_DEATH = table("gameplay/dragon_drops/volitans_female_death");
 

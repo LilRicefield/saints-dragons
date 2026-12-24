@@ -34,6 +34,7 @@ import com.leon.saintsdragons.server.entity.interfaces.DragonSoundProfile;
 import com.leon.saintsdragons.server.entity.part.HakugumaCollisionState;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.leon.saintsdragons.server.flight.DragonSeatDefinition;
+import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.server.world.DragonSpawnRules;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
@@ -851,6 +852,13 @@ public final class Hakuguma extends RideableGroundDragon implements DragonSaddle
     @Override
     public boolean canBreed() {
         return isTame() && !isBaby() && getHealth() >= getMaxHealth() && isInLove() && canBreedHere();
+    }
+
+    @Override
+    protected void dropAdditionalDeathLootAfterBase(@NotNull DamageSource source) {
+        if (!level().isClientSide && isFemale()) {
+            DragonLootTables.dropEntityLoot(this, DragonLootTables.HAKUGUMA_FEMALE_DEATH, source);
+        }
     }
 
     @Override

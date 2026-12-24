@@ -9,6 +9,13 @@
       "required": false
     },
     "minecraft:snowy_plains",
-    "minecraft:ice_spikes"
+    "minecraft:ice_spikes",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:snowy_beach",
+    "minecraft:snowy_slopes",
+    "minecraft:grove",
+    "minecraft:frozen_peaks"
   ]
 }

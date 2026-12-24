@@ -42,9 +42,11 @@ public final class SaintsDragonGameplayLootProvider implements LootTableSubProvi
     private static void generateEntityContext(BiConsumer<ResourceLocation, LootTable.Builder> output) {
         output.accept(DragonLootTables.ATROXIIA_FEMALE_DEATH, chanceTable(ModItems.ATROXIIA_EGG.get(), 0.12F));
         output.accept(DragonLootTables.CINDERVANE_FEMALE_DEATH, chanceTable(ModItems.CINDERVANE_EGG.get(), 0.12F));
+        output.accept(DragonLootTables.HAKUGUMA_FEMALE_DEATH, chanceTable(ModItems.HAKUGUMA_EGG.get(), 0.12F));
         output.accept(DragonLootTables.IGNIVORUS_FEMALE_DEATH, chanceTable(ModItems.IGNIVORUS_EGG.get(), 0.12F));
         output.accept(DragonLootTables.RAEVYX_FEMALE_DEATH, chanceTable(ModItems.RAEVYX_EGG.get(), 0.12F));
         output.accept(DragonLootTables.STEGONAUT_FEMALE_DEATH, chanceTable(ModItems.STEGONAUT_EGG.get(), 0.12F));
+        output.accept(DragonLootTables.SYLVESTRIA_FEMALE_DEATH, chanceTable(ModItems.SYLVESTRIA_EGG.get(), 0.12F));
         output.accept(DragonLootTables.VARASUCHUS_FEMALE_DEATH, chanceTable(ModItems.VARASUCHUS_EGG.get(), 0.12F));
         output.accept(DragonLootTables.VOLITANS_FEMALE_DEATH, chanceTable(ModItems.VOLITANS_EGG.get(), 0.12F));
         output.accept(DragonLootTables.IGNIVORUS_HIT, chanceTable(ModItems.IGNIVORUS_TOOTH.get(), 0.12F));

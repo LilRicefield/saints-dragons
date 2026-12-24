@@ -38,10 +38,12 @@ public final class SaintsDragonEntityTypeTagsProvider extends EntityTypeTagsProv
                 .add(ModEntities.IGNIVORUS.get())
                 .add(ModEntities.NULLJAW.get())
                 .add(ModEntities.RAEVYX.get())
+                .add(ModEntities.SYLVESTRIA.get())
                 .add(ModEntities.VOLITANS.get());
 
         tag(ModTags.EntityTypes.GROUNDED_DRAGONS)
                 .add(ModEntities.ATROXIIA.get())
+                .add(ModEntities.HAKUGUMA.get())
                 .add(ModEntities.STEGONAUT.get())
                 .add(ModEntities.VARASUCHUS.get());
 

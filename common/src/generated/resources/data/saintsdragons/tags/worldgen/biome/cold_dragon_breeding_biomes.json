@@ -4,6 +4,8 @@
     {
       "id": "#c:climate_cold",
       "required": false
-    }
+    },
+    "minecraft:snowy_slopes",
+    "minecraft:snowy_beach"
   ]
 }
