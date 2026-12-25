@@ -199,7 +199,7 @@ public class AutonomousFlightBehaviour<T extends RideableFlyingDragon> extends D
                 && !dragon.isOrderedToSit()
                 && !dragon.isSleeping()
                 && !dragon.isSleepingExiting()
-                && !dragon.isLandedRecoveryActive()
+                && !dragon.isRecoveringOnGround()
                 && (target == null || !target.isAlive());
     }
 

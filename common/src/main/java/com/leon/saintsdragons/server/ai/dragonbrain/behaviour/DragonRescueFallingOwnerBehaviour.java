@@ -10,6 +10,7 @@ import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.server.entity.dragons.ignivorus.Ignivorus;
 import com.leon.saintsdragons.server.entity.dragons.raevyx.Raevyx;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
+import com.leon.saintsdragons.util.animation.AnimationHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -86,6 +87,10 @@ public final class DragonRescueFallingOwnerBehaviour<T extends RideableFlyingDra
     protected void start(DragonBrainContext<T> context) {
         T dragon = context.dragon();
         dragon.wakeUpImmediately();
+        if (dragon.isGettingUp()) {
+            AnimationHelper.stopRestAnimation(dragon);
+            dragon.releaseSitState();
+        }
         dragon.getAIMovement().stopAndClearAllMovement();
         dragon.setOnGround(false);
         dragon.setFlying(true);
@@ -272,7 +277,7 @@ public final class DragonRescueFallingOwnerBehaviour<T extends RideableFlyingDra
                 && !dragon.isPassenger()
                 && !dragon.isInWaterOrBubble()
                 && dragon.getActiveAbility() == null
-                && (!dragon.areRiderControlsLocked() || dragon.isLandedRecoveryActive())
+                && (!dragon.areRiderControlsLocked() || dragon.isRecoveringOnGround())
                 && (dragon.isAerial() || dragon.canTakeoff())
                 && dragon.distanceToSqr(owner)
                 <= config.maxResponseDistance * config.maxResponseDistance;

@@ -555,13 +555,6 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         return false;
     }
 
-    protected void prepareTargetChange(T dragon,
-                                       @Nullable LivingEntity oldTarget,
-                                       LivingEntity newTarget,
-                                       String oldSource,
-                                       String newSource) {
-    }
-
     protected void targetChanged(T dragon,
                                  @Nullable LivingEntity oldTarget,
                                  LivingEntity newTarget,
@@ -643,7 +636,6 @@ public abstract class DragonTargetingBehaviour<T extends RideableDragonBase> ext
         T dragon = context.dragon();
         LivingEntity oldTarget = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
         String oldSource = source;
-        prepareTargetChange(dragon, oldTarget, target, oldSource, newSource);
         dragon.setBrainTarget(target);
         target = dragon.getTarget();
         if (target == null) {

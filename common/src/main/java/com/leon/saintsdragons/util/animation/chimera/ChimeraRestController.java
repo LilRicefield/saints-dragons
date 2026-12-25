@@ -27,7 +27,8 @@ final class ChimeraRestController {
         };
         resting = switch (pose) {
             case "down", "sit", "fall_asleep", "sleep", "wake_up", "up",
-                    "fall_asleep_underwater", "sleep_underwater", "wake_up_underwater" -> true;
+                    "fall_asleep_underwater", "sleep_underwater", "wake_up_underwater",
+                    "enter_basking", "exit_basking" -> true;
             default -> false;
         };
         return resting || returning;

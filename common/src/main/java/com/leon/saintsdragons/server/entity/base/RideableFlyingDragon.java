@@ -1287,6 +1287,11 @@ public abstract class RideableFlyingDragon extends RideableDragonBase implements
     }
 
     @Override
+    public boolean isRecoveringOnGround() {
+        return isLandedRecoveryActive() || super.isRecoveringOnGround();
+    }
+
+    @Override
     public boolean areRiderControlsLocked() {
         return super.areRiderControlsLocked() || isLandedRecoveryActive();
     }

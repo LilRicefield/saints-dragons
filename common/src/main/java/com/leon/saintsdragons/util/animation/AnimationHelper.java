@@ -19,6 +19,7 @@ import java.util.function.Function;
 public final class AnimationHelper {
     public static final int GROUND_LOCOMOTION_TRANSITION_TICKS = 5;
     public static final int LANDED_TRANSITION_TICKS = 2;
+    public static final int SIT_UP_TRANSITION_TICKS = 4;
     public static final String MOVEMENT_CONTROLLER = "movement";
     public static final String FLIGHT_CONTROLLER = "flight";
     public static final String INTERACTION_CONTROLLER = "interaction";

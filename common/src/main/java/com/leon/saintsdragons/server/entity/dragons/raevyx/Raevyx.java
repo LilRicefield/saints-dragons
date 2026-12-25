@@ -2960,7 +2960,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
         return 29;
     }
     private int getSitUpAnimationTicks() {
-        return 20;
+        return isBaby() ? 20 : 25;
     }
     private int getFallAsleepAnimationTicks() {
         return 50;

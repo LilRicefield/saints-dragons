@@ -208,6 +208,19 @@ public abstract class RideableDragonBase extends DragonEntity {
         return 0.0D;
     }
 
+    protected boolean floatsUnderwater() {
+        return false;
+    }
+
+    @Override
+    public Vec3 getFluidFallingAdjustedMovement(double gravity, boolean falling, Vec3 motion) {
+        if (floatsUnderwater() && isUnderWater() && !onGround() && !isBaby()
+                && !isDying() && !isDeadOrDying() && !isIncapacitated()) {
+            return motion;
+        }
+        return super.getFluidFallingAdjustedMovement(gravity, falling, motion);
+    }
+
     protected boolean usesGroundRiderSwim() {
         return false;
     }
@@ -1557,7 +1570,7 @@ public abstract class RideableDragonBase extends DragonEntity {
 
     public boolean areRiderControlsLocked() {
         if (isIncapacitated()) return true;
-        return level().isClientSide ? this.entityData.get(DATA_RIDER_LOCKED) : riderControlLockTicks > 0;
+        return level().isClientSide ? this.entityData.get(DATA_RIDER_LOCKED) : riderControlLockTicks > 0 || isGettingUp();
     }
 
     public boolean isRiderDismountLocked() {

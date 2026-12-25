@@ -55,7 +55,8 @@ final class DragonPursuitSafety {
             return null;
         }
 
-        boolean suspended = dragon.isVehicle() || dragon.isPassenger() || dragon.isSleeping() || dragon.isSleepTransitioning();
+        boolean suspended = dragon.isVehicle() || dragon.isPassenger() || dragon.isSleeping() || dragon.isSleepTransitioning()
+                || dragon.isRestPoseHeld();
         if (!suspended && dragon.getActiveAbility() == null && updateLostTarget(context, target)) return "target-lost";
         if (suspended || dragon.hasCommittedCombatMovement(gameTime)) {
             lastProgressAt = gameTime;

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.server.entity.part;
 
+import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.handlers.VarasuchusAnimationHandler;
@@ -32,6 +33,14 @@ public final class VarasuchusCollisionState extends DragonCollisionState<Varasuc
     @Override
     protected boolean expired(String clip, double age) {
         return VarasuchusAnimationHandler.SELF_GROOM_TRIGGER.equals(clip) && !dragon.canPlaySeatedIdle();
+    }
+
+    @Override
+    protected int blendTicks(String base) {
+        return switch (base) {
+            case "enter_basking", "exit_basking" -> VarasuchusStatProfile.Basking.BLEND_TICKS;
+            default -> 0;
+        };
     }
 
     @Override

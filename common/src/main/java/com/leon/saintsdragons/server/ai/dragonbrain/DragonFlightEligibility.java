@@ -43,7 +43,7 @@ public final class DragonFlightEligibility {
     }
 
     public static @Nullable String movementBlockReason(RideableFlyingDragon dragon) {
-        if (dragon.isLandedRecoveryActive()) return "landing-recovery";
+        if (dragon.isRecoveringOnGround()) return "ground-recovery";
         if (!dragon.canFly() || dragon.isBaby()) return "flight-unavailable";
         if (dragon.isVehicle() || dragon.isPassenger()) return "rider-or-passenger";
         if (dragon.isOrderedToSit() || dragon.isSleepLocked() || dragon.isDying()) return "inactive";

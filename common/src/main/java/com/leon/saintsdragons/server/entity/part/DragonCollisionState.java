@@ -60,6 +60,10 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
         return 1.0F;
     }
 
+    protected int blendTicks(String base) {
+        return 0;
+    }
+
     protected boolean holds(String clip) {
         return false;
     }
@@ -104,7 +108,7 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
         String base = selectBase();
         if (!base.equals(baseAnimation)) { baseAnimation = base; baseStart = dragon.tickCount; }
         float[] pose = rig.restingPose();
-        rig.animate(pose, base, (dragon.tickCount - baseStart) / 20.0);
+        rig.animate(pose, base, (dragon.tickCount - baseStart - blendTicks(base)) / 20.0);
         boolean steering = true;
         for (String controller : controllers) {
             Trigger trigger = triggers.get(controller);

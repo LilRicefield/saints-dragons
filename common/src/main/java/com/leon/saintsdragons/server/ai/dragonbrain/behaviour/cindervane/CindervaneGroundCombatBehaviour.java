@@ -141,7 +141,7 @@ public final class CindervaneGroundCombatBehaviour extends DragonBehaviour<Cinde
             return;
         }
 
-        if (hasLineOfSight && gap <= SLASH_GRAB_MAX_RANGE) {
+        if (hasLineOfSight && gap <= SLASH_GRAB_MAX_RANGE && !dragon.isRecoveringOnGround()) {
             turnTowardTarget(dragon, target);
         }
 

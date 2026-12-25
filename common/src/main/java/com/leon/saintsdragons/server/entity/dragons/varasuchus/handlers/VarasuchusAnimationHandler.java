@@ -125,7 +125,7 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
         };
         if (basking != null) {
             controller.setAnimationSpeed(1.0D);
-            controller.transitionLength(basking == SIT ? VarasuchusStatProfile.Basking.BLEND_TICKS : 0);
+            controller.transitionLength(basking == EXIT_BASKING_AND_BITE ? 0 : VarasuchusStatProfile.Basking.BLEND_TICKS);
             return state.setAndContinue(basking);
         }
         RawAnimation triggeredAnimation = controller.getTriggeredAnimation();
@@ -188,6 +188,9 @@ public record VarasuchusAnimationHandler(Varasuchus drake) {
             }
 
             RawAnimation swimAnim = isSwimmingMoving ? SWIM_MOVE : SWIM_IDLE;
+            if (controller instanceof ChimeraGroundController<?> chimera && !drake.isBaby()) {
+                swimAnim = chimera.selectSwim(isSwimmingMoving, SWIM_IDLE, SWIM_MOVE);
+            }
             AnimationHelper.setAndContinue(state, swimAnim);
         } else {
             PlayState restPose = AnimationHelper.tryHandleRestPose(

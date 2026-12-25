@@ -368,6 +368,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SYLVESTRIA_FALL_ASLEEP = registerSound("sylvestria_fall_asleep");
     public static final Supplier<SoundEvent> SYLVESTRIA_WAKE_UP = registerSound("sylvestria_wake_up");
     public static final Supplier<SoundEvent> SYLVESTRIA_UP = registerSound("sylvestria_up");
+    public static final Supplier<SoundEvent> SYLVESTRIA_HURT = registerSound("sylvestria_hurt");
     public static final Supplier<SoundEvent> SYLVESTRIA_DIE = registerSound("sylvestria_die");
     public static final Supplier<SoundEvent> SYLVESTRIA_EAT = registerSound("sylvestria_eat");
     public static final Supplier<SoundEvent> SYLVESTRIA_GRUMBLE_1 = registerSound("sylvestria_grumble1");

@@ -25,7 +25,6 @@ import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.varasuchus.Varasuc
 import com.leon.saintsdragons.server.ai.DragonTargetingHelper;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.Brain;
 
 import java.util.List;
@@ -46,22 +45,12 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
         }
 
         boolean wantsSleep = wantsRoostSleep(dragon);
-        boolean defendingAgainstRecentAttacker = wantsSleep && isRecentAttacker(dragon, target);
-        boolean defendingRoostIntruder = wantsSleep
-                && dragon.isWildAggressionEnabled()
-                && target instanceof Player player
-                && !player.isCreative()
-                && !player.isSpectator()
-                && dragon.isInsideRoostStructure(player.position());
-        if (target != null
-                && wantsSleep
-                && !defendingAgainstRecentAttacker
-                && !defendingRoostIntruder) {
+        boolean keepsFighting = wantsSleep && dragon.isRoostThreat(target);
+        if (target != null && wantsSleep && !keepsFighting) {
             DragonTargetLifecycle.clearCombatTarget(brain, dragon, true);
         }
 
-        if (dragon.isOutsideRoostTerritory()
-                || wantsSleep && !defendingAgainstRecentAttacker && !defendingRoostIntruder) {
+        if (dragon.isOutsideRoostTerritory() || wantsSleep && !keepsFighting) {
             brain.useDefaultActivity();
             return true;
         }
@@ -153,25 +142,6 @@ public class VarasuchusBrain extends GroundDragonBrain<Varasuchus> {
                 && !dragon.isOrderedToSit()
                 && !dragon.isSleeping()
                 && !dragon.isSleepTransitioning();
-    }
-
-    private boolean isRecentAttacker(Varasuchus dragon, LivingEntity target) {
-        if (!DragonTargetLifecycle.isValidTarget(dragon, target)) {
-            return false;
-        }
-
-        int attackTick;
-        if (dragon.getLastDamager() == target) {
-            attackTick = dragon.getLastDamagerTimestamp();
-        } else if (dragon.getLastHurtByMob() == target) {
-            attackTick = dragon.getLastHurtByMobTimestamp();
-        } else {
-            return false;
-        }
-        int ticksSinceAttack = dragon.tickCount - attackTick;
-        return attackTick > 0
-                && ticksSinceAttack >= 0
-                && ticksSinceAttack < Varasuchus.RECENT_ATTACKER_PRIORITY_TICKS;
     }
 
     private static double groundStopRange(Varasuchus dragon, LivingEntity target) {

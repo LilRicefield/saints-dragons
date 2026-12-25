@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.part;
 
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.entity.component.DragonNeckTurn;
+import com.leon.saintsdragons.server.entity.component.DragonSwimLook;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import net.minecraft.util.Mth;
 
@@ -26,11 +27,14 @@ public final class VolitansPoseOffsets {
         float lookWeight = 1.0F - dragon.getBreathPose().weight(partialTick);
         float neckLook = dragon.getNeckLookWeight(partialTick);
         boolean water = dragon.isInWaterOrBubble();
-        if (!dragon.isVehicle() && !water && neckLook > 0.0F) {
+        if (!dragon.isVehicle() && neckLook > 0.0F) {
+            DragonSwimLook swimLook = dragon.getSwimLook();
+            float swimming = swimLook.weight(partialTick);
+            float dry = neckLook * (1.0F - swimming);
             float pitch = headPitch * Mth.DEG_TO_RAD * (dragon.isFlying() ? 0.5F : 1.0F) * lookWeight;
             float yaw = (netHeadYaw + deviation * 2.0F) * Mth.DEG_TO_RAD * lookWeight;
             float seated = dragon.getSeatedLookBlend(partialTick);
-            float standing = neckLook * (1.0F - seated);
+            float standing = dry * (1.0F - seated);
             if (standing > 0.0F) {
                 for (int i = 0; i < NECK.length; i++) {
                     editor.rotate(NECK[i], 0, pitch * NECK_WEIGHTS[i] * standing, false);
@@ -39,7 +43,11 @@ public final class VolitansPoseOffsets {
             }
             if (seated > 0.0F) {
                 DragonNeckTurn.look(editor, SEATED_NECK, dragon.getSeatedLookYaw(partialTick),
-                        dragon.getSeatedLookPitch(partialTick), neckLook * seated);
+                        dragon.getSeatedLookPitch(partialTick), dry * seated);
+            }
+            if (swimming > 0.0F) {
+                DragonNeckTurn.look(editor, SEATED_NECK, swimLook.yaw(partialTick) - deviation,
+                        swimLook.pitch(partialTick), neckLook * swimming * lookWeight);
             }
         }
         editor.rotate("root", 1, -deviation * Mth.DEG_TO_RAD, true);

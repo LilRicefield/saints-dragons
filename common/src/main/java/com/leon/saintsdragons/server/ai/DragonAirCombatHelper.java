@@ -60,7 +60,7 @@ public final class DragonAirCombatHelper {
 
     public static boolean canTriggerAiFlight(RideableDragonBase dragon) {
         return dragon.canFly()
-                && (!(dragon instanceof RideableFlyingDragon flying) || !flying.isLandedRecoveryActive())
+                && !dragon.isRecoveringOnGround()
                 && !dragon.isOrderedToSit()
                 && !dragon.isBaby()
                 && (dragon.onGround() || dragon.isInWater())

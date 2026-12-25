@@ -22,7 +22,6 @@ import com.leon.saintsdragons.server.entity.dragons.hakuguma.Hakuguma;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -40,8 +39,7 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
         }
 
         boolean wantsSleep = wantsRoostSleep(dragon);
-        boolean keepsFighting = wantsSleep
-                && (isRecentAttacker(dragon, target) || isRoostIntruder(dragon, target));
+        boolean keepsFighting = wantsSleep && dragon.isRoostThreat(target);
         if (target != null && wantsSleep && !keepsFighting) {
             DragonTargetLifecycle.clearCombatTarget(brain, dragon, true);
         }
@@ -115,30 +113,5 @@ public final class HakugumaBrain extends GroundDragonBrain<Hakuguma> {
                 && !dragon.isOrderedToSit()
                 && !dragon.isSleeping()
                 && !dragon.isSleepTransitioning();
-    }
-
-    private static boolean isRoostIntruder(Hakuguma dragon, @Nullable LivingEntity target) {
-        return dragon.isWildAggressionEnabled()
-                && target instanceof Player player
-                && !player.isCreative()
-                && !player.isSpectator()
-                && dragon.isInsideRoostStructure(player.position());
-    }
-
-    private static boolean isRecentAttacker(Hakuguma dragon, @Nullable LivingEntity target) {
-        if (!DragonTargetLifecycle.isValidTarget(dragon, target)) {
-            return false;
-        }
-        int attackTick;
-        if (dragon.getLastDamager() == target) {
-            attackTick = dragon.getLastDamagerTimestamp();
-        } else if (dragon.getLastHurtByMob() == target) {
-            attackTick = dragon.getLastHurtByMobTimestamp();
-        } else {
-            return false;
-        }
-        int ticksSinceAttack = dragon.tickCount - attackTick;
-        return attackTick > 0 && ticksSinceAttack >= 0
-                && ticksSinceAttack < HakugumaStatProfile.Brain.RECENT_ATTACKER_PRIORITY_TICKS;
     }
 }

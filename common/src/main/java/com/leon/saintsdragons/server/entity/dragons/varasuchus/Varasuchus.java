@@ -106,7 +106,6 @@ import javax.annotation.Nonnull;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Supplier;
 
 public class Varasuchus extends RideableGroundDragon implements SemiAquaticDragon, ShakesScreen,
@@ -223,7 +222,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             .add("varasuchus_hurt", AnimationHelper.INTERACTION_CONTROLLER, "animation.varasuchus.hurt", ModSounds.VARASUCHUS_HURT, 1.1f, 0.95f, 0.1f, false, true, true)
             .add("varasuchus_die", AnimationHelper.INTERACTION_CONTROLLER, "animation.varasuchus.die", ModSounds.VARASUCHUS_DIE, 1.35f, 0.9f, 0.05f, false, true, true)
             .build();
-    public static final int RECENT_ATTACKER_PRIORITY_TICKS = VarasuchusStatProfile.Entity.RECENT_ATTACKER_PRIORITY_TICKS;
     public static final float RIDER_KEY_PITCH_DEG = VarasuchusStatProfile.Entity.RIDER_KEY_PITCH_DEG;
     private static final double RIDER_JUMP_STRENGTH = VarasuchusStatProfile.Entity.RIDER_JUMP_STRENGTH;
     private static final double RIDER_JUMP_FORWARD_BOOST = VarasuchusStatProfile.Entity.RIDER_JUMP_FORWARD_BOOST;
@@ -341,8 +339,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     private boolean lastDashWasRight = false;
     private int wildRideTicks = 0;
     private int wildRideBuckCooldownTicks = 0;
-    @Nullable
-    private UUID babyProtectionAggroTargetUuid;
 
 
     @Override
@@ -845,6 +841,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     @Override
+    public boolean isRestPoseHeld() {
+        return isBasking();
+    }
+
+    @Override
     public void tick() {
         if (!level().isClientSide) {
             if (isTame() && isVehicle() && !hasSaddle()) ejectPassengers();
@@ -965,6 +966,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     @Override
     public @NotNull PathNavigation getNavigation() {
         return groundNavigation;
+    }
+
+    @Override
+    protected boolean floatsUnderwater() {
+        return true;
     }
 
     @Override
@@ -1240,21 +1246,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             super.setTarget(null);
             return;
         }
-        if (!isBabyProtectionAggroTarget(target == getTarget() ? getCombatTargetSource() : target)) {
-            clearBabyProtectionAggroTarget();
-        }
         super.setTarget(target);
-    }
-
-    @Override
-    public boolean isTargetValid(@Nullable LivingEntity target) {
-        if (!super.isTargetValid(target)) {
-            return false;
-        }
-        if (target instanceof Player && isBabyProtectionAggroTarget(target)) {
-            return hasNearbyWildBaby();
-        }
-        return true;
     }
 
     @Override
@@ -1267,18 +1259,6 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return config.extraBoolean("aggressive_wild", true);
     }
 
-    public boolean hasNearbyWildBaby() {
-        return !this.level().getEntitiesOfClass(
-                Varasuchus.class,
-                this.getBoundingBox().inflate(16.0D),
-                baby -> baby != null
-                        && baby != this
-                        && baby.isBaby()
-                        && baby.isAlive()
-                        && !baby.isTame()
-        ).isEmpty();
-    }
-
     private void triggerFailedTamingAggro(@Nullable Player rider) {
         if (!isWildAggressionEnabled()
                 || rider == null
@@ -1287,27 +1267,8 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
                 || rider.isSpectator()) {
             return;
         }
-        clearBabyProtectionAggroTarget();
         this.getBrain().setMemory(DragonMemories.ATTACK_TARGET, rider);
         this.setBrainTarget(rider);
-    }
-
-    public void markBabyProtectionAggroTarget(@Nullable LivingEntity target) {
-        if (target instanceof Player player) {
-            this.babyProtectionAggroTargetUuid = player.getUUID();
-        } else {
-            this.babyProtectionAggroTargetUuid = null;
-        }
-    }
-
-    public void clearBabyProtectionAggroTarget() {
-        this.babyProtectionAggroTargetUuid = null;
-    }
-
-    private boolean isBabyProtectionAggroTarget(@Nullable LivingEntity target) {
-        return target != null
-                && this.babyProtectionAggroTargetUuid != null
-                && this.babyProtectionAggroTargetUuid.equals(target.getUUID());
     }
 
     @Override
@@ -1544,6 +1505,11 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
             return Mth.lerp(partialTick, prevClientSwimPitchRad, clientSwimPitchRad);
         }
         return Mth.lerp(partialTick, prevSwimPitchRad, swimPitchRad);
+    }
+
+    @Override
+    protected float getSwimBodyPitchDegrees() {
+        return -getSwimPitchRadians(1.0F) * Mth.RAD_TO_DEG;
     }
 
     public boolean isRiderPitchKeyMode() {
@@ -2018,7 +1984,7 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
     }
 
     private int getSitUpAnimationTicks() {
-        return 22;
+        return 25;
     }
 
     private int getFallAsleepAnimationTicks() {
@@ -2164,8 +2130,8 @@ public class Varasuchus extends RideableGroundDragon implements SemiAquaticDrago
         return roostComponent.isWithinTerritory(position);
     }
 
-    public boolean isInsideRoostStructure(Vec3 position) {
-        return roostComponent.isInsideStructure(position);
+    public boolean isRoostThreat(@Nullable LivingEntity target) {
+        return roostComponent.isThreat(target);
     }
 
     public boolean isOutsideRoostTerritory() {

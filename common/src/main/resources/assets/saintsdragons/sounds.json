@@ -108,6 +108,15 @@
       }
     ]
   },
+  "sylvestria_hurt": {
+    "subtitle": "subtitles.saintsdragons.sylvestria_hurt",
+    "sounds": [
+      {
+        "name": "saintsdragons:entity/sylvestria/sylvestria_hurt",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "sylvestria_die": {
     "subtitle": "subtitles.saintsdragons.sylvestria_die",
     "sounds": [

@@ -201,7 +201,6 @@ public final class VarasuchusStatProfile {
         public static final double FALLBACK_SWIM_SPEED = 1.45D;
 
         public static final int ROOST_SLEEP_SETTLE_TICKS = 60;
-        public static final int RECENT_ATTACKER_PRIORITY_TICKS = 20 * 30;
         public static final float RIDER_KEY_PITCH_DEG = 25.0f;
         public static final int MIN_AMBIENT_DELAY = 200;
         public static final int MAX_AMBIENT_DELAY = 600;

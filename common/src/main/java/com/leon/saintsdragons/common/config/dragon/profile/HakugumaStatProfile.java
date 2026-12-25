@@ -146,7 +146,6 @@ public final class HakugumaStatProfile {
         public static final float WATER_CHASE_TURN_DEGREES = 8.0F;
         public static final double ROOST_RETURN_SWIM_SPEED = 0.12D;
         public static final float ROOST_RETURN_SWIM_TURN_DEGREES = 8.0F;
-        public static final int RECENT_ATTACKER_PRIORITY_TICKS = 20 * 30;
 
         private Brain() {
         }

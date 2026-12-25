@@ -46,6 +46,7 @@ public final class SylvestriaStatProfile {
         public static final int FALL_ASLEEP_ANIMATION_TICKS = 40;
         public static final int WAKE_UP_ANIMATION_TICKS = 40;
         public static final int LANDED_ANIMATION_TICKS = 21;
+        public static final int HURT_ANIMATION_TICKS = 20;
         public static final int DEATH_ANIMATION_TICKS = 23;
         public static final int EAT_ANIMATION_TICKS = 28;
         public static final int BABY_EAT_ANIMATION_TICKS = 13;
@@ -272,6 +273,7 @@ public final class SylvestriaStatProfile {
     public static final class Sounds {
         public static final int TAKEOFF_TICKS = 45;
         public static final int LANDED_TICKS = 30;
+        public static final int HURT_TICKS = 21;
         public static final int DIE_TICKS = 51;
         public static final int EAT_TICKS = 28;
         public static final int GRUMBLE_TICKS = 21;

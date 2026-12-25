@@ -76,6 +76,10 @@ public final class HakugumaGroundCombatBehaviour extends DragonBehaviour<Hakugum
         boolean hasLineOfSight = dragon.getSensing().hasLineOfSight(target);
         double gap = gapToTarget(dragon, target);
         lastGap = gap;
+        if (dragon.isRecoveringOnGround()) {
+            lastDecision = "getting-up";
+            return;
+        }
         if (hasLineOfSight && !dragon.isInWaterOrBubble()) {
             turnToward(dragon, target);
         }

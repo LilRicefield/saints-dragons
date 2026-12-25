@@ -1116,7 +1116,7 @@ public final class DragonSleepComponent {
                     }
 
                     sleepSitUpTriggered = true;
-                    sleepTransitionTicks = dragon.sleepGetSitUpDuration();
+                    sleepTransitionTicks = dragon.sleepGetSitUpDuration() + AnimationHelper.SIT_UP_TRANSITION_TICKS;
                     dragon.sleepOnSitUpAnimation();
                     return;
                 }

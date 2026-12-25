@@ -1,13 +1,16 @@
 package com.leon.saintsdragons.server.entity.component;
 
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -23,6 +26,7 @@ public final class DragonRoostComponent {
     private static final int MAX_HOME_LOOKUP_ATTEMPTS = 10;
     private static final int SLEEP_ANCHOR_LOOKUP_INTERVAL_TICKS = 20;
     private static final int MAX_SLEEP_ANCHOR_LOOKUP_ATTEMPTS = 10;
+    private static final int RECENT_ATTACKER_TICKS = 20 * 30;
     public static final String SLEEP_ANCHOR_TAG = "saintsdragons.sleep_anchor";
 
     private final DragonEntity dragon;
@@ -154,6 +158,51 @@ public final class DragonRoostComponent {
             return false;
         }
         return isValidStructureAt(serverLevel, BlockPos.containing(position));
+    }
+
+    public boolean isThreat(@Nullable LivingEntity target) {
+        if (!DragonTargetLifecycle.isValidTarget(dragon, target)) {
+            return false;
+        }
+        LivingEntity source = target == dragon.getTarget() ? dragon.getCombatTargetSource() : target;
+        return isIntruder(source) || isRecentAttacker(target) || isRecentAttacker(source);
+    }
+
+    private boolean isIntruder(LivingEntity target) {
+        return dragon.isWildAggressionEnabled()
+                && target instanceof Player player
+                && !player.isCreative()
+                && !player.isSpectator()
+                && isInsideStructure(player.position());
+    }
+
+    private boolean isRecentAttacker(LivingEntity target) {
+        if (wasRecentlyHurtBy(dragon, target)) {
+            return true;
+        }
+        if (!dragon.isFemale()) {
+            return false;
+        }
+        for (DragonEntity baby : dragon.getNearbyAssignedBabies(dragon.getClass())) {
+            if (wasRecentlyHurtBy(baby, target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean wasRecentlyHurtBy(DragonEntity victim, LivingEntity attacker) {
+        if (victim.getLastDamager() == attacker && isRecent(victim, victim.getLastDamagerTimestamp())
+                || victim.getLastHurtByMob() == attacker && isRecent(victim, victim.getLastHurtByMobTimestamp())) {
+            return true;
+        }
+        var encounter = victim.getEncounters().get(attacker.getUUID(), victim.level().getGameTime());
+        return encounter != null && isRecent(victim, encounter.hurtTick());
+    }
+
+    private static boolean isRecent(DragonEntity victim, int hurtTick) {
+        int age = victim.tickCount - hurtTick;
+        return hurtTick > 0 && age >= 0 && age < RECENT_ATTACKER_TICKS;
     }
 
     public boolean shouldSuspendWandering() {

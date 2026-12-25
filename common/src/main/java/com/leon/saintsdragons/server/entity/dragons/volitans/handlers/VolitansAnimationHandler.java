@@ -5,6 +5,7 @@ import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.dragons.volitans.Volitans;
 import com.leon.saintsdragons.util.animation.AnimationHelper;
 import com.leon.saintsdragons.util.animation.EntityAnimationController;
+import com.leon.saintsdragons.util.animation.chimera.ChimeraGroundController;
 import com.leon.saintsdragons.util.animation.chimera.GroundPoseMatcher;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -258,12 +259,12 @@ public final class VolitansAnimationHandler {
 
         if (dragon.isInWaterOrBubble() && !aerialState) {
             controller.transitionLength(GROUND_TRANSITIONS.water());
-            if (dragon.isSwimmingMoving()) {
-                state.setAndContinue(SWIM);
-            } else {
-                state.setAndContinue(SWIM_IDLE);
+            boolean moving = dragon.isSwimmingMoving();
+            RawAnimation swimPose = moving ? SWIM : SWIM_IDLE;
+            if (controller instanceof ChimeraGroundController<?> chimera && !dragon.isBaby()) {
+                swimPose = chimera.selectSwim(moving, SWIM_IDLE, SWIM);
             }
-            return PlayState.CONTINUE;
+            return state.setAndContinue(swimPose);
         }
 
         return AnimationHelper.handleGroundMovement(
@@ -271,6 +272,7 @@ public final class VolitansAnimationHandler {
                 GROUND_TRANSITIONS.moving(), GROUND_TRANSITIONS.idle(), true
         );
     }
+
     public PlayState flightPredicate(AnimationState<Volitans> state) {
         if (SLAMMING.equals(state.getController().getTriggeredAnimation())) {
             if (dragon.isUltimateSlamActive() && dragon.isFlying() && !dragon.isDying()) {

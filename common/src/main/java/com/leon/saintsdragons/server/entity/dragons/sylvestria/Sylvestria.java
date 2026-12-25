@@ -205,6 +205,16 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
     }
 
     @Override
+    protected DragonAbilityType<?, ?> getHurtAbilityType() {
+        return ModAbilities.SYLVESTRIA_HURT;
+    }
+
+    @Override
+    public int getHurtAnimationDurationTicks() {
+        return SylvestriaStatProfile.Entity.HURT_ANIMATION_TICKS;
+    }
+
+    @Override
     protected DragonAbilityType<?, ?> getDeathAbilityType() {
         return ModAbilities.SYLVESTRIA_DIE;
     }

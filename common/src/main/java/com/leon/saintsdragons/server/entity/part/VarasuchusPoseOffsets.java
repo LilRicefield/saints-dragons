@@ -2,6 +2,7 @@ package com.leon.saintsdragons.server.entity.part;
 
 import com.leon.saintsdragons.server.entity.component.DragonBreathPose;
 import com.leon.saintsdragons.server.entity.component.DragonNeckTurn;
+import com.leon.saintsdragons.server.entity.component.DragonSwimLook;
 import com.leon.saintsdragons.server.entity.dragons.varasuchus.Varasuchus;
 import net.minecraft.util.Mth;
 
@@ -16,14 +17,17 @@ public final class VarasuchusPoseOffsets {
     private VarasuchusPoseOffsets() {}
 
     public static void apply(Varasuchus dragon, float partialTick, float headPitch, float netHeadYaw, DragonBreathPose.Editor editor) {
-        if (dragon.isBasking() || !dragon.isAlive() || dragon.isDeadOrDying()) return;
+        if (!dragon.isAlive() || dragon.isDeadOrDying()) return;
         float deviation = (float) dragon.getBodyRotDeviation().get(partialTick);
         float neckLook = dragon.getNeckLookWeight(partialTick);
-        if (!dragon.isVehicle() && !dragon.isInWaterOrBubble() && neckLook > 0.0F) {
+        if (!dragon.isVehicle() && neckLook > 0.0F) {
+            DragonSwimLook swimLook = dragon.getSwimLook();
+            float swimming = swimLook.weight(partialTick);
+            float dry = neckLook * (1.0F - swimming);
             float pitch = headPitch * Mth.DEG_TO_RAD;
             float yaw = (netHeadYaw + deviation * 2.0F) * Mth.DEG_TO_RAD;
             float seated = dragon.getSeatedLookBlend(partialTick);
-            float standing = neckLook * (1.0F - seated);
+            float standing = dry * (1.0F - seated);
             if (standing > 0.0F) {
                 for (int i = 0; i < NECK.length; i++) {
                     editor.rotate(NECK[i], 0, pitch * FOLLOW_WEIGHTS[i] * standing, false);
@@ -32,9 +36,14 @@ public final class VarasuchusPoseOffsets {
             }
             if (seated > 0.0F) {
                 DragonNeckTurn.look(editor, SEATED_NECK, dragon.getSeatedLookYaw(partialTick),
-                        dragon.getSeatedLookPitch(partialTick), neckLook * seated);
+                        dragon.getSeatedLookPitch(partialTick), dry * seated);
+            }
+            if (swimming > 0.0F) {
+                DragonNeckTurn.look(editor, SEATED_NECK, swimLook.yaw(partialTick) - deviation,
+                        swimLook.pitch(partialTick), neckLook * swimming);
             }
         }
+        if (dragon.isBasking()) return;
         editor.rotate("root", 1, -deviation * Mth.DEG_TO_RAD, true);
         float turn = -Mth.clamp((float) dragon.getYawVelocity().get(partialTick), -25.0F, 25.0F) * Mth.DEG_TO_RAD;
         for (int i = 0; i < NECK.length; i++) {

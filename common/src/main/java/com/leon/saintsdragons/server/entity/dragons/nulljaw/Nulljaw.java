@@ -505,6 +505,11 @@ public class Nulljaw extends RideableFlyingDragon implements PackMember<Nulljaw>
     }
 
     @Override
+    protected boolean hasSitUpAnimation() {
+        return false;
+    }
+
+    @Override
     protected boolean usesGravityWhenMovementRestricted() {
         return false;
     }

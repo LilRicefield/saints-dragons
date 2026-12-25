@@ -88,6 +88,11 @@ public final class AtroxiiaGroundCombatBehaviour extends DragonBehaviour<Atroxii
             return;
         }
 
+        if (dragon.isRecoveringOnGround()) {
+            lastDecision = "getting-up";
+            return;
+        }
+
         armGungnirComboAfterQuake(target);
 
         if (decisionCooldown > 0) {

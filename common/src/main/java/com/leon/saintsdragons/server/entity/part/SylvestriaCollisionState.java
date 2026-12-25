@@ -28,6 +28,7 @@ public final class SylvestriaCollisionState extends DragonCollisionState<Sylvest
         return switch (animation) {
             case "sit_down" -> "down";
             case "sit_up" -> "up";
+            case "sylvestria_hurt" -> "hurt";
             case "sylvestria_die" -> "die";
             default -> animation;
         };

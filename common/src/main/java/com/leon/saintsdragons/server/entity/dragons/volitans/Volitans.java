@@ -1859,6 +1859,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     @Override
+    protected boolean floatsUnderwater() {
+        return true;
+    }
+
+    @Override
     public boolean canBreatheUnderwater() {
         return true;
     }
@@ -2922,6 +2927,11 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     @Override
     public DragonFlightStateEvaluator.VisualState getVisualFlightState(float partialTick) {
         return evaluateVisualFlightState(partialTick, -getFlightPitchRadians(partialTick));
+    }
+
+    @Override
+    protected float getSwimBodyPitchDegrees() {
+        return getFlightPitchRadians(1.0F) * Mth.RAD_TO_DEG;
     }
 
     @Override

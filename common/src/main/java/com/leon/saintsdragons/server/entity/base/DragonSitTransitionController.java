@@ -58,7 +58,8 @@ public final class DragonSitTransitionController {
                 transitionTicks = sitUpTicks;
             }
 
-            float decrementRate = maxSitTicks / Math.max(1f, sitUpTicks);
+            float decrementRate = standingUp ? sitProgress / Math.max(1, transitionTicks)
+                    : maxSitTicks / Math.max(1f, sitUpTicks);
             sitProgress -= decrementRate;
             if (sitProgress < 0f) {
                 sitProgress = 0f;

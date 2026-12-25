@@ -20,6 +20,7 @@ import java.util.Map;
 
 /** Blends idle, slow and fast loops on a shared cycle clock. */
 public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEntity> extends EntityAnimationController<T> {
+    private static final double ENDLESS_CYCLE_TICKS = 20.0;
     private final int fastCycles;
     private final GroundBlend blend = new GroundBlend();
     private final GroundPoseMatcher defaultMatcher;
@@ -33,6 +34,7 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
     private final float[] runPose = new float[9];
     private final float[] pose = new float[9];
     private Animation idle, walk, run, requested;
+    private RawAnimation idleRaw;
     private double entryTime = Double.NaN;
     private double entryTicks;
 
@@ -56,8 +58,13 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
     @Override
     protected PlayState handleAnimationState(AnimationState<T> state) {
         // Only the ordinary locomotion branch opts in, even if a special state also uses idle
+        boolean live = blending() && !Double.isNaN(entryTime);
         requested = null;
-        return super.handleAnimationState(state);
+        PlayState result = super.handleAnimationState(state);
+        if (live && requested == null && result == PlayState.CONTINUE && idleRaw.equals(currentRawAnimation)) {
+            requested = idle;
+        }
+        return result;
     }
 
     public RawAnimation selectGait(RawAnimation selected, RawAnimation idleClip, RawAnimation walkClip, RawAnimation runClip) {
@@ -82,9 +89,26 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
             tracks.clear();
             entryTime = Double.NaN;
         }
+        idleRaw = idleClip;
         requested = selected == runClip ? nextRun : selected == walkClip ? nextWalk : nextIdle;
         // One stable base keeps GeckoLib from restarting the layer or firing both loops' sounds
         return idleClip;
+    }
+
+    public RawAnimation selectSwim(boolean moving, RawAnimation idleClip, RawAnimation swimClip) {
+        return selectGait(moving ? swimClip : idleClip, idleClip, swimClip, swimClip, null);
+    }
+
+    private static boolean isEndless(Animation clip) {
+        return clip.length() == Double.MAX_VALUE;
+    }
+
+    private static double cycleTicks(Animation clip) {
+        return isEndless(clip) ? ENDLESS_CYCLE_TICKS : clip.length();
+    }
+
+    private static double seek(Animation clip, double phase, int cycles) {
+        return (isEndless(clip) ? phase : phase % cycles) * cycleTicks(clip) / cycles;
     }
 
     private Animation clip(RawAnimation raw) {
@@ -124,7 +148,7 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
     protected void onPlaybackTick(CoreGeoModel<T> model, AnimationState<T> state) {
         if (!active(state.animationTick)) return;
         GroundBlend.Gait gait = requestedGait(state.animationTick);
-        if (matcher == null) blend.tick(gait, (int) transitionLength, walk.length(), run.length() / fastCycles);
+        if (matcher == null) blend.tick(gait, (int) transitionLength, cycleTicks(walk), cycleTicks(run) / fastCycles);
         else blend.tickMatched(gait, (int) transitionLength, walk, run, matcher);
         onLoopEvents(blend.runSounds() ? run : walk);
     }
@@ -171,9 +195,9 @@ public class ChimeraLocomotionController<T extends LivingEntity & TickingGeoEnti
         float moving = blend.moving(partial);
         float runShare = blend.runShare(partial);
         double idleTick = seekTime % idle.length();
-        double walkTick = (blend.phase(partial) % 1) * walk.length();
+        double walkTick = seek(walk, blend.phase(partial), 1);
         // The fast clip may encode several strokes in one loop. Preserve their authored order.
-        double runTick = (blend.runPhase(partial) % fastCycles) * run.length() / fastCycles;
+        double runTick = seek(run, blend.runPhase(partial), fastCycles);
         float entry = entryTicks <= 0 ? 1 : Mth.clamp((float) ((seekTime - entryTime) / entryTicks), 0, 1);
         for (var row : tracks.entrySet()) {
             String name = row.getKey();

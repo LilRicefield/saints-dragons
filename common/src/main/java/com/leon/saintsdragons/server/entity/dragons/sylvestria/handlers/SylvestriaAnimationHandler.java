@@ -88,6 +88,8 @@ public final class SylvestriaAnimationHandler {
     public void setupInteractionController(AnimationController<Sylvestria> controller) {
         controller.triggerableAnim(AnimationHelper.EAT,
                 RawAnimation.begin().thenPlay("animation.sylvestria.eat"));
+        controller.triggerableAnim("sylvestria_hurt",
+                RawAnimation.begin().thenPlay("animation.sylvestria.hurt"));
         controller.triggerableAnim(AnimationHelper.DIE,
                 RawAnimation.begin().thenPlayAndHold("animation.sylvestria.die"));
     }

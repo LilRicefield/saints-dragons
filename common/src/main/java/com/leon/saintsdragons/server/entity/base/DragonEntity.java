@@ -46,6 +46,7 @@ import com.leon.saintsdragons.server.entity.component.DragonHungerComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRecoveryComponent;
 import com.leon.saintsdragons.server.entity.component.DragonRestComponent;
 import com.leon.saintsdragons.server.entity.component.DragonStuckArrows;
+import com.leon.saintsdragons.server.entity.component.DragonSwimLook;
 import com.leon.saintsdragons.server.entity.component.DragonSeatedIdleComponent;
 import com.leon.saintsdragons.server.entity.component.DragonLookSmoother;
 import com.leon.saintsdragons.server.entity.component.DragonSitComponent;
@@ -238,6 +239,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     private float seatedLookBlend;
     private float prevSeatedLookBlend;
     private final DragonLookSmoother lookSmoother = new DragonLookSmoother();
+    private final DragonSwimLook swimLook = new DragonSwimLook();
     @Nullable
     private final DragonSleepComponent sleepComponent;
     @Nullable
@@ -2881,15 +2883,33 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public final boolean isLookLockedAtRest() {
-        // An awake dragon can turn toward its next objective as soon as the sit order ends.
-        return isSleeping() || isSleepTransitioning() || (!isVehicle() && wantsSeatedPose());
+        return isSleeping() || isSleepTransitioning()
+                || !isVehicle() && (wantsSeatedPose() || isRestPoseHeld() || isGettingUp());
     }
 
     public final boolean isSeatedHeadFree() {
-        if (isVehicle() || !wantsSeatedPose() || isSleeping() || isSleepTransitioning()) {
+        if (isVehicle() || isRestPoseHeld() || !wantsSeatedPose() || isSleeping() || isSleepTransitioning()) {
             return false;
         }
         return level().isClientSide || (!isInSitTransition() && getSitProgress() >= maxSitTicks());
+    }
+
+    public boolean isRestPoseHeld() {
+        return false;
+    }
+
+    public final boolean isGettingUp() {
+        if (isVehicle() || isPassenger() || wantsSeatedPose() || isRestPoseHeld()) return false;
+        if (isSleepLocked()) return isSleepingExiting();
+        return isStandingUpAnimation() || hasSitUpAnimation() && getSitProgress() > 0.0F;
+    }
+
+    protected boolean hasSitUpAnimation() {
+        return true;
+    }
+
+    public boolean isRecoveringOnGround() {
+        return isGettingUp();
     }
 
     public final float getNeckLookWeight(float partialTick) {
@@ -2924,11 +2944,20 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         prevNeckLookWeight = neckLookWeight;
         prevSeatedLookBlend = seatedLookBlend;
         boolean seated = isSeatedHeadFree();
-        boolean resting = isSleeping() || isSleepTransitioning() || isSelfGrooming()
+        boolean resting = isSleeping() || isSleepTransitioning() || isSelfGrooming() || isRestPoseHeld()
                 || ((isStayOrSitMuted() || isRestingSeated()) && !seated);
         neckLookWeight = Mth.approach(neckLookWeight, resting ? 0.0F : 1.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
         seatedLookBlend = Mth.approach(seatedLookBlend, seated ? 1.0F : 0.0F, 1.0F / NECK_LOOK_BLEND_TICKS);
         lookSmoother.sample(Mth.wrapDegrees(yHeadRot - yBodyRot), getXRot());
+        swimLook.tick(isInWaterOrBubble(), yHeadRot - yBodyRot, getXRot() - getSwimBodyPitchDegrees());
+    }
+
+    public final DragonSwimLook getSwimLook() {
+        return swimLook;
+    }
+
+    protected float getSwimBodyPitchDegrees() {
+        return 0.0F;
     }
 
     protected void setSitProgress(float value) {
@@ -2975,7 +3004,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
 
     protected final void tickSitTransition(int sitDownTicks, int sitUpTicks,
                                            Runnable sitDownAnimation, Runnable sitUpAnimation) {
-        sitTransition.tick(sitDownTicks, sitUpTicks, sitDownAnimation, sitUpAnimation);
+        sitTransition.tick(sitDownTicks, sitUpTicks + AnimationHelper.SIT_UP_TRANSITION_TICKS,
+                sitDownAnimation, sitUpAnimation);
     }
 
     protected void onSitDownTick(int elapsedTicks) {
@@ -3551,7 +3581,8 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public boolean isMovementInputRestricted() {
-        return isIncapacitated() || !isVehicle() && !isPassenger() && (isOrderedToSit() || isSleepLocked());
+        return isIncapacitated() || isGettingUp()
+                || !isVehicle() && !isPassenger() && (isOrderedToSit() || isSleepLocked());
     }
 
     public boolean canMaintainRestingPose() {

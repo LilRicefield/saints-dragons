@@ -4,6 +4,7 @@ import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile
 
 import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
+import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonHuntAndEatBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonFindFoodBehaviour;
 import com.leon.saintsdragons.server.ai.dragonbrain.behaviour.DragonTargetingBehaviour;
@@ -25,44 +26,27 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
     private static final double BABY_PROTECTION_RANGE = VarasuchusStatProfile.TargetingBehaviour.BABY_PROTECTION_RANGE;
     private static final double COMMITTED_RETENTION_MULTIPLIER = VarasuchusStatProfile.TargetingBehaviour.COMMITTED_RETENTION_MULTIPLIER;
 
-    private int roostPollCooldown;
     private int playerPollCooldown;
     private int raidPollCooldown;
     private int huntPollCooldown;
     private boolean protectingBabies;
-    private boolean defendingRoost;
 
     @Nullable
     @Override
     protected TargetChoice findPriorityTarget(DragonBrainContext<Varasuchus> context) {
         Varasuchus dragon = context.dragon();
-
-        if (dragon.shouldSuspendRoostWandering()) {
-            protectingBabies = false;
-            TargetChoice retaliation = pollRetaliation(dragon, Source.RETALIATION.priority);
-            if (retaliation != null) {
-                return retaliation;
-            }
-            Player intruder = pollRoostIntruder(context.level(), dragon);
-            if (intruder != null) {
-                return choice(intruder, Source.ROOST_DEFENSE);
-            }
-            return null;
-        }
+        List<Varasuchus> babies = protectableBabies(dragon);
+        protectingBabies = !babies.isEmpty();
 
         TargetChoice ownerDefense = pollOwnerDefense(dragon, Source.OWNER_HURT.priority, Source.OWNER_ATTACKED.priority);
         if (ownerDefense != null) {
             return ownerDefense;
         }
 
-        List<Varasuchus> babies = protectableBabies(dragon);
-        protectingBabies = dragon.isWildAggressionEnabled() && !babies.isEmpty();
         if (protectingBabies) {
             TargetChoice defense = babyDefense(dragon, babies, newestBabyThreat(dragon, babies),
                     Source.PROTECT_BABY.priority);
-            if (defense != null) {
-                return defense;
-            }
+            return defense != null ? defense : pollRetaliation(dragon, Source.RETALIATION.priority);
         }
 
         TargetChoice retaliation = pollRetaliation(dragon, Source.RETALIATION.priority);
@@ -70,23 +54,21 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
             return retaliation;
         }
 
-        Player intruder = pollRoostIntruder(context.level(), dragon);
-        if (intruder != null) {
-            return choice(intruder, Source.ROOST_DEFENSE);
-        }
-        if (protectingBabies) {
-            return null;
-        }
-
+        boolean returningToRoost = dragon.shouldSuspendRoostWandering();
         if (playerPollCooldown-- <= 0) {
             playerPollCooldown = 10;
-            if (dragon.isWildAggressionEnabled() && dragon.hasNearbyWildBaby()) {
+            if (dragon.isWildAggressionEnabled()) {
                 Player player = nearest(context.level(), dragon, Player.class,
-                        candidate -> !candidate.isCreative() && !candidate.isSpectator());
+                        candidate -> !candidate.isCreative()
+                                && !candidate.isSpectator()
+                                && (!returningToRoost || dragon.isRoostThreat(candidate)));
                 if (player != null) {
-                    return choice(player, Source.NEARBY_BABY_PLAYER);
+                    return choice(player, Source.AGGRESSIVE_WILD);
                 }
             }
+        }
+        if (returningToRoost) {
+            return null;
         }
 
         if (raidPollCooldown-- <= 0) {
@@ -140,18 +122,7 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
                 && !DragonHuntAndEatBehaviour.shouldRetainHuntTarget(dragon)) {
             return false;
         }
-        if (Source.ROOST_DEFENSE.debugName.equals(source)
-                && (!dragon.isWildAggressionEnabled()
-                || !(dragon.getCombatTargetSource() instanceof Player player)
-                || player.isCreative()
-                || player.isSpectator()
-                || !dragon.isInsideRoostStructure(target.position()))) {
-            return false;
-        }
-        if (dragon.shouldSuspendRoostWandering()
-                && !Source.ROOST_DEFENSE.debugName.equals(source)
-                && (!Source.RETALIATION.debugName.equals(source)
-                || !isRecentAttacker(dragon, target))) {
+        if (dragon.shouldSuspendRoostWandering() && !dragon.isRoostThreat(target)) {
             return false;
         }
         double range = Math.max(16.0D, dragon.getAttributeValue(Attributes.FOLLOW_RANGE));
@@ -166,20 +137,11 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
 
     @Override
     protected boolean suppressesTargetRetention(DragonBrainContext<Varasuchus> context) {
-        return protectingBabies && !defendingRoost;
-    }
-
-    @Override
-    protected void prepareTargetChange(Varasuchus dragon,
-                                       @Nullable LivingEntity oldTarget,
-                                       LivingEntity newTarget,
-                                       String oldSource,
-                                       String newSource) {
-        if (Source.NEARBY_BABY_PLAYER.debugName.equals(newSource)) {
-            dragon.markBabyProtectionAggroTarget(newTarget);
-        } else {
-            dragon.clearBabyProtectionAggroTarget();
-        }
+        if (!protectingBabies) return false;
+        LivingEntity current = context.memories().get(DragonMemories.ATTACK_TARGET).orElse(null);
+        LivingEntity owner = context.dragon().getOwner();
+        return owner == null
+                || current != owner.getLastHurtByMob() && current != owner.getLastHurtMob();
     }
 
     @Override
@@ -188,7 +150,6 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
                                  LivingEntity newTarget,
                                  String oldSource,
                                  String newSource) {
-        defendingRoost = Source.ROOST_DEFENSE.debugName.equals(newSource);
         if (Source.HUNT.debugName.equals(oldSource)
                 && (oldTarget != newTarget || !Source.HUNT.debugName.equals(newSource))) {
             dragon.clearPassiveHuntTarget();
@@ -203,19 +164,14 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
     protected void targetCleared(Varasuchus dragon,
                                  @Nullable LivingEntity oldTarget,
                                  String oldSource) {
-        defendingRoost = false;
         if (Source.HUNT.debugName.equals(oldSource)) {
             dragon.clearPassiveHuntTarget();
         }
-        dragon.clearBabyProtectionAggroTarget();
     }
 
     @Override
     protected Map<String, String> additionalDebugDetails() {
-        return Map.of(
-                "protecting_babies", Boolean.toString(protectingBabies),
-                "defending_roost", Boolean.toString(defendingRoost)
-        );
+        return Map.of("protecting_babies", Boolean.toString(protectingBabies));
     }
 
     private List<Varasuchus> protectableBabies(Varasuchus dragon) {
@@ -249,35 +205,7 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
 
     @Override
     protected boolean canReactToRetaliation(Varasuchus dragon, @Nullable LivingEntity attacker, int timestamp) {
-        return !dragon.shouldSuspendRoostWandering() || isRecentAttacker(dragon, attacker);
-    }
-
-    private boolean isRecentAttacker(Varasuchus dragon, @Nullable LivingEntity target) {
-        if (target == null) return false;
-        LivingEntity attacker = target == dragon.getTarget() ? dragon.getCombatTargetSource() : target;
-        if (attacker == null) return false;
-        int attackTimestamp = dragon.getLastHurtByMobTimestamp();
-        if (dragon.getLastHurtByMob() != attacker) {
-            var encounter = dragon.getEncounters().get(attacker.getUUID(), dragon.level().getGameTime());
-            if (encounter == null || encounter.hurtTick() < 0) return false;
-            attackTimestamp = encounter.hurtTick();
-        }
-        int age = dragon.tickCount - attackTimestamp;
-        return age >= 0 && age < 20 * 30;
-    }
-
-    @Nullable
-    private Player pollRoostIntruder(ServerLevel level, Varasuchus dragon) {
-        if (roostPollCooldown-- > 0
-                || !dragon.isWildAggressionEnabled()
-                || !dragon.hasRoostTerritory()) {
-            return null;
-        }
-        roostPollCooldown = 10;
-        return nearest(level, dragon, Player.class,
-                candidate -> !candidate.isCreative()
-                        && !candidate.isSpectator()
-                        && dragon.isInsideRoostStructure(candidate.position()));
+        return !dragon.shouldSuspendRoostWandering() || dragon.isRoostThreat(attacker);
     }
 
     @Nullable
@@ -297,10 +225,9 @@ public final class VarasuchusTargetingBehaviour extends DragonTargetingBehaviour
         OWNER_ATTACKED("owner_attacked", 1),
         PROTECT_BABY("protect_baby", 2),
         RETALIATION("retaliation", 3),
-        ROOST_DEFENSE("roost_defense", 4),
-        NEARBY_BABY_PLAYER("nearby_baby_player", 5),
-        RAID_DEFENSE("raid_defense", 6),
-        HUNT("hunt", 7);
+        AGGRESSIVE_WILD("aggressive_wild", 4),
+        RAID_DEFENSE("raid_defense", 5),
+        HUNT("hunt", 6);
 
         private final String debugName;
         private final int priority;
