@@ -390,6 +390,10 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
             return tool;
         }
         if (player.getItemInHand(hand).is(ModItems.SYLVESTRIA_BINDER.get())) return InteractionResult.PASS;
+        if (!isDying() && ModItems.isDragonBrush(player.getItemInHand(hand))) {
+            if (!level().isClientSide) tryBrush(player, player.getItemInHand(hand));
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         InteractionResult harvest = harvestHandler.interact(player, hand);
         if (harvest != InteractionResult.PASS) return harvest;
         InteractionResult taming = wildHandler.interact(player, hand);

@@ -1200,6 +1200,7 @@
   "entity.saintsdragons.dragon.breeding_disabled": "Dragon breeding is disabled on this server",
   "entity.saintsdragons.dragon.breeding_variant_disabled": "%s cannot breed",
   "entity.saintsdragons.dragon.breeding_cold": "%s can only breed in a cold Overworld biome.",
+  "entity.saintsdragons.dragon.breeding_underwater": "%s can only breed underwater.",
   "entity.saintsdragons.dragon.breeding_too_young": "%s is too young to breed",
   "entity.saintsdragons.dragon.breeding_cooling_down": "%s is not ready to breed yet",
   "entity.saintsdragons.dragon.breeding_already_ready": "%s is already ready to breed",

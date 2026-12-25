@@ -48,7 +48,7 @@ public final class DragonBreedingInteractionHelper {
         }
 
         if (!dragon.isValidBreedingLocation(dragon.blockPosition())) {
-            sendStatus(player, PREFIX + ".breeding_cold", dragon);
+            sendStatus(player, dragon.getInvalidBreedingLocationKey(), dragon);
             return InteractionResult.sidedSuccess(client);
         }
 

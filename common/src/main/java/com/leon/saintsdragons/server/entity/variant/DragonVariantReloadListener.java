@@ -63,7 +63,8 @@ public final class DragonVariantReloadListener extends SimpleJsonResourceReloadL
             return fileId;
         }
         ResourceLocation legacyId = SaintsDragonsCommon.rl(fileId.getPath());
-        return SaintsDragonVariantRegistry.hasDefaults(legacyId) ? legacyId : fileId;
+        return SaintsDragonVariantRegistry.hasDefaults(legacyId)
+                || DragonSpeciesRegistry.get(legacyId) != null ? legacyId : fileId;
     }
 
     private static DragonVariantDefinition parseVariant(ResourceLocation fileId,

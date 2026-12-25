@@ -67,7 +67,7 @@ public class BarbedPagif extends AbstractSchoolingFish implements TickingGeoEnti
     private static final String VARIANT_KEY = "PagifVariant";
     private static final String NEXT_HUNT_KEY = "NextHunt";
     private static final long FED_TICKS = 2400L;
-    private static final int MAX_NEARBY = 4;
+    private static final int MAX_NEARBY = 2;
     private static final double NEARBY_RADIUS = 64.0D;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("barbed_pagif.animation.idle");
     private static final RawAnimation MOVE = RawAnimation.begin().thenLoop("barbed_pagif.animation.move");

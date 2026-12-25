@@ -22,9 +22,9 @@ public final class SaintsDragonsConfig {
     public static final int MOOP_SPAWN_WEIGHT_DEFAULT = 4;
     public static final int MOOP_MIN_GROUP_SIZE_DEFAULT = 1;
     public static final int MOOP_MAX_GROUP_SIZE_DEFAULT = 1;
-    public static final int BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT = 4;
+    public static final int BARBED_PAGIF_SPAWN_WEIGHT_DEFAULT = 2;
     public static final int BARBED_PAGIF_MIN_GROUP_SIZE_DEFAULT = 1;
-    public static final int BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT = 4;
+    public static final int BARBED_PAGIF_MAX_GROUP_SIZE_DEFAULT = 2;
 
     public static final int MOSSBACK_SPAWN_WEIGHT_DEFAULT = 10;
     public static final int MOSSBACK_MIN_GROUP_SIZE_DEFAULT = 1;

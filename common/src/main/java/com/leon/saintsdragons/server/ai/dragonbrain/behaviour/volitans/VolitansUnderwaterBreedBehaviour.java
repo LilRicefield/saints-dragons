@@ -65,7 +65,6 @@ public final class VolitansUnderwaterBreedBehaviour extends DragonBreedBehaviour
     protected @Nullable String breedingRejection(Volitans dragon) {
         String rejection = super.breedingRejection(dragon);
         if (rejection != null) return rejection;
-        if (!dragon.isInWaterOrBubble()) return "wrong_medium";
         if (dragon.isBurrowing()) return "burrowing";
         if (dragon.isSleepLocked()) return "sleep";
         return dragon.isVehicle() ? "mounted" : null;

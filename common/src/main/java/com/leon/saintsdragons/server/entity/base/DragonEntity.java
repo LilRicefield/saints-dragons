@@ -2761,6 +2761,10 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         return true;
     }
 
+    public String getInvalidBreedingLocationKey() {
+        return "entity.saintsdragons.dragon.breeding_cold";
+    }
+
     public boolean canBreedHere() {
         return isVariantBreedable() && isValidBreedingLocation(blockPosition());
     }

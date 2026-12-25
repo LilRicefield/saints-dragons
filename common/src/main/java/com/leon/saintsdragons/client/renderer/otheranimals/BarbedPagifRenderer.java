@@ -39,10 +39,14 @@ public class BarbedPagifRenderer extends GeoEntityRenderer<BarbedPagif> {
                                   float blue, float alpha) {
         var pose = fish.swimPose();
         float turn = pose.turn(partialTick);
+        float drag = pose.tailDragDegrees(partialTick);
         boolean root = bone.getName().equals("main");
         float bend = switch (bone.getName()) {
             case "head" -> -8 * turn;
-            case "body", "tail_seg_1", "tail_seg_2" -> 10 * turn;
+            case "body" -> 0.65F * drag;
+            case "tail_seg_1Controller" -> 1.2F * drag;
+            case "tail_seg_2Controller" -> 1.7F * drag;
+            case "barbController" -> 2.0F * drag;
             default -> 0;
         };
         boolean transform = fish.isAlive() && (root || bend != 0);

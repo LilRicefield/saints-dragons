@@ -24,7 +24,7 @@ public interface DragonPartEntity {
         Entity part = (Entity) this;
         if (parent == null || !parent.isAlive() || parent.isRemoved() || part.isRemoved()
                 || parent.level() != part.level() || !Float.isFinite(amount) || amount <= 0
-                || part.isInvulnerableTo(source)) return false;
+                || part.isInvulnerableTo(source) || source.getEntity() == parent) return false;
         if (part.level().isClientSide) return !parent.isInvulnerableTo(source);
         return parent instanceof DragonEntity dragon
                 ? dragon.hurtFromPart(getPartIndex(), source, amount * getDamageMultiplier())

@@ -1636,6 +1636,16 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
     }
 
     @Override
+    public boolean isValidBreedingLocation(BlockPos pos) {
+        return isInWaterOrBubble();
+    }
+
+    @Override
+    public String getInvalidBreedingLocationKey() {
+        return "entity.saintsdragons.dragon.breeding_underwater";
+    }
+
+    @Override
     public BlockState getEggBlockState() {
         return ModBlocks.VOLITANS_EGG.get().defaultBlockState().setValue(VolitansEggBlock.WATERLOGGED, isInWaterOrBubble());
     }
