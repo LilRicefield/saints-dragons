@@ -46,7 +46,7 @@ public final class IgnivorusStatProfile {
                 "infernal_breath", DragonElement.FIRE,
                 "magma_upheaval", DragonElement.FIRE,
                 "pyroclast", DragonElement.FIRE,
-                "skyfall", DragonElement.FIRE), IgnivorusAbilityNames.LEGACY_ABILITIES);
+                "skyfall", DragonElement.FIRE));
 
         private ElementalDamage() {
         }

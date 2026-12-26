@@ -869,8 +869,6 @@ public class Stegonaut extends RideableGroundDragon implements PackMember<Stegon
 
         if (this.isAlive()) {
             buffAbility.tick();
-        } else {
-            buffAbility.cleanup();
         }
         if (grumbleCooldown > 0) {
             grumbleCooldown--;

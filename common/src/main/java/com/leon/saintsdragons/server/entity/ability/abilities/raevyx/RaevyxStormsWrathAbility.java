@@ -40,6 +40,7 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
     private int strikesLeft = 0;
     private int strikeCooldown = 0;
     private List<Integer> targetIds = Collections.emptyList();
+    private final Set<Integer> struckIds = new HashSet<>();
     private int targetCursor = 0;
     private long shakeId;
 
@@ -66,6 +67,7 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
                 strikesLeft *= RaevyxStatProfile.StormsWrathAbility.SUPERCHARGED_STRIKE_MULTIPLIER;
             }
             strikeCooldown = 0;
+            struckIds.clear();
         }
     }
 
@@ -80,7 +82,10 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
             } else {
                 spawnLightningStrike();
                 strikesLeft--;
-                strikeCooldown = RaevyxStatProfile.StormsWrathAbility.STRIKE_INTERVAL_MIN_TICKS + getUser().getRandom().nextInt(RaevyxStatProfile.StormsWrathAbility.STRIKE_INTERVAL_RANDOM_TICKS);
+                if (strikesLeft > 0) {
+                    int ticksRemaining = RaevyxStatProfile.StormsWrathAbility.ACTIVE_TICKS - 1 - getTicksInSection();
+                    strikeCooldown = ticksRemaining / strikesLeft - 1;
+                }
             }
         }
     }
@@ -165,7 +170,8 @@ public class RaevyxStormsWrathAbility extends DragonAbility<Raevyx> {
             return;
         }
 
-        DamageSource source = ModDamageTypes.raevyxLightning(dragon);
+        DamageSource source = struckIds.add(target.getId())
+                ? ModDamageTypes.raevyxLightning(dragon) : ModDamageTypes.lightningFollowup(dragon);
         attack().hurt(dragon, target, source, dragon.scaleAbilityDamage("storms_wrath", LIGHTNING_DAMAGE) * dragon.getDamageMultiplier());
     }
 

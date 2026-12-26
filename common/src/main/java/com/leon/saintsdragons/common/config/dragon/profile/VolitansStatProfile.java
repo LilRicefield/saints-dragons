@@ -28,7 +28,7 @@ public final class VolitansStatProfile {
                 "venom_globules", DragonElement.POISON,
                 "roar_ground", DragonElement.POISON,
                 "roar_air_water", DragonElement.POISON,
-                "venomfall", DragonElement.POISON), VolitansAbilityNames.LEGACY_ABILITIES);
+                "venomfall", DragonElement.POISON));
 
         private ElementalDamage() {
         }

@@ -6,23 +6,11 @@ public final class DragonElementalDamage {
     private DragonElementalDamage() {
     }
 
-    public record Profile(Map<String, DragonElement> elements, Map<String, String> aliases) {
+    public record Profile(Map<String, DragonElement> elements) {
         public static final Profile NONE = new Profile(Map.of());
-
-        public Profile(Map<String, DragonElement> elements) {
-            this(elements, Map.of());
-        }
 
         public Profile {
             elements = Map.copyOf(elements);
-            aliases = Map.copyOf(aliases);
-        }
-
-        public String canonicalAbility(String ability) {
-            int separator = ability.indexOf('.');
-            String name = separator < 0 ? ability : ability.substring(0, separator);
-            String canonical = aliases.getOrDefault(name, name);
-            return separator < 0 ? canonical : canonical + ability.substring(separator);
         }
 
         public boolean hasElementalAttacks() {
@@ -30,7 +18,7 @@ public final class DragonElementalDamage {
         }
 
         public DragonElement element(String ability) {
-            return elements.getOrDefault(canonicalAbility(ability), DragonElement.PHYSICAL);
+            return elements.getOrDefault(ability, DragonElement.PHYSICAL);
         }
 
         public DragonElement element(String ability, String component) {

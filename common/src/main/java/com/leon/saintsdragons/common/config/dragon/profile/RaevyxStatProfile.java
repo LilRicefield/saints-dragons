@@ -31,7 +31,7 @@ public final class RaevyxStatProfile {
                 "chain_lightning", DragonElement.LIGHTNING,
                 "thunderlance", DragonElement.LIGHTNING,
                 "storms_wrath", DragonElement.LIGHTNING,
-                "earth_splitter.lightning", DragonElement.LIGHTNING), RaevyxAbilityNames.LEGACY_ABILITIES);
+                "earth_splitter.lightning", DragonElement.LIGHTNING));
 
         private ElementalDamage() {
         }
@@ -553,8 +553,8 @@ public final class RaevyxStatProfile {
         public static final float LIGHTNING_DAMAGE = 5.0F;
 
         public static final int STARTUP_TICKS = 6;
-        public static final int ACTIVE_TICKS = 12;
-        public static final int RECOVERY_TICKS = 12;
+        public static final int ACTIVE_TICKS = 22;
+        public static final int RECOVERY_TICKS = 2;
         public static final int COOLDOWN_TICKS = 30;
         public static final ScreenShakeProfile SCREEN_SHAKE = new ScreenShakeProfile(
                 32.0F, 3.1F, STARTUP_TICKS + ACTIVE_TICKS + RECOVERY_TICKS, 0);
@@ -569,8 +569,6 @@ public final class RaevyxStatProfile {
         public static final int SINGLE_TARGET_MIN_STRIKES = 2;
         public static final int SINGLE_TARGET_RANDOM_STRIKES = 2;
         public static final int SUPERCHARGED_STRIKE_MULTIPLIER = 2;
-        public static final int STRIKE_INTERVAL_MIN_TICKS = 6;
-        public static final int STRIKE_INTERVAL_RANDOM_TICKS = 6;
         public static final int DEBUFF_TICKS = 30;
         public static final int SLOWNESS_AMPLIFIER = 5;
         public static final int MAX_BLINDNESS_TICKS = 20;

@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeSet;
-import java.util.function.UnaryOperator;
 
 public record DragonStatModifiers(double maxHealth, double attackDamage,
                                   Map<String, Double> abilityDamage, @Nullable Double armor, double armorBonus,
@@ -83,22 +82,6 @@ public record DragonStatModifiers(double maxHealth, double attackDamage,
 
     public double damage(String ability) {
         return abilityDamage.getOrDefault(ability, attackDamage);
-    }
-
-    public DragonStatModifiers remapAbilities(UnaryOperator<String> canonicalName) {
-        if (abilityDamage.isEmpty()) {
-            return this;
-        }
-        Map<String, Double> normalized = new LinkedHashMap<>();
-        abilityDamage.forEach((key, value) -> {
-            if (key.equals(canonicalName.apply(key))) {
-                normalized.put(key, value);
-            }
-        });
-        abilityDamage.forEach((key, value) -> normalized.putIfAbsent(canonicalName.apply(key), value));
-        return normalized.equals(abilityDamage) ? this : new DragonStatModifiers(maxHealth, attackDamage, normalized,
-                armor, armorBonus, regenerationPerSecond, criticalDamageReduction, armorToughnessBonus,
-                elementalDamage, lowHealthPhysicalDamageBonus, criticalHitChance, lifesteal);
     }
 
     public DragonStatModifiers combine(DragonStatModifiers other) {

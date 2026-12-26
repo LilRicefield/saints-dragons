@@ -1141,7 +1141,7 @@
   "advancement.saintsdragons.cook_with_fire_dragon.title": "Let's cook with fire, baby",
   "advancement.saintsdragons.cook_with_fire_dragon.description": "Cook or smelt with a fire-based dragon",
   "advancement.saintsdragons.fire_hydrant.title": "Fire Hydrant",
-  "advancement.saintsdragons.fire_hydrant.description": "Extinguish any source of fire with Volitans' Water Breath",
+  "advancement.saintsdragons.fire_hydrant.description": "Extinguish any source of fire with Volitans' Torrent",
   "advancement.saintsdragons.tactical_nuke.title": "TACTICAL NUKE! INCOMING!!",
   "advancement.saintsdragons.tactical_nuke.description": "Cause a massive explosion on the Cindervane",
 
@@ -2314,7 +2314,7 @@
   "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_1.choice.0": "...",
   "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_2.text": "If you want better odds, trade with me for fish and eggs. I can make you Hearty Dragon Meals.",
   "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_2.choice.0": "...",
-  "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_3.text": "Once you have the food, look for Cindervanes in mountainous biomes, like Stony Peaks, Jagged Peaks, Frozen Peaks, Snowy Slopes, Groves, and even Meadows.",
+  "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_3.text": "Once you have the food, look for Cindervanes in mountainous biomes, like Stony Peaks, Windswept Hills, Cherry Groves, Badlands, and even Meadows.",
   "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_3.choice.0": "...",
   "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_4.text": "...And potentially other high-altitude areas from other 'biome mods' or whatever that means.",
   "dialogue.saintsdragons.ivy.quest_cindervane.cindervane_taming_4.choice.0": "...",

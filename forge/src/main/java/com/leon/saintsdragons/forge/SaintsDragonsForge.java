@@ -97,7 +97,6 @@ public final class SaintsDragonsForge {
     public SaintsDragonsForge() {
         var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ConfigStorageLayout.migrateLegacyFiles();
-        ForgeDragonAttributesConfig.migrateLegacyAbilityNames();
         raiseVanillaMaxHealthCap();
         BIOME_MODIFIERS.register(modEventBus);
         ModLootModifiers.register(modEventBus);

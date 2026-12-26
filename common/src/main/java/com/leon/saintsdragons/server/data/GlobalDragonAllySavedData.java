@@ -19,7 +19,7 @@ public class GlobalDragonAllySavedData extends SavedData {
     private final Map<UUID, Map<UUID, String>> alliesByOwner = new HashMap<>();
 
     public static GlobalDragonAllySavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(
                 GlobalDragonAllySavedData::load,
                 GlobalDragonAllySavedData::new,
                 DATA_NAME

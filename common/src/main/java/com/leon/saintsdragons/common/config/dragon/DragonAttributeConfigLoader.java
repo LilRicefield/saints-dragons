@@ -1,20 +1,15 @@
 package com.leon.saintsdragons.common.config.dragon;
 
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
-import com.leon.saintsdragons.common.config.dragon.profile.CindervaneAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
-import com.leon.saintsdragons.common.config.dragon.profile.RaevyxAbilityNames;
-import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusAbilityNames;
 import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.IgnivorusStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.StegonautStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.NulljawStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
-import com.leon.saintsdragons.common.config.dragon.profile.VolitansAbilityNames;
-import com.leon.saintsdragons.common.config.dragon.profile.VarasuchusAbilityNames;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
@@ -296,7 +291,6 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
             ensureLegacyTamingFlag(entry.getKey(), source);
 
             if (Files.exists(path)) {
-                migrateAbilityNames(path, entry.getKey());
                 removeHints(path, entry.getKey());
                 // Backfill important changes when migrating older configs
                 backfillIgnivorusFireBreathDamage(path, entry.getKey(), entry.getValue());
@@ -351,20 +345,6 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
         } catch (Exception e) {
             SaintsDragonsCommon.LOGGER.error("Failed to read dragon attribute config {} from {}", id, path, e);
             return fallback;
-        }
-    }
-
-    private void migrateAbilityNames(Path path, ResourceLocation id) {
-        if (!id.equals(RAEVYX_ID) && !id.equals(IGNIVORUS_ID) && !id.equals(CINDERVANE_ID) && !id.equals(VOLITANS_ID)) {
-            return;
-        }
-        try (Reader reader = Files.newBufferedReader(path)) {
-            JsonObject json = GsonHelper.convertToJsonObject(JsonParser.parseReader(reader), id.toString());
-            if (migrateAbilityNames(id, json)) {
-                writeConfigFile(path, json);
-            }
-        } catch (Exception exception) {
-            SaintsDragonsCommon.LOGGER.warn("Failed to migrate {} ability names at {}", id, path, exception);
         }
     }
 
@@ -825,31 +805,14 @@ public final class DragonAttributeConfigLoader extends SimpleJsonResourceReloadL
     }
 
     private static boolean removeRetiredExtraFields(ResourceLocation id, JsonObject json) {
-        boolean changed = migrateAbilityNames(id, json);
-        if (!json.has("extra")) return changed;
+        if (!json.has("extra")) return false;
         JsonObject extra = GsonHelper.getAsJsonObject(json, "extra");
-        changed |= extra.remove("wild_flying_speed_multiplier") != null;
+        boolean changed = extra.remove("wild_flying_speed_multiplier") != null;
         if (!id.equals(VOLITANS_ID)) return changed;
         for (String key : List.of("breath_projectile_speed", "breath_projectile_lifetime", "breath_projectile_spread")) {
             changed |= extra.remove(key) != null;
         }
         return changed;
-    }
-
-    private static boolean migrateAbilityNames(ResourceLocation id, JsonObject json) {
-        if (id.equals(RAEVYX_ID)) {
-            return RaevyxAbilityNames.migrateConfig(json);
-        }
-        if (id.equals(IGNIVORUS_ID)) {
-            return IgnivorusAbilityNames.migrateConfig(json);
-        }
-        if (id.equals(CINDERVANE_ID)) {
-            return CindervaneAbilityNames.migrateConfig(json);
-        }
-        if (id.equals(VOLITANS_ID)) {
-            return VolitansAbilityNames.migrateConfig(json);
-        }
-        return id.equals(VARASUCHUS_ID) && VarasuchusAbilityNames.migrateConfig(json);
     }
 
     private void migrateVolitansExtras(Path path, ResourceLocation id, DragonAttributeConfig defaults) {

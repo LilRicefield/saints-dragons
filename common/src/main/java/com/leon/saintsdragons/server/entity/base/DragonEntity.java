@@ -2627,8 +2627,7 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
     }
 
     public float getConfiguredAbilityDamage(String key, float fallback) {
-        String canonical = getElementalDamageProfile().canonicalAbility(key);
-        return scaleAbilityDamage(canonical, getConfiguredDragonAttributes().abilityDamage(canonical, fallback));
+        return scaleAbilityDamage(key, getConfiguredDragonAttributes().abilityDamage(key, fallback));
     }
 
     public float scaleAbilityDamage(String key, double damage) {
@@ -2715,22 +2714,20 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         long revision = DragonTraitRegistry.revision();
         List<ResourceLocation> rolled = traitComponent.rolledTraits();
         if (cachedTraitVariant != variant || cachedTraitRevision != revision || cachedRolledTraits != rolled) {
-            DragonVariantDefinition.StatMultipliers legacy = getVariantMultipliers();
-            DragonStatModifiers modifiers = new DragonStatModifiers(legacy.maxHealth(), legacy.attackDamage(),
-                    legacy.abilityDamage(), variant != null ? variant.armor() : null)
-                    .remapAbilities(getElementalDamageProfile()::canonicalAbility);
+            DragonVariantDefinition.StatMultipliers multipliers = getVariantMultipliers();
+            DragonStatModifiers modifiers = new DragonStatModifiers(multipliers.maxHealth(), multipliers.attackDamage(),
+                    multipliers.abilityDamage(), variant != null ? variant.armor() : null);
             cachedTraits = DragonTraitRegistry.resolve(variant, rolled);
-            modifiers = modifiers.combine(DragonTraitRegistry.modifiers(cachedTraits, getElementalDamageProfile()::canonicalAbility));
+            cachedStatModifiers = modifiers.combine(DragonTraitRegistry.modifiers(cachedTraits));
             cachedRolledTraits = rolled;
             cachedTraitVariant = variant;
             cachedTraitRevision = revision;
-            cachedStatModifiers = modifiers;
         }
         return cachedStatModifiers;
     }
 
     public double getDamageMultiplier(String ability) {
-        return getStatModifiers().damage(getElementalDamageProfile().canonicalAbility(ability));
+        return getStatModifiers().damage(ability);
     }
 
     public double getVariantDamageMultiplier(String ability) {

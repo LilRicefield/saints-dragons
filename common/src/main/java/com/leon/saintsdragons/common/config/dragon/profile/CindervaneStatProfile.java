@@ -23,7 +23,7 @@ public final class CindervaneStatProfile {
         public static final DragonElementalDamage.Profile PROFILE = new DragonElementalDamage.Profile(Map.of(
                 "kindle", DragonElement.FIRE,
                 "martyrfall", DragonElement.FIRE,
-                "magma_volley", DragonElement.FIRE), CindervaneAbilityNames.LEGACY_ABILITIES);
+                "magma_volley", DragonElement.FIRE));
 
         private ElementalDamage() {
         }

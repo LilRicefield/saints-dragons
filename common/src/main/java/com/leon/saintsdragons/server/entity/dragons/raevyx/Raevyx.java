@@ -2553,7 +2553,7 @@ public class Raevyx extends RideableFlyingDragon implements ShakesScreen, Dragon
             @Nullable CompoundTag dataTag
     ) {
         spawnData = super.finalizeSpawn(level, difficulty, spawnReason, spawnData, dataTag);
-        if (spawnReason == MobSpawnType.CHUNK_GENERATION) {
+        if (spawnReason == MobSpawnType.CHUNK_GENERATION || spawnReason == MobSpawnType.NATURAL) {
             if (!(spawnData instanceof RaevyxFamilyData)) {
                 if (this.random.nextFloat() < 0.05F) {
                     spawnData = new RaevyxFamilyData(false);

@@ -72,19 +72,22 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
     private int livedTicks;
     private int subsideTicks;
     private final Set<UUID> hitEntities = new HashSet<>();
+    private Set<UUID> damagedEntities = new HashSet<>();
 
     public StegonautAmethystPillarEntity(EntityType<? extends StegonautAmethystPillarEntity> type, Level level) {
         super(type, level);
         this.noPhysics = true;
     }
 
-    public StegonautAmethystPillarEntity(Level level, Vec3 pos, Stegonaut owner, float yaw, float damage, double knockbackStrength) {
+    public StegonautAmethystPillarEntity(Level level, Vec3 pos, Stegonaut owner, float yaw, float damage, double knockbackStrength,
+                                         Set<UUID> damagedEntities) {
         this(ModEntities.STEGONAUT_AMETHYST_PILLAR.get(), level);
         setPos(pos);
         this.owner = owner;
         this.ownerUUID = owner != null ? owner.getUUID() : null;
         this.damage = damage;
         this.knockbackStrength = knockbackStrength;
+        this.damagedEntities = damagedEntities;
         initializeRotation(yaw);
     }
 
@@ -171,7 +174,10 @@ public class StegonautAmethystPillarEntity extends Entity implements GeoEntity {
         DamageSource source = owner != null ? damageSources().mobAttack(owner) : damageSources().generic();
         for (LivingEntity target : targets) {
             hitEntities.add(target.getUUID());
-            attackLink.hurt(owner, target, source, owner != null ? owner.scalePhysicalHitDamage(target, damage) : damage);
+            if (damagedEntities.add(target.getUUID())) {
+                target.invulnerableTime = 0;
+                attackLink.hurt(owner, target, source, owner != null ? owner.scalePhysicalHitDamage(target, damage) : damage);
+            }
             Vec3 knockDir = target.position().subtract(position());
             knockDir = new Vec3(knockDir.x, 0.0D, knockDir.z);
             if (knockDir.lengthSqr() < 1.0E-4D) {

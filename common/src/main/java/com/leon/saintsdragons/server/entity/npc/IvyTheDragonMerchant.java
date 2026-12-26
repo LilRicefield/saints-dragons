@@ -1886,6 +1886,21 @@ public class IvyTheDragonMerchant extends AbstractVillager implements TickingGeo
     }
 
     @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        for (ItemStack stack : ivyInventory.removeAllItems()) {
+            if (!EnchantmentHelper.hasVanishingCurse(stack)) {
+                spawnAtLocation(stack);
+            }
+        }
+    }
+
+    @Override
+    protected float getEquipmentDropChance(@NotNull EquipmentSlot slot) {
+        return 0.0F;
+    }
+
+    @Override
     protected void tickDeath() {
         ++this.deathTime;
         int deathDuration = getDeathAnimation() == 1 ? RECRUITED_DEATH_ANIMATION_TICKS : WILD_DEATH_ANIMATION_TICKS;

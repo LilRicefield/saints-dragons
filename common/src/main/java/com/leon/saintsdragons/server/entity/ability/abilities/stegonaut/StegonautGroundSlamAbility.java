@@ -27,7 +27,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionInfinite;
 import static com.leon.saintsdragons.server.entity.ability.DragonAbilitySection.AbilitySectionType.ACTIVE;
@@ -206,13 +209,14 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
         Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
         float forwardYaw = (float) Math.toDegrees(Math.atan2(-forward.x, forward.z));
         float rightYaw = (float) Math.toDegrees(Math.atan2(-right.x, right.z));
+        Set<UUID> damagedEntities = new HashSet<>();
 
         for (int step = 1; step <= PILLARS_PER_AXIS; step++) {
             double distance = PILLAR_SPACING * step;
-            spawnPillar(server, dragon, forward.scale(distance), forwardYaw, damage, knockback);
-            spawnPillar(server, dragon, forward.scale(-distance), forwardYaw + 180.0F, damage, knockback);
-            spawnPillar(server, dragon, right.scale(distance), rightYaw, damage, knockback);
-            spawnPillar(server, dragon, right.scale(-distance), rightYaw + 180.0F, damage, knockback);
+            spawnPillar(server, dragon, forward.scale(distance), forwardYaw, damage, knockback, damagedEntities);
+            spawnPillar(server, dragon, forward.scale(-distance), forwardYaw + 180.0F, damage, knockback, damagedEntities);
+            spawnPillar(server, dragon, right.scale(distance), rightYaw, damage, knockback, damagedEntities);
+            spawnPillar(server, dragon, right.scale(-distance), rightYaw + 180.0F, damage, knockback, damagedEntities);
         }
     }
 
@@ -268,7 +272,8 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
         }
     }
 
-    private void spawnPillar(ServerLevel server, Stegonaut dragon, Vec3 offset, float yaw, float damage, double knockback) {
+    private void spawnPillar(ServerLevel server, Stegonaut dragon, Vec3 offset, float yaw, float damage, double knockback,
+                             Set<UUID> damagedEntities) {
         Vec3 pos = dragon.position().add(offset);
         BlockPos ground = BlockPos.containing(pos.x, dragon.getY() - 0.05D, pos.z);
         StegonautAmethystPillarEntity pillar = new StegonautAmethystPillarEntity(
@@ -277,7 +282,8 @@ public class StegonautGroundSlamAbility extends DragonAbility<Stegonaut> {
                 dragon,
                 yaw,
                 damage,
-                knockback
+                knockback,
+                damagedEntities
         );
         pillar.setVisualScale(PILLAR_SCALE);
         linkAttack(pillar.attackLink());

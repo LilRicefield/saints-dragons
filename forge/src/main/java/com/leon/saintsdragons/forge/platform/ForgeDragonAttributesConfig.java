@@ -1,11 +1,7 @@
 package com.leon.saintsdragons.forge.platform;
 
-import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-import com.leon.saintsdragons.common.SaintsDragonsCommon;
-import com.leon.saintsdragons.common.config.SaintsDragonsConfig;
 import com.leon.saintsdragons.common.config.dragon.DragonAttributeConfig;
 import com.leon.saintsdragons.common.config.dragon.profile.HakugumaStatProfile;
-import com.leon.saintsdragons.platform.Services;
 import com.leon.saintsdragons.common.config.dragon.profile.CindervaneStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.SylvestriaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.RaevyxStatProfile;
@@ -17,11 +13,6 @@ import com.leon.saintsdragons.common.config.dragon.profile.AtroxiiaStatProfile;
 import com.leon.saintsdragons.common.config.dragon.profile.VolitansStatProfile;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Forge dragon attributes configuration.
@@ -545,86 +536,5 @@ public final class ForgeDragonAttributesConfig {
     }
 
     private ForgeDragonAttributesConfig() {
-    }
-
-    public static void migrateLegacyAbilityNames() {
-        Path path = Services.PLATFORM.getConfigDirectory().resolve(SaintsDragonsConfig.DRAGON_ATTRIBUTES_CONFIG_FILE);
-        if (!Files.isRegularFile(path)) {
-            return;
-        }
-        Map<String, Map<String, String>> migrations = Map.of("raevyx", Map.of(
-                "bite_damage", "voltfang_damage",
-                "lightning_beam_damage", "thunderlance_damage",
-                "horn_gore_damage", "impaler_damage",
-                "dash_damage", "flashstep_damage",
-                "beam_drain_per_tick", "thunderlance_drain_per_tick",
-                "beam_regen_per_tick", "thunderlance_regen_per_tick",
-                "summon_storm_cooldown_ticks", "tempest_ascendant_cooldown_ticks",
-                "summon_storm_supercharge_ticks", "tempest_ascendant_supercharge_ticks",
-                "summon_storm_supercharge_damage_multiplier", "tempest_ascendant_supercharge_damage_multiplier",
-                "summon_storm_duration_ticks", "tempest_ascendant_duration_ticks"),
-                "ignivorus", Map.ofEntries(
-                        Map.entry("bite_damage", "flaming_bite_damage"),
-                        Map.entry("fire_breath_damage", "infernal_breath_damage"),
-                        Map.entry("fireball_damage", "pyroclast_damage"),
-                        Map.entry("magma_pillar_damage", "magma_upheaval_damage"),
-                        Map.entry("bulldoze_damage", "cataclysmic_charge_damage"),
-                        Map.entry("fire_breath_drain_per_tick", "infernal_breath_drain_per_tick"),
-                        Map.entry("fire_breath_regen_per_tick", "infernal_breath_regen_per_tick"),
-                        Map.entry("ultimate_trigger_health_fraction", "titans_ascension_trigger_health_fraction"),
-                        Map.entry("leap_slam_damage", "leaping_body_slam_damage"),
-                        Map.entry("ultimate_damage", "skyfall_damage"),
-                        Map.entry("ultimate_penalty_health", "skyfall_penalty_health")),
-                "cindervane", Map.of(
-                        "double_bite_damage", "twin_fang_damage",
-                        "slash_grab_hit1_damage", "raking_talons_hit1_damage",
-                        "slash_grab_hit2_damage", "raking_talons_hit2_damage",
-                        "fire_body_damage", "kindle_damage",
-                        "fire_body_explosion_damage", "martyrfall_damage",
-                        "fire_body_self_damage_on_crash", "martyrfall_self_damage_on_crash"),
-                "volitans", Map.of(
-                        "water_breath_damage", "torrent_damage",
-                        "poison_breath_damage", "miasma_damage",
-                        "poison_ball_damage", "venom_globules_damage",
-                        "burrow_damage", "earthbreach_damage",
-                        "poison_breath_poison_duration_ticks", "miasma_poison_duration_ticks",
-                        "poison_breath_poison_level", "miasma_poison_level",
-                        "poison_ball_poison_duration_ticks", "venom_globules_poison_duration_ticks",
-                        "poison_ball_poison_level", "venom_globules_poison_level"),
-                "varasuchus", Map.of(
-                        "bite_phase1_damage", "bite_damage",
-                        "bite_phase2_damage", "savage_bite_damage",
-                        "tail_attack_damage", "tail_lash_damage",
-                        "dash_tail_swipe_damage", "tailrush_damage",
-                        "dash_claw_damage", "savage_rush_damage",
-                        "horn_gore_phase1_damage", "horn_thrust_damage",
-                        "horn_gore_phase2_damage", "horn_thrust_unshackled_damage"));
-        try (CommentedFileConfig config = CommentedFileConfig.builder(path).sync().build()) {
-            config.load();
-            boolean changed = false;
-            for (Map.Entry<String, Map<String, String>> migration : migrations.entrySet()) {
-                for (Map.Entry<String, String> alias : migration.getValue().entrySet()) {
-                    List<String> previousPath = List.of(migration.getKey(), alias.getKey());
-                    if (!config.contains(previousPath)) {
-                        continue;
-                    }
-                    String comment = config.getComment(previousPath);
-                    Object previous = config.remove(previousPath);
-                    List<String> currentPath = List.of(migration.getKey(), alias.getValue());
-                    if (!config.contains(currentPath)) {
-                        config.set(currentPath, previous);
-                        if (comment != null) {
-                            config.setComment(currentPath, comment);
-                        }
-                    }
-                    changed = true;
-                }
-            }
-            if (changed) {
-                config.save();
-            }
-        } catch (Exception exception) {
-            SaintsDragonsCommon.LOGGER.warn("Failed to migrate dragon ability settings at {}", path, exception);
-        }
     }
 }
