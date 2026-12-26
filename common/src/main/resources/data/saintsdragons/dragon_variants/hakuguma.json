@@ -3,12 +3,12 @@
     {
       "id": "saintsdragons:default",
       "name": "default",
-      "weight": 100
+      "weight": 95
     },
     {
       "id": "saintsdragons:hakuguma_kintsugi",
       "name": "kintsugi",
-      "weight": 0
+      "weight": 5
     }
   ]
 }
