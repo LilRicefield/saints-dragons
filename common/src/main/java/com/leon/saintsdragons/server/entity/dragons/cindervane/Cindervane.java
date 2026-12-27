@@ -24,6 +24,7 @@ import com.leon.saintsdragons.common.registry.ModTags;
 import com.leon.saintsdragons.common.registry.ModSounds;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import com.leon.saintsdragons.common.particle.SonicRingData;
+import com.leon.saintsdragons.common.particle.cindervane.CindervaneVfxColor;
 import com.leon.saintsdragons.common.registry.ModAbilities;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettings;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
@@ -60,6 +61,7 @@ import com.leon.saintsdragons.server.loot.DragonLootTables;
 import com.leon.saintsdragons.server.entity.interfaces.ShakesScreen;
 import com.leon.saintsdragons.server.entity.part.CindervaneCollisionState;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantDefinition;
 import com.leon.saintsdragons.server.menu.DragonInventoryMenu;
 import com.leon.saintsdragons.common.network.DragonRiderAction;
 import com.leon.saintsdragons.common.network.MessageDragonMeleeMode;
@@ -205,6 +207,8 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
     private final DragonBannerInventory bannerInventory = new DragonBannerInventory(this, DATA_DRAGON_BANNER, "CindervaneBanner");
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_VFX_COLOR =
+            SynchedEntityData.defineId(Cindervane.class, EntityDataSerializers.INT);
     private static final int LANDED_RECOVERY_TICKS = CindervaneStatProfile.Entity.LANDED_RECOVERY_TICKS;
     public static final int TAKEOFF_ANIMATION_TICKS = CindervaneStatProfile.Entity.TAKEOFF_ANIMATION_TICKS;
     public static final DragonAirCombatSettings AI_AIR_COMBAT_SETTINGS =
@@ -412,6 +416,25 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         return getTextureVariant() == VARIANT_PIEBALD;
     }
 
+    public int getVfxColor() {
+        return entityData.get(DATA_VFX_COLOR);
+    }
+
+    @Override
+    public void setTextureVariantId(ResourceLocation variantId) {
+        super.setTextureVariantId(variantId);
+        if (!level().isClientSide) syncVariantVfxColor();
+    }
+
+    private void syncVariantVfxColor() {
+        DragonVariantDefinition variant = getVariantDefinition();
+        int color = isAlbinoVariant() ? CindervaneVfxColor.ALBINO_BLUE : CindervaneVfxColor.DEFAULT;
+        if (variant != null && variant.vfxColor() != DragonVariantDefinition.NO_VFX_COLOR) {
+            color = variant.vfxColor();
+        }
+        entityData.set(DATA_VFX_COLOR, color);
+    }
+
     private final Map<String, Vec3> serverBonePositionCache = new ConcurrentHashMap<>();
 
     public Cindervane(EntityType<? extends Cindervane> type, Level level) {
@@ -489,6 +512,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         if (level().isClientSide) {
             return;
         }
+        syncVariantVfxColor();
         DragonAttributeConfig config = getConfiguredDragonAttributes();
         applyConfiguredFlyingHealthAndArmor(config, BABY_MAX_HEALTH, BABY_ARMOR);
         applyConfiguredGroundSpeeds(config, CindervaneStatProfile.Entity.GROUND_WALK_SPEED, CindervaneStatProfile.Entity.GROUND_RUN_SPEED);
@@ -542,6 +566,7 @@ public class Cindervane extends RideableFlyingDragon implements ShakesScreen, Pa
         this.entityData.define(DATA_FEEDING_COOLDOWN, 0);
         this.entityData.define(DATA_HAS_CHEST, false);
         this.entityData.define(DATA_SADDLED, false);
+        this.entityData.define(DATA_VFX_COLOR, CindervaneVfxColor.DEFAULT);
     }
 
     @Override

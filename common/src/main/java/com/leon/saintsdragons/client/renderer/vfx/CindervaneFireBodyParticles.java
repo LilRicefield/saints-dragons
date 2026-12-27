@@ -2,9 +2,12 @@ package com.leon.saintsdragons.client.renderer.vfx;
 
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.client.particle.CindervaneFireTrailParticle;
+import com.leon.saintsdragons.common.particle.cindervane.CindervaneVfxColor;
+import com.leon.saintsdragons.common.particle.cindervane.CindervaneVfxColor.Shade;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.leon.saintsdragons.common.registry.ModParticles;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -34,7 +37,7 @@ public final class CindervaneFireBodyParticles {
                 Mth.lerp(partialTick, dragon.yOld, dragon.getY()),
                 Mth.lerp(partialTick, dragon.zOld, dragon.getZ()));
         Vec3 motion = dragon.getDeltaMovement().scale(0.7);
-        boolean blueFire = dragon.isAlbinoVariant();
+        CindervaneVfxColor color = CindervaneVfxColor.fromRgb(dragon.getVfxColor());
         var random = dragon.getRandom();
         for (int i = 0; i < FLAMES_PER_TICK; i++) {
             double area = (i + random.nextDouble()) * totalArea / FLAMES_PER_TICK;
@@ -46,9 +49,7 @@ public final class CindervaneFireBodyParticles {
                     point.x, point.y, point.z, motion.x, motion.y + 0.025, motion.z);
             if (particle instanceof CindervaneFireTrailParticle flameParticle) {
                 flameParticle.setBodySizeMultiplier(1.5625F);
-                if (blueFire) {
-                    flameParticle.setColor(spec ? 0.28F : 0.08F, spec ? 0.78F : 0.48F, 1.0F);
-                }
+                tint(flameParticle, color, spec ? Shade.SPEC : Shade.FIRE);
             }
         }
         for (int i = 0; i < DARK_FLAMES_PER_TICK; i++) {
@@ -58,9 +59,7 @@ public final class CindervaneFireBodyParticles {
                     point.x, point.y, point.z, motion.x, motion.y + 0.025, motion.z);
             if (particle instanceof CindervaneFireTrailParticle flameParticle) {
                 flameParticle.setBodySizeMultiplier(1.5625F);
-                if (blueFire) {
-                    flameParticle.setColor(0.035F, 0.25F, 0.75F);
-                }
+                tint(flameParticle, color, Shade.DARK_FIRE);
             }
         }
         for (int i = 0; i < SPARKS_PER_TICK; i++) {
@@ -73,9 +72,8 @@ public final class CindervaneFireBodyParticles {
                     : ModParticles.CINDERVANE_FIRE_BODY_STAR.get();
             var particle = Minecraft.getInstance().particleEngine.createParticle(type,
                     point.x, point.y, point.z, drift.x, drift.y, drift.z);
-            if (blueFire && particle != null) {
-                particle.setColor(i < 4 ? 0.055F : i < 8 ? 0.16F : 0.30F,
-                        i < 4 ? 0.48F : i < 8 ? 0.72F : 0.78F, 1.0F);
+            if (particle != null) {
+                tint(particle, color, i < 4 ? Shade.EMBER : i < 8 ? Shade.EMITTER : Shade.STAR);
             }
         }
         for (int i = 0; i < SMOKE_PER_TICK; i++) {
@@ -85,6 +83,11 @@ public final class CindervaneFireBodyParticles {
                     point.x, point.y, point.z,
                     motion.x * 0.5, motion.y * 0.5 + 0.035, motion.z * 0.5);
         }
+    }
+
+    private static void tint(Particle particle, CindervaneVfxColor color, Shade shade) {
+        CindervaneVfxColor tint = color.shade(shade);
+        particle.setColor(tint.red(), tint.green(), tint.blue());
     }
 
 }

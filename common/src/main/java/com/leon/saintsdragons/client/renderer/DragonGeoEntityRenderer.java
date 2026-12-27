@@ -9,8 +9,10 @@ import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.part.DragonCollisionState;
 import com.leon.saintsdragons.server.entity.part.MultipartDragon;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -311,7 +313,9 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                 continue;
             }
             normalMatrix.transform(cubeNormal.set(quad.normal()));
-            RenderUtils.fixInvertedFlatCube(drawn, cubeNormal);
+            if (isSeenFromBehind(drawn, quad, pose)) {
+                cubeNormal.negate();
+            }
             int normal = FastVertexWriter.packNormal(cubeNormal.x, cubeNormal.y, cubeNormal.z);
             for (GeoVertex vertex : quad.vertices()) {
                 Vector3f position = vertex.position();
@@ -321,6 +325,18 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             }
         }
         FastVertexWriter.end();
+    }
+
+    private boolean isSeenFromBehind(GeoCube cube, GeoQuad quad, Matrix4f pose) {
+        if (cube.size().get(quad.direction().getAxis()) != 0) {
+            return false;
+        }
+        if (RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z) {
+            return cubeNormal.z < 0;
+        }
+        Vector3f corner = quad.vertices()[0].position();
+        pose.transform(cubePoint.set(corner.x, corner.y, corner.z, 1));
+        return cubeNormal.dot(cubePoint.x, cubePoint.y, cubePoint.z) > 0;
     }
 
     protected float getRenderScale(T entity) {
