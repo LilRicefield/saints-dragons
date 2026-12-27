@@ -3,6 +3,7 @@ package com.leon.saintsdragons.client.renderer;
 import com.leon.saintsdragons.client.renderer.layer.DragonStuckArrowLayer;
 import com.leon.saintsdragons.client.renderer.layer.VariantGlowLayer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.DragonEffectBones;
 import com.leon.saintsdragons.client.renderer.vfx.DragonRoarVfxRenderer;
 import com.leon.saintsdragons.common.config.dragon.profile.RoarVfxProfile;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
@@ -57,6 +58,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     private final Vector4f cubePoint = new Vector4f();
     private DragonHitboxCapture hitboxes;
     private DragonCollisionState<?> hitboxState;
+    private DragonEffectBones effectBones;
     private PaintedFaces paintedFaces;
     private final Map<BakedGeoModel, Map<ResourceLocation, PaintedFaces>> bodyFaces = new IdentityHashMap<>();
     private final Map<BakedGeoModel, Map<String, Optional<GeoBone>>> foundBones = new IdentityHashMap<>();
@@ -143,6 +145,12 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             hitboxes = hitboxState.clientBounds() instanceof DragonHitboxCapture last ? last : new DragonHitboxCapture();
             hitboxes.begin(model, this.entityRenderTranslations, scale);
         }
+        if (!isReRender && RenderPassContext.isExtractionAllowed(entity.getId())) {
+            effectBones = effectBones(entity);
+            if (effectBones != null) {
+                effectBones.begin(model, this.entityRenderTranslations, scale);
+            }
+        }
     }
 
     private void trackBones(T entity, BakedGeoModel model) {
@@ -174,6 +182,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         this.lastBakedModel = null;
         this.renderedModelThisPass = false;
         this.hitboxState = null;
+        this.effectBones = null;
         boolean extractWorldRenderData = !EntityPreviewRenderContext.isRendering()
                 && !ShaderPassCompatibility.isIrisShadowPass();
         try {
@@ -200,6 +209,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             this.lastBakedModel = null;
             this.renderedModelThisPass = false;
             this.hitboxState = null;
+            this.effectBones = null;
         }
     }
 
@@ -217,6 +227,9 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         this.renderedModelThisPass = true;
         if (hitboxState != null && hitboxState.capturesBone(bone.getName())) {
             hitboxes.capture(bone, poseStack.last().pose());
+        }
+        if (effectBones != null) {
+            effectBones.capture(bone, poseStack.last().pose());
         }
         super.applyRenderLayersForBone(poseStack, animatable, bone, renderType, bufferSource, buffer,
                 partialTick, packedLight, packedOverlay);
@@ -324,6 +337,11 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
 
     protected LocatorSpec[] locatorSpecs(T entity) {
         return new LocatorSpec[0];
+    }
+
+    @Nullable
+    protected DragonEffectBones effectBones(T entity) {
+        return null;
     }
 
     protected void afterDragonRender(T entity, PoseStack poseStack, MultiBufferSource bufferSource, float partialTick) {

@@ -22,6 +22,11 @@ public record DragonWaterCombatProfile(boolean aquatic, boolean favorsRanged,
                 && !isFishing(dragon, dragon.getTarget());
     }
 
+    public static boolean isSwimming(DragonEntity dragon) {
+        DragonWaterCombatProfile profile = get(dragon);
+        return profile != null && profile.aquatic() && dragon.canSwim() && dragon.isInWaterOrBubble();
+    }
+
     public static boolean isFishing(DragonEntity dragon, @Nullable LivingEntity target) {
         return DragonTargetingHelper.isBiteOnlyPreyTarget(dragon, target)
                 && DragonTargetingHelper.isMovementAnchorInWater(target);

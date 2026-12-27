@@ -87,7 +87,7 @@ public class VolitansWaterCombatBehaviour extends DragonBehaviour<Volitans> {
         if (!hasLineOfSight) return;
         dragon.getLookControl().setLookAt(target, 30.0F, 30.0F);
 
-        if (dragon.isGroundCombatAbilityActive()) {
+        if (dragon.isGroundCombatAbilityActive() || dragon.getCombatFlightState().wantsFlight()) {
             return;
         }
 

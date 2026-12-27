@@ -25,7 +25,7 @@ public class NightEmissiveLayer<T extends DragonEntity> extends VariantGlowLayer
     @Override
     @Nullable
     protected ResourceLocation getFallbackTexture(T dragon) {
-        if (dragon.hasCustomTextureVariant() && !allowCustomTextureVariantEmissive(dragon)) {
+        if (dragon.hasCustomTextureVariant() && !allowCustomTextureVariantEmissive(dragon) && !isVariantSkinMissing(dragon)) {
             return null;
         }
         return getEmissiveTexture(dragon);

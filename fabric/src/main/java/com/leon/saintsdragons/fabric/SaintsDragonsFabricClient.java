@@ -36,6 +36,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.leon.saintsdragons.client.renderer.DragonAttachmentReloadListener;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneResources;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantReloadListener;
 
 import java.io.IOException;
 
@@ -65,6 +66,18 @@ public final class SaintsDragonsFabricClient implements ClientModInitializer {
                     @Override
                     public void onResourceManagerReload(ResourceManager resourceManager) {
                         new MembraneResources().onResourceManagerReload(resourceManager);
+                    }
+                });
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
+                new SimpleSynchronousResourceReloadListener() {
+                    @Override
+                    public ResourceLocation getFabricId() {
+                        return SaintsDragonsCommon.rl("resource_pack_variants");
+                    }
+
+                    @Override
+                    public void onResourceManagerReload(ResourceManager resourceManager) {
+                        DragonVariantReloadListener.getInstance().loadResourcePacks(resourceManager);
                     }
                 });
         CoreShaderRegistrationCallback.EVENT.register(context -> {

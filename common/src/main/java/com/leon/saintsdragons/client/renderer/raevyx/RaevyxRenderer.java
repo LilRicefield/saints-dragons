@@ -6,6 +6,7 @@ import com.leon.saintsdragons.client.renderer.layer.DragonArmorPalette;
 import com.leon.saintsdragons.client.renderer.layer.DragonBannerLayer;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.DragonEffectBones;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,19 +25,13 @@ import com.leon.saintsdragons.client.renderer.vfx.RaevyxStormLightningRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxGroundRendLightningRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.RaevyxTempestAscendantRenderer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.RenderUtils;
-import org.joml.Matrix4f;
-import java.util.Map;
-import java.util.HashMap;
 import java.util.Set;
 
 public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     private static final ResourceLocation MEMBRANE = SaintsDragonsCommon.rl("membranes/entity/raevyx.json");
     private static final Set<String> SADDLE_BONES = Set.of("saddle", "neck1Saddle", "neck2Saddle", "neck3Saddle");
-    private final Map<String, Matrix4f> stormTransforms = new HashMap<>();
     private static final double BEAM_CULL_PADDING = 2.0D;
     private static final double BEAM_RENDER_DISTANCE = 256.0D;
     private static final String BEAM_BONE = "beamBone";
@@ -45,6 +40,21 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
             "leftlegArmor", "rightlegArmor", "tail1Armor", "tail2Armor", "tail3Armor");
     private final DragonArmorLayer<Raevyx> equipment = new DragonArmorLayer<>(this, "raevyx",
             DragonArmorPalette.RAEVYX, SADDLE_BONES, ARMOR_BONES);
+    private final DragonEffectBones stormBones = new DragonEffectBones(
+            "headController", "neck1Controller", "neck2Controller", "neck3Controller", "upperbody",
+            "tail1", "tail2", "tail3", "tail4", "tail5",
+            "leftwing", "leftwingarm", "rightwing", "rightwingarm",
+            "leftleg", "leftankle", "leftfemur", "rightleg", "rightankle", "rightfemur",
+            "leftouterphalanges", "justleft", "justleft2", "justleft3", "justleft4",
+            "leftmostmiddlephalanges", "leftmiddlephalanges", "leftinnerphalanges",
+            "rightouterphalanges", "justright", "justright2", "justright3", "justright4",
+            "rightmostmiddlephalanges", "rightmiddlephalanges", "rightinnerphalanges",
+            "thagomizer", "spine1", "spine2", "spine3", "spine4", "spine5", "spine6",
+            "spine7", "spine8", "spine9", "spine10", "spine11",
+            "leftwingwebbing", "leftwingarmwebbing", "leftinnerphalangeswebbing",
+            "leftmiddlephalangeswebbing", "leftmostmiddlephalangeswebbing", "leftouterphalangeswebbing",
+            "rightwingwebbing", "rightwingarmwebbing", "rightinnterphalangeswebbing",
+            "rightmiddlephalangeswebbing", "rightmostmiddlephalangeswebbing", "rightouterphalangeswebbing");
 
     public RaevyxRenderer(EntityRendererProvider.Context context) {
         super(context, new RaevyxModel());
@@ -56,45 +66,10 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     }
 
     @Override
-    public void render(Raevyx entity, float entityYaw, float partialTick, PoseStack poses,
-                       MultiBufferSource buffers, int packedLight) {
-        stormTransforms.clear();
-        try {
-            super.render(entity, entityYaw, partialTick, poses, buffers, packedLight);
-        } finally {
-            stormTransforms.clear();
-        }
-    }
-
-    @Override
     public void renderCubesOfBone(PoseStack poses, GeoBone bone, VertexConsumer buffer, int packedLight,
                                   int packedOverlay, float red, float green, float blue, float alpha) {
         if (equipment.drawsBone(bone.getName())) {
             super.renderCubesOfBone(poses, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        }
-    }
-
-    @Override
-    public void renderRecursively(PoseStack poses, Raevyx entity, GeoBone bone, RenderType renderType,
-                                  MultiBufferSource buffers, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay,
-                                  float red, float green, float blue, float alpha) {
-        super.renderRecursively(poses, entity, bone, renderType, buffers, buffer, isReRender,
-                partialTick, packedLight, packedOverlay, red, green, blue, alpha);
-        if (isReRender || !entity.isStormAuraActive()
-                || !(RaevyxStormAuraParticles.samplesBone(bone.getName())
-                || RaevyxStormLightningRenderer.samplesBone(bone.getName()))) return;
-        poses.pushPose();
-        try {
-            RenderUtils.translateMatrixToBone(poses, bone);
-            RenderUtils.translateToPivotPoint(poses, bone);
-            RenderUtils.rotateMatrixAroundBone(poses, bone);
-            RenderUtils.scaleMatrixForBone(poses, bone);
-            RenderUtils.translateAwayFromPivotPoint(poses, bone);
-            stormTransforms.put(bone.getName(), RenderUtils.invertAndMultiplyMatrices(
-                    poses.last().pose(), this.entityRenderTranslations));
-        } finally {
-            poses.popPose();
         }
     }
 
@@ -111,6 +86,11 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     @Override
     protected float getAdultShadowRadius(Raevyx entity) {
         return 3.0f;
+    }
+
+    @Override
+    protected DragonEffectBones effectBones(Raevyx entity) {
+        return entity.isStormAuraActive() ? stormBones : null;
     }
 
     @Override
@@ -170,8 +150,8 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     protected void afterDragonRender(Raevyx entity, PoseStack poseStack, MultiBufferSource bufferSource, float partialTick) {
         RaevyxGroundRendLightningRenderer.render(entity, poseStack, bufferSource, partialTick);
         RaevyxTempestAscendantRenderer.render(entity, getBoneWorldPosition("body"), poseStack, bufferSource, partialTick);
-        RaevyxStormAuraParticles.emit(entity, this.lastBakedModel, stormTransforms, partialTick);
-        RaevyxStormLightningRenderer.render(entity, this.lastBakedModel, stormTransforms, poseStack, bufferSource, partialTick);
+        RaevyxStormAuraParticles.emit(entity, stormBones, partialTick);
+        RaevyxStormLightningRenderer.render(entity, stormBones, poseStack, bufferSource, partialTick);
         RaevyxLightningBeamLayer.renderFlashes(entity, poseStack, bufferSource, partialTick);
         DragonDiveTrailRenderer.render(entity,
                 getBoneWorldPosition(DragonDiveTrailRenderer.LEFT_WING_TRAIL_BONE),

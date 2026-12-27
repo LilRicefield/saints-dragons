@@ -28,6 +28,8 @@ import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import com.leon.saintsdragons.client.renderer.DragonAttachmentReloadListener;
 import com.leon.saintsdragons.client.renderer.membrane.MembraneResources;
+import com.leon.saintsdragons.server.entity.variant.DragonVariantReloadListener;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -41,6 +43,7 @@ public final class SaintsDragonsForgeClient {
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new DragonAttachmentReloadListener());
         event.registerReloadListener(new MembraneResources());
+        event.registerReloadListener((ResourceManagerReloadListener) DragonVariantReloadListener.getInstance()::loadResourcePacks);
     }
 
     @SubscribeEvent

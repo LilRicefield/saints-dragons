@@ -6,7 +6,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonBehaviourInterruption;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonBrainContext;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
-import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonSurfaceAttackFlight;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterBreach;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.navigation.async.AsyncSwimController;
@@ -461,13 +461,9 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
     }
 
     private @Nullable Vec3 findBreachTarget(T dragon) {
-        if (!(dragon instanceof RideableFlyingDragon flying) || !avoidsSwimming(dragon)) return null;
-        double surface = DragonSurfaceAttackFlight.surfaceHeight(dragon.level(), dragon.blockPosition());
-        if (!Double.isFinite(surface)) return null;
-        Vec3 dry = new Vec3(dragon.getX(), surface + 0.75D, dragon.getZ());
-        var space = flying.getAIMovement().flightSpace();
-        return space.fits(dry) && space.takeoffHeadroomClear(dry.y - dragon.getY() + 3)
-                ? dry : null;
+        return dragon instanceof RideableFlyingDragon flying
+                && (avoidsSwimming(dragon) || DragonFollowOwnerBehaviour.hasAirborneLead(dragon))
+                ? DragonWaterBreach.findExit(flying) : null;
     }
 
     private static boolean wantsOutOfWater(RideableDragonBase dragon) {
@@ -483,25 +479,19 @@ public final class DragonWaterEscapeBehaviour<T extends RideableDragonBase> exte
 
     private boolean tryBreach(DragonBrainContext<T> context) {
         T dragon = context.dragon();
-        if (breachTarget == null || !(dragon instanceof RideableFlyingDragon flying)
-                || !flying.canStartAiWaterBreachTakeoffSequence()) return false;
-        DragonAirCombatSettingsProvider settings = dragon instanceof DragonAirCombatSettingsProvider provider ? provider : null;
-        String blocked = settings == null ? null : settings.getAiAirCombatBlockReason();
+        if (!(dragon instanceof RideableFlyingDragon flying)
+                || !DragonWaterBreach.canLaunch(flying, breachTarget)) return false;
+        String blocked = dragon instanceof DragonAirCombatSettingsProvider settings
+                ? settings.getAiAirCombatBlockReason() : null;
         if (blocked != null && !"fluid".equals(blocked)) return false;
-        if (dragon.getBoundingBox().maxY < breachTarget.y - 1.25D) return false;
-        double lift = Math.max(3, breachTarget.y - dragon.getY() + 3);
-        if (!flying.getAIMovement().flightSpace().takeoffHeadroomClear(lift)) {
+        if (!DragonWaterBreach.headroomClear(flying, breachTarget)) {
             breachTarget = null;
             target = findEscapeTarget(dragon);
             return false;
         }
-        dragon.getAiSwimController().stop();
-        dragon.getAIMovement().stop();
         context.memories().eraseAll(java.util.List.of(DragonMemories.MOVEMENT_INTENT,
                 DragonMemories.WALK_TARGET, DragonMemories.PATH, DragonMemories.TACTICAL_LANDING_POSITION));
-        int ticks = Math.max(settings == null ? 0 : settings.getAiAirCombatSettings().takeoffAnimationTicks(),
-                Mth.ceil(lift / 0.28D) + 10);
-        flying.startAiWaterBreachTakeoffSequence(0.28D, ticks);
+        DragonWaterBreach.launch(flying, breachTarget);
         return flying.isTakeoff() || flying.isFlying();
     }
 

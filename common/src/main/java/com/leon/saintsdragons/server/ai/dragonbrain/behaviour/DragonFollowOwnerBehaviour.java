@@ -9,6 +9,7 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonMemories;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonMovementIntent;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerFollowTarget;
 import com.leon.saintsdragons.server.ai.dragonbrain.DragonOwnerTeleport;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import com.leon.saintsdragons.server.entity.interfaces.DragonFlightCapable;
@@ -201,6 +202,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         }
         if (dragon.isAerial()) {
             waterHandoff.release();
+            if (dragon.isTakeoff() && DragonWaterCombatProfile.isSwimming(dragon)) return;
             if (updateLanding(context, dragon, owner, config)) return;
             followInAir(context, dragon, owner, config);
             return;
@@ -220,6 +222,12 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
                 followInAir(context, dragon, owner, config);
                 return;
             }
+        }
+        if (ownerAirborne && !dragon.isBaby() && DragonWaterCombatProfile.isSwimming(dragon)) {
+            mode = "leaving-water";
+            decision = "takeoff:surface-first";
+            dragon.getAIMovement().stopAndClearAllMovement();
+            return;
         }
         followOnGround(dragon, owner, config);
     }
@@ -245,6 +253,18 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         LivingEntity target = dragon.getTarget();
         return dragon.isTame() && dragon.getCommand() == 0 && owner != null && owner.isAlive()
                 && owner.level() == dragon.level() && (target == null || !target.isAlive());
+    }
+
+    static boolean hasAirborneLead(RideableDragonBase dragon) {
+        LivingEntity target = dragon.getTarget();
+        if (target != null && target.isAlive()) return !dragon.isBaby() && isOwnerAirborne(target);
+        return isFollowingAirborneOwner(dragon);
+    }
+
+    public static boolean isFollowingAirborneOwner(RideableDragonBase dragon) {
+        LivingEntity owner = dragon.getOwner();
+        return !dragon.isBaby() && DragonOwnerFollowTarget.followRejection(dragon, owner) == null
+                && isOwnerAirborne(owner);
     }
 
     private boolean shouldTakeoff(T dragon, LivingEntity owner, double distance, long now, Config config) {
@@ -531,7 +551,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         }
     }
 
-    private boolean isOwnerAirborne(LivingEntity owner) {
+    private static boolean isOwnerAirborne(LivingEntity owner) {
         Entity anchor = DragonOwnerFollowTarget.anchor(owner);
         if (anchor instanceof DragonFlightCapable flightCapable) {
             return flightCapable.isFlying() || flightCapable.isTakeoff() || flightCapable.isHovering()
@@ -540,7 +560,7 @@ public final class DragonFollowOwnerBehaviour<T extends RideableFlyingDragon> ex
         return isSubstantiallyAirborne(anchor);
     }
 
-    private boolean isSubstantiallyAirborne(Entity entity) {
+    private static boolean isSubstantiallyAirborne(Entity entity) {
         return !entity.onGround() && !entity.isInWaterOrBubble()
                 && DragonFlightSpace.heightAboveLocalFloor(entity, OWNER_AIRBORNE_CLEARANCE + 2.0D) > OWNER_AIRBORNE_CLEARANCE;
     }

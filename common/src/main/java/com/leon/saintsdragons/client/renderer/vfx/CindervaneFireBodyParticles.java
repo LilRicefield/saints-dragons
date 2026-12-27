@@ -7,20 +7,11 @@ import com.leon.saintsdragons.common.registry.ModParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class CindervaneFireBodyParticles {
-    private static final String[][] ANCHORS = {
-            {"neck1Controller"}, {"neck2Controller"}, {"neck3Controller"}, {"neck4Controller"},
-            {"mainbodyBone", "heightController"}, {"secondbodybone", "tail1"},
-            {"tail2"}, {"tail3"}, {"tail4"}, {"tail5"},
-            {"leftarm"}, {"leftforearm"}, {"lefthand"},
-            {"rightarm"}, {"rightforearm"}, {"righthand"}
-    };
     private static final Map<Cindervane, Integer> LAST_TICK = new WeakHashMap<>();
     private static final int FLAMES_PER_TICK = 64;
     private static final int DARK_FLAMES_PER_TICK = 16;
@@ -29,23 +20,13 @@ public final class CindervaneFireBodyParticles {
 
     private CindervaneFireBodyParticles() {}
 
-    public static boolean samplesBone(String name) {
-        for (String[] names : ANCHORS) {
-            for (String candidate : names) {
-                if (candidate.equals(name)) return true;
-            }
-        }
-        return false;
-    }
-
-    public static void emit(Cindervane dragon, BakedGeoModel model,
-                            Map<String, Matrix4f> transforms, float partialTick) {
-        if (model == null || !dragon.isAlive() || !dragon.isBreathingFire() || dragon.isInWaterOrBubble()
+    public static void emit(Cindervane dragon, DragonEffectBones bones, float partialTick) {
+        if (!dragon.isAlive() || !dragon.isBreathingFire() || dragon.isInWaterOrBubble()
                 || ShaderPassCompatibility.isIrisShadowPass()) return;
-        BodyHeatHaze.track(dragon, model, transforms, ANCHORS);
+        BodyHeatHaze.track(dragon, bones);
         Integer previous = LAST_TICK.get(dragon);
         if (previous != null && previous == dragon.tickCount) return;
-        var faces = DragonBoneSurfaceSampler.animatedSurfaces(model, transforms, ANCHORS);
+        var faces = DragonBoneSurfaceSampler.animatedSurfaces(bones, 0, bones.size());
         if (faces.isEmpty()) return;
         LAST_TICK.put(dragon, dragon.tickCount);
         double totalArea = faces.get(faces.size() - 1).cumulativeArea();

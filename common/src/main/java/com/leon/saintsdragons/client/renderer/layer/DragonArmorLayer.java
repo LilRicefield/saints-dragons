@@ -1,6 +1,5 @@
 package com.leon.saintsdragons.client.renderer.layer;
 
-import com.leon.saintsdragons.client.renderer.PaintedFaces;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
@@ -21,7 +20,6 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
 
     private final ResourceLocation saddle;
     private final DragonArmorTextures textures;
-    private final DragonArmorPalette palette;
     private final Set<String> saddleBones;
     private final Set<String> armorBones;
     private final Set<String> armorOverlayBones;
@@ -37,7 +35,6 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
         super(renderer);
         this.saddle = SaintsDragonsCommon.rl("textures/entity/" + species + "/" + species + "_saddle.png");
         this.textures = new DragonArmorTextures(species, palette);
-        this.palette = palette;
         this.saddleBones = saddleBones;
         this.armorBones = armorBones;
         this.armorOverlayBones = armorOverlayBones;
@@ -68,20 +65,9 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
             var armor = dragon.getDragonArmor();
             if (armor.isEmpty()) return;
             pass = Pass.ARMOR;
-            PaintedFaces faces = paintedFaces(model, textures.original);
-            int dye = DragonArmorPalette.dyeColor(armor);
-            if (palette.usesPaintedColors(dye)) {
-                repaint(faces, RenderType.entityCutoutNoCull(textures.original), poses, dragon, model,
-                        buffers, partialTick, light, 0xffffff, 1.0F);
-                return;
-            }
-            textures.ensureLoaded();
-            repaint(faces, RenderType.entityCutoutNoCull(textures.fixedColors), poses, dragon, model,
+            ResourceLocation texture = textures.forDye(DragonArmorPalette.dyeColor(armor));
+            repaint(paintedFaces(model, textures.original), RenderType.entityCutoutNoCull(texture), poses, dragon, model,
                     buffers, partialTick, light, 0xffffff, 1.0F);
-            for (int shade = 0; shade < palette.shadeCount(); shade++) {
-                repaint(faces, RenderType.entityCutoutNoCull(textures.shadeMasks.get(shade)), poses, dragon, model,
-                        buffers, partialTick, light, palette.color(shade, dye), 1.0F);
-            }
         } finally {
             pass = previous;
         }

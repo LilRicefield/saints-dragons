@@ -119,6 +119,11 @@ public final class SaintsDragonVariantRegistry {
         return defaults.containsKey(dragonId);
     }
 
+    static List<DragonVariantDefinition> getDefaults(ResourceLocation dragonId) {
+        List<DragonVariantDefinition> variants = defaults.get(dragonId);
+        return variants != null ? variants : List.of(defaultDefinition(dragonId));
+    }
+
     private static DragonVariantDefinition defaultDefinition(ResourceLocation dragonId) {
         return new DragonVariantDefinition(DEFAULT_VARIANT_ID, dragonId, "default", 100, 0,
                 null, null, DragonVariantDefinition.AltitudeRestriction.ANY);

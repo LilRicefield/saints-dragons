@@ -15,46 +15,19 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class RaevyxStormLightningRenderer {
-    private static final String[][] PAIRS = {
-            {"headController"}, {"neck1Controller"}, {"neck2Controller"}, {"neck3Controller"}, {"bodyBone"},
-            {"tail1"}, {"tail2"}, {"tail3"}, {"tail4"}, {"tail5"},
-            {"leftwing"}, {"leftwingarm"}, {"rightwing"}, {"rightwingarm"},
-            {"leftlegpart"}, {"leftanklepart"}, {"leftfemurpart"},
-            {"rightlegpart"}, {"rightanklepart"}, {"rightfemurpart"}, {"leftouterphalanges"},
-            {"justleft"}, {"justleft2"}, {"justleft3"}, {"justleft4"} ,{"leftmostmiddlephalanges"}, {"leftmiddlephalanges"}, {"leftinnerphalanges"},
-            {"rightouterphalanges"}, {"justright"}, {"justright2"}, {"justright3"}, {"justright4"} ,{"rightmostmiddlephalanges"}, {"rightmiddlephalanges"},
-            {"rightinnerphalanges"}, {"thagomizer"}, {"spine1"}, {"spine2"}, {"spine3"}, {"spine4"}, {"spine5"}, {"spine6"}, {"spine7"}, {"spine8"}, {"spine9"}, {"spine10"}, {"spine11"},
-            {"leftwingwebbing"}, {"leftwingarmwebbing"}, {"leftinnerphalangeswebbing"}, {"leftmiddlephalangeswebbing"}, {"leftmostmiddlephalangeswebbing"}, {"leftouterphalangeswebbing"},
-            {"rightwingwebbing"}, {"rightwingarmwebbing"}, {"rightinnerphalangeswebbing"}, {"rightmiddlephalangeswebbing"}, {"rightmostmiddlephalangeswebbing"}, {"rightouterphalangeswebbing"}
-    };
     private static final Map<Raevyx, State> STATES = new WeakHashMap<>();
-    public static boolean samplesBone(String name) {
-        for (String[] entry : PAIRS) {
-            for (String bone : entry) if (bone.equals(name)) return true;
-        }
-        return false;
-    }
 
-    private static String endBone(String[] entry, BakedGeoModel model) {
-        if (entry.length > 1) return entry[1];
-        var bone = model.getBone(entry[0]).orElse(null);
-        if (bone != null && bone.getParent() != null && samplesBone(bone.getParent().getName())) {
-            return bone.getParent().getName();
-        }
-        return entry[0];
-    }
-    private record Anchor(String bone, Vec3 local) {
-        Vec3 position(Map<String, Matrix4f> transforms) {
-            Matrix4f matrix = transforms.get(bone);
-            if (matrix == null) return null;
-            var point = matrix.transformPosition(local.toVector3f());
+    private record Anchor(int bone, Vec3 local) {
+        Vec3 position(DragonEffectBones bones) {
+            var posed = bones.posed(bone);
+            if (posed == null) return null;
+            var point = posed.transform.transformPosition(local.toVector3f());
             return new Vec3(point.x, point.y, point.z);
         }
     }
@@ -69,14 +42,13 @@ public final class RaevyxStormLightningRenderer {
         int nextOutward;
     }
 
-    public static void render(Raevyx dragon, BakedGeoModel model, Map<String, Matrix4f> transforms,
-                              PoseStack poses, MultiBufferSource buffers, float partialTick) {
+    public static void render(Raevyx dragon, DragonEffectBones bones, PoseStack poses,
+                              MultiBufferSource buffers, float partialTick) {
         if (ShaderPassCompatibility.isIrisShadowPass()) return;
         if (!dragon.isAlive() || !dragon.isStormAuraActive()) {
             STATES.remove(dragon);
             return;
         }
-        if (model == null || transforms.isEmpty()) return;
         State state = STATES.computeIfAbsent(dragon, ignored -> new State());
         Vec3 origin = new Vec3(Mth.lerp(partialTick, dragon.xOld, dragon.getX()),
                 Mth.lerp(partialTick, dragon.yOld, dragon.getY()), Mth.lerp(partialTick, dragon.zOld, dragon.getZ()));
@@ -88,21 +60,20 @@ public final class RaevyxStormLightningRenderer {
                 state.nextBody = dragon.tickCount + 2;
                 for (int i = 0; i < 4; i++) {
                     if (state.arcs.stream().filter(arc -> arc.ground == null && !arc.outward).count() >= 10) break;
-                    String[] pair = PAIRS[state.random.nextInt(PAIRS.length)];
-                    if (pair.length == 0) continue;
-                    String destination = endBone(pair, model);
-                    Anchor start = anchor(pair[0], model, transforms, state.random);
-                    Anchor end = anchor(destination, model, transforms, state.random);
+                    int source = state.random.nextInt(bones.size());
+                    int destination = bones.parent(source);
+                    Anchor start = anchor(source, bones, state.random);
+                    Anchor end = anchor(destination, bones, state.random);
                     if (end == null) {
-                        destination = pair[0];
-                        end = anchor(destination, model, transforms, state.random);
+                        destination = source;
+                        end = anchor(destination, bones, state.random);
                     }
                     if (start != null && end != null) {
-                        Vec3 from = start.position(transforms);
+                        Vec3 from = start.position(bones);
                         for (int attempt = 0; attempt < 3; attempt++) {
-                            Anchor candidate = anchor(destination, model, transforms, state.random);
-                            if (candidate != null && candidate.position(transforms).distanceToSqr(from)
-                                    < end.position(transforms).distanceToSqr(from)) end = candidate;
+                            Anchor candidate = anchor(destination, bones, state.random);
+                            if (candidate != null && candidate.position(bones).distanceToSqr(from)
+                                    < end.position(bones).distanceToSqr(from)) end = candidate;
                         }
                     }
                     if (start != null && end != null) state.arcs.add(new Arc(start, end, null, null,
@@ -139,16 +110,16 @@ public final class RaevyxStormLightningRenderer {
             // Keep both endpoints bone-local so the whole discharge follows the current animated pose.
             for (int i = 0; i < 3; i++) {
                 if (state.arcs.stream().filter(arc -> arc.outward).count() >= 6) break;
-                String bone = PAIRS[state.random.nextInt(PAIRS.length)][0];
-                Anchor start = anchor(bone, model, transforms, state.random);
+                int bone = state.random.nextInt(bones.size());
+                Anchor start = anchor(bone, bones, state.random);
                 if (start == null) continue;
-                Vec3 from = start.position(transforms);
+                Vec3 from = start.position(bones);
                 Vec3 direction = from.subtract(bodyCenter).normalize().add(
                         (state.random.nextDouble() - 0.5) * 0.5,
                         0.15 + state.random.nextDouble() * 0.35,
                         (state.random.nextDouble() - 0.5) * 0.5).normalize();
                 Vec3 to = from.add(direction.scale(3.0 + state.random.nextDouble() * 4.0));
-                var localEnd = new Matrix4f(transforms.get(bone)).invert().transformPosition(to.toVector3f());
+                var localEnd = new Matrix4f(bones.posed(bone).transform).invert().transformPosition(to.toVector3f());
                 if (!Float.isFinite(localEnd.x) || !Float.isFinite(localEnd.y) || !Float.isFinite(localEnd.z)) continue;
                 Anchor end = new Anchor(bone, new Vec3(localEnd.x, localEnd.y, localEnd.z));
                 state.arcs.add(new Arc(start, end, null, null, dragon.tickCount, 4,
@@ -157,8 +128,8 @@ public final class RaevyxStormLightningRenderer {
         }
         RaevyxVfxColor color = RaevyxVfxColor.fromRgb(dragon.getVfxColor());
         for (Arc arc : state.arcs) {
-            Vec3 from = arc.groundStart != null ? arc.groundStart.subtract(origin) : arc.start.position(transforms);
-            Vec3 to = arc.ground != null ? arc.ground.subtract(origin) : arc.end.position(transforms);
+            Vec3 from = arc.groundStart != null ? arc.groundStart.subtract(origin) : arc.start.position(bones);
+            Vec3 to = arc.ground != null ? arc.ground.subtract(origin) : arc.end.position(bones);
             if (from == null || to == null) continue;
             Vec3 delta = to.subtract(from);
             float length = (float) delta.length();
@@ -179,12 +150,12 @@ public final class RaevyxStormLightningRenderer {
         }
     }
 
-    private static Anchor anchor(String bone, BakedGeoModel model, Map<String, Matrix4f> transforms, RandomSource random) {
-        var faces = DragonBoneSurfaceSampler.animatedSurfaces(model, transforms, new String[][] {{bone}});
+    private static Anchor anchor(int bone, DragonEffectBones bones, RandomSource random) {
+        var faces = DragonBoneSurfaceSampler.animatedSurfaces(bones, bone, bone + 1);
         if (faces.isEmpty()) return null;
         double total = faces.get(faces.size() - 1).cumulativeArea();
         Vec3 point = DragonBoneSurfaceSampler.sample(faces, random.nextDouble() * total, random);
-        var local = new Matrix4f(transforms.get(bone)).invert().transformPosition(point.toVector3f());
+        var local = new Matrix4f(bones.posed(bone).transform).invert().transformPosition(point.toVector3f());
         if (!Float.isFinite(local.x) || !Float.isFinite(local.y) || !Float.isFinite(local.z)) return null;
         return new Anchor(bone, new Vec3(local.x, local.y, local.z));
     }

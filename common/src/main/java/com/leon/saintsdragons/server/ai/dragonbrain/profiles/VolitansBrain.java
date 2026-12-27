@@ -77,16 +77,18 @@ public final class VolitansBrain extends FlyingDragonBrain<Volitans> {
                     new DragonWaterEscapeBehaviour<>(
                             VolitansStatProfile.Brain.WATER_ESCAPE_TURN_DEGREES,
                             VolitansStatProfile.Brain.WATER_ESCAPE_SPEED,
-                            Volitans::shouldLeaveWater,
-                            Volitans::canContinueLeavingWater
+                            dragon -> dragon.shouldLeaveWater()
+                                    || DragonFollowOwnerBehaviour.isFollowingAirborneOwner(dragon),
+                            dragon -> dragon.canContinueLeavingWater()
+                                    || DragonFollowOwnerBehaviour.isFollowingAirborneOwner(dragon)
                     ),
                     new DragonFindWaterBehaviour<>(),
                     new DragonFollowOwnerBehaviour<>(
                             DragonFollowOwnerBehaviour.Config.volitans(),
-                            dragon -> dragon.startTakeoffSequence(
-                                    0.12D,
-                                    Volitans.TAKEOFF_ANIMATION_TICKS
-                            )
+                            dragon -> {
+                                if (dragon.isInWaterOrBubble()) return;
+                                dragon.startTakeoffSequence(0.12D, Volitans.TAKEOFF_ANIMATION_TICKS);
+                            }
                     ),
                     new DragonSwimFollowBehaviour<>(
                             Volitans.class,

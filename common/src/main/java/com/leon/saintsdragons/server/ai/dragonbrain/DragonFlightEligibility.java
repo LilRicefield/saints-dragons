@@ -3,6 +3,7 @@ package com.leon.saintsdragons.server.ai.dragonbrain;
 import com.leon.saintsdragons.server.ai.DragonAirCombatHelper;
 import com.leon.saintsdragons.server.ai.DragonAirCombatSettingsProvider;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatFlightState;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterBreach;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.entity.base.RideableFlyingDragon;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,6 +41,12 @@ public final class DragonFlightEligibility {
         return DragonAirCombatHelper.canEngageAirborneTarget(dragon, target,
                 settings.getAiAirCombatSettings(), settings.getAiTargetAirborneHeight(target))
                 ? null : "air-engagement-unavailable";
+    }
+
+    public static @Nullable String takeoffBlockReason(RideableFlyingDragon dragon) {
+        String blocked = movementBlockReason(dragon);
+        return "fluid".equals(blocked) && DragonWaterCombatProfile.isSwimming(dragon)
+                && DragonWaterBreach.canLaunch(dragon, DragonWaterBreach.findExit(dragon)) ? null : blocked;
     }
 
     public static @Nullable String movementBlockReason(RideableFlyingDragon dragon) {

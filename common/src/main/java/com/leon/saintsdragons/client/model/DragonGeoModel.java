@@ -7,10 +7,14 @@ import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
 import com.leon.saintsdragons.client.renderer.DragonRiderAttachments;
 import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
 import com.leon.saintsdragons.util.version.Ids;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public abstract class DragonGeoModel<T extends DragonEntity> extends DefaultedEntityGeoModel<T> {
     protected final ResourceLocation model;
@@ -22,6 +26,7 @@ public abstract class DragonGeoModel<T extends DragonEntity> extends DefaultedEn
     protected final ResourceLocation babyMaleTexture;
     protected final ResourceLocation babyFemaleTexture;
 
+    private final Map<ResourceLocation, Boolean> installedSkins = new HashMap<>();
     private final DragonBonePose displacedPose = new DragonBonePose();
     private boolean hasDisplacedPose;
     private BakedGeoModel attachmentModel;
@@ -148,9 +153,29 @@ public abstract class DragonGeoModel<T extends DragonEntity> extends DefaultedEn
 
     protected ResourceLocation getAdultTexture(T entity) {
         if (entity.hasCustomTextureVariant()) {
-            return entity.getCustomAdultTextureResource(entity.isFemale());
+            ResourceLocation skin = entity.getCustomAdultTextureResource(entity.isFemale());
+            if (isInstalled(skin)) {
+                return skin;
+            }
+            ResourceLocation sharedSkin = entity.getCustomAdultTextureResource(false);
+            if (isInstalled(sharedSkin)) {
+                return sharedSkin;
+            }
         }
+        return getNormalTexture(entity);
+    }
+
+    public boolean isVariantSkinMissing(T entity) {
+        return entity.hasCustomTextureVariant() && getAdultTexture(entity).equals(getNormalTexture(entity));
+    }
+
+    private ResourceLocation getNormalTexture(T entity) {
         return entity.isFemale() ? femaleTexture : maleTexture;
+    }
+
+    private boolean isInstalled(ResourceLocation skin) {
+        return installedSkins.computeIfAbsent(skin,
+                id -> Minecraft.getInstance().getResourceManager().getResource(id).isPresent());
     }
 
     protected ResourceLocation getBabyTexture(T entity) {

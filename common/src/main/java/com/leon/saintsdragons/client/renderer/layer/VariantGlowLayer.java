@@ -1,6 +1,8 @@
 package com.leon.saintsdragons.client.renderer.layer;
 
+import com.leon.saintsdragons.client.model.DragonGeoModel;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
+import com.leon.saintsdragons.server.entity.variant.SaintsDragonVariantRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -33,6 +35,17 @@ public class VariantGlowLayer<T extends DragonEntity> extends DragonRepaintLayer
         return null;
     }
 
+    protected final boolean isVariantSkinMissing(T dragon) {
+        return getGeoModel() instanceof DragonGeoModel<T> model && model.isVariantSkinMissing(dragon);
+    }
+
+    private ResourceLocation getGlowSkin(T dragon) {
+        return isVariantSkinMissing(dragon)
+                ? SaintsDragonVariantRegistry.adultTexture(dragon.getDragonSpeciesId(),
+                        SaintsDragonVariantRegistry.DEFAULT_VARIANT_ID, false)
+                : dragon.getCustomAdultTextureResource(false);
+    }
+
     @Override
     public void render(PoseStack poseStack, T dragon, BakedGeoModel model, RenderType renderType,
                        MultiBufferSource buffers, VertexConsumer buffer, float partialTick, int light, int overlay) {
@@ -41,7 +54,7 @@ public class VariantGlowLayer<T extends DragonEntity> extends DragonRepaintLayer
             return;
         }
         ResourceLocation mask = dragon.isBaby() ? null
-                : textures.get(dragon.getCustomAdultTextureResource(false), dragon.isFemale());
+                : textures.get(getGlowSkin(dragon), dragon.isFemale());
         ResourceLocation texture = mask != null ? mask : getFallbackTexture(dragon);
         if (texture == null) {
             return;

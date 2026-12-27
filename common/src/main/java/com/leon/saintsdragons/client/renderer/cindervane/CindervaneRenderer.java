@@ -7,6 +7,7 @@ import com.leon.saintsdragons.client.renderer.membrane.MembraneGeoEntityRenderer
 import com.leon.saintsdragons.client.renderer.vfx.CindervaneFireBodyActivationRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.CindervaneFireballMouthRenderer;
 import com.leon.saintsdragons.client.renderer.vfx.DragonDiveTrailRenderer;
+import com.leon.saintsdragons.client.renderer.vfx.DragonEffectBones;
 import com.leon.saintsdragons.client.renderer.vfx.CindervaneFireBodyParticles;
 import com.leon.saintsdragons.client.model.cindervane.CindervaneModel;
 import com.leon.saintsdragons.common.network.MessageDragonBonePositions;
@@ -14,16 +15,11 @@ import com.leon.saintsdragons.common.network.NetworkHandler;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.dragons.cindervane.Cindervane;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.RenderUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,7 +35,11 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
     private static final int SYNC_INTERVAL_TICKS = 2;
     private static final double SNAPSHOT_PRECISION = 1000.0;
     private final Map<Cindervane, Integer> lastBoneSnapshotHashes = new WeakHashMap<>();
-    private final Map<String, Matrix4f> fireBodyTransforms = new HashMap<>();
+    private final DragonEffectBones fireBodyBones = new DragonEffectBones(
+            "neck1Controller", "neck2Controller", "neck3Controller", "neck4Controller",
+            "heightController", "tail1", "tail2", "tail3", "tail4", "tail5",
+            "leftwing", "leftforearm", "lefthand",
+            "rightwing", "rightforearm", "righthand");
 
     public CindervaneRenderer(EntityRendererProvider.Context context) {
         super(context, new CindervaneModel());
@@ -81,36 +81,8 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
     }
 
     @Override
-    public void render(Cindervane entity, float entityYaw, float partialTick, PoseStack poses,
-                       MultiBufferSource buffers, int packedLight) {
-        fireBodyTransforms.clear();
-        try {
-            super.render(entity, entityYaw, partialTick, poses, buffers, packedLight);
-        } finally {
-            fireBodyTransforms.clear();
-        }
-    }
-
-    @Override
-    public void renderRecursively(PoseStack poses, Cindervane entity, GeoBone bone, RenderType renderType,
-                                  MultiBufferSource buffers, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay,
-                                  float red, float green, float blue, float alpha) {
-        super.renderRecursively(poses, entity, bone, renderType, buffers, buffer, isReRender,
-                partialTick, packedLight, packedOverlay, red, green, blue, alpha);
-        if (isReRender || !entity.isBreathingFire() || !CindervaneFireBodyParticles.samplesBone(bone.getName())) return;
-        poses.pushPose();
-        try {
-            RenderUtils.translateMatrixToBone(poses, bone);
-            RenderUtils.translateToPivotPoint(poses, bone);
-            RenderUtils.rotateMatrixAroundBone(poses, bone);
-            RenderUtils.scaleMatrixForBone(poses, bone);
-            RenderUtils.translateAwayFromPivotPoint(poses, bone);
-            fireBodyTransforms.put(bone.getName(), RenderUtils.invertAndMultiplyMatrices(
-                    poses.last().pose(), this.entityRenderTranslations));
-        } finally {
-            poses.popPose();
-        }
+    protected DragonEffectBones effectBones(Cindervane entity) {
+        return entity.isBreathingFire() ? fireBodyBones : null;
     }
 
     @Override
@@ -125,7 +97,7 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
     protected void afterDragonRender(Cindervane entity, PoseStack poseStack,
                                      MultiBufferSource bufferSource, float partialTick) {
         sendBonePositionsToServer(entity);
-        CindervaneFireBodyParticles.emit(entity, this.lastBakedModel, fireBodyTransforms, partialTick);
+        CindervaneFireBodyParticles.emit(entity, fireBodyBones, partialTick);
         CindervaneFireBodyActivationRenderer.render(
                 entity, poseStack, bufferSource, partialTick);
         CindervaneFireballMouthRenderer.render(

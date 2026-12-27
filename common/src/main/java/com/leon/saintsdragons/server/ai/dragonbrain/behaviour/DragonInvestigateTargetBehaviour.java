@@ -13,12 +13,12 @@ import com.leon.saintsdragons.server.ai.dragonbrain.DragonTargetLifecycle;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonAwarenessMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonInvestigation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonPerceptionProfile;
-import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSensoryObservation;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonSoundTrack;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetMemory;
 import com.leon.saintsdragons.server.ai.dragonbrain.perception.DragonTargetTrack;
 import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonCombatPositioning;
+import com.leon.saintsdragons.server.ai.dragonbrain.tactical.DragonWaterCombatProfile;
 import com.leon.saintsdragons.server.ai.navigation.DragonAIMovementController;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
@@ -270,10 +270,12 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
             return;
         }
 
+        if (isLeavingWater(dragon)) return;
         if (takeoffTicks > 0) {
             tickTakeoff(context, dragon, profile);
         } else if (shouldTakeOff(context, dragon)) {
             takeOff(context, dragon, profile);
+            if (isLeavingWater(dragon)) return;
         }
         if (phase != Phase.TRAVELLING && phase != Phase.SEARCHING) {
             return;
@@ -486,12 +488,16 @@ public final class DragonInvestigateTargetBehaviour<T extends DragonEntity> exte
         }
     }
 
+    private static boolean isLeavingWater(RideableDragonBase dragon) {
+        return dragon.isTakeoff() && DragonWaterCombatProfile.isSwimming(dragon);
+    }
+
     private boolean shouldTakeOff(DragonBrainContext<T> context, RideableDragonBase dragon) {
         return phase == Phase.TRAVELLING && combatPursuit && isLeadOverhead()
                 && context.gameTime() >= nextTakeoffAttemptAt
                 && dragon instanceof DragonAirCombatSettingsProvider
                 && dragon instanceof RideableFlyingDragon flying && !flying.isAerial()
-                && DragonFlightEligibility.movementBlockReason(flying) == null
+                && DragonFlightEligibility.takeoffBlockReason(flying) == null
                 && isDestinationUsable(context, activeObservation.position())
                 && flying.canTakeoff() && DragonAirCombatHelper.canTriggerAiFlight(flying);
     }

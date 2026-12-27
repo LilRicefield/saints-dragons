@@ -7,7 +7,6 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
@@ -16,11 +15,8 @@ import software.bernie.geckolib.util.RenderUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 
 public final class DragonBoneSurfaceSampler {
-    private static final WeakIdentityCache<GeoBone, List<Face>> SURFACES = new WeakIdentityCache<>();
-    private static final WeakIdentityCache<GeoBone, Capsule> CAPSULES = new WeakIdentityCache<>();
     private static final WeakIdentityCache<GeoBone, Vector3f[]> CORNERS = new WeakIdentityCache<>();
     private static final double SURFACE_OFFSET = 0.06;
     record Face(Vec3 origin, Vec3 edgeU, Vec3 edgeV, Vec3 normal) {}
@@ -34,7 +30,7 @@ public final class DragonBoneSurfaceSampler {
 
     private static Vector3f[] cacheCorners(GeoBone bone) {
         var corners = new HashSet<Vector3f>();
-        for (Face face : SURFACES.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheSurfaces)) {
+        for (Face face : surfaces(bone)) {
             Vec3 origin = face.origin();
             Vec3 endU = origin.add(face.edgeU());
             corners.add(origin.toVector3f());
@@ -45,15 +41,14 @@ public final class DragonBoneSurfaceSampler {
         return corners.toArray(Vector3f[]::new);
     }
 
-    static List<WeightedFace> animatedSurfaces(BakedGeoModel model, Map<String, Matrix4f> transforms, String[][] anchors) {
+    static List<WeightedFace> animatedSurfaces(DragonEffectBones bones, int from, int to) {
         List<WeightedFace> result = new ArrayList<>();
         double totalArea = 0.0;
-        for (String[] names : anchors) {
-            GeoBone bone = anchorBone(model, names);
+        for (int i = from; i < to; i++) {
+            var bone = bones.posed(i);
             if (bone == null) continue;
-            Matrix4f transform = transforms.get(bone.getName());
-            if (transform == null) continue;
-            for (Face local : SURFACES.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheSurfaces)) {
+            Matrix4f transform = bone.transform;
+            for (Face local : bone.surfaces) {
                 Vec3 origin = transformPosition(transform, local.origin());
                 Vec3 edgeU = transformDirection(transform, local.edgeU());
                 Vec3 edgeV = transformDirection(transform, local.edgeV());
@@ -71,15 +66,14 @@ public final class DragonBoneSurfaceSampler {
         return result;
     }
 
-    static List<Capsule> animatedCapsules(BakedGeoModel model, Map<String, Matrix4f> transforms, String[][] anchors) {
+    static List<Capsule> animatedCapsules(DragonEffectBones bones) {
         List<Capsule> result = new ArrayList<>();
         Vector3f scale = new Vector3f();
-        for (String[] names : anchors) {
-            GeoBone bone = anchorBone(model, names);
+        for (int i = 0; i < bones.size(); i++) {
+            var bone = bones.posed(i);
             if (bone == null) continue;
-            Matrix4f transform = transforms.get(bone.getName());
-            if (transform == null) continue;
-            Capsule local = CAPSULES.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheCapsule);
+            Matrix4f transform = bone.transform;
+            Capsule local = bone.capsule;
             transform.getScale(scale);
             double radius = local.radius() * Math.max(scale.x, Math.max(scale.y, scale.z));
             if (!(radius > 1.0E-4)) continue;
@@ -89,23 +83,7 @@ public final class DragonBoneSurfaceSampler {
         return result;
     }
 
-    private static GeoBone anchorBone(BakedGeoModel model, String[] names) {
-        for (String name : names) {
-            GeoBone bone = model.getBone(name).orElse(null);
-            if (bone != null) return isVisible(bone) ? bone : null;
-        }
-        return null;
-    }
-
-    public static boolean isVisible(GeoBone bone) {
-        if (bone.isHidden()) return false;
-        for (GeoBone parent = bone.getParent(); parent != null; parent = parent.getParent()) {
-            if (parent.isHidingChildren()) return false;
-        }
-        return true;
-    }
-
-    private static List<Face> cacheSurfaces(GeoBone bone) {
+    static List<Face> surfaces(GeoBone bone) {
         List<Face> faces = new ArrayList<>();
         for (GeoCube cube : bone.getCubes()) {
             Vec3 size = cube.size();
@@ -128,7 +106,7 @@ public final class DragonBoneSurfaceSampler {
         return List.copyOf(faces);
     }
 
-    private static Capsule cacheCapsule(GeoBone bone) {
+    static Capsule capsule(GeoBone bone) {
         Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
         Vector3f max = new Vector3f(Float.NEGATIVE_INFINITY);
         for (Vector3f corner : hitboxCorners(bone)) {

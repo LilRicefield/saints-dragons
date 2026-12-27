@@ -12,8 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 import java.lang.ref.WeakReference;
 import java.util.Map;
@@ -48,7 +46,7 @@ public final class BodyHeatHaze extends Particle {
         updateBounds();
     }
 
-    static void track(Entity owner, BakedGeoModel model, Map<String, Matrix4f> transforms, String[][] anchors) {
+    static void track(Entity owner, DragonEffectBones bones) {
         if (!(owner.level() instanceof ClientLevel level)) return;
         WeakReference<BodyHeatHaze> reference = ACTIVE.get(owner);
         BodyHeatHaze haze = reference == null ? null : reference.get();
@@ -58,13 +56,13 @@ public final class BodyHeatHaze extends Particle {
             ACTIVE.put(owner, new WeakReference<>(haze));
             Minecraft.getInstance().particleEngine.add(haze);
         }
-        haze.capture(model, transforms, anchors);
+        haze.capture(bones);
     }
 
-    private void capture(BakedGeoModel model, Map<String, Matrix4f> transforms, String[][] anchors) {
+    private void capture(DragonEffectBones bones) {
         lastCapture = level.getGameTime();
         count = 0;
-        for (var capsule : DragonBoneSurfaceSampler.animatedCapsules(model, transforms, anchors)) {
+        for (var capsule : DragonBoneSurfaceSampler.animatedCapsules(bones)) {
             double body = capsule.radius() + MARGIN;
             double radius = body * SPREAD;
             Vec3 axis = capsule.end().subtract(capsule.start());

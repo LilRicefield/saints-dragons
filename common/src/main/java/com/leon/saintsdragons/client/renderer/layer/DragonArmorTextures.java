@@ -1,6 +1,7 @@
 package com.leon.saintsdragons.client.renderer.layer;
 
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -9,52 +10,71 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FastColor;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 final class DragonArmorTextures {
+    private static final long UNUSED_MILLIS = 10_000L;
+    private static final Map<ResourceLocation, DyedArmor> LOADED = new HashMap<>();
     final ResourceLocation original;
-    final ResourceLocation fixedColors;
-    final List<ResourceLocation> shadeMasks;
     private final DragonArmorPalette palette;
+    private final Function<Integer, ResourceLocation> dyedLocation;
 
     DragonArmorTextures(String species, DragonArmorPalette palette) {
         this.palette = palette;
         original = SaintsDragonsCommon.rl("textures/entity/" + species + "/" + species + "_armor.png");
-        String path = "generated/entity/" + species + "/armor_";
-        fixedColors = SaintsDragonsCommon.rl(path + "fixed.png");
-        shadeMasks = IntStream.range(0, palette.shadeCount())
-                .mapToObj(shade -> SaintsDragonsCommon.rl(path + "shade_" + shade + ".png"))
-                .toList();
+        dyedLocation = Util.memoize(dye -> SaintsDragonsCommon.rl(
+                "generated/entity/" + species + "/armor_" + Integer.toHexString(dye) + ".png"));
     }
 
-    void ensureLoaded() {
+    ResourceLocation forDye(int dye) {
+        if (palette.usesPaintedColors(dye)) {
+            return original;
+        }
+        ResourceLocation location = dyedLocation.apply(dye);
         TextureManager textures = Minecraft.getInstance().getTextureManager();
-        register(textures, fixedColors, -1);
-        for (int shade = 0; shade < shadeMasks.size(); shade++) {
-            register(textures, shadeMasks.get(shade), shade);
+        DyedArmor armor = LOADED.get(location);
+        if (armor == null || textures.getTexture(location, null) == null) {
+            releaseUnused(textures);
+            armor = new DyedArmor(original, palette, dye);
+            LOADED.put(location, armor);
+            textures.register(location, armor);
         }
+        armor.lastUsed = Util.getMillis();
+        return location;
     }
 
-    private void register(TextureManager textures, ResourceLocation location, int shade) {
-        if (textures.getTexture(location, null) == null) {
-            textures.register(location, new Mask(original, palette, shade));
-        }
+    private static void releaseUnused(TextureManager textures) {
+        long now = Util.getMillis();
+        LOADED.entrySet().removeIf(entry -> {
+            DyedArmor armor = entry.getValue();
+            if (now - armor.lastUsed < UNUSED_MILLIS) {
+                return false;
+            }
+            if (textures.getTexture(entry.getKey(), null) == armor) {
+                textures.release(entry.getKey());
+            }
+            return true;
+        });
     }
 
-    private static final class Mask extends SimpleTexture {
+    private static final class DyedArmor extends SimpleTexture {
         private final DragonArmorPalette palette;
-        private final int shade;
+        private final int dye;
+        private long lastUsed;
 
-        Mask(ResourceLocation original, DragonArmorPalette palette, int shade) {
+        DyedArmor(ResourceLocation original, DragonArmorPalette palette, int dye) {
             super(original);
             this.palette = palette;
-            this.shade = shade;
+            this.dye = dye;
         }
 
         @Override
         protected TextureImage getTextureImage(ResourceManager resources) {
             TextureImage texture = super.getTextureImage(resources);
+            int[] colors = IntStream.range(0, palette.shadeCount()).map(shade -> palette.color(shade, dye)).toArray();
             try {
                 var image = texture.getImage();
                 for (int y = 0; y < image.getHeight(); y++) {
@@ -64,10 +84,11 @@ final class DragonArmorTextures {
                         if (alpha == 0) continue;
                         int rgb = FastColor.ABGR32.red(pixel) << 16 | FastColor.ABGR32.green(pixel) << 8
                                 | FastColor.ABGR32.blue(pixel);
-                        if (palette.shadeIndex(rgb) != shade) {
-                            image.setPixelRGBA(x, y, 0);
-                        } else if (shade >= 0) {
-                            image.setPixelRGBA(x, y, alpha << 24 | 0xffffff);
+                        int shade = palette.shadeIndex(rgb);
+                        if (shade >= 0) {
+                            int color = colors[shade];
+                            image.setPixelRGBA(x, y, FastColor.ABGR32.color(alpha,
+                                    color & 0xff, color >> 8 & 0xff, color >> 16 & 0xff));
                         }
                     }
                 }

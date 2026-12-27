@@ -26,6 +26,7 @@ import org.joml.Quaternionf;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class CodexDragonRenderer {
     private static final int IGNIVORUS_SCALE = 8;
@@ -324,7 +325,11 @@ public class CodexDragonRenderer {
         if (SaintsDragonVariantRegistry.isLegacyVariant(definition.dragonId(), variantId)) {
             return dragonTexture(dragonType, dragonType, female);
         }
-        return SaintsDragonVariantRegistry.adultTexture(definition.dragonId(), variantId, female);
+        return Stream.of(female, false)
+                .map(gender -> SaintsDragonVariantRegistry.adultTexture(definition.dragonId(), variantId, gender))
+                .filter(skin -> Minecraft.getInstance().getResourceManager().getResource(skin).isPresent())
+                .findFirst()
+                .orElseGet(() -> dragonTexture(dragonType, dragonType, female));
     }
 
     private ResourceLocation resolveLegacyVariantTexture(String dragonType, boolean female) {

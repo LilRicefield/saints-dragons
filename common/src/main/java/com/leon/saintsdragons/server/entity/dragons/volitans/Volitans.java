@@ -1268,9 +1268,9 @@ public class Volitans extends RideableFlyingDragon implements DragonCombatLearne
 
     @Override
     public String getAiAirCombatBlockReason() {
-        if (isInWaterOrBubble() || isInLava()) return "fluid";
         if (isAiSpecialCombatActive()) return "special-combat";
-        return isAiSpecialCombatReserved() ? "special-combat-reserved" : null;
+        if (isAiSpecialCombatReserved()) return "special-combat-reserved";
+        return isInWaterOrBubble() || isInLava() ? "fluid" : null;
     }
 
     @Override

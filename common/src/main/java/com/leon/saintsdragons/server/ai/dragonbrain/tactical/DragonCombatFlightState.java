@@ -152,7 +152,7 @@ public final class DragonCombatFlightState {
         observedTargetTick = now;
         boolean supported = anchor.onGround() || anchor.isInWaterOrBubble();
         double height = supported ? 0.0D : DragonFlightSpace.heightAboveLocalFloor(anchor, 12.0D);
-        boolean separated = !supported && (height > 2.5D || anchor.getY() - dragon.getY() > 4.5D);
+        boolean separated = !supported && (height > 2.5D || anchor.getY() - pursuitHeight() > 4.5D);
         if (separated) {
             if (airborneSince < 0) airborneSince = now;
             groundedSince = -1;
@@ -287,13 +287,17 @@ public final class DragonCombatFlightState {
         boolean routeFailed = dragon.getAIMovement().hasRepeatedGroundPathFailures()
                 || dragon.getBrain().getMemory(DragonMemories.CANT_REACH_WALK_TARGET_SINCE)
                 .map(since -> now - since >= landing.stallTicks()).orElse(false);
-        Vec3 separation = DragonTargetingHelper.movementAnchor(target).position().subtract(dragon.position());
-        boolean highGround = separation.y >= landing.highGroundMinVerticalSeparation()
+        Vec3 anchorPosition = DragonTargetingHelper.movementAnchor(target).position();
+        Vec3 separation = anchorPosition.subtract(dragon.position());
+        boolean highGround = anchorPosition.y - pursuitHeight() >= landing.highGroundMinVerticalSeparation()
                 && separation.horizontalDistance() <= landing.highGroundMaxHorizontalDistance();
         boolean needsPursuit = targetNeedsFlight || routeFailed || highGround;
         if (dragon.canSwim() && !aerial && !DragonWaterCombatProfile.avoidsSwimming(dragon)
                 && (dragon.isInWaterOrBubble() || DragonTargetingHelper.isMovementAnchorInWater(target))) {
-            options.add(new Option(DragonTactic.WATER_PURSUIT, 110, focus, "water-contact"));
+            options.add((targetNeedsFlight || highGround) && canLeaveWater(target, now)
+                    ? new Option(DragonTactic.AERIAL_PURSUIT, 140, focus,
+                            targetNeedsFlight ? "target-left-water" : "target-above-water")
+                    : new Option(DragonTactic.WATER_PURSUIT, 110, focus, "water-contact"));
             return options;
         }
         if (!aerial && DragonWaterCombatProfile.avoidsSwimming(dragon) && dragon.isInWaterOrBubble()) {
@@ -389,6 +393,20 @@ public final class DragonCombatFlightState {
         return options;
     }
 
+    private double pursuitHeight() {
+        if (dragon.isAerial() || !DragonWaterCombatProfile.isSwimming(dragon)) return dragon.getY();
+        double surface = DragonSurfaceAttackFlight.surfaceHeight(dragon.level(), dragon.blockPosition());
+        return Double.isFinite(surface) ? surface : dragon.getY();
+    }
+
+    private boolean canLeaveWater(LivingEntity target, long now) {
+        return !dragon.isAerial() && DragonWaterCombatProfile.isSwimming(dragon)
+                && !DragonTargetingHelper.isMovementAnchorInWater(target)
+                && (now >= groundRestUntil || targetKeepsFlying(now))
+                && !dragon.isExecutingCombatAction()
+                && DragonFlightEligibility.takeoffBlockReason(dragon) == null;
+    }
+
     private boolean hasFlightOpening(LivingEntity target, long now) {
         DragonCombatFlightProfile profile = observedProfile;
         if (now < nextSpaceCheck) return openingAvailable;
@@ -433,12 +451,18 @@ public final class DragonCombatFlightState {
         boolean visible = dragon.getBrain().getMemory(DragonMemories.TARGET_VISIBLE).orElse(false);
         if (!dragon.getBrain().getActiveActivities().contains(Activity.FIGHT)
                 || !visible && !(DragonPerception.isSightInterruption(dragon.getBrain())
-                && wantsLanding() && (hasLandingReservation() || endingSortie && courseLanding && landingPosition != null))
-                || actionCommitted.getAsBoolean()
-                || DragonFlightEligibility.movementBlockReason(dragon) != null) return;
+                && wantsLanding() && (hasLandingReservation() || endingSortie && courseLanding && landingPosition != null))) return;
         LivingEntity target = dragon.getBrain().getMemory(DragonMemories.ATTACK_TARGET).orElse(null);
         if (target == null || !DragonAirCombatHelper.isValidCombatTarget(dragon, target)) return;
         long now = dragon.level().getGameTime();
+        if (wantsFlight() && canLeaveWater(target, now)) {
+            clearMovement();
+            dragon.getAIMovement().clearGroundPathFailureHistory();
+            DragonWaterBreach.launch(dragon, DragonWaterBreach.findExit(dragon));
+            handoff = "takeoff:water-breach";
+            return;
+        }
+        if (actionCommitted.getAsBoolean() || DragonFlightEligibility.movementBlockReason(dragon) != null) return;
         if (wantsFlight()) {
             if (dragon.isLanding() || dragon.getAIMovement().hasActiveLandingTransition()
                     || dragon.getBrain().hasMemoryValue(DragonMemories.TACTICAL_LANDING_POSITION)) {
