@@ -155,6 +155,19 @@ public final class SaintsDragonItemTagsProvider extends ItemTagsProvider {
 
         tag(ModTags.Items.DRACONIC_CRUCIBLE_VANILLA_SMELTING_BLACKLIST);
 
+        tag(ModTags.Items.HEARTY_DRAGON_MEAL_EGGS)
+                .add(Items.EGG)
+                .addOptionalTag(Ids.of("c", "eggs"))
+                .addOptionalTag(Ids.of("forge", "eggs"));
+
+        tag(ModTags.Items.HEARTY_DRAGON_MEAL_RAW_FISHES)
+                .add(Items.COD)
+                .add(Items.SALMON)
+                .add(Items.TROPICAL_FISH)
+                .addOptionalTag(Ids.of("c", "foods/raw_fishes"))
+                .addOptionalTag(Ids.of("c", "raw_fishes"))
+                .addOptionalTag(Ids.of("forge", "raw_fishes"));
+
         tag(ModTags.Items.ATROXIIA_FOODS)
                 .add(Items.BEEF)
                 .add(Items.CHICKEN)

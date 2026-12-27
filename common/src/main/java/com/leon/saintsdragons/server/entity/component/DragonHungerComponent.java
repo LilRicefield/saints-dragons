@@ -88,7 +88,9 @@ public final class DragonHungerComponent {
             return;
         }
 
-        tickDecay();
+        if (!dragon.isOwnerOffline()) {
+            tickDecay();
+        }
         if ((feedingFromBowl || hunger <= BOWL_FEEDING_THRESHOLD) && dragon.isTame()
                 && dragon.isAlive() && !dragon.isDying() && dragon.tickCount % BOWL_CHECK_INTERVAL == 0
                 && dragon.level() instanceof ServerLevel level

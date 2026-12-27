@@ -70,6 +70,8 @@ public final class ModTags {
         public static final TagKey<Item> VARASUCHUS_FOODS = tag("foods/varasuchus");
         public static final TagKey<Item> VOLITANS_FOODS = tag("foods/volitans");
         public static final TagKey<Item> SYLVESTRIA_FOODS = tag("foods/sylvestria");
+        public static final TagKey<Item> HEARTY_DRAGON_MEAL_EGGS = tag("hearty_dragon_meal/eggs");
+        public static final TagKey<Item> HEARTY_DRAGON_MEAL_RAW_FISHES = tag("hearty_dragon_meal/raw_fishes");
         public static final TagKey<Item> DRACONIC_CRUCIBLE_FUEL_LEVEL_1 =
                 tag("draconic_crucible/fuels/level_1");
         public static final TagKey<Item> DRACONIC_CRUCIBLE_FUEL_LEVEL_2 =

@@ -1,19 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ECE",
-    "SES",
-    "ECE"
+    "EFE",
+    "FEF",
+    "EFE"
   ],
   "key": {
     "E": {
-      "item": "minecraft:egg"
+      "tag": "saintsdragons:hearty_dragon_meal/eggs"
     },
-    "S": {
-      "item": "minecraft:salmon"
-    },
-    "C": {
-      "item": "minecraft:cod"
+    "F": {
+      "tag": "saintsdragons:hearty_dragon_meal/raw_fishes"
     }
   },
   "result": {

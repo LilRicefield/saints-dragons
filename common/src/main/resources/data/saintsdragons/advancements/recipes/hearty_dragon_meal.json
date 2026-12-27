@@ -6,33 +6,17 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:egg"
-            ]
+            "tag": "saintsdragons:hearty_dragon_meal/eggs"
           }
         ]
       }
     },
-    "has_cod": {
+    "has_fish": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:cod"
-            ]
-          }
-        ]
-      }
-    },
-    "has_salmon": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "minecraft:salmon"
-            ]
+            "tag": "saintsdragons:hearty_dragon_meal/raw_fishes"
           }
         ]
       }
@@ -41,8 +25,7 @@
   "requirements": [
     [
       "has_egg",
-      "has_cod",
-      "has_salmon"
+      "has_fish"
     ]
   ],
   "rewards": {

@@ -3229,6 +3229,12 @@ public abstract class DragonEntity extends TamableAnimal implements TickingGeoEn
         applyCommandState(getCommand());
     }
 
+    public final boolean isOwnerOffline() {
+        UUID owner = getOwnerUUID();
+        return isTame() && owner != null && level() instanceof ServerLevel serverLevel
+                && serverLevel.getServer().getPlayerList().getPlayer(owner) == null;
+    }
+
     public boolean canOwnerCommand(Player player) {
         return player != null && player.isCrouching() && this.isOwnedBy(player);
     }

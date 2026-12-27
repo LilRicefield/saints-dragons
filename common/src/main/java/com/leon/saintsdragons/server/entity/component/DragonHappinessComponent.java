@@ -101,6 +101,9 @@ public final class DragonHappinessComponent {
             happinessDecayTicks = 0;
             return;
         }
+        if (dragon.isOwnerOffline()) {
+            return;
+        }
 
         happinessDecayTicks += getDecayStep(hunger);
         while (happinessDecayTicks >= HAPPINESS_DECAY_INTERVAL_TICKS && happiness > 0) {

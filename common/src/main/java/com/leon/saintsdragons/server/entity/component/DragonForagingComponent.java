@@ -83,6 +83,7 @@ public final class DragonForagingComponent {
     public String describe() {
         if (phase != Phase.NONE) return phase.name().toLowerCase(Locale.ROOT) + ":" + ticksLeft;
         if (!dragon.isTame() || dragon.getCommandBeforeSleep() != SIT_COMMAND) return "not-told-to-sit";
+        if (dragon.isOwnerOffline()) return "owner-offline";
         if (waitTicks > 0) return "waiting:" + waitTicks;
         if (!isDrivenByHunger()) return dragon.isLeashed() ? "leashed"
                 : dragon.getHunger() > START_HUNGER ? "not-hungry" : "unavailable-or-chunk-edge";
@@ -125,7 +126,7 @@ public final class DragonForagingComponent {
     }
 
     private void tickSeated() {
-        if (dragon.getCommandBeforeSleep() != SIT_COMMAND) {
+        if (dragon.getCommandBeforeSleep() != SIT_COMMAND || dragon.isOwnerOffline()) {
             waitTicks = SETTLE_TICKS;
             return;
         }
@@ -152,11 +153,12 @@ public final class DragonForagingComponent {
     }
 
     private void tickForaging() {
-        boolean tooFar = horizontalDistanceSqr(dragon.position()) > CHASE_RANGE * CHASE_RANGE
+        boolean turnBack = dragon.isOwnerOffline()
+                || horizontalDistanceSqr(dragon.position()) > CHASE_RANGE * CHASE_RANGE
                 || isNearUnloaded(dragon.blockPosition(), TURN_BACK_EDGE_MARGIN);
-        if (!tooFar && (dragon.isHuntFoodPursuitActive() || dragon.isPassiveHuntTarget(dragon.getTarget()))) return;
+        if (!turnBack && (dragon.isHuntFoodPursuitActive() || dragon.isPassiveHuntTarget(dragon.getTarget()))) return;
         fed = !dragon.isHungerEnabled() || dragon.getHunger() >= FULL_HUNGER;
-        if (tooFar || fed || ticksLeft <= 0) enter(Phase.RETURNING, RETURN_LIMIT_TICKS);
+        if (turnBack || fed || ticksLeft <= 0) enter(Phase.RETURNING, RETURN_LIMIT_TICKS);
     }
 
     private void tickReturning() {
