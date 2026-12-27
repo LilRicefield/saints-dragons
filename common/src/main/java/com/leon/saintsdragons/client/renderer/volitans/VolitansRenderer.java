@@ -73,11 +73,6 @@ public class VolitansRenderer extends MembraneGeoEntityRenderer<Volitans> {
     }
 
     @Override
-    protected boolean drawsMembraneInLayers() {
-        return false;
-    }
-
-    @Override
     public void render(Volitans entity, float yaw, float partialTick, PoseStack poses,
                        MultiBufferSource buffers, int packedLight) {
         renderedMouthOffset = null;

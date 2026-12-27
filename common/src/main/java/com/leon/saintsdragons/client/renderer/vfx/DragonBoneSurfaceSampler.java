@@ -21,6 +21,7 @@ import java.util.Map;
 public final class DragonBoneSurfaceSampler {
     private static final WeakIdentityCache<GeoBone, List<Face>> SURFACES = new WeakIdentityCache<>();
     private static final WeakIdentityCache<GeoBone, Capsule> CAPSULES = new WeakIdentityCache<>();
+    private static final WeakIdentityCache<GeoBone, Vector3f[]> CORNERS = new WeakIdentityCache<>();
     private static final double SURFACE_OFFSET = 0.06;
     record Face(Vec3 origin, Vec3 edgeU, Vec3 edgeV, Vec3 normal) {}
     record WeightedFace(Face face, double cumulativeArea) {}
@@ -28,6 +29,10 @@ public final class DragonBoneSurfaceSampler {
 
     /** Preserve the face math for rotated and partially textured cubes, sharing identical corners. */
     public static Vector3f[] hitboxCorners(GeoBone bone) {
+        return CORNERS.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheCorners);
+    }
+
+    private static Vector3f[] cacheCorners(GeoBone bone) {
         var corners = new HashSet<Vector3f>();
         for (Face face : SURFACES.computeIfAbsent(bone, DragonBoneSurfaceSampler::cacheSurfaces)) {
             Vec3 origin = face.origin();

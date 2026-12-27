@@ -91,11 +91,11 @@ final class IgnivorusBreathParticle extends Particle {
             }
             while (nextFlame <= now) {
                 emitFlame(nextFlame, now, mouth, direction, false);
-                nextFlame += 1.0D / 32;
+                nextFlame += 1.0D / FireBreathParticle.FLAMES_PER_TICK;
             }
             while (nextSpec <= now) {
                 emitFlame(nextSpec, now, mouth, direction, true);
-                nextSpec += 1.0D / 16;
+                nextSpec += 1.0D / FireBreathParticle.SPECS_PER_TICK;
             }
             if (nextSupport <= now) {
                 factory.emitSupportingParticles(level, mouth, direction.scale(ExpandingBreathSection.DEFAULT_SPEED));

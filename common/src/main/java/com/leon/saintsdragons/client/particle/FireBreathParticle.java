@@ -13,7 +13,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
@@ -27,11 +26,16 @@ import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public final class FireBreathParticle extends TextureSheetParticle {
+public final class FireBreathParticle extends TrimmedSpriteParticle {
+    static final int FLAMES_PER_TICK = 14;
+    static final int SPECS_PER_TICK = 7;
     private static final int SPRITE_COUNT = 29;
     private static final int[] COLORS = {0xfffff3, 0xfdfba5, 0xffc300, 0xff8816, 0xc4422d, 0x8f3527, 0x632618, 0x46201e};
     private static final float FRAME_TICKS = 0.35F;
     private static final float GROWTH_TICKS = 5.0F;
+    private static final float START_SCALE = 0.55F;
+    private static final float FULL_SCALE = 1.45F;
+    private static final float HAZE_WEIGHT = 32.0F / FLAMES_PER_TICK;
     private static final int IMPACT_FADE_TICKS = 3;
     private static final float EMBER_EMITTER_CHANCE = 0.15F;
     private static final int MAX_EMBERS = 2;
@@ -88,7 +92,7 @@ public final class FireBreathParticle extends TextureSheetParticle {
                 ? 1 + random.nextInt(Math.max(1, lifetime - 1)) : -1;
         this.hasPhysics = false;
         this.roll = this.oRoll = random.nextFloat() * (float) (Math.PI * 2);
-        this.quadSize = fullSize * 0.45F;
+        this.quadSize = fullSize * START_SCALE;
         this.setColor(1.0F, 0.42F, 0.035F);
         this.setSprite(sprites.get(spriteOffset + frameOffset, SPRITE_COUNT - 1));
         if (launchFraction > 0) {
@@ -147,7 +151,7 @@ public final class FireBreathParticle extends TextureSheetParticle {
             setPos(end.x, end.y, end.z);
         }
         setBoundingBox(new AABB(new Vec3(x, y, z), new Vec3(x, y, z))
-                .inflate(fullSize * SMOKE_SCALE));
+                .inflate(fullSize * SMOKE_SCALE * FULL_SCALE));
     }
 
     private void emitEmbers() {
@@ -207,7 +211,7 @@ public final class FireBreathParticle extends TextureSheetParticle {
         int frame = ((int) (renderAge / FRAME_TICKS) + frameOffset) % frameCount;
         setSprite(sprites.get(spriteOffset + frame, SPRITE_COUNT - 1));
         float growth = Mth.clamp(renderAge / GROWTH_TICKS, 0, 1);
-        this.quadSize = fullSize * Mth.lerp(growth, 0.45F, 1.0F);
+        this.quadSize = fullSize * Mth.lerp(growth, START_SCALE, FULL_SCALE);
         float fade = Mth.clamp((lifetime - 1 - renderAge) / 3.0F, 0, 1);
         if (impactAge >= 0) {
             fade = Math.min(fade, Mth.clamp(1 - (renderAge - impactAge) / IMPACT_FADE_TICKS, 0, 1));
@@ -217,8 +221,8 @@ public final class FireBreathParticle extends TextureSheetParticle {
         float progress = (float) Mth.clamp(position.subtract(origin).dot(forward) / range, 0, 1);
         // Use the same interpolated, terrain-clipped positions as the main flames, without the sparks.
         if (haze != null && spriteOffset == 0 && fade > 0) {
-            float radius = (float) (1.25 * ExpandingBreathSection.halfWidth(progress * range) * visualScale + 2 * quadSize);
-            haze.sample(birthTick, position, radius, fade);
+            float radius = (float) (1.25 * ExpandingBreathSection.halfWidth(progress * range) * visualScale + 2 * quadSize / FULL_SCALE);
+            haze.sample(birthTick, position, radius, fade * HAZE_WEIGHT);
         }
         float colorPosition = progress * (COLORS.length - 1);
         int index = Math.min(COLORS.length - 2, Mth.floor(colorPosition));
@@ -262,19 +266,17 @@ public final class FireBreathParticle extends TextureSheetParticle {
                 emitters.put(dragon, new WeakReference<>(emitter));
                 return emitter;
             }
-            int fireCount = 32;
-            int specCount = 16;
             Vec3 velocity = new Vec3(xSpeed, ySpeed, zSpeed);
             emitSupportingParticles(level, new Vec3(x, y, z), velocity);
-            for (int i = 1; i < fireCount; i++) {
+            for (int i = 1; i < FLAMES_PER_TICK; i++) {
                 Minecraft.getInstance().particleEngine.add(
                         new FireBreathParticle(level, x, y, z, velocity, data, sprites,
-                                (double) i / fireCount, i % 3 == 0, false));
+                                (double) i / FLAMES_PER_TICK, i % 3 == 0, false));
             }
-            for (int i = 0; i < specCount; i++) {
+            for (int i = 0; i < SPECS_PER_TICK; i++) {
                 Minecraft.getInstance().particleEngine.add(
                         new FireBreathParticle(level, x, y, z, velocity, data, sprites,
-                                (i + 0.5D) / specCount, false, true));
+                                (i + 0.5D) / SPECS_PER_TICK, false, true));
             }
             return new FireBreathParticle(level, x, y, z, velocity, data, sprites, 0, true, false);
         }

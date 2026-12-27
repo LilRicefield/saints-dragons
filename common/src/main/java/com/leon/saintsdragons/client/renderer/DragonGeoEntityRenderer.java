@@ -11,6 +11,7 @@ import com.leon.saintsdragons.server.entity.part.MultipartDragon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -42,6 +43,11 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.RenderUtils;
 
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Optional;
+
 public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> extends GeoEntityRenderer<T> {
     private static final double DIVE_TRAIL_RENDER_DISTANCE = 256.0D;
     private static final double DIVE_TRAIL_CULL_PADDING = 48.0D;
@@ -49,8 +55,11 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
     private boolean renderedModelThisPass;
     private final Vector3f cubeNormal = new Vector3f();
     private final Vector4f cubePoint = new Vector4f();
-    private final DragonHitboxCapture hitboxes = new DragonHitboxCapture();
+    private DragonHitboxCapture hitboxes;
     private DragonCollisionState<?> hitboxState;
+    private PaintedFaces paintedFaces;
+    private final Map<BakedGeoModel, Map<ResourceLocation, PaintedFaces>> bodyFaces = new IdentityHashMap<>();
+    private final Map<BakedGeoModel, Map<String, Optional<GeoBone>>> foundBones = new IdentityHashMap<>();
 
     protected DragonGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
@@ -116,25 +125,8 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
                           float blue,
                           float alpha) {
         this.lastBakedModel = model;
-        enableTrackingForBones(model);
-        RoarVfxProfile roar = entity.getRoarVfxProfile();
-        if (!isReRender && roar != null && DragonRoarVfxRenderer.needsMouthPose(entity)) {
-            model.getBone(roar.mouthBone()).ifPresent(bone -> bone.setTrackingMatrices(true));
-            if (roar.directionBone() != null && entity.getRoarVisualStartTick() >= 0L) {
-                model.getBone(roar.directionBone()).ifPresent(bone -> bone.setTrackingMatrices(true));
-            }
-        }
-        RiderConfig.RiderSpec riderSpec = RiderConfig.getSpec(entity);
-        if (riderSpec != null) {
-            riderSpec.seats().forEach((index, seat) -> {
-                var bone = model.getBone(seat.boneName());
-                if (bone.isPresent()) {
-                    bone.get().setTrackingMatrices(true);
-                } else if (!isReRender && RenderPassContext.isExtractionAllowed(entity.getId())) {
-                    entity.setClientSeatPosition(index, null);
-                    if (seat.locatorName() != null) entity.clearClientLocatorPosition(seat.locatorName());
-                }
-            });
+        if (!isReRender) {
+            trackBones(entity, model);
         }
 
         float scale = isReRender ? 1.0F : getRenderScale(entity);
@@ -148,7 +140,31 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         if (!isReRender && entity instanceof MultipartDragon multipart && !entity.isBaby()
                 && RenderPassContext.isExtractionAllowed(entity.getId())) {
             hitboxState = multipart.getCollisionState();
+            hitboxes = hitboxState.clientBounds() instanceof DragonHitboxCapture last ? last : new DragonHitboxCapture();
             hitboxes.begin(model, this.entityRenderTranslations, scale);
+        }
+    }
+
+    private void trackBones(T entity, BakedGeoModel model) {
+        enableTrackingForBones(model);
+        RoarVfxProfile roar = entity.getRoarVfxProfile();
+        if (roar != null && DragonRoarVfxRenderer.needsMouthPose(entity)) {
+            findBone(model, roar.mouthBone()).ifPresent(bone -> bone.setTrackingMatrices(true));
+            if (roar.directionBone() != null && entity.getRoarVisualStartTick() >= 0L) {
+                findBone(model, roar.directionBone()).ifPresent(bone -> bone.setTrackingMatrices(true));
+            }
+        }
+        RiderConfig.RiderSpec riderSpec = RiderConfig.getSpec(entity);
+        if (riderSpec != null) {
+            riderSpec.seats().forEach((index, seat) -> {
+                var bone = findBone(model, seat.boneName());
+                if (bone.isPresent()) {
+                    bone.get().setTrackingMatrices(true);
+                } else if (RenderPassContext.isExtractionAllowed(entity.getId())) {
+                    entity.setClientSeatPosition(index, null);
+                    if (seat.locatorName() != null) entity.clearClientLocatorPosition(seat.locatorName());
+                }
+            });
         }
     }
 
@@ -205,36 +221,84 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         super.applyRenderLayersForBone(poseStack, animatable, bone, renderType, bufferSource, buffer,
                 partialTick, packedLight, packedOverlay);
     }
+    // Same here. Don't draw twice.
+    public void renderPainted(PaintedFaces faces, Runnable draw) {
+        PaintedFaces previous = paintedFaces;
+        paintedFaces = faces;
+        try {
+            draw.run();
+        } finally {
+            paintedFaces = previous;
+        }
+    }
+
+    private PaintedFaces findBodyFaces(BakedGeoModel model, ResourceLocation texture) {
+        return bodyFaces.computeIfAbsent(model, ignored -> new HashMap<>())
+                .computeIfAbsent(texture, ignored -> PaintedFaces.of(model, bone -> true,
+                        Minecraft.getInstance().getResourceManager(), texture));
+    }
+
+    protected Optional<GeoBone> findBone(BakedGeoModel model, String name) {
+        return foundBones.computeIfAbsent(model, ignored -> new HashMap<>())
+                .computeIfAbsent(name, model::getBone);
+    }
+
+    @Nullable
+    protected PaintedFaces paintedFaces() {
+        return paintedFaces;
+    }
+
+    @Override
+    public void actuallyRender(PoseStack poseStack, T entity, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
+                               boolean isReRender, float partialTick, int packedLight, int packedOverlay, float r, float g, float b, float a) {
+        Runnable draw = () -> super.actuallyRender(poseStack, entity, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, r, g, b, a);
+        if (isReRender) {
+            draw.run();
+        } else {
+            renderPainted(findBodyFaces(model, getTextureLocation(entity)), draw);
+        }
+    }
+
+    @Override
+    public void renderRecursively(PoseStack poseStack, T entity, GeoBone bone, RenderType renderType,
+                                  MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+                                  float partialTick, int packedLight, int packedOverlay,
+                                  float red, float green, float blue, float alpha) {
+        if (!isReRender || paintedFaces == null || paintedFaces.reaches(bone)) {
+            super.renderRecursively(poseStack, entity, bone, renderType, bufferSource, buffer, isReRender,
+                    partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+        }
+    }
 
     private void captureHitboxes() {
-        if (hitboxState == null || !hitboxes.hasTransforms()) return;
-        var regions = hitboxState.regions();
-        AABB[] snapshot = new AABB[regions.size()];
-        for (int i = 0; i < snapshot.length; i++) {
-            snapshot[i] = hitboxes.bounds(regions.get(i).bones());
+        if (hitboxState != null && hitboxes.finish()) {
+            hitboxState.captureClientBounds(hitboxes);
         }
-        hitboxState.captureClientBounds(snapshot);
     }
 
     @Override
     public void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
                            int packedOverlay, float red, float green, float blue, float alpha) {
-        if (!FastVertexWriter.begin(buffer)) {
-            super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        GeoCube drawn = paintedFaces == null ? cube : paintedFaces.trim(cube);
+        if (drawn == null) {
             return;
         }
-        RenderUtils.translateToPivotPoint(poseStack, cube);
-        RenderUtils.rotateMatrixAroundCube(poseStack, cube);
-        RenderUtils.translateAwayFromPivotPoint(poseStack, cube);
+        if (!FastVertexWriter.begin(buffer)) {
+            super.renderCube(poseStack, drawn, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
+        RenderUtils.translateToPivotPoint(poseStack, drawn);
+        RenderUtils.rotateMatrixAroundCube(poseStack, drawn);
+        RenderUtils.translateAwayFromPivotPoint(poseStack, drawn);
         Matrix3f normalMatrix = poseStack.last().normal();
         Matrix4f pose = poseStack.last().pose();
         int color = FastVertexWriter.packColor(red, green, blue, alpha);
-        for (GeoQuad quad : cube.quads()) {
+        for (GeoQuad quad : drawn.quads()) {
             if (quad == null) {
                 continue;
             }
             normalMatrix.transform(cubeNormal.set(quad.normal()));
-            RenderUtils.fixInvertedFlatCube(cube, cubeNormal);
+            RenderUtils.fixInvertedFlatCube(drawn, cubeNormal);
             int normal = FastVertexWriter.packNormal(cubeNormal.x, cubeNormal.y, cubeNormal.z);
             for (GeoVertex vertex : quad.vertices()) {
                 Vector3f position = vertex.position();
@@ -288,7 +352,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         if (this.lastBakedModel == null) {
             return null;
         }
-        return this.lastBakedModel.getBone(boneName)
+        return findBone(this.lastBakedModel, boneName)
                 .map(bone -> {
                     Vector3d position = bone.getWorldPosition();
                     return new Vec3(position.x(), position.y(), position.z());
@@ -301,7 +365,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             return;
         }
         for (String boneName : trackedBoneNames()) {
-            model.getBone(boneName).ifPresent(bone -> bone.setTrackingMatrices(true));
+            findBone(model, boneName).ifPresent(bone -> bone.setTrackingMatrices(true));
         }
     }
 
@@ -315,7 +379,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         RiderConfig.RiderSpec riderSpec = RiderConfig.getSpec(entity);
         if (riderSpec != null) {
             riderSpec.seats().forEach((index, seat) -> {
-                GeoBone bone = lastBakedModel.getBone(seat.boneName()).orElse(null);
+                GeoBone bone = findBone(lastBakedModel, seat.boneName()).orElse(null);
                 Vec3 position = bone == null ? null : sampleSeat(bone, seat);
                 entity.setClientSeatPosition(index, position);
                 // Only explicitly registered addon locators need a named copy.
@@ -347,7 +411,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
         if (this.lastBakedModel == null || entity == null) {
             return;
         }
-        this.lastBakedModel.getBone(boneName).ifPresent(bone -> {
+        findBone(this.lastBakedModel, boneName).ifPresent(bone -> {
             Vec3 world = transformLocator(bone, x, y, z);
             if (world == null) {
                 return;
@@ -413,7 +477,7 @@ public abstract class DragonGeoEntityRenderer<T extends RideableDragonBase> exte
             }
             applyRotations(entity, root, entity.tickCount + partialTick, bodyYaw, partialTick);
             root.translate(0, 0.01F, 0);
-            spec.seats().forEach((seatIndex, seat) -> baked.getBone(seat.boneName()).ifPresent(bone -> {
+            spec.seats().forEach((seatIndex, seat) -> findBone(baked, seat.boneName()).ifPresent(bone -> {
                 root.pushPose();
                 try {
                     applyAttachmentAncestors(root, bone);

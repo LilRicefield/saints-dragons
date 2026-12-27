@@ -104,11 +104,6 @@ public class RaevyxRenderer extends MembraneGeoEntityRenderer<Raevyx> {
     }
 
     @Override
-    protected boolean drawsMembraneInLayers() {
-        return false;
-    }
-
-    @Override
     protected float getBabyShadowRadius(Raevyx entity) {
         return 1.25F;
     }

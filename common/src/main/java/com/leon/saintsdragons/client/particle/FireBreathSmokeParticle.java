@@ -8,7 +8,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
-public final class FireBreathSmokeParticle extends TextureSheetParticle {
+public final class FireBreathSmokeParticle extends TrimmedSpriteParticle {
     private static final int FRAMES = 14;
     private static final float FRAME_TICKS = 0.85F;
     private static final float ANIMATION_TICKS = FRAMES * FRAME_TICKS;

@@ -1,5 +1,6 @@
 package com.leon.saintsdragons.client.renderer.layer;
 
+import com.leon.saintsdragons.client.renderer.PaintedFaces;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.DragonEntity;
 import com.leon.saintsdragons.server.entity.interfaces.DragonArmorCarrier;
@@ -11,12 +12,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.Set;
 
 public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier & DragonSaddleCarrier>
-        extends GeoRenderLayer<T> {
+        extends DragonRepaintLayer<T> {
     private enum Pass { BODY, SADDLE, ARMOR }
 
     private final ResourceLocation saddle;
@@ -44,6 +44,7 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
     }
 
     // Filter cubes only. Equipment bones can have children belonging to another pass.
+    @Override
     public boolean drawsBone(String bone) {
         return switch (pass) {
             case BODY -> !saddleBones.contains(bone) && !armorBones.contains(bone);
@@ -61,23 +62,25 @@ public final class DragonArmorLayer<T extends DragonEntity & DragonArmorCarrier 
         try {
             if (dragon.hasSaddle()) {
                 pass = Pass.SADDLE;
-                DragonEquipmentLayer.draw(getRenderer(), poses, dragon, model, buffers, partialTick, light, saddle, 0xffffff);
+                repaint(paintedFaces(model, saddle), RenderType.entityCutoutNoCull(saddle), poses, dragon, model,
+                        buffers, partialTick, light, 0xffffff, 1.0F);
             }
             var armor = dragon.getDragonArmor();
             if (armor.isEmpty()) return;
             pass = Pass.ARMOR;
+            PaintedFaces faces = paintedFaces(model, textures.original);
             int dye = DragonArmorPalette.dyeColor(armor);
             if (palette.usesPaintedColors(dye)) {
-                DragonEquipmentLayer.draw(getRenderer(), poses, dragon, model, buffers, partialTick, light,
-                        textures.original, 0xffffff);
+                repaint(faces, RenderType.entityCutoutNoCull(textures.original), poses, dragon, model,
+                        buffers, partialTick, light, 0xffffff, 1.0F);
                 return;
             }
             textures.ensureLoaded();
-            DragonEquipmentLayer.draw(getRenderer(), poses, dragon, model, buffers, partialTick, light,
-                    textures.fixedColors, 0xffffff);
+            repaint(faces, RenderType.entityCutoutNoCull(textures.fixedColors), poses, dragon, model,
+                    buffers, partialTick, light, 0xffffff, 1.0F);
             for (int shade = 0; shade < palette.shadeCount(); shade++) {
-                DragonEquipmentLayer.draw(getRenderer(), poses, dragon, model, buffers, partialTick, light,
-                        textures.shadeMasks.get(shade), palette.color(shade, dye));
+                repaint(faces, RenderType.entityCutoutNoCull(textures.shadeMasks.get(shade)), poses, dragon, model,
+                        buffers, partialTick, light, palette.color(shade, dye), 1.0F);
             }
         } finally {
             pass = previous;

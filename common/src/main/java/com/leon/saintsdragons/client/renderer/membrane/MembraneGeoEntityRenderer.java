@@ -1,10 +1,10 @@
 package com.leon.saintsdragons.client.renderer.membrane;
 
 import com.leon.saintsdragons.client.renderer.DragonGeoEntityRenderer;
-import com.leon.saintsdragons.client.renderer.EntityPreviewRenderContext;
-import com.leon.saintsdragons.client.renderer.ShaderPassCompatibility;
+import com.leon.saintsdragons.client.renderer.PaintedFaces;
 import com.leon.saintsdragons.common.SaintsDragonsCommon;
 import com.leon.saintsdragons.server.entity.base.RideableDragonBase;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -12,19 +12,16 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.model.GeoModel;
 
 public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> extends DragonGeoEntityRenderer<T> {
-    private static final int GAME_DETAIL = MembraneDetail.LEVELS - 1;
     private BakedGeoModel boundModel;
     private MembraneDefinition boundDefinition;
     private MembraneMesh mesh;
     private Frame frame;
-    private boolean layerIncludesMembrane;
 
     protected MembraneGeoEntityRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
@@ -33,18 +30,9 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
     @Nullable
     protected abstract ResourceLocation getMembraneResource(T entity);
 
-    protected boolean drawsMembraneInLayers() {
-        return true;
-    }
-
-    public void withLayerMembrane(Runnable draw) {
-        boolean previous = layerIncludesMembrane;
-        layerIncludesMembrane = true;
-        try {
-            draw.run();
-        } finally {
-            layerIncludesMembrane = previous;
-        }
+    private boolean drawsMembrane() {
+        PaintedFaces faces = paintedFaces();
+        return faces == null || mesh.isPainted(faces);
     }
 
     @Override
@@ -67,15 +55,13 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
             }
         }
         Frame previous = frame;
-        Frame active = mesh == null || definition == null ? null
-                : new Frame(mesh, !isReRender || layerIncludesMembrane || drawsMembraneInLayers());
+        Frame active = mesh == null || definition == null ? null : new Frame(mesh, drawsMembrane());
         frame = active;
         try {
             super.actuallyRender(poseStack, entity, model, renderType, bufferSource, buffer, isReRender,
                     partialTick, packedLight, packedOverlay, red, green, blue, alpha);
             if (active != null && active.valid && active.draws) {
-                active.mesh.render(bufferSource.getBuffer(active.renderType), active.bothSides,
-                        packedLight, packedOverlay, red, green, blue, alpha);
+                active.mesh.render(bufferSource.getBuffer(renderType), packedLight, packedOverlay, red, green, blue, alpha);
             }
         } finally {
             frame = previous;
@@ -90,13 +76,8 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
         if (frame != null && !frame.prepared) {
             frame.prepared = true;
             if (frame.draws) {
-                Matrix4f root = new Matrix4f(poseStack.last().pose());
-                boolean shadowPass = ShaderPassCompatibility.isIrisShadowPass();
-                boolean preview = EntityPreviewRenderContext.isRendering();
-                frame.valid = frame.mesh.prepare(root, preview ? 0 : GAME_DETAIL);
-                ResourceLocation texture = getTextureLocation(entity);
-                frame.bothSides = renderType == RenderType.entityCutoutNoCull(texture) && !shadowPass;
-                frame.renderType = frame.bothSides ? RenderType.entityCutout(texture) : renderType;
+                frame.valid = frame.mesh.prepare(poseStack.last().pose(), poseStack.last().normal(),
+                        MembraneMesh.eye(RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix()));
             } else {
                 frame.valid = true;
             }
@@ -118,8 +99,6 @@ public abstract class MembraneGeoEntityRenderer<T extends RideableDragonBase> ex
         final boolean draws;
         boolean prepared;
         boolean valid;
-        boolean bothSides;
-        RenderType renderType;
 
         Frame(MembraneMesh mesh, boolean draws) {
             this.mesh = mesh;

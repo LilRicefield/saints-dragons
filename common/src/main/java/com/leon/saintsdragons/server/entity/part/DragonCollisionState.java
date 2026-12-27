@@ -18,6 +18,9 @@ import java.util.Set;
 public abstract class DragonCollisionState<T extends DragonEntity> {
     private record Trigger(String name, int start) {}
     public record Impact(String bone, Vector3f point, Vector3f direction) {}
+    public interface ClientBounds {
+        @Nullable AABB bounds(String[] bones);
+    }
     private static final double IMPACT_BACKSTEP = 0.5D;
     private static final double IMPACT_REACH = 2.0D;
     protected final T dragon;
@@ -32,7 +35,7 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
     private int poseTick = Integer.MIN_VALUE;
     private String baseAnimation = "";
     private int baseStart;
-    private AABB[] clientBounds;
+    private ClientBounds clientBounds;
     private int clientTick = Integer.MIN_VALUE;
 
     protected DragonCollisionState(T dragon, List<DragonHitboxRegion> regions, String... controllers) {
@@ -92,8 +95,10 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
         poseTick = Integer.MIN_VALUE;
     }
 
-    public void captureClientBounds(AABB[] snapshot) {
-        clientBounds = snapshot.clone();
+    public @Nullable ClientBounds clientBounds() { return clientBounds; }
+
+    public void captureClientBounds(ClientBounds captured) {
+        clientBounds = captured;
         clientTick = dragon.tickCount;
     }
 
@@ -144,7 +149,7 @@ public abstract class DragonCollisionState<T extends DragonEntity> {
     public AABB bounds(int index) {
         update();
         AABB box = dragon.level().isClientSide && clientBounds != null && dragon.tickCount - clientTick <= 2
-                ? clientBounds[index] : bounds[index];
+                ? clientBounds.bounds(regions.get(index).bones()) : bounds[index];
         if (box == null) box = bounds[index];
         return box.move(dragon.position());
     }

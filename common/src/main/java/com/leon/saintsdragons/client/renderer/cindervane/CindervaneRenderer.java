@@ -63,11 +63,6 @@ public class CindervaneRenderer extends MembraneGeoEntityRenderer<Cindervane> {
     }
 
     @Override
-    protected boolean drawsMembraneInLayers() {
-        return false;
-    }
-
-    @Override
     protected float getBabyShadowRadius(Cindervane entity) {
         return 0.8f;
     }

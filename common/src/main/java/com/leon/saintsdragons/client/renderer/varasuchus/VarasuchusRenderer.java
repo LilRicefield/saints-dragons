@@ -44,11 +44,6 @@ public class VarasuchusRenderer extends MembraneGeoEntityRenderer<Varasuchus> {
     }
 
     @Override
-    protected boolean drawsMembraneInLayers() {
-        return false;
-    }
-
-    @Override
     protected float getBabyShadowRadius(Varasuchus entity) {
         return 1.5F;
     }

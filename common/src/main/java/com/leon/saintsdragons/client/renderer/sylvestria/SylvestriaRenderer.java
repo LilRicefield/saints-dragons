@@ -61,11 +61,6 @@ public final class SylvestriaRenderer extends MembraneGeoEntityRenderer<Sylvestr
     }
 
     @Override
-    protected boolean drawsMembraneInLayers() {
-        return false;
-    }
-
-    @Override
     protected float getBabyShadowRadius(Sylvestria entity) {
         return 0.4F * entity.getModelScale();
     }
