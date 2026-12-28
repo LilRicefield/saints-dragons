@@ -177,6 +177,8 @@
   "item.saintsdragons.sylvestria_horn": "Sylvestria Horn",
   "item.saintsdragons.sylvestria_moss": "Sylvestria Moss",
   "item.saintsdragons.sylvestria_binder": "Sylvestria Binder",
+  "entity.saintsdragons.sylvestria.baby_fed": "%s grows a bit stronger!",
+  "entity.saintsdragons.sylvestria.baby_grown": "%s has fully grown!",
   "entity.saintsdragons.sylvestria.fed": "%s is fully healed!",
   "entity.saintsdragons.sylvestria.fed_partial": "%s is being healed...",
   "entity.saintsdragons.sylvestria.still_eating": "%s is still eating...",

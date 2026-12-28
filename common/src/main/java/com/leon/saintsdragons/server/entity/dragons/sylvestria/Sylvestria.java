@@ -27,6 +27,7 @@ import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.Sylvestr
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaHarvestHandler;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaSoundProfile;
 import com.leon.saintsdragons.server.entity.dragons.sylvestria.handlers.SylvestriaWildHandler;
+import com.leon.saintsdragons.server.entity.component.DragonBabyComponent;
 import com.leon.saintsdragons.server.entity.component.DragonBannerInventory;
 import com.leon.saintsdragons.server.entity.interfaces.DragonChestCarrier;
 import com.leon.saintsdragons.server.entity.interfaces.DragonBannerCarrier;
@@ -240,9 +241,13 @@ public class Sylvestria extends RideableFlyingDragon implements DragonSaddleCarr
         if (level().isClientSide) return InteractionResult.SUCCESS;
         boolean heartyMeal = food.is(ModItems.HEARTY_DRAGON_MEAL.get());
         if (!player.getAbilities().instabuild) food.shrink(1);
-        boolean wasHungry = applyFeedingHunger(heartyMeal);
         playEatingFeedback();
-        if (isBaby()) return InteractionResult.CONSUME;
+        var baby = getBabyComponent();
+        if (isBaby() && baby != null) {
+            baby.applyBabyGrowth(player, heartyMeal, PREFIX, 2400, DragonBabyComponent.HEARTY_MEAL_GROWTH_TICKS);
+            return InteractionResult.CONSUME;
+        }
+        boolean wasHungry = applyFeedingHunger(heartyMeal);
         heal(heartyMeal ? HeartyDragonMealItem.getDragonHealAmount(this) : SylvestriaStatProfile.Entity.FEED_HEAL);
         String key = getHealth() >= getMaxHealth()
                 ? (wasHungry ? "entity.saintsdragons.dragon.feeding" : LANG + "fed")
