@@ -16,3 +16,4 @@ fabric/build/
 forge/build/
 bin/
 common/src/generated/resources/.cache/
+regression/

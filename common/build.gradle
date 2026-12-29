@@ -52,6 +52,24 @@ dependencies {
     testImplementation "org.mockito:mockito-core:5.11.0"
 }
 
+def building = gradle.startParameter.taskNames.any {
+    it.endsWith('build')
+}
+
+if (!building) {
+    sourceSets.test.java.srcDir rootProject.file('regression/java')
+    sourceSets.test.resources.srcDir rootProject.file('regression/resources')
+
+    tasks.named('test') {
+        maxHeapSize = '2g'
+        maxParallelForks = 3
+        def modClasses = files(rootProject.subprojects.collect { it.sourceSets.main.output.classesDirs })
+        inputs.files(modClasses)
+        systemProperty 'saintsdragons.seamClasses', modClasses.asPath
+    }
+}
+
+
 tasks.named('test') {
     useJUnitPlatform()
     // Loom's development Minecraft classes expose compile-only Fabric interfaces.
